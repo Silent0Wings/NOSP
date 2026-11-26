@@ -1,0 +1,5 @@
+{
+ "bytes_per_ns": 10.186720203126164,
+ "decide_ns_per_entry": 24.31640625,
+ "measured_in": "playground/_output/192_mip_residency_timed_retry/quick/08_timing_coarse"
+}

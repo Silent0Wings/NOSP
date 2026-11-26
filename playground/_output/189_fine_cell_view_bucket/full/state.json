@@ -1,0 +1,181 @@
+{
+  "fingerprint": "e9445d36474022f8",
+  "config_fingerprint": "dc5ef2fa17a874e1",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": [
+          {
+            "name": "bunny",
+            "path": "external/3d/bunny.obj.txt",
+            "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+            "bucket": "playground/_output/37_per_instance_view_bucket/full/01_bucket/bunny/bucket.json",
+            "report": "playground/_output/37_per_instance_view_bucket/full/01_bucket/bunny/build_report.json"
+          },
+          {
+            "name": "high_depth_complexity",
+            "path": "assets/models/high_depth_complexity.obj.txt",
+            "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8",
+            "bucket": "playground/_output/37_per_instance_view_bucket/full/01_bucket/high_depth_complexity/bucket.json",
+            "report": "playground/_output/37_per_instance_view_bucket/full/01_bucket/high_depth_complexity/build_report.json"
+          },
+          {
+            "name": "curved_torus",
+            "path": "assets/models/curved_torus.obj.txt",
+            "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c",
+            "bucket": "playground/_output/37_per_instance_view_bucket/full/01_bucket/curved_torus/bucket.json",
+            "report": "playground/_output/37_per_instance_view_bucket/full/01_bucket/curved_torus/build_report.json"
+          }
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "abda25311e2cc47f447d7029c44d869f8065a24ef379c8c22ad6a6f0b1328aec",
+      "resume_sha256": "0cf09c5f65919b07e99594eb5f026806c1c569e96432079f98550403a70cfde2",
+      "finished_utc": "2026-11-25T22:17:46+00:00",
+      "binaries": []
+    },
+    "selfcheck": {
+      "outputs": {},
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "abda25311e2cc47f447d7029c44d869f8065a24ef379c8c22ad6a6f0b1328aec",
+      "resume_sha256": "0cf09c5f65919b07e99594eb5f026806c1c569e96432079f98550403a70cfde2",
+      "finished_utc": "2026-11-25T22:17:46+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x189/bin/nosp_x189_cells.exe",
+          "sha256": "a6a197e93bff578344c489b0db2a9e32a48edf00ab10dd2a9c55fb83639b199a",
+          "stage": "selfcheck"
+        }
+      ]
+    },
+    "stage0": {
+      "outputs": {
+        "raw": {
+          "bunny": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\189_fine_cell_view_bucket\\full\\03_stage0\\bunny\\stage0.json",
+          "high_depth_complexity": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\189_fine_cell_view_bucket\\full\\03_stage0\\high_depth_complexity\\stage0.json",
+          "curved_torus": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\189_fine_cell_view_bucket\\full\\03_stage0\\curved_torus\\stage0.json"
+        }
+      },
+      "seconds": 34.3,
+      "metrics": {},
+      "code_sha256": "abda25311e2cc47f447d7029c44d869f8065a24ef379c8c22ad6a6f0b1328aec",
+      "resume_sha256": "0cf09c5f65919b07e99594eb5f026806c1c569e96432079f98550403a70cfde2",
+      "finished_utc": "2026-11-25T22:18:20+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x189/bin/nosp_x189_cells.exe",
+          "sha256": "a6a197e93bff578344c489b0db2a9e32a48edf00ab10dd2a9c55fb83639b199a",
+          "stage": "stage0"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "numbers_file": "playground/_output/189_fine_cell_view_bucket/full/04_score/stage0_numbers.json",
+        "validity": [
+          {
+            "unit": "bunny",
+            "fidelity_equal": 1.0,
+            "sets_disjoint": 1.0,
+            "parity_ok": 1.0
+          },
+          {
+            "unit": "high_depth_complexity",
+            "fidelity_equal": 1.0,
+            "sets_disjoint": 1.0,
+            "parity_ok": 1.0
+          },
+          {
+            "unit": "curved_torus",
+            "fidelity_equal": 1.0,
+            "sets_disjoint": 1.0,
+            "parity_ok": 1.0
+          }
+        ],
+        "stop": {
+          "outcome": "stop",
+          "counted_meshes": [
+            "high_depth_complexity"
+          ],
+          "meshes_needed": 2,
+          "measure2_min_pct": 5.0,
+          "half_gain_min_deg": 5.0,
+          "per_mesh": {
+            "bunny": {
+              "measure2_pct": 0.0,
+              "half_gain_deg": 0.0,
+              "half_gain_beyond_sampled": false,
+              "counts": false
+            },
+            "curved_torus": {
+              "measure2_pct": 3.074502370843446,
+              "half_gain_deg": 11.422206474691686,
+              "half_gain_beyond_sampled": false,
+              "counts": false
+            },
+            "high_depth_complexity": {
+              "measure2_pct": 6.585482146504285,
+              "half_gain_deg": 20.0,
+              "half_gain_beyond_sampled": true,
+              "counts": true
+            }
+          },
+          "half_gain_median_deg": 11.422206474691686
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "abda25311e2cc47f447d7029c44d869f8065a24ef379c8c22ad6a6f0b1328aec",
+      "resume_sha256": "0cf09c5f65919b07e99594eb5f026806c1c569e96432079f98550403a70cfde2",
+      "finished_utc": "2026-11-25T22:18:20+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 3,
+          "total": 3,
+          "report": "playground/_output/189_fine_cell_view_bucket/full/05_summary/stage0_summary.md",
+          "detail": "every mesh must satisfy fidelity_equal == 1 and sets_disjoint == 1 and parity_ok == 1: 3/3 pass; STAGE 0 IS A MEASUREMENT. PASS means only that the measurement is valid. It is never a win, and nothing is built on it yet. The stop rule outcome (continue or stop) is reported in the detail and the key metrics, never in the verdict word. STOP RULE: stop. 1 of 3 meshes count (each needs its own measure 2 at least 5 % and its own half-gain angle at least 5 degrees; continue needs 2). Median half-gain angle 11.42 degrees (reported). bunny: measure 2 0.00 %, half-gain 0.00 deg, does not count; curved_torus: measure 2 3.07 %, half-gain 11.42 deg, does not count; high_depth_complexity: measure 2 6.59 %, half-gain >= 20 (not reached) deg, counts."
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "stop_rule_continue": 0.0,
+        "stop_rule_counted_meshes": 1.0,
+        "stop_rule_half_gain_median_deg": 11.422206474691686,
+        "measure2_gain_pct_bunny": 0.0,
+        "measure2_mean_normal_pct_bunny": 0.0,
+        "stored_37_in_sample_pct_bunny": 13.673913731791195,
+        "half_gain_deg_bunny": 0.0,
+        "cells_on_sah_bunny": 12.0,
+        "shared_rays_bunny": 0.0,
+        "measure1_mean_normal_pct_g32_bunny": -7.4899645173749745,
+        "measure1_mean_normal_pct_g48_bunny": -7.146550557224387,
+        "measure2_gain_pct_high_depth_complexity": 6.585482146504285,
+        "measure2_mean_normal_pct_high_depth_complexity": 6.597070799918339,
+        "stored_37_in_sample_pct_high_depth_complexity": 7.723037927265844,
+        "half_gain_deg_high_depth_complexity": 20.0,
+        "cells_on_sah_high_depth_complexity": 0.0,
+        "shared_rays_high_depth_complexity": 0.0,
+        "measure1_mean_normal_pct_g32_high_depth_complexity": 5.949165491715603,
+        "measure1_mean_normal_pct_g48_high_depth_complexity": 5.895529874767753,
+        "measure2_gain_pct_curved_torus": 3.074502370843446,
+        "measure2_mean_normal_pct_curved_torus": 3.7001378391673927,
+        "stored_37_in_sample_pct_curved_torus": 8.091468254392549,
+        "half_gain_deg_curved_torus": 11.422206474691686,
+        "cells_on_sah_curved_torus": 0.0,
+        "shared_rays_curved_torus": 0.0,
+        "measure1_mean_normal_pct_g32_curved_torus": 2.847667502338789,
+        "measure1_mean_normal_pct_g48_curved_torus": 2.8323472194659076
+      },
+      "code_sha256": "abda25311e2cc47f447d7029c44d869f8065a24ef379c8c22ad6a6f0b1328aec",
+      "resume_sha256": "0cf09c5f65919b07e99594eb5f026806c1c569e96432079f98550403a70cfde2",
+      "finished_utc": "2026-11-25T22:18:20+00:00",
+      "binaries": []
+    }
+  }
+}

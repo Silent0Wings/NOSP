@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "gated": "network, smoothed early stop",
+  "written_by": "flow",
+  "evidence": "08_summary/gate_summary.md",
+  "arms": [
+    {
+      "name": "best fixed plane",
+      "real_method": true,
+      "winner": null,
+      "ratio_vs_gated": {
+        "seed 1337": 0.9769415857381896,
+        "seed 2024": 0.9610485520681319
+      }
+    },
+    {
+      "name": "oracle (measured best cell per view)",
+      "real_method": false,
+      "winner": null,
+      "ratio_vs_gated": {
+        "seed 1337": 0.9225352358347736,
+        "seed 2024": 0.9075272929045338
+      }
+    },
+    {
+      "name": "nearest-trained-view lookup",
+      "real_method": true,
+      "winner": null,
+      "ratio_vs_gated": {
+        "seed 1337": 0.9327718626767355,
+        "seed 2024": 0.9175973887507409
+      }
+    },
+    {
+      "name": "network, fixed epochs with no selection",
+      "real_method": true,
+      "winner": null,
+      "ratio_vs_gated": {
+        "seed 1337": 1.0,
+        "seed 2024": 0.9998601341001608
+      }
+    }
+  ]
+}

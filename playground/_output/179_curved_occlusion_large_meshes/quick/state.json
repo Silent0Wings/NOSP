@@ -1,0 +1,625 @@
+{
+  "fingerprint": "5f33d3450823684a",
+  "config_fingerprint": "0de6d152565ce51e",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": {
+          "dragon_res3": {
+            "path": "external/3d/dragon_res3.obj.txt",
+            "set": "large",
+            "tier": false,
+            "fovy": 45.0
+          },
+          "T100k_1": {
+            "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_1.obj",
+            "set": "large",
+            "tier": true,
+            "fovy": 45.0,
+            "table_rig": [
+              1.04999995,
+              0.5,
+              0.490914166
+            ],
+            "table_unit": 3.79344463,
+            "view_centre": [
+              1.04999995,
+              0.5,
+              0.490914166
+            ],
+            "shell_distances": [
+              7.58688927,
+              15.1737785,
+              30.3475571
+            ],
+            "held_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_1/poses.csv",
+            "held_pick": [
+              924,
+              934,
+              943,
+              953,
+              1167,
+              1177,
+              1186,
+              1196,
+              1410,
+              1420,
+              1429,
+              1439
+            ]
+          }
+        },
+        "tables": {
+          "T100k_1": {
+            "1337": "01_source/tables/T100k_1_seed1337.tbl.bin"
+          }
+        },
+        "pins_checked": 128
+      },
+      "seconds": 0.3,
+      "metrics": {},
+      "code_sha256": "8450cc03f91835f1bb24d7bc55ac13c7506efdc8dc4ddd639a39ff9fc4cb3d0e",
+      "resume_sha256": "1a8c29ed6f5da43b1d76a7783d0f60609d2a670dfa96f646a3f81d0eb4907e06",
+      "finished_utc": "2026-11-25T06:22:37+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "meshes": {
+          "dragon_res3": {
+            "path": "external/3d/dragon_res3.obj.txt",
+            "set": "large",
+            "tier": false,
+            "fovy": 45.0,
+            "triangles": 47794,
+            "units": 747,
+            "rig": [
+              -0.0058452487,
+              0.124709144,
+              -0.00461239927
+            ],
+            "unit": 0.110026173,
+            "view_centre": [
+              -0.0058452487,
+              0.124709144,
+              -0.00461239927
+            ],
+            "shell_distances": [
+              0.330078519,
+              0.660157038,
+              1.320314076
+            ],
+            "train_csv": "02_tool/views/dragon_res3_train.csv",
+            "held_csv": "02_tool/views/dragon_res3_held.csv",
+            "nearest_train_deg_min": 3.2481193492774945
+          },
+          "T100k_1": {
+            "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_1.obj",
+            "set": "large",
+            "tier": true,
+            "fovy": 45.0,
+            "table_rig": [
+              1.04999995,
+              0.5,
+              0.490914166
+            ],
+            "table_unit": 3.79344463,
+            "view_centre": [
+              1.04999995,
+              0.5,
+              0.490914166
+            ],
+            "shell_distances": [
+              7.58688927,
+              15.1737785,
+              30.3475571
+            ],
+            "held_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_1/poses.csv",
+            "held_pick": [
+              924,
+              934,
+              943,
+              953,
+              1167,
+              1177,
+              1186,
+              1196,
+              1410,
+              1420,
+              1429,
+              1439
+            ],
+            "triangles": 92507,
+            "units": 1446,
+            "rig": [
+              1.04999995,
+              0.5,
+              0.490914166
+            ],
+            "unit": 1.22009754,
+            "train_csv": "02_tool/views/T100k_1_train.csv",
+            "held_rows": "02_tool/views/T100k_1_held_rows.txt",
+            "nearest_train_deg_min": 1.7839219568287652
+          }
+        },
+        "tool": "build-variants/x179/bin/nosp_x179_curved_field.exe",
+        "tool_sha256": "62527c4e68cab9721b74f67a13c1e86dba00c8ac735d95eca2248c519b613ed0",
+        "self_check": "02_tool/self_check.log",
+        "pictures_whole": 24
+      },
+      "seconds": 7.5,
+      "metrics": {},
+      "code_sha256": "8450cc03f91835f1bb24d7bc55ac13c7506efdc8dc4ddd639a39ff9fc4cb3d0e",
+      "resume_sha256": "1a8c29ed6f5da43b1d76a7783d0f60609d2a670dfa96f646a3f81d0eb4907e06",
+      "finished_utc": "2026-11-25T06:22:44+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x179/bin/nosp_x179_curved_field.exe",
+          "sha256": "62527c4e68cab9721b74f67a13c1e86dba00c8ac735d95eca2248c519b613ed0",
+          "stage": "tool"
+        }
+      ]
+    },
+    "estimate": {
+      "outputs": {
+        "estimate_minutes": null
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "8450cc03f91835f1bb24d7bc55ac13c7506efdc8dc4ddd639a39ff9fc4cb3d0e",
+      "resume_sha256": "1a8c29ed6f5da43b1d76a7783d0f60609d2a670dfa96f646a3f81d0eb4907e06",
+      "finished_utc": "2026-11-25T06:22:44+00:00",
+      "binaries": []
+    },
+    "labels": {
+      "outputs": {
+        "labels": {
+          "dragon_res3": {
+            "train": {
+              "prefix": "04_labels/dragon_res3/train",
+              "views": 256,
+              "seconds": 0.102,
+              "mean_covered_pixels": 87867.605
+            },
+            "held": {
+              "prefix": "04_labels/dragon_res3/held",
+              "views": 12,
+              "seconds": 0.008,
+              "mean_covered_pixels": 88808.0
+            }
+          },
+          "T100k_1": {
+            "train": {
+              "prefix": "04_labels/T100k_1/train",
+              "views": 256,
+              "seconds": 0.242,
+              "mean_covered_pixels": 12388.367
+            },
+            "held": {
+              "prefix": "04_labels/T100k_1/held",
+              "views": 12,
+              "seconds": 0.015,
+              "mean_covered_pixels": 13857.083
+            }
+          }
+        },
+        "label_s_per_view_mtri": 0.011865656112510403
+      },
+      "seconds": 4.6,
+      "metrics": {},
+      "code_sha256": "8450cc03f91835f1bb24d7bc55ac13c7506efdc8dc4ddd639a39ff9fc4cb3d0e",
+      "resume_sha256": "1a8c29ed6f5da43b1d76a7783d0f60609d2a670dfa96f646a3f81d0eb4907e06",
+      "finished_utc": "2026-11-25T06:22:49+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x179/bin/nosp_x179_curved_field.exe",
+          "sha256": "62527c4e68cab9721b74f67a13c1e86dba00c8ac735d95eca2248c519b613ed0",
+          "stage": "labels"
+        }
+      ]
+    },
+    "headroom": {
+      "outputs": {
+        "headroom": "05_headroom/headroom.json",
+        "headroom_rows": [
+          {
+            "mesh": "dragon_res3",
+            "views": 12,
+            "curved_S": 0.3308002676934716,
+            "planar_S": 0.10222411915233605,
+            "mask_S": 0.37569809500843987,
+            "mask_P": 0.005383393291870152,
+            "curved_S_at_mask_P": 0.36642625704565857,
+            "delta_points": 26.045293618515377,
+            "has_headroom": true,
+            "mask_matches_curved": true,
+            "set": "large",
+            "fit_seconds": 2.629910800000001,
+            "device": "cuda"
+          },
+          {
+            "mesh": "T100k_1",
+            "views": 12,
+            "curved_S": 0.07362353707741273,
+            "planar_S": 0.028955163286752177,
+            "mask_S": 0.6867530941512954,
+            "mask_P": 0.0055426237421967745,
+            "curved_S_at_mask_P": 0.2772613939435447,
+            "delta_points": 4.565571510913967,
+            "has_headroom": false,
+            "mask_matches_curved": true,
+            "set": "large",
+            "fit_seconds": 0.9537404000000009,
+            "device": "cuda"
+          }
+        ],
+        "early_stop_notes": []
+      },
+      "seconds": 6.8,
+      "metrics": {},
+      "code_sha256": "8450cc03f91835f1bb24d7bc55ac13c7506efdc8dc4ddd639a39ff9fc4cb3d0e",
+      "resume_sha256": "1a8c29ed6f5da43b1d76a7783d0f60609d2a670dfa96f646a3f81d0eb4907e06",
+      "finished_utc": "2026-11-25T06:22:56+00:00",
+      "binaries": []
+    },
+    "train": {
+      "outputs": {
+        "models": {
+          "dragon_res3": {
+            "1337": {
+              "dir": "06_train/dragon_res3/seed1337",
+              "files": {
+                "atlas": "06_train/dragon_res3/seed1337/atlas.x179f.bin",
+                "one_set": "06_train/dragon_res3/seed1337/one_set.x179f.bin",
+                "hyper": "06_train/dragon_res3/seed1337/hyper.x179f.bin",
+                "mask": "06_train/dragon_res3/seed1337/mask.x179m.bin"
+              },
+              "metrics": {
+                "atlas": {
+                  "hidden_pixel_share_median": 0.0,
+                  "hidden_pixel_share_p95": 0.0,
+                  "skipped_share_median": 0.025012263742605685,
+                  "auc_median": 0.8854185210650956,
+                  "tau": -4.777558538545135,
+                  "val_median_P": 0.0005991689744072226,
+                  "val_p95_P": 0.016993840710791262,
+                  "val_p99_P": 0.024051766006106232,
+                  "bytes": 242148
+                },
+                "one_set": {
+                  "hidden_pixel_share_median": 0.0011424258247522238,
+                  "hidden_pixel_share_p95": 0.004295658022693497,
+                  "skipped_share_median": 0.04717465345023326,
+                  "auc_median": 0.8025260660199944,
+                  "tau": -0.4480798306297183,
+                  "val_median_P": 0.002046607660311669,
+                  "val_p95_P": 0.016031624685089153,
+                  "val_p99_P": 0.04547942110357418,
+                  "bytes": 9336
+                },
+                "hyper": {
+                  "hidden_pixel_share_median": 0.0,
+                  "hidden_pixel_share_p95": 0.001233855155031674,
+                  "skipped_share_median": 0.043096813023374245,
+                  "auc_median": 0.9471230902215795,
+                  "tau": -1.8685944357963458,
+                  "val_median_P": 0.00037943898651854335,
+                  "val_p95_P": 0.01875411634738339,
+                  "val_p99_P": 0.03077596709687833,
+                  "bytes": 93308
+                },
+                "mask": {
+                  "hidden_pixel_share_median": 0.004460764323317622,
+                  "skipped_share_median": 0.3681998749579185,
+                  "bytes": 24252
+                }
+              },
+              "seconds": {
+                "atlas": 0.9547216000000027,
+                "one_set": 1.9092477999999993,
+                "hyper": 5.252926100000003
+              },
+              "blend_vs_exact": {
+                "atlas_skipped_share": 0.025012263742605685,
+                "exact_per_view_skipped_share": 0.3308002676934716
+              },
+              "density": {
+                "groups": [
+                  {
+                    "group": "near",
+                    "views": 4,
+                    "angle_deg_mean": 5.480740694683178,
+                    "hidden_pixel_share_mean": 0.0,
+                    "skipped_share_mean": 0.050314496213200166
+                  },
+                  {
+                    "group": "middle",
+                    "views": 4,
+                    "angle_deg_mean": 10.084590350875484,
+                    "hidden_pixel_share_mean": 0.0,
+                    "skipped_share_mean": 0.038556829584125894
+                  },
+                  {
+                    "group": "far",
+                    "views": 4,
+                    "angle_deg_mean": 12.027272590019782,
+                    "hidden_pixel_share_mean": 0.0,
+                    "skipped_share_mean": 0.007597699623606682
+                  }
+                ],
+                "grows_with_distance": false,
+                "angle_deg_median": 9.907772795076214
+              },
+              "device": "cuda"
+            }
+          },
+          "T100k_1": {
+            "1337": {
+              "dir": "06_train/T100k_1/seed1337",
+              "files": {
+                "atlas": "06_train/T100k_1/seed1337/atlas.x179f.bin",
+                "one_set": "06_train/T100k_1/seed1337/one_set.x179f.bin",
+                "hyper": "06_train/T100k_1/seed1337/hyper.x179f.bin",
+                "mask": "06_train/T100k_1/seed1337/mask.x179m.bin"
+              },
+              "metrics": {
+                "atlas": {
+                  "hidden_pixel_share_median": 0.0,
+                  "hidden_pixel_share_p95": 0.0,
+                  "skipped_share_median": 0.0,
+                  "auc_median": 0.8404938163396345,
+                  "tau": -4.256278768677534,
+                  "val_median_P": 0.0,
+                  "val_p95_P": 0.01844715642208723,
+                  "val_p99_P": 0.023134645821794315,
+                  "bytes": 242148
+                },
+                "one_set": {
+                  "hidden_pixel_share_median": 0.0,
+                  "hidden_pixel_share_p95": 0.010896884055462448,
+                  "skipped_share_median": 0.001066351189706453,
+                  "auc_median": 0.803623898202695,
+                  "tau": -1.1587406186908191,
+                  "val_median_P": 0.0,
+                  "val_p95_P": 0.018893564546132245,
+                  "val_p99_P": 0.03515769928725581,
+                  "bytes": 9336
+                },
+                "hyper": {
+                  "hidden_pixel_share_median": 0.0007632355244820124,
+                  "hidden_pixel_share_p95": 0.012023469499568482,
+                  "skipped_share_median": 0.03295199749258625,
+                  "auc_median": 0.9134191680266157,
+                  "tau": -1.2220964816685058,
+                  "val_median_P": 0.002417533200068656,
+                  "val_p95_P": 0.01841389720407045,
+                  "val_p99_P": 0.03454084129919453,
+                  "bytes": 93308
+                },
+                "mask": {
+                  "hidden_pixel_share_median": 0.005151548654875334,
+                  "skipped_share_median": 0.6823823927974008,
+                  "bytes": 43964
+                }
+              },
+              "seconds": {
+                "atlas": 1.065979800000001,
+                "one_set": 2.127785799999998,
+                "hyper": 5.751390799999999
+              },
+              "blend_vs_exact": {
+                "atlas_skipped_share": 0.0,
+                "exact_per_view_skipped_share": 0.07362353707741273
+              },
+              "density": {
+                "groups": [
+                  {
+                    "group": "near",
+                    "views": 4,
+                    "angle_deg_mean": 4.6953663352674955,
+                    "hidden_pixel_share_mean": 0.0,
+                    "skipped_share_mean": 0.0
+                  },
+                  {
+                    "group": "middle",
+                    "views": 4,
+                    "angle_deg_mean": 9.141420940638499,
+                    "hidden_pixel_share_mean": 0.0,
+                    "skipped_share_mean": 0.0
+                  },
+                  {
+                    "group": "far",
+                    "views": 4,
+                    "angle_deg_mean": 12.952076168216259,
+                    "hidden_pixel_share_mean": 0.0,
+                    "skipped_share_mean": 0.0
+                  }
+                ],
+                "grows_with_distance": false,
+                "angle_deg_median": 8.66405089625544
+              },
+              "device": "cuda"
+            }
+          }
+        },
+        "fit_s_per_view_kunit": 0.0044983628286610275,
+        "fit_step_lines": {
+          "atlas": [
+            0.0032044430464473533,
+            6.592236826636637e-07
+          ],
+          "one_set": [
+            0.005845200837459376,
+            3.592080450991707e-06
+          ],
+          "hyper": [
+            0.008314786307870208,
+            3.476554369306081e-06
+          ]
+        },
+        "fit_step_probe": {
+          "views": 1792,
+          "units": 4096,
+          "D": 256,
+          "steps": 8,
+          "device": "cuda",
+          "step_seconds": {
+            "atlas": 0.008040212500000088,
+            "one_set": 0.03220935416666659,
+            "hyper": 0.033829645833333366
+          }
+        },
+        "train_device": "cuda",
+        "train_device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+        "density_sparse": []
+      },
+      "seconds": 27.2,
+      "metrics": {},
+      "code_sha256": "8450cc03f91835f1bb24d7bc55ac13c7506efdc8dc4ddd639a39ff9fc4cb3d0e",
+      "resume_sha256": "1a8c29ed6f5da43b1d76a7783d0f60609d2a670dfa96f646a3f81d0eb4907e06",
+      "finished_utc": "2026-11-25T06:23:23+00:00",
+      "binaries": []
+    },
+    "check": {
+      "outputs": {
+        "checks": "07_check/checks.json",
+        "models_checked": 6,
+        "pictures": 81,
+        "shots": "07_check/shots.txt"
+      },
+      "seconds": 11.0,
+      "metrics": {},
+      "code_sha256": "8450cc03f91835f1bb24d7bc55ac13c7506efdc8dc4ddd639a39ff9fc4cb3d0e",
+      "resume_sha256": "1a8c29ed6f5da43b1d76a7783d0f60609d2a670dfa96f646a3f81d0eb4907e06",
+      "finished_utc": "2026-11-25T06:23:34+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x179/bin/nosp_x179_curved_field.exe",
+          "sha256": "62527c4e68cab9721b74f67a13c1e86dba00c8ac735d95eca2248c519b613ed0",
+          "stage": "check"
+        }
+      ]
+    },
+    "probe": {
+      "outputs": {
+        "probe": "08_probe/probe.json",
+        "probe_rows": [
+          {
+            "mesh": "dragon_res3",
+            "D": 256,
+            "whole_ns": 11644.65,
+            "cached_ns": 18761.45,
+            "nocache_ns": 53177.5,
+            "hit_rate": 0.8984375,
+            "rescoring_ns": 38306.560000000005
+          },
+          {
+            "mesh": "T100k_1",
+            "D": 256,
+            "whole_ns": 27124.9,
+            "cached_ns": 32129.15,
+            "nocache_ns": 66485.7,
+            "hit_rate": 0.89453125,
+            "rescoring_ns": 38407.322270742356
+          }
+        ],
+        "early_stop_notes": []
+      },
+      "seconds": 5.3,
+      "metrics": {},
+      "code_sha256": "8450cc03f91835f1bb24d7bc55ac13c7506efdc8dc4ddd639a39ff9fc4cb3d0e",
+      "resume_sha256": "1a8c29ed6f5da43b1d76a7783d0f60609d2a670dfa96f646a3f81d0eb4907e06",
+      "finished_utc": "2026-11-25T06:23:39+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x179/bin/nosp_x179_curved_field.exe",
+          "sha256": "62527c4e68cab9721b74f67a13c1e86dba00c8ac735d95eca2248c519b613ed0",
+          "stage": "probe"
+        }
+      ]
+    },
+    "timing": {
+      "outputs": {
+        "runs": {
+          "dragon_res3_seed1337": {
+            "samples": "09_timing/runs/dragon_res3_seed1337_samples.csv",
+            "stats": "09_timing/runs/dragon_res3_seed1337_stats.csv",
+            "log": "09_timing/logs/dragon_res3_seed1337.log",
+            "mesh": "dragon_res3",
+            "seed": 1337,
+            "arms": [
+              "whole",
+              "whole_b",
+              "whole_orig",
+              "whole_mdi",
+              "field",
+              "field_compute",
+              "field_lru",
+              "field_wide",
+              "field_nocache",
+              "field_cpu",
+              "one_set",
+              "hyper",
+              "stored_mask"
+            ],
+            "views": 12,
+            "wall_s": 11.612,
+            "rounds_ms": 8658.4,
+            "stats_ms": 1899.4
+          },
+          "T100k_1_seed1337": {
+            "samples": "09_timing/runs/T100k_1_seed1337_samples.csv",
+            "stats": "09_timing/runs/T100k_1_seed1337_stats.csv",
+            "log": "09_timing/logs/T100k_1_seed1337.log",
+            "mesh": "T100k_1",
+            "seed": 1337,
+            "arms": [
+              "whole",
+              "whole_b",
+              "whole_orig",
+              "whole_mdi",
+              "field",
+              "field_compute",
+              "field_lru",
+              "field_wide",
+              "field_nocache",
+              "field_cpu",
+              "one_set",
+              "hyper",
+              "stored_mask",
+              "table145"
+            ],
+            "views": 12,
+            "wall_s": 16.591,
+            "rounds_ms": 13115.9,
+            "stats_ms": 2130.5
+          }
+        },
+        "guard_report": "09_timing/guard_report.json"
+      },
+      "seconds": 28.2,
+      "metrics": {},
+      "code_sha256": "8450cc03f91835f1bb24d7bc55ac13c7506efdc8dc4ddd639a39ff9fc4cb3d0e",
+      "resume_sha256": "1a8c29ed6f5da43b1d76a7783d0f60609d2a670dfa96f646a3f81d0eb4907e06",
+      "finished_utc": "2026-11-25T06:24:07+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x179/bin/nosp_x179_curved_field.exe",
+          "sha256": "62527c4e68cab9721b74f67a13c1e86dba00c8ac735d95eca2248c519b613ed0",
+          "stage": "timing"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "scores": "10_score/scores.json"
+      },
+      "seconds": 0.2,
+      "metrics": {},
+      "code_sha256": "8450cc03f91835f1bb24d7bc55ac13c7506efdc8dc4ddd639a39ff9fc4cb3d0e",
+      "resume_sha256": "1a8c29ed6f5da43b1d76a7783d0f60609d2a670dfa96f646a3f81d0eb4907e06",
+      "finished_utc": "2026-11-25T06:24:07+00:00",
+      "binaries": []
+    }
+  }
+}

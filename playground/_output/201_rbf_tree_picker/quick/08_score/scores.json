@@ -1,0 +1,266 @@
+{
+ "high_depth_complexity": {
+  "ratios_vs_sah": {
+   "knn75": 0.9336216587934638,
+   "knn_refit": 0.9540267809242989,
+   "knn_refit_all": 0.9336216587934638,
+   "linear": 1.000528322637932,
+   "mlp188": 0.9990805461255535,
+   "rbf_top8": 1.0255594179182137,
+   "rbf_seed1337": 1.0255594179182137,
+   "oracle": 0.8235713474878298,
+   "plain": 1.0125318338902476
+  },
+  "reference": "knn75",
+  "reference_ratio": 0.9336216587934638,
+  "worst_seed": 1337,
+  "picker_worst_ratio": 1.0255594179182137,
+  "per_seed": {
+   "1337": {
+    "ratio": 1.0255594179182137,
+    "diff_vs_reference": {
+     "ratio_a": 1.0255594179182137,
+     "ratio_b": 0.9336216587934638,
+     "diff": 0.09193775912474988,
+     "lower": 0.07950617146031153,
+     "upper": 0.10484243785112511,
+     "resamples": 10000,
+     "level": 0.95
+    },
+    "row": {
+     "ok": false,
+     "below_knn": false,
+     "upper_below_zero": false,
+     "gap_closed": -0.8354157115414096,
+     "gap_closed_min": 0.3,
+     "threshold_ratio": 0.9006065654017736
+    },
+    "ok": false
+   }
+  },
+  "unit_ok": false,
+  "claim_upper_max": 0.10484243785112511,
+  "claim_gap_closed_min": -0.8354157115414096,
+  "latency": {
+   "rbf_full": {
+    "queries": 216,
+    "samples": 600,
+    "p50_us": 1.170313,
+    "p95_us": 1.188281,
+    "mean_us": 1.168998
+   },
+   "rbf_top8": {
+    "queries": 216,
+    "samples": 600,
+    "p50_us": 0.888281,
+    "p95_us": 0.905469,
+    "mean_us": 0.886427
+   }
+  },
+  "knn_latency": {
+   "knn": {
+    "queries": 216,
+    "samples": 648,
+    "p50_us": 6.7043,
+    "p95_us": 6.957,
+    "mean_us": 6.7016
+   },
+   "features4": {
+    "queries": 216,
+    "samples": 648,
+    "p50_us": 0.0035,
+    "p95_us": 0.0035,
+    "mean_us": 0.0036
+   }
+  },
+  "knn_source": "measured here, by idea 188's native tool on these queries",
+  "agreement_top8_vs_full": 1.0,
+  "counted_cost_per_view": {
+   "knn75": 33068.48177244266,
+   "knn_refit": 33791.2225131834,
+   "knn_refit_all": 33068.48177244266,
+   "linear": 35438.287327998216,
+   "mlp188": 35387.00770015408,
+   "rbf_top8": 36324.87806871644,
+   "rbf_seed1337": 36324.87806871644
+  },
+  "counted_sah_per_view": 35419.57436503525,
+  "fresh_views": 216,
+  "fresh_directions": 36,
+  "K": 32
+ },
+ "elongated_diagonal": {
+  "ratios_vs_sah": {
+   "knn75": 0.9852082602990097,
+   "knn_refit": 0.9877048760385874,
+   "knn_refit_all": 0.9867952166962998,
+   "linear": 1.0092502706206712,
+   "mlp188": 0.98452641836242,
+   "rbf_top8": 0.9865602033529908,
+   "rbf_seed1337": 0.9865602033529908,
+   "oracle": 0.979418520884515,
+   "plain": 0.9869252223026167
+  },
+  "reference": "knn75",
+  "reference_ratio": 0.9852082602990097,
+  "worst_seed": 1337,
+  "picker_worst_ratio": 0.9865602033529908,
+  "per_seed": {
+   "1337": {
+    "ratio": 0.9865602033529908,
+    "diff_vs_reference": {
+     "ratio_a": 0.9865602033529908,
+     "ratio_b": 0.9852082602990097,
+     "diff": 0.0013519430539811195,
+     "lower": -0.00022917531549323457,
+     "upper": 0.002892037745545477,
+     "resamples": 10000,
+     "level": 0.95
+    },
+    "row": {
+     "ok": true,
+     "diff": 0.0013519430539811195,
+     "limit": 0.002
+    },
+    "ok": true
+   }
+  },
+  "unit_ok": true,
+  "claim_upper_max": null,
+  "claim_gap_closed_min": null,
+  "latency": {
+   "rbf_full": {
+    "queries": 216,
+    "samples": 600,
+    "p50_us": 1.167969,
+    "p95_us": 1.189453,
+    "mean_us": 1.170613
+   },
+   "rbf_top8": {
+    "queries": 216,
+    "samples": 600,
+    "p50_us": 0.798438,
+    "p95_us": 0.826562,
+    "mean_us": 0.805298
+   }
+  },
+  "knn_latency": {
+   "knn": {
+    "queries": 216,
+    "samples": 648,
+    "p50_us": 7.4348,
+    "p95_us": 8.2047,
+    "mean_us": 7.5337
+   },
+   "features4": {
+    "queries": 216,
+    "samples": 648,
+    "p50_us": 0.0035,
+    "p95_us": 0.0035,
+    "mean_us": 0.0035
+   }
+  },
+  "knn_source": "measured here, by idea 188's native tool on these queries",
+  "agreement_top8_vs_full": 1.0,
+  "counted_cost_per_view": {
+   "knn75": 19268.296414713066,
+   "knn_refit": 19317.12419462756,
+   "knn_refit_all": 19299.333452761173,
+   "linear": 19738.500126913743,
+   "mlp188": 19254.9612316136,
+   "rbf_top8": 19294.737158817272,
+   "rbf_seed1337": 19294.737158817272
+  },
+  "counted_sah_per_view": 19557.58715306057,
+  "fresh_views": 216,
+  "fresh_directions": 36,
+  "K": 32
+ },
+ "ellipsoid_cluster": {
+  "ratios_vs_sah": {
+   "knn75": 0.9802683618519066,
+   "knn_refit": 0.9890886328873797,
+   "knn_refit_all": 0.9849942222871573,
+   "linear": 0.9914966893358379,
+   "mlp188": 0.97989973137961,
+   "rbf_top8": 0.9680743836610701,
+   "rbf_seed1337": 0.9682074753962914,
+   "oracle": 0.9653618248169539,
+   "plain": 0.9969267480141687
+  },
+  "reference": "knn75",
+  "reference_ratio": 0.9802683618519066,
+  "worst_seed": 1337,
+  "picker_worst_ratio": 0.9682074753962914,
+  "per_seed": {
+   "1337": {
+    "ratio": 0.9682074753962914,
+    "diff_vs_reference": {
+     "ratio_a": 0.9682074753962914,
+     "ratio_b": 0.9802683618519066,
+     "diff": -0.012060886455615205,
+     "lower": -0.015130451128989416,
+     "upper": -0.009064773804024503,
+     "resamples": 10000,
+     "level": 0.95
+    },
+    "row": {
+     "ok": true,
+     "diff": -0.012060886455615205,
+     "limit": 0.002
+    },
+    "ok": true
+   }
+  },
+  "unit_ok": true,
+  "claim_upper_max": null,
+  "claim_gap_closed_min": null,
+  "latency": {
+   "rbf_full": {
+    "queries": 216,
+    "samples": 600,
+    "p50_us": 1.110547,
+    "p95_us": 1.138672,
+    "mean_us": 1.109026
+   },
+   "rbf_top8": {
+    "queries": 216,
+    "samples": 600,
+    "p50_us": 0.804297,
+    "p95_us": 0.833203,
+    "mean_us": 0.805207
+   }
+  },
+  "knn_latency": {
+   "knn": {
+    "queries": 216,
+    "samples": 648,
+    "p50_us": 7.066,
+    "p95_us": 7.9383,
+    "mean_us": 7.2076
+   },
+   "features4": {
+    "queries": 216,
+    "samples": 648,
+    "p50_us": 0.0035,
+    "p95_us": 0.0035,
+    "mean_us": 0.0035
+   }
+  },
+  "knn_source": "measured here, by idea 188's native tool on these queries",
+  "agreement_top8_vs_full": 0.9907407407407407,
+  "counted_cost_per_view": {
+   "knn75": 34535.34844006653,
+   "knn_refit": 34846.09103403379,
+   "knn_refit_all": 34701.8428850185,
+   "linear": 34930.92807636548,
+   "mlp188": 34522.36140273898,
+   "rbf_top8": 34105.74844267854,
+   "rbf_seed1337": 34110.43733158818
+  },
+  "counted_sah_per_view": 35230.503996704465,
+  "fresh_views": 216,
+  "fresh_directions": 36,
+  "K": 32
+ }
+}

@@ -1,0 +1,179 @@
+{
+  "idea": "196_mip_residency_fair_baseline",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "idea 196: winner 192 re-timed against a feedback baseline written for speed (plan_196 section 3). On the coarse camera path (113's stored walk), the learned residency decision plus its stall uploads, against feedback_fast (the same plan rule as 192's feedback, float32 score, bucket plan step, whose plans equal 192's feedback on every row), at the same 1 % byte budget, timed by idea 196's tool on the RTX 3080 with the laptop on mains in the Turbo power plan. Per round the sum of decide and stall; the median of that sum per view gives the pooled ratio, with 3 model seeds x 3 fresh texture seeds per mesh (the worst of the 9 per mesh, then the median over 3 meshes per tier) and a 95 % bootstrap over the 36 direction ids. PASS needs the ratio below 1 and the CI upper end below 1 for every tier. The A/A control (feedback_fast timed against its twin) must be within 1.5 % on the ratio and on the half-width. Reported only: 192's feedback over feedback_fast, the learned arm over 192's feedback, prefetch time and bytes, the total with prefetch, and the time by part. A failed control, a parity failure, power not Turbo, a missing tier or a NaN ratio give INCOMPLETE. 192 is not edited.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "ratio_median_T100k": 2.099498494,
+    "ci_upper_T100k": 2.197586857,
+    "feedback_over_fast_T100k": 2.409099617
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "quick run: one combination, 36 scored views, 3 timed rounds: the wiring ran; never a verdict",
+  "finished_utc": "2026-11-26T13:21:54+00:00",
+  "provenance": {
+    "flow_sha256": "c496e0d6e4aa84c28e456f86d9c4e08d6dff44fcf86c143098aed0a00a4fbcf6",
+    "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "5a1cdf4315d74f16e01ea8e66a2b41f7bdf8f3461722e134c1ea020a6c16de30",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "power_guard.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "9a96e0b1437c6d9635c28b840a857a8aa0218735",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x196/bin/nosp_x196_mip_fair.exe",
+        "sha256": "ac697000a83fdcc07836236afa691c3e7e57fd7bfaf5c05736d2cd734bd7b956",
+        "stage": "self_check"
+      },
+      {
+        "path": "build-variants/x196/bin/nosp_x196_mip_fair.exe",
+        "sha256": "ac697000a83fdcc07836236afa691c3e7e57fd7bfaf5c05736d2cd734bd7b956",
+        "stage": "parity"
+      },
+      {
+        "path": "build-variants/x196/bin/nosp_x196_mip_fair.exe",
+        "sha256": "ac697000a83fdcc07836236afa691c3e7e57fd7bfaf5c05736d2cd734bd7b956",
+        "stage": "timing_coarse"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "7781196e98fe621503efdf7640a916203741d6cf4696e11f99f0cd7473a69a9f",
+        "resume_sha256": "90c930308249e54cb1ec10c0c405b1e6b751fd37f58e71cd7b0de2de54c45695",
+        "finished_utc": "2026-11-26T13:21:41+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "7781196e98fe621503efdf7640a916203741d6cf4696e11f99f0cd7473a69a9f",
+        "resume_sha256": "90c930308249e54cb1ec10c0c405b1e6b751fd37f58e71cd7b0de2de54c45695",
+        "finished_utc": "2026-11-26T13:21:41+00:00"
+      },
+      {
+        "name": "self_check",
+        "status": "ran",
+        "code_sha256": "7781196e98fe621503efdf7640a916203741d6cf4696e11f99f0cd7473a69a9f",
+        "resume_sha256": "90c930308249e54cb1ec10c0c405b1e6b751fd37f58e71cd7b0de2de54c45695",
+        "finished_utc": "2026-11-26T13:21:41+00:00"
+      },
+      {
+        "name": "parity",
+        "status": "ran",
+        "code_sha256": "7781196e98fe621503efdf7640a916203741d6cf4696e11f99f0cd7473a69a9f",
+        "resume_sha256": "90c930308249e54cb1ec10c0c405b1e6b751fd37f58e71cd7b0de2de54c45695",
+        "finished_utc": "2026-11-26T13:21:41+00:00"
+      },
+      {
+        "name": "timing_coarse",
+        "status": "ran",
+        "code_sha256": "7781196e98fe621503efdf7640a916203741d6cf4696e11f99f0cd7473a69a9f",
+        "resume_sha256": "90c930308249e54cb1ec10c0c405b1e6b751fd37f58e71cd7b0de2de54c45695",
+        "finished_utc": "2026-11-26T13:21:46+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "7781196e98fe621503efdf7640a916203741d6cf4696e11f99f0cd7473a69a9f",
+        "resume_sha256": "90c930308249e54cb1ec10c0c405b1e6b751fd37f58e71cd7b0de2de54c45695",
+        "finished_utc": "2026-11-26T13:21:46+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "7781196e98fe621503efdf7640a916203741d6cf4696e11f99f0cd7473a69a9f",
+        "resume_sha256": "90c930308249e54cb1ec10c0c405b1e6b751fd37f58e71cd7b0de2de54c45695",
+        "finished_utc": "2026-11-26T13:21:46+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "tier",
+      "criteria": [
+        {
+          "metric": "ratio_median",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every tier",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "feedback_fast: 192's feedback plan rule written for speed (float32, bucket plan step, plans equal to 192's feedback), timed twice as the A/A control",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per tier, coarse path: the median over the tier's 3 meshes of each mesh's worst-of-9 pooled ratio of the per-round sum (decide + stall) of the learned arms over feedback_fast, with its 95 % bootstrap CI over the 36 direction ids",
+      "describe": "every tier: ratio_median < 1 and ci_upper < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": [
+      {
+        "unit": "T100k_1",
+        "texture_seeds": [
+          20280100,
+          20280200,
+          20280300
+        ],
+        "model_seeds": [
+          1337,
+          2024,
+          7
+        ],
+        "model_sha256": {
+          "20280100|model1337": "0f70cda91bcd1138a8a08ca113ce0373c33010cfc81a4c7429ab5c8530d283b9",
+          "20280100|model2024": "3ded6b6cdfda20b046fb79a28ec4df039a45497290a1a74717ca17c59ce3aafe",
+          "20280100|model7": "823eedcd9f08173fa8d53a234b78bdd455a73b6e196a5c5a26d4824d2d01d517"
+        }
+      }
+    ]
+  }
+}

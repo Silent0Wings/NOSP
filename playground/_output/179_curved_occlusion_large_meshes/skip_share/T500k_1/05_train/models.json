@@ -1,0 +1,90 @@
+{
+ "T500k_1": {
+  "1337": {
+   "dir": "05_train/T500k_1/seed1337",
+   "files": {
+    "atlas": "05_train/T500k_1/seed1337/atlas.x179f.bin",
+    "one_set": "05_train/T500k_1/seed1337/one_set.x179f.bin",
+    "hyper": "05_train/T500k_1/seed1337/hyper.x179f.bin",
+    "mask": "05_train/T500k_1/seed1337/mask.x179m.bin"
+   },
+   "metrics": {
+    "atlas": {
+     "hidden_pixel_share_median": 1.760377424919903e-05,
+     "hidden_pixel_share_p95": 0.003605536956002611,
+     "skipped_share_median": 0.030340232489735677,
+     "auc_median": 0.8596869871077034,
+     "tau": -1.5450583404757505,
+     "val_median_P": 0.002040908020548296,
+     "val_p95_P": 0.01950269706354292,
+     "val_p99_P": 0.03317876568442995,
+     "bytes": 1879140
+    },
+    "one_set": {
+     "hidden_pixel_share_median": 0.0,
+     "hidden_pixel_share_p95": 0.01737129274204453,
+     "skipped_share_median": 0.0,
+     "auc_median": 0.6333310915308625,
+     "tau": -1.0234056326274537,
+     "val_median_P": 0.0,
+     "val_p95_P": 0.01739177518038188,
+     "val_p99_P": 0.03594057639598433,
+     "bytes": 9336
+    },
+    "hyper": {
+     "hidden_pixel_share_median": 0.0006123217523216694,
+     "hidden_pixel_share_p95": 0.008904859221327258,
+     "skipped_share_median": 0.029782906279522625,
+     "auc_median": 0.8346316394956126,
+     "tau": -1.2285316368371773,
+     "val_median_P": 0.002429654177716117,
+     "val_p95_P": 0.016745418012804596,
+     "val_p99_P": 0.033193209904395206,
+     "bytes": 93308
+    },
+    "mask": {
+     "hidden_pixel_share_median": 0.05014393981933847,
+     "skipped_share_median": 0.7451867650956909,
+     "bytes": 1433660
+    }
+   },
+   "seconds": {
+    "atlas": 3.5216712,
+    "one_set": 12.301251100000002,
+    "hyper": 25.5694746
+   },
+   "blend_vs_exact": {
+    "atlas_skipped_share": 0.030340232489735677,
+    "exact_per_view_skipped_share": 0.13458520705517826
+   },
+   "density": {
+    "groups": [
+     {
+      "group": "near",
+      "views": 36,
+      "angle_deg_mean": 1.759494387070186,
+      "hidden_pixel_share_mean": 0.0005565839886041156,
+      "skipped_share_mean": 0.06378636842015104
+     },
+     {
+      "group": "middle",
+      "views": 36,
+      "angle_deg_mean": 3.2576061336951687,
+      "hidden_pixel_share_mean": 0.0005951052996130193,
+      "skipped_share_mean": 0.07904570205530143
+     },
+     {
+      "group": "far",
+      "views": 36,
+      "angle_deg_mean": 4.797176775212317,
+      "hidden_pixel_share_mean": 0.0008661921176119181,
+      "skipped_share_mean": 0.03854291081334026
+     }
+    ],
+    "grows_with_distance": false,
+    "angle_deg_median": 3.276647171229984
+   },
+   "device": "cuda"
+  }
+ }
+}

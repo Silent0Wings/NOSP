@@ -1,0 +1,278 @@
+{
+  "fingerprint": "1c9723f479e35869",
+  "config_fingerprint": "40a0fbfaff66ffda",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": {
+          "quick_pair": {
+            "triangles": 1160,
+            "tier": "quick",
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/quick/07_prepare/quick_pair/groups.csv"
+          }
+        },
+        "order": [
+          "quick_pair"
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+      "resume_sha256": "b15928eb23122b439c61811198ed114e2aa6be3d820ce98af29f7916bd969146",
+      "finished_utc": "2026-11-25T23:44:31+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+        "self_check_log": "02_tool/self_check.log"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+      "resume_sha256": "b15928eb23122b439c61811198ed114e2aa6be3d820ce98af29f7916bd969146",
+      "finished_utc": "2026-11-25T23:44:31+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+          "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+          "stage": "tool"
+        }
+      ]
+    },
+    "tree": {
+      "outputs": {
+        "trees": {
+          "quick_pair": {
+            "npz": "03_tree/quick_pair/tree.npz",
+            "bin": "03_tree/quick_pair/tree.bin",
+            "groups": 29,
+            "nodes": 57,
+            "candidates": 28
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+      "resume_sha256": "b15928eb23122b439c61811198ed114e2aa6be3d820ce98af29f7916bd969146",
+      "finished_utc": "2026-11-25T23:44:31+00:00",
+      "binaries": []
+    },
+    "motion": {
+      "outputs": {
+        "motions": {
+          "quick_pair": {
+            "file": "04_motion/quick_pair/motion.bin",
+            "paths": 32,
+            "frames": 32
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+      "resume_sha256": "b15928eb23122b439c61811198ed114e2aa6be3d820ce98af29f7916bd969146",
+      "finished_utc": "2026-11-25T23:44:32+00:00",
+      "binaries": []
+    },
+    "dump": {
+      "outputs": {
+        "dumped": {
+          "quick_pair": {
+            "rows": "05_dump/quick_pair/dump_rows.csv"
+          }
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+      "resume_sha256": "b15928eb23122b439c61811198ed114e2aa6be3d820ce98af29f7916bd969146",
+      "finished_utc": "2026-11-25T23:44:32+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+          "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+          "stage": "dump"
+        }
+      ]
+    },
+    "train": {
+      "outputs": {
+        "trained": {
+          "quick_pair": {
+            "seeds": {
+              "1337": {
+                "weights": "06_train/quick_pair/seed1337.bin",
+                "grid": [
+                  0.0018994490383192897,
+                  0.015203435704204512,
+                  0.030517106915285766,
+                  0.051238793401357445,
+                  0.060596816605006855
+                ],
+                "best_step": 2819,
+                "val_loss": 0.0015866404864937067,
+                "steps_run": 3000,
+                "reached_max_steps": true
+              }
+            },
+            "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+            "train_rows": 32256
+          }
+        }
+      },
+      "seconds": 12.7,
+      "metrics": {},
+      "code_sha256": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+      "resume_sha256": "b15928eb23122b439c61811198ed114e2aa6be3d820ce98af29f7916bd969146",
+      "finished_utc": "2026-11-25T23:44:44+00:00",
+      "binaries": []
+    },
+    "headroom": {
+      "outputs": {
+        "gains_pct": {
+          "quick_pair": 100.0
+        },
+        "best_ratio": {
+          "quick_pair": 1.35
+        },
+        "median_gain_pct": 100.0
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+      "resume_sha256": "b15928eb23122b439c61811198ed114e2aa6be3d820ce98af29f7916bd969146",
+      "finished_utc": "2026-11-25T23:44:44+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+          "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+          "stage": "headroom"
+        }
+      ]
+    },
+    "calibrate": {
+      "outputs": {
+        "chosen": {
+          "quick_pair": {
+            "growth": {
+              "tau": 3.0,
+              "time_ratio": 1.0054157750355868,
+              "sah_ratio": 0.9871740940821461,
+              "grid": [
+                1.05,
+                1.1,
+                1.2,
+                1.35,
+                1.5,
+                1.75,
+                2.0,
+                2.5,
+                3.0
+              ],
+              "time_ratios": [
+                2.965153329122635,
+                2.3219110285730444,
+                1.8371166771934124,
+                1.500042421214378,
+                1.2857634404547553,
+                1.183782841090131,
+                1.10218799196825,
+                1.007649958992826,
+                1.0054157750355868
+              ],
+              "sah_ratios": [
+                0.9903876556392319,
+                0.9924452546646501,
+                0.9940446722734118,
+                0.9910881797666561,
+                0.9943018466269967,
+                0.9952681398680148,
+                0.9908718896302977,
+                0.987967374626504,
+                0.9871740940821461
+              ]
+            },
+            "learned_s1337": {
+              "tau": 0.060596816605006855,
+              "time_ratio": 5.8655954524458185,
+              "sah_ratio": 0.9871740940821461,
+              "grid": [
+                0.0018994490383192897,
+                0.015203435704204512,
+                0.030517106915285766,
+                0.051238793401357445,
+                0.060596816605006855
+              ],
+              "time_ratios": [
+                12.652344007767796,
+                7.038320496988094,
+                6.048963508328699,
+                5.867490266688034,
+                5.8655954524458185
+              ],
+              "sah_ratios": [
+                0.9824132284893776,
+                0.9885054548412311,
+                0.9867893048212911,
+                0.9871740940821461,
+                0.9871740940821461
+              ]
+            }
+          }
+        }
+      },
+      "seconds": 25.1,
+      "metrics": {},
+      "code_sha256": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+      "resume_sha256": "b15928eb23122b439c61811198ed114e2aa6be3d820ce98af29f7916bd969146",
+      "finished_utc": "2026-11-25T23:45:10+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+          "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+          "stage": "calibrate"
+        }
+      ]
+    },
+    "timing": {
+      "outputs": {
+        "timed": {
+          "quick_pair": {
+            "timing": "09_timing/quick_pair/run_timing.csv",
+            "update": "09_timing/quick_pair/run_update.csv",
+            "profile": "09_timing/quick_pair/run_profile.csv",
+            "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+          }
+        },
+        "power": {
+          "before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          }
+        }
+      },
+      "seconds": 14.5,
+      "metrics": {},
+      "code_sha256": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+      "resume_sha256": "b15928eb23122b439c61811198ed114e2aa6be3d820ce98af29f7916bd969146",
+      "finished_utc": "2026-11-25T23:45:24+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+          "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+          "stage": "timing"
+        }
+      ]
+    }
+  }
+}

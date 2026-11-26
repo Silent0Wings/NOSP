@@ -1,0 +1,110 @@
+{
+  "device": {
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+    "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+    "cuda_available": true,
+    "cpu_fallback": false,
+    "allow_cpu_env": false,
+    "device_reason": "cuda"
+  },
+  "rule": {
+    "min_epochs": 2,
+    "window": 2,
+    "patience": 2,
+    "max_epochs": 3
+  },
+  "norm_stats": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\04_train\\runs\\norm_stats.json",
+  "runs": [
+    {
+      "seed": 1337,
+      "stop": {
+        "min_epochs": 2,
+        "window": 2,
+        "patience": 2,
+        "max_epochs": 3,
+        "best_epoch": 3,
+        "stop_epoch": 3,
+        "best_smoothed": 1.0646094679832458
+      },
+      "epochs_run": 3,
+      "seconds": 0.9235859,
+      "device": "cuda",
+      "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+      "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+      "parameters": 142729,
+      "model": {
+        "hidden_width": 128,
+        "depth": 4,
+        "fourier_bands": 4,
+        "include_raw": true,
+        "offset_min": 0.0,
+        "offset_max": 1.0
+      },
+      "train_views": 270,
+      "val_views": 90,
+      "batch_size": 64,
+      "steps_per_epoch": 5,
+      "epoch_seconds": [
+        0.674341,
+        0.128843,
+        0.120281
+      ],
+      "onnx": {
+        "early": {
+          "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\04_train\\runs\\seed1337\\model_early.onnx",
+          "sha256": "9a82a7a9c7141a6501b1ea3b26454fae1d294e3b6faa09fd6ac68bc2170b1702"
+        },
+        "fixed": {
+          "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\04_train\\runs\\seed1337\\model_fixed.onnx",
+          "sha256": "b871bbd95a5300b37c93814621cbdcde11d80733b1ef2965b568aed0cc21ad49"
+        }
+      }
+    },
+    {
+      "seed": 2024,
+      "stop": {
+        "min_epochs": 2,
+        "window": 2,
+        "patience": 2,
+        "max_epochs": 3,
+        "best_epoch": 2,
+        "stop_epoch": 3,
+        "best_smoothed": 1.2181630730628967
+      },
+      "epochs_run": 3,
+      "seconds": 0.40816670000000066,
+      "device": "cuda",
+      "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+      "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+      "parameters": 142729,
+      "model": {
+        "hidden_width": 128,
+        "depth": 4,
+        "fourier_bands": 4,
+        "include_raw": true,
+        "offset_min": 0.0,
+        "offset_max": 1.0
+      },
+      "train_views": 270,
+      "val_views": 90,
+      "batch_size": 64,
+      "steps_per_epoch": 5,
+      "epoch_seconds": [
+        0.123452,
+        0.132049,
+        0.152539
+      ],
+      "onnx": {
+        "early": {
+          "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\04_train\\runs\\seed2024\\model_early.onnx",
+          "sha256": "7fecb35df2eb1e4849231bd3667c9b392014db1ee1e5330de3d8fce30076cbb8"
+        },
+        "fixed": {
+          "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\177_axis_split_near_view_holdout\\quick\\04_train\\runs\\seed2024\\model_fixed.onnx",
+          "sha256": "14b0ba1ad19e1fb8881de717d2cafad920ec6d3e0cc45012fa49d34c9b385644"
+        }
+      }
+    }
+  ]
+}

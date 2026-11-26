@@ -1,0 +1,239 @@
+{
+ "rule": "rest",
+ "rows": [
+  {
+   "unit": "quick_pair",
+   "labels_equal_113": 1.0,
+   "budget_binding": 1.0,
+   "learned_not_degenerate": 1.0
+  }
+ ],
+ "stats": {
+  "coarse": {
+   "quick": {
+    "median": -44.342465753424655,
+    "ci_lower": -80.08022409727376,
+    "ci_upper": -28.160002815473046,
+    "per_mesh": [
+     -44.342465753424655
+    ],
+    "resamples": 10000,
+    "meshes": [
+     "quick_pair"
+    ],
+    "charge_ratio_median": 3.369845030737705,
+    "charge_ratio_max": 3.369845030737705,
+    "charge_ratio_cold_max": 3.265133504023409,
+    "cap_holds": false
+   }
+  },
+  "fine": {
+   "quick": {
+    "median": -41.37434452531893,
+    "ci_lower": -67.13895615052844,
+    "ci_upper": -28.00293050858359,
+    "per_mesh": [
+     -41.37434452531893
+    ],
+    "resamples": 10000,
+    "meshes": [
+     "quick_pair"
+    ],
+    "charge_ratio_median": 1.8657115004393674,
+    "charge_ratio_max": 1.8657115004393674,
+    "charge_ratio_cold_max": 1.862075970283779,
+    "cap_holds": false
+   }
+  }
+ },
+ "parts": {
+  "coarse": {
+   "quick": {
+    "feedback": {
+     "missed_bytes": 3997696.0,
+     "prefetch_bytes": 201728.0,
+     "stall_charged_bytes": 3997696.0,
+     "charged_bytes": 4199424.0,
+     "charged_first_view_bytes": 201728.0,
+     "share_prefetch": 0.04803706413069983,
+     "share_stall": 0.9519629358693001,
+     "missed_calls_per_view": 0.0660377358490566,
+     "prefetch_calls_per_view": 0.6698113207547169,
+     "stall_calls_per_view": 0.0660377358490566,
+     "charged_calls_per_view": 0.7358490566037735,
+     "peak_resident_bytes": 1272268.8
+    },
+    "oracle": {
+     "missed_bytes": 3932160.0,
+     "prefetch_bytes": 267264.0,
+     "stall_charged_bytes": 3932160.0,
+     "charged_bytes": 4199424.0,
+     "charged_first_view_bytes": 201728.0,
+     "share_prefetch": 0.06364301389904901,
+     "share_stall": 0.936356986100951,
+     "missed_calls_per_view": 0.05660377358490566,
+     "prefetch_calls_per_view": 0.6792452830188679,
+     "stall_calls_per_view": 0.05660377358490566,
+     "charged_calls_per_view": 0.7358490566037735,
+     "peak_resident_bytes": 1272268.8
+    },
+    "distance": {
+     "missed_bytes": 4128768.0,
+     "prefetch_bytes": 431104.0,
+     "stall_charged_bytes": 4128768.0,
+     "charged_bytes": 4559872.0,
+     "charged_first_view_bytes": 201728.0,
+     "share_prefetch": 0.09454300471592185,
+     "share_stall": 0.9054569952840782,
+     "missed_calls_per_view": 0.08490566037735849,
+     "prefetch_calls_per_view": 0.7735849056603774,
+     "stall_calls_per_view": 0.08490566037735849,
+     "charged_calls_per_view": 0.8584905660377359,
+     "peak_resident_bytes": 1272268.8
+    },
+    "constant": {
+     "missed_bytes": 6291456.0,
+     "prefetch_bytes": 201728.0,
+     "stall_charged_bytes": 6291456.0,
+     "charged_bytes": 6493184.0,
+     "charged_first_view_bytes": 201728.0,
+     "share_prefetch": 0.03106765494401514,
+     "share_stall": 0.9689323450559849,
+     "missed_calls_per_view": 0.39622641509433965,
+     "prefetch_calls_per_view": 0.6698113207547169,
+     "stall_calls_per_view": 0.39622641509433965,
+     "charged_calls_per_view": 1.0660377358490567,
+     "peak_resident_bytes": 1272268.8
+    },
+    "learned": {
+     "missed_bytes": 7160149.333333333,
+     "prefetch_bytes": 4474154.666666667,
+     "stall_charged_bytes": 7160149.333333333,
+     "charged_bytes": 11634304.0,
+     "charged_first_view_bytes": 240064.0,
+     "share_prefetch": 0.3845657348017266,
+     "share_stall": 0.6154342651982734,
+     "missed_calls_per_view": 1.8144654088050316,
+     "prefetch_calls_per_view": 5.921383647798741,
+     "stall_calls_per_view": 1.8144654088050316,
+     "charged_calls_per_view": 7.735849056603773,
+     "peak_resident_bytes": 1276364.8
+    }
+   }
+  },
+  "fine": {
+   "quick": {
+    "feedback": {
+     "missed_bytes": 37289984.0,
+     "prefetch_bytes": 201728.0,
+     "stall_charged_bytes": 37289984.0,
+     "charged_bytes": 37491712.0,
+     "charged_first_view_bytes": 201728.0,
+     "share_prefetch": 0.00538060251823123,
+     "share_stall": 0.9946193974817688,
+     "missed_calls_per_view": 0.06549707602339182,
+     "prefetch_calls_per_view": 0.08304093567251462,
+     "stall_calls_per_view": 0.06549707602339182,
+     "charged_calls_per_view": 0.14853801169590644,
+     "peak_resident_bytes": 1272268.8
+    },
+    "oracle": {
+     "missed_bytes": 37224448.0,
+     "prefetch_bytes": 267264.0,
+     "stall_charged_bytes": 37224448.0,
+     "charged_bytes": 37491712.0,
+     "charged_first_view_bytes": 201728.0,
+     "share_prefetch": 0.0071286155190779235,
+     "share_stall": 0.992871384480922,
+     "missed_calls_per_view": 0.06432748538011696,
+     "prefetch_calls_per_view": 0.08421052631578947,
+     "stall_calls_per_view": 0.06432748538011696,
+     "charged_calls_per_view": 0.14853801169590644,
+     "peak_resident_bytes": 1272268.8
+    },
+    "distance": {
+     "missed_bytes": 37224448.0,
+     "prefetch_bytes": 283648.0,
+     "stall_charged_bytes": 37224448.0,
+     "charged_bytes": 37508096.0,
+     "charged_first_view_bytes": 201728.0,
+     "share_prefetch": 0.007562314013486581,
+     "share_stall": 0.9924376859865134,
+     "missed_calls_per_view": 0.06432748538011696,
+     "prefetch_calls_per_view": 0.08538011695906433,
+     "stall_calls_per_view": 0.06432748538011696,
+     "charged_calls_per_view": 0.1497076023391813,
+     "peak_resident_bytes": 1272268.8
+    },
+    "constant": {
+     "missed_bytes": 55836672.0,
+     "prefetch_bytes": 201728.0,
+     "stall_charged_bytes": 55836672.0,
+     "charged_bytes": 56038400.0,
+     "charged_first_view_bytes": 201728.0,
+     "share_prefetch": 0.0035998172681589767,
+     "share_stall": 0.996400182731841,
+     "missed_calls_per_view": 0.39649122807017545,
+     "prefetch_calls_per_view": 0.08304093567251462,
+     "stall_calls_per_view": 0.39649122807017545,
+     "charged_calls_per_view": 0.47953216374269003,
+     "peak_resident_bytes": 1272268.8
+    },
+    "learned": {
+     "missed_bytes": 57977856.0,
+     "prefetch_bytes": 4092800.0,
+     "stall_charged_bytes": 57977856.0,
+     "charged_bytes": 62070656.0,
+     "charged_first_view_bytes": 240064.0,
+     "share_prefetch": 0.06593775970403792,
+     "share_stall": 0.9340622402959621,
+     "missed_calls_per_view": 1.8888888888888888,
+     "prefetch_calls_per_view": 0.9228070175438596,
+     "stall_calls_per_view": 1.8888888888888888,
+     "charged_calls_per_view": 2.8116959064327487,
+     "peak_resident_bytes": 1276364.8
+    }
+   }
+  }
+ },
+ "largest_part": {
+  "coarse|quick|feedback": "stall",
+  "coarse|quick|learned": "stall",
+  "fine|quick|feedback": "stall",
+  "fine|quick|learned": "stall"
+ },
+ "decision_costs": {
+  "per_tier": {
+   "quick": {
+    "rows": 106,
+    "reps": 200,
+    "warmup": 20,
+    "gpu_batch1_us": {
+     "p50": 314.149999999902,
+     "p95": 358.37499999975523,
+     "n": 200
+    },
+    "cpu_batch1_us": {
+     "p50": 31.64999999993867,
+     "p95": 42.30000000049472,
+     "n": 200
+    },
+    "gpu_batched_per_view_us": {
+     "p50": 2.818867924523475,
+     "p95": 3.0505660377389416,
+     "n": 5
+    },
+    "feedback_plan_python_us": {
+     "p50": 77.05000000024498,
+     "p95": 91.97499999968883,
+     "n": 106
+    },
+    "textures": 16,
+    "combo": "quick_pair|20280100|coarse"
+   }
+  },
+  "power_plan": "Turbo",
+  "indicative": false
+ },
+ "paragraph": "Largest part: of the learned arm's charged upload bytes on the coarse path, the largest part is quick stall (61.5 %). Decision cost per view, measured (p50, Turbo read): quick: network CPU batch 1 31.6 us, GPU batch 1 314.1 us, GPU batched 2.8 us per view. The feedback plan step is Python, not the C++ tool, and is not added to the network time here: quick: 77.1 us. Whether the decision cost is small or large against the upload it saves cannot be judged yet: upload time is not measured at this step (bytes and calls only); it is measured only once the tool exists."
+}

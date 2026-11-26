@@ -1,0 +1,276 @@
+{
+ "frame_us": 16700.0,
+ "stats": {
+  "T100k": {
+   "ratio_median": 2.030006895868254,
+   "ci_lower": 1.995976927967415,
+   "ci_upper": 2.2462253262176635,
+   "mesh_points": [
+    2.030006895868254,
+    2.3230340181744675,
+    2.010591429641965
+   ],
+   "aa_median": 0.9998936410991717,
+   "aa_half_width": 0.0013538805567426815,
+   "aa_pass": true,
+   "meshes": [
+    "T100k_1",
+    "T100k_2",
+    "T100k_3"
+   ],
+   "runs": 9,
+   "feedback_over_fast": 2.3101045887977594,
+   "learned_over_feedback_192_arm": 0.8913921959563252,
+   "groups": {
+    "feedback_fast": {
+     "decide_ns": 11.859473270440253,
+     "feature_ns": 0.0,
+     "forward_ns": 0.0,
+     "score_ns": 1.3136792452830188,
+     "plan_ns": 10.398991090146751,
+     "stall_ns": 3.0155939025157235,
+     "prefetch_ns": 4.391660098532494,
+     "sum_ns": 14.899090992662472,
+     "stall_uploads": 0.958071278825996,
+     "prefetch_uploads": 6.587002096436058,
+     "stall_bytes": 54866.64989517819,
+     "prefetch_bytes": 34441.19077568134
+    },
+    "feedback": {
+     "decide_ns": 31.37332285115305,
+     "feature_ns": 0.0,
+     "forward_ns": 0.0,
+     "score_ns": 1.3075209643605872,
+     "plan_ns": 25.288312368972743,
+     "stall_ns": 3.114884663522012,
+     "prefetch_ns": 4.464480128930818,
+     "sum_ns": 34.54240203773585,
+     "stall_uploads": 0.958071278825996,
+     "prefetch_uploads": 6.587002096436058,
+     "stall_bytes": 54866.64989517819,
+     "prefetch_bytes": 34441.19077568134
+    },
+    "learned": {
+     "decide_ns": 27.85065076869322,
+     "feature_ns": 0.09433088749126485,
+     "forward_ns": 6.438513277428372,
+     "score_ns": 0.0,
+     "plan_ns": 14.988255590496156,
+     "stall_ns": 1.680651109364081,
+     "prefetch_ns": 22.767316902166318,
+     "sum_ns": 29.548441872466803,
+     "stall_uploads": 0.26589797344514327,
+     "prefetch_uploads": 19.362334032145352,
+     "stall_bytes": 20643.063591893777,
+     "prefetch_bytes": 358462.4346610762
+    },
+    "oracle": {
+     "decide_ns": 31.343723794549266,
+     "feature_ns": 0.0,
+     "forward_ns": 0.0,
+     "score_ns": 1.3072196016771487,
+     "plan_ns": 25.30301362683438,
+     "stall_ns": 0.5711985628930816,
+     "prefetch_ns": 7.1730329350104824,
+     "sum_ns": 31.924693714884693,
+     "stall_uploads": 0.005241090146750524,
+     "prefetch_uploads": 7.662473794549267,
+     "stall_bytes": 5495.681341719078,
+     "prefetch_bytes": 84636.51153039833
+    }
+   }
+  },
+  "T250k": {
+   "ratio_median": 2.986654288300826,
+   "ci_lower": 2.9346737035876385,
+   "ci_upper": 3.101671621465794,
+   "mesh_points": [
+    2.986654288300826,
+    2.917378046988833,
+    3.0590262562467863
+   ],
+   "aa_median": 1.0013672971828642,
+   "aa_half_width": 0.0018278161664727621,
+   "aa_pass": true,
+   "meshes": [
+    "T250k_1",
+    "T250k_2",
+    "T250k_3"
+   ],
+   "runs": 9,
+   "feedback_over_fast": 3.2054365661658766,
+   "learned_over_feedback_192_arm": 0.8926312981379371,
+   "groups": {
+    "feedback_fast": {
+     "decide_ns": 24.420531970649893,
+     "feature_ns": 0.0,
+     "forward_ns": 0.0,
+     "score_ns": 2.6846960167714884,
+     "plan_ns": 21.469706498951783,
+     "stall_ns": 8.776552661425576,
+     "prefetch_ns": 7.439840482180293,
+     "sum_ns": 33.2471714412998,
+     "stall_uploads": 2.2253668763102725,
+     "prefetch_uploads": 10.942348008385745,
+     "stall_bytes": 111115.8071278826,
+     "prefetch_bytes": 62676.66247379455
+    },
+    "feedback": {
+     "decide_ns": 92.06979821802935,
+     "feature_ns": 0.0,
+     "forward_ns": 0.0,
+     "score_ns": 2.684433962264151,
+     "plan_ns": 68.1753144654088,
+     "stall_ns": 9.233320240041927,
+     "prefetch_ns": 7.742228418238996,
+     "sum_ns": 101.43399991928722,
+     "stall_uploads": 2.2253668763102725,
+     "prefetch_uploads": 10.942348008385745,
+     "stall_bytes": 111115.8071278826,
+     "prefetch_bytes": 62676.66247379455
+    },
+    "learned": {
+     "decide_ns": 83.6066998602376,
+     "feature_ns": 0.13774458420684835,
+     "forward_ns": 14.516015897973444,
+     "score_ns": 0.0,
+     "plan_ns": 62.03726851851853,
+     "stall_ns": 3.8184661132075473,
+     "prefetch_ns": 85.95338759923128,
+     "sum_ns": 87.49910737421382,
+     "stall_uploads": 0.8637316561844863,
+     "prefetch_uploads": 28.089797344514327,
+     "stall_bytes": 29494.205450733756,
+     "prefetch_bytes": 803009.9231306778
+    },
+    "oracle": {
+     "decide_ns": 92.09920073375262,
+     "feature_ns": 0.0,
+     "forward_ns": 0.0,
+     "score_ns": 2.68896750524109,
+     "plan_ns": 68.23603249475892,
+     "stall_ns": 0.16876964150943397,
+     "prefetch_ns": 17.1291944769392,
+     "sum_ns": 92.30785346540883,
+     "stall_uploads": 0.0,
+     "prefetch_uploads": 13.175052410901465,
+     "stall_bytes": 0.0,
+     "prefetch_bytes": 173964.20964360586
+    }
+   }
+  },
+  "T500k": {
+   "ratio_median": 3.318408399182819,
+   "ci_lower": 3.2572381611060433,
+   "ci_upper": 3.439315727876379,
+   "mesh_points": [
+    3.2566823399599754,
+    3.335239800772358,
+    3.318408399182819
+   ],
+   "aa_median": 1.0002056224248304,
+   "aa_half_width": 0.0013331645736293085,
+   "aa_pass": true,
+   "meshes": [
+    "T500k_1",
+    "T500k_2",
+    "T500k_3"
+   ],
+   "runs": 9,
+   "feedback_over_fast": 4.061564567998638,
+   "learned_over_feedback_192_arm": 0.8056941619753175,
+   "groups": {
+    "feedback_fast": {
+     "decide_ns": 49.96968029350104,
+     "feature_ns": 0.0,
+     "forward_ns": 0.0,
+     "score_ns": 5.336006289308177,
+     "plan_ns": 44.4211609014675,
+     "stall_ns": 12.106860919287216,
+     "prefetch_ns": 14.783534783018869,
+     "sum_ns": 62.17168664779874,
+     "stall_uploads": 4.349056603773585,
+     "prefetch_uploads": 20.932914046121592,
+     "stall_bytes": 238186.2641509434,
+     "prefetch_bytes": 109512.38574423481
+    },
+    "feedback": {
+     "decide_ns": 235.15935534591193,
+     "feature_ns": 0.0,
+     "forward_ns": 0.0,
+     "score_ns": 5.358280922431866,
+     "plan_ns": 224.61365303983226,
+     "stall_ns": 14.20511660062893,
+     "prefetch_ns": 15.406659449685533,
+     "sum_ns": 249.9181014192872,
+     "stall_uploads": 4.349056603773585,
+     "prefetch_uploads": 20.932914046121592,
+     "stall_bytes": 238186.2641509434,
+     "prefetch_bytes": 109512.38574423481
+    },
+    "learned": {
+     "decide_ns": 195.80397886093644,
+     "feature_ns": 0.1498908106219427,
+     "forward_ns": 30.437984800838574,
+     "score_ns": 0.0,
+     "plan_ns": 173.41007599580712,
+     "stall_ns": 4.255202317260657,
+     "prefetch_ns": 119.05612442697414,
+     "sum_ns": 200.1131114720475,
+     "stall_uploads": 2.042278127183787,
+     "prefetch_uploads": 43.76589797344514,
+     "stall_bytes": 54405.72466806429,
+     "prefetch_bytes": 1568458.107617051
+    },
+    "oracle": {
+     "decide_ns": 235.21611635220128,
+     "feature_ns": 0.0,
+     "forward_ns": 0.0,
+     "score_ns": 5.405503144654088,
+     "plan_ns": 227.58451257861634,
+     "stall_ns": 0.274975429769392,
+     "prefetch_ns": 30.045469761006295,
+     "sum_ns": 235.82119692557657,
+     "stall_uploads": 0.0,
+     "prefetch_uploads": 25.331236897274632,
+     "stall_bytes": 0.0,
+     "prefetch_bytes": 348557.3501048218
+    }
+   }
+  }
+ },
+ "sentences": {
+  "T100k": "In T100k, the part that decides the gated number is the decision: learned minus feedback_fast is +15.99 us in the decision and -1.33 us in the stall per view. Prefetch is +18.38 us per view, reported only and not gated.",
+  "T250k": "In T250k, the part that decides the gated number is the decision: learned minus feedback_fast is +59.19 us in the decision and -4.96 us in the stall per view. Prefetch is +78.51 us per view, reported only and not gated.",
+  "T500k": "In T500k, the part that decides the gated number is the decision: learned minus feedback_fast is +145.83 us in the decision and -7.85 us in the stall per view. Prefetch is +104.27 us per view, reported only and not gated."
+ },
+ "problems": [],
+ "record_192": {
+  "T100k": {
+   "ratio_median": 0.8891714010367764,
+   "ci_upper": 0.9158757679660519
+  },
+  "T250k": {
+   "ratio_median": 0.8675887109757671,
+   "ci_upper": 0.8796514984949204
+  },
+  "T500k": {
+   "ratio_median": 0.8084063654885862,
+   "ci_upper": 0.8150526225985553
+  }
+ },
+ "power": {
+  "before": {
+   "ok": true,
+   "override": false,
+   "message": "The power plan reads 'Turbo', timed runs may start.",
+   "plan": "Turbo"
+  },
+  "after": {
+   "ok": true,
+   "override": false,
+   "message": "The power plan reads 'Turbo', timed runs may start.",
+   "plan": "Turbo"
+  }
+ }
+}

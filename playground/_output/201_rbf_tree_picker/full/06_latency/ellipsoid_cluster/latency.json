@@ -1,0 +1,39 @@
+{
+ "rbf": {
+  "rbf_full": {
+   "queries": 216,
+   "samples": 600,
+   "p50_us": 10.366016,
+   "p95_us": 10.721094,
+   "mean_us": 10.436937
+  },
+  "rbf_top8": {
+   "queries": 216,
+   "samples": 600,
+   "p50_us": 4.532031,
+   "p95_us": 4.623828,
+   "mean_us": 4.530382
+  }
+ },
+ "agreement_top8_vs_full": 1.0,
+ "agreement_full_vs_python": 1.0,
+ "ratio_native_full": 0.971304118441174,
+ "ratio_python_full": 0.971304118441174,
+ "knn": {
+  "knn": {
+   "queries": 216,
+   "samples": 648,
+   "p50_us": 7.4406,
+   "p95_us": 8.2488,
+   "mean_us": 7.5562
+  },
+  "features4": {
+   "queries": 216,
+   "samples": 648,
+   "p50_us": 0.0035,
+   "p95_us": 0.0035,
+   "mean_us": 0.0035
+  }
+ },
+ "knn_source": "measured here, by idea 188's native tool on these queries"
+}

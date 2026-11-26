@@ -1,0 +1,15 @@
+{
+  "margins": {
+    "model_scalar": 0.06543344209460444,
+    "model_grid": 0.0889202356338501
+  },
+  "level": 0.995,
+  "n_calibration": 309,
+  "n_test": 309,
+  "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\185_splat_cutoff_matched_quality\\full\\05_calibrate_export\\splat_cutoff_185.onnx",
+  "onnx_sha256": "8668559b69e668820f25e987cd19fdb1310d950ece4339222968bbffc201e5d0",
+  "parity_max_abs_err": 1.7881393432617188e-07,
+  "predictions_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\185_splat_cutoff_matched_quality\\full\\05_calibrate_export\\pred_model.csv",
+  "calibration_graph": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\185_splat_cutoff_matched_quality\\full\\05_calibrate_export\\calib_raw_graph.onnx",
+  "checkpoint": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\185_splat_cutoff_matched_quality\\full\\04_train\\fit_t0.99_s3.pt"
+}

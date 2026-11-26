@@ -1,0 +1,818 @@
+{
+  "fingerprint": "09c3de027ac9f93b",
+  "config_fingerprint": "4dd2edcd22da20d2",
+  "stages": {
+    "source": {
+      "outputs": {
+        "tool": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+        "tool_self_check": "01_source/self_check.log",
+        "members184": {
+          "T100k_1": [
+            "organic_6fb9ded6d2694346abd221051987707f",
+            "clutter_8019ed6efcaf4425a7d8db0c3b2be78e"
+          ],
+          "T100k_2": [
+            "interior_c2651a434cff49e0a2e41a3828d38a89",
+            "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+            "organic_cefd12d475764ecd9b21c6abdb77d7eb"
+          ],
+          "T100k_3": [
+            "architecture_845816d6493147fab7a884d74c22c69b",
+            "clutter_6a7665623afa428a9cbed7e9187cb86d",
+            "architecture_845816d6493147fab7a884d74c22c69b"
+          ]
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "8cef44f762aca2ffad6b82f1b736db8e1e39dc8c4d30d2560449ee56810cb0fa",
+      "resume_sha256": "679424b1ab9918d69e97631c1425d85263d620dcb59bbe0b7bc283abcaaa82a3",
+      "finished_utc": "2026-11-26T16:17:47+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+          "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+          "stage": "source"
+        }
+      ],
+      "cosmetic_accepted": [
+        {
+          "code_sha256": "d26e6da61fa8cad74932044373b393f1436cea081db9fd1a337ee483e811d13d",
+          "resume_sha256": "35a9593368b290c7c97f7dcfd9efdfed20098e28f92bba8776ebbee1cc8ac888",
+          "reason": "score stage only: a timed block between half the 5 ms floor and the floor is a note, not a block (the floor is not in the gate text); no timed or gated number changes",
+          "utc": "2026-11-26T17:13:34+00:00"
+        }
+      ]
+    },
+    "meshes": {
+      "outputs": {
+        "kept": [
+          "F1_T100k_1",
+          "F1_T100k_2",
+          "F1_T100k_3",
+          "F2_T100k_1",
+          "F2_T100k_2",
+          "F3_T100k_1",
+          "F3_T100k_2",
+          "F3_T100k_3"
+        ],
+        "dropped": {
+          "F2_T100k_3": [
+            "143867 triangles, outside 80000 to 130000"
+          ]
+        },
+        "merged": {
+          "F1_T100k_1": {
+            "path": "playground/_output/194_growth_rule_small_meshes/full/02_meshes/F1_T100k_1.obj",
+            "sha256": "35ce9370dc70b27798e43211cff009f2a7654b15d01337948cfdd00b64088b36",
+            "tier": "T100k",
+            "triangles": 114114,
+            "vertices": 101775,
+            "members": [
+              "interior_c2651a434cff49e0a2e41a3828d38a89",
+              "interior_660b7c0022424891b548547bdd530ac9"
+            ],
+            "closed_triangles": 97156,
+            "closed_share": 0.8513942198152724
+          },
+          "F1_T100k_2": {
+            "path": "playground/_output/194_growth_rule_small_meshes/full/02_meshes/F1_T100k_2.obj",
+            "sha256": "742816affb8910eac260271e71aa6e153ebfefded0cf7ff51431c2a394f1ccf4",
+            "tier": "T100k",
+            "triangles": 120906,
+            "vertices": 106479,
+            "members": [
+              "lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593",
+              "lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593",
+              "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+              "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+              "thin_5c833c5c09034a46b928f6fbef3f9999",
+              "thin_84d49dc0a9214b17ad48eda985f80dea"
+            ],
+            "closed_triangles": 120362,
+            "closed_share": 0.9955006368583859
+          },
+          "F1_T100k_3": {
+            "path": "playground/_output/194_growth_rule_small_meshes/full/02_meshes/F1_T100k_3.obj",
+            "sha256": "371d04a6e8c28f2f0bdf648ed1fd5525ddb389f862e6222d41688a7e71b40f02",
+            "tier": "T100k",
+            "triangles": 121230,
+            "vertices": 91483,
+            "members": [
+              "organic_1cbaa543782c4a23ba09c5535653065d",
+              "lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593",
+              "thin_718f759b61924936997ef0dc0ba0d7a2",
+              "thin_718f759b61924936997ef0dc0ba0d7a2",
+              "lowpoly_c789ae2785584256873929f3fd2621a2",
+              "organic_ca3ca69b0fdf496dac1f9a9cfb830c90"
+            ],
+            "closed_triangles": 88276,
+            "closed_share": 0.7281695949847398
+          },
+          "F2_T100k_1": {
+            "path": "playground/_output/194_growth_rule_small_meshes/full/02_meshes/F2_T100k_1.obj",
+            "sha256": "bba2e992cf8ca2281a22c1ddd2c97aafb8955bf088ab47d55c8bb453f16a52c4",
+            "tier": "T100k",
+            "triangles": 101776,
+            "vertices": 126452,
+            "members": [
+              "clutter_1060361948a049489e30ecfd98d0fcb0",
+              "interior_c58a848ec15f4179a6258bac5a922ed1",
+              "interior_8160094ef724462d80ad46660461f5d1",
+              "organic_6fb9ded6d2694346abd221051987707f",
+              "thin_5c833c5c09034a46b928f6fbef3f9999"
+            ],
+            "closed_triangles": 84672,
+            "closed_share": 0.8319446627888697
+          },
+          "F2_T100k_2": {
+            "path": "playground/_output/194_growth_rule_small_meshes/full/02_meshes/F2_T100k_2.obj",
+            "sha256": "aa6288812b06fb687dce228365d992b5c9321494f997610d5d719bbcf2f33719",
+            "tier": "T100k",
+            "triangles": 99516,
+            "vertices": 55992,
+            "members": [
+              "organic_1cbaa543782c4a23ba09c5535653065d",
+              "organic_6fb9ded6d2694346abd221051987707f",
+              "interior_c2651a434cff49e0a2e41a3828d38a89"
+            ],
+            "closed_triangles": 55230,
+            "closed_share": 0.5549861328831545
+          },
+          "F3_T100k_1": {
+            "path": "playground/_output/194_growth_rule_small_meshes/full/02_meshes/F3_T100k_1.obj",
+            "sha256": "dd75953003e99c14aedea601467c160b9311f7f2e635b887fdf31c90ffe73eab",
+            "tier": "T100k",
+            "triangles": 118858,
+            "vertices": 138240,
+            "members": [
+              "architecture_870f1367c3bd4f5fb2256513cd40402f",
+              "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+              "interior_660b7c0022424891b548547bdd530ac9"
+            ],
+            "closed_triangles": 110744,
+            "closed_share": 0.9317336653822208
+          },
+          "F3_T100k_2": {
+            "path": "playground/_output/194_growth_rule_small_meshes/full/02_meshes/F3_T100k_2.obj",
+            "sha256": "db52094f2f1c17f2324a3573ea66f8a5dec4cf3e2ab58950191e67929016ab0c",
+            "tier": "T100k",
+            "triangles": 89702,
+            "vertices": 49946,
+            "members": [
+              "architecture_845816d6493147fab7a884d74c22c69b",
+              "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+              "thin_84d49dc0a9214b17ad48eda985f80dea"
+            ],
+            "closed_triangles": 85658,
+            "closed_share": 0.9549173931461952
+          },
+          "F3_T100k_3": {
+            "path": "playground/_output/194_growth_rule_small_meshes/full/02_meshes/F3_T100k_3.obj",
+            "sha256": "93261fba21a28a7f5e5914f4703a4273724168b98bff07f329a6630f58b671bc",
+            "tier": "T100k",
+            "triangles": 112446,
+            "vertices": 106840,
+            "members": [
+              "interior_c58a848ec15f4179a6258bac5a922ed1",
+              "lowpoly_9668b2004b8847b28232eab6d1f22068",
+              "interior_c58a848ec15f4179a6258bac5a922ed1",
+              "interior_c2651a434cff49e0a2e41a3828d38a89",
+              "thin_5c833c5c09034a46b928f6fbef3f9999"
+            ],
+            "closed_triangles": 84760,
+            "closed_share": 0.7537840385607314
+          }
+        },
+        "fresh_members": {
+          "F1_T100k_1": [
+            "interior_c2651a434cff49e0a2e41a3828d38a89",
+            "interior_660b7c0022424891b548547bdd530ac9"
+          ],
+          "F1_T100k_2": [
+            "lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593",
+            "lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593",
+            "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+            "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+            "thin_5c833c5c09034a46b928f6fbef3f9999",
+            "thin_84d49dc0a9214b17ad48eda985f80dea"
+          ],
+          "F1_T100k_3": [
+            "organic_1cbaa543782c4a23ba09c5535653065d",
+            "lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593",
+            "thin_718f759b61924936997ef0dc0ba0d7a2",
+            "thin_718f759b61924936997ef0dc0ba0d7a2",
+            "lowpoly_c789ae2785584256873929f3fd2621a2",
+            "organic_ca3ca69b0fdf496dac1f9a9cfb830c90"
+          ],
+          "F2_T100k_1": [
+            "clutter_1060361948a049489e30ecfd98d0fcb0",
+            "interior_c58a848ec15f4179a6258bac5a922ed1",
+            "interior_8160094ef724462d80ad46660461f5d1",
+            "organic_6fb9ded6d2694346abd221051987707f",
+            "thin_5c833c5c09034a46b928f6fbef3f9999"
+          ],
+          "F2_T100k_2": [
+            "organic_1cbaa543782c4a23ba09c5535653065d",
+            "organic_6fb9ded6d2694346abd221051987707f",
+            "interior_c2651a434cff49e0a2e41a3828d38a89"
+          ],
+          "F2_T100k_3": [
+            "lowpoly_9668b2004b8847b28232eab6d1f22068",
+            "thin_c4809405c7f54c85aa3ed910a8f8b33d",
+            "thin_de99909c8ede482dbd0e081936c97247",
+            "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+            "interior_e6113364a9ce4495876a15af3e021606",
+            "architecture_e5b1cdbc006f45928ed3b3d4b4043304",
+            "lowpoly_9668b2004b8847b28232eab6d1f22068",
+            "interior_e6113364a9ce4495876a15af3e021606",
+            "organic_6fb9ded6d2694346abd221051987707f",
+            "lowpoly_c789ae2785584256873929f3fd2621a2",
+            "clutter_8019ed6efcaf4425a7d8db0c3b2be78e"
+          ],
+          "F3_T100k_1": [
+            "architecture_870f1367c3bd4f5fb2256513cd40402f",
+            "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+            "interior_660b7c0022424891b548547bdd530ac9"
+          ],
+          "F3_T100k_2": [
+            "architecture_845816d6493147fab7a884d74c22c69b",
+            "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+            "thin_84d49dc0a9214b17ad48eda985f80dea"
+          ],
+          "F3_T100k_3": [
+            "interior_c58a848ec15f4179a6258bac5a922ed1",
+            "lowpoly_9668b2004b8847b28232eab6d1f22068",
+            "interior_c58a848ec15f4179a6258bac5a922ed1",
+            "interior_c2651a434cff49e0a2e41a3828d38a89",
+            "thin_5c833c5c09034a46b928f6fbef3f9999"
+          ]
+        }
+      },
+      "seconds": 21.6,
+      "metrics": {},
+      "code_sha256": "8cef44f762aca2ffad6b82f1b736db8e1e39dc8c4d30d2560449ee56810cb0fa",
+      "resume_sha256": "679424b1ab9918d69e97631c1425d85263d620dcb59bbe0b7bc283abcaaa82a3",
+      "finished_utc": "2026-11-26T16:18:09+00:00",
+      "binaries": [],
+      "cosmetic_accepted": [
+        {
+          "code_sha256": "d26e6da61fa8cad74932044373b393f1436cea081db9fd1a337ee483e811d13d",
+          "resume_sha256": "35a9593368b290c7c97f7dcfd9efdfed20098e28f92bba8776ebbee1cc8ac888",
+          "reason": "score stage only: a timed block between half the 5 ms floor and the floor is a note, not a block (the floor is not in the gate text); no timed or gated number changes",
+          "utc": "2026-11-26T17:13:34+00:00"
+        }
+      ]
+    },
+    "prepare": {
+      "outputs": {
+        "prepared": {
+          "F1_T100k_1": {
+            "dir": "03_prepare/F1_T100k_1",
+            "groups_sha256": "08b6d11cd05201f5a9b5aa91f0bd9ec49626f968dde86d61c1291a6484a18668"
+          },
+          "F1_T100k_2": {
+            "dir": "03_prepare/F1_T100k_2",
+            "groups_sha256": "91f94279660f9929cbccf6f1af24a25258ba2d282d22e0387190d54d5f3bcc5b"
+          },
+          "F1_T100k_3": {
+            "dir": "03_prepare/F1_T100k_3",
+            "groups_sha256": "ab50e0e803f69ed86aac6ecc4574401d220566b79bd0351467e4b25603f58e98"
+          },
+          "F2_T100k_1": {
+            "dir": "03_prepare/F2_T100k_1",
+            "groups_sha256": "55a0a86ced939f7ef05f30600e713122baefd70a973e6b69f0d11953580c10c4"
+          },
+          "F2_T100k_2": {
+            "dir": "03_prepare/F2_T100k_2",
+            "groups_sha256": "284aa488b45d28647c532dc47a8aad32f4b19f4862cc6a4d961f79ad23bb0537"
+          },
+          "F3_T100k_1": {
+            "dir": "03_prepare/F3_T100k_1",
+            "groups_sha256": "6200e2d772423ad66ebd8e2dc957e6c1f0ea8c80d25f91e7d23d16879b654713"
+          },
+          "F3_T100k_2": {
+            "dir": "03_prepare/F3_T100k_2",
+            "groups_sha256": "0457591829ad13921f5dd9c2b9a726d4a1e8c3b5d2852ba44f6f172149141a7e"
+          },
+          "F3_T100k_3": {
+            "dir": "03_prepare/F3_T100k_3",
+            "groups_sha256": "06f5e61607526ec4ad54481ca92ab1cbe980a8e26a611850a17cd6e59b02412c"
+          }
+        },
+        "selfcheck_groups_sha256": "be60ed4351bd157bc70b180115f81b6adb453f5ae419876b8d04d1dbf760aa9f"
+      },
+      "seconds": 4.8,
+      "metrics": {},
+      "code_sha256": "8cef44f762aca2ffad6b82f1b736db8e1e39dc8c4d30d2560449ee56810cb0fa",
+      "resume_sha256": "679424b1ab9918d69e97631c1425d85263d620dcb59bbe0b7bc283abcaaa82a3",
+      "finished_utc": "2026-11-26T16:18:14+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+          "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+          "stage": "prepare"
+        }
+      ],
+      "cosmetic_accepted": [
+        {
+          "code_sha256": "d26e6da61fa8cad74932044373b393f1436cea081db9fd1a337ee483e811d13d",
+          "resume_sha256": "35a9593368b290c7c97f7dcfd9efdfed20098e28f92bba8776ebbee1cc8ac888",
+          "reason": "score stage only: a timed block between half the 5 ms floor and the floor is a note, not a block (the floor is not in the gate text); no timed or gated number changes",
+          "utc": "2026-11-26T17:13:34+00:00"
+        }
+      ]
+    },
+    "tree": {
+      "outputs": {
+        "order": [
+          "T100k_1",
+          "T100k_2",
+          "T100k_3",
+          "F1_T100k_1",
+          "F1_T100k_2",
+          "F1_T100k_3",
+          "F2_T100k_1",
+          "F2_T100k_2",
+          "F3_T100k_1",
+          "F3_T100k_2",
+          "F3_T100k_3",
+          "T250k_1",
+          "T250k_2",
+          "T250k_3",
+          "T500k_1",
+          "T500k_2",
+          "T500k_3"
+        ],
+        "trees": {
+          "T100k_1": {
+            "bin": "04_tree/T100k_1/tree.bin",
+            "groups": 1464,
+            "nodes": 2927
+          },
+          "T100k_2": {
+            "bin": "04_tree/T100k_2/tree.bin",
+            "groups": 1902,
+            "nodes": 3803
+          },
+          "T100k_3": {
+            "bin": "04_tree/T100k_3/tree.bin",
+            "groups": 1372,
+            "nodes": 2743
+          },
+          "F1_T100k_1": {
+            "bin": "04_tree/F1_T100k_1/tree.bin",
+            "groups": 1803,
+            "nodes": 3605
+          },
+          "F1_T100k_2": {
+            "bin": "04_tree/F1_T100k_2/tree.bin",
+            "groups": 1908,
+            "nodes": 3815
+          },
+          "F1_T100k_3": {
+            "bin": "04_tree/F1_T100k_3/tree.bin",
+            "groups": 1916,
+            "nodes": 3831
+          },
+          "F2_T100k_1": {
+            "bin": "04_tree/F2_T100k_1/tree.bin",
+            "groups": 1611,
+            "nodes": 3221
+          },
+          "F2_T100k_2": {
+            "bin": "04_tree/F2_T100k_2/tree.bin",
+            "groups": 1574,
+            "nodes": 3147
+          },
+          "F3_T100k_1": {
+            "bin": "04_tree/F3_T100k_1/tree.bin",
+            "groups": 1879,
+            "nodes": 3757
+          },
+          "F3_T100k_2": {
+            "bin": "04_tree/F3_T100k_2/tree.bin",
+            "groups": 1418,
+            "nodes": 2835
+          },
+          "F3_T100k_3": {
+            "bin": "04_tree/F3_T100k_3/tree.bin",
+            "groups": 1775,
+            "nodes": 3549
+          },
+          "T250k_1": {
+            "bin": "04_tree/T250k_1/tree.bin",
+            "groups": 3315,
+            "nodes": 6629
+          },
+          "T250k_2": {
+            "bin": "04_tree/T250k_2/tree.bin",
+            "groups": 3284,
+            "nodes": 6567
+          },
+          "T250k_3": {
+            "bin": "04_tree/T250k_3/tree.bin",
+            "groups": 3177,
+            "nodes": 6353
+          },
+          "T500k_1": {
+            "bin": "04_tree/T500k_1/tree.bin",
+            "groups": 6318,
+            "nodes": 12635
+          },
+          "T500k_2": {
+            "bin": "04_tree/T500k_2/tree.bin",
+            "groups": 6889,
+            "nodes": 13777
+          },
+          "T500k_3": {
+            "bin": "04_tree/T500k_3/tree.bin",
+            "groups": 6308,
+            "nodes": 12615
+          }
+        },
+        "groups_of": {
+          "T100k_1": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_1/groups.csv",
+          "T100k_2": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_2/groups.csv",
+          "T100k_3": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_3/groups.csv",
+          "F1_T100k_1": "playground/_output/194_growth_rule_small_meshes/full/03_prepare/F1_T100k_1/groups.csv",
+          "F1_T100k_2": "playground/_output/194_growth_rule_small_meshes/full/03_prepare/F1_T100k_2/groups.csv",
+          "F1_T100k_3": "playground/_output/194_growth_rule_small_meshes/full/03_prepare/F1_T100k_3/groups.csv",
+          "F2_T100k_1": "playground/_output/194_growth_rule_small_meshes/full/03_prepare/F2_T100k_1/groups.csv",
+          "F2_T100k_2": "playground/_output/194_growth_rule_small_meshes/full/03_prepare/F2_T100k_2/groups.csv",
+          "F3_T100k_1": "playground/_output/194_growth_rule_small_meshes/full/03_prepare/F3_T100k_1/groups.csv",
+          "F3_T100k_2": "playground/_output/194_growth_rule_small_meshes/full/03_prepare/F3_T100k_2/groups.csv",
+          "F3_T100k_3": "playground/_output/194_growth_rule_small_meshes/full/03_prepare/F3_T100k_3/groups.csv",
+          "T250k_1": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_1/groups.csv",
+          "T250k_2": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_2/groups.csv",
+          "T250k_3": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_3/groups.csv",
+          "T500k_1": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_1/groups.csv",
+          "T500k_2": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_2/groups.csv",
+          "T500k_3": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_3/groups.csv"
+        }
+      },
+      "seconds": 1.4,
+      "metrics": {},
+      "code_sha256": "8cef44f762aca2ffad6b82f1b736db8e1e39dc8c4d30d2560449ee56810cb0fa",
+      "resume_sha256": "679424b1ab9918d69e97631c1425d85263d620dcb59bbe0b7bc283abcaaa82a3",
+      "finished_utc": "2026-11-26T16:18:15+00:00",
+      "binaries": [],
+      "cosmetic_accepted": [
+        {
+          "code_sha256": "d26e6da61fa8cad74932044373b393f1436cea081db9fd1a337ee483e811d13d",
+          "resume_sha256": "35a9593368b290c7c97f7dcfd9efdfed20098e28f92bba8776ebbee1cc8ac888",
+          "reason": "score stage only: a timed block between half the 5 ms floor and the floor is a note, not a block (the floor is not in the gate text); no timed or gated number changes",
+          "utc": "2026-11-26T17:13:34+00:00"
+        }
+      ]
+    },
+    "motion": {
+      "outputs": {
+        "motions": {
+          "T100k_1": {
+            "file": "05_motion/T100k_1/motion.bin",
+            "paths": 64,
+            "frames": 32
+          },
+          "T100k_2": {
+            "file": "05_motion/T100k_2/motion.bin",
+            "paths": 64,
+            "frames": 32
+          },
+          "T100k_3": {
+            "file": "05_motion/T100k_3/motion.bin",
+            "paths": 64,
+            "frames": 32
+          },
+          "F1_T100k_1": {
+            "file": "05_motion/F1_T100k_1/motion.bin",
+            "paths": 64,
+            "frames": 32
+          },
+          "F1_T100k_2": {
+            "file": "05_motion/F1_T100k_2/motion.bin",
+            "paths": 64,
+            "frames": 32
+          },
+          "F1_T100k_3": {
+            "file": "05_motion/F1_T100k_3/motion.bin",
+            "paths": 64,
+            "frames": 32
+          },
+          "F2_T100k_1": {
+            "file": "05_motion/F2_T100k_1/motion.bin",
+            "paths": 64,
+            "frames": 32
+          },
+          "F2_T100k_2": {
+            "file": "05_motion/F2_T100k_2/motion.bin",
+            "paths": 64,
+            "frames": 32
+          },
+          "F3_T100k_1": {
+            "file": "05_motion/F3_T100k_1/motion.bin",
+            "paths": 64,
+            "frames": 32
+          },
+          "F3_T100k_2": {
+            "file": "05_motion/F3_T100k_2/motion.bin",
+            "paths": 64,
+            "frames": 32
+          },
+          "F3_T100k_3": {
+            "file": "05_motion/F3_T100k_3/motion.bin",
+            "paths": 64,
+            "frames": 32
+          },
+          "T250k_1": {
+            "file": "05_motion/T250k_1/motion.bin",
+            "paths": 64,
+            "frames": 32
+          },
+          "T250k_2": {
+            "file": "05_motion/T250k_2/motion.bin",
+            "paths": 64,
+            "frames": 32
+          },
+          "T250k_3": {
+            "file": "05_motion/T250k_3/motion.bin",
+            "paths": 64,
+            "frames": 32
+          },
+          "T500k_1": {
+            "file": "05_motion/T500k_1/motion.bin",
+            "paths": 64,
+            "frames": 32
+          },
+          "T500k_2": {
+            "file": "05_motion/T500k_2/motion.bin",
+            "paths": 64,
+            "frames": 32
+          },
+          "T500k_3": {
+            "file": "05_motion/T500k_3/motion.bin",
+            "paths": 64,
+            "frames": 32
+          }
+        }
+      },
+      "seconds": 20.4,
+      "metrics": {},
+      "code_sha256": "8cef44f762aca2ffad6b82f1b736db8e1e39dc8c4d30d2560449ee56810cb0fa",
+      "resume_sha256": "679424b1ab9918d69e97631c1425d85263d620dcb59bbe0b7bc283abcaaa82a3",
+      "finished_utc": "2026-11-26T16:18:36+00:00",
+      "binaries": [],
+      "cosmetic_accepted": [
+        {
+          "code_sha256": "d26e6da61fa8cad74932044373b393f1436cea081db9fd1a337ee483e811d13d",
+          "resume_sha256": "35a9593368b290c7c97f7dcfd9efdfed20098e28f92bba8776ebbee1cc8ac888",
+          "reason": "score stage only: a timed block between half the 5 ms floor and the floor is a note, not a block (the floor is not in the gate text); no timed or gated number changes",
+          "utc": "2026-11-26T17:13:34+00:00"
+        }
+      ]
+    },
+    "calibrate": {
+      "outputs": {
+        "tau": 3.0,
+        "tau_table": [
+          {
+            "tau": 1.05,
+            "pooled_time_ratio": 3.3090001926082433,
+            "pooled_sah_ratio": 0.9827417416001505
+          },
+          {
+            "tau": 1.1,
+            "pooled_time_ratio": 2.196718117162382,
+            "pooled_sah_ratio": 0.9840318017161724
+          },
+          {
+            "tau": 1.2,
+            "pooled_time_ratio": 1.2692685690734018,
+            "pooled_sah_ratio": 0.9865181100152667
+          },
+          {
+            "tau": 1.35,
+            "pooled_time_ratio": 0.8920706912660468,
+            "pooled_sah_ratio": 0.9908752480596643
+          },
+          {
+            "tau": 1.5,
+            "pooled_time_ratio": 0.6367731788755899,
+            "pooled_sah_ratio": 0.986290241728199
+          },
+          {
+            "tau": 1.75,
+            "pooled_time_ratio": 0.4273496522051848,
+            "pooled_sah_ratio": 0.993638491839247
+          },
+          {
+            "tau": 2.0,
+            "pooled_time_ratio": 0.34825186693060134,
+            "pooled_sah_ratio": 0.9999444323811563
+          },
+          {
+            "tau": 2.5,
+            "pooled_time_ratio": 0.2963163336729045,
+            "pooled_sah_ratio": 1.0059552554663447
+          },
+          {
+            "tau": 3.0,
+            "pooled_time_ratio": 0.2764606237364293,
+            "pooled_sah_ratio": 1.0072870946416688
+          }
+        ]
+      },
+      "seconds": 29.5,
+      "metrics": {},
+      "code_sha256": "8cef44f762aca2ffad6b82f1b736db8e1e39dc8c4d30d2560449ee56810cb0fa",
+      "resume_sha256": "679424b1ab9918d69e97631c1425d85263d620dcb59bbe0b7bc283abcaaa82a3",
+      "finished_utc": "2026-11-26T16:19:05+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+          "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+          "stage": "calibrate"
+        }
+      ],
+      "cosmetic_accepted": [
+        {
+          "code_sha256": "d26e6da61fa8cad74932044373b393f1436cea081db9fd1a337ee483e811d13d",
+          "resume_sha256": "35a9593368b290c7c97f7dcfd9efdfed20098e28f92bba8776ebbee1cc8ac888",
+          "reason": "score stage only: a timed block between half the 5 ms floor and the floor is a note, not a block (the floor is not in the gate text); no timed or gated number changes",
+          "utc": "2026-11-26T17:13:34+00:00"
+        }
+      ]
+    },
+    "timing": {
+      "outputs": {
+        "timed": {
+          "F1_T100k_1": {
+            "timing": "07_timing/F1_T100k_1/run_timing.csv",
+            "update": "07_timing/F1_T100k_1/run_update.csv",
+            "profile": "07_timing/F1_T100k_1/run_profile.csv"
+          },
+          "F1_T100k_2": {
+            "timing": "07_timing/F1_T100k_2/run_timing.csv",
+            "update": "07_timing/F1_T100k_2/run_update.csv",
+            "profile": "07_timing/F1_T100k_2/run_profile.csv"
+          },
+          "F1_T100k_3": {
+            "timing": "07_timing/F1_T100k_3/run_timing.csv",
+            "update": "07_timing/F1_T100k_3/run_update.csv",
+            "profile": "07_timing/F1_T100k_3/run_profile.csv"
+          },
+          "F2_T100k_1": {
+            "timing": "07_timing/F2_T100k_1/run_timing.csv",
+            "update": "07_timing/F2_T100k_1/run_update.csv",
+            "profile": "07_timing/F2_T100k_1/run_profile.csv"
+          },
+          "F2_T100k_2": {
+            "timing": "07_timing/F2_T100k_2/run_timing.csv",
+            "update": "07_timing/F2_T100k_2/run_update.csv",
+            "profile": "07_timing/F2_T100k_2/run_profile.csv"
+          },
+          "F3_T100k_1": {
+            "timing": "07_timing/F3_T100k_1/run_timing.csv",
+            "update": "07_timing/F3_T100k_1/run_update.csv",
+            "profile": "07_timing/F3_T100k_1/run_profile.csv"
+          },
+          "F3_T100k_2": {
+            "timing": "07_timing/F3_T100k_2/run_timing.csv",
+            "update": "07_timing/F3_T100k_2/run_update.csv",
+            "profile": "07_timing/F3_T100k_2/run_profile.csv"
+          },
+          "F3_T100k_3": {
+            "timing": "07_timing/F3_T100k_3/run_timing.csv",
+            "update": "07_timing/F3_T100k_3/run_update.csv",
+            "profile": "07_timing/F3_T100k_3/run_profile.csv"
+          },
+          "T250k_1": {
+            "timing": "07_timing/T250k_1/run_timing.csv",
+            "update": "07_timing/T250k_1/run_update.csv",
+            "profile": "07_timing/T250k_1/run_profile.csv"
+          },
+          "T250k_2": {
+            "timing": "07_timing/T250k_2/run_timing.csv",
+            "update": "07_timing/T250k_2/run_update.csv",
+            "profile": "07_timing/T250k_2/run_profile.csv"
+          },
+          "T250k_3": {
+            "timing": "07_timing/T250k_3/run_timing.csv",
+            "update": "07_timing/T250k_3/run_update.csv",
+            "profile": "07_timing/T250k_3/run_profile.csv"
+          },
+          "T500k_1": {
+            "timing": "07_timing/T500k_1/run_timing.csv",
+            "update": "07_timing/T500k_1/run_update.csv",
+            "profile": "07_timing/T500k_1/run_profile.csv"
+          },
+          "T500k_2": {
+            "timing": "07_timing/T500k_2/run_timing.csv",
+            "update": "07_timing/T500k_2/run_update.csv",
+            "profile": "07_timing/T500k_2/run_profile.csv"
+          },
+          "T500k_3": {
+            "timing": "07_timing/T500k_3/run_timing.csv",
+            "update": "07_timing/T500k_3/run_update.csv",
+            "profile": "07_timing/T500k_3/run_profile.csv"
+          }
+        },
+        "power": {
+          "before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          }
+        }
+      },
+      "seconds": 3209.9,
+      "metrics": {},
+      "code_sha256": "8cef44f762aca2ffad6b82f1b736db8e1e39dc8c4d30d2560449ee56810cb0fa",
+      "resume_sha256": "679424b1ab9918d69e97631c1425d85263d620dcb59bbe0b7bc283abcaaa82a3",
+      "finished_utc": "2026-11-26T17:12:35+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+          "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+          "stage": "timing"
+        }
+      ],
+      "cosmetic_accepted": [
+        {
+          "code_sha256": "d26e6da61fa8cad74932044373b393f1436cea081db9fd1a337ee483e811d13d",
+          "resume_sha256": "35a9593368b290c7c97f7dcfd9efdfed20098e28f92bba8776ebbee1cc8ac888",
+          "reason": "score stage only: a timed block between half the 5 ms floor and the floor is a note, not a block (the floor is not in the gate text); no timed or gated number changes",
+          "utc": "2026-11-26T17:13:34+00:00"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "scores": "08_score/scores.json",
+        "gate_row": {
+          "unit": "test set",
+          "median_time_ratio": 0.32414128746897,
+          "ci_upper_time_ratio": 0.3497699254119278,
+          "median_sah_ratio": 1.0490520951522688
+        }
+      },
+      "seconds": 0.4,
+      "metrics": {},
+      "code_sha256": "d26e6da61fa8cad74932044373b393f1436cea081db9fd1a337ee483e811d13d",
+      "resume_sha256": "35a9593368b290c7c97f7dcfd9efdfed20098e28f92bba8776ebbee1cc8ac888",
+      "finished_utc": "2026-11-26T17:13:34+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 1,
+          "report": "09_summary/gate_summary.md",
+          "detail": "every test set must satisfy median_time_ratio < 1 and ci_upper_time_ratio < 1 and median_sah_ratio <= 1.02: 0/1 pass; GROWTH RULE ON SMALL MESHES (idea 194, plan_194 sections 2 to 4), speed gate with a 2 % quality limit (owner's choice, decision 285, 2026-11-25); no network, so no inference; the claim is for small meshes only."
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "d26e6da61fa8cad74932044373b393f1436cea081db9fd1a337ee483e811d13d",
+      "resume_sha256": "35a9593368b290c7c97f7dcfd9efdfed20098e28f92bba8776ebbee1cc8ac888",
+      "finished_utc": "2026-11-26T17:13:34+00:00",
+      "binaries": []
+    }
+  },
+  "cosmetic_overrides": [
+    {
+      "reason": "score stage only: a timed block between half the 5 ms floor and the floor is a note, not a block (the floor is not in the gate text); no timed or gated number changes",
+      "utc": "2026-11-26T17:13:34+00:00",
+      "env": "NOSP_COSMETIC_CHANGE",
+      "code_sha256": "d26e6da61fa8cad74932044373b393f1436cea081db9fd1a337ee483e811d13d",
+      "resume_sha256": "35a9593368b290c7c97f7dcfd9efdfed20098e28f92bba8776ebbee1cc8ac888",
+      "stages": [
+        "source",
+        "meshes",
+        "prepare",
+        "tree",
+        "motion",
+        "calibrate",
+        "timing"
+      ],
+      "from_code_sha256": {
+        "source": "8cef44f762aca2ffad6b82f1b736db8e1e39dc8c4d30d2560449ee56810cb0fa",
+        "meshes": "8cef44f762aca2ffad6b82f1b736db8e1e39dc8c4d30d2560449ee56810cb0fa",
+        "prepare": "8cef44f762aca2ffad6b82f1b736db8e1e39dc8c4d30d2560449ee56810cb0fa",
+        "tree": "8cef44f762aca2ffad6b82f1b736db8e1e39dc8c4d30d2560449ee56810cb0fa",
+        "motion": "8cef44f762aca2ffad6b82f1b736db8e1e39dc8c4d30d2560449ee56810cb0fa",
+        "calibrate": "8cef44f762aca2ffad6b82f1b736db8e1e39dc8c4d30d2560449ee56810cb0fa",
+        "timing": "8cef44f762aca2ffad6b82f1b736db8e1e39dc8c4d30d2560449ee56810cb0fa"
+      }
+    }
+  ]
+}

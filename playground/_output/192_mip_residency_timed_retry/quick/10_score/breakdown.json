@@ -1,0 +1,92 @@
+{
+ "frame_us": 16700.0,
+ "stats": {
+  "coarse": {
+   "quick": {
+    "ratio_median": 1.4685267549981276,
+    "ci_lower": 1.3467139028519657,
+    "ci_upper": 1.5915703078006804,
+    "mesh_points": [
+     1.4685267549981276
+    ],
+    "aa_median": 1.0231360747620024,
+    "aa_half_width": 0.037847925955267814,
+    "aa_pass": false,
+    "oracle_median_ratio": 1.0235677755801387,
+    "feedback": {
+     "decide_ns": 2.8125,
+     "feature_ns": 0.0,
+     "forward_ns": 0.0,
+     "score_ns": 0.24444444444444446,
+     "plan_ns": 2.586805555555556,
+     "stall_ns": 0.10230033333333333,
+     "prefetch_ns": 0.9476130555555563,
+     "sum_ns": 2.9152777222222213,
+     "stall_uploads": 0.0,
+     "prefetch_uploads": 1.9722222222222223,
+     "stall_bytes": 0.0,
+     "prefetch_bytes": 5603.555555555556
+    },
+    "learned": {
+     "decide_ns": 3.197106481481481,
+     "feature_ns": 0.07210648148148148,
+     "forward_ns": 1.1966435185185185,
+     "score_ns": 0.0,
+     "plan_ns": 1.6431712962962963,
+     "stall_ns": 0.8511140092592593,
+     "prefetch_ns": 3.7592158333333345,
+     "sum_ns": 4.07110824074074,
+     "stall_uploads": 0.8148148148148148,
+     "prefetch_uploads": 6.388888888888889,
+     "stall_bytes": 10391.703703703704,
+     "prefetch_bytes": 41617.77777777778
+    },
+    "oracle": {
+     "decide_ns": 2.8805555555555555,
+     "feature_ns": 0.0,
+     "forward_ns": 0.0,
+     "score_ns": 0.24895833333333334,
+     "plan_ns": 2.572222222222222,
+     "stall_ns": 0.10277777777777779,
+     "prefetch_ns": 0.9370226388888891,
+     "sum_ns": 2.983984333333332,
+     "stall_uploads": 0.0,
+     "prefetch_uploads": 1.9722222222222223,
+     "stall_bytes": 0.0,
+     "prefetch_bytes": 5603.555555555556
+    },
+    "meshes": [
+     "quick_pair"
+    ],
+    "runs": 1
+   }
+  },
+  "fine": {}
+ },
+ "sentences": {
+  "coarse": {
+   "quick": "In quick (coarse path) the part that decides the timed number is the stall uploads: learned minus feedback is +0.38 us in the decision and +0.75 us in the stall per view. Upload bytes are 9.28 times feedback's (reported, does not decide)."
+  }
+ },
+ "problems": [
+  "quick_pair|20280100|coarse: the A/A control failed (ratio 1.0231, half-width 0.0378; limits 0.0025 from 1 and 0.005)"
+ ],
+ "fine_note": "quick run: coarse path only",
+ "power": {
+  "power_coarse": {
+   "before": {
+    "ok": true,
+    "override": false,
+    "message": "The power plan reads 'Turbo', timed runs may start.",
+    "plan": "Turbo"
+   },
+   "after": {
+    "ok": true,
+    "override": false,
+    "message": "The power plan reads 'Turbo', timed runs may start.",
+    "plan": "Turbo"
+   }
+  },
+  "power_fine": {}
+ }
+}

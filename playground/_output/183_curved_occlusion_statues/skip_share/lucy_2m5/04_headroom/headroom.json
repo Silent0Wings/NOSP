@@ -1,0 +1,17 @@
+[
+ {
+  "mesh": "lucy_2m5",
+  "views": 108,
+  "curved_S": 0.32834786384890824,
+  "planar_S": 0.022430457641517125,
+  "mask_S": 0.6456007579537778,
+  "mask_P": 0.08587287033143313,
+  "curved_S_at_mask_P": 0.5684599009148783,
+  "delta_points": 29.399579826149683,
+  "has_headroom": true,
+  "mask_matches_curved": true,
+  "set": "large",
+  "fit_seconds": 4.200853400000028,
+  "device": "cuda"
+ }
+]

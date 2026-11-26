@@ -1,0 +1,298 @@
+{
+  "fingerprint": "67096073524a3721",
+  "config_fingerprint": "a0c7b1ddcc4958aa",
+  "stages": {
+    "source": {
+      "outputs": {
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\quick\\01_dataset\\splat_dataset.csv",
+        "test_ids": [
+          11,
+          12,
+          13,
+          15
+        ],
+        "record": {
+          "b0_keys": 40809.0,
+          "oracle_keys": 29568.0
+        },
+        "own_margins": {
+          "network_scalar": 0.4583824872970581,
+          "network_grid": 0.5375844240188599,
+          "pose_table": 0.0,
+          "constant": 0.14550718649999994
+        },
+        "pins_match": true,
+        "checkpoint": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\185_splat_cutoff_matched_quality\\quick\\04_train\\fit_t0.60_s2.pt",
+        "arrays": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\185_splat_cutoff_matched_quality\\quick\\02_features_split\\arrays.npz",
+        "raw_graph": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\185_splat_cutoff_matched_quality\\quick\\05_calibrate_export\\calib_raw_graph.onnx",
+        "deployed_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\185_splat_cutoff_matched_quality\\quick\\05_calibrate_export\\pred_model.csv",
+        "base_const_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\185_splat_cutoff_matched_quality\\quick\\03_baselines\\pred_base_const.csv",
+        "base_table_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\185_splat_cutoff_matched_quality\\quick\\03_baselines\\pred_base_table.csv"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "0d5ac80c9d920dde3c58d3893f0248f115adb937d2f4a21c9529f45c46c56077",
+      "resume_sha256": "b2ae1e265d21e1f2d47ce7ee5572e7f6b2a5419baf2d54d969e710d1bd27d306",
+      "finished_utc": "2026-11-26T03:00:16+00:00",
+      "binaries": []
+    },
+    "predictions": {
+      "outputs": {
+        "runs": [
+          {
+            "name": "network_scalar_m00",
+            "arm": "network_scalar",
+            "margin": 0.0,
+            "label": "list",
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\193_splat_cutoff_tradeoff_curve\\quick\\02_predictions\\pred_network_scalar_m00.csv",
+            "method": "pred_scalar"
+          },
+          {
+            "name": "network_scalar_m01",
+            "arm": "network_scalar",
+            "margin": 0.05,
+            "label": "list",
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\193_splat_cutoff_tradeoff_curve\\quick\\02_predictions\\pred_network_scalar_m01.csv",
+            "method": "pred_scalar"
+          },
+          {
+            "name": "pose_table_m00",
+            "arm": "pose_table",
+            "margin": 0.0,
+            "label": "list",
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\193_splat_cutoff_tradeoff_curve\\quick\\02_predictions\\pred_pose_table_m00.csv",
+            "method": "pred_scalar"
+          },
+          {
+            "name": "pose_table_m01",
+            "arm": "pose_table",
+            "margin": 0.05,
+            "label": "list",
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\193_splat_cutoff_tradeoff_curve\\quick\\02_predictions\\pred_pose_table_m01.csv",
+            "method": "pred_scalar"
+          }
+        ],
+        "pred_check": {
+          "network_scalar": 2.448730107573738e-10,
+          "network_grid": 4.048461565986372e-10,
+          "pose_table": 0.0,
+          "constant": 0.0
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "0d5ac80c9d920dde3c58d3893f0248f115adb937d2f4a21c9529f45c46c56077",
+      "resume_sha256": "b2ae1e265d21e1f2d47ce7ee5572e7f6b2a5419baf2d54d969e710d1bd27d306",
+      "finished_utc": "2026-11-26T03:00:16+00:00",
+      "binaries": []
+    },
+    "eval": {
+      "outputs": {
+        "results": [
+          {
+            "name": "network_scalar_m00",
+            "arm": "network_scalar",
+            "margin": 0.0,
+            "label": "list",
+            "method": "pred_scalar",
+            "exit_code": 0,
+            "eval_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\193_splat_cutoff_tradeoff_curve\\quick\\03_eval\\runs\\network_scalar_m00\\eval.csv",
+            "scored_views": 4,
+            "b0_keys": 40809.0,
+            "oracle_keys": 29568.0,
+            "arm_keys": 22314.0,
+            "psnr": [
+              25.8036565,
+              38.5723304,
+              26.7004083,
+              27.414151
+            ],
+            "wall_s": 0.17358064651489258
+          },
+          {
+            "name": "network_scalar_m01",
+            "arm": "network_scalar",
+            "margin": 0.05,
+            "label": "list",
+            "method": "pred_scalar",
+            "exit_code": 0,
+            "eval_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\193_splat_cutoff_tradeoff_curve\\quick\\03_eval\\runs\\network_scalar_m01\\eval.csv",
+            "scored_views": 4,
+            "b0_keys": 40809.0,
+            "oracle_keys": 29568.0,
+            "arm_keys": 25932.0,
+            "psnr": [
+              39.74957,
+              46.2517798,
+              32.3539618,
+              29.4835486
+            ],
+            "wall_s": 0.17319655418395996
+          },
+          {
+            "name": "pose_table_m00",
+            "arm": "pose_table",
+            "margin": 0.0,
+            "label": "list",
+            "method": "pred_scalar",
+            "exit_code": 0,
+            "eval_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\193_splat_cutoff_tradeoff_curve\\quick\\03_eval\\runs\\pose_table_m00\\eval.csv",
+            "scored_views": 4,
+            "b0_keys": 40809.0,
+            "oracle_keys": 29568.0,
+            "arm_keys": 40809.0,
+            "psnr": [
+              200.0,
+              200.0,
+              200.0,
+              200.0
+            ],
+            "wall_s": 0.17853569984436035
+          },
+          {
+            "name": "pose_table_m01",
+            "arm": "pose_table",
+            "margin": 0.05,
+            "label": "list",
+            "method": "pred_scalar",
+            "exit_code": 0,
+            "eval_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\193_splat_cutoff_tradeoff_curve\\quick\\03_eval\\runs\\pose_table_m01\\eval.csv",
+            "scored_views": 4,
+            "b0_keys": 40809.0,
+            "oracle_keys": 29568.0,
+            "arm_keys": 40809.0,
+            "psnr": [
+              200.0,
+              200.0,
+              200.0,
+              200.0
+            ],
+            "wall_s": 0.17964768409729004
+          }
+        ],
+        "n_expected": 4
+      },
+      "seconds": 0.7,
+      "metrics": {},
+      "code_sha256": "0d5ac80c9d920dde3c58d3893f0248f115adb937d2f4a21c9529f45c46c56077",
+      "resume_sha256": "b2ae1e265d21e1f2d47ce7ee5572e7f6b2a5419baf2d54d969e710d1bd27d306",
+      "finished_utc": "2026-11-26T03:00:17+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_splat_datagen.exe",
+          "sha256": "b0ca22ceace2a939952b1ee284e8df15b8de8611b0af13127f634af660be6522",
+          "stage": "eval"
+        }
+      ]
+    },
+    "breakdown": {
+      "outputs": {
+        "breakdown": {
+          "views": 4,
+          "warmup": 50,
+          "timing_passes": 5,
+          "parts_us": {
+            "feature_build_cpu": {
+              "poses": 4,
+              "passes": 5,
+              "p50_us": 1121.6,
+              "p95_us": 1142.895,
+              "mean_us": 1125.625
+            },
+            "feature_build_fast_cpu": {
+              "poses": 4,
+              "passes": 5,
+              "p50_us": 11.0,
+              "p95_us": 11.084999999999999,
+              "mean_us": 10.975000000000001
+            },
+            "feature_build_fast_compute_only_cpu": {
+              "poses": 4,
+              "passes": 5,
+              "p50_us": 8.5,
+              "p95_us": 8.584999999999999,
+              "mean_us": 8.5
+            },
+            "network_onnx_cpu_batch1": {
+              "poses": 4,
+              "passes": 5,
+              "p50_us": 18.25,
+              "p95_us": 18.3,
+              "mean_us": 18.125
+            },
+            "network_gpu": {
+              "method": "torch 2.8.0+cu126 on cuda, 185's stored weights fit_t0.60_s2.pt (inference only)",
+              "batch1": {
+                "poses": 4,
+                "passes": 5,
+                "p50_us": 375.95,
+                "p95_us": 384.71,
+                "mean_us": 377.075
+              },
+              "batched": {
+                "views": 4,
+                "reps": 5,
+                "per_view_p50_us": 96.05,
+                "per_view_min_us": 90.925
+              }
+            },
+            "pose_table_lookup_cpu": {
+              "poses": 4,
+              "passes": 5,
+              "p50_us": 11.6,
+              "p95_us": 12.21,
+              "mean_us": 11.725
+            }
+          },
+          "fast_features_max_abs_diff_to_185": 2.760530015688545e-08,
+          "fast_features_speed_ratio_185_over_fast": 102.5626423690205,
+          "shares_learned_cpu_percent": {
+            "feature_build_cpu": 98.4153005464481,
+            "network_onnx_cpu_batch1": 1.5846994535519126
+          },
+          "shares_learned_cpu_fast_features_percent": {
+            "feature_build_fast_cpu": 37.71477663230241,
+            "network_onnx_cpu_batch1": 62.28522336769759
+          },
+          "shares_learned_gpu_batch1_percent": {
+            "feature_build_cpu": 74.90683436481001,
+            "network_gpu_batch1": 25.09316563518999
+          },
+          "shares_table_percent": {
+            "pose_table_lookup_cpu": 100.0
+          },
+          "splat_pass": {
+            "measured": false,
+            "statement": "the evaluator counts sort keys and does not time the splat pass; the time saved by a cutoff is therefore not measured here",
+            "rough_wall_us_per_view": {
+              "runs": 4,
+              "min": 43299.13854598999,
+              "max": 44911.92102432251,
+              "mean": 44060.03654003143
+            },
+            "rough_note": "ROUGH upper figure: wall time of one evaluator run divided by its views. Each run renders every method in its CSV, loads the mesh and computes PSNR, so it is not per arm and not sort or raster time alone."
+          },
+          "validity": {
+            "feature_build_cpu": "measured",
+            "network_onnx_cpu_batch1": "measured",
+            "network_gpu": "measured",
+            "pose_table_lookup_cpu": "measured",
+            "feature_build_fast_cpu": "measured",
+            "splat_pass_sort_and_raster": "not measurable here: the evaluator writes no time column (rough figure only)"
+          }
+        }
+      },
+      "seconds": 2.7,
+      "metrics": {
+        "breakdown_feature_build_mean_us": 1125.625,
+        "breakdown_network_onnx_cpu_mean_us": 18.125,
+        "breakdown_pose_table_mean_us": 11.725,
+        "breakdown_network_gpu_batch1_mean_us": 377.075
+      },
+      "code_sha256": "0d5ac80c9d920dde3c58d3893f0248f115adb937d2f4a21c9529f45c46c56077",
+      "resume_sha256": "b2ae1e265d21e1f2d47ce7ee5572e7f6b2a5419baf2d54d969e710d1bd27d306",
+      "finished_utc": "2026-11-26T03:00:20+00:00",
+      "binaries": []
+    }
+  }
+}

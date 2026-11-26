@@ -1,0 +1,735 @@
+{
+ "tiers": {
+  "T100k": {
+   "meshes": [
+    "T100k_3",
+    "T100k_1",
+    "T100k_2"
+   ],
+   "gate": {
+    "median_ratio_vs_growth": 1.3109369956629953,
+    "ci_upper_vs_growth": 1.46747431323736,
+    "ci_upper_vs_baseline": 0.880531448284974,
+    "median_quality_vs_growth": 0.9994245193698049,
+    "median_quality_vs_baseline": 1.009589923779214
+   },
+   "worst_seed": 1337,
+   "per_seed": {
+    "1337": {
+     "vs_growth": {
+      "meshes": 3,
+      "median": 1.3109369956629953,
+      "ci_lower": 1.1879325361751345,
+      "ci_upper": 1.362978382867493,
+      "half_width": 0.08752292334617928,
+      "per_mesh": {
+       "T100k_1": 1.3109369956629953,
+       "T100k_2": 0.7997366869212182,
+       "T100k_3": 1.3240587188997548
+      }
+     },
+     "vs_baseline": {
+      "meshes": 3,
+      "median": 0.5917214495053352,
+      "ci_lower": 0.5063566667574988,
+      "ci_upper": 0.7069823340857471,
+      "half_width": 0.10031283366412413,
+      "per_mesh": {
+       "T100k_1": 0.5606379635674876,
+       "T100k_2": 0.5917214495053352,
+       "T100k_3": 0.6968031879453915
+      }
+     }
+    },
+    "2024": {
+     "vs_growth": {
+      "meshes": 3,
+      "median": 1.2510704946117934,
+      "ci_lower": 1.181367811020911,
+      "ci_upper": 1.3365006270156203,
+      "half_width": 0.0775664079973547,
+      "per_mesh": {
+       "T100k_1": 1.2510704946117934,
+       "T100k_2": 0.8818041596275945,
+       "T100k_3": 1.5639896246268292
+      }
+     },
+     "vs_baseline": {
+      "meshes": 3,
+      "median": 0.6524427902931441,
+      "ci_lower": 0.5708267754148296,
+      "ci_upper": 0.758121002698231,
+      "half_width": 0.0936471136417007,
+      "per_mesh": {
+       "T100k_1": 0.5350353348017305,
+       "T100k_2": 0.6524427902931441,
+       "T100k_3": 0.823069959660905
+      }
+     }
+    },
+    "7": {
+     "vs_growth": {
+      "meshes": 3,
+      "median": 1.3097029322929354,
+      "ci_lower": 1.1961962828119748,
+      "ci_upper": 1.437072134779692,
+      "half_width": 0.1204379259838586,
+      "per_mesh": {
+       "T100k_1": 1.3097029322929354,
+       "T100k_2": 1.0939845583956738,
+       "T100k_3": 1.4660269108232986
+      }
+     },
+     "vs_baseline": {
+      "meshes": 3,
+      "median": 0.7715158025047901,
+      "ci_lower": 0.5456570695750932,
+      "ci_upper": 0.8712295862284389,
+      "half_width": 0.16278625832667287,
+      "per_mesh": {
+       "T100k_1": 0.560110201533925,
+       "T100k_2": 0.8094340790121972,
+       "T100k_3": 0.7715158025047901
+      }
+     }
+    }
+   },
+   "control_baseline": {
+    "meshes": 3,
+    "median": 0.9989760440806136,
+    "ci_lower": 0.9985217262679291,
+    "ci_upper": 0.999248449798836,
+    "half_width": 0.00036336176545342935,
+    "per_mesh": {
+     "T100k_1": 0.9989760440806136,
+     "T100k_2": 0.9990932495668647,
+     "T100k_3": 0.9986075116681065
+    },
+    "fails": false
+   },
+   "control_growth": {
+    "meshes": 3,
+    "median": 1.0000617772760714,
+    "ci_lower": 0.9994095159982168,
+    "ci_upper": 1.0005416323724043,
+    "half_width": 0.0005660581870937653,
+    "per_mesh": {
+     "T100k_1": 0.9997450004999332,
+     "T100k_2": 1.0001324771945785,
+     "T100k_3": 1.0000617772760714
+    },
+    "fails": false
+   },
+   "reported": {
+    "always_refit": {
+     "time_vs_baseline": 0.23871708692544522,
+     "ci_upper_vs_baseline": 0.30463071094292726,
+     "quality_vs_baseline": 1.0450006526336604
+    },
+    "interval_8": {
+     "time_vs_baseline": 1.977111490979915,
+     "ci_upper_vs_baseline": 2.3806056514765475,
+     "quality_vs_baseline": 0.9879405506344235
+    },
+    "growth": {
+     "time_vs_baseline": 0.5262630561614442,
+     "ci_upper_vs_baseline": 0.7546675105635877,
+     "quality_vs_baseline": 1.0101712577712414
+    }
+   },
+   "unearned": []
+  },
+  "T250k": {
+   "meshes": [
+    "T250k_3",
+    "T250k_2",
+    "T250k_1"
+   ],
+   "gate": {
+    "median_ratio_vs_growth": 1.0084352351829122,
+    "ci_upper_vs_growth": 1.083008213989363,
+    "ci_upper_vs_baseline": 1.5473077827392065,
+    "median_quality_vs_growth": 1.0007584073789977,
+    "median_quality_vs_baseline": 1.0077664054476307
+   },
+   "worst_seed": 1337,
+   "per_seed": {
+    "1337": {
+     "vs_growth": {
+      "meshes": 3,
+      "median": 1.0084352351829122,
+      "ci_lower": 0.9422551344377914,
+      "ci_upper": 1.0676873592141405,
+      "half_width": 0.06271611238817454,
+      "per_mesh": {
+       "T250k_1": 1.0084352351829122,
+       "T250k_2": 1.0713942786432507,
+       "T250k_3": 0.2994441138387954
+      }
+     },
+     "vs_baseline": {
+      "meshes": 3,
+      "median": 1.258198075095057,
+      "ci_lower": 1.1418444360587328,
+      "ci_upper": 1.4100676185367513,
+      "half_width": 0.1341115912390093,
+      "per_mesh": {
+       "T250k_1": 1.978526857574727,
+       "T250k_2": 1.258198075095057,
+       "T250k_3": 0.3499589626754543
+      }
+     }
+    },
+    "2024": {
+     "vs_growth": {
+      "meshes": 3,
+      "median": 0.6792073230967112,
+      "ci_lower": 0.6178785094947413,
+      "ci_upper": 0.7745013066624556,
+      "half_width": 0.07831139858385716,
+      "per_mesh": {
+       "T250k_1": 0.6445564001491004,
+       "T250k_2": 1.1722349662151623,
+       "T250k_3": 0.6792073230967112
+      }
+     },
+     "vs_baseline": {
+      "meshes": 3,
+      "median": 1.2646049090949965,
+      "ci_lower": 1.120701265544467,
+      "ci_upper": 1.415427937689682,
+      "half_width": 0.14736333607260743,
+      "per_mesh": {
+       "T250k_1": 1.2646049090949965,
+       "T250k_2": 1.3766209204689481,
+       "T250k_3": 0.7937864838460615
+      }
+     }
+    },
+    "7": {
+     "vs_growth": {
+      "meshes": 3,
+      "median": 0.712809701097911,
+      "ci_lower": 0.6286033050461114,
+      "ci_upper": 0.8034140268293763,
+      "half_width": 0.08740536089163248,
+      "per_mesh": {
+       "T250k_1": 0.712809701097911,
+       "T250k_2": 1.1720784745162205,
+       "T250k_3": 0.4303991924741454
+      }
+     },
+     "vs_baseline": {
+      "meshes": 3,
+      "median": 1.3764371435361216,
+      "ci_lower": 1.1882078964371143,
+      "ci_upper": 1.5150716390996353,
+      "half_width": 0.16343187133126047,
+      "per_mesh": {
+       "T250k_1": 1.398516323863103,
+       "T250k_2": 1.3764371435361216,
+       "T250k_3": 0.5030055625527905
+      }
+     }
+    }
+   },
+   "control_baseline": {
+    "meshes": 3,
+    "median": 1.0003435782242256,
+    "ci_lower": 0.9999258897629293,
+    "ci_upper": 1.0008706415480046,
+    "half_width": 0.00047237589253767975,
+    "per_mesh": {
+     "T250k_1": 1.0008722783897266,
+     "T250k_2": 1.0001394169835234,
+     "T250k_3": 1.0003435782242256
+    },
+    "fails": false
+   },
+   "control_growth": {
+    "meshes": 3,
+    "median": 1.000435411170978,
+    "ci_lower": 0.9999458652260462,
+    "ci_upper": 1.000787868965275,
+    "half_width": 0.00042100186961435693,
+    "per_mesh": {
+     "T250k_1": 0.9985391863002155,
+     "T250k_2": 1.000435411170978,
+     "T250k_3": 1.0006164542522835
+    },
+    "fails": false
+   },
+   "reported": {
+    "always_refit": {
+     "time_vs_baseline": 0.16965828691470597,
+     "ci_upper_vs_baseline": 0.1932116188451163,
+     "quality_vs_baseline": 1.078567946854202
+    },
+    "interval_8": {
+     "time_vs_baseline": 1.50348849269032,
+     "ci_upper_vs_baseline": 1.7084023319794222,
+     "quality_vs_baseline": 1.0004097873153517
+    },
+    "growth": {
+     "time_vs_baseline": 1.174355790557668,
+     "ci_upper_vs_baseline": 1.340850085964836,
+     "quality_vs_baseline": 0.9967041136611519
+    }
+   },
+   "unearned": [
+    "growth"
+   ]
+  },
+  "T500k": {
+   "meshes": [
+    "T500k_3",
+    "T500k_1",
+    "T500k_2"
+   ],
+   "gate": {
+    "median_ratio_vs_growth": 0.7550658152669681,
+    "ci_upper_vs_growth": 0.8433851380400117,
+    "ci_upper_vs_baseline": 1.5765381410536081,
+    "median_quality_vs_growth": 1.0050465496822578,
+    "median_quality_vs_baseline": 1.0052284912062373
+   },
+   "worst_seed": 2024,
+   "per_seed": {
+    "1337": {
+     "vs_growth": {
+      "meshes": 3,
+      "median": 0.7126493127232677,
+      "ci_lower": 0.6675663473342716,
+      "ci_upper": 0.7753494868922431,
+      "half_width": 0.05389156977898579,
+      "per_mesh": {
+       "T500k_1": 0.7126493127232677,
+       "T500k_2": 0.6984073908739786,
+       "T500k_3": 1.2255692085410363
+      }
+     },
+     "vs_baseline": {
+      "meshes": 3,
+      "median": 1.256061403399767,
+      "ci_lower": 1.0906515291842163,
+      "ci_upper": 1.440901733792321,
+      "half_width": 0.17512510230405232,
+      "per_mesh": {
+       "T500k_1": 0.8057521475656928,
+       "T500k_2": 1.256061403399767,
+       "T500k_3": 1.3510181584167902
+      }
+     }
+    },
+    "2024": {
+     "vs_growth": {
+      "meshes": 3,
+      "median": 0.7550658152669681,
+      "ci_lower": 0.6708736925951778,
+      "ci_upper": 0.8433851380400117,
+      "half_width": 0.08625572272241694,
+      "per_mesh": {
+       "T500k_1": 0.6768192936966146,
+       "T500k_2": 0.7550658152669681,
+       "T500k_3": 1.169996523412766
+      }
+     },
+     "vs_baseline": {
+      "meshes": 3,
+      "median": 1.2897570674910077,
+      "ci_lower": 1.1195966851471544,
+      "ci_upper": 1.5116953766723522,
+      "half_width": 0.19604934576259891,
+      "per_mesh": {
+       "T500k_1": 0.7652411777764663,
+       "T500k_2": 1.3579596092140285,
+       "T500k_3": 1.2897570674910077
+      }
+     }
+    },
+    "7": {
+     "vs_growth": {
+      "meshes": 3,
+      "median": 0.623524791817731,
+      "ci_lower": 0.5809220912891697,
+      "ci_upper": 0.6689796395094191,
+      "half_width": 0.04402877411012468,
+      "per_mesh": {
+       "T500k_1": 0.623524791817731,
+       "T500k_2": 0.4752378549385711,
+       "T500k_3": 1.3188945906682052
+      }
+     },
+     "vs_baseline": {
+      "meshes": 3,
+      "median": 0.8546987543700649,
+      "ci_lower": 0.717962090249798,
+      "ci_upper": 1.060161058940293,
+      "half_width": 0.17109948434524752,
+      "per_mesh": {
+       "T500k_1": 0.7049841080288534,
+       "T500k_2": 0.8546987543700649,
+       "T500k_3": 1.4538963027241907
+      }
+     }
+    }
+   },
+   "control_baseline": {
+    "meshes": 3,
+    "median": 1.0000876144657493,
+    "ci_lower": 0.9991846464838414,
+    "ci_upper": 1.0014853261865468,
+    "half_width": 0.0011503398513527108,
+    "per_mesh": {
+     "T500k_1": 1.0013998536183033,
+     "T500k_2": 0.9999861771979895,
+     "T500k_3": 1.0000876144657493
+    },
+    "fails": false
+   },
+   "control_growth": {
+    "meshes": 3,
+    "median": 0.9997856338368907,
+    "ci_lower": 0.9989765912670807,
+    "ci_upper": 1.0007720572167653,
+    "half_width": 0.0008977329748423024,
+    "per_mesh": {
+     "T500k_1": 0.9997856338368907,
+     "T500k_2": 0.9996098053296586,
+     "T500k_3": 1.0000328821701308
+    },
+    "fails": false
+   },
+   "reported": {
+    "always_refit": {
+     "time_vs_baseline": 0.12707794750451562,
+     "ci_upper_vs_baseline": 0.15925522044308132,
+     "quality_vs_baseline": 1.191431538033101
+    },
+    "interval_8": {
+     "time_vs_baseline": 1.297106609675872,
+     "ci_upper_vs_baseline": 1.5994447343549223,
+     "quality_vs_baseline": 1.025666293191536
+    },
+    "growth": {
+     "time_vs_baseline": 1.1306432675654292,
+     "ci_upper_vs_baseline": 1.3508435138856234,
+     "quality_vs_baseline": 1.0001810279573984
+    }
+   },
+   "unearned": [
+    "growth"
+   ]
+  }
+ },
+ "per_mesh": {
+  "T100k_3": {
+   "tier": "T100k",
+   "triangles": 86431,
+   "q_growth": {
+    "1337": 0.9994159842373037,
+    "2024": 1.0024185252515654,
+    "7": 0.9983649584560382
+   },
+   "q_base": {
+    "1337": 0.9864468182236864,
+    "2024": 0.9894103960299439,
+    "7": 0.9854094313355913
+   },
+   "sah_base": {
+    "baseline": 1.0,
+    "baseline_b": 1.0,
+    "growth": 0.9870232553629662,
+    "growth_b": 0.9870232553629662,
+    "learned_seed1337": 0.9864468182236864,
+    "learned_seed2024": 0.9894103960299439,
+    "learned_seed7": 0.9854094313355913,
+    "always_refit": 0.9902004039147334,
+    "interval_8": 0.9835032597922816,
+    "always_rebuild": 0.9715038015882592,
+    "oracle": 0.9792822048306287
+   },
+   "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  },
+  "T100k_1": {
+   "tier": "T100k",
+   "triangles": 92507,
+   "q_growth": {
+    "1337": 0.9854997326842608,
+    "2024": 0.9944301977840753,
+    "7": 0.9866675972107777
+   },
+   "q_base": {
+    "1337": 1.0031531336289843,
+    "2024": 1.012243571457153,
+    "7": 1.0043419182836877
+   },
+   "sah_base": {
+    "baseline": 1.0,
+    "baseline_b": 1.0,
+    "growth": 1.0179131463553417,
+    "growth_b": 1.0179131463553417,
+    "learned_seed1337": 1.0031531336289843,
+    "learned_seed2024": 1.012243571457153,
+    "learned_seed7": 1.0043419182836877,
+    "always_refit": 1.0450006526336604,
+    "interval_8": 0.9879405506344235,
+    "always_rebuild": 0.9507796329631807,
+    "oracle": 0.9738731101825865
+   },
+   "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  },
+  "T100k_2": {
+   "tier": "T100k",
+   "triangles": 120414,
+   "q_growth": {
+    "1337": 0.9994245193698049,
+    "2024": 0.996387247488632,
+    "7": 0.9967837627860568
+   },
+   "q_base": {
+    "1337": 1.009589923779214,
+    "2024": 1.0065217590228166,
+    "7": 1.0069223073795417
+   },
+   "sah_base": {
+    "baseline": 1.0,
+    "baseline_b": 1.0,
+    "growth": 1.0101712577712414,
+    "growth_b": 1.0101712577712414,
+    "learned_seed1337": 1.009589923779214,
+    "learned_seed2024": 1.0065217590228166,
+    "learned_seed7": 1.0069223073795417,
+    "always_refit": 1.0579925078842551,
+    "interval_8": 0.9917092399880941,
+    "always_rebuild": 0.9492560162798899,
+    "oracle": 0.975551522111952
+   },
+   "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  },
+  "T250k_3": {
+   "tier": "T250k",
+   "triangles": 202027,
+   "q_growth": {
+    "1337": 1.017254205473826,
+    "2024": 0.9945588148465332,
+    "7": 1.0047103035432905
+   },
+   "q_base": {
+    "1337": 1.0139014512348692,
+    "2024": 0.9912808620354996,
+    "7": 1.0013988925793422
+   },
+   "sah_base": {
+    "baseline": 1.0,
+    "baseline_b": 1.0,
+    "growth": 0.9967041136611519,
+    "growth_b": 0.9967041136611519,
+    "learned_seed1337": 1.0139014512348692,
+    "learned_seed2024": 0.9912808620354996,
+    "learned_seed7": 1.0013988925793422,
+    "always_refit": 1.0586726453777695,
+    "interval_8": 0.9912465876053379,
+    "always_rebuild": 0.9450435422761848,
+    "oracle": 0.96907334825009
+   },
+   "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  },
+  "T250k_2": {
+   "tier": "T250k",
+   "triangles": 208739,
+   "q_growth": {
+    "1337": 1.0007584073789977,
+    "2024": 0.9891371255560466,
+    "7": 0.9902941660261982
+   },
+   "q_base": {
+    "1337": 1.0077664054476307,
+    "2024": 0.9960637434234545,
+    "7": 0.997228886286072
+   },
+   "sah_base": {
+    "baseline": 1.0,
+    "baseline_b": 1.0,
+    "growth": 1.0070026871790037,
+    "growth_b": 1.0070026871790037,
+    "learned_seed1337": 1.0077664054476307,
+    "learned_seed2024": 0.9960637434234545,
+    "learned_seed7": 0.997228886286072,
+    "always_refit": 1.1116289179822223,
+    "interval_8": 1.003433811203394,
+    "always_rebuild": 0.9505249768971604,
+    "oracle": 0.9927215479848759
+   },
+   "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  },
+  "T250k_1": {
+   "tier": "T250k",
+   "triangles": 210815,
+   "q_growth": {
+    "1337": 0.9877673029457387,
+    "2024": 0.9959154452635649,
+    "7": 0.9885313933101059
+   },
+   "q_base": {
+    "1337": 0.97586037646437,
+    "2024": 0.9839102979449112,
+    "7": 0.97661525618999
+   },
+   "sah_base": {
+    "baseline": 1.0,
+    "baseline_b": 1.0,
+    "growth": 0.9879456158896336,
+    "growth_b": 0.9879456158896336,
+    "learned_seed1337": 0.97586037646437,
+    "learned_seed2024": 0.9839102979449112,
+    "learned_seed7": 0.97661525618999,
+    "always_refit": 1.078567946854202,
+    "interval_8": 1.0004097873153517,
+    "always_rebuild": 0.9425772995237383,
+    "oracle": 0.9750305424553022
+   },
+   "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  },
+  "T500k_3": {
+   "tier": "T500k",
+   "triangles": 402375,
+   "q_growth": {
+    "1337": 0.9832729368153853,
+    "2024": 0.9809314437743502,
+    "7": 0.9792966010875379
+   },
+   "q_base": {
+    "1337": 0.9911915225266473,
+    "2024": 0.9888311727545424,
+    "7": 0.9871831641994802
+   },
+   "sah_base": {
+    "baseline": 1.0,
+    "baseline_b": 1.0,
+    "growth": 1.008053293663211,
+    "growth_b": 1.008053293663211,
+    "learned_seed1337": 0.9911915225266473,
+    "learned_seed2024": 0.9888311727545424,
+    "learned_seed7": 0.9871831641994802,
+    "always_refit": 1.171211101920087,
+    "interval_8": 1.0214974838288022,
+    "always_rebuild": 0.9496159366269102,
+    "oracle": 0.9870304587509193
+   },
+   "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  },
+  "T500k_1": {
+   "tier": "T500k",
+   "triangles": 403068,
+   "q_growth": {
+    "1337": 1.0104429536737112,
+    "2024": 1.0086453501890984,
+    "7": 1.0046571594640112
+   },
+   "q_base": {
+    "1337": 1.0053829243414234,
+    "2024": 1.00359432277654,
+    "7": 0.9996261038489483
+   },
+   "sah_base": {
+    "baseline": 1.0,
+    "baseline_b": 1.0,
+    "growth": 0.994992266199798,
+    "growth_b": 0.994992266199798,
+    "learned_seed1337": 1.0053829243414234,
+    "learned_seed2024": 1.00359432277654,
+    "learned_seed7": 0.9996261038489483,
+    "always_refit": 1.1922646876601832,
+    "interval_8": 1.025666293191536,
+    "always_rebuild": 0.9472932762981923,
+    "oracle": 0.9746112396370974
+   },
+   "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  },
+  "T500k_2": {
+   "tier": "T500k",
+   "triangles": 439678,
+   "q_growth": {
+    "1337": 0.9877722637843817,
+    "2024": 0.9838524846118905,
+    "7": 1.0050465496822578
+   },
+   "q_base": {
+    "1337": 0.9879510781796694,
+    "2024": 0.9840305894175612,
+    "7": 1.0052284912062373
+   },
+   "sah_base": {
+    "baseline": 1.0,
+    "baseline_b": 1.0,
+    "growth": 1.0001810279573984,
+    "growth_b": 1.0001810279573984,
+    "learned_seed1337": 0.9879510781796694,
+    "learned_seed2024": 0.9840305894175612,
+    "learned_seed7": 1.0052284912062373,
+    "always_refit": 1.191431538033101,
+    "interval_8": 1.0277240764665831,
+    "always_rebuild": 0.947486794941479,
+    "oracle": 0.9849531448157895
+   },
+   "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  }
+ },
+ "guard_reasons": [],
+ "timer_problems": [
+  "T250k_1 baseline: phases 620259000 ns against gated 560486200 ns over the held paths",
+  "T250k_1 baseline_b: phases 594546000 ns against gated 560975100 ns over the held paths",
+  "T250k_1 growth: phases 1156023100 ns against gated 1099661100 ns over the held paths",
+  "T250k_1 learned_seed1337: phases 1165821100 ns against gated 1108937000 ns over the held paths",
+  "T250k_1 learned_seed2024: phases 749033600 ns against gated 708793600 ns over the held paths",
+  "T250k_1 learned_seed7: phases 833379800 ns against gated 783849100 ns over the held paths"
+ ],
+ "notes": [
+  "T100k_3 always_refit path 26: the timed block lasts 4783100 ns, under 5000000 ns",
+  "T100k_1 always_refit path 23: the timed block lasts 4825000 ns, under 5000000 ns",
+  "T100k_2 always_refit path 16: the timed block lasts 4771200 ns, under 5000000 ns",
+  "T250k_3 always_refit path 16: the timed block lasts 4305000 ns, under 5000000 ns",
+  "T250k_3 always_refit path 17: the timed block lasts 4317700 ns, under 5000000 ns",
+  "T250k_3 always_refit path 18: the timed block lasts 4313800 ns, under 5000000 ns",
+  "T250k_3 always_refit path 19: the timed block lasts 4325800 ns, under 5000000 ns",
+  "T250k_3 always_refit path 20: the timed block lasts 3698300 ns, under 5000000 ns",
+  "T250k_3 always_refit path 21: the timed block lasts 4328700 ns, under 5000000 ns",
+  "T250k_3 always_refit path 27: the timed block lasts 4973200 ns, under 5000000 ns",
+  "T250k_3 always_refit path 29: the timed block lasts 4924800 ns, under 5000000 ns",
+  "T500k_3 always_refit path 16: the timed block lasts 3793600 ns, under 5000000 ns",
+  "T500k_3 always_refit path 17: the timed block lasts 3793400 ns, under 5000000 ns",
+  "T500k_3 always_refit path 23: the timed block lasts 4363300 ns, under 5000000 ns",
+  "T500k_3 always_refit path 26: the timed block lasts 4360100 ns, under 5000000 ns",
+  "T500k_3 always_refit path 28: the timed block lasts 4453000 ns, under 5000000 ns",
+  "T500k_1 always_refit path 17: the timed block lasts 4996900 ns, under 5000000 ns",
+  "T500k_1 always_refit path 20: the timed block lasts 4992400 ns, under 5000000 ns",
+  "T500k_1 always_refit path 21: the timed block lasts 4958300 ns, under 5000000 ns",
+  "T500k_1 always_refit path 24: the timed block lasts 4986900 ns, under 5000000 ns",
+  "T500k_1 always_refit path 27: the timed block lasts 4993500 ns, under 5000000 ns",
+  "T500k_1 always_refit path 28: the timed block lasts 3726800 ns, under 5000000 ns",
+  "T500k_1 always_refit path 31: the timed block lasts 3768200 ns, under 5000000 ns",
+  "T500k_2 always_refit path 17: the timed block lasts 4105700 ns, under 5000000 ns",
+  "T500k_2 always_refit path 26: the timed block lasts 4130200 ns, under 5000000 ns",
+  "T500k_2 always_refit path 31: the timed block lasts 4146600 ns, under 5000000 ns"
+ ],
+ "problems": [],
+ "held": [
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31
+ ]
+}

@@ -1,0 +1,64 @@
+{
+  "rows": [
+    {
+      "scene": "S10",
+      "copies": 10,
+      "single_mesh": 0,
+      "paths_from": "S10",
+      "meshes_used": 9
+    },
+    {
+      "scene": "S40",
+      "copies": 40,
+      "single_mesh": 0,
+      "paths_from": "S40",
+      "meshes_used": 9
+    },
+    {
+      "scene": "S160",
+      "copies": 160,
+      "single_mesh": 0,
+      "paths_from": "S160",
+      "meshes_used": 9
+    },
+    {
+      "scene": "S10_T100k1",
+      "copies": 10,
+      "single_mesh": 1,
+      "paths_from": "S10",
+      "meshes_used": 1
+    },
+    {
+      "scene": "S40_T100k1",
+      "copies": 40,
+      "single_mesh": 1,
+      "paths_from": "S40",
+      "meshes_used": 1
+    },
+    {
+      "scene": "S160_T100k1",
+      "copies": 160,
+      "single_mesh": 1,
+      "paths_from": "S160",
+      "meshes_used": 1
+    },
+    {
+      "scene": "S640_T100k1",
+      "copies": 640,
+      "single_mesh": 1,
+      "paths_from": "S640",
+      "meshes_used": 1
+    }
+  ],
+  "rebuild_max_abs_diff": {
+    "S10": 0.0,
+    "S40": 0.0,
+    "S160": 0.0
+  },
+  "rebuild_sha256_check": {
+    "S10": true,
+    "S40": true,
+    "S160": true
+  },
+  "s640_layout_sha256": "d6f001f3c24b0dd81eba1e4647e241832d77953ffc6e6bda9145593522985b2e"
+}

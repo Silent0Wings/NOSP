@@ -1,0 +1,98 @@
+{
+  "fingerprint": "94ca08ed9b5868ad",
+  "config_fingerprint": "55f029e1fad6cdd7",
+  "stages": {
+    "build": {
+      "outputs": {
+        "tool": "build-variants/x186/bin/nosp_x186_dsb_gate0.exe",
+        "idea34_fingerprint": "3fb75247f7db31fada5e6303ec8b0147089a4f1c1fbc93ad3c9932afad09b323"
+      },
+      "seconds": 2.3,
+      "metrics": {},
+      "code_sha256": "7bd2d865d8adcfd807cf55e6977ba6b572d1be15650558ae99bfe18f3f474bf2",
+      "resume_sha256": "a6cb613b3e03cd43cf0b845e32d70a21c4d8d5f5a9b358b83dd62216353c3160",
+      "finished_utc": "2026-11-25T22:46:48+00:00",
+      "binaries": []
+    },
+    "build_check": {
+      "outputs": {
+        "tool_sha256": "66ebcd6a49ec3ac7df984bc2644120e52bb3fe0861a277b252c226df546fe5ab"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "7bd2d865d8adcfd807cf55e6977ba6b572d1be15650558ae99bfe18f3f474bf2",
+      "resume_sha256": "a6cb613b3e03cd43cf0b845e32d70a21c4d8d5f5a9b358b83dd62216353c3160",
+      "finished_utc": "2026-11-25T22:46:48+00:00",
+      "binaries": []
+    },
+    "self_check": {
+      "outputs": {
+        "self_check": "ok"
+      },
+      "seconds": 575.9,
+      "metrics": {},
+      "code_sha256": "7bd2d865d8adcfd807cf55e6977ba6b572d1be15650558ae99bfe18f3f474bf2",
+      "resume_sha256": "a6cb613b3e03cd43cf0b845e32d70a21c4d8d5f5a9b358b83dd62216353c3160",
+      "finished_utc": "2026-11-25T22:56:24+00:00",
+      "binaries": []
+    },
+    "collect_gate_arm": {
+      "outputs": {
+        "gate_file": "playground/_output/186_directional_buckets_clean_gate0/full/04_collect_gate_arm/gate_arm/gate_G.nospdsb",
+        "gate_csv": "playground/_output/186_directional_buckets_clean_gate0/full/04_collect_gate_arm/gate_arm/arm_G.csv",
+        "gate_times": "playground/_output/186_directional_buckets_clean_gate0/full/04_collect_gate_arm/gate_arm/arm_G_times.csv"
+      },
+      "seconds": 788.3,
+      "metrics": {},
+      "code_sha256": "7bd2d865d8adcfd807cf55e6977ba6b572d1be15650558ae99bfe18f3f474bf2",
+      "resume_sha256": "a6cb613b3e03cd43cf0b845e32d70a21c4d8d5f5a9b358b83dd62216353c3160",
+      "finished_utc": "2026-11-25T23:09:32+00:00",
+      "binaries": []
+    },
+    "collect_reported_arms": {
+      "outputs": {
+        "reported_csvs": {
+          "R1": "playground/_output/186_directional_buckets_clean_gate0/full/05_collect_reported_arms/reported/R1/arm_R1.csv",
+          "R2": "playground/_output/186_directional_buckets_clean_gate0/full/05_collect_reported_arms/reported/R2/arm_R2.csv",
+          "C_LEAF": "playground/_output/186_directional_buckets_clean_gate0/full/05_collect_reported_arms/reported/C_LEAF/arm_C_LEAF.csv",
+          "C_ALL": "playground/_output/186_directional_buckets_clean_gate0/full/05_collect_reported_arms/reported/C_ALL/arm_C_ALL.csv"
+        },
+        "reported_times": {
+          "R1": "playground/_output/186_directional_buckets_clean_gate0/full/05_collect_reported_arms/reported/R1/arm_R1_times.csv",
+          "R2": "playground/_output/186_directional_buckets_clean_gate0/full/05_collect_reported_arms/reported/R2/arm_R2_times.csv",
+          "C_LEAF": "playground/_output/186_directional_buckets_clean_gate0/full/05_collect_reported_arms/reported/C_LEAF/arm_C_LEAF_times.csv",
+          "C_ALL": "playground/_output/186_directional_buckets_clean_gate0/full/05_collect_reported_arms/reported/C_ALL/arm_C_ALL_times.csv"
+        }
+      },
+      "seconds": 1966.8,
+      "metrics": {},
+      "code_sha256": "7bd2d865d8adcfd807cf55e6977ba6b572d1be15650558ae99bfe18f3f474bf2",
+      "resume_sha256": "a6cb613b3e03cd43cf0b845e32d70a21c4d8d5f5a9b358b83dd62216353c3160",
+      "finished_utc": "2026-11-25T23:42:19+00:00",
+      "binaries": []
+    },
+    "gate0_summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 1,
+          "report": "playground/_output/186_directional_buckets_clean_gate0/full/06_gate0_summary/summary.md",
+          "detail": "every run must satisfy pooled_improvement >= 0.05: 0/1 pass; Only arm G is gated. Its verdict is idea 34's Gate 0 read by idea 34's own binary (dsb_collect gate0 --threshold 0.05). A PASS never means idea 34's model stages win; nothing is trained here."
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "pooled_G_pct": 3.149386329164139,
+        "pooled_R1_pct": 2.1692196650393347,
+        "pooled_R2_pct": 3.3047819260333067,
+        "pooled_C_LEAF_pct": 0.042412064007824046,
+        "pooled_C_ALL_pct": 0.6289893050915762
+      },
+      "code_sha256": "7bd2d865d8adcfd807cf55e6977ba6b572d1be15650558ae99bfe18f3f474bf2",
+      "resume_sha256": "a6cb613b3e03cd43cf0b845e32d70a21c4d8d5f5a9b358b83dd62216353c3160",
+      "finished_utc": "2026-11-25T23:42:19+00:00",
+      "binaries": []
+    }
+  }
+}

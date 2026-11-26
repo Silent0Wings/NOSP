@@ -1,0 +1,71 @@
+{
+ "threshold_pct": 2.0,
+ "rows": [
+  {
+   "mesh": "high_depth_complexity",
+   "knn75_ratio_vs_sah": 0.9443381313955698,
+   "oracle_ratio_vs_sah": 0.8464213870159355,
+   "gap_points": 9.791674437963426,
+   "queued": true
+  },
+  {
+   "mesh": "elongated_diagonal",
+   "knn75_ratio_vs_sah": 0.9852799986711192,
+   "oracle_ratio_vs_sah": 0.9794724055754157,
+   "gap_points": 0.5807593095703445,
+   "queued": false
+  },
+  {
+   "mesh": "ellipsoid_cluster",
+   "knn75_ratio_vs_sah": 0.9810827356593987,
+   "oracle_ratio_vs_sah": 0.9659520223636018,
+   "gap_points": 1.513071329579696,
+   "queued": false
+  },
+  {
+   "mesh": "curved_torus",
+   "knn75_ratio_vs_sah": 0.9530113017071495,
+   "oracle_ratio_vs_sah": 0.9528345343849642,
+   "gap_points": 0.017676732218530056,
+   "queued": false
+  },
+  {
+   "mesh": "suzane_lvl_1",
+   "knn75_ratio_vs_sah": 0.9439417346022292,
+   "oracle_ratio_vs_sah": 0.9301234430097111,
+   "gap_points": 1.3818291592518128,
+   "queued": false
+  },
+  {
+   "mesh": "bunny",
+   "knn75_ratio_vs_sah": 0.9743181239310671,
+   "oracle_ratio_vs_sah": 0.9676610439005318,
+   "gap_points": 0.6657080030535334,
+   "queued": false
+  },
+  {
+   "mesh": "dragon_res4",
+   "knn75_ratio_vs_sah": 0.9672231478596047,
+   "oracle_ratio_vs_sah": 0.9613623402691075,
+   "gap_points": 0.586080759049723,
+   "queued": false
+  },
+  {
+   "mesh": "dragon_res3",
+   "knn75_ratio_vs_sah": 0.9760577743806381,
+   "oracle_ratio_vs_sah": 0.9699975903726453,
+   "gap_points": 0.6060184007992797,
+   "queued": false
+  },
+  {
+   "mesh": "crytek_sponza",
+   "knn75_ratio_vs_sah": 0.8452228207848924,
+   "oracle_ratio_vs_sah": 0.842165622921904,
+   "gap_points": 0.30571978629884144,
+   "queued": false
+  }
+ ],
+ "queued_meshes": [
+  "high_depth_complexity"
+ ]
+}

@@ -1,0 +1,148 @@
+{
+  "idea": "195_mip_residency_lookahead",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "idea 195, step 1 (the untimed count) of plan_195, revised: validity of the count against idea 192's stored count. Scope: the count runs on idea 192's texture seeds 20280100, 20280200 and 20280300 (their stored networks); the test views of these texture seeds were already read by idea 192; this is a measurement, not a win claim; a timed step would use fresh seeds with newly trained networks. Validity, for every run (one per mesh and texture seed, coarse path): every pinned file matches its pin. PASS means only that the count is valid. It never means that any arm wins. The bytes, the stop rules, the quality losses and the timings are reported in the detail and the key metrics, never in the verdict.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "stop_go_learned_192": 0.0,
+    "stop_go_hold_H2": 1.0,
+    "stop_go_hold_H4": 1.0,
+    "stop_go_hold_H8": 1.0,
+    "stop_go_confident_t0.5": 0.0,
+    "stop_go_confident_t0.7": 0.0,
+    "stop_go_confident_t0.9": 0.0,
+    "stop_go_feedback_plus_t0.5": 0.0,
+    "stop_go_feedback_plus_t0.7": 0.0,
+    "stop_go_feedback_plus_t0.9": 0.0,
+    "stop_go_averaged_a0.3": 1.0,
+    "stop_go_averaged_a0.5": 1.0,
+    "stop_go_averaged_a0.7": 1.0,
+    "stop_go_hysteresis_P2": 1.0,
+    "stop_go_hysteresis_P4": 1.0,
+    "stop_go_nearest_level": 1.0,
+    "stop_go_lookahead_boost": 0.0,
+    "stop_go_lookahead_vote": 0.0
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "quick run: one mesh, one tune setting per arm: wiring only, never a verdict (the stop rules would read {'learned_192': 'stop', 'hold_H2': 'go', 'hold_H4': 'go', 'hold_H8': 'go', 'confident_t0.5': 'stop', 'confident_t0.7': 'stop', 'confident_t0.9': 'stop', 'feedback_plus_t0.5': 'stop', 'feedback_plus_t0.7': 'stop', 'feedback_plus_t0.9': 'stop', 'averaged_a0.3': 'go', 'averaged_a0.5': 'go', 'averaged_a0.7': 'go', 'hysteresis_P2': 'go', 'hysteresis_P4': 'go', 'nearest_level': 'go', 'lookahead_boost': 'stop', 'lookahead_vote': 'stop'})",
+  "finished_utc": "2026-11-26T14:58:45+00:00",
+  "provenance": {
+    "flow_sha256": "b157d467544e5290eb22232236760ba567b015b78d0a5f645de670c7fb5342cd",
+    "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "e2e2c6c4d83ea42b175d524a5de9fe5af2ce5eafd012f114c9e115cb8b347474",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "gpu_train.py",
+      "import_scan.py",
+      "pipeline.py",
+      "power_guard.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "13928b64b2979794970c59a207b11520ac63301f",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "1771eb9bde8d0bb626210f4777218b98ae66ac3ca0518053b72b444d2697d4d6",
+        "resume_sha256": "71e7015615301a91a08d4decdaff59ef804eba7f9c088e34ba17eae79cad174f",
+        "finished_utc": "2026-11-26T14:58:27+00:00"
+      },
+      {
+        "name": "labels",
+        "status": "ran",
+        "code_sha256": "1771eb9bde8d0bb626210f4777218b98ae66ac3ca0518053b72b444d2697d4d6",
+        "resume_sha256": "71e7015615301a91a08d4decdaff59ef804eba7f9c088e34ba17eae79cad174f",
+        "finished_utc": "2026-11-26T14:58:27+00:00"
+      },
+      {
+        "name": "tune",
+        "status": "ran",
+        "code_sha256": "1771eb9bde8d0bb626210f4777218b98ae66ac3ca0518053b72b444d2697d4d6",
+        "resume_sha256": "71e7015615301a91a08d4decdaff59ef804eba7f9c088e34ba17eae79cad174f",
+        "finished_utc": "2026-11-26T14:58:34+00:00"
+      },
+      {
+        "name": "count",
+        "status": "ran",
+        "code_sha256": "1771eb9bde8d0bb626210f4777218b98ae66ac3ca0518053b72b444d2697d4d6",
+        "resume_sha256": "71e7015615301a91a08d4decdaff59ef804eba7f9c088e34ba17eae79cad174f",
+        "finished_utc": "2026-11-26T14:58:38+00:00"
+      },
+      {
+        "name": "gpu_infer",
+        "status": "ran",
+        "code_sha256": "1771eb9bde8d0bb626210f4777218b98ae66ac3ca0518053b72b444d2697d4d6",
+        "resume_sha256": "71e7015615301a91a08d4decdaff59ef804eba7f9c088e34ba17eae79cad174f",
+        "finished_utc": "2026-11-26T14:58:38+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "1771eb9bde8d0bb626210f4777218b98ae66ac3ca0518053b72b444d2697d4d6",
+        "resume_sha256": "71e7015615301a91a08d4decdaff59ef804eba7f9c088e34ba17eae79cad174f",
+        "finished_utc": "2026-11-26T14:58:38+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "run",
+      "criteria": [
+        {
+          "metric": "pins_match",
+          "op": "==",
+          "threshold": 1
+        }
+      ],
+      "quantifier_phrase": "for every run",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 1,
+      "baseline": "none: a validity count; idea 192's stored count on the three seeds is the parity check",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per mesh and texture seed on the coarse path: the pins match (the parity of the learned and feedback arms is checked before the count)",
+      "describe": "every run: pins_match == 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 1
+    },
+    "predictions": []
+  }
+}

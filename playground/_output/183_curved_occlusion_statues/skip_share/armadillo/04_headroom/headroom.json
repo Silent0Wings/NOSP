@@ -1,0 +1,17 @@
+[
+ {
+  "mesh": "armadillo",
+  "views": 108,
+  "curved_S": 0.2627918073704302,
+  "planar_S": 0.024452210125569272,
+  "mask_S": 0.3753168821243227,
+  "mask_P": 0.006920016498045951,
+  "curved_S_at_mask_P": 0.33018735139560323,
+  "delta_points": 21.714351338033683,
+  "has_headroom": true,
+  "mask_matches_curved": true,
+  "set": "large",
+  "fit_seconds": 2.956502999999998,
+  "device": "cuda"
+ }
+]

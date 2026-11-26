@@ -1,0 +1,62 @@
+{
+ "quick_pair|20280100|coarse": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 0.17708879999999994,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/quick/03_train/models/quick_pair_20280100_coarse_model1337.npz",
+    "best_step": 3,
+    "steps_run": 3,
+    "val_loss": 0.5417642593383789,
+    "first_loss": 0.6983657479286194,
+    "final_loss": 0.6029555201530457
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/quick/03_train/models/quick_pair_20280100_coarse_model2024.npz",
+    "best_step": 3,
+    "steps_run": 3,
+    "val_loss": 0.5280159711837769,
+    "first_loss": 0.684043824672699,
+    "final_loss": 0.5872449278831482
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/quick/03_train/models/quick_pair_20280100_coarse_model7.npz",
+    "best_step": 3,
+    "steps_run": 3,
+    "val_loss": 0.5248391628265381,
+    "first_loss": 0.6892901062965393,
+    "final_loss": 0.5924867987632751
+   }
+  }
+ },
+ "quick_pair|20280100|fine": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 0.007790000000000852,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/quick/03_train/models/quick_pair_20280100_fine_model1337.npz",
+    "best_step": 3,
+    "steps_run": 3,
+    "val_loss": 0.529306173324585,
+    "first_loss": 0.6991782784461975,
+    "final_loss": 0.5989792346954346
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/quick/03_train/models/quick_pair_20280100_fine_model2024.npz",
+    "best_step": 3,
+    "steps_run": 3,
+    "val_loss": 0.5418477654457092,
+    "first_loss": 0.6835743188858032,
+    "final_loss": 0.5799906253814697
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/quick/03_train/models/quick_pair_20280100_fine_model7.npz",
+    "best_step": 3,
+    "steps_run": 3,
+    "val_loss": 0.5104424953460693,
+    "first_loss": 0.690833568572998,
+    "final_loss": 0.5848339796066284
+   }
+  }
+ }
+}

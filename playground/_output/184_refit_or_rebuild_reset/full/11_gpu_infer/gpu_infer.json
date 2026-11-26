@@ -1,0 +1,14 @@
+{
+ "mesh": "T100k_3",
+ "seed": 1337,
+ "rows": 31,
+ "gpu": {
+  "status": "ok",
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "calls": 500,
+  "p50_us": 210.59999999950563,
+  "p95_us": 236.11500000038086
+ },
+ "cpu_us_per_frame": 0.46012152777777776,
+ "faster_at_this_batch": "CPU"
+}

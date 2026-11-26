@@ -1,0 +1,247 @@
+{
+  "idea": "180_two_layer_prefetch_onion",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "CONFIRMED by the owner 2026-11-24 (option A of the plan): for every size tier (T100k, T250k, T500k), on the 9 tier meshes and the held-out views of idea 149, each view walked as a camera path (cold pass then warm pass), taking each mesh's worst of 3 seeds: on winner 160's own path AND on idea 163's 0.5 degrees per frame path, the median over the tier's meshes of two160's average whole frame time (every cost counted, prefetch work included) is below V2 (winner 160's setting) timed in the same tool and the same run; on winner 160's own path it is also below the plain whole-mesh draw; and the upper end of the 95 % bootstrap range (10000 resamples of the held-out views, seed 20261109, the same view indices for every mesh of the tier) is below 1 for each of the three. A/A control (the live baseline twice, adjacent, alternating) must be within 0.25 % of 1 with a half-width of at most 0.5 % on both paths, else INCOMPLETE; the RTX 3080 renderer is required, else INCOMPLETE. Holes, spikes (p95, p99), two165 against winner 165, the 2 degrees per frame path, the jump settings and the walks are reported only.",
+  "passed": 3,
+  "total": 3,
+  "key_metrics": {},
+  "mode": "full",
+  "dataset": null,
+  "report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\180_two_layer_prefetch_onion\\full\\13_summary\\gate_summary.md",
+  "detail": "every tier must satisfy own_ratio_vs_v2 < 1 and own_ci_upper_vs_v2 < 1 and own_ratio_vs_whole < 1 and own_ci_upper_vs_whole < 1 and fast_ratio_vs_v2 < 1 and fast_ci_upper_vs_v2 < 1: 3/3 pass",
+  "finished_utc": "2026-11-25T16:03:15+00:00",
+  "provenance": {
+    "flow_sha256": "10e8e6927b49331b841e903bf8b0309cf1e0c664719668dc589971d3997ef3d7",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "66d8bff10401133c0d726f26ff144131fc4b43cd",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x180/bin/nosp_x180_two_layer_onion.exe",
+        "sha256": "2a33667277222370312c3178c98474de2af5f89c1ec149831a8623ee6ed8687d",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x149/bin/nosp_x149_gpu_visibility.exe",
+        "sha256": "97aff2287767b6e3cdeaeebb37418b5d21a40a45abb4bc8af21a62dae67c3c6c",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x165/bin/nosp_x165_configurable_onion.exe",
+        "sha256": "3d99545d21adc4656fa91f62b13cf4a2d44a297b5f81a209d25baafee5bd4ca5",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x180/bin/nosp_x180_two_layer_onion.exe",
+        "sha256": "2a33667277222370312c3178c98474de2af5f89c1ec149831a8623ee6ed8687d",
+        "stage": "tune"
+      },
+      {
+        "path": "build-variants/x180/bin/nosp_x180_two_layer_onion.exe",
+        "sha256": "2a33667277222370312c3178c98474de2af5f89c1ec149831a8623ee6ed8687d",
+        "stage": "estimate"
+      },
+      {
+        "path": "build-variants/x180/bin/nosp_x180_two_layer_onion.exe",
+        "sha256": "2a33667277222370312c3178c98474de2af5f89c1ec149831a8623ee6ed8687d",
+        "stage": "timing"
+      },
+      {
+        "path": "build-variants/x180/bin/nosp_x180_two_layer_onion.exe",
+        "sha256": "2a33667277222370312c3178c98474de2af5f89c1ec149831a8623ee6ed8687d",
+        "stage": "profile"
+      },
+      {
+        "path": "build-variants/x180/bin/nosp_x180_two_layer_onion.exe",
+        "sha256": "2a33667277222370312c3178c98474de2af5f89c1ec149831a8623ee6ed8687d",
+        "stage": "breakdown"
+      },
+      {
+        "path": "build-variants/x180/bin/nosp_x180_two_layer_onion.exe",
+        "sha256": "2a33667277222370312c3178c98474de2af5f89c1ec149831a8623ee6ed8687d",
+        "stage": "shots"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "daa6619c112a854de289268b4b1bc76a38e51dd86775078a63d9c2c426e2e095",
+        "resume_sha256": "ed85eb99cbe124afbc69ed9921547b6de894f5eb04137af05fd4ba72a19fcb69",
+        "finished_utc": "2026-11-25T14:01:12+00:00"
+      },
+      {
+        "name": "rule",
+        "status": "ran",
+        "code_sha256": "daa6619c112a854de289268b4b1bc76a38e51dd86775078a63d9c2c426e2e095",
+        "resume_sha256": "ed85eb99cbe124afbc69ed9921547b6de894f5eb04137af05fd4ba72a19fcb69",
+        "finished_utc": "2026-11-25T14:01:12+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "daa6619c112a854de289268b4b1bc76a38e51dd86775078a63d9c2c426e2e095",
+        "resume_sha256": "ed85eb99cbe124afbc69ed9921547b6de894f5eb04137af05fd4ba72a19fcb69",
+        "finished_utc": "2026-11-25T14:01:19+00:00"
+      },
+      {
+        "name": "split",
+        "status": "ran",
+        "code_sha256": "daa6619c112a854de289268b4b1bc76a38e51dd86775078a63d9c2c426e2e095",
+        "resume_sha256": "ed85eb99cbe124afbc69ed9921547b6de894f5eb04137af05fd4ba72a19fcb69",
+        "finished_utc": "2026-11-25T14:01:19+00:00"
+      },
+      {
+        "name": "paths",
+        "status": "ran",
+        "code_sha256": "daa6619c112a854de289268b4b1bc76a38e51dd86775078a63d9c2c426e2e095",
+        "resume_sha256": "ed85eb99cbe124afbc69ed9921547b6de894f5eb04137af05fd4ba72a19fcb69",
+        "finished_utc": "2026-11-25T14:01:38+00:00"
+      },
+      {
+        "name": "tune",
+        "status": "ran",
+        "code_sha256": "daa6619c112a854de289268b4b1bc76a38e51dd86775078a63d9c2c426e2e095",
+        "resume_sha256": "ed85eb99cbe124afbc69ed9921547b6de894f5eb04137af05fd4ba72a19fcb69",
+        "finished_utc": "2026-11-25T14:04:05+00:00"
+      },
+      {
+        "name": "estimate",
+        "status": "ran",
+        "code_sha256": "daa6619c112a854de289268b4b1bc76a38e51dd86775078a63d9c2c426e2e095",
+        "resume_sha256": "ed85eb99cbe124afbc69ed9921547b6de894f5eb04137af05fd4ba72a19fcb69",
+        "finished_utc": "2026-11-25T14:04:38+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "daa6619c112a854de289268b4b1bc76a38e51dd86775078a63d9c2c426e2e095",
+        "resume_sha256": "ed85eb99cbe124afbc69ed9921547b6de894f5eb04137af05fd4ba72a19fcb69",
+        "finished_utc": "2026-11-25T15:59:18+00:00"
+      },
+      {
+        "name": "profile",
+        "status": "ran",
+        "code_sha256": "daa6619c112a854de289268b4b1bc76a38e51dd86775078a63d9c2c426e2e095",
+        "resume_sha256": "ed85eb99cbe124afbc69ed9921547b6de894f5eb04137af05fd4ba72a19fcb69",
+        "finished_utc": "2026-11-25T16:00:29+00:00"
+      },
+      {
+        "name": "breakdown",
+        "status": "ran",
+        "code_sha256": "daa6619c112a854de289268b4b1bc76a38e51dd86775078a63d9c2c426e2e095",
+        "resume_sha256": "ed85eb99cbe124afbc69ed9921547b6de894f5eb04137af05fd4ba72a19fcb69",
+        "finished_utc": "2026-11-25T16:02:28+00:00"
+      },
+      {
+        "name": "shots",
+        "status": "ran",
+        "code_sha256": "daa6619c112a854de289268b4b1bc76a38e51dd86775078a63d9c2c426e2e095",
+        "resume_sha256": "ed85eb99cbe124afbc69ed9921547b6de894f5eb04137af05fd4ba72a19fcb69",
+        "finished_utc": "2026-11-25T16:02:51+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "daa6619c112a854de289268b4b1bc76a38e51dd86775078a63d9c2c426e2e095",
+        "resume_sha256": "ed85eb99cbe124afbc69ed9921547b6de894f5eb04137af05fd4ba72a19fcb69",
+        "finished_utc": "2026-11-25T16:03:05+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "daa6619c112a854de289268b4b1bc76a38e51dd86775078a63d9c2c426e2e095",
+        "resume_sha256": "ed85eb99cbe124afbc69ed9921547b6de894f5eb04137af05fd4ba72a19fcb69",
+        "finished_utc": "2026-11-25T16:03:05+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "tier",
+      "criteria": [
+        {
+          "metric": "own_ratio_vs_v2",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "own_ci_upper_vs_v2",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "own_ratio_vs_whole",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "own_ci_upper_vs_whole",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "fast_ratio_vs_v2",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "fast_ci_upper_vs_v2",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every size tier",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "winner 160's V2 setting and the plain whole-mesh draw, timed in the same tool and the same run",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per size tier; holes, spikes, two165, the fast and jump paths and the walks are reported, not gated",
+      "describe": "every tier: own_ratio_vs_v2 < 1 and own_ci_upper_vs_v2 < 1 and own_ratio_vs_whole < 1 and own_ci_upper_vs_whole < 1 and fast_ratio_vs_v2 < 1 and fast_ci_upper_vs_v2 < 1"
+    },
+    "units": {
+      "views": 108,
+      "seeds": 3
+    },
+    "predictions": []
+  }
+}

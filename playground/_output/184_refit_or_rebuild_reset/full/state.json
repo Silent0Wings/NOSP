@@ -1,0 +1,2473 @@
+{
+  "fingerprint": "4a6c18399f41c5f2",
+  "config_fingerprint": "97b38545956cf1e9",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": {
+          "T100k_3": {
+            "triangles": 86431,
+            "tier": "T100k",
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_3/groups.csv"
+          },
+          "T100k_1": {
+            "triangles": 92507,
+            "tier": "T100k",
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_1/groups.csv"
+          },
+          "T100k_2": {
+            "triangles": 120414,
+            "tier": "T100k",
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_2/groups.csv"
+          },
+          "T250k_3": {
+            "triangles": 202027,
+            "tier": "T250k",
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_3/groups.csv"
+          },
+          "T250k_2": {
+            "triangles": 208739,
+            "tier": "T250k",
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_2/groups.csv"
+          },
+          "T250k_1": {
+            "triangles": 210815,
+            "tier": "T250k",
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_1/groups.csv"
+          },
+          "T500k_3": {
+            "triangles": 402375,
+            "tier": "T500k",
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_3/groups.csv"
+          },
+          "T500k_1": {
+            "triangles": 403068,
+            "tier": "T500k",
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_1/groups.csv"
+          },
+          "T500k_2": {
+            "triangles": 439678,
+            "tier": "T500k",
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_2/groups.csv"
+          }
+        },
+        "order": [
+          "T100k_3",
+          "T100k_1",
+          "T100k_2",
+          "T250k_3",
+          "T250k_2",
+          "T250k_1",
+          "T500k_3",
+          "T500k_1",
+          "T500k_2"
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+      "resume_sha256": "b15928eb23122b439c61811198ed114e2aa6be3d820ce98af29f7916bd969146",
+      "finished_utc": "2026-11-26T00:51:24+00:00",
+      "binaries": [],
+      "cosmetic_accepted": [
+        {
+          "code_sha256": "9686b7ee40d3fa3aa2c3304de12c786c94e773a962063e7489df1168010e0ac8",
+          "resume_sha256": "c37e4e125327aa9df16d1666ce5155b0a11ac0c206eeba6d7e44cba6fba3fa65",
+          "reason": "score stage only: the phase-timer check skipped for the two reported ablations, which the tool does not profile; no timed or gated number changes",
+          "utc": "2026-11-26T02:58:42+00:00"
+        },
+        {
+          "code_sha256": "523b82997995933c61146213fb16faceb3c93c403ba39188fe61eadc268a45aa",
+          "resume_sha256": "f49b121292bcaea1d2756128fd0d1e8519d00248a126934dc2f41b4b674fa777",
+          "reason": "score stage only: the phase-timer check and the short-block check of the two reported ablations become notes (neither is in the gate text); no timed or gated number changes",
+          "utc": "2026-11-26T02:59:13+00:00"
+        }
+      ]
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+        "self_check_log": "02_tool/self_check.log"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+      "resume_sha256": "b15928eb23122b439c61811198ed114e2aa6be3d820ce98af29f7916bd969146",
+      "finished_utc": "2026-11-26T00:51:24+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+          "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+          "stage": "tool"
+        }
+      ],
+      "cosmetic_accepted": [
+        {
+          "code_sha256": "9686b7ee40d3fa3aa2c3304de12c786c94e773a962063e7489df1168010e0ac8",
+          "resume_sha256": "c37e4e125327aa9df16d1666ce5155b0a11ac0c206eeba6d7e44cba6fba3fa65",
+          "reason": "score stage only: the phase-timer check skipped for the two reported ablations, which the tool does not profile; no timed or gated number changes",
+          "utc": "2026-11-26T02:58:42+00:00"
+        },
+        {
+          "code_sha256": "523b82997995933c61146213fb16faceb3c93c403ba39188fe61eadc268a45aa",
+          "resume_sha256": "f49b121292bcaea1d2756128fd0d1e8519d00248a126934dc2f41b4b674fa777",
+          "reason": "score stage only: the phase-timer check and the short-block check of the two reported ablations become notes (neither is in the gate text); no timed or gated number changes",
+          "utc": "2026-11-26T02:59:13+00:00"
+        }
+      ]
+    },
+    "tree": {
+      "outputs": {
+        "trees": {
+          "T100k_3": {
+            "npz": "03_tree/T100k_3/tree.npz",
+            "bin": "03_tree/T100k_3/tree.bin",
+            "groups": 1372,
+            "nodes": 2743,
+            "candidates": 31
+          },
+          "T100k_1": {
+            "npz": "03_tree/T100k_1/tree.npz",
+            "bin": "03_tree/T100k_1/tree.bin",
+            "groups": 1464,
+            "nodes": 2927,
+            "candidates": 31
+          },
+          "T100k_2": {
+            "npz": "03_tree/T100k_2/tree.npz",
+            "bin": "03_tree/T100k_2/tree.bin",
+            "groups": 1902,
+            "nodes": 3803,
+            "candidates": 31
+          },
+          "T250k_3": {
+            "npz": "03_tree/T250k_3/tree.npz",
+            "bin": "03_tree/T250k_3/tree.bin",
+            "groups": 3177,
+            "nodes": 6353,
+            "candidates": 31
+          },
+          "T250k_2": {
+            "npz": "03_tree/T250k_2/tree.npz",
+            "bin": "03_tree/T250k_2/tree.bin",
+            "groups": 3284,
+            "nodes": 6567,
+            "candidates": 31
+          },
+          "T250k_1": {
+            "npz": "03_tree/T250k_1/tree.npz",
+            "bin": "03_tree/T250k_1/tree.bin",
+            "groups": 3315,
+            "nodes": 6629,
+            "candidates": 31
+          },
+          "T500k_3": {
+            "npz": "03_tree/T500k_3/tree.npz",
+            "bin": "03_tree/T500k_3/tree.bin",
+            "groups": 6308,
+            "nodes": 12615,
+            "candidates": 31
+          },
+          "T500k_1": {
+            "npz": "03_tree/T500k_1/tree.npz",
+            "bin": "03_tree/T500k_1/tree.bin",
+            "groups": 6318,
+            "nodes": 12635,
+            "candidates": 31
+          },
+          "T500k_2": {
+            "npz": "03_tree/T500k_2/tree.npz",
+            "bin": "03_tree/T500k_2/tree.bin",
+            "groups": 6889,
+            "nodes": 13777,
+            "candidates": 31
+          }
+        }
+      },
+      "seconds": 1.2,
+      "metrics": {},
+      "code_sha256": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+      "resume_sha256": "b15928eb23122b439c61811198ed114e2aa6be3d820ce98af29f7916bd969146",
+      "finished_utc": "2026-11-26T00:51:25+00:00",
+      "binaries": [],
+      "cosmetic_accepted": [
+        {
+          "code_sha256": "9686b7ee40d3fa3aa2c3304de12c786c94e773a962063e7489df1168010e0ac8",
+          "resume_sha256": "c37e4e125327aa9df16d1666ce5155b0a11ac0c206eeba6d7e44cba6fba3fa65",
+          "reason": "score stage only: the phase-timer check skipped for the two reported ablations, which the tool does not profile; no timed or gated number changes",
+          "utc": "2026-11-26T02:58:42+00:00"
+        },
+        {
+          "code_sha256": "523b82997995933c61146213fb16faceb3c93c403ba39188fe61eadc268a45aa",
+          "resume_sha256": "f49b121292bcaea1d2756128fd0d1e8519d00248a126934dc2f41b4b674fa777",
+          "reason": "score stage only: the phase-timer check and the short-block check of the two reported ablations become notes (neither is in the gate text); no timed or gated number changes",
+          "utc": "2026-11-26T02:59:13+00:00"
+        }
+      ]
+    },
+    "motion": {
+      "outputs": {
+        "motions": {
+          "T100k_3": {
+            "file": "04_motion/T100k_3/motion.bin",
+            "paths": 32,
+            "frames": 32
+          },
+          "T100k_1": {
+            "file": "04_motion/T100k_1/motion.bin",
+            "paths": 32,
+            "frames": 32
+          },
+          "T100k_2": {
+            "file": "04_motion/T100k_2/motion.bin",
+            "paths": 32,
+            "frames": 32
+          },
+          "T250k_3": {
+            "file": "04_motion/T250k_3/motion.bin",
+            "paths": 32,
+            "frames": 32
+          },
+          "T250k_2": {
+            "file": "04_motion/T250k_2/motion.bin",
+            "paths": 32,
+            "frames": 32
+          },
+          "T250k_1": {
+            "file": "04_motion/T250k_1/motion.bin",
+            "paths": 32,
+            "frames": 32
+          },
+          "T500k_3": {
+            "file": "04_motion/T500k_3/motion.bin",
+            "paths": 32,
+            "frames": 32
+          },
+          "T500k_1": {
+            "file": "04_motion/T500k_1/motion.bin",
+            "paths": 32,
+            "frames": 32
+          },
+          "T500k_2": {
+            "file": "04_motion/T500k_2/motion.bin",
+            "paths": 32,
+            "frames": 32
+          }
+        }
+      },
+      "seconds": 7.6,
+      "metrics": {},
+      "code_sha256": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+      "resume_sha256": "b15928eb23122b439c61811198ed114e2aa6be3d820ce98af29f7916bd969146",
+      "finished_utc": "2026-11-26T00:51:33+00:00",
+      "binaries": [],
+      "cosmetic_accepted": [
+        {
+          "code_sha256": "9686b7ee40d3fa3aa2c3304de12c786c94e773a962063e7489df1168010e0ac8",
+          "resume_sha256": "c37e4e125327aa9df16d1666ce5155b0a11ac0c206eeba6d7e44cba6fba3fa65",
+          "reason": "score stage only: the phase-timer check skipped for the two reported ablations, which the tool does not profile; no timed or gated number changes",
+          "utc": "2026-11-26T02:58:42+00:00"
+        },
+        {
+          "code_sha256": "523b82997995933c61146213fb16faceb3c93c403ba39188fe61eadc268a45aa",
+          "resume_sha256": "f49b121292bcaea1d2756128fd0d1e8519d00248a126934dc2f41b4b674fa777",
+          "reason": "score stage only: the phase-timer check and the short-block check of the two reported ablations become notes (neither is in the gate text); no timed or gated number changes",
+          "utc": "2026-11-26T02:59:13+00:00"
+        }
+      ]
+    },
+    "dump": {
+      "outputs": {
+        "dumped": {
+          "T100k_3": {
+            "rows": "05_dump/T100k_3/dump_rows.csv"
+          },
+          "T100k_1": {
+            "rows": "05_dump/T100k_1/dump_rows.csv"
+          },
+          "T100k_2": {
+            "rows": "05_dump/T100k_2/dump_rows.csv"
+          },
+          "T250k_3": {
+            "rows": "05_dump/T250k_3/dump_rows.csv"
+          },
+          "T250k_2": {
+            "rows": "05_dump/T250k_2/dump_rows.csv"
+          },
+          "T250k_1": {
+            "rows": "05_dump/T250k_1/dump_rows.csv"
+          },
+          "T500k_3": {
+            "rows": "05_dump/T500k_3/dump_rows.csv"
+          },
+          "T500k_1": {
+            "rows": "05_dump/T500k_1/dump_rows.csv"
+          },
+          "T500k_2": {
+            "rows": "05_dump/T500k_2/dump_rows.csv"
+          }
+        }
+      },
+      "seconds": 93.6,
+      "metrics": {},
+      "code_sha256": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+      "resume_sha256": "b15928eb23122b439c61811198ed114e2aa6be3d820ce98af29f7916bd969146",
+      "finished_utc": "2026-11-26T00:53:06+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+          "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+          "stage": "dump"
+        }
+      ],
+      "cosmetic_accepted": [
+        {
+          "code_sha256": "9686b7ee40d3fa3aa2c3304de12c786c94e773a962063e7489df1168010e0ac8",
+          "resume_sha256": "c37e4e125327aa9df16d1666ce5155b0a11ac0c206eeba6d7e44cba6fba3fa65",
+          "reason": "score stage only: the phase-timer check skipped for the two reported ablations, which the tool does not profile; no timed or gated number changes",
+          "utc": "2026-11-26T02:58:42+00:00"
+        },
+        {
+          "code_sha256": "523b82997995933c61146213fb16faceb3c93c403ba39188fe61eadc268a45aa",
+          "resume_sha256": "f49b121292bcaea1d2756128fd0d1e8519d00248a126934dc2f41b4b674fa777",
+          "reason": "score stage only: the phase-timer check and the short-block check of the two reported ablations become notes (neither is in the gate text); no timed or gated number changes",
+          "utc": "2026-11-26T02:59:13+00:00"
+        }
+      ]
+    },
+    "train": {
+      "outputs": {
+        "trained": {
+          "T100k_3": {
+            "seeds": {
+              "1337": {
+                "weights": "06_train/T100k_3/seed1337.bin",
+                "grid": [
+                  0.003004379803314805,
+                  0.003271694769371133,
+                  0.019254185705498774,
+                  0.03917854640736123,
+                  0.05796038886222042,
+                  0.08154226938614503
+                ],
+                "best_step": 1493,
+                "val_loss": 0.0034807438496500254,
+                "steps_run": 1793,
+                "reached_max_steps": false
+              },
+              "2024": {
+                "weights": "06_train/T100k_3/seed2024.bin",
+                "grid": [
+                  0.003584681235662329,
+                  0.00461485787658189,
+                  0.005525766665818989,
+                  0.007187570626234763,
+                  0.010690200206459721,
+                  0.030625704802757208,
+                  0.06784731156596531,
+                  0.08428060169724066
+                ],
+                "best_step": 3764,
+                "val_loss": 0.0029588141478598118,
+                "steps_run": 4064,
+                "reached_max_steps": false
+              },
+              "7": {
+                "weights": "06_train/T100k_3/seed7.bin",
+                "grid": [
+                  0.004295110832609361,
+                  0.00643278418655685,
+                  0.008551882148931924,
+                  0.011173738202298888,
+                  0.019933705767311294,
+                  0.042460258379166574,
+                  0.06373861816184537,
+                  0.08319135613259056
+                ],
+                "best_step": 656,
+                "val_loss": 0.002918737940490246,
+                "steps_run": 956,
+                "reached_max_steps": false
+              }
+            },
+            "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+            "train_rows": 35712
+          },
+          "T100k_1": {
+            "seeds": {
+              "1337": {
+                "weights": "06_train/T100k_1/seed1337.bin",
+                "grid": [
+                  0.004841506946831942,
+                  0.019159747503983332,
+                  0.051437143895865074,
+                  0.077885242178463,
+                  0.10510428012399708,
+                  0.12380655686334939,
+                  0.14756478048529828,
+                  0.16511873806019328
+                ],
+                "best_step": 7926,
+                "val_loss": 0.0049462937749922276,
+                "steps_run": 8226,
+                "reached_max_steps": false
+              },
+              "2024": {
+                "weights": "06_train/T100k_1/seed2024.bin",
+                "grid": [
+                  0.02161500565796326,
+                  0.028303085797009044,
+                  0.03625210556557079,
+                  0.05600477830553729,
+                  0.09461460545748025,
+                  0.12647139252463635,
+                  0.16566130529347237,
+                  0.19382293674789855
+                ],
+                "best_step": 2795,
+                "val_loss": 0.005940152332186699,
+                "steps_run": 3095,
+                "reached_max_steps": false
+              },
+              "7": {
+                "weights": "06_train/T100k_1/seed7.bin",
+                "grid": [
+                  0.013346321634303437,
+                  0.02923182079637887,
+                  0.05260485182867458,
+                  0.07771959190911283,
+                  0.10362871505743654,
+                  0.12487457653216742,
+                  0.1494541319459006,
+                  0.1670807005965102
+                ],
+                "best_step": 6913,
+                "val_loss": 0.005765614099800587,
+                "steps_run": 7213,
+                "reached_max_steps": false
+              }
+            },
+            "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+            "train_rows": 35712
+          },
+          "T100k_2": {
+            "seeds": {
+              "1337": {
+                "weights": "06_train/T100k_2/seed1337.bin",
+                "grid": [
+                  0.040185411801949,
+                  0.06727168795226383,
+                  0.08926266650060516,
+                  0.11512490723371405,
+                  0.1368128981157478,
+                  0.15194481633867812,
+                  0.1737106707454221,
+                  0.18873842499821725
+                ],
+                "best_step": 13987,
+                "val_loss": 0.007910535670816898,
+                "steps_run": 14287,
+                "reached_max_steps": false
+              },
+              "2024": {
+                "weights": "06_train/T100k_2/seed2024.bin",
+                "grid": [
+                  0.032148108232439965,
+                  0.061349125599493404,
+                  0.0841064949139203,
+                  0.1081138120812028,
+                  0.13837885756442064,
+                  0.16660110077144027,
+                  0.19827425932566212,
+                  0.21740939540487092
+                ],
+                "best_step": 7629,
+                "val_loss": 0.007255006115883589,
+                "steps_run": 7929,
+                "reached_max_steps": false
+              },
+              "7": {
+                "weights": "06_train/T100k_2/seed7.bin",
+                "grid": [
+                  0.047094445061220014,
+                  0.057612107565647185,
+                  0.07262492941402146,
+                  0.08912574775949911,
+                  0.10915568529971828,
+                  0.12942717670039028,
+                  0.15729312735730488,
+                  0.1777469684086055
+                ],
+                "best_step": 3654,
+                "val_loss": 0.009543054737150669,
+                "steps_run": 3954,
+                "reached_max_steps": false
+              }
+            },
+            "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+            "train_rows": 35712
+          },
+          "T250k_3": {
+            "seeds": {
+              "1337": {
+                "weights": "06_train/T250k_3/seed1337.bin",
+                "grid": [
+                  0.02122318185865879,
+                  0.025298168170194504,
+                  0.04376646684937561,
+                  0.07047353306349514,
+                  0.10867366824679403,
+                  0.14364722553795126,
+                  0.18834036718992062,
+                  0.2183768743932052
+                ],
+                "best_step": 1923,
+                "val_loss": 0.007469098083674908,
+                "steps_run": 2223,
+                "reached_max_steps": false
+              },
+              "2024": {
+                "weights": "06_train/T250k_3/seed2024.bin",
+                "grid": [
+                  0.02595706021712399,
+                  0.038060939463485544,
+                  0.05600004954762686,
+                  0.08134479224379165,
+                  0.118745627094544,
+                  0.15916484274744358,
+                  0.2167124751415605,
+                  0.26659328883297534
+                ],
+                "best_step": 2099,
+                "val_loss": 0.006602840963751078,
+                "steps_run": 2399,
+                "reached_max_steps": false
+              },
+              "7": {
+                "weights": "06_train/T250k_3/seed7.bin",
+                "grid": [
+                  0.025662286781334198,
+                  0.040662351690398814,
+                  0.060801859720686066,
+                  0.08446027861180103,
+                  0.11763665633469997,
+                  0.15176433377547294,
+                  0.19111112260997948,
+                  0.21720543456897196
+                ],
+                "best_step": 6028,
+                "val_loss": 0.006457520183175802,
+                "steps_run": 6328,
+                "reached_max_steps": false
+              }
+            },
+            "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+            "train_rows": 35712
+          },
+          "T250k_2": {
+            "seeds": {
+              "1337": {
+                "weights": "06_train/T250k_2/seed1337.bin",
+                "grid": [
+                  0.018157394602894783,
+                  0.025021501577282213,
+                  0.042587733802879744,
+                  0.07732338961606074,
+                  0.13013347011039963,
+                  0.17160155529335966,
+                  0.2277618587550554,
+                  0.26049352009002
+                ],
+                "best_step": 1135,
+                "val_loss": 0.00680860411375761,
+                "steps_run": 1435,
+                "reached_max_steps": false
+              },
+              "2024": {
+                "weights": "06_train/T250k_2/seed2024.bin",
+                "grid": [
+                  0.02526745507462269,
+                  0.035976533913667265,
+                  0.05453685001912494,
+                  0.08539650539058008,
+                  0.13801883761990857,
+                  0.18149623147110305,
+                  0.24398329056985793,
+                  0.27869383880350723
+                ],
+                "best_step": 1160,
+                "val_loss": 0.0063859932124614716,
+                "steps_run": 1460,
+                "reached_max_steps": false
+              },
+              "7": {
+                "weights": "06_train/T250k_2/seed7.bin",
+                "grid": [
+                  0.025022733422591065,
+                  0.03862908466776872,
+                  0.057511725188216595,
+                  0.08817796516897722,
+                  0.13643893472395732,
+                  0.1767724559963275,
+                  0.2332878986342771,
+                  0.2660917080525846
+                ],
+                "best_step": 4022,
+                "val_loss": 0.006364376749843359,
+                "steps_run": 4322,
+                "reached_max_steps": false
+              }
+            },
+            "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+            "train_rows": 35712
+          },
+          "T250k_1": {
+            "seeds": {
+              "1337": {
+                "weights": "06_train/T250k_1/seed1337.bin",
+                "grid": [
+                  0.02391355112195015,
+                  0.04390675517732381,
+                  0.08207528069642411,
+                  0.11544292799131266,
+                  0.15518683330859787,
+                  0.17539287476518156,
+                  0.19569248295040703,
+                  0.2098857920862391
+                ],
+                "best_step": 12299,
+                "val_loss": 0.009368780069053173,
+                "steps_run": 12599,
+                "reached_max_steps": false
+              },
+              "2024": {
+                "weights": "06_train/T250k_1/seed2024.bin",
+                "grid": [
+                  0.0439015575810328,
+                  0.06983594250346459,
+                  0.09376830006915265,
+                  0.118003873749246,
+                  0.1494348758741203,
+                  0.1727383176800474,
+                  0.20442040304844705,
+                  0.22711354076710177
+                ],
+                "best_step": 9360,
+                "val_loss": 0.007458716630935669,
+                "steps_run": 9660,
+                "reached_max_steps": false
+              },
+              "7": {
+                "weights": "06_train/T250k_1/seed7.bin",
+                "grid": [
+                  0.044337524477047086,
+                  0.07257109353369727,
+                  0.09417127007834834,
+                  0.11739234443790134,
+                  0.1496725316468982,
+                  0.17387368413172757,
+                  0.19907802155169024,
+                  0.21501610507723545
+                ],
+                "best_step": 17758,
+                "val_loss": 0.007032693829387426,
+                "steps_run": 18058,
+                "reached_max_steps": false
+              }
+            },
+            "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+            "train_rows": 35712
+          },
+          "T500k_3": {
+            "seeds": {
+              "1337": {
+                "weights": "06_train/T500k_3/seed1337.bin",
+                "grid": [
+                  0.02840602584183216,
+                  0.0500724542238336,
+                  0.09733764705737086,
+                  0.14452395744682223,
+                  0.17676808369423963,
+                  0.2057209573005829,
+                  0.22549514713648572
+                ],
+                "best_step": 7735,
+                "val_loss": 0.010405253618955612,
+                "steps_run": 8035,
+                "reached_max_steps": false
+              },
+              "2024": {
+                "weights": "06_train/T500k_3/seed2024.bin",
+                "grid": [
+                  0.03532074054503709,
+                  0.05961551020655447,
+                  0.08646380671871347,
+                  0.11247313009173154,
+                  0.15114967824816458,
+                  0.19022244665943636,
+                  0.2299030179219474,
+                  0.2539326021070585
+                ],
+                "best_step": 3316,
+                "val_loss": 0.008569653145968914,
+                "steps_run": 3616,
+                "reached_max_steps": false
+              },
+              "7": {
+                "weights": "06_train/T500k_3/seed7.bin",
+                "grid": [
+                  0.03386364585515091,
+                  0.059162181890716654,
+                  0.08445927623837401,
+                  0.11241797394341466,
+                  0.1533728805212477,
+                  0.19220754971681794,
+                  0.24019258912428426,
+                  0.2718832912897863
+                ],
+                "best_step": 3226,
+                "val_loss": 0.00890311412513256,
+                "steps_run": 3526,
+                "reached_max_steps": false
+              }
+            },
+            "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+            "train_rows": 35712
+          },
+          "T500k_1": {
+            "seeds": {
+              "1337": {
+                "weights": "06_train/T500k_1/seed1337.bin",
+                "grid": [
+                  0.021600918844342232,
+                  0.023837005759497886,
+                  0.0385295317186586,
+                  0.08008781830549519,
+                  0.13352674805677114,
+                  0.17706023383096137,
+                  0.22757197575345955,
+                  0.2684444381232893
+                ],
+                "best_step": 2495,
+                "val_loss": 0.00849733967334032,
+                "steps_run": 2795,
+                "reached_max_steps": false
+              },
+              "2024": {
+                "weights": "06_train/T500k_1/seed2024.bin",
+                "grid": [
+                  0.026622245172278958,
+                  0.03462906511144237,
+                  0.05201646632662148,
+                  0.08436592346623425,
+                  0.14116040058091014,
+                  0.18458651506051899,
+                  0.2422877035485411,
+                  0.2826211605946268
+                ],
+                "best_step": 4280,
+                "val_loss": 0.007292788475751877,
+                "steps_run": 4580,
+                "reached_max_steps": false
+              },
+              "7": {
+                "weights": "06_train/T500k_1/seed7.bin",
+                "grid": [
+                  0.03108777680694179,
+                  0.05098647797418147,
+                  0.07293468607797549,
+                  0.09608272103231703,
+                  0.1353496152081725,
+                  0.17810877594886812,
+                  0.23944647921264556,
+                  0.2907364876177371
+                ],
+                "best_step": 7073,
+                "val_loss": 0.00800518412142992,
+                "steps_run": 7373,
+                "reached_max_steps": false
+              }
+            },
+            "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+            "train_rows": 35712
+          },
+          "T500k_2": {
+            "seeds": {
+              "1337": {
+                "weights": "06_train/T500k_2/seed1337.bin",
+                "grid": [
+                  0.03204743711967018,
+                  0.05960917839577159,
+                  0.08492142741249928,
+                  0.1135739110944924,
+                  0.1475168967956667,
+                  0.17384011159966592,
+                  0.2031566975118525,
+                  0.22749311355790627
+                ],
+                "best_step": 5976,
+                "val_loss": 0.008442746475338936,
+                "steps_run": 6276,
+                "reached_max_steps": false
+              },
+              "2024": {
+                "weights": "06_train/T500k_2/seed2024.bin",
+                "grid": [
+                  0.03215334055535868,
+                  0.06025249196317455,
+                  0.08843937551303394,
+                  0.11633804284243016,
+                  0.15326139863754196,
+                  0.18562069521797053,
+                  0.2252598647479589,
+                  0.2532397682749311
+                ],
+                "best_step": 3824,
+                "val_loss": 0.007523891516029835,
+                "steps_run": 4124,
+                "reached_max_steps": false
+              },
+              "7": {
+                "weights": "06_train/T500k_2/seed7.bin",
+                "grid": [
+                  0.03012383628625348,
+                  0.0536698569423487,
+                  0.08008574179017934,
+                  0.11326316595461243,
+                  0.15194340767536268,
+                  0.18758447773546907,
+                  0.23140844952663173,
+                  0.2659474601605428
+                ],
+                "best_step": 5836,
+                "val_loss": 0.0076774777844548225,
+                "steps_run": 6136,
+                "reached_max_steps": false
+              }
+            },
+            "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+            "train_rows": 35712
+          }
+        }
+      },
+      "seconds": 290.3,
+      "metrics": {},
+      "code_sha256": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+      "resume_sha256": "b15928eb23122b439c61811198ed114e2aa6be3d820ce98af29f7916bd969146",
+      "finished_utc": "2026-11-26T00:57:57+00:00",
+      "binaries": [],
+      "cosmetic_accepted": [
+        {
+          "code_sha256": "9686b7ee40d3fa3aa2c3304de12c786c94e773a962063e7489df1168010e0ac8",
+          "resume_sha256": "c37e4e125327aa9df16d1666ce5155b0a11ac0c206eeba6d7e44cba6fba3fa65",
+          "reason": "score stage only: the phase-timer check skipped for the two reported ablations, which the tool does not profile; no timed or gated number changes",
+          "utc": "2026-11-26T02:58:42+00:00"
+        },
+        {
+          "code_sha256": "523b82997995933c61146213fb16faceb3c93c403ba39188fe61eadc268a45aa",
+          "resume_sha256": "f49b121292bcaea1d2756128fd0d1e8519d00248a126934dc2f41b4b674fa777",
+          "reason": "score stage only: the phase-timer check and the short-block check of the two reported ablations become notes (neither is in the gate text); no timed or gated number changes",
+          "utc": "2026-11-26T02:59:13+00:00"
+        }
+      ]
+    },
+    "headroom": {
+      "outputs": {
+        "gains_pct": {
+          "T100k_3": 95.56574618682086,
+          "T100k_1": 77.63092156061225,
+          "T100k_2": 64.11965459584508,
+          "T250k_3": 83.26935940313867,
+          "T250k_2": 60.73795953125152,
+          "T250k_1": 44.20917445920456,
+          "T500k_3": 72.02897734899692,
+          "T500k_1": 63.50746643873497,
+          "T500k_2": 90.95016134815346
+        },
+        "best_ratio": {
+          "T100k_3": 1.5,
+          "T100k_1": 1.2,
+          "T100k_2": 1.2,
+          "T250k_3": 1.5,
+          "T250k_2": 1.2,
+          "T250k_1": 1.2,
+          "T500k_3": 1.2,
+          "T500k_1": 1.2,
+          "T500k_2": 1.5
+        },
+        "median_gain_pct": 72.02897734899692
+      },
+      "seconds": 41.0,
+      "metrics": {},
+      "code_sha256": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+      "resume_sha256": "b15928eb23122b439c61811198ed114e2aa6be3d820ce98af29f7916bd969146",
+      "finished_utc": "2026-11-26T00:58:38+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+          "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+          "stage": "headroom"
+        }
+      ],
+      "cosmetic_accepted": [
+        {
+          "code_sha256": "9686b7ee40d3fa3aa2c3304de12c786c94e773a962063e7489df1168010e0ac8",
+          "resume_sha256": "c37e4e125327aa9df16d1666ce5155b0a11ac0c206eeba6d7e44cba6fba3fa65",
+          "reason": "score stage only: the phase-timer check skipped for the two reported ablations, which the tool does not profile; no timed or gated number changes",
+          "utc": "2026-11-26T02:58:42+00:00"
+        },
+        {
+          "code_sha256": "523b82997995933c61146213fb16faceb3c93c403ba39188fe61eadc268a45aa",
+          "resume_sha256": "f49b121292bcaea1d2756128fd0d1e8519d00248a126934dc2f41b4b674fa777",
+          "reason": "score stage only: the phase-timer check and the short-block check of the two reported ablations become notes (neither is in the gate text); no timed or gated number changes",
+          "utc": "2026-11-26T02:59:13+00:00"
+        }
+      ]
+    },
+    "calibrate": {
+      "outputs": {
+        "chosen": {
+          "T100k_3": {
+            "growth": {
+              "tau": 3.0,
+              "time_ratio": 0.30369027442319163,
+              "sah_ratio": 0.9927097984867829,
+              "grid": [
+                1.05,
+                1.1,
+                1.2,
+                1.35,
+                1.5,
+                1.75,
+                2.0,
+                2.5,
+                3.0
+              ],
+              "time_ratios": [
+                3.337029119448201,
+                2.1425589209682467,
+                1.430446387971914,
+                1.1765916486060342,
+                0.6895303448153681,
+                0.4652586262895882,
+                0.3627957859180215,
+                0.3327359053248847,
+                0.30369027442319163
+              ],
+              "sah_ratios": [
+                0.9924361358145184,
+                0.9937856401244416,
+                0.9964528404581313,
+                1.003202960120706,
+                0.9881734374554623,
+                0.9913977340771994,
+                0.994145035493787,
+                0.992157148520281,
+                0.9927097984867829
+              ]
+            },
+            "learned_s1337": {
+              "tau": 0.08154226938614503,
+              "time_ratio": 0.42515073492503114,
+              "sah_ratio": 0.9925923229963837,
+              "grid": [
+                0.003004379803314805,
+                0.003271694769371133,
+                0.019254185705498774,
+                0.03917854640736123,
+                0.05796038886222042,
+                0.08154226938614503
+              ],
+              "time_ratios": [
+                1.7264212782794073,
+                1.7934636257876306,
+                1.1577800480698253,
+                0.7349191257669617,
+                0.5123584922373728,
+                0.42515073492503114
+              ],
+              "sah_ratios": [
+                0.9891643898241121,
+                0.9909884277760835,
+                0.9848274663652905,
+                0.9787630710646023,
+                0.9885844843560432,
+                0.9925923229963837
+              ]
+            },
+            "learned_s2024": {
+              "tau": 0.08428060169724066,
+              "time_ratio": 0.6447380076415669,
+              "sah_ratio": 0.9844170895546033,
+              "grid": [
+                0.003584681235662329,
+                0.00461485787658189,
+                0.005525766665818989,
+                0.007187570626234763,
+                0.010690200206459721,
+                0.030625704802757208,
+                0.06784731156596531,
+                0.08428060169724066
+              ],
+              "time_ratios": [
+                10.187554993887927,
+                9.12609618689359,
+                7.148728570838033,
+                4.24652763424414,
+                1.2557946579896893,
+                0.9508421077496353,
+                0.8967045004930996,
+                0.6447380076415669
+              ],
+              "sah_ratios": [
+                0.9775280178337619,
+                0.9804161378282542,
+                0.9807285640193386,
+                0.9831443263420175,
+                0.9849086079146905,
+                0.9822131269756648,
+                0.983318057091976,
+                0.9844170895546033
+              ]
+            },
+            "learned_s7": {
+              "tau": 0.08319135613259056,
+              "time_ratio": 0.4662389200233853,
+              "sah_ratio": 0.9936327519058891,
+              "grid": [
+                0.004295110832609361,
+                0.00643278418655685,
+                0.008551882148931924,
+                0.011173738202298888,
+                0.019933705767311294,
+                0.042460258379166574,
+                0.06373861816184537,
+                0.08319135613259056
+              ],
+              "time_ratios": [
+                5.967876187720345,
+                3.590854331894388,
+                2.1614443388036872,
+                1.4881892321229264,
+                0.998179665400946,
+                0.8310159622527858,
+                0.5884021212139107,
+                0.4662389200233853
+              ],
+              "sah_ratios": [
+                0.9793938285368587,
+                0.9756608758920593,
+                0.9841749722435346,
+                0.9836219971924915,
+                0.979193029490215,
+                0.9780580619577443,
+                0.9821786308147926,
+                0.9936327519058891
+              ]
+            }
+          },
+          "T100k_1": {
+            "growth": {
+              "tau": 2.0,
+              "time_ratio": 0.3707170093457944,
+              "sah_ratio": 0.9851905737140507,
+              "grid": [
+                1.05,
+                1.1,
+                1.2,
+                1.35,
+                1.5,
+                1.75,
+                2.0,
+                2.5,
+                3.0
+              ],
+              "time_ratios": [
+                3.568328971962617,
+                2.377943925233645,
+                1.4276142056074765,
+                1.0132545794392522,
+                0.7809689719626168,
+                0.4347364485981308,
+                0.3707170093457944,
+                0.30938766355140185,
+                0.29623177570093456
+              ],
+              "sah_ratios": [
+                0.9625217372647916,
+                0.9554417132414647,
+                0.959277290699607,
+                0.9574673406368179,
+                0.9615736620187946,
+                0.9690624476080283,
+                0.9851905737140507,
+                1.0079626534048625,
+                1.0086798828032322
+              ]
+            },
+            "learned_s1337": {
+              "tau": 0.16511873806019328,
+              "time_ratio": 0.47389308411214953,
+              "sah_ratio": 0.9711306220697823,
+              "grid": [
+                0.004841506946831942,
+                0.019159747503983332,
+                0.051437143895865074,
+                0.077885242178463,
+                0.10510428012399708,
+                0.12380655686334939,
+                0.14756478048529828,
+                0.16511873806019328
+              ],
+              "time_ratios": [
+                5.295234392523365,
+                4.46434093457944,
+                2.7151581308411217,
+                1.958293831775701,
+                1.1866751401869158,
+                0.7964710280373832,
+                0.5291842990654205,
+                0.47389308411214953
+              ],
+              "sah_ratios": [
+                0.9325071475286602,
+                0.9309347871810502,
+                0.9379991628536654,
+                0.937850029886587,
+                0.9645542591104597,
+                0.9591697963372889,
+                0.9611335862898113,
+                0.9711306220697823
+              ]
+            },
+            "learned_s2024": {
+              "tau": 0.19382293674789855,
+              "time_ratio": 0.46514392523364484,
+              "sah_ratio": 0.9712213345611188,
+              "grid": [
+                0.02161500565796326,
+                0.028303085797009044,
+                0.03625210556557079,
+                0.05600477830553729,
+                0.09461460545748025,
+                0.12647139252463635,
+                0.16566130529347237,
+                0.19382293674789855
+              ],
+              "time_ratios": [
+                10.826097943925234,
+                7.221719626168224,
+                3.4750773831775703,
+                2.142811214953271,
+                1.2508186915887851,
+                0.7990414953271028,
+                0.5305300934579439,
+                0.46514392523364484
+              ],
+              "sah_ratios": [
+                0.9282823999266384,
+                0.9308328402992688,
+                0.9332878836606309,
+                0.9529533332355604,
+                0.9533147112891681,
+                0.9567450879912491,
+                0.963390079776796,
+                0.9712213345611188
+              ]
+            },
+            "learned_s7": {
+              "tau": 0.1670807005965102,
+              "time_ratio": 0.4650078504672897,
+              "sah_ratio": 0.9720475460401776,
+              "grid": [
+                0.013346321634303437,
+                0.02923182079637887,
+                0.05260485182867458,
+                0.07771959190911283,
+                0.10362871505743654,
+                0.12487457653216742,
+                0.1494541319459006,
+                0.1670807005965102
+              ],
+              "time_ratios": [
+                8.748828411214953,
+                5.134229532710281,
+                2.866827663551402,
+                2.0348007476635512,
+                1.252366355140187,
+                0.7367072897196262,
+                0.5171768224299066,
+                0.4650078504672897
+              ],
+              "sah_ratios": [
+                0.9288414156751871,
+                0.9317837615307217,
+                0.9433708407712033,
+                0.9403535330024639,
+                0.952071292201368,
+                0.9607917586425381,
+                0.9599688766544069,
+                0.9720475460401776
+              ]
+            }
+          },
+          "T100k_2": {
+            "growth": {
+              "tau": 1.35,
+              "time_ratio": 0.590136461295898,
+              "sah_ratio": 0.9905312805126907,
+              "grid": [
+                1.05,
+                1.1,
+                1.2,
+                1.35,
+                1.5,
+                1.75,
+                2.0,
+                2.5,
+                3.0
+              ],
+              "time_ratios": [
+                3.0985303539731093,
+                2.1104364357378516,
+                1.0076674139574944,
+                0.590136461295898,
+                0.4912279882783096,
+                0.38826757290753705,
+                0.31263909587535144,
+                0.25262203383698634,
+                0.23744942366021568
+              ],
+              "sah_ratios": [
+                0.9771366897133875,
+                0.985661353919081,
+                0.9865211017840725,
+                0.9905312805126907,
+                1.003526775472832,
+                1.020717771037013,
+                1.0269658068032408,
+                1.0375325126345063,
+                1.0412892506092883
+              ]
+            },
+            "learned_s1337": {
+              "tau": 0.15194481633867812,
+              "time_ratio": 0.49894441766749564,
+              "sah_ratio": 0.988639346915691,
+              "grid": [
+                0.040185411801949,
+                0.06727168795226383,
+                0.08926266650060516,
+                0.11512490723371405,
+                0.1368128981157478,
+                0.15194481633867812,
+                0.1737106707454221,
+                0.18873842499821725
+              ],
+              "time_ratios": [
+                5.33859276695613,
+                3.3297291430585396,
+                2.3340565054564677,
+                1.4305223761280843,
+                0.7829946794915933,
+                0.49894441766749564,
+                0.3476676240236301,
+                0.31894808215453163
+              ],
+              "sah_ratios": [
+                0.9593625811413912,
+                0.9638296758044622,
+                0.9770707513721726,
+                0.9803700984431657,
+                0.9840247975105085,
+                0.988639346915691,
+                1.0104891562193243,
+                1.0257569967546276
+              ]
+            },
+            "learned_s2024": {
+              "tau": 0.16660110077144027,
+              "time_ratio": 0.6129356392370865,
+              "sah_ratio": 0.9935893070476398,
+              "grid": [
+                0.032148108232439965,
+                0.061349125599493404,
+                0.0841064949139203,
+                0.1081138120812028,
+                0.13837885756442064,
+                0.16660110077144027,
+                0.19827425932566212,
+                0.21740939540487092
+              ],
+              "time_ratios": [
+                5.916471869226828,
+                3.440570539624892,
+                2.4694499651640323,
+                1.5107396311938874,
+                0.8063692052381158,
+                0.6129356392370865,
+                0.4834135280257401,
+                0.41342999487672033
+              ],
+              "sah_ratios": [
+                0.9604081968089877,
+                0.9673415957571017,
+                0.9717589612955878,
+                0.9850451603457182,
+                0.9806311865542979,
+                0.9935893070476398,
+                1.00671269426751,
+                1.014506641195894
+              ]
+            },
+            "learned_s7": {
+              "tau": 0.12942717670039028,
+              "time_ratio": 0.6564309996930701,
+              "sah_ratio": 0.980876362706364,
+              "grid": [
+                0.047094445061220014,
+                0.057612107565647185,
+                0.07262492941402146,
+                0.08912574775949911,
+                0.10915568529971828,
+                0.12942717670039028,
+                0.15729312735730488,
+                0.1777469684086055
+              ],
+              "time_ratios": [
+                5.638727092579647,
+                4.209193194324013,
+                2.3939090156884393,
+                1.655245293059765,
+                1.1065805551114343,
+                0.6564309996930701,
+                0.4818170253934947,
+                0.399313550549498
+              ],
+              "sah_ratios": [
+                0.9646949871579888,
+                0.965252468525074,
+                0.97569064140391,
+                0.9898607374989344,
+                0.9865323570603765,
+                0.980876362706364,
+                1.0121932024002906,
+                1.0172186707105806
+              ]
+            }
+          },
+          "T250k_3": {
+            "growth": {
+              "tau": 1.2,
+              "time_ratio": 1.2230417972353245,
+              "sah_ratio": 0.9994600345681998,
+              "grid": [
+                1.05,
+                1.1,
+                1.2,
+                1.35,
+                1.5,
+                1.75,
+                2.0,
+                2.5,
+                3.0
+              ],
+              "time_ratios": [
+                3.203074333091277,
+                2.1156898277475027,
+                1.2230417972353245,
+                0.6843116987336748,
+                0.45622924258184666,
+                0.3333649533005794,
+                0.2883337585673756,
+                0.24593465352148305,
+                0.22991750459579868
+              ],
+              "sah_ratios": [
+                0.9846413394998802,
+                0.9995963954892363,
+                0.9994600345681998,
+                1.002834627073285,
+                1.003974376318909,
+                1.012868166764522,
+                1.0306847051440158,
+                1.0405155209011259,
+                1.041968470282788
+              ]
+            },
+            "learned_s1337": {
+              "tau": 0.18834036718992062,
+              "time_ratio": 0.4109003840190505,
+              "sah_ratio": 0.9992081902886781,
+              "grid": [
+                0.02122318185865879,
+                0.025298168170194504,
+                0.04376646684937561,
+                0.07047353306349514,
+                0.10867366824679403,
+                0.14364722553795126,
+                0.18834036718992062,
+                0.2183768743932052
+              ],
+              "time_ratios": [
+                2.6531115138113837,
+                2.506435208506425,
+                1.8402319379114684,
+                1.375686643943904,
+                0.816842975242656,
+                0.5309199665918691,
+                0.4109003840190505,
+                0.3391972017419331
+              ],
+              "sah_ratios": [
+                0.9889298793577146,
+                0.9916428742758472,
+                0.9964124596735268,
+                1.016307452643449,
+                0.9971549129841528,
+                1.0011811404830453,
+                0.9992081902886781,
+                1.027367657411254
+              ]
+            },
+            "learned_s2024": {
+              "tau": 0.118745627094544,
+              "time_ratio": 0.8757651486901701,
+              "sah_ratio": 0.9844284132948603,
+              "grid": [
+                0.02595706021712399,
+                0.038060939463485544,
+                0.05600004954762686,
+                0.08134479224379165,
+                0.118745627094544,
+                0.15916484274744358,
+                0.2167124751415605,
+                0.26659328883297534
+              ],
+              "time_ratios": [
+                4.370621997466041,
+                3.5570162526631646,
+                2.5417983256682173,
+                2.0020465751214096,
+                0.8757651486901701,
+                0.5573204585549457,
+                0.4357624010240508,
+                0.3820629738906298
+              ],
+              "sah_ratios": [
+                0.9497294162643944,
+                0.9584600802960956,
+                0.9650721063498373,
+                0.9851144368054805,
+                0.9844284132948603,
+                1.0003334757987552,
+                1.0085064707425486,
+                1.028216983971102
+              ]
+            },
+            "learned_s7": {
+              "tau": 0.15176433377547294,
+              "time_ratio": 0.5767525639432062,
+              "sah_ratio": 0.9920903211701089,
+              "grid": [
+                0.025662286781334198,
+                0.040662351690398814,
+                0.060801859720686066,
+                0.08446027861180103,
+                0.11763665633469997,
+                0.15176433377547294,
+                0.19111112260997948,
+                0.21720543456897196
+              ],
+              "time_ratios": [
+                8.512783189517,
+                3.8020906250068145,
+                2.506657638620846,
+                1.5968061652394068,
+                0.9308111502907946,
+                0.5767525639432062,
+                0.418158802017572,
+                0.36651576309884404
+              ],
+              "sah_ratios": [
+                0.946120964135041,
+                0.9576187184717468,
+                0.9722596789113472,
+                0.9830465442824433,
+                0.9904184540174036,
+                0.9920903211701089,
+                1.0027927014655675,
+                1.0201949484335109
+              ]
+            }
+          },
+          "T250k_2": {
+            "growth": {
+              "tau": 1.2,
+              "time_ratio": 1.3323506737198354,
+              "sah_ratio": 0.9942601011278241,
+              "grid": [
+                1.05,
+                1.1,
+                1.2,
+                1.35,
+                1.5,
+                1.75,
+                2.0,
+                2.5,
+                3.0
+              ],
+              "time_ratios": [
+                3.422558826238951,
+                2.1251067915032267,
+                1.3323506737198354,
+                0.7894755215934601,
+                0.6303729096260237,
+                0.3546854923561042,
+                0.2935818427776943,
+                0.23428770915861385,
+                0.20718084977429538
+              ],
+              "sah_ratios": [
+                0.9676632920656293,
+                0.9771489496778778,
+                0.9942601011278241,
+                1.0237440457579134,
+                1.0058193961390336,
+                1.0397098323168417,
+                1.0641016112130985,
+                1.0913960022466553,
+                1.0952386008707402
+              ]
+            },
+            "learned_s1337": {
+              "tau": 0.07732338961606074,
+              "time_ratio": 1.4340947329121474,
+              "sah_ratio": 0.9929146138995583,
+              "grid": [
+                0.018157394602894783,
+                0.025021501577282213,
+                0.042587733802879744,
+                0.07732338961606074,
+                0.13013347011039963,
+                0.17160155529335966,
+                0.2277618587550554,
+                0.26049352009002
+              ],
+              "time_ratios": [
+                2.732180001260649,
+                2.299703747521128,
+                2.0046323996450788,
+                1.4340947329121474,
+                0.9183177126011549,
+                0.6152974888844712,
+                0.41364119024645685,
+                0.3332922814350063
+              ],
+              "sah_ratios": [
+                0.9596418083498268,
+                0.9683445429558325,
+                0.985957687064158,
+                0.9929146138995583,
+                1.0209146611500495,
+                1.0270811621410503,
+                1.0337724166817028,
+                1.0492319038406912
+              ]
+            },
+            "learned_s2024": {
+              "tau": 0.08539650539058008,
+              "time_ratio": 1.5153668245710157,
+              "sah_ratio": 0.9777255477968693,
+              "grid": [
+                0.02526745507462269,
+                0.035976533913667265,
+                0.05453685001912494,
+                0.08539650539058008,
+                0.13801883761990857,
+                0.18149623147110305,
+                0.24398329056985793,
+                0.27869383880350723
+              ],
+              "time_ratios": [
+                5.345840586104741,
+                3.4313086989619044,
+                2.5523338973928813,
+                1.5153668245710157,
+                0.8394437629398331,
+                0.6142385438536095,
+                0.4313513670767008,
+                0.32548983480651467
+              ],
+              "sah_ratios": [
+                0.933573478735498,
+                0.9433075087459087,
+                0.9611405372319816,
+                0.9777255477968693,
+                1.0083345054208614,
+                1.027798112474894,
+                1.0369398394220248,
+                1.0436235073212006
+              ]
+            },
+            "learned_s7": {
+              "tau": 0.08817796516897722,
+              "time_ratio": 1.4997502945554515,
+              "sah_ratio": 0.977532687523046,
+              "grid": [
+                0.025022733422591065,
+                0.03862908466776872,
+                0.057511725188216595,
+                0.08817796516897722,
+                0.13643893472395732,
+                0.1767724559963275,
+                0.2332878986342771,
+                0.2660917080525846
+              ],
+              "time_ratios": [
+                5.7860727394384295,
+                3.521442182280126,
+                2.438033775691781,
+                1.4997502945554515,
+                0.8697875806694045,
+                0.5844348656681682,
+                0.4308936545725188,
+                0.3314236119528905
+              ],
+              "sah_ratios": [
+                0.9342378930459926,
+                0.9556549935765273,
+                0.9640886988731752,
+                0.977532687523046,
+                1.0104027891865832,
+                1.0297740057730305,
+                1.0350886395650016,
+                1.0491642113827526
+              ]
+            }
+          },
+          "T250k_1": {
+            "growth": {
+              "tau": 1.1,
+              "time_ratio": 1.800524159290944,
+              "sah_ratio": 0.9975861347082959,
+              "grid": [
+                1.05,
+                1.1,
+                1.2,
+                1.35,
+                1.5,
+                1.75,
+                2.0,
+                2.5,
+                3.0
+              ],
+              "time_ratios": [
+                2.7181864971218617,
+                1.800524159290944,
+                1.0723204822577013,
+                0.5442838663951977,
+                0.41492958313240347,
+                0.2731300863928222,
+                0.23124666964789295,
+                0.16054163126730892,
+                0.1424744913688307
+              ],
+              "sah_ratios": [
+                0.9895012111930154,
+                0.9975861347082959,
+                1.0008688373341728,
+                1.035096405995035,
+                1.0369194351606748,
+                1.044829486355765,
+                1.0507714068462441,
+                1.0614726171988034,
+                1.0696586663156349
+              ]
+            },
+            "learned_s1337": {
+              "tau": 0.08207528069642411,
+              "time_ratio": 2.0384143337705654,
+              "sah_ratio": 0.9786852605766337,
+              "grid": [
+                0.02391355112195015,
+                0.04390675517732381,
+                0.08207528069642411,
+                0.11544292799131266,
+                0.15518683330859787,
+                0.17539287476518156,
+                0.19569248295040703,
+                0.2098857920862391
+              ],
+              "time_ratios": [
+                3.9033913936886706,
+                3.156274237337198,
+                2.0384143337705654,
+                1.275599658089259,
+                0.6825811794622499,
+                0.4976300549147073,
+                0.3662183360992969,
+                0.3012105120028973
+              ],
+              "sah_ratios": [
+                0.9636599792262989,
+                0.9684622199187415,
+                0.9786852605766337,
+                1.0072118857202637,
+                1.0131264713305486,
+                1.028837520998837,
+                1.0400547003064844,
+                1.0455296240316383
+              ]
+            },
+            "learned_s2024": {
+              "tau": 0.118003873749246,
+              "time_ratio": 1.177846806074692,
+              "sah_ratio": 0.9973041714025334,
+              "grid": [
+                0.0439015575810328,
+                0.06983594250346459,
+                0.09376830006915265,
+                0.118003873749246,
+                0.1494348758741203,
+                0.1727383176800474,
+                0.20442040304844705,
+                0.22711354076710177
+              ],
+              "time_ratios": [
+                3.3041045514758043,
+                2.3106052689821146,
+                1.8418831571316103,
+                1.177846806074692,
+                0.8388969549304788,
+                0.48753044777456217,
+                0.3499224080693012,
+                0.31708197225642265
+              ],
+              "sah_ratios": [
+                0.9570717005556207,
+                0.9724660766048531,
+                0.9786587279738873,
+                0.9973041714025334,
+                1.0103155202160967,
+                1.0303408703531973,
+                1.0469364143290032,
+                1.0466357147681062
+              ]
+            },
+            "learned_s7": {
+              "tau": 0.11739234443790134,
+              "time_ratio": 1.1682456565069157,
+              "sah_ratio": 0.9920859090575401,
+              "grid": [
+                0.044337524477047086,
+                0.07257109353369727,
+                0.09417127007834834,
+                0.11739234443790134,
+                0.1496725316468982,
+                0.17387368413172757,
+                0.19907802155169024,
+                0.21501610507723545
+              ],
+              "time_ratios": [
+                3.62177974016601,
+                2.419276808158089,
+                1.7284191560879647,
+                1.1682456565069157,
+                0.7412349675775416,
+                0.4505290594923391,
+                0.34037383019861067,
+                0.31160997252642053
+              ],
+              "sah_ratios": [
+                0.9604693636950874,
+                0.9723664171549365,
+                0.9796675997216121,
+                0.9920859090575401,
+                1.0071127832989617,
+                1.0223635991579003,
+                1.0326993745404238,
+                1.0475511367722057
+              ]
+            }
+          },
+          "T500k_3": {
+            "growth": {
+              "tau": 1.2,
+              "time_ratio": 1.256907789838897,
+              "sah_ratio": 0.9983747847313168,
+              "grid": [
+                1.05,
+                1.1,
+                1.2,
+                1.35,
+                1.5,
+                1.75,
+                2.0,
+                2.5,
+                3.0
+              ],
+              "time_ratios": [
+                3.0957842774595967,
+                2.0381239078025946,
+                1.256907789838897,
+                0.6991287931936171,
+                0.5461675829432249,
+                0.295359516308022,
+                0.19613888286541578,
+                0.16223643761878642,
+                0.1446662499840555
+              ],
+              "sah_ratios": [
+                0.9819126219088221,
+                0.9817982260879359,
+                0.9983747847313168,
+                1.0291224760873103,
+                1.0283722660076529,
+                1.0598156174739475,
+                1.1000562981348703,
+                1.1133572379673358,
+                1.1319504777064087
+              ]
+            },
+            "learned_s1337": {
+              "tau": 0.09733764705737086,
+              "time_ratio": 1.4790042986338763,
+              "sah_ratio": 0.9901794491028302,
+              "grid": [
+                0.02840602584183216,
+                0.0500724542238336,
+                0.09733764705737086,
+                0.14452395744682223,
+                0.17676808369423963,
+                0.2057209573005829,
+                0.22549514713648572
+              ],
+              "time_ratios": [
+                3.191342143194255,
+                2.497923389925635,
+                1.4790042986338763,
+                0.8679904843297576,
+                0.5999394109468474,
+                0.3126739543604985,
+                0.2692067298493565
+              ],
+              "sah_ratios": [
+                0.9665948332683749,
+                0.9659975771502288,
+                0.9901794491028302,
+                1.0066882961986205,
+                1.0214497111587875,
+                1.0517209818851438,
+                1.0663658154444453
+              ]
+            },
+            "learned_s2024": {
+              "tau": 0.11247313009173154,
+              "time_ratio": 1.4617389696034286,
+              "sah_ratio": 0.9910180388053842,
+              "grid": [
+                0.03532074054503709,
+                0.05961551020655447,
+                0.08646380671871347,
+                0.11247313009173154,
+                0.15114967824816458,
+                0.19022244665943636,
+                0.2299030179219474,
+                0.2539326021070585
+              ],
+              "time_ratios": [
+                4.958271362424583,
+                3.238197252445884,
+                2.319516052910188,
+                1.4617389696034286,
+                0.9132192558388714,
+                0.6412228784264704,
+                0.37188412821919203,
+                0.29058828781713586
+              ],
+              "sah_ratios": [
+                0.9505422636735925,
+                0.9557158114678064,
+                0.97240640631406,
+                0.9910180388053842,
+                1.018738831484852,
+                1.0189783342644834,
+                1.0429180499563298,
+                1.053627764294746
+              ]
+            },
+            "learned_s7": {
+              "tau": 0.11241797394341466,
+              "time_ratio": 1.5778295087822238,
+              "sah_ratio": 0.9876073044416556,
+              "grid": [
+                0.03386364585515091,
+                0.059162181890716654,
+                0.08445927623837401,
+                0.11241797394341466,
+                0.1533728805212477,
+                0.19220754971681794,
+                0.24019258912428426,
+                0.2718832912897863
+              ],
+              "time_ratios": [
+                7.992325599193847,
+                4.49264066227024,
+                2.4501537048611555,
+                1.5778295087822238,
+                0.7568331696365932,
+                0.48521818436929987,
+                0.3362979450744289,
+                0.2655369465668329
+              ],
+              "sah_ratios": [
+                0.9486638707265391,
+                0.9548729416329158,
+                0.971875939624726,
+                0.9876073044416556,
+                1.0123451374363603,
+                1.027417995117034,
+                1.0428022732893796,
+                1.0597061991532237
+              ]
+            }
+          },
+          "T500k_1": {
+            "growth": {
+              "tau": 1.2,
+              "time_ratio": 1.0295182923776043,
+              "sah_ratio": 0.9919335279561168,
+              "grid": [
+                1.05,
+                1.1,
+                1.2,
+                1.35,
+                1.5,
+                1.75,
+                2.0,
+                2.5,
+                3.0
+              ],
+              "time_ratios": [
+                2.8340039600875597,
+                1.8951590618684864,
+                1.0295182923776043,
+                0.7290319669197306,
+                0.41975135397779856,
+                0.23827660154508942,
+                0.21515156947678749,
+                0.16382868634017064,
+                0.14555392698379924
+              ],
+              "sah_ratios": [
+                0.9807833380696253,
+                0.9802332081719376,
+                0.9919335279561168,
+                1.0031438565221975,
+                1.0191357205843126,
+                1.035157831627411,
+                1.0407186488892257,
+                1.0896039758846696,
+                1.122503390329472
+              ]
+            },
+            "learned_s1337": {
+              "tau": 0.13352674805677114,
+              "time_ratio": 0.8415093336531406,
+              "sah_ratio": 0.9923496428660916,
+              "grid": [
+                0.021600918844342232,
+                0.023837005759497886,
+                0.0385295317186586,
+                0.08008781830549519,
+                0.13352674805677114,
+                0.17706023383096137,
+                0.22757197575345955,
+                0.2684444381232893
+              ],
+              "time_ratios": [
+                2.39255063391692,
+                2.313139936487762,
+                1.9528993144956144,
+                1.2637247695873188,
+                0.8415093336531406,
+                0.5016663153320174,
+                0.3009481090056446,
+                0.2509518490196527
+              ],
+              "sah_ratios": [
+                0.9677063583157693,
+                0.9688871293610585,
+                0.9767392517234879,
+                0.9872699267905422,
+                0.9923496428660916,
+                1.0139483835891085,
+                1.029053157617223,
+                1.0344126092578882
+              ]
+            },
+            "learned_s2024": {
+              "tau": 0.14116040058091014,
+              "time_ratio": 0.8008457995315401,
+              "sah_ratio": 0.9920351079813364,
+              "grid": [
+                0.026622245172278958,
+                0.03462906511144237,
+                0.05201646632662148,
+                0.08436592346623425,
+                0.14116040058091014,
+                0.18458651506051899,
+                0.2422877035485411,
+                0.2826211605946268
+              ],
+              "time_ratios": [
+                6.057224687059737,
+                3.6570722428524003,
+                2.2514766873490473,
+                1.2455513924288517,
+                0.8008457995315401,
+                0.43758720259934064,
+                0.2827116770655541,
+                0.24202836105167957
+              ],
+              "sah_ratios": [
+                0.9390789906433656,
+                0.9464599861239082,
+                0.95634448013587,
+                0.9825760170417746,
+                0.9920351079813364,
+                1.011850345912276,
+                1.0324234236783325,
+                1.0371201954041587
+              ]
+            },
+            "learned_s7": {
+              "tau": 0.1353496152081725,
+              "time_ratio": 0.791149581396614,
+              "sah_ratio": 0.9916323172599195,
+              "grid": [
+                0.03108777680694179,
+                0.05098647797418147,
+                0.07293468607797549,
+                0.09608272103231703,
+                0.1353496152081725,
+                0.17810877594886812,
+                0.23944647921264556,
+                0.2907364876177371
+              ],
+              "time_ratios": [
+                6.650398326946461,
+                3.841125441306198,
+                2.3968871956138598,
+                1.6177526410371645,
+                0.791149581396614,
+                0.4323975467980844,
+                0.2774088935678559,
+                0.25438771643399244
+              ],
+              "sah_ratios": [
+                0.9403100934163553,
+                0.9458869395723819,
+                0.9561247693723725,
+                0.9666333619519365,
+                0.9916323172599195,
+                1.0156833120441817,
+                1.0352030240713526,
+                1.0315993066574363
+              ]
+            }
+          },
+          "T500k_2": {
+            "growth": {
+              "tau": 1.1,
+              "time_ratio": 2.0500992202447157,
+              "sah_ratio": 0.9863907982688757,
+              "grid": [
+                1.05,
+                1.1,
+                1.2,
+                1.35,
+                1.5,
+                1.75,
+                2.0,
+                2.5,
+                3.0
+              ],
+              "time_ratios": [
+                2.944300381814341,
+                2.0500992202447157,
+                1.110480095760218,
+                0.6681296699952074,
+                0.5966517236914928,
+                0.3245997309204504,
+                0.28018797712596694,
+                0.19323076410566634,
+                0.17136218304223427
+              ],
+              "sah_ratios": [
+                0.9747508674301101,
+                0.9863907982688757,
+                1.0155587279607947,
+                1.0171988462421064,
+                1.0377415787400002,
+                1.031923979311446,
+                1.0471321462729168,
+                1.0734370181368353,
+                1.085761820869217
+              ]
+            },
+            "learned_s1337": {
+              "tau": 0.1135739110944924,
+              "time_ratio": 1.3119270986728488,
+              "sah_ratio": 0.9858096557311055,
+              "grid": [
+                0.03204743711967018,
+                0.05960917839577159,
+                0.08492142741249928,
+                0.1135739110944924,
+                0.1475168967956667,
+                0.17384011159966592,
+                0.2031566975118525,
+                0.22749311355790627
+              ],
+              "time_ratios": [
+                4.530318390610532,
+                3.0973017090412696,
+                2.1076605902942083,
+                1.3119270986728488,
+                0.8393328583683058,
+                0.4760232253355734,
+                0.3596542698775514,
+                0.3328969812969271
+              ],
+              "sah_ratios": [
+                0.9434976996289953,
+                0.9529810231897023,
+                0.9668314633149482,
+                0.9858096557311055,
+                1.0073416833649311,
+                1.0224044529179879,
+                1.0389114014525107,
+                1.0507972976550823
+              ]
+            },
+            "learned_s2024": {
+              "tau": 0.11633804284243016,
+              "time_ratio": 1.4889290497645744,
+              "sah_ratio": 0.977480280800793,
+              "grid": [
+                0.03215334055535868,
+                0.06025249196317455,
+                0.08843937551303394,
+                0.11633804284243016,
+                0.15326139863754196,
+                0.18562069521797053,
+                0.2252598647479589,
+                0.2532397682749311
+              ],
+              "time_ratios": [
+                5.791344481635737,
+                2.925755546453321,
+                2.107981608102368,
+                1.4889290497645744,
+                0.7234378584478032,
+                0.5203615387352656,
+                0.37624195657325604,
+                0.33524934528266603
+              ],
+              "sah_ratios": [
+                0.9406098042633108,
+                0.9541165571922465,
+                0.9612402986521534,
+                0.977480280800793,
+                1.0023348878187246,
+                1.0152048243381442,
+                1.0193527643265516,
+                1.0273555865065296
+              ]
+            },
+            "learned_s7": {
+              "tau": 0.15194340767536268,
+              "time_ratio": 0.8870441301060948,
+              "sah_ratio": 0.9865168600921389,
+              "grid": [
+                0.03012383628625348,
+                0.0536698569423487,
+                0.08008574179017934,
+                0.11326316595461243,
+                0.15194340767536268,
+                0.18758447773546907,
+                0.23140844952663173,
+                0.2659474601605428
+              ],
+              "time_ratios": [
+                6.725611542710133,
+                3.8619691565484224,
+                2.180524061571821,
+                1.670397993941546,
+                0.8870441301060948,
+                0.5817660370730141,
+                0.3855885717660295,
+                0.3504711920587463
+              ],
+              "sah_ratios": [
+                0.9416102216845241,
+                0.9570533926355586,
+                0.9687228789538969,
+                0.9735655958586136,
+                0.9865168600921389,
+                1.0166650179526862,
+                1.0195119919676114,
+                1.0381752506121438
+              ]
+            }
+          }
+        }
+      },
+      "seconds": 679.0,
+      "metrics": {},
+      "code_sha256": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+      "resume_sha256": "b15928eb23122b439c61811198ed114e2aa6be3d820ce98af29f7916bd969146",
+      "finished_utc": "2026-11-26T01:09:57+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+          "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+          "stage": "calibrate"
+        }
+      ],
+      "cosmetic_accepted": [
+        {
+          "code_sha256": "9686b7ee40d3fa3aa2c3304de12c786c94e773a962063e7489df1168010e0ac8",
+          "resume_sha256": "c37e4e125327aa9df16d1666ce5155b0a11ac0c206eeba6d7e44cba6fba3fa65",
+          "reason": "score stage only: the phase-timer check skipped for the two reported ablations, which the tool does not profile; no timed or gated number changes",
+          "utc": "2026-11-26T02:58:42+00:00"
+        },
+        {
+          "code_sha256": "523b82997995933c61146213fb16faceb3c93c403ba39188fe61eadc268a45aa",
+          "resume_sha256": "f49b121292bcaea1d2756128fd0d1e8519d00248a126934dc2f41b4b674fa777",
+          "reason": "score stage only: the phase-timer check and the short-block check of the two reported ablations become notes (neither is in the gate text); no timed or gated number changes",
+          "utc": "2026-11-26T02:59:13+00:00"
+        }
+      ]
+    },
+    "timing": {
+      "outputs": {
+        "timed": {
+          "T100k_3": {
+            "timing": "09_timing/T100k_3/run_timing.csv",
+            "update": "09_timing/T100k_3/run_update.csv",
+            "profile": "09_timing/T100k_3/run_profile.csv",
+            "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+          },
+          "T100k_1": {
+            "timing": "09_timing/T100k_1/run_timing.csv",
+            "update": "09_timing/T100k_1/run_update.csv",
+            "profile": "09_timing/T100k_1/run_profile.csv",
+            "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+          },
+          "T100k_2": {
+            "timing": "09_timing/T100k_2/run_timing.csv",
+            "update": "09_timing/T100k_2/run_update.csv",
+            "profile": "09_timing/T100k_2/run_profile.csv",
+            "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+          },
+          "T250k_3": {
+            "timing": "09_timing/T250k_3/run_timing.csv",
+            "update": "09_timing/T250k_3/run_update.csv",
+            "profile": "09_timing/T250k_3/run_profile.csv",
+            "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+          },
+          "T250k_2": {
+            "timing": "09_timing/T250k_2/run_timing.csv",
+            "update": "09_timing/T250k_2/run_update.csv",
+            "profile": "09_timing/T250k_2/run_profile.csv",
+            "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+          },
+          "T250k_1": {
+            "timing": "09_timing/T250k_1/run_timing.csv",
+            "update": "09_timing/T250k_1/run_update.csv",
+            "profile": "09_timing/T250k_1/run_profile.csv",
+            "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+          },
+          "T500k_3": {
+            "timing": "09_timing/T500k_3/run_timing.csv",
+            "update": "09_timing/T500k_3/run_update.csv",
+            "profile": "09_timing/T500k_3/run_profile.csv",
+            "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+          },
+          "T500k_1": {
+            "timing": "09_timing/T500k_1/run_timing.csv",
+            "update": "09_timing/T500k_1/run_update.csv",
+            "profile": "09_timing/T500k_1/run_profile.csv",
+            "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+          },
+          "T500k_2": {
+            "timing": "09_timing/T500k_2/run_timing.csv",
+            "update": "09_timing/T500k_2/run_update.csv",
+            "profile": "09_timing/T500k_2/run_profile.csv",
+            "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+          }
+        },
+        "power": {
+          "before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          }
+        }
+      },
+      "seconds": 6461.9,
+      "metrics": {},
+      "code_sha256": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+      "resume_sha256": "b15928eb23122b439c61811198ed114e2aa6be3d820ce98af29f7916bd969146",
+      "finished_utc": "2026-11-26T02:57:39+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+          "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+          "stage": "timing"
+        }
+      ],
+      "cosmetic_accepted": [
+        {
+          "code_sha256": "9686b7ee40d3fa3aa2c3304de12c786c94e773a962063e7489df1168010e0ac8",
+          "resume_sha256": "c37e4e125327aa9df16d1666ce5155b0a11ac0c206eeba6d7e44cba6fba3fa65",
+          "reason": "score stage only: the phase-timer check skipped for the two reported ablations, which the tool does not profile; no timed or gated number changes",
+          "utc": "2026-11-26T02:58:42+00:00"
+        },
+        {
+          "code_sha256": "523b82997995933c61146213fb16faceb3c93c403ba39188fe61eadc268a45aa",
+          "resume_sha256": "f49b121292bcaea1d2756128fd0d1e8519d00248a126934dc2f41b4b674fa777",
+          "reason": "score stage only: the phase-timer check and the short-block check of the two reported ablations become notes (neither is in the gate text); no timed or gated number changes",
+          "utc": "2026-11-26T02:59:13+00:00"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "tier_scores": "10_score/scores.json",
+        "breakdown": "10_score/breakdown.json",
+        "reported_arms": "10_score/reported_arms.json"
+      },
+      "seconds": 0.3,
+      "metrics": {
+        "median_ratio_vs_growth_T100k": 1.310936996,
+        "ci_upper_vs_growth_T100k": 1.467474313,
+        "ci_upper_vs_baseline_T100k": 0.880531448,
+        "median_quality_vs_growth_T100k": 0.999424519,
+        "median_quality_vs_baseline_T100k": 1.009589924,
+        "median_ratio_vs_growth_T250k": 1.008435235,
+        "ci_upper_vs_growth_T250k": 1.083008214,
+        "ci_upper_vs_baseline_T250k": 1.547307783,
+        "median_quality_vs_growth_T250k": 1.000758407,
+        "median_quality_vs_baseline_T250k": 1.007766405,
+        "median_ratio_vs_growth_T500k": 0.755065815,
+        "ci_upper_vs_growth_T500k": 0.843385138,
+        "ci_upper_vs_baseline_T500k": 1.576538141,
+        "median_quality_vs_growth_T500k": 1.00504655,
+        "median_quality_vs_baseline_T500k": 1.005228491
+      },
+      "code_sha256": "523b82997995933c61146213fb16faceb3c93c403ba39188fe61eadc268a45aa",
+      "resume_sha256": "f49b121292bcaea1d2756128fd0d1e8519d00248a126934dc2f41b4b674fa777",
+      "finished_utc": "2026-11-26T02:59:13+00:00",
+      "binaries": []
+    },
+    "gpu_infer": {
+      "outputs": {
+        "gpu_infer": "11_gpu_infer/gpu_infer.json"
+      },
+      "seconds": 3.1,
+      "metrics": {},
+      "code_sha256": "523b82997995933c61146213fb16faceb3c93c403ba39188fe61eadc268a45aa",
+      "resume_sha256": "f49b121292bcaea1d2756128fd0d1e8519d00248a126934dc2f41b4b674fa777",
+      "finished_utc": "2026-11-26T02:59:16+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 3,
+          "report": "12_summary/gate_summary.md",
+          "detail": "every tier must satisfy median_ratio_vs_growth < 1 and ci_upper_vs_growth < 1 and ci_upper_vs_baseline < 1 and median_quality_vs_growth <= 1 and median_quality_vs_baseline <= 1: 0/3 pass; RETRY of loser 118 (plan_184 section 1 to 3), gate A, strict, two references (owner's choice 2026-11-25); the learned arm is not claimed to win unless the verdict says so."
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "523b82997995933c61146213fb16faceb3c93c403ba39188fe61eadc268a45aa",
+      "resume_sha256": "f49b121292bcaea1d2756128fd0d1e8519d00248a126934dc2f41b4b674fa777",
+      "finished_utc": "2026-11-26T02:59:16+00:00",
+      "binaries": []
+    }
+  },
+  "cosmetic_overrides": [
+    {
+      "reason": "score stage only: the phase-timer check skipped for the two reported ablations, which the tool does not profile; no timed or gated number changes",
+      "utc": "2026-11-26T02:58:42+00:00",
+      "env": "NOSP_COSMETIC_CHANGE",
+      "code_sha256": "9686b7ee40d3fa3aa2c3304de12c786c94e773a962063e7489df1168010e0ac8",
+      "resume_sha256": "c37e4e125327aa9df16d1666ce5155b0a11ac0c206eeba6d7e44cba6fba3fa65",
+      "stages": [
+        "source",
+        "tool",
+        "tree",
+        "motion",
+        "dump",
+        "train",
+        "headroom",
+        "calibrate",
+        "timing"
+      ],
+      "from_code_sha256": {
+        "source": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "tool": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "tree": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "motion": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "dump": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "train": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "headroom": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "calibrate": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "timing": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54"
+      }
+    },
+    {
+      "reason": "score stage only: the phase-timer check and the short-block check of the two reported ablations become notes (neither is in the gate text); no timed or gated number changes",
+      "utc": "2026-11-26T02:59:13+00:00",
+      "env": "NOSP_COSMETIC_CHANGE",
+      "code_sha256": "523b82997995933c61146213fb16faceb3c93c403ba39188fe61eadc268a45aa",
+      "resume_sha256": "f49b121292bcaea1d2756128fd0d1e8519d00248a126934dc2f41b4b674fa777",
+      "stages": [
+        "source",
+        "tool",
+        "tree",
+        "motion",
+        "dump",
+        "train",
+        "headroom",
+        "calibrate",
+        "timing"
+      ],
+      "from_code_sha256": {
+        "source": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "tool": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "tree": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "motion": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "dump": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "train": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "headroom": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "calibrate": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "timing": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54"
+      }
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "fingerprint": "64f7e0680566d72c",
+  "config_fingerprint": "b0682325706109ef",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": [
+          {
+            "name": "quick_pair",
+            "tier": "quick",
+            "textures": 16,
+            "views": 108,
+            "data": "playground/_output/113_mip_residency_prefetch/quick/03_data/quick_pair/data.npz"
+          }
+        ],
+        "direction_ids_in_data": 36
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "8cc13bbed971d87ca6dcb1b9d6d2674401039adeb75c9cb74873bcb12c8c2be9",
+      "resume_sha256": "b2b097731831d698b470cb60a86fbf7e7cdd4463dd97ca014c5ee3114cfecae3",
+      "finished_utc": "2026-11-25T21:13:16+00:00",
+      "binaries": []
+    },
+    "recheck": {
+      "outputs": {
+        "recheck_equal": {
+          "quick_pair": true
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "8cc13bbed971d87ca6dcb1b9d6d2674401039adeb75c9cb74873bcb12c8c2be9",
+      "resume_sha256": "b2b097731831d698b470cb60a86fbf7e7cdd4463dd97ca014c5ee3114cfecae3",
+      "finished_utc": "2026-11-25T21:13:16+00:00",
+      "binaries": []
+    },
+    "count": {
+      "outputs": {
+        "count_file": "playground/_output/187_mip_residency_headroom/quick/03_count/results.json"
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "8cc13bbed971d87ca6dcb1b9d6d2674401039adeb75c9cb74873bcb12c8c2be9",
+      "resume_sha256": "b2b097731831d698b470cb60a86fbf7e7cdd4463dd97ca014c5ee3114cfecae3",
+      "finished_utc": "2026-11-25T21:13:16+00:00",
+      "binaries": []
+    },
+    "fresh": {
+      "outputs": {
+        "fresh_file": "playground/_output/187_mip_residency_headroom/quick/04_fresh/results.json"
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "8cc13bbed971d87ca6dcb1b9d6d2674401039adeb75c9cb74873bcb12c8c2be9",
+      "resume_sha256": "b2b097731831d698b470cb60a86fbf7e7cdd4463dd97ca014c5ee3114cfecae3",
+      "finished_utc": "2026-11-25T21:13:16+00:00",
+      "binaries": []
+    },
+    "score": {
+      "outputs": {
+        "score_file": "playground/_output/187_mip_residency_headroom/quick/05_score/scores.json",
+        "decision": "room"
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "room_pct_median_quick": 7.72554002541296,
+        "room_pct_ci_lower_quick": 3.2403630163498125,
+        "room_pct_ci_upper_quick": 13.111578810243968
+      },
+      "code_sha256": "8cc13bbed971d87ca6dcb1b9d6d2674401039adeb75c9cb74873bcb12c8c2be9",
+      "resume_sha256": "b2b097731831d698b470cb60a86fbf7e7cdd4463dd97ca014c5ee3114cfecae3",
+      "finished_utc": "2026-11-25T21:13:16+00:00",
+      "binaries": []
+    }
+  }
+}

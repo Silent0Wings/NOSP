@@ -1,0 +1,32 @@
+{
+ "gpu_available": true,
+ "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+ "torch": "2.8.0+cu126",
+ "precision": "fp32",
+ "meshes": {
+  "high_depth_complexity": {
+   "batch1_p50_us": 573.5499999985905,
+   "batch1_p95_us": 630.8750000005858,
+   "batched_us_per_view": 2.616203703684103,
+   "agreement_with_cpu": 0.9953703703703703,
+   "batched_agreement_with_cpu": 0.9953703703703703,
+   "views": 216
+  },
+  "elongated_diagonal": {
+   "batch1_p50_us": 572.5500000011152,
+   "batch1_p95_us": 630.5499999985642,
+   "batched_us_per_view": 2.637037037030628,
+   "agreement_with_cpu": 1.0,
+   "batched_agreement_with_cpu": 1.0,
+   "views": 216
+  },
+  "ellipsoid_cluster": {
+   "batch1_p50_us": 545.8999999987668,
+   "batch1_p95_us": 608.6750000005026,
+   "batched_us_per_view": 2.5481481481556307,
+   "agreement_with_cpu": 0.8518518518518519,
+   "batched_agreement_with_cpu": 0.8518518518518519,
+   "views": 216
+  }
+ }
+}

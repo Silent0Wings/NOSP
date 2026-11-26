@@ -1,0 +1,358 @@
+{
+  "fingerprint": "0f438f8b99e31cf5",
+  "config_fingerprint": "fe5821ed1699a376",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": [
+          {
+            "name": "quick_pair",
+            "tier": "quick",
+            "textures": 16,
+            "views": 108,
+            "data": "playground/_output/113_mip_residency_prefetch/quick/03_data/quick_pair/data.npz"
+          }
+        ],
+        "direction_ids_in_data": 36,
+        "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+      },
+      "seconds": 3.2,
+      "metrics": {},
+      "code_sha256": "d5040946cc80b8228eb3fe4672f779569da1b7af4f3b8a82889920238f1006c0",
+      "resume_sha256": "be5d4f1b8af86f1fd9915be63d68adf177013294b9e35c93768ec67f68baa18f",
+      "finished_utc": "2026-11-26T03:46:30+00:00",
+      "binaries": []
+    },
+    "labels": {
+      "outputs": {
+        "labels_equal": {
+          "quick_pair": true
+        },
+        "files": {
+          "quick_pair|20280100|coarse": "playground/_output/192_mip_residency_timed_retry/quick/02_labels/labels/quick_pair_20280100_coarse.npz",
+          "quick_pair|20280100|fine": "playground/_output/192_mip_residency_timed_retry/quick/02_labels/labels/quick_pair_20280100_fine.npz"
+        },
+        "seeds": [
+          20280100
+        ]
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "d5040946cc80b8228eb3fe4672f779569da1b7af4f3b8a82889920238f1006c0",
+      "resume_sha256": "be5d4f1b8af86f1fd9915be63d68adf177013294b9e35c93768ec67f68baa18f",
+      "finished_utc": "2026-11-26T03:46:30+00:00",
+      "binaries": []
+    },
+    "train": {
+      "outputs": {
+        "models": "playground/_output/192_mip_residency_timed_retry/quick/03_train/models_index.json",
+        "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+      },
+      "seconds": 1.3,
+      "metrics": {},
+      "code_sha256": "d5040946cc80b8228eb3fe4672f779569da1b7af4f3b8a82889920238f1006c0",
+      "resume_sha256": "be5d4f1b8af86f1fd9915be63d68adf177013294b9e35c93768ec67f68baa18f",
+      "finished_utc": "2026-11-26T03:46:31+00:00",
+      "binaries": []
+    },
+    "count": {
+      "outputs": {
+        "count_file": "playground/_output/192_mip_residency_timed_retry/quick/04_count/results.json",
+        "costs_file": "playground/_output/192_mip_residency_timed_retry/quick/04_count/costs.json"
+      },
+      "seconds": 0.5,
+      "metrics": {},
+      "code_sha256": "d5040946cc80b8228eb3fe4672f779569da1b7af4f3b8a82889920238f1006c0",
+      "resume_sha256": "be5d4f1b8af86f1fd9915be63d68adf177013294b9e35c93768ec67f68baa18f",
+      "finished_utc": "2026-11-26T03:46:32+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x192/bin/nosp_x192_mip_residency_timed.exe",
+        "tool_self_check": "playground/_output/192_mip_residency_timed_retry/quick/05_tool/self_check.log",
+        "features_check": "playground/_output/192_mip_residency_timed_retry/quick/05_tool/features_check.txt"
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "d5040946cc80b8228eb3fe4672f779569da1b7af4f3b8a82889920238f1006c0",
+      "resume_sha256": "be5d4f1b8af86f1fd9915be63d68adf177013294b9e35c93768ec67f68baa18f",
+      "finished_utc": "2026-11-26T03:46:32+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x192/bin/nosp_x192_mip_residency_timed.exe",
+          "sha256": "ece34f356f426453bcbde8830066edd4c47ea7d1940b78bb4da00e695e83d3be",
+          "stage": "tool"
+        }
+      ]
+    },
+    "export": {
+      "outputs": {
+        "weights_index": {
+          "quick_pair|20280100|coarse": {
+            "1337": "playground/_output/192_mip_residency_timed_retry/quick/06_export/weights/quick_pair_20280100_coarse_model1337.bin",
+            "2024": "playground/_output/192_mip_residency_timed_retry/quick/06_export/weights/quick_pair_20280100_coarse_model2024.bin",
+            "7": "playground/_output/192_mip_residency_timed_retry/quick/06_export/weights/quick_pair_20280100_coarse_model7.bin"
+          },
+          "quick_pair|20280100|fine": {
+            "1337": "playground/_output/192_mip_residency_timed_retry/quick/06_export/weights/quick_pair_20280100_fine_model1337.bin",
+            "2024": "playground/_output/192_mip_residency_timed_retry/quick/06_export/weights/quick_pair_20280100_fine_model2024.bin",
+            "7": "playground/_output/192_mip_residency_timed_retry/quick/06_export/weights/quick_pair_20280100_fine_model7.bin"
+          }
+        },
+        "expected_index": {
+          "quick_pair|20280100|coarse": "playground/_output/192_mip_residency_timed_retry/quick/06_export/expected/quick_pair_20280100_coarse.npz",
+          "quick_pair|20280100|fine": "playground/_output/192_mip_residency_timed_retry/quick/06_export/expected/quick_pair_20280100_fine.npz"
+        },
+        "weight_digests": {
+          "quick_pair|20280100|coarse": {
+            "1337": "6bfd60b48ed2bb9c7f8f40f552cedd0a863cece4d9233f350c4c1c9e32c486fc",
+            "2024": "cec9b58de2185a3346a281ce40a00628a1bd06e3873afd6d61593cae18422a9b",
+            "7": "a76a7baa928c01995a7aa5061cbaf838f84a7e734c54a42d135150ee53b36c31"
+          },
+          "quick_pair|20280100|fine": {
+            "1337": "4f923d51d260c4d25f90e9a02c27dcc90e3de32dca253a98b5b86f0cd6c7bd4d",
+            "2024": "855b019404fd638a2499363d862ad3a6dbed7e03490ed1dbc69d3e5643ca4084",
+            "7": "98e263705bfa7c9097978326017cc63d8183247bb6a137e5acc6f43b0db14714"
+          }
+        }
+      },
+      "seconds": 0.4,
+      "metrics": {},
+      "code_sha256": "d5040946cc80b8228eb3fe4672f779569da1b7af4f3b8a82889920238f1006c0",
+      "resume_sha256": "be5d4f1b8af86f1fd9915be63d68adf177013294b9e35c93768ec67f68baa18f",
+      "finished_utc": "2026-11-26T03:46:32+00:00",
+      "binaries": []
+    },
+    "schedule": {
+      "outputs": {
+        "schedule_index": {
+          "quick_pair|20280100|coarse": {
+            "uploads": {
+              "baseline": "playground/_output/192_mip_residency_timed_retry/quick/07_schedule/schedule/quick_pair_20280100_coarse/uploads_baseline.csv",
+              "baseline_b": "playground/_output/192_mip_residency_timed_retry/quick/07_schedule/schedule/quick_pair_20280100_coarse/uploads_baseline.csv",
+              "oracle": "playground/_output/192_mip_residency_timed_retry/quick/07_schedule/schedule/quick_pair_20280100_coarse/uploads_oracle.csv",
+              "learned_seed1337": "playground/_output/192_mip_residency_timed_retry/quick/07_schedule/schedule/quick_pair_20280100_coarse/uploads_learned_seed1337.csv",
+              "learned_seed2024": "playground/_output/192_mip_residency_timed_retry/quick/07_schedule/schedule/quick_pair_20280100_coarse/uploads_learned_seed2024.csv",
+              "learned_seed7": "playground/_output/192_mip_residency_timed_retry/quick/07_schedule/schedule/quick_pair_20280100_coarse/uploads_learned_seed7.csv"
+            },
+            "stats": {
+              "baseline": {
+                "stall_uploads": 0.0,
+                "prefetch_uploads": 71.0,
+                "stall_bytes": 0.0,
+                "prefetch_bytes": 201728.0
+              },
+              "baseline_b": {
+                "stall_uploads": 0.0,
+                "prefetch_uploads": 71.0,
+                "stall_bytes": 0.0,
+                "prefetch_bytes": 201728.0
+              },
+              "oracle": {
+                "stall_uploads": 0.0,
+                "prefetch_uploads": 71.0,
+                "stall_bytes": 0.0,
+                "prefetch_bytes": 201728.0
+              },
+              "learned_seed1337": {
+                "stall_uploads": 35.0,
+                "prefetch_uploads": 238.0,
+                "stall_bytes": 462848.0,
+                "prefetch_bytes": 2250496.0
+              },
+              "learned_seed2024": {
+                "stall_uploads": 31.0,
+                "prefetch_uploads": 235.0,
+                "stall_bytes": 372736.0,
+                "prefetch_bytes": 1144384.0
+              },
+              "learned_seed7": {
+                "stall_uploads": 22.0,
+                "prefetch_uploads": 217.0,
+                "stall_bytes": 286720.0,
+                "prefetch_bytes": 1099840.0
+              }
+            },
+            "views": 36,
+            "float_rounding_plan_entries": {
+              "1337": 0,
+              "2024": 0,
+              "7": 0
+            }
+          },
+          "quick_pair|20280100|fine": {
+            "uploads": {
+              "baseline": "playground/_output/192_mip_residency_timed_retry/quick/07_schedule/schedule/quick_pair_20280100_fine/uploads_baseline.csv",
+              "baseline_b": "playground/_output/192_mip_residency_timed_retry/quick/07_schedule/schedule/quick_pair_20280100_fine/uploads_baseline.csv",
+              "oracle": "playground/_output/192_mip_residency_timed_retry/quick/07_schedule/schedule/quick_pair_20280100_fine/uploads_oracle.csv",
+              "learned_seed1337": "playground/_output/192_mip_residency_timed_retry/quick/07_schedule/schedule/quick_pair_20280100_fine/uploads_learned_seed1337.csv",
+              "learned_seed2024": "playground/_output/192_mip_residency_timed_retry/quick/07_schedule/schedule/quick_pair_20280100_fine/uploads_learned_seed2024.csv",
+              "learned_seed7": "playground/_output/192_mip_residency_timed_retry/quick/07_schedule/schedule/quick_pair_20280100_fine/uploads_learned_seed7.csv"
+            },
+            "stats": {
+              "baseline": {
+                "stall_uploads": 0.0,
+                "prefetch_uploads": 71.0,
+                "stall_bytes": 0.0,
+                "prefetch_bytes": 201728.0
+              },
+              "baseline_b": {
+                "stall_uploads": 0.0,
+                "prefetch_uploads": 71.0,
+                "stall_bytes": 0.0,
+                "prefetch_bytes": 201728.0
+              },
+              "oracle": {
+                "stall_uploads": 0.0,
+                "prefetch_uploads": 71.0,
+                "stall_bytes": 0.0,
+                "prefetch_bytes": 201728.0
+              },
+              "learned_seed1337": {
+                "stall_uploads": 36.0,
+                "prefetch_uploads": 43.0,
+                "stall_bytes": 589824.0,
+                "prefetch_bytes": 616960.0
+              },
+              "learned_seed2024": {
+                "stall_uploads": 36.0,
+                "prefetch_uploads": 100.0,
+                "stall_bytes": 589824.0,
+                "prefetch_bytes": 404800.0
+              },
+              "learned_seed7": {
+                "stall_uploads": 36.0,
+                "prefetch_uploads": 32.0,
+                "stall_bytes": 589824.0,
+                "prefetch_bytes": 248384.0
+              }
+            },
+            "views": 36,
+            "float_rounding_plan_entries": {
+              "1337": 0,
+              "2024": 0,
+              "7": 0
+            }
+          }
+        },
+        "schedule_estimates_s": {
+          "coarse": 3.196387328,
+          "fine": 1.876754432
+        },
+        "schedule_rate": {
+          "bytes_per_ns": 1.0,
+          "decide_ns_per_entry": 6.0,
+          "source": "default values (quick run)"
+        },
+        "skip_fine": true
+      },
+      "seconds": 0.6,
+      "metrics": {},
+      "code_sha256": "d5040946cc80b8228eb3fe4672f779569da1b7af4f3b8a82889920238f1006c0",
+      "resume_sha256": "be5d4f1b8af86f1fd9915be63d68adf177013294b9e35c93768ec67f68baa18f",
+      "finished_utc": "2026-11-26T03:46:33+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x192/bin/nosp_x192_mip_residency_timed.exe",
+          "sha256": "ece34f356f426453bcbde8830066edd4c47ea7d1940b78bb4da00e695e83d3be",
+          "stage": "schedule"
+        }
+      ]
+    },
+    "timing_coarse": {
+      "outputs": {
+        "timing_coarse": {
+          "quick_pair|20280100|coarse": {
+            "timing": "playground/_output/192_mip_residency_timed_retry/quick/08_timing_coarse/coarse/quick_pair_20280100_coarse/run_timing.csv",
+            "arms": [
+              "baseline",
+              "baseline_b",
+              "oracle",
+              "learned_seed1337",
+              "learned_seed2024",
+              "learned_seed7"
+            ],
+            "ids": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37
+            ]
+          }
+        },
+        "power_coarse": {
+          "before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          }
+        }
+      },
+      "seconds": 1.5,
+      "metrics": {},
+      "code_sha256": "d5040946cc80b8228eb3fe4672f779569da1b7af4f3b8a82889920238f1006c0",
+      "resume_sha256": "be5d4f1b8af86f1fd9915be63d68adf177013294b9e35c93768ec67f68baa18f",
+      "finished_utc": "2026-11-26T03:46:34+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x192/bin/nosp_x192_mip_residency_timed.exe",
+          "sha256": "ece34f356f426453bcbde8830066edd4c47ea7d1940b78bb4da00e695e83d3be",
+          "stage": "timing_coarse"
+        }
+      ]
+    },
+    "timing_fine": {
+      "outputs": {
+        "timing_fine": {},
+        "power_fine": {},
+        "fine_note": "quick run: coarse path only"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "d5040946cc80b8228eb3fe4672f779569da1b7af4f3b8a82889920238f1006c0",
+      "resume_sha256": "be5d4f1b8af86f1fd9915be63d68adf177013294b9e35c93768ec67f68baa18f",
+      "finished_utc": "2026-11-26T03:46:34+00:00",
+      "binaries": []
+    }
+  }
+}

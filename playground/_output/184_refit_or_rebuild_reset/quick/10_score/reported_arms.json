@@ -1,0 +1,19 @@
+{
+ "quick": {
+  "always_refit": {
+   "time_vs_baseline": 0.5685691039207147,
+   "ci_upper_vs_baseline": 0.6001216188881585,
+   "quality_vs_baseline": 0.9861475830219126
+  },
+  "interval_8": {
+   "time_vs_baseline": 1.2166670099695147,
+   "ci_upper_vs_baseline": 1.2805435529960916,
+   "quality_vs_baseline": 0.9931968815337573
+  },
+  "growth": {
+   "time_vs_baseline": 0.906071605127179,
+   "ci_upper_vs_baseline": 0.9508019636295063,
+   "quality_vs_baseline": 0.9879873866174412
+  }
+ }
+}

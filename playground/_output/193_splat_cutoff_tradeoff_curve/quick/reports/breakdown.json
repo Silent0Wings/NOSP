@@ -1,0 +1,94 @@
+{
+  "views": 4,
+  "warmup": 50,
+  "timing_passes": 5,
+  "parts_us": {
+    "feature_build_cpu": {
+      "poses": 4,
+      "passes": 5,
+      "p50_us": 1121.6,
+      "p95_us": 1142.895,
+      "mean_us": 1125.625
+    },
+    "feature_build_fast_cpu": {
+      "poses": 4,
+      "passes": 5,
+      "p50_us": 11.0,
+      "p95_us": 11.084999999999999,
+      "mean_us": 10.975000000000001
+    },
+    "feature_build_fast_compute_only_cpu": {
+      "poses": 4,
+      "passes": 5,
+      "p50_us": 8.5,
+      "p95_us": 8.584999999999999,
+      "mean_us": 8.5
+    },
+    "network_onnx_cpu_batch1": {
+      "poses": 4,
+      "passes": 5,
+      "p50_us": 18.25,
+      "p95_us": 18.3,
+      "mean_us": 18.125
+    },
+    "network_gpu": {
+      "method": "torch 2.8.0+cu126 on cuda, 185's stored weights fit_t0.60_s2.pt (inference only)",
+      "batch1": {
+        "poses": 4,
+        "passes": 5,
+        "p50_us": 375.95,
+        "p95_us": 384.71,
+        "mean_us": 377.075
+      },
+      "batched": {
+        "views": 4,
+        "reps": 5,
+        "per_view_p50_us": 96.05,
+        "per_view_min_us": 90.925
+      }
+    },
+    "pose_table_lookup_cpu": {
+      "poses": 4,
+      "passes": 5,
+      "p50_us": 11.6,
+      "p95_us": 12.21,
+      "mean_us": 11.725
+    }
+  },
+  "fast_features_max_abs_diff_to_185": 2.760530015688545e-08,
+  "fast_features_speed_ratio_185_over_fast": 102.5626423690205,
+  "shares_learned_cpu_percent": {
+    "feature_build_cpu": 98.4153005464481,
+    "network_onnx_cpu_batch1": 1.5846994535519126
+  },
+  "shares_learned_cpu_fast_features_percent": {
+    "feature_build_fast_cpu": 37.71477663230241,
+    "network_onnx_cpu_batch1": 62.28522336769759
+  },
+  "shares_learned_gpu_batch1_percent": {
+    "feature_build_cpu": 74.90683436481001,
+    "network_gpu_batch1": 25.09316563518999
+  },
+  "shares_table_percent": {
+    "pose_table_lookup_cpu": 100.0
+  },
+  "splat_pass": {
+    "measured": false,
+    "statement": "the evaluator counts sort keys and does not time the splat pass; the time saved by a cutoff is therefore not measured here",
+    "rough_wall_us_per_view": {
+      "runs": 4,
+      "min": 43299.13854598999,
+      "max": 44911.92102432251,
+      "mean": 44060.03654003143
+    },
+    "rough_note": "ROUGH upper figure: wall time of one evaluator run divided by its views. Each run renders every method in its CSV, loads the mesh and computes PSNR, so it is not per arm and not sort or raster time alone."
+  },
+  "validity": {
+    "feature_build_cpu": "measured",
+    "network_onnx_cpu_batch1": "measured",
+    "network_gpu": "measured",
+    "pose_table_lookup_cpu": "measured",
+    "feature_build_fast_cpu": "measured",
+    "splat_pass_sort_and_raster": "not measurable here: the evaluator writes no time column (rough figure only)"
+  }
+}

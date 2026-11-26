@@ -1,0 +1,52 @@
+{
+ "chosen": {
+  "T100k": {
+   "lookahead_boost": {
+    "K": 4,
+    "N": 1,
+    "M": 0.5,
+    "H": 0,
+    "rule_met": true,
+    "charged_bytes": 511149632.0,
+    "stall_bytes": 11970560.0
+   },
+   "lookahead_vote": {
+    "K": 4,
+    "N": 1,
+    "M": 0.5,
+    "H": 0,
+    "rule_met": true,
+    "charged_bytes": 259401984.0,
+    "stall_bytes": 6231040.0
+   }
+  }
+ },
+ "tables": {
+  "T100k": {
+   "lookahead_boost": [
+    {
+     "K": 4,
+     "N": 1,
+     "M": 0.5,
+     "H": 0,
+     "charged_bytes": 511149632.0,
+     "stall_bytes": 11970560.0,
+     "stall_at_most_feedback": true,
+     "feedback_stall_bytes": 61034496.0
+    }
+   ],
+   "lookahead_vote": [
+    {
+     "K": 4,
+     "N": 1,
+     "M": 0.5,
+     "H": 0,
+     "charged_bytes": 259401984.0,
+     "stall_bytes": 6231040.0,
+     "stall_at_most_feedback": true,
+     "feedback_stall_bytes": 61034496.0
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,194 @@
+{
+  "idea": "179_curved_occlusion_large_meshes",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "PASS when arm field (the curved occlusion field: zone test, blend of the 3 nearest anchors, coefficients, 2 KB upload, one GPU scoring pass and one indirect draw, every cost inside the timed frame, inference counted) is faster than the whole-mesh draw on at least 8 of the 12 large-mesh units. One large-mesh unit is one large mesh (dragon_res3, dragon_res2, dragon_res1 and the 9 tier meshes T100k, T250k, T500k x 1, 2, 3); it passes when, for the worst of the seeds 1337, 2024, 7, the median over its held-out views of field / whole is below 1 and the 95 % bootstrap upper end is below 1. The A/A twin (whole_b against whole) must hold within 0.25 % of 1 with half-width at most 0.5 %, else INCOMPLETE. The renderer must be the RTX 3080, else INCOMPLETE. Winner 145's table is reported beside the field on the 9 tier meshes, not gated. bunny and dragon_res4 are reported only, as the stated limitation (small meshes with little to hide). Wrongly hidden parts (holes) are reported only, never a criterion.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {},
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "quick run: wiring and measured rates only; a quick run is never a result; EARLY STOP (stop 4): quick run: field is slower than the whole-mesh draw on every quick mesh by more than 10 % (T100k_1 16.2 %, dragon_res3 28.4 %)",
+  "finished_utc": "2026-11-25T06:24:15+00:00",
+  "provenance": {
+    "flow_sha256": "f40938d88dbb62dd86f9107b1e342329d76acfd93f3ea401e9e1434c3a71ca71",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "7f443fbdaf306e8af5db6e01f2ec6ac1c4eb51fe908269a9314521f46ddd36bb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "gpu_train.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "22f90dfc7514d008fa622ddcff129e7c668c795e",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Silent",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x179/bin/nosp_x179_curved_field.exe",
+        "sha256": "62527c4e68cab9721b74f67a13c1e86dba00c8ac735d95eca2248c519b613ed0",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x179/bin/nosp_x179_curved_field.exe",
+        "sha256": "62527c4e68cab9721b74f67a13c1e86dba00c8ac735d95eca2248c519b613ed0",
+        "stage": "labels"
+      },
+      {
+        "path": "build-variants/x179/bin/nosp_x179_curved_field.exe",
+        "sha256": "62527c4e68cab9721b74f67a13c1e86dba00c8ac735d95eca2248c519b613ed0",
+        "stage": "check"
+      },
+      {
+        "path": "build-variants/x179/bin/nosp_x179_curved_field.exe",
+        "sha256": "62527c4e68cab9721b74f67a13c1e86dba00c8ac735d95eca2248c519b613ed0",
+        "stage": "probe"
+      },
+      {
+        "path": "build-variants/x179/bin/nosp_x179_curved_field.exe",
+        "sha256": "62527c4e68cab9721b74f67a13c1e86dba00c8ac735d95eca2248c519b613ed0",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "8450cc03f91835f1bb24d7bc55ac13c7506efdc8dc4ddd639a39ff9fc4cb3d0e",
+        "resume_sha256": "1a8c29ed6f5da43b1d76a7783d0f60609d2a670dfa96f646a3f81d0eb4907e06",
+        "finished_utc": "2026-11-25T06:22:37+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "8450cc03f91835f1bb24d7bc55ac13c7506efdc8dc4ddd639a39ff9fc4cb3d0e",
+        "resume_sha256": "1a8c29ed6f5da43b1d76a7783d0f60609d2a670dfa96f646a3f81d0eb4907e06",
+        "finished_utc": "2026-11-25T06:22:44+00:00"
+      },
+      {
+        "name": "estimate",
+        "status": "ran",
+        "code_sha256": "8450cc03f91835f1bb24d7bc55ac13c7506efdc8dc4ddd639a39ff9fc4cb3d0e",
+        "resume_sha256": "1a8c29ed6f5da43b1d76a7783d0f60609d2a670dfa96f646a3f81d0eb4907e06",
+        "finished_utc": "2026-11-25T06:22:44+00:00"
+      },
+      {
+        "name": "labels",
+        "status": "ran",
+        "code_sha256": "8450cc03f91835f1bb24d7bc55ac13c7506efdc8dc4ddd639a39ff9fc4cb3d0e",
+        "resume_sha256": "1a8c29ed6f5da43b1d76a7783d0f60609d2a670dfa96f646a3f81d0eb4907e06",
+        "finished_utc": "2026-11-25T06:22:49+00:00"
+      },
+      {
+        "name": "headroom",
+        "status": "ran",
+        "code_sha256": "8450cc03f91835f1bb24d7bc55ac13c7506efdc8dc4ddd639a39ff9fc4cb3d0e",
+        "resume_sha256": "1a8c29ed6f5da43b1d76a7783d0f60609d2a670dfa96f646a3f81d0eb4907e06",
+        "finished_utc": "2026-11-25T06:22:56+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "8450cc03f91835f1bb24d7bc55ac13c7506efdc8dc4ddd639a39ff9fc4cb3d0e",
+        "resume_sha256": "1a8c29ed6f5da43b1d76a7783d0f60609d2a670dfa96f646a3f81d0eb4907e06",
+        "finished_utc": "2026-11-25T06:23:23+00:00"
+      },
+      {
+        "name": "check",
+        "status": "ran",
+        "code_sha256": "8450cc03f91835f1bb24d7bc55ac13c7506efdc8dc4ddd639a39ff9fc4cb3d0e",
+        "resume_sha256": "1a8c29ed6f5da43b1d76a7783d0f60609d2a670dfa96f646a3f81d0eb4907e06",
+        "finished_utc": "2026-11-25T06:23:34+00:00"
+      },
+      {
+        "name": "probe",
+        "status": "ran",
+        "code_sha256": "8450cc03f91835f1bb24d7bc55ac13c7506efdc8dc4ddd639a39ff9fc4cb3d0e",
+        "resume_sha256": "1a8c29ed6f5da43b1d76a7783d0f60609d2a670dfa96f646a3f81d0eb4907e06",
+        "finished_utc": "2026-11-25T06:23:39+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "8450cc03f91835f1bb24d7bc55ac13c7506efdc8dc4ddd639a39ff9fc4cb3d0e",
+        "resume_sha256": "1a8c29ed6f5da43b1d76a7783d0f60609d2a670dfa96f646a3f81d0eb4907e06",
+        "finished_utc": "2026-11-25T06:24:07+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "8450cc03f91835f1bb24d7bc55ac13c7506efdc8dc4ddd639a39ff9fc4cb3d0e",
+        "resume_sha256": "1a8c29ed6f5da43b1d76a7783d0f60609d2a670dfa96f646a3f81d0eb4907e06",
+        "finished_utc": "2026-11-25T06:24:07+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "8450cc03f91835f1bb24d7bc55ac13c7506efdc8dc4ddd639a39ff9fc4cb3d0e",
+        "resume_sha256": "1a8c29ed6f5da43b1d76a7783d0f60609d2a670dfa96f646a3f81d0eb4907e06",
+        "finished_utc": "2026-11-25T06:24:08+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "at_least",
+      "unit": "large-mesh unit",
+      "criteria": [
+        {
+          "metric": "med_whole",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "hi_whole",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "at least 8 of the 12 large-mesh units",
+      "at_least": 8,
+      "required_units": [],
+      "min_units": 12,
+      "baseline": "the whole-mesh draw (one draw call, hardware back-face culling), same tool, same rounds, every cost inside",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 108,
+      "min_seeds_full": 3,
+      "notes": "option A, confirmed by the owner 2026-11-24: field faster than the whole-mesh draw on at least 8 of the 12 large meshes, worst of 3 seeds, upper end below 1; winner 145's table reported on the 9 tier meshes, not gated; bunny and dragon_res4 reported only; holes reported only.",
+      "describe": "at least 8 large-mesh unit: med_whole < 1 and hi_whole < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 1
+    },
+    "predictions": []
+  }
+}

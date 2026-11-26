@@ -1,0 +1,32 @@
+{
+ "rates": {
+  "label_s_per_view_mtri": 0.011865656112510403,
+  "atlas_step_s_fixed": 0.0032044430464473533,
+  "atlas_step_s_per_view_kunit": 6.592236826636637e-07,
+  "one_set_step_s_fixed": 0.005845200837459376,
+  "one_set_step_s_per_view_kunit": 3.592080450991707e-06,
+  "hyper_step_s_fixed": 0.008314786307870208,
+  "hyper_step_s_per_view_kunit": 3.476554369306081e-06,
+  "core_frame_ns_fixed": 6485.410954049956,
+  "core_frame_ns_per_mtri": 271423.47916714265,
+  "extra_frame_ns_fixed": 23403.209382150984,
+  "extra_frame_ns_per_mtri": 377774.406886306,
+  "stats_s_per_view_arm": 0.012428594322344323,
+  "fixed_s_per_tool_run": 1.1994000000000016
+ },
+ "tool_sha256": "62527c4e68cab9721b74f67a13c1e86dba00c8ac735d95eca2248c519b613ed0",
+ "early_stop": "quick run: field is slower than the whole-mesh draw on every quick mesh by more than 10 % (T100k_1 16.2 %, dragon_res3 28.4 %)",
+ "field_vs_whole": {
+  "dragon_res3": 1.2835689604923481,
+  "T100k_1": 1.1622147602983093
+ },
+ "projected_full_minutes": 113.26240283237831,
+ "projected_parts_minutes": {
+  "labels": 1.4,
+  "training": 10.3,
+  "timing": 89.6,
+  "stats": 7.8,
+  "tool_runs": 4.2
+ },
+ "note": "measured in the quick run; never a result"
+}

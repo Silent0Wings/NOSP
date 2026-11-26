@@ -1,0 +1,35 @@
+{
+  "key": {
+    "fingerprint": "66d998f59af547e6",
+    "tools": {
+      "nosp_swap_scheduler.exe": "4c41df8ec5741c151d92e8f244e3c883942d2db63e15140a9976db5fc6753dc1",
+      "nosp_x178_swap_cost.exe": "a6e99c1c5a47d0e646f5e04bb2de602a78267ada2bda0a101ccb9b9dac48a737"
+    },
+    "cell": "bunny_great_circle_n16_a0.75",
+    "rays": 16,
+    "k": 5
+  },
+  "outputs": {
+    "id": "bunny_great_circle_n16_a0.75",
+    "mesh": {
+      "name": "bunny",
+      "spec": "bunny",
+      "obj": "external/3d/bunny.obj.txt"
+    },
+    "path": "great_circle",
+    "segments": 16,
+    "alpha": 0.75,
+    "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\01_paths\\bunny\\great_circle.csv",
+    "bucket": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\02_build_control\\bunny_great_circle_n16_a0.75\\bucket.nospswb",
+    "build_wall_s": 2.1,
+    "build_tool_s": 2.0650338,
+    "tree_bytes": [
+      53912,
+      63704,
+      70360,
+      64600,
+      59032,
+      97752
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+[
+ {
+  "mesh": "happy_buddha",
+  "seed": 1337,
+  "model": "atlas",
+  "kind": "0",
+  "D": "256",
+  "K": "1792",
+  "views": "16",
+  "fallback_views": "0",
+  "units": "271872",
+  "max_abs_err": "2.38e-06",
+  "differing_units": "0",
+  "boundary_units": "85",
+  "half_vs_exact_max": "0.00168",
+  "avx2_max": "7.63e-06",
+  "theta_max": "0",
+  "vertex_pass": "1",
+  "vertex_pass_differing": "0",
+  "uniform_path": "1",
+  "uniform_max_abs_err": "8.58e-06",
+  "uniform_differing": "0",
+  "teeth": "1",
+  "ok": "1"
+ }
+]

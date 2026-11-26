@@ -1,0 +1,149 @@
+{
+  "fingerprint": "45ba9db00f2e99e5",
+  "config_fingerprint": "373c3dc9a53a623e",
+  "stages": {
+    "source": {
+      "outputs": {
+        "pins_match": true,
+        "pins_n": 50,
+        "train_range_units": [
+          1.6,
+          9.5
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "d22ecfafe2a5c5227cdc9c31ce7406082082c36e4b6e1bc2b49acf05763f093a",
+      "resume_sha256": "0df089ea9b76f35a3884dcff7337bb54df97930d1a7e9b9b81040acca6f384a4",
+      "finished_utc": "2026-11-26T15:39:01+00:00",
+      "binaries": []
+    },
+    "scenes": {
+      "outputs": {
+        "scenes": [
+          "S10",
+          "S40",
+          "S160",
+          "S10_T100k1",
+          "S40_T100k1",
+          "S160_T100k1",
+          "S640_T100k1"
+        ],
+        "rebuild_max_abs_diff": {
+          "S10": 0.0,
+          "S40": 0.0,
+          "S160": 0.0
+        },
+        "rebuild_sha256": {
+          "S10": true,
+          "S40": true,
+          "S160": true
+        }
+      },
+      "seconds": 1.0,
+      "metrics": {},
+      "code_sha256": "d22ecfafe2a5c5227cdc9c31ce7406082082c36e4b6e1bc2b49acf05763f093a",
+      "resume_sha256": "0df089ea9b76f35a3884dcff7337bb54df97930d1a7e9b9b81040acca6f384a4",
+      "finished_utc": "2026-11-26T15:39:02+00:00",
+      "binaries": []
+    },
+    "count": {
+      "outputs": {
+        "count_rows": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\200_many_copies_shared_onion\\full\\03_count\\count_rows.csv",
+        "rows": 6048,
+        "hit_record_sets": 144
+      },
+      "seconds": 151.4,
+      "metrics": {},
+      "code_sha256": "d22ecfafe2a5c5227cdc9c31ce7406082082c36e4b6e1bc2b49acf05763f093a",
+      "resume_sha256": "0df089ea9b76f35a3884dcff7337bb54df97930d1a7e9b9b81040acca6f384a4",
+      "finished_utc": "2026-11-26T15:41:33+00:00",
+      "binaries": []
+    },
+    "holes": {
+      "outputs": {
+        "holes_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\200_many_copies_shared_onion\\full\\04_holes\\holes_rows.csv",
+        "holes_pairs": 6400,
+        "truth_poses": 6306,
+        "net_seeds": [
+          "1337",
+          "2024",
+          "7"
+        ],
+        "holes_reuse": {
+          "from_count_stage": 16,
+          "replayed": 0
+        },
+        "truth_parts_check": {
+          "written": true,
+          "parts": 1464,
+          "pinned_parts": 1464,
+          "count_equal": true,
+          "bytes_equal": true
+        },
+        "train_range_units": [
+          1.6,
+          9.5
+        ]
+      },
+      "seconds": 13.2,
+      "metrics": {},
+      "code_sha256": "d22ecfafe2a5c5227cdc9c31ce7406082082c36e4b6e1bc2b49acf05763f093a",
+      "resume_sha256": "0df089ea9b76f35a3884dcff7337bb54df97930d1a7e9b9b81040acca6f384a4",
+      "finished_utc": "2026-11-26T15:41:46+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x149/bin/nosp_x149_gpu_visibility.exe",
+          "sha256": "97aff2287767b6e3cdeaeebb37418b5d21a40a45abb4bc8af21a62dae67c3c6c",
+          "stage": "holes"
+        }
+      ]
+    },
+    "gpu_infer": {
+      "outputs": {
+        "gpu_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\200_many_copies_shared_onion\\full\\05_gpu_infer\\gpu_infer.json"
+      },
+      "seconds": 0.2,
+      "metrics": {},
+      "code_sha256": "d22ecfafe2a5c5227cdc9c31ce7406082082c36e4b6e1bc2b49acf05763f093a",
+      "resume_sha256": "0df089ea9b76f35a3884dcff7337bb54df97930d1a7e9b9b81040acca6f384a4",
+      "finished_utc": "2026-11-26T15:41:47+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 6048,
+          "total": 6048,
+          "report": "reports/summary.md",
+          "detail": "every run must satisfy pins_match == 1 and finished == 1 and lookups_equal_kept == 1 and hit_rate_in_unit == 1: 6048/6048 pass; MEASUREMENT ONLY. PASS means the count is valid, never a win."
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "hit_rate_shared_10": 0.9214365881032548,
+        "hit_rate_per_object_10": 0.9197099197099197,
+        "calls_per_frame_shared_10": 0.337037037037037,
+        "calls_per_frame_per_object_10": 0.34444444444444444,
+        "hit_rate_shared_40": 0.9600570613409415,
+        "hit_rate_per_object_40": 0.9583544245547835,
+        "calls_per_frame_shared_40": 0.6418518518518519,
+        "calls_per_frame_per_object_40": 0.6703703703703704,
+        "hit_rate_shared_160": 0.9713881804626453,
+        "hit_rate_per_object_160": 0.9665767666973576,
+        "calls_per_frame_shared_160": 1.2866666666666666,
+        "calls_per_frame_per_object_160": 1.5192592592592593,
+        "hit_rate_shared_640": 0.9806186028686706,
+        "hit_rate_per_object_640": 0.9721841857100412,
+        "calls_per_frame_shared_640": 3.170185185185185,
+        "calls_per_frame_per_object_640": 4.785,
+        "settings_with_go_pattern": 26.0
+      },
+      "code_sha256": "d22ecfafe2a5c5227cdc9c31ce7406082082c36e4b6e1bc2b49acf05763f093a",
+      "resume_sha256": "0df089ea9b76f35a3884dcff7337bb54df97930d1a7e9b9b81040acca6f384a4",
+      "finished_utc": "2026-11-26T15:41:47+00:00",
+      "binaries": []
+    }
+  }
+}

@@ -1,0 +1,115 @@
+{
+ "frame_us": 16700.0,
+ "stats": {
+  "T100k": {
+   "ratio_median": 2.0994984937076695,
+   "ci_lower": 2.014097925831097,
+   "ci_upper": 2.1975868574855624,
+   "mesh_points": [
+    2.0994984937076695
+   ],
+   "aa_median": 0.987766727531161,
+   "aa_half_width": 0.008880133985911087,
+   "aa_pass": true,
+   "meshes": [
+    "T100k_1"
+   ],
+   "runs": 1,
+   "feedback_over_fast": 2.4090996167929517,
+   "learned_over_feedback_192_arm": 0.8714867907797726,
+   "groups": {
+    "feedback_fast": {
+     "decide_ns": 10.990625,
+     "feature_ns": 0.0,
+     "forward_ns": 0.0,
+     "score_ns": 1.2340277777777777,
+     "plan_ns": 9.59548611111111,
+     "stall_ns": 1.4698784444444442,
+     "prefetch_ns": 7.348654416666667,
+     "sum_ns": 12.4709635,
+     "stall_uploads": 0.7777777777777778,
+     "prefetch_uploads": 12.027777777777779,
+     "stall_bytes": 26396.444444444445,
+     "prefetch_bytes": 43265.77777777778
+    },
+    "feedback": {
+     "decide_ns": 28.621180555555554,
+     "feature_ns": 0.0,
+     "forward_ns": 0.0,
+     "score_ns": 1.2135416666666667,
+     "plan_ns": 22.963541666666668,
+     "stall_ns": 1.3983507222222222,
+     "prefetch_ns": 7.391883666666666,
+     "sum_ns": 30.043793388888894,
+     "stall_uploads": 0.7777777777777778,
+     "prefetch_uploads": 12.027777777777779,
+     "stall_bytes": 26396.444444444445,
+     "prefetch_bytes": 43265.77777777778
+    },
+    "learned": {
+     "decide_ns": 25.67071759259259,
+     "feature_ns": 0.09247685185185185,
+     "forward_ns": 6.385763888888889,
+     "score_ns": 0.0,
+     "plan_ns": 13.944675925925925,
+     "stall_ns": 0.338368111111111,
+     "prefetch_ns": 18.111660888888892,
+     "sum_ns": 26.024551509259265,
+     "stall_uploads": 0.1574074074074074,
+     "prefetch_uploads": 20.72222222222222,
+     "stall_bytes": 1099.851851851852,
+     "prefetch_bytes": 234936.88888888888
+    },
+    "oracle": {
+     "decide_ns": 28.775,
+     "feature_ns": 0.0,
+     "forward_ns": 0.0,
+     "score_ns": 1.2204861111111112,
+     "plan_ns": 22.98263888888889,
+     "stall_ns": 0.1661024722222222,
+     "prefetch_ns": 8.738671916666666,
+     "sum_ns": 28.942057277777778,
+     "stall_uploads": 0.0,
+     "prefetch_uploads": 12.805555555555555,
+     "stall_bytes": 0.0,
+     "prefetch_bytes": 69662.22222222222
+    }
+   }
+  }
+ },
+ "sentences": {
+  "T100k": "In T100k, the part that decides the gated number is the decision: learned minus feedback_fast is +14.68 us in the decision and -1.13 us in the stall per view. Prefetch is +10.76 us per view, reported only and not gated."
+ },
+ "problems": [
+  "coarse T250k: no runs",
+  "coarse T500k: no runs"
+ ],
+ "record_192": {
+  "T100k": {
+   "ratio_median": 0.8891714010367764,
+   "ci_upper": 0.9158757679660519
+  },
+  "T250k": {
+   "ratio_median": 0.8675887109757671,
+   "ci_upper": 0.8796514984949204
+  },
+  "T500k": {
+   "ratio_median": 0.8084063654885862,
+   "ci_upper": 0.8150526225985553
+  }
+ },
+ "power": {
+  "before": {
+   "ok": true,
+   "override": false,
+   "message": "The power plan reads 'Turbo', timed runs may start.",
+   "plan": "Turbo"
+  },
+  "after": {
+   "ok": true,
+   "override": false,
+   "message": "The power plan reads 'Turbo', timed runs may start.",
+   "plan": "Turbo"
+  }
+ }
+}

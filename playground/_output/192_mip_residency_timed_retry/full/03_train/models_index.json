@@ -1,0 +1,1622 @@
+{
+ "T100k_1|20280100|coarse": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 4.670342099999999,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_1_20280100_coarse_model1337.npz",
+    "best_step": 1558,
+    "steps_run": 1758,
+    "val_loss": 0.0075492835603654385,
+    "first_loss": 0.6962100267410278,
+    "final_loss": 0.006903853267431259
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_1_20280100_coarse_model2024.npz",
+    "best_step": 1698,
+    "steps_run": 1898,
+    "val_loss": 0.007544632535427809,
+    "first_loss": 0.6934186816215515,
+    "final_loss": 0.006529017351567745
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_1_20280100_coarse_model7.npz",
+    "best_step": 1586,
+    "steps_run": 1786,
+    "val_loss": 0.007427888456732035,
+    "first_loss": 0.693501353263855,
+    "final_loss": 0.0067294868640601635
+   }
+  }
+ },
+ "T100k_1|20280100|fine": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 1.4851145000000017,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_1_20280100_fine_model1337.npz",
+    "best_step": 370,
+    "steps_run": 570,
+    "val_loss": 0.012556728906929493,
+    "first_loss": 0.696516215801239,
+    "final_loss": 0.002841965528205037
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_1_20280100_fine_model2024.npz",
+    "best_step": 345,
+    "steps_run": 545,
+    "val_loss": 0.012892353348433971,
+    "first_loss": 0.6934961676597595,
+    "final_loss": 0.0031199029181152582
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_1_20280100_fine_model7.npz",
+    "best_step": 424,
+    "steps_run": 624,
+    "val_loss": 0.012603758834302425,
+    "first_loss": 0.6941736340522766,
+    "final_loss": 0.0027797550428658724
+   }
+  }
+ },
+ "T100k_1|20280200|coarse": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 4.185007899999999,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_1_20280200_coarse_model1337.npz",
+    "best_step": 1633,
+    "steps_run": 1833,
+    "val_loss": 0.007647358812391758,
+    "first_loss": 0.6957858204841614,
+    "final_loss": 0.006458214484155178
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_1_20280200_coarse_model2024.npz",
+    "best_step": 1642,
+    "steps_run": 1842,
+    "val_loss": 0.007554083131253719,
+    "first_loss": 0.6936266422271729,
+    "final_loss": 0.006456340197473764
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_1_20280200_coarse_model7.npz",
+    "best_step": 1592,
+    "steps_run": 1792,
+    "val_loss": 0.007806056644767523,
+    "first_loss": 0.6931743025779724,
+    "final_loss": 0.006351500283926725
+   }
+  }
+ },
+ "T100k_1|20280200|fine": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 1.7337392000000023,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_1_20280200_fine_model1337.npz",
+    "best_step": 478,
+    "steps_run": 678,
+    "val_loss": 0.011624089442193508,
+    "first_loss": 0.6961310505867004,
+    "final_loss": 0.0025544266682118177
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_1_20280200_fine_model2024.npz",
+    "best_step": 490,
+    "steps_run": 690,
+    "val_loss": 0.012540637515485287,
+    "first_loss": 0.69366854429245,
+    "final_loss": 0.0027400737162679434
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_1_20280200_fine_model7.npz",
+    "best_step": 518,
+    "steps_run": 718,
+    "val_loss": 0.011718257330358028,
+    "first_loss": 0.6937644481658936,
+    "final_loss": 0.0024591991677880287
+   }
+  }
+ },
+ "T100k_1|20280300|coarse": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 4.5114521,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_1_20280300_coarse_model1337.npz",
+    "best_step": 1709,
+    "steps_run": 1909,
+    "val_loss": 0.007706554140895605,
+    "first_loss": 0.6958494782447815,
+    "final_loss": 0.007602902129292488
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_1_20280300_coarse_model2024.npz",
+    "best_step": 1798,
+    "steps_run": 1998,
+    "val_loss": 0.007727949880063534,
+    "first_loss": 0.6932597756385803,
+    "final_loss": 0.007404501549899578
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_1_20280300_coarse_model7.npz",
+    "best_step": 1626,
+    "steps_run": 1826,
+    "val_loss": 0.0077841514721512794,
+    "first_loss": 0.6936585307121277,
+    "final_loss": 0.007527531124651432
+   }
+  }
+ },
+ "T100k_1|20280300|fine": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 1.7195836,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_1_20280300_fine_model1337.npz",
+    "best_step": 460,
+    "steps_run": 660,
+    "val_loss": 0.011141625232994556,
+    "first_loss": 0.6958238482475281,
+    "final_loss": 0.0028386004269123077
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_1_20280300_fine_model2024.npz",
+    "best_step": 521,
+    "steps_run": 721,
+    "val_loss": 0.010990658774971962,
+    "first_loss": 0.6933227181434631,
+    "final_loss": 0.002779628150165081
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_1_20280300_fine_model7.npz",
+    "best_step": 499,
+    "steps_run": 699,
+    "val_loss": 0.011306156404316425,
+    "first_loss": 0.6941503286361694,
+    "final_loss": 0.002721297787502408
+   }
+  }
+ },
+ "T100k_2|20280100|coarse": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 3.2557978999999975,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_2_20280100_coarse_model1337.npz",
+    "best_step": 952,
+    "steps_run": 1152,
+    "val_loss": 0.013836819678544998,
+    "first_loss": 0.6966568231582642,
+    "final_loss": 0.008395997807383537
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_2_20280100_coarse_model2024.npz",
+    "best_step": 954,
+    "steps_run": 1154,
+    "val_loss": 0.013975033536553383,
+    "first_loss": 0.6946374177932739,
+    "final_loss": 0.008171267807483673
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_2_20280100_coarse_model7.npz",
+    "best_step": 933,
+    "steps_run": 1133,
+    "val_loss": 0.013995100744068623,
+    "first_loss": 0.6941589713096619,
+    "final_loss": 0.008139563724398613
+   }
+  }
+ },
+ "T100k_2|20280100|fine": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 0.812463000000001,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_2_20280100_fine_model1337.npz",
+    "best_step": 77,
+    "steps_run": 277,
+    "val_loss": 0.07520453631877899,
+    "first_loss": 0.697323203086853,
+    "final_loss": 0.008408655412495136
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_2_20280100_fine_model2024.npz",
+    "best_step": 61,
+    "steps_run": 261,
+    "val_loss": 0.07402139157056808,
+    "first_loss": 0.694101870059967,
+    "final_loss": 0.008851881138980389
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_2_20280100_fine_model7.npz",
+    "best_step": 60,
+    "steps_run": 260,
+    "val_loss": 0.07307657599449158,
+    "first_loss": 0.6947418451309204,
+    "final_loss": 0.008742132224142551
+   }
+  }
+ },
+ "T100k_2|20280200|coarse": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 3.377336999999997,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_2_20280200_coarse_model1337.npz",
+    "best_step": 1044,
+    "steps_run": 1244,
+    "val_loss": 0.015156885609030724,
+    "first_loss": 0.6963727474212646,
+    "final_loss": 0.0077896579168736935
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_2_20280200_coarse_model2024.npz",
+    "best_step": 921,
+    "steps_run": 1121,
+    "val_loss": 0.015055430121719837,
+    "first_loss": 0.6942665576934814,
+    "final_loss": 0.008045157417654991
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_2_20280200_coarse_model7.npz",
+    "best_step": 959,
+    "steps_run": 1159,
+    "val_loss": 0.015094450674951077,
+    "first_loss": 0.6938199400901794,
+    "final_loss": 0.007833225652575493
+   }
+  }
+ },
+ "T100k_2|20280200|fine": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 0.8147917999999947,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_2_20280200_fine_model1337.npz",
+    "best_step": 69,
+    "steps_run": 269,
+    "val_loss": 0.040236230939626694,
+    "first_loss": 0.6968976259231567,
+    "final_loss": 0.009248274378478527
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_2_20280200_fine_model2024.npz",
+    "best_step": 66,
+    "steps_run": 266,
+    "val_loss": 0.0444340780377388,
+    "first_loss": 0.6939238905906677,
+    "final_loss": 0.009228222072124481
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_2_20280200_fine_model7.npz",
+    "best_step": 63,
+    "steps_run": 263,
+    "val_loss": 0.04396314546465874,
+    "first_loss": 0.6941998600959778,
+    "final_loss": 0.009455448016524315
+   }
+  }
+ },
+ "T100k_2|20280300|coarse": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 3.904709099999998,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_2_20280300_coarse_model1337.npz",
+    "best_step": 1147,
+    "steps_run": 1347,
+    "val_loss": 0.014174495823681355,
+    "first_loss": 0.6966409087181091,
+    "final_loss": 0.007764343172311783
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_2_20280300_coarse_model2024.npz",
+    "best_step": 1210,
+    "steps_run": 1410,
+    "val_loss": 0.013882092200219631,
+    "first_loss": 0.6950365304946899,
+    "final_loss": 0.007358641363680363
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_2_20280300_coarse_model7.npz",
+    "best_step": 1009,
+    "steps_run": 1209,
+    "val_loss": 0.013654573820531368,
+    "first_loss": 0.6938865780830383,
+    "final_loss": 0.007829643785953522
+   }
+  }
+ },
+ "T100k_2|20280300|fine": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 0.8134839999999954,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_2_20280300_fine_model1337.npz",
+    "best_step": 55,
+    "steps_run": 255,
+    "val_loss": 0.0733233094215393,
+    "first_loss": 0.697059690952301,
+    "final_loss": 0.00990916509181261
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_2_20280300_fine_model2024.npz",
+    "best_step": 23,
+    "steps_run": 223,
+    "val_loss": 0.07420388609170914,
+    "first_loss": 0.6946879029273987,
+    "final_loss": 0.011072716675698757
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_2_20280300_fine_model7.npz",
+    "best_step": 56,
+    "steps_run": 256,
+    "val_loss": 0.07164143770933151,
+    "first_loss": 0.6948394179344177,
+    "final_loss": 0.009681212715804577
+   }
+  }
+ },
+ "T100k_3|20280100|coarse": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 2.813843399999996,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_3_20280100_coarse_model1337.npz",
+    "best_step": 1009,
+    "steps_run": 1209,
+    "val_loss": 0.011317134834825993,
+    "first_loss": 0.6967973709106445,
+    "final_loss": 0.0059715332463383675
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_3_20280100_coarse_model2024.npz",
+    "best_step": 1054,
+    "steps_run": 1254,
+    "val_loss": 0.011286607012152672,
+    "first_loss": 0.6961584091186523,
+    "final_loss": 0.005832155235111713
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_3_20280100_coarse_model7.npz",
+    "best_step": 1019,
+    "steps_run": 1219,
+    "val_loss": 0.011366235092282295,
+    "first_loss": 0.6949048042297363,
+    "final_loss": 0.005754610523581505
+   }
+  }
+ },
+ "T100k_3|20280100|fine": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 0.7896163000000058,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_3_20280100_fine_model1337.npz",
+    "best_step": 129,
+    "steps_run": 329,
+    "val_loss": 0.03419896215200424,
+    "first_loss": 0.6961432099342346,
+    "final_loss": 0.007428405340760946
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_3_20280100_fine_model2024.npz",
+    "best_step": 100,
+    "steps_run": 300,
+    "val_loss": 0.03391175717115402,
+    "first_loss": 0.6962965726852417,
+    "final_loss": 0.008532623760402203
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_3_20280100_fine_model7.npz",
+    "best_step": 59,
+    "steps_run": 259,
+    "val_loss": 0.03267271816730499,
+    "first_loss": 0.6942097544670105,
+    "final_loss": 0.008615931496024132
+   }
+  }
+ },
+ "T100k_3|20280200|coarse": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 2.9846541,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_3_20280200_coarse_model1337.npz",
+    "best_step": 1042,
+    "steps_run": 1242,
+    "val_loss": 0.014320210553705692,
+    "first_loss": 0.6967576742172241,
+    "final_loss": 0.006994999945163727
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_3_20280200_coarse_model2024.npz",
+    "best_step": 1113,
+    "steps_run": 1313,
+    "val_loss": 0.01407925970852375,
+    "first_loss": 0.6962899565696716,
+    "final_loss": 0.006788166239857674
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_3_20280200_coarse_model7.npz",
+    "best_step": 987,
+    "steps_run": 1187,
+    "val_loss": 0.014454307965934277,
+    "first_loss": 0.6953716278076172,
+    "final_loss": 0.007090529892593622
+   }
+  }
+ },
+ "T100k_3|20280200|fine": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 0.8902485000000055,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_3_20280200_fine_model1337.npz",
+    "best_step": 135,
+    "steps_run": 335,
+    "val_loss": 0.046716656535863876,
+    "first_loss": 0.6959991455078125,
+    "final_loss": 0.00654040090739727
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_3_20280200_fine_model2024.npz",
+    "best_step": 155,
+    "steps_run": 355,
+    "val_loss": 0.05001653730869293,
+    "first_loss": 0.6962334513664246,
+    "final_loss": 0.006861823610961437
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_3_20280200_fine_model7.npz",
+    "best_step": 163,
+    "steps_run": 363,
+    "val_loss": 0.0485386960208416,
+    "first_loss": 0.6949834227561951,
+    "final_loss": 0.0058602225035429
+   }
+  }
+ },
+ "T100k_3|20280300|coarse": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 2.9134265,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_3_20280300_coarse_model1337.npz",
+    "best_step": 1025,
+    "steps_run": 1225,
+    "val_loss": 0.012988551519811153,
+    "first_loss": 0.6969442963600159,
+    "final_loss": 0.006328256335109472
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_3_20280300_coarse_model2024.npz",
+    "best_step": 1061,
+    "steps_run": 1261,
+    "val_loss": 0.012965109199285507,
+    "first_loss": 0.696151852607727,
+    "final_loss": 0.006133756134659052
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_3_20280300_coarse_model7.npz",
+    "best_step": 980,
+    "steps_run": 1180,
+    "val_loss": 0.013177956454455853,
+    "first_loss": 0.6948408484458923,
+    "final_loss": 0.006268640980124474
+   }
+  }
+ },
+ "T100k_3|20280300|fine": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 0.5583207999999971,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_3_20280300_fine_model1337.npz",
+    "best_step": 23,
+    "steps_run": 223,
+    "val_loss": 0.069732666015625,
+    "first_loss": 0.6962036490440369,
+    "final_loss": 0.008768957108259201
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_3_20280300_fine_model2024.npz",
+    "best_step": 22,
+    "steps_run": 222,
+    "val_loss": 0.06842982023954391,
+    "first_loss": 0.6963069438934326,
+    "final_loss": 0.010075081139802933
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T100k_3_20280300_fine_model7.npz",
+    "best_step": 20,
+    "steps_run": 220,
+    "val_loss": 0.06815831363201141,
+    "first_loss": 0.6942944526672363,
+    "final_loss": 0.00864490121603012
+   }
+  }
+ },
+ "T250k_1|20280100|coarse": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 5.351445500000004,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_1_20280100_coarse_model1337.npz",
+    "best_step": 1060,
+    "steps_run": 1260,
+    "val_loss": 0.01420537568628788,
+    "first_loss": 0.6955450773239136,
+    "final_loss": 0.008194881491363049
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_1_20280100_coarse_model2024.npz",
+    "best_step": 853,
+    "steps_run": 1053,
+    "val_loss": 0.013544942252337933,
+    "first_loss": 0.6956536769866943,
+    "final_loss": 0.008636975660920143
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_1_20280100_coarse_model7.npz",
+    "best_step": 993,
+    "steps_run": 1193,
+    "val_loss": 0.013889502733945847,
+    "first_loss": 0.695216953754425,
+    "final_loss": 0.008166340179741383
+   }
+  }
+ },
+ "T250k_1|20280100|fine": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 1.234451,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_1_20280100_fine_model1337.npz",
+    "best_step": 61,
+    "steps_run": 261,
+    "val_loss": 0.06148464232683182,
+    "first_loss": 0.6952543258666992,
+    "final_loss": 0.007382141891866922
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_1_20280100_fine_model2024.npz",
+    "best_step": 60,
+    "steps_run": 260,
+    "val_loss": 0.06315014511346817,
+    "first_loss": 0.6957260966300964,
+    "final_loss": 0.00776477949693799
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_1_20280100_fine_model7.npz",
+    "best_step": 58,
+    "steps_run": 258,
+    "val_loss": 0.06366892904043198,
+    "first_loss": 0.6959101557731628,
+    "final_loss": 0.007393728010356426
+   }
+  }
+ },
+ "T250k_1|20280200|coarse": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 5.132989299999998,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_1_20280200_coarse_model1337.npz",
+    "best_step": 1047,
+    "steps_run": 1247,
+    "val_loss": 0.013798064552247524,
+    "first_loss": 0.6955663561820984,
+    "final_loss": 0.00787412654608488
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_1_20280200_coarse_model2024.npz",
+    "best_step": 826,
+    "steps_run": 1026,
+    "val_loss": 0.013480179943144321,
+    "first_loss": 0.6955722570419312,
+    "final_loss": 0.008433843962848186
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_1_20280200_coarse_model7.npz",
+    "best_step": 904,
+    "steps_run": 1104,
+    "val_loss": 0.014078343287110329,
+    "first_loss": 0.6953636407852173,
+    "final_loss": 0.008137371391057968
+   }
+  }
+ },
+ "T250k_1|20280200|fine": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 1.2347223000000014,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_1_20280200_fine_model1337.npz",
+    "best_step": 64,
+    "steps_run": 264,
+    "val_loss": 0.04572565481066704,
+    "first_loss": 0.6950503587722778,
+    "final_loss": 0.008023945614695549
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_1_20280200_fine_model2024.npz",
+    "best_step": 61,
+    "steps_run": 261,
+    "val_loss": 0.047757647931575775,
+    "first_loss": 0.6957693099975586,
+    "final_loss": 0.008935431018471718
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_1_20280200_fine_model7.npz",
+    "best_step": 60,
+    "steps_run": 260,
+    "val_loss": 0.05065996199846268,
+    "first_loss": 0.6961117386817932,
+    "final_loss": 0.008127125911414623
+   }
+  }
+ },
+ "T250k_1|20280300|coarse": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 5.336015500000002,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_1_20280300_coarse_model1337.npz",
+    "best_step": 1063,
+    "steps_run": 1263,
+    "val_loss": 0.013970551081001759,
+    "first_loss": 0.695244550704956,
+    "final_loss": 0.008261628448963165
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_1_20280300_coarse_model2024.npz",
+    "best_step": 921,
+    "steps_run": 1121,
+    "val_loss": 0.0137793505564332,
+    "first_loss": 0.6952348351478577,
+    "final_loss": 0.008668788708746433
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_1_20280300_coarse_model7.npz",
+    "best_step": 928,
+    "steps_run": 1128,
+    "val_loss": 0.01409782562404871,
+    "first_loss": 0.6954736709594727,
+    "final_loss": 0.008624125272035599
+   }
+  }
+ },
+ "T250k_1|20280300|fine": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 1.2384575000000098,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_1_20280300_fine_model1337.npz",
+    "best_step": 61,
+    "steps_run": 261,
+    "val_loss": 0.052008919417858124,
+    "first_loss": 0.6947208642959595,
+    "final_loss": 0.007637695409357548
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_1_20280300_fine_model2024.npz",
+    "best_step": 60,
+    "steps_run": 260,
+    "val_loss": 0.05427413806319237,
+    "first_loss": 0.6952009201049805,
+    "final_loss": 0.008100234903395176
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_1_20280300_fine_model7.npz",
+    "best_step": 59,
+    "steps_run": 259,
+    "val_loss": 0.05638285353779793,
+    "first_loss": 0.6961814165115356,
+    "final_loss": 0.007496881764382124
+   }
+  }
+ },
+ "T250k_2|20280100|coarse": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 6.105903999999995,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_2_20280100_coarse_model1337.npz",
+    "best_step": 1283,
+    "steps_run": 1483,
+    "val_loss": 0.013594547286629677,
+    "first_loss": 0.6952772736549377,
+    "final_loss": 0.007406140677630901
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_2_20280100_coarse_model2024.npz",
+    "best_step": 1149,
+    "steps_run": 1349,
+    "val_loss": 0.013639534823596478,
+    "first_loss": 0.6952773332595825,
+    "final_loss": 0.007673111744225025
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_2_20280100_coarse_model7.npz",
+    "best_step": 1220,
+    "steps_run": 1420,
+    "val_loss": 0.01361076533794403,
+    "first_loss": 0.6949924826622009,
+    "final_loss": 0.007458400446921587
+   }
+  }
+ },
+ "T250k_2|20280100|fine": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 2.857839400000003,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_2_20280100_fine_model1337.npz",
+    "best_step": 459,
+    "steps_run": 659,
+    "val_loss": 0.01331335585564375,
+    "first_loss": 0.6949123740196228,
+    "final_loss": 0.0032492652535438538
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_2_20280100_fine_model2024.npz",
+    "best_step": 470,
+    "steps_run": 670,
+    "val_loss": 0.013990992680191994,
+    "first_loss": 0.6950278282165527,
+    "final_loss": 0.00343287899158895
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_2_20280100_fine_model7.npz",
+    "best_step": 413,
+    "steps_run": 613,
+    "val_loss": 0.01360772829502821,
+    "first_loss": 0.6944084763526917,
+    "final_loss": 0.0033174315467476845
+   }
+  }
+ },
+ "T250k_2|20280200|coarse": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 6.311097900000007,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_2_20280200_coarse_model1337.npz",
+    "best_step": 1305,
+    "steps_run": 1505,
+    "val_loss": 0.012476016767323017,
+    "first_loss": 0.6953818798065186,
+    "final_loss": 0.007140466012060642
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_2_20280200_coarse_model2024.npz",
+    "best_step": 1308,
+    "steps_run": 1508,
+    "val_loss": 0.012554987333714962,
+    "first_loss": 0.6951932907104492,
+    "final_loss": 0.00702101644128561
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_2_20280200_coarse_model7.npz",
+    "best_step": 1283,
+    "steps_run": 1483,
+    "val_loss": 0.012673011049628258,
+    "first_loss": 0.6952455043792725,
+    "final_loss": 0.00698394700884819
+   }
+  }
+ },
+ "T250k_2|20280200|fine": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 2.8591437999999982,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_2_20280200_fine_model1337.npz",
+    "best_step": 417,
+    "steps_run": 617,
+    "val_loss": 0.014134439639747143,
+    "first_loss": 0.6948651671409607,
+    "final_loss": 0.0040846108458936214
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_2_20280200_fine_model2024.npz",
+    "best_step": 470,
+    "steps_run": 670,
+    "val_loss": 0.01399803627282381,
+    "first_loss": 0.6949459314346313,
+    "final_loss": 0.004054862540215254
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_2_20280200_fine_model7.npz",
+    "best_step": 444,
+    "steps_run": 644,
+    "val_loss": 0.01351564284414053,
+    "first_loss": 0.6949800252914429,
+    "final_loss": 0.003871378256008029
+   }
+  }
+ },
+ "T250k_2|20280300|coarse": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 6.311031,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_2_20280300_coarse_model1337.npz",
+    "best_step": 1225,
+    "steps_run": 1425,
+    "val_loss": 0.012769804336130619,
+    "first_loss": 0.6955820322036743,
+    "final_loss": 0.007164982613176107
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_2_20280300_coarse_model2024.npz",
+    "best_step": 1191,
+    "steps_run": 1391,
+    "val_loss": 0.012830358929932117,
+    "first_loss": 0.6951538324356079,
+    "final_loss": 0.007109105587005615
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_2_20280300_coarse_model7.npz",
+    "best_step": 1343,
+    "steps_run": 1543,
+    "val_loss": 0.013050960376858711,
+    "first_loss": 0.6950072050094604,
+    "final_loss": 0.006773000117391348
+   }
+  }
+ },
+ "T250k_2|20280300|fine": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 3.0564607000000024,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_2_20280300_fine_model1337.npz",
+    "best_step": 441,
+    "steps_run": 641,
+    "val_loss": 0.013823498040437698,
+    "first_loss": 0.6952195167541504,
+    "final_loss": 0.003603446064516902
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_2_20280300_fine_model2024.npz",
+    "best_step": 514,
+    "steps_run": 714,
+    "val_loss": 0.014115060679614544,
+    "first_loss": 0.6950443983078003,
+    "final_loss": 0.0035118763335049152
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_2_20280300_fine_model7.npz",
+    "best_step": 445,
+    "steps_run": 645,
+    "val_loss": 0.0132431760430336,
+    "first_loss": 0.69463711977005,
+    "final_loss": 0.0034601250663399696
+   }
+  }
+ },
+ "T250k_3|20280100|coarse": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 6.920720900000006,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_3_20280100_coarse_model1337.npz",
+    "best_step": 1328,
+    "steps_run": 1528,
+    "val_loss": 0.012406162917613983,
+    "first_loss": 0.6970590949058533,
+    "final_loss": 0.006728657986968756
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_3_20280100_coarse_model2024.npz",
+    "best_step": 1258,
+    "steps_run": 1458,
+    "val_loss": 0.012340434826910496,
+    "first_loss": 0.6950296759605408,
+    "final_loss": 0.006803430151194334
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_3_20280100_coarse_model7.npz",
+    "best_step": 1505,
+    "steps_run": 1705,
+    "val_loss": 0.012663880363106728,
+    "first_loss": 0.6955333948135376,
+    "final_loss": 0.0062034293077886105
+   }
+  }
+ },
+ "T250k_3|20280100|fine": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 1.1894434999999959,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_3_20280100_fine_model1337.npz",
+    "best_step": 53,
+    "steps_run": 253,
+    "val_loss": 0.11482274532318115,
+    "first_loss": 0.697565495967865,
+    "final_loss": 0.008726589381694794
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_3_20280100_fine_model2024.npz",
+    "best_step": 53,
+    "steps_run": 253,
+    "val_loss": 0.11614372581243515,
+    "first_loss": 0.6947016716003418,
+    "final_loss": 0.008268579840660095
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_3_20280100_fine_model7.npz",
+    "best_step": 56,
+    "steps_run": 256,
+    "val_loss": 0.11424507200717926,
+    "first_loss": 0.6954048871994019,
+    "final_loss": 0.007947570644319057
+   }
+  }
+ },
+ "T250k_3|20280200|coarse": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 5.9389216000000005,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_3_20280200_coarse_model1337.npz",
+    "best_step": 1221,
+    "steps_run": 1421,
+    "val_loss": 0.015225579030811787,
+    "first_loss": 0.6973382234573364,
+    "final_loss": 0.007657947950065136
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_3_20280200_coarse_model2024.npz",
+    "best_step": 1261,
+    "steps_run": 1461,
+    "val_loss": 0.015193180181086063,
+    "first_loss": 0.6954795122146606,
+    "final_loss": 0.007483834866434336
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_3_20280200_coarse_model7.npz",
+    "best_step": 1096,
+    "steps_run": 1296,
+    "val_loss": 0.014717361889779568,
+    "first_loss": 0.6959952116012573,
+    "final_loss": 0.007661713287234306
+   }
+  }
+ },
+ "T250k_3|20280200|fine": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 0.9919373000000036,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_3_20280200_fine_model1337.npz",
+    "best_step": 46,
+    "steps_run": 246,
+    "val_loss": 0.14249849319458008,
+    "first_loss": 0.6977974772453308,
+    "final_loss": 0.009276754222810268
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_3_20280200_fine_model2024.npz",
+    "best_step": 27,
+    "steps_run": 227,
+    "val_loss": 0.14205287396907806,
+    "first_loss": 0.6947023272514343,
+    "final_loss": 0.009330694563686848
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_3_20280200_fine_model7.npz",
+    "best_step": 50,
+    "steps_run": 250,
+    "val_loss": 0.14393620193004608,
+    "first_loss": 0.6957215070724487,
+    "final_loss": 0.00828904565423727
+   }
+  }
+ },
+ "T250k_3|20280300|coarse": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 6.134186299999996,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_3_20280300_coarse_model1337.npz",
+    "best_step": 1336,
+    "steps_run": 1536,
+    "val_loss": 0.013785614632070065,
+    "first_loss": 0.6969712972640991,
+    "final_loss": 0.007247390691190958
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_3_20280300_coarse_model2024.npz",
+    "best_step": 1304,
+    "steps_run": 1504,
+    "val_loss": 0.013535089790821075,
+    "first_loss": 0.6952444314956665,
+    "final_loss": 0.007256368175148964
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_3_20280300_coarse_model7.npz",
+    "best_step": 1321,
+    "steps_run": 1521,
+    "val_loss": 0.0132241640239954,
+    "first_loss": 0.6960014700889587,
+    "final_loss": 0.007128730416297913
+   }
+  }
+ },
+ "T250k_3|20280300|fine": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 1.1949635,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_3_20280300_fine_model1337.npz",
+    "best_step": 51,
+    "steps_run": 251,
+    "val_loss": 0.11873012781143188,
+    "first_loss": 0.6975521445274353,
+    "final_loss": 0.009693403728306293
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_3_20280300_fine_model2024.npz",
+    "best_step": 29,
+    "steps_run": 229,
+    "val_loss": 0.11885577440261841,
+    "first_loss": 0.6946653127670288,
+    "final_loss": 0.009816832840442657
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T250k_3_20280300_fine_model7.npz",
+    "best_step": 52,
+    "steps_run": 252,
+    "val_loss": 0.11549457907676697,
+    "first_loss": 0.6955745220184326,
+    "final_loss": 0.008775664493441582
+   }
+  }
+ },
+ "T500k_1|20280100|coarse": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 9.696427099999994,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_1_20280100_coarse_model1337.npz",
+    "best_step": 1113,
+    "steps_run": 1313,
+    "val_loss": 0.014257039874792099,
+    "first_loss": 0.6963891386985779,
+    "final_loss": 0.008085548877716064
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_1_20280100_coarse_model2024.npz",
+    "best_step": 1084,
+    "steps_run": 1284,
+    "val_loss": 0.01443280279636383,
+    "first_loss": 0.6948235034942627,
+    "final_loss": 0.008039209991693497
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_1_20280100_coarse_model7.npz",
+    "best_step": 1082,
+    "steps_run": 1282,
+    "val_loss": 0.014163879677653313,
+    "first_loss": 0.6952887773513794,
+    "final_loss": 0.008162152022123337
+   }
+  }
+ },
+ "T500k_1|20280100|fine": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 2.514248500000008,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_1_20280100_fine_model1337.npz",
+    "best_step": 102,
+    "steps_run": 302,
+    "val_loss": 0.04031665623188019,
+    "first_loss": 0.6966230273246765,
+    "final_loss": 0.0061263409443199635
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_1_20280100_fine_model2024.npz",
+    "best_step": 104,
+    "steps_run": 304,
+    "val_loss": 0.04048091173171997,
+    "first_loss": 0.6950175762176514,
+    "final_loss": 0.00614082720130682
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_1_20280100_fine_model7.npz",
+    "best_step": 101,
+    "steps_run": 301,
+    "val_loss": 0.04082496464252472,
+    "first_loss": 0.6957567930221558,
+    "final_loss": 0.005868285428732634
+   }
+  }
+ },
+ "T500k_1|20280200|coarse": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 10.415617700000013,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_1_20280200_coarse_model1337.npz",
+    "best_step": 1165,
+    "steps_run": 1365,
+    "val_loss": 0.013128528371453285,
+    "first_loss": 0.6962898373603821,
+    "final_loss": 0.007533115800470114
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_1_20280200_coarse_model2024.npz",
+    "best_step": 1098,
+    "steps_run": 1298,
+    "val_loss": 0.013129519298672676,
+    "first_loss": 0.694397509098053,
+    "final_loss": 0.0074715749360620975
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_1_20280200_coarse_model7.npz",
+    "best_step": 1236,
+    "steps_run": 1436,
+    "val_loss": 0.012909946963191032,
+    "first_loss": 0.6952310800552368,
+    "final_loss": 0.007307999301701784
+   }
+  }
+ },
+ "T500k_1|20280200|fine": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 2.5161884999999984,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_1_20280200_fine_model1337.npz",
+    "best_step": 102,
+    "steps_run": 302,
+    "val_loss": 0.039397623389959335,
+    "first_loss": 0.696264922618866,
+    "final_loss": 0.0060314154252409935
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_1_20280200_fine_model2024.npz",
+    "best_step": 111,
+    "steps_run": 311,
+    "val_loss": 0.03906124457716942,
+    "first_loss": 0.694694995880127,
+    "final_loss": 0.006112126167863607
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_1_20280200_fine_model7.npz",
+    "best_step": 96,
+    "steps_run": 296,
+    "val_loss": 0.038636062294244766,
+    "first_loss": 0.6957944631576538,
+    "final_loss": 0.006035455036908388
+   }
+  }
+ },
+ "T500k_1|20280300|coarse": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 8.9712471,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_1_20280300_coarse_model1337.npz",
+    "best_step": 994,
+    "steps_run": 1194,
+    "val_loss": 0.012943131849169731,
+    "first_loss": 0.6962358355522156,
+    "final_loss": 0.007809200324118137
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_1_20280300_coarse_model2024.npz",
+    "best_step": 989,
+    "steps_run": 1189,
+    "val_loss": 0.013412928208708763,
+    "first_loss": 0.6945794820785522,
+    "final_loss": 0.007825673557817936
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_1_20280300_coarse_model7.npz",
+    "best_step": 1023,
+    "steps_run": 1223,
+    "val_loss": 0.012789645232260227,
+    "first_loss": 0.6954563856124878,
+    "final_loss": 0.0077067045494914055
+   }
+  }
+ },
+ "T500k_1|20280300|fine": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 2.1581998999999996,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_1_20280300_fine_model1337.npz",
+    "best_step": 72,
+    "steps_run": 272,
+    "val_loss": 0.042384471744298935,
+    "first_loss": 0.6964371204376221,
+    "final_loss": 0.006311297882348299
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_1_20280300_fine_model2024.npz",
+    "best_step": 94,
+    "steps_run": 294,
+    "val_loss": 0.04238517954945564,
+    "first_loss": 0.6948191523551941,
+    "final_loss": 0.006230782251805067
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_1_20280300_fine_model7.npz",
+    "best_step": 75,
+    "steps_run": 275,
+    "val_loss": 0.04055715352296829,
+    "first_loss": 0.6959264278411865,
+    "final_loss": 0.006342971231788397
+   }
+  }
+ },
+ "T500k_2|20280100|coarse": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 11.216176500000017,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_2_20280100_coarse_model1337.npz",
+    "best_step": 1141,
+    "steps_run": 1341,
+    "val_loss": 0.010070453397929668,
+    "first_loss": 0.6971927881240845,
+    "final_loss": 0.00783128384500742
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_2_20280100_coarse_model2024.npz",
+    "best_step": 1248,
+    "steps_run": 1448,
+    "val_loss": 0.009975713677704334,
+    "first_loss": 0.694232702255249,
+    "final_loss": 0.007600660901516676
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_2_20280100_coarse_model7.npz",
+    "best_step": 1193,
+    "steps_run": 1393,
+    "val_loss": 0.010069027543067932,
+    "first_loss": 0.6957852840423584,
+    "final_loss": 0.00760901952162385
+   }
+  }
+ },
+ "T500k_2|20280100|fine": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 2.3230276000000174,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_2_20280100_fine_model1337.npz",
+    "best_step": 77,
+    "steps_run": 277,
+    "val_loss": 0.06640064716339111,
+    "first_loss": 0.6978468894958496,
+    "final_loss": 0.006159164942800999
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_2_20280100_fine_model2024.npz",
+    "best_step": 72,
+    "steps_run": 272,
+    "val_loss": 0.0657203271985054,
+    "first_loss": 0.6942864656448364,
+    "final_loss": 0.006392970681190491
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_2_20280100_fine_model7.npz",
+    "best_step": 79,
+    "steps_run": 279,
+    "val_loss": 0.06476832926273346,
+    "first_loss": 0.6956580281257629,
+    "final_loss": 0.006025237031280994
+   }
+  }
+ },
+ "T500k_2|20280200|coarse": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 11.213583,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_2_20280200_coarse_model1337.npz",
+    "best_step": 1188,
+    "steps_run": 1388,
+    "val_loss": 0.010545928962528706,
+    "first_loss": 0.6969999670982361,
+    "final_loss": 0.007700759451836348
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_2_20280200_coarse_model2024.npz",
+    "best_step": 1191,
+    "steps_run": 1391,
+    "val_loss": 0.010568967089056969,
+    "first_loss": 0.6944523453712463,
+    "final_loss": 0.007669961545616388
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_2_20280200_coarse_model7.npz",
+    "best_step": 1243,
+    "steps_run": 1443,
+    "val_loss": 0.010476375930011272,
+    "first_loss": 0.6955021619796753,
+    "final_loss": 0.007353776600211859
+   }
+  }
+ },
+ "T500k_2|20280200|fine": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 2.324009799999999,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_2_20280200_fine_model1337.npz",
+    "best_step": 79,
+    "steps_run": 279,
+    "val_loss": 0.06368280202150345,
+    "first_loss": 0.6977419257164001,
+    "final_loss": 0.005793177522718906
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_2_20280200_fine_model2024.npz",
+    "best_step": 79,
+    "steps_run": 279,
+    "val_loss": 0.06365688890218735,
+    "first_loss": 0.6944530606269836,
+    "final_loss": 0.006061465013772249
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_2_20280200_fine_model7.npz",
+    "best_step": 80,
+    "steps_run": 280,
+    "val_loss": 0.06251294165849686,
+    "first_loss": 0.6954858303070068,
+    "final_loss": 0.005862979684025049
+   }
+  }
+ },
+ "T500k_2|20280300|coarse": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 10.440230899999989,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_2_20280300_coarse_model1337.npz",
+    "best_step": 1065,
+    "steps_run": 1265,
+    "val_loss": 0.01029408723115921,
+    "first_loss": 0.6972478032112122,
+    "final_loss": 0.007906055077910423
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_2_20280300_coarse_model2024.npz",
+    "best_step": 1136,
+    "steps_run": 1336,
+    "val_loss": 0.010218278504908085,
+    "first_loss": 0.694356381893158,
+    "final_loss": 0.00774393230676651
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_2_20280300_coarse_model7.npz",
+    "best_step": 1121,
+    "steps_run": 1321,
+    "val_loss": 0.010265728458762169,
+    "first_loss": 0.6956503391265869,
+    "final_loss": 0.007681187242269516
+   }
+  }
+ },
+ "T500k_2|20280300|fine": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 2.324220199999985,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_2_20280300_fine_model1337.npz",
+    "best_step": 75,
+    "steps_run": 275,
+    "val_loss": 0.0686209499835968,
+    "first_loss": 0.6979684233665466,
+    "final_loss": 0.006030993070453405
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_2_20280300_fine_model2024.npz",
+    "best_step": 56,
+    "steps_run": 256,
+    "val_loss": 0.06773215532302856,
+    "first_loss": 0.6944563984870911,
+    "final_loss": 0.006748957093805075
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_2_20280300_fine_model7.npz",
+    "best_step": 73,
+    "steps_run": 273,
+    "val_loss": 0.06675805151462555,
+    "first_loss": 0.6955772042274475,
+    "final_loss": 0.006231097504496574
+   }
+  }
+ },
+ "T500k_3|20280100|coarse": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 12.1654063,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_3_20280100_coarse_model1337.npz",
+    "best_step": 1466,
+    "steps_run": 1666,
+    "val_loss": 0.010111575946211815,
+    "first_loss": 0.6961285471916199,
+    "final_loss": 0.007862728089094162
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_3_20280100_coarse_model2024.npz",
+    "best_step": 1367,
+    "steps_run": 1567,
+    "val_loss": 0.010066336020827293,
+    "first_loss": 0.6948487758636475,
+    "final_loss": 0.00806210096925497
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_3_20280100_coarse_model7.npz",
+    "best_step": 1384,
+    "steps_run": 1584,
+    "val_loss": 0.01012825034558773,
+    "first_loss": 0.6956249475479126,
+    "final_loss": 0.007889395579695702
+   }
+  }
+ },
+ "T500k_3|20280100|fine": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 2.149814499999991,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_3_20280100_fine_model1337.npz",
+    "best_step": 96,
+    "steps_run": 296,
+    "val_loss": 0.04425397515296936,
+    "first_loss": 0.6958627700805664,
+    "final_loss": 0.00619385065510869
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_3_20280100_fine_model2024.npz",
+    "best_step": 90,
+    "steps_run": 290,
+    "val_loss": 0.045413535088300705,
+    "first_loss": 0.6949456334114075,
+    "final_loss": 0.00613923417404294
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_3_20280100_fine_model7.npz",
+    "best_step": 90,
+    "steps_run": 290,
+    "val_loss": 0.045339301228523254,
+    "first_loss": 0.6959964632987976,
+    "final_loss": 0.005917415954172611
+   }
+  }
+ },
+ "T500k_3|20280200|coarse": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 12.168424800000025,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_3_20280200_coarse_model1337.npz",
+    "best_step": 1433,
+    "steps_run": 1633,
+    "val_loss": 0.010375929065048695,
+    "first_loss": 0.6958072781562805,
+    "final_loss": 0.0084542753174901
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_3_20280200_coarse_model2024.npz",
+    "best_step": 1455,
+    "steps_run": 1655,
+    "val_loss": 0.010568303987383842,
+    "first_loss": 0.6949917078018188,
+    "final_loss": 0.008368659764528275
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_3_20280200_coarse_model7.npz",
+    "best_step": 1362,
+    "steps_run": 1562,
+    "val_loss": 0.010376963764429092,
+    "first_loss": 0.6959536075592041,
+    "final_loss": 0.008379688486456871
+   }
+  }
+ },
+ "T500k_3|20280200|fine": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 2.5076401999999973,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_3_20280200_fine_model1337.npz",
+    "best_step": 105,
+    "steps_run": 305,
+    "val_loss": 0.04450869932770729,
+    "first_loss": 0.6956996917724609,
+    "final_loss": 0.00618789391592145
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_3_20280200_fine_model2024.npz",
+    "best_step": 104,
+    "steps_run": 304,
+    "val_loss": 0.045573581010103226,
+    "first_loss": 0.6950502991676331,
+    "final_loss": 0.00608646497130394
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_3_20280200_fine_model7.npz",
+    "best_step": 100,
+    "steps_run": 300,
+    "val_loss": 0.04551292583346367,
+    "first_loss": 0.6963710784912109,
+    "final_loss": 0.0059175435453653336
+   }
+  }
+ },
+ "T500k_3|20280300|coarse": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 12.528326000000021,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_3_20280300_coarse_model1337.npz",
+    "best_step": 1512,
+    "steps_run": 1712,
+    "val_loss": 0.01052621565759182,
+    "first_loss": 0.6960054636001587,
+    "final_loss": 0.008287584409117699
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_3_20280300_coarse_model2024.npz",
+    "best_step": 1528,
+    "steps_run": 1728,
+    "val_loss": 0.010296435095369816,
+    "first_loss": 0.6948677897453308,
+    "final_loss": 0.008186466060578823
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_3_20280300_coarse_model7.npz",
+    "best_step": 1494,
+    "steps_run": 1694,
+    "val_loss": 0.010260799899697304,
+    "first_loss": 0.6960601806640625,
+    "final_loss": 0.008167377673089504
+   }
+  }
+ },
+ "T500k_3|20280300|fine": {
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "seconds": 2.15062039999998,
+  "models": {
+   "1337": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_3_20280300_fine_model1337.npz",
+    "best_step": 97,
+    "steps_run": 297,
+    "val_loss": 0.04546726495027542,
+    "first_loss": 0.6959133744239807,
+    "final_loss": 0.006242260802537203
+   },
+   "2024": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_3_20280300_fine_model2024.npz",
+    "best_step": 100,
+    "steps_run": 300,
+    "val_loss": 0.046251289546489716,
+    "first_loss": 0.6949378252029419,
+    "final_loss": 0.006050363648682833
+   },
+   "7": {
+    "path": "playground/_output/192_mip_residency_timed_retry/full/03_train/models/T500k_3_20280300_fine_model7.npz",
+    "best_step": 93,
+    "steps_run": 293,
+    "val_loss": 0.0468968003988266,
+    "first_loss": 0.6963703632354736,
+    "final_loss": 0.00584379443898797
+   }
+  }
+ }
+}

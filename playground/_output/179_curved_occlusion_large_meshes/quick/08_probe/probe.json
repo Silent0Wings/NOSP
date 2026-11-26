@@ -1,0 +1,20 @@
+[
+ {
+  "mesh": "dragon_res3",
+  "D": 256,
+  "whole_ns": 11644.65,
+  "cached_ns": 18761.45,
+  "nocache_ns": 53177.5,
+  "hit_rate": 0.8984375,
+  "rescoring_ns": 38306.560000000005
+ },
+ {
+  "mesh": "T100k_1",
+  "D": 256,
+  "whole_ns": 27124.9,
+  "cached_ns": 32129.15,
+  "nocache_ns": 66485.7,
+  "hit_rate": 0.89453125,
+  "rescoring_ns": 38407.322270742356
+ }
+]
