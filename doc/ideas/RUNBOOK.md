@@ -10116,8 +10116,8 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\187_mip_residency_h
 - **Verdict:** FAIL (lineage.json, from the full run). Family: Partitioner gradient and structure selection.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\188_root_bvh_network_picker\`
-- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-26T03:29:43+00:00
-- **Last full run:** FAIL (exit 4), finished 2026-11-26T03:41:02+00:00
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-26T07:00:20+00:00
+- **Last full run:** FAIL (exit 4), finished 2026-11-26T07:47:41+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):
@@ -10327,8 +10327,8 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\191_root_bvh_time_w
 **Idea 113 tried again at a 1 % byte budget on fresh textures: first an untimed count, then, only if there is room, the timed stall.**
 
 - **Verdict:** PASS (lineage.json, from the full run). Family: Occlusion and culling.
-- **Graduated:** `winning_ideas\192_mip_residency_timed_retry\` (frozen copy)
-- **Folder:** `playground\192_mip_residency_timed_retry\`; frozen copy `winning_ideas\192_mip_residency_timed_retry\` (never run or built there)
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\192_mip_residency_timed_retry\`
 - **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-26T03:46:42+00:00
 - **Last full run:** PASS (exit 0), finished 2026-11-26T06:52:13+00:00
 - **Time (from run_all.bat's header):** not recorded
