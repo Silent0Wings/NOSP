@@ -40,3 +40,10 @@ copy count; share of visible cells wrongly hidden by copy count and distance. Go
 ## Step 2 (gate by the owner's multiple choice)
 Frame time against 166's baselines and against winner 168's tables; time by part (lookup, batched inference, draw list,
 draw) with shares; inference on the CPU and on the GPU, batch 1 and batched.
+
+## Survey of 2026-11-26 (facts that correct this plan)
+- Idea 167 is invalid because its tool read another mesh's part table for every object; idea 171 is the corrected tool (PASS). Both keep ONE CACHE PER OBJECT. The shared cache per mesh and the batched misses are what is new here.
+- Idea 166's scene has 9 unique meshes; at 160 objects each mesh has 17 or 18 copies. Copies are moved and rotated about the up axis; there is NO scaling at all. So the count adds single-mesh scenes (every object is T100k_1: 10, 40, 160 copies, and 640 if the layout allows).
+- A mask is per part of at most 64 triangles: 1464 parts at T100k_1, about 3315 at T250k_1, about 6300 at T500k, so 183 to 790 bytes per cache entry, not the 8 bytes assumed above.
+- Ground truth per part needs a GPU render (the x149 tool's labels mode); the count measures holes on a sample.
+- Winner 149's own record: the network alone (V1) is slower than the whole mesh; the table (V3) wins by 36 to 52 %; the gain holds for a slow camera only (idea 163).
