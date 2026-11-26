@@ -124,8 +124,8 @@
       "timeout_s": 3000
     },
     "timing": {
-      "estimate_min": 18,
-      "timeout_s": 1800
+      "estimate_min": 115,
+      "timeout_s": 13800
     },
     "score": {
       "estimate_min": 1,
