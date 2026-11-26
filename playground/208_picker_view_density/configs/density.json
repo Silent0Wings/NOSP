@@ -1,0 +1,218 @@
+{
+  "_comment": "Idea 208, a MEASUREMENT of view density: how the stored-view table and the forest improve when training views may come closer to the held-out test views. Measurement only: PASS means valid, never a win. Pins are sha256 of every file read from another idea or stage; EMPTY here, the main session fills them. An empty pin ends the run INCOMPLETE. Forest fitting runs in the tabular environment (tabular_python).",
+  "tabular_python": "tools/tabular/.venv/Scripts/python.exe",
+  "meshes": {
+    "high_depth_complexity": {
+      "path": "assets/models/high_depth_complexity.obj.txt",
+      "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8"
+    },
+    "elongated_diagonal": {
+      "path": "assets/models/elongated_diagonal.obj.txt",
+      "sha256": "27054315dd4443b34ea9357d8908c983362d2ac1bbcc20942efa7ce33c129419"
+    },
+    "ellipsoid_cluster": {
+      "path": "assets/models/ellipsoid_cluster.obj.txt",
+      "sha256": "df22af448905169039904b8efa040e5126faee18e33a6227766d1302d47b239d"
+    },
+    "curved_torus": {
+      "path": "assets/models/curved_torus.obj.txt",
+      "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+    },
+    "suzane_lvl_1": {
+      "path": "assets/canonical/suzane_lvl_1.obj",
+      "sha256": "07449af5bf9dd0712e545fac4f7fa52f68b89a6f71b92a0b29d17dcfabb68d49"
+    },
+    "bunny": null,
+    "dragon_res4": {
+      "path": "external/3d/dragon_res4.obj.txt",
+      "sha256": "11a9ab798e58bed0fca93b9f64968fde9fc98961293a8c33762cc8f026456313"
+    },
+    "dragon_res3": {
+      "path": "external/3d/dragon_res3.obj.txt",
+      "sha256": "125311bc4a43e5c7c0ff1693e692727283674d8d06af5a72c11d54507baf9eed"
+    },
+    "crytek_sponza": {
+      "path": "external/downloads/crytek_sponza/unpacked/sponza.obj",
+      "sha256": "dc9d77fa783772e92f47e67ddef8344858fa14e224711b5dd7d39f7db7042493"
+    }
+  },
+  "triangles": {
+    "high_depth_complexity": 192,
+    "elongated_diagonal": 260,
+    "ellipsoid_cluster": 720,
+    "curved_torus": 768,
+    "suzane_lvl_1": 1968,
+    "bunny": 4968,
+    "dragon_res4": 11102,
+    "dragon_res3": 47794,
+    "crytek_sponza": 262000
+  },
+  "rays": 64,
+  "bucket": 4,
+  "bins": 16,
+  "ct": 1.0,
+  "ci": 1.2,
+  "upstream_72_dir": "playground/_output/72_baseline_panel/full/02_measure",
+  "stored_75_dir": "winning_ideas/_output/75_root_split_bvh_index/full/02_measure",
+  "tool_188": "build-variants/x188/bin/nosp_x188_pick.exe",
+  "inputs_188": {
+    "_comment": "Idea 188's dense views (read only): <mesh>/dense.npz from its dense stage.",
+    "dense_dir": "playground/_output/188_root_bvh_network_picker/full/04_dense"
+  },
+  "inputs_201": {
+    "_comment": "Idea 201's fresh held-out directions (read only): <mesh>/fresh.npz, key_direction; the test views keep 2 degrees from them.",
+    "fresh_dir": "playground/_output/201_rbf_tree_picker/full/02_fresh_cap"
+  },
+  "inputs_207": {
+    "_comment": "Idea 207's fresh held-out directions (read only): <mesh>/fresh.npz, key_direction; the test views keep 2 degrees from them.",
+    "fresh_dir": "playground/_output/207_tree_model_picker/full/02_fresh_cap"
+  },
+  "frozen": {
+    "claim_mesh": "high_depth_complexity",
+    "knn75_ratio": 0.944338,
+    "oracle_ratio": 0.846421,
+    "tolerance": 1e-06
+  },
+  "pins": {
+    "playground/56_classifier_vs_sah/scripts/classifier_core.py": "1a6034337ab47667a3757a9244d29889dcb44f7242671c8426b5e8f48e40edd9",
+    "playground/69_classifier_onion_cache/scripts/cache_core.py": "6ded01f3e06bb639ede56fd2a3cb36782e956a15d571c681a5495cdf1079e1ce",
+    "playground/73_direction_distance_table/scripts/bar_core.py": "8bae8f06c89f9cb11f320501508cdf234009aac7bb68478759017126d75eabbc",
+    "playground/76_fair_knn_lookup/scripts/knn_core.py": "d8989d4122f6d4b0f5a79bed99271c49658723133e94e586c9593acf0a13a8b6",
+    "playground/75_root_split_bvh_index/scripts/root_core.py": "ceda20b76b82a454f92b6c2b5e6707575aa2846a2cab2717eab27be6f1d76e47",
+    "playground/188_root_bvh_network_picker/scripts/picker_core.py": "f4f32ee3b6ba2c8d1575675adf587b1b8b51d71a0d8194d67478df2658a39f0e",
+    "build-variants/x188/bin/nosp_x188_pick.exe": "06e9a5e19c504f1095ee1d3cbfe76709189d27c34d0d7c76ae5cfb1a3f3b6d05",
+    "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/bunny/joined.npz": "e0d6d26bbbc863d10d45737afcfdf80d5547f0e86c425e4325d5df4ce878f495",
+    "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/elongated_diagonal/joined.npz": "45f59633d61a83c591cb500a8ee88296310cf24a0e23a268a5534665da6fb27f",
+    "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/ellipsoid_cluster/joined.npz": "0248681df2be9ec999099d0c51c2db3bf6bac5742a48e2f667a619d30d00e446",
+    "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/curved_torus/joined.npz": "e532041bc9b79fd295d6241f0b33a3c99e088850bec89711333d73c3cd184ac2",
+    "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/suzane_lvl_1/joined.npz": "4fef9e459d98184058382fce531ce391dcf75c5f3d73643600eed4e0a75c1e3a",
+    "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/dragon_res4/joined.npz": "70d4b8e4b73bce1b095e2bcb71d365e3a4089864dd0a71f22c920f00b893ad86",
+    "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/dragon_res3/joined.npz": "e625db009a26b8ed67c4804fb27d1d3f625b46396aea7e1c5256843845278bc9",
+    "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/crytek_sponza/joined.npz": "e630f2c98d693562bb7a2b6e3cc943dcd64ae8e476d248078732b923f1df1cf6",
+    "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/high_depth_complexity/joined.npz": "e0ecaf15e6bc1c327ddb285db28ec8596b4fa71ce1db9c5a0dc554489ff6e960",
+    "playground/_output/72_baseline_panel/full/02_measure/bunny/poses.csv": "682ba49bfa0d447360bfed5a340a0a842fe86230fd54511d7edc7775a76bde91",
+    "playground/_output/72_baseline_panel/full/02_measure/crytek_sponza/poses.csv": "4f14898de88056f82273313c58e6fd657fc53a34cdb08bb78b7d369a92a624a7",
+    "playground/_output/72_baseline_panel/full/02_measure/curved_torus/poses.csv": "d6d42b73723077e10cbb9fdca9b17593eea81d68a5299afca014acad780973c0",
+    "playground/_output/72_baseline_panel/full/02_measure/dragon_res3/poses.csv": "890b9cc4bf31b1c0049df06cec957a682d9844ce0b145b91ffada77475739b39",
+    "playground/_output/72_baseline_panel/full/02_measure/dragon_res4/poses.csv": "6c740100e3db1586c09c2f755ea4ed5aded09589c6a5ac41decc6079ce0443ec",
+    "playground/_output/72_baseline_panel/full/02_measure/ellipsoid_cluster/poses.csv": "d7f7b58629b465b938851a7e20d77c920499b4bbf5319bbd2bce4b289410d661",
+    "playground/_output/72_baseline_panel/full/02_measure/elongated_diagonal/poses.csv": "58aa9a544eeab7fddd0d6fbc16e7ba47f9ced98a3438be08535128bca83dd42f",
+    "playground/_output/72_baseline_panel/full/02_measure/high_depth_complexity/poses.csv": "445ccd585e1f931162d643859f1564f383a379891ad346a0b012431c33fe336a",
+    "playground/_output/72_baseline_panel/full/02_measure/suzane_lvl_1/poses.csv": "017c9dcc5708ca5439e1b830b1f4e5ae63897d7b98633a4ae6a7bc583495861a",
+    "playground/_output/188_root_bvh_network_picker/full/04_dense/bunny/dense.npz": "d4429b49dabf4936d935fcc597dca7b64887651eb0205f4a32021ea095e47683",
+    "playground/_output/188_root_bvh_network_picker/full/04_dense/crytek_sponza/dense.npz": "07c8b438bebedc5d690862b16842f4e5b31eaa3143b453309df374e96aec1ffa",
+    "playground/_output/188_root_bvh_network_picker/full/04_dense/curved_torus/dense.npz": "494a375e625ca1d6ac5881b4a8f6df7f5169b1605141e851a431354bc7b607b4",
+    "playground/_output/188_root_bvh_network_picker/full/04_dense/dragon_res3/dense.npz": "c0cc871dbada8b4603b920d430c0ce8754b6d99b0b28d547cf5e8b751859f2d0",
+    "playground/_output/188_root_bvh_network_picker/full/04_dense/dragon_res4/dense.npz": "c5d2a45bdb97c70746972ada4a6a842d6ddcb64d4c51637aa9e7684e55cfffc1",
+    "playground/_output/188_root_bvh_network_picker/full/04_dense/ellipsoid_cluster/dense.npz": "c2426ebf8f02043542b19c756c815d90f8060b2b46840d07227d9a3a33fc7982",
+    "playground/_output/188_root_bvh_network_picker/full/04_dense/elongated_diagonal/dense.npz": "a9a991c82e82867e9afcca0f197176fec24ed22c28612087b521db46759b4a1b",
+    "playground/_output/188_root_bvh_network_picker/full/04_dense/high_depth_complexity/dense.npz": "62f59cc212c7e2ab2910dad13808e51c006fbaf4c94fbbabce822210efb05ecf",
+    "playground/_output/188_root_bvh_network_picker/full/04_dense/suzane_lvl_1/dense.npz": "a7f1346f229a978ae608aec992d1f32cdd361888978ce98708d918225124070c",
+    "playground/_output/201_rbf_tree_picker/full/02_fresh_cap/bunny/fresh.npz": "4e74be9eb9325eaa41d762a45ddff9721bf918c85b2093ef52038b183bbb1cca",
+    "playground/_output/201_rbf_tree_picker/full/02_fresh_cap/crytek_sponza/fresh.npz": "37e7d3a99ee63a3857fb78581e90cd91c9f6d29637aacc9108fbe2962b3ecf82",
+    "playground/_output/201_rbf_tree_picker/full/02_fresh_cap/curved_torus/fresh.npz": "c2e44825287774e9b001f0592e5f4be77895e4ae773bf5403f26e23d33da2729",
+    "playground/_output/201_rbf_tree_picker/full/02_fresh_cap/dragon_res3/fresh.npz": "82e17a333bf2cabc432561cc4a544559212e05c5507537af67c18da86bd8395c",
+    "playground/_output/201_rbf_tree_picker/full/02_fresh_cap/dragon_res4/fresh.npz": "87d4ff20cf73c7effa463c2736a7813c237e494253c747fb3b7630c5ca935fac",
+    "playground/_output/201_rbf_tree_picker/full/02_fresh_cap/ellipsoid_cluster/fresh.npz": "0d5c7f8d0e10b01f7b14bc2161f4d4e755aaf8b6d85b1ff145dd26b971df6000",
+    "playground/_output/201_rbf_tree_picker/full/02_fresh_cap/elongated_diagonal/fresh.npz": "694a1e08928e29578e0157e5220e15da1e0edd9f08816eb0469833d2aea9347d",
+    "playground/_output/201_rbf_tree_picker/full/02_fresh_cap/high_depth_complexity/fresh.npz": "21560db7daed504302dec37d8a09f916b7071a32ce5ec625479a8e1144b6a1e2",
+    "playground/_output/201_rbf_tree_picker/full/02_fresh_cap/suzane_lvl_1/fresh.npz": "8412d058aa39020da62c08f09fd78dd3f5f8b1110975431accc852e3da8ea078",
+    "playground/_output/207_tree_model_picker/full/02_fresh_cap/bunny/fresh.npz": "106bbcfc3cba2030d83a7f4886927684fc977c712a95ebd194f3e22da4b15972",
+    "playground/_output/207_tree_model_picker/full/02_fresh_cap/crytek_sponza/fresh.npz": "c7c3fd31f8fb7dc93f04fae565ea1e71159518ccb615ad98d6e5ac421fa64662",
+    "playground/_output/207_tree_model_picker/full/02_fresh_cap/curved_torus/fresh.npz": "d1bdcaade90c9c507ae24ee0376881cb4920dd1d505010a49cdfde09a026cb36",
+    "playground/_output/207_tree_model_picker/full/02_fresh_cap/dragon_res3/fresh.npz": "07043d7676067deb1776d6962e0ce84931e38a6eacc2f0392e2ce827297b8e99",
+    "playground/_output/207_tree_model_picker/full/02_fresh_cap/dragon_res4/fresh.npz": "f6dff4d100434cb941dc9646fa1363c3ec13209dbfe57996fdb7ad74a999411c",
+    "playground/_output/207_tree_model_picker/full/02_fresh_cap/ellipsoid_cluster/fresh.npz": "a593de78de0bf19356e03b8eb9dd132f63956e6127ad29207412b8032210b6fa",
+    "playground/_output/207_tree_model_picker/full/02_fresh_cap/elongated_diagonal/fresh.npz": "2f4ea2e5a8c318ff35abffd7be538d56f90fdb3585bcde1997f9cbea31def438",
+    "playground/_output/207_tree_model_picker/full/02_fresh_cap/high_depth_complexity/fresh.npz": "026539743402df207b390f770d648745aec525ac314e1a535d3820b781a854b1",
+    "playground/_output/207_tree_model_picker/full/02_fresh_cap/suzane_lvl_1/fresh.npz": "36a6440f2b1f545352067a345862040130fc110ab498068c8c33d7cf55ac4665"
+  },
+  "fresh": {
+    "directions": 36,
+    "seed": 20261128,
+    "min_gap_deg": 2.0,
+    "cap_unit_y": 0.7,
+    "max_tries": 200000,
+    "_comment": "Test views: new held-out cap directions (unit y > 0.7), at least 2 degrees from idea 188's cap directions, from idea 201's and idea 207's fresh directions, and from each other; at least the per-mesh guard angle from every training and dense direction. 36 directions x 6 shells = 216 views per mesh, counted by 188's tool."
+  },
+  "extra": {
+    "gaps": [
+      9.0,
+      6.5,
+      4.0,
+      2.0
+    ],
+    "directions_per_level": 120,
+    "seed_base": 20261129,
+    "spacing_deg": 1.0,
+    "cap_unit_y": 0.7,
+    "max_tries": 200000,
+    "_comment": "Extra training views inside the cap, one pool per gap level (seed seed_base + index), each at least the level's gap from every test direction and at least spacing_deg from every other extra direction. Up to 120 directions per pool, x 6 shells: up to 2880 views per mesh. Level g uses every extra direction whose realised distance to the nearest test direction is at least g (nested levels)."
+  },
+  "quick_meshes": 3,
+  "seeds": [
+    1337,
+    2024,
+    7
+  ],
+  "fit": {
+    "level_timeout_s": 600,
+    "_comment": "Forest fits per level: 12 settings x 3 seeds + 3 refits = 39 fits, 195 per mesh. Idea 207 fitted the same forests at about 0.6 s per fit; here a level has up to about 2.7 times the rows, so a fit is estimated at about 1.6 s. One level is then about 39 x 1.6 = 62 s, far inside its 600 s limit."
+  },
+  "knn_grid": {
+    "k": [
+      1,
+      3,
+      5,
+      9,
+      15
+    ],
+    "beta": [
+      0.5,
+      1.0,
+      2.0,
+      "same_shell"
+    ],
+    "lam": [
+      0.0,
+      0.5,
+      2.0,
+      8.0
+    ]
+  },
+  "agreement_min": 0.99,
+  "stage_limits": {
+    "pins": {
+      "estimate_s": 60,
+      "timeout_s": 300
+    },
+    "fresh_cap": {
+      "estimate_s": 60,
+      "timeout_s": 600,
+      "_comment": "207's fresh_cap recorded 19.1 s for nine meshes at 216 views each (about 2.1 s per mesh)."
+    },
+    "extra": {
+      "estimate_s": 300,
+      "timeout_s": 900,
+      "_comment": "2880 views per mesh is about 13.3 times 207's 216 views per mesh: 19.1 s x 13.3 = 255 s for nine meshes, rounded up to 300 s."
+    },
+    "small": {
+      "estimate_s": 600,
+      "timeout_s": 1800,
+      "_comment": "Five levels per mesh of kNN tuning (80 settings each on the inner rows) and two kNN fits per level."
+    },
+    "train": {
+      "estimate_s": 3600,
+      "timeout_s": 9000,
+      "_comment": "9 meshes x 195 fits x about 1.6 s (see fit) = 2808 s, rounded up to 3600 s; the timeout is 2.5 times the estimate."
+    },
+    "score": {
+      "estimate_s": 180,
+      "timeout_s": 600
+    },
+    "summary": {
+      "estimate_s": 60,
+      "timeout_s": 300
+    }
+  }
+}
