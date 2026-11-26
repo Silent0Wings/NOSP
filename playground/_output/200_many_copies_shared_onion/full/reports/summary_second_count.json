@@ -1,0 +1,72 @@
+{
+  "best_lod": {
+    "d0": 2.0,
+    "p": 1.0,
+    "zmax": 32.0,
+    "z0": 2.0,
+    "L": 1.0,
+    "zone_at_nearest": 2.0,
+    "nearest_shell": 0,
+    "calls_per_frame": 1.6237037037037036,
+    "candidates": 12,
+    "label": "lod d0=2 p=1 zmax=32 L=1",
+    "rule": "fewest shared network calls per frame at S640_T100k1 among the settings whose zone at the nearest occupied shell is still z0; ties to the smaller zmax",
+    "scene_used": "S640_T100k1"
+  },
+  "budget_reconcile": {
+    "S10": {
+      "hits_mine": 23417,
+      "hits_first_count": 23417,
+      "calls_mine": 2030,
+      "calls_first_count": 2030,
+      "equal": true
+    },
+    "S40": {
+      "hits_mine": 86649,
+      "hits_first_count": 86649,
+      "calls_mine": 3784,
+      "calls_first_count": 3784,
+      "equal": true
+    },
+    "S160": {
+      "hits_mine": 246520,
+      "hits_first_count": 246520,
+      "calls_mine": 8380,
+      "calls_first_count": 8380,
+      "equal": true
+    },
+    "S10_T100k1": {
+      "hits_mine": 21346,
+      "hits_first_count": 21346,
+      "calls_mine": 1820,
+      "calls_first_count": 1820,
+      "equal": true
+    },
+    "S40_T100k1": {
+      "hits_mine": 83452,
+      "hits_first_count": 83452,
+      "calls_mine": 3466,
+      "calls_first_count": 3466,
+      "equal": true
+    },
+    "S160_T100k1": {
+      "hits_mine": 238435,
+      "hits_first_count": 238435,
+      "calls_mine": 6948,
+      "calls_first_count": 6948,
+      "equal": true
+    },
+    "S640_T100k1": {
+      "hits_mine": 910928,
+      "hits_first_count": 910928,
+      "calls_mine": 17119,
+      "calls_first_count": 17119,
+      "equal": true
+    }
+  },
+  "S640_calls_fixed2": 3.170185185185185,
+  "S640_calls_best": 1.6237037037037036,
+  "S640_budget4_fresh": 0.837610287943574,
+  "S640_holes_pooled_budget4": 0.014041257342354395,
+  "S640_holes_pooled_fixed2": 0.006365780652992537
+}

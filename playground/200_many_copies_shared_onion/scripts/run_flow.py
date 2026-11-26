@@ -1545,7 +1545,7 @@ def new_summary_sections(ctx: Context) -> List[str]:
                   f"{_pct(bf['fresh_share'])}), with {_pct(bb['stale_share'])} stale and {_pct(bb['unculled_share'])} unculled.",
                   f"Fresh {_pct(bb['fresh_share'])} + answered this frame {_pct(bb['answered_share'])} + stale "
                   f"{_pct(bb['stale_share'])} + unculled {_pct(bb['unculled_share'])} = "
-                  f"{_pct(bb['fresh_share'] + bb['answered_share'] + bb['stale_share'] + bb['unculled_share'])}; "
+                  f"{_pct(float(bb['fresh_share']) + float(bb['answered_share']) + float(bb['stale_share']) + float(bb['unculled_share']))}; "
                   "an answered miss gets a fresh mask in the same frame."]
         summ["S640_budget4_fresh"] = float(bb["fresh_share"])
     near_far = [r for r in bshell if r["scene"] == "S640_T100k1" and r["arm"] == best_label and r["budget"] == "4"]

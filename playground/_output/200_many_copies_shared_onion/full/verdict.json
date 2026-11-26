@@ -2,9 +2,9 @@
   "idea": "200_many_copies_shared_onion",
   "verdict": "PASS",
   "exit_code": 0,
-  "gate": "Idea 200 count validity gate (measurement only, step 1). Validity: for every run (one per scene, path, zone setting, shells setting, leave scale, capacity and cache model), the pins match, the replay finished on all 600 frames, its lookups equal the frustum-kept copy-frames, and its hit rate lies between 0 and 1. The hit rates, network calls, cache bytes, gaps, the holes table and the GPU times are reported in the detail and the key metrics and never decide the verdict. PASS means the count is valid, never a win. Tested for copies that are moved and rotated (and uniformly scaled in principle); no stretch (non-uniform scale), no deformation; idea 166's scene has no scaling at all.",
-  "passed": 6048,
-  "total": 6048,
+  "gate": "Idea 200 count validity gate (measurement only, step 1). Validity: for every run (one per scene, path, zone setting, shells setting, leave scale, capacity and cache model), the pins match, the replay finished on all 600 frames, its lookups equal the frustum-kept copy-frames, and its hit rate lies between 0 and 1. The hit rates, network calls, cache bytes, gaps, the holes table and the GPU times are reported in the detail and the key metrics and never decide the verdict. PASS means the count is valid, never a win. Tested for copies that are moved and rotated (and uniformly scaled in principle); no stretch (non-uniform scale), no deformation; idea 166's scene has no scaling at all. The second count's replays (distance-aware zone, and the budget runs) are checked by the same rules, and the budget runs also by: answers per frame at most the budget, and fresh, answered, stale and unculled lookups adding up to the kept copies every frame.",
+  "passed": 9576,
+  "total": 9576,
   "key_metrics": {
     "hit_rate_shared_10": 0.9214365881032548,
     "hit_rate_per_object_10": 0.9197099197099197,
@@ -22,15 +22,50 @@
     "hit_rate_per_object_640": 0.9721841857100412,
     "calls_per_frame_shared_640": 3.170185185185185,
     "calls_per_frame_per_object_640": 4.785,
-    "settings_with_go_pattern": 26.0
+    "settings_with_go_pattern": 26.0,
+    "calls_per_frame_S640_fixed2": 3.170185185185185,
+    "calls_per_frame_S640_fixed16": 1.6237037037037036,
+    "calls_per_frame_S640_best": 1.6237037037037036,
+    "pooled_pixel_wrong_share_S640_fixed2": 0.006365780652992537,
+    "pooled_pixel_wrong_share_S640_fixed16": 0.006614066788970578,
+    "pooled_pixel_wrong_share_S640_best": 0.006620963626081079,
+    "stale_share_S640_best_B4": 0.09092269401850728,
+    "unculled_share_S640_best_B4": 0.06035640929583651
   },
   "mode": "full",
   "dataset": null,
   "report": "reports/summary.md",
-  "detail": "every run must satisfy pins_match == 1 and finished == 1 and lookups_equal_kept == 1 and hit_rate_in_unit == 1: 6048/6048 pass; MEASUREMENT ONLY. PASS means the count is valid, never a win.",
-  "finished_utc": "2026-11-26T15:41:54+00:00",
+  "detail": "every run must satisfy pins_match == 1 and finished == 1 and lookups_equal_kept == 1 and hit_rate_in_unit == 1 and answered_within_budget == 1 and split_identity == 1: 9576/9576 pass; MEASUREMENT ONLY. PASS means the count is valid, never a win.",
+  "finished_utc": "2026-11-26T16:16:44+00:00",
   "provenance": {
-    "flow_sha256": "929abfc76ba991e2faec3ca7e00d2c7210d28e2ac64f080a5955b162048d3d08",
+    "cosmetic_override": {
+      "reason": "summary stage only: four values read from a csv are converted to numbers before they are added; no counted number changes",
+      "utc": "2026-11-26T16:16:35+00:00",
+      "env": "NOSP_COSMETIC_CHANGE",
+      "code_sha256": "0f9c248e42096de679a1854794353ecba73b6b9239e5a717612225d8b63227ee",
+      "resume_sha256": "d8b8408b22db95d91519bccb88c8b7bd9958bfe73e96c115737019e11b3a8df8",
+      "stages": [
+        "source",
+        "scenes",
+        "count",
+        "holes",
+        "gpu_infer",
+        "count_lod",
+        "count_budget",
+        "holes_lod"
+      ],
+      "from_code_sha256": {
+        "source": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+        "scenes": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+        "count": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+        "holes": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+        "gpu_infer": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+        "count_lod": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+        "count_budget": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+        "holes_lod": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810"
+      }
+    },
+    "flow_sha256": "95a6d01f292865a51753b5b18167e997ccc01784d100f7fe06e9ce5ecf4092cc",
     "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
     "imported_sha256": {},
     "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
@@ -43,7 +78,7 @@
       "stages.py",
       "thermal.py"
     ],
-    "git_commit": "a0c9cc01aa961609cee43e0fb2d82235304c8edb",
+    "git_commit": "467ee735a7bc055913f26c9c69089bcd6cdab58f",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -74,50 +109,92 @@
         "path": "build-variants/x149/bin/nosp_x149_gpu_visibility.exe",
         "sha256": "97aff2287767b6e3cdeaeebb37418b5d21a40a45abb4bc8af21a62dae67c3c6c",
         "stage": "holes"
+      },
+      {
+        "path": "build-variants/x149/bin/nosp_x149_gpu_visibility.exe",
+        "sha256": "97aff2287767b6e3cdeaeebb37418b5d21a40a45abb4bc8af21a62dae67c3c6c",
+        "stage": "holes_lod"
       }
     ],
     "stages": [
       {
         "name": "source",
-        "status": "ran",
-        "code_sha256": "d22ecfafe2a5c5227cdc9c31ce7406082082c36e4b6e1bc2b49acf05763f093a",
-        "resume_sha256": "0df089ea9b76f35a3884dcff7337bb54df97930d1a7e9b9b81040acca6f384a4",
-        "finished_utc": "2026-11-26T15:39:01+00:00"
+        "status": "resumed",
+        "code_sha256": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+        "finished_utc": "2026-11-26T16:10:05+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "6ad038d5d1805aa3b1560f8430f4cb0ca6cce12977c70af9d956b2dda8597d71",
+        "cosmetic_reason": "summary stage only: four values read from a csv are converted to numbers before they are added; no counted number changes"
       },
       {
         "name": "scenes",
-        "status": "ran",
-        "code_sha256": "d22ecfafe2a5c5227cdc9c31ce7406082082c36e4b6e1bc2b49acf05763f093a",
-        "resume_sha256": "0df089ea9b76f35a3884dcff7337bb54df97930d1a7e9b9b81040acca6f384a4",
-        "finished_utc": "2026-11-26T15:39:02+00:00"
+        "status": "resumed",
+        "code_sha256": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+        "finished_utc": "2026-11-26T16:10:06+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "6ad038d5d1805aa3b1560f8430f4cb0ca6cce12977c70af9d956b2dda8597d71",
+        "cosmetic_reason": "summary stage only: four values read from a csv are converted to numbers before they are added; no counted number changes"
       },
       {
         "name": "count",
-        "status": "ran",
-        "code_sha256": "d22ecfafe2a5c5227cdc9c31ce7406082082c36e4b6e1bc2b49acf05763f093a",
-        "resume_sha256": "0df089ea9b76f35a3884dcff7337bb54df97930d1a7e9b9b81040acca6f384a4",
-        "finished_utc": "2026-11-26T15:41:33+00:00"
+        "status": "resumed",
+        "code_sha256": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+        "finished_utc": "2026-11-26T16:12:35+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "6ad038d5d1805aa3b1560f8430f4cb0ca6cce12977c70af9d956b2dda8597d71",
+        "cosmetic_reason": "summary stage only: four values read from a csv are converted to numbers before they are added; no counted number changes"
       },
       {
         "name": "holes",
-        "status": "ran",
-        "code_sha256": "d22ecfafe2a5c5227cdc9c31ce7406082082c36e4b6e1bc2b49acf05763f093a",
-        "resume_sha256": "0df089ea9b76f35a3884dcff7337bb54df97930d1a7e9b9b81040acca6f384a4",
-        "finished_utc": "2026-11-26T15:41:46+00:00"
+        "status": "resumed",
+        "code_sha256": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+        "finished_utc": "2026-11-26T16:12:46+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "6ad038d5d1805aa3b1560f8430f4cb0ca6cce12977c70af9d956b2dda8597d71",
+        "cosmetic_reason": "summary stage only: four values read from a csv are converted to numbers before they are added; no counted number changes"
       },
       {
         "name": "gpu_infer",
-        "status": "ran",
-        "code_sha256": "d22ecfafe2a5c5227cdc9c31ce7406082082c36e4b6e1bc2b49acf05763f093a",
-        "resume_sha256": "0df089ea9b76f35a3884dcff7337bb54df97930d1a7e9b9b81040acca6f384a4",
-        "finished_utc": "2026-11-26T15:41:47+00:00"
+        "status": "resumed",
+        "code_sha256": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+        "finished_utc": "2026-11-26T16:12:46+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "6ad038d5d1805aa3b1560f8430f4cb0ca6cce12977c70af9d956b2dda8597d71",
+        "cosmetic_reason": "summary stage only: four values read from a csv are converted to numbers before they are added; no counted number changes"
+      },
+      {
+        "name": "count_lod",
+        "status": "resumed",
+        "code_sha256": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+        "finished_utc": "2026-11-26T16:15:11+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "6ad038d5d1805aa3b1560f8430f4cb0ca6cce12977c70af9d956b2dda8597d71",
+        "cosmetic_reason": "summary stage only: four values read from a csv are converted to numbers before they are added; no counted number changes"
+      },
+      {
+        "name": "count_budget",
+        "status": "resumed",
+        "code_sha256": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+        "finished_utc": "2026-11-26T16:16:04+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "6ad038d5d1805aa3b1560f8430f4cb0ca6cce12977c70af9d956b2dda8597d71",
+        "cosmetic_reason": "summary stage only: four values read from a csv are converted to numbers before they are added; no counted number changes"
+      },
+      {
+        "name": "holes_lod",
+        "status": "resumed",
+        "code_sha256": "621be88baaf2ea2dc735398269efc7e6ede623a45f01e14ccd1bfbd503a32810",
+        "finished_utc": "2026-11-26T16:16:17+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "6ad038d5d1805aa3b1560f8430f4cb0ca6cce12977c70af9d956b2dda8597d71",
+        "cosmetic_reason": "summary stage only: four values read from a csv are converted to numbers before they are added; no counted number changes"
       },
       {
         "name": "summary",
         "status": "ran",
-        "code_sha256": "d22ecfafe2a5c5227cdc9c31ce7406082082c36e4b6e1bc2b49acf05763f093a",
-        "resume_sha256": "0df089ea9b76f35a3884dcff7337bb54df97930d1a7e9b9b81040acca6f384a4",
-        "finished_utc": "2026-11-26T15:41:47+00:00"
+        "code_sha256": "0f9c248e42096de679a1854794353ecba73b6b9239e5a717612225d8b63227ee",
+        "resume_sha256": "d8b8408b22db95d91519bccb88c8b7bd9958bfe73e96c115737019e11b3a8df8",
+        "finished_utc": "2026-11-26T16:16:35+00:00"
       }
     ],
     "gate_spec": {
@@ -143,6 +220,16 @@
           "metric": "hit_rate_in_unit",
           "op": "==",
           "threshold": 1
+        },
+        {
+          "metric": "answered_within_budget",
+          "op": "==",
+          "threshold": 1
+        },
+        {
+          "metric": "split_identity",
+          "op": "==",
+          "threshold": 1
         }
       ],
       "quantifier_phrase": "for every run",
@@ -155,7 +242,7 @@
       "min_views_full": 256,
       "min_seeds_full": 3,
       "notes": "validity of the count only; hit rates, calls, bytes, gaps, holes and GPU times are reported, never gated",
-      "describe": "every run: pins_match == 1 and finished == 1 and lookups_equal_kept == 1 and hit_rate_in_unit == 1"
+      "describe": "every run: pins_match == 1 and finished == 1 and lookups_equal_kept == 1 and hit_rate_in_unit == 1 and answered_within_budget == 1 and split_identity == 1"
     },
     "units": {
       "views": null,
