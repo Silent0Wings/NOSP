@@ -98,9 +98,9 @@ def test_pooled_ratio_and_draws_on_a_toy():
 
 def test_aa_limits():
     assert T.aa_pass(1.0, 0.004)
-    assert T.aa_pass(1.002, 0.005)
-    assert not T.aa_pass(1.003, 0.001)  # the ratio is more than 0.25 % from 1
-    assert not T.aa_pass(1.0, 0.006)  # the half-width is over 0.5 %
+    assert T.aa_pass(1.014, 0.015)
+    assert not T.aa_pass(1.016, 0.001)  # the ratio is more than 1.5 % from 1 (the owner's limit of 2026-11-26)
+    assert not T.aa_pass(1.0, 0.016)  # the half-width is over 1.5 %
     assert not T.aa_pass(float("nan"), 0.001)
 
 
