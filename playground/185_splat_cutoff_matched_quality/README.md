@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 33 lost on a test that even a perfect answer fails: its teleport comparison counted sort keys without matching quality. This retry reuses 33's rendered dataset unchanged. The splits keep the three distance twins of a direction together, one split selects the fit and another sets the safety margin, and the features have no pole. Every arm, the baselines included, gets the same margin rule and is scored by real renders. A pose table with no training is a gated-against arm. The network trains on the GPU; its answer is read on the CPU and that time is reported. Counted sort keys only, no time claim.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **FAIL** (0/2 units, full run 2026-11-25).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -27,7 +27,7 @@ Decided by `GateSpec` `A`: **any** `network arm`, minimum 2 unit(s).
 
 Baseline: b0_frustum (no cutoff) for the reduction; base_const, base_teleport and base_table (same margin procedure) for the matched comparison.
 
-Note: Gate CONFIRMED by the owner 2026-11-25 (multiple choice), option A: one network arm keeps 33's quality bar (at least 99 % of test views at 40 dB or more, none below 35 dB), removes at least 15 % of sort keys against no cutoff, and uses at least 5 % fewer keys than each of the constant, the matched-quality teleport and the pose table; test set = the new direction-grouped split. Built 2026-11-25, NOT RUN.
+Note: Gate CONFIRMED by the owner 2026-11-25 (multiple choice), option A: one network arm keeps 33's quality bar (at least 99 % of test views at 40 dB or more, none below 35 dB), removes at least 15 % of sort keys against no cutoff, and uses at least 5 % fewer keys than each of the constant, the matched-quality teleport and the pose table; test set = the new direction-grouped split. FAIL 2026-11-25, 0 of 2 network arms, two full runs (about 5 minutes each, GPU training, counted keys). Run 1 (kept as full_run1): scalar head 5.4 % of sort keys removed, grid head 1.1 %; 12 of 15 fits had stopped at the 300-step cap. Implementation check (read-only, no test data): the cap was a code shortfall; the main cause is the data. Run 2, the owner's one declared re-run, only the training cap raised (5000, every fit converged before it): scalar head 11.8 % removed, grid head 8.9 %, both 100 % of the 309 test views at 40 dB (worst 42.5 dB); the bar is 15 %. The pose table with no training removes 13.4 % (worst view 40.4 dB), so the network also loses to it; the matched-quality teleport removes 0.06 %, the constant 0. Cause: about 1 % of views (nearest shell, two direction pockets) have an oracle cutoff of exactly 1.0, a jump of 0.2 to 0.4 above their neighbours; the safety margin is set by the largest calibration residual, which is one of those views. The network's plain error is smaller than the table's (0.04 to 0.055 against 0.064 to 0.076); it loses on that tail. The table's own 13.4 % rests on one lucky calibration view and is not robust. Inference: ONNX 18 microseconds per pose on the CPU, but the feature build takes 1.2 ms (reported, not gated). Limits: one mesh, counted keys, no time claim; the second run is a second read of the same test views. LOSER.
 
 - **Folder:** [`playground/185_splat_cutoff_matched_quality/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
