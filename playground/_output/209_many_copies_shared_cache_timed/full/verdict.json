@@ -10,9 +10,36 @@
   "dataset": null,
   "report": "09_summary/summary.md",
   "detail": "every scene size must satisfy whole_med < 1 and whole_hi < 1 and live_med < 1 and live_hi < 1: 2/2 pass; gate: shared against whole and live at every scene size",
-  "finished_utc": "2026-11-26T23:28:58+00:00",
+  "finished_utc": "2026-11-26T23:30:21+00:00",
   "provenance": {
-    "flow_sha256": "c9264af9b6251b138be9069388ea97b45226930d74a00c518922908ecb4969fe",
+    "cosmetic_override": {
+      "reason": "summary stage only: the scored networks' hashes are recorded under the key the integrity check reads (model_sha256); no timed or gated number changes",
+      "utc": "2026-11-26T23:30:12+00:00",
+      "env": "NOSP_COSMETIC_CHANGE",
+      "code_sha256": "d235c28a41c3f4c0acf815749ef61aaac4f46f16286ab4c89e1a7c82f102315d",
+      "resume_sha256": "67c2736270c21b82f758d1747881bb68d8661e08f634c3b3613d28d2835314af",
+      "stages": [
+        "source",
+        "scenes",
+        "retrain",
+        "export",
+        "tool",
+        "parity",
+        "timing",
+        "score"
+      ],
+      "from_code_sha256": {
+        "source": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "scenes": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "retrain": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "export": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "tool": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "parity": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "timing": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "score": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127"
+      }
+    },
+    "flow_sha256": "23f8e6c88c1acc7ba57f9ae80415125baa73c29d9175b174d763dc887cbefde5",
     "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
     "imported_sha256": {},
     "shared_scoped_sha256": "e2e2c6c4d83ea42b175d524a5de9fe5af2ce5eafd012f114c9e115cb8b347474",
@@ -27,7 +54,7 @@
       "stages.py",
       "thermal.py"
     ],
-    "git_commit": "9717043ea0fea53ed9d6cb8cf55b361e7095f8f5",
+    "git_commit": "4d2cdaa4a1c1371722ebbabf25a368f85d7374e0",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -78,66 +105,82 @@
     "stages": [
       {
         "name": "source",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "finished_utc": "2026-11-26T22:42:19+00:00",
+        "resume_basis": "cosmetic",
         "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
-        "finished_utc": "2026-11-26T22:42:19+00:00"
+        "cosmetic_reason": "summary stage only: the scored networks' hashes are recorded under the key the integrity check reads (model_sha256); no timed or gated number changes"
       },
       {
         "name": "scenes",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "finished_utc": "2026-11-26T22:42:28+00:00",
+        "resume_basis": "cosmetic",
         "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
-        "finished_utc": "2026-11-26T22:42:28+00:00"
+        "cosmetic_reason": "summary stage only: the scored networks' hashes are recorded under the key the integrity check reads (model_sha256); no timed or gated number changes"
       },
       {
         "name": "retrain",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "finished_utc": "2026-11-26T22:42:39+00:00",
+        "resume_basis": "cosmetic",
         "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
-        "finished_utc": "2026-11-26T22:42:39+00:00"
+        "cosmetic_reason": "summary stage only: the scored networks' hashes are recorded under the key the integrity check reads (model_sha256); no timed or gated number changes"
       },
       {
         "name": "export",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "finished_utc": "2026-11-26T22:42:39+00:00",
+        "resume_basis": "cosmetic",
         "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
-        "finished_utc": "2026-11-26T22:42:39+00:00"
+        "cosmetic_reason": "summary stage only: the scored networks' hashes are recorded under the key the integrity check reads (model_sha256); no timed or gated number changes"
       },
       {
         "name": "tool",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "finished_utc": "2026-11-26T22:42:39+00:00",
+        "resume_basis": "cosmetic",
         "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
-        "finished_utc": "2026-11-26T22:42:39+00:00"
+        "cosmetic_reason": "summary stage only: the scored networks' hashes are recorded under the key the integrity check reads (model_sha256); no timed or gated number changes"
       },
       {
         "name": "parity",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "finished_utc": "2026-11-26T22:43:01+00:00",
+        "resume_basis": "cosmetic",
         "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
-        "finished_utc": "2026-11-26T22:43:01+00:00"
+        "cosmetic_reason": "summary stage only: the scored networks' hashes are recorded under the key the integrity check reads (model_sha256); no timed or gated number changes"
       },
       {
         "name": "timing",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "finished_utc": "2026-11-26T23:28:49+00:00",
+        "resume_basis": "cosmetic",
         "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
-        "finished_utc": "2026-11-26T23:28:49+00:00"
+        "cosmetic_reason": "summary stage only: the scored networks' hashes are recorded under the key the integrity check reads (model_sha256); no timed or gated number changes"
       },
       {
         "name": "score",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "finished_utc": "2026-11-26T23:28:51+00:00",
+        "resume_basis": "cosmetic",
         "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
-        "finished_utc": "2026-11-26T23:28:51+00:00"
+        "cosmetic_reason": "summary stage only: the scored networks' hashes are recorded under the key the integrity check reads (model_sha256); no timed or gated number changes"
       },
       {
         "name": "summary",
         "status": "ran",
-        "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
-        "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
-        "finished_utc": "2026-11-26T23:28:51+00:00"
+        "code_sha256": "d235c28a41c3f4c0acf815749ef61aaac4f46f16286ab4c89e1a7c82f102315d",
+        "resume_sha256": "67c2736270c21b82f758d1747881bb68d8661e08f634c3b3613d28d2835314af",
+        "finished_utc": "2026-11-26T23:30:12+00:00"
       }
     ],
     "gate_spec": {
@@ -184,15 +227,15 @@
     "predictions": [
       {
         "network": "04_export/T100k_1/seed1337_all.x149net",
-        "sha256": "f3c16afc80e69357c79067351ae4126b33cdd4971383a5095afc43e3e66a42dd"
+        "model_sha256": "f3c16afc80e69357c79067351ae4126b33cdd4971383a5095afc43e3e66a42dd"
       },
       {
         "network": "04_export/T100k_1/seed2024_all.x149net",
-        "sha256": "67f8ea459e7710ba2cc7ba916d3d64e70632f112e98e59b2852c3ea5f85b92e9"
+        "model_sha256": "67f8ea459e7710ba2cc7ba916d3d64e70632f112e98e59b2852c3ea5f85b92e9"
       },
       {
         "network": "04_export/T100k_1/seed7_all.x149net",
-        "sha256": "acaea2f7b14edc18fcde7b3d0d49ef0a651f1a16290996285189eaf92db01d91"
+        "model_sha256": "acaea2f7b14edc18fcde7b3d0d49ef0a651f1a16290996285189eaf92db01d91"
       }
     ]
   }

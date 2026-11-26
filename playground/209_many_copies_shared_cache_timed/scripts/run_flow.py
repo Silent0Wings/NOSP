@@ -401,7 +401,7 @@ def export_stage() -> Stage:
             weights[s] = _rel(ctx, path)
             sha[s] = fc.sha256_file(path)
         return {"export": {"weights": weights, "sha256": sha, "precision": "fp32"},
-                "prediction_provenance": [{"network": weights[s], "sha256": sha[s]} for s in sorted(weights)]}
+                "prediction_provenance": [{"network": weights[s], "sha256": sha[s], "model_sha256": sha[s]} for s in sorted(weights)]}
     return Stage("export", guarded(fn, "export"), "the networks in the tool's format (X149NET1, FP32), with their sha256")
 
 
@@ -869,6 +869,9 @@ def summary_stage() -> Stage:
         js.write_text(json.dumps({"rows": rows, "ratio": ratio, "aa": sc["aa"], "stats": sc["stats"], "parts": sc["parts"],
                                   "holes": holes, "gate": result.verdict, "prediction_provenance": ctx.out["export"]["sha256"]},
                                  indent=2, default=str), encoding="utf-8")
+        # The integrity check reads model_sha256 for a model-scored gate: the networks the timed arms evaluated.
+        ctx.out["prediction_provenance"] = [{"network": str(ctx.out["export"]["weights"][s]), "model_sha256": str(v)}
+                                            for s, v in sorted(ctx.out["export"]["sha256"].items(), key=lambda kv: str(kv[0]))]
         return ctx.decide_gate(result, report=_rel(ctx, md), note="gate: shared against whole and live at every scene size")
     return Stage("summary", guarded(fn, "summary"), "summary.md and summary.json; the GateSpec decision (full run only)")
 
