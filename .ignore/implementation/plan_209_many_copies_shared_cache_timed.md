@@ -72,3 +72,20 @@ score -> summary. Every stage with an estimate and a timeout of twice that.
 PASS: a winner for scenes with many copies of a mesh; it graduates. FAIL against `live` or `whole`: the per-part
 breakdown says whether the decision, the inference batch or the draw decided, and whether `tables_168` (no network)
 already covers the case.
+
+## 8. OWNER'S DECISION ON THE GATE (multiple choice, 2026-11-26; this section replaces section 5 where they differ)
+
+- **Optimised for:** the whole frame time (decision, network call with its transfer, draw-list build, draw; nothing
+  left out).
+- **Baselines:** all four are judged, in the same run, on the same camera paths: `whole` (every copy drawn whole),
+  `live` (the scene's per-object frustum and depth culling), `per_copy` (the same method with one cache per copy) and
+  `tables_168` (winner 168's stored tables). The owner added: "Evaluate on many, we decide after".
+- **Pass rule, fixed before the run, applied to EACH baseline separately:** `shared` is faster than that baseline at 160
+  AND at 640 copies (frame-time ratio below 1 with the upper end of its 95 % CI below 1, worst of 3 model seeds).
+- **How the verdict is written (my reading of "we decide after", stated to the owner):** the flow's own gate is the two
+  baselines of section 5 (`whole` and `live`), so the run has a verdict; the report then carries four lines, one per
+  baseline, each "beaten at both sizes: yes or no" with its numbers; which of the four the idea's standing rests on is
+  the owner's call after the run, by multiple choice. No rule is loosened after the run: the per-baseline rule above is
+  the only rule, and it is written here first.
+- Unchanged: the stopwatch check (control within 1.5 %), Turbo, the run alone; holes reported weighted by screen pixels,
+  never gated; copies moved and rotated only.
