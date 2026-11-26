@@ -174,7 +174,7 @@ def test_no_helper_is_named_decide_and_no_direct_decide_call():
 
 def test_step_two_stage_limits_match_the_plan():
     limits = CFG["stage_limits"]
-    want = {"tool": (10, 120), "export": (30, 300), "schedule": (120, 600), "timing_coarse": (2700, 9000),
+    want = {"tool": (10, 120), "export": (30, 300), "schedule": (120, 600), "timing_coarse": (5400, 12000),
             "timing_fine": (3600, 12000), "score": (60, 300), "summary": (10, 120)}
     for name, (est, timeout) in want.items():
         assert limits[name]["estimate_s"] == est and limits[name]["timeout_s"] == timeout, name
