@@ -121,6 +121,7 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [188_root_bvh_network_picker](#188_root_bvh_network_picker): Winner 75's per-view tree picker replaced by a small network, tested where the nearest-view lookup leaves room: one small synthetic mesh.
 - [191_root_bvh_time_wider_turbo_confirm](#191_root_bvh_time_wider_turbo_confirm): Idea 81 re-timed with the laptop in Turbo: the same tool, 26 meshes, picks and commands; only the power mode changes.
 - [201_rbf_tree_picker](#201_rbf_tree_picker): Idea 188's per-view tree picker with a radial basis network in place of the smooth network, on fresh held-out views.
+- [207_tree_model_picker](#207_tree_model_picker): Random forest and boosted trees as the per-view tree picker, trained on the pick itself, against the stored-view table on fresh held-out views.
 
 **kNN and the early CPU onion**
 
@@ -10758,3 +10759,57 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\205_growth_rule_fiv
 - other ideas named in its code (may be a comment): `79_view_culled_imposter_buckets`, `89_view_culled_closed_meshes`, `93_pooled_gpu_draw`, `95_occlusion_mesh_size_tiers`, `96_occlusion_size_tiers_all_meshes`, `100_occlusion_node_pruning`, `118_refit_or_rebuild`, `184_refit_or_rebuild_reset`, `194_growth_rule_small_meshes`
 
 **Outputs:** `playground\_output\205_growth_rule_five_percent\quick\` (smoke run) and `playground\_output\205_growth_rule_five_percent\full\` (the verdict); numbered stage folders: `01_source`, `02_meshes`, `03_prepare`, `04_tree`, `05_motion`, `06_calibrate`, `07_timing`, `08_score`, `09_summary`; each mode also has `verdict.json` and `state.json`
+
+## 207_tree_model_picker
+
+**Random forest and boosted trees as the per-view tree picker, trained on the pick itself, against the stored-view table on fresh held-out views.**
+
+- **Verdict:** FAIL (lineage.json, from the full run). Family: Partitioner gradient and structure selection.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\207_tree_model_picker\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-26T19:54:09+00:00
+- **Last full run:** FAIL (exit 4), finished 2026-11-26T20:06:37+00:00
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem this idea's own C++ tool (builds into build-variants, not into build\bin)
+playground\207_tree_model_picker\cpp\build_tool.bat
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\207_tree_model_picker\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\207_tree_model_picker\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\207_tree_model_picker\run_all.bat
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\207_tree_model_picker\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\207_tree_model_picker -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `pins` [_stage]: sha256 of every imported and stored file; empty pins are INCOMPLETE
+2. `fresh_cap` [_stage]: fresh held-out cap directions, 2 degrees from 188's and 201's cap directions, counted by 188's tool
+3. `small` [_stage]: frozen kNN 75 (parity checked), kNN refitted, linear, 188's stored network, 201's stored network on fresh views
+4. `train` [_stage]: tree models fitted in the tabular environment (scripts/fit_trees.py): four arms, grids, inner rows only
+5. `export` [_stage]: queries, kNN table, expected picks per arm, rerank table for the native tool
+6. `latency` [_stage]: native CPU pick timing per arm (idea 207's tool, build and model split); kNN by idea 188's tool
+7. `score` [_stage]: chosen arm, references, every seed, paired bootstrap over whole directions, gate rows
+8. `summary` [_stage]: breakdown, gate_summary.md and the gate decision (GateSpec)
+
+**Gate, as declared:** idea 207, gate A (idea 188's gate A, plan section 8; rule unchanged), on FRESH held-out cap views (new directions in the cap, not the views idea 188 or idea 201 read): on high_depth_complexity, the reference is the lowest cap ratio of three kNNs: idea 75's frozen kNN, the kNN refitted on the same views (train minus inner cap, plus dense), and the kNN fitted on all training rows plus dense, each with the same tuned k, beta and lam. The gated arm is the one tree arm chosen on inner-cap rows before any fresh view is scored. Every one of the three seeds of that arm must have pooled cost / pooled default SAH cost below that reference, the 95 % paired bootstrap upper end of (picker minus reference) over whole directions below 0, and at least 30 % of the reference-to-oracle gap closed. On each of the other eight meshes every seed must be no more than 0.2 points above that reference. This must hold for every mesh of the nine.
+
+**Inputs:**
+- configs: `playground\207_tree_model_picker\configs\trees.json`
+- other ideas named in its code (may be a comment): `56_classifier_vs_sah`, `69_classifier_onion_cache`, `72_baseline_panel`, `73_direction_distance_table`, `75_root_split_bvh_index`, `76_fair_knn_lookup`, `81_root_bvh_time_wider`, `188_root_bvh_network_picker`, `201_rbf_tree_picker`
+
+**Outputs:** `playground\_output\207_tree_model_picker\quick\` (smoke run) and `playground\_output\207_tree_model_picker\full\` (the verdict); numbered stage folders: `01_pins`, `02_fresh_cap`, `03_small`, `04_train`, `05_export`, `06_latency`, `07_score`, `08_summary`; each mode also has `verdict.json` and `state.json`

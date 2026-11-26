@@ -1,0 +1,191 @@
+{
+ "chosen_arm": "gbt_rerank",
+ "mean_inner_ratio_by_arm": {
+  "rf_pick": 0.9797936172853751,
+  "rf_cost": 0.9823074118904213,
+  "gbt_pick": 0.9800765249719551,
+  "gbt_rerank": 0.9795244283177977
+ },
+ "seeds": [
+  1337,
+  2024,
+  7
+ ],
+ "rule": "the arm with the lowest mean inner-cap pooled ratio over meshes and seeds, chosen before any fresh view is scored; each arm's setting is chosen per mesh on inner rows (prefer_smallest, 0.001)",
+ "versions": {
+  "python": "3.9.13",
+  "numpy": "2.0.2",
+  "scikit-learn": "1.6.1",
+  "lightgbm": "4.6.0"
+ },
+ "per_mesh": {
+  "high_depth_complexity": {
+   "rf_pick": {
+    "setting": {
+     "n_estimators": 64,
+     "max_depth": 8,
+     "min_samples_leaf": 4,
+     "max_features": null
+    },
+    "inner_mean": 0.9875928368775874,
+    "nodes": 12048.666666666666,
+    "flat_bytes": 607124,
+    "cpu_s_grid": 13.84375,
+    "cpu_s_refit": 1.359375,
+    "parity_share": 1.0
+   },
+   "rf_cost": {
+    "setting": {
+     "n_estimators": 32,
+     "max_depth": null,
+     "min_samples_leaf": 1
+    },
+    "inner_mean": 0.9960383230958562,
+    "nodes": 100334.66666666667,
+    "flat_bytes": 31284680,
+    "cpu_s_grid": 17.625,
+    "cpu_s_refit": 8.75,
+    "parity_share": 1.0
+   },
+   "gbt_pick": {
+    "setting": {
+     "num_leaves": 7,
+     "n_estimators": 100,
+     "learning_rate": 0.1,
+     "min_child_samples": 2
+    },
+    "inner_mean": 0.9873582019710622,
+    "nodes": 2652.0,
+    "flat_bytes": 44576,
+    "cpu_s_grid": 9.5625,
+    "cpu_s_refit": 0.328125,
+    "parity_share": 1.0
+   },
+   "gbt_rerank": {
+    "setting": {
+     "num_leaves": 15,
+     "n_estimators": 100,
+     "learning_rate": 0.1
+    },
+    "inner_mean": 0.9887335325358219,
+    "nodes": 2900.0,
+    "flat_bytes": 47436,
+    "cpu_s_grid": 3.125,
+    "cpu_s_refit": 0.296875,
+    "parity_share": 1.0
+   }
+  },
+  "elongated_diagonal": {
+   "rf_pick": {
+    "setting": {
+     "n_estimators": 64,
+     "max_depth": null,
+     "min_samples_leaf": 2,
+     "max_features": null
+    },
+    "inner_mean": 0.9797858271023093,
+    "nodes": 73284.0,
+    "flat_bytes": 12923304,
+    "cpu_s_grid": 23.46875,
+    "cpu_s_refit": 3.421875,
+    "parity_share": 1.0
+   },
+   "rf_cost": {
+    "setting": {
+     "n_estimators": 32,
+     "max_depth": null,
+     "min_samples_leaf": 1
+    },
+    "inner_mean": 0.9798776892256944,
+    "nodes": 98847.33333333333,
+    "flat_bytes": 28243460,
+    "cpu_s_grid": 16.59375,
+    "cpu_s_refit": 6.203125,
+    "parity_share": 1.0
+   },
+   "gbt_pick": {
+    "setting": {
+     "num_leaves": 7,
+     "n_estimators": 100,
+     "learning_rate": 0.05,
+     "min_child_samples": 5
+    },
+    "inner_mean": 0.980957139370919,
+    "nodes": 50232.0,
+    "flat_bytes": 842664,
+    "cpu_s_grid": 19.90625,
+    "cpu_s_refit": 5.90625,
+    "parity_share": 1.0
+   },
+   "gbt_rerank": {
+    "setting": {
+     "num_leaves": 15,
+     "n_estimators": 100,
+     "learning_rate": 0.1
+    },
+    "inner_mean": 0.9794328577944968,
+    "nodes": 2900.0,
+    "flat_bytes": 47436,
+    "cpu_s_grid": 4.703125,
+    "cpu_s_refit": 0.46875,
+    "parity_share": 1.0
+   }
+  },
+  "ellipsoid_cluster": {
+   "rf_pick": {
+    "setting": {
+     "n_estimators": 64,
+     "max_depth": 8,
+     "min_samples_leaf": 2,
+     "max_features": "sqrt"
+    },
+    "inner_mean": 0.9720021878762282,
+    "nodes": 17721.333333333332,
+    "flat_bytes": 3052624,
+    "cpu_s_grid": 25.234375,
+    "cpu_s_refit": 0.890625,
+    "parity_share": 1.0
+   },
+   "rf_cost": {
+    "setting": {
+     "n_estimators": 32,
+     "max_depth": null,
+     "min_samples_leaf": 1
+    },
+    "inner_mean": 0.971006223349713,
+    "nodes": 100334.66666666667,
+    "flat_bytes": 28477064,
+    "cpu_s_grid": 18.28125,
+    "cpu_s_refit": 6.765625,
+    "parity_share": 1.0
+   },
+   "gbt_pick": {
+    "setting": {
+     "num_leaves": 7,
+     "n_estimators": 100,
+     "learning_rate": 0.05,
+     "min_child_samples": 2
+    },
+    "inner_mean": 0.9719142335738841,
+    "nodes": 7839.0,
+    "flat_bytes": 131758,
+    "cpu_s_grid": 16.421875,
+    "cpu_s_refit": 0.984375,
+    "parity_share": 1.0
+   },
+   "gbt_rerank": {
+    "setting": {
+     "num_leaves": 15,
+     "n_estimators": 100,
+     "learning_rate": 0.05
+    },
+    "inner_mean": 0.9704068946230743,
+    "nodes": 2900.0,
+    "flat_bytes": 47436,
+    "cpu_s_grid": 3.453125,
+    "cpu_s_refit": 0.3125,
+    "parity_share": 1.0
+   }
+  }
+ }
+}

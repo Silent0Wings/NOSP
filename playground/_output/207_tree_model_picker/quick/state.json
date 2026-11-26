@@ -1,0 +1,376 @@
+{
+  "fingerprint": "bbc113252f6c70f5",
+  "config_fingerprint": "8c7731c4f1e831a7",
+  "stages": {
+    "pins": {
+      "outputs": {
+        "pins": {
+          "pins": 74,
+          "tool_188_built": true,
+          "tool_207_built": true,
+          "tabular_python_present": true,
+          "dir": "playground/_output/207_tree_model_picker/quick/01_pins"
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "321d3edcf16ca87366ca945ca9f7c7d0c2d6bad35f50e88f53cceed46cdbdeac",
+      "resume_sha256": "91859914d42601379293fb429cc88b0c547e67c8114ae1733c9126d9927aa48d",
+      "finished_utc": "2026-11-26T19:49:41+00:00",
+      "binaries": []
+    },
+    "fresh_cap": {
+      "outputs": {
+        "fresh_cap": {
+          "dir": "playground/_output/207_tree_model_picker/quick/02_fresh_cap",
+          "fresh": {
+            "high_depth_complexity": "playground/_output/207_tree_model_picker/quick/02_fresh_cap/high_depth_complexity/fresh.npz",
+            "elongated_diagonal": "playground/_output/207_tree_model_picker/quick/02_fresh_cap/elongated_diagonal/fresh.npz",
+            "ellipsoid_cluster": "playground/_output/207_tree_model_picker/quick/02_fresh_cap/ellipsoid_cluster/fresh.npz"
+          },
+          "summary": {
+            "high_depth_complexity": {
+              "fresh_directions": 36,
+              "fresh_views": 216,
+              "guard_deg": 12.996766004584087,
+              "old_201_directions": 36,
+              "closest_known_deg": 13.030772213939592,
+              "closest_old_cap_deg": 2.17095327493464,
+              "closest_fresh_deg": 2.02618406405084
+            },
+            "elongated_diagonal": {
+              "fresh_directions": 36,
+              "fresh_views": 216,
+              "guard_deg": 12.99676504479863,
+              "old_201_directions": 36,
+              "closest_known_deg": 13.030772186972527,
+              "closest_old_cap_deg": 2.1709531905577704,
+              "closest_fresh_deg": 2.02618406405084
+            },
+            "ellipsoid_cluster": {
+              "fresh_directions": 36,
+              "fresh_views": 216,
+              "guard_deg": 12.996763226666207,
+              "old_201_directions": 36,
+              "closest_known_deg": 13.030772846150235,
+              "closest_old_cap_deg": 2.1709530843425724,
+              "closest_fresh_deg": 2.02618406405084
+            }
+          }
+        }
+      },
+      "seconds": 4.7,
+      "metrics": {},
+      "code_sha256": "321d3edcf16ca87366ca945ca9f7c7d0c2d6bad35f50e88f53cceed46cdbdeac",
+      "resume_sha256": "91859914d42601379293fb429cc88b0c547e67c8114ae1733c9126d9927aa48d",
+      "finished_utc": "2026-11-26T19:49:46+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x188/bin/nosp_x188_pick.exe",
+          "sha256": "06e9a5e19c504f1095ee1d3cbfe76709189d27c34d0d7c76ae5cfb1a3f3b6d05",
+          "stage": "fresh_cap"
+        }
+      ]
+    },
+    "small": {
+      "outputs": {
+        "small": {
+          "dir": "playground/_output/207_tree_model_picker/quick/03_small",
+          "result": {
+            "high_depth_complexity": {
+              "knn75": {
+                "k": 1,
+                "beta": 0.5,
+                "lam": 0.0,
+                "inner_pooled": 1.0036133206631672,
+                "grid_size": 80
+              },
+              "knn_refit": {
+                "k": 1,
+                "beta": 0.5,
+                "lam": 0.0,
+                "inner_pooled": 0.990930701960881,
+                "grid_size": 80
+              },
+              "cap_ratio_75": 0.9443381313955698
+            },
+            "elongated_diagonal": {
+              "knn75": {
+                "k": 3,
+                "beta": 1.0,
+                "lam": 8.0,
+                "inner_pooled": 0.9812067586334493,
+                "grid_size": 80
+              },
+              "knn_refit": {
+                "k": 3,
+                "beta": 1.0,
+                "lam": 2.0,
+                "inner_pooled": 0.9789582699025577,
+                "grid_size": 80
+              },
+              "cap_ratio_75": 0.9852799986711192
+            },
+            "ellipsoid_cluster": {
+              "knn75": {
+                "k": 15,
+                "beta": 0.5,
+                "lam": 8.0,
+                "inner_pooled": 0.9765492667336962,
+                "grid_size": 80
+              },
+              "knn_refit": {
+                "k": 3,
+                "beta": 1.0,
+                "lam": 2.0,
+                "inner_pooled": 0.9702012323236839,
+                "grid_size": 80
+              },
+              "cap_ratio_75": 0.9810827356593987
+            }
+          },
+          "feature_kind": "dir_logr",
+          "mlp188_config": "A"
+        }
+      },
+      "seconds": 12.8,
+      "metrics": {},
+      "code_sha256": "321d3edcf16ca87366ca945ca9f7c7d0c2d6bad35f50e88f53cceed46cdbdeac",
+      "resume_sha256": "91859914d42601379293fb429cc88b0c547e67c8114ae1733c9126d9927aa48d",
+      "finished_utc": "2026-11-26T19:49:59+00:00",
+      "binaries": []
+    },
+    "train": {
+      "outputs": {
+        "train": {
+          "dir": "playground/_output/207_tree_model_picker/quick/04_train",
+          "selection": "playground/_output/207_tree_model_picker/quick/04_train/selection.json",
+          "chosen_arm": "gbt_rerank",
+          "seeds": [
+            1337,
+            2024,
+            7
+          ],
+          "versions": {
+            "python": "3.9.13",
+            "numpy": "2.0.2",
+            "scikit-learn": "1.6.1",
+            "lightgbm": "4.6.0"
+          },
+          "mean_inner_ratio_by_arm": {
+            "rf_pick": 0.9797936172853751,
+            "rf_cost": 0.9823074118904213,
+            "gbt_pick": 0.9800765249719551,
+            "gbt_rerank": 0.9795244283177977
+          }
+        },
+        "prediction_provenance": [
+          {
+            "mesh": "high_depth_complexity",
+            "arm": "rf_pick",
+            "model": "playground/_output/207_tree_model_picker/quick/04_train/high_depth_complexity/rf_pick_s1337.bin",
+            "model_sha256": "b1734dedb77db132dadb68a94aad85dd21cd6534b933ee1c6ce3445e9e829924",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "high_depth_complexity",
+            "arm": "rf_cost",
+            "model": "playground/_output/207_tree_model_picker/quick/04_train/high_depth_complexity/rf_cost_s1337.bin",
+            "model_sha256": "123f8f1dae722c7a57f345c3718d41a624f52a566e26e68503cd6829f4e60c0f",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "high_depth_complexity",
+            "arm": "gbt_pick",
+            "model": "playground/_output/207_tree_model_picker/quick/04_train/high_depth_complexity/gbt_pick_s1337.bin",
+            "model_sha256": "9495ecc146836b0cffa649be4b7c98c1a9c9a6e3854cbc5347d45a7bb95953f9",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "high_depth_complexity",
+            "arm": "gbt_rerank",
+            "model": "playground/_output/207_tree_model_picker/quick/04_train/high_depth_complexity/gbt_rerank_s1337.bin",
+            "model_sha256": "7fa35ab5d35730aaf1e68d1b57b8c0d0386fa6abd094f603b7ae6bc760858a43",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "elongated_diagonal",
+            "arm": "rf_pick",
+            "model": "playground/_output/207_tree_model_picker/quick/04_train/elongated_diagonal/rf_pick_s1337.bin",
+            "model_sha256": "88e7b3e7570d1860fe6096ddc52a31643f15914b1a265586837b66527df10e3c",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "elongated_diagonal",
+            "arm": "rf_cost",
+            "model": "playground/_output/207_tree_model_picker/quick/04_train/elongated_diagonal/rf_cost_s1337.bin",
+            "model_sha256": "1b0c720f95618a922600aae77ff63d3652cf342c9dd8216f71e47413a2610a22",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "elongated_diagonal",
+            "arm": "gbt_pick",
+            "model": "playground/_output/207_tree_model_picker/quick/04_train/elongated_diagonal/gbt_pick_s1337.bin",
+            "model_sha256": "cc4d4e8b6627888167f06aabaec33678b16c48b1389aa4ce0b931f63e3cfdca3",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "elongated_diagonal",
+            "arm": "gbt_rerank",
+            "model": "playground/_output/207_tree_model_picker/quick/04_train/elongated_diagonal/gbt_rerank_s1337.bin",
+            "model_sha256": "09a30e7516f332b25479847af2ae84c08bf2de9cdced35cc4ed86d59b1e7119d",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "ellipsoid_cluster",
+            "arm": "rf_pick",
+            "model": "playground/_output/207_tree_model_picker/quick/04_train/ellipsoid_cluster/rf_pick_s1337.bin",
+            "model_sha256": "5ebe35b0ae289c3df486f07cdbf4d948fda35fc8375e5a9966e46fb3eab5f98c",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "ellipsoid_cluster",
+            "arm": "rf_cost",
+            "model": "playground/_output/207_tree_model_picker/quick/04_train/ellipsoid_cluster/rf_cost_s1337.bin",
+            "model_sha256": "ad29de39e216658961a5f1c857d1e25c9c5106bb858d88a787e8f4ba926b34ea",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "ellipsoid_cluster",
+            "arm": "gbt_pick",
+            "model": "playground/_output/207_tree_model_picker/quick/04_train/ellipsoid_cluster/gbt_pick_s1337.bin",
+            "model_sha256": "91cf70b85b4a9ff4ce6a4e5f97b9cfdcefd902ff5ab39f474d587d04c59a5804",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          },
+          {
+            "mesh": "ellipsoid_cluster",
+            "arm": "gbt_rerank",
+            "model": "playground/_output/207_tree_model_picker/quick/04_train/ellipsoid_cluster/gbt_rerank_s1337.bin",
+            "model_sha256": "559f070932ddbb6e7f21194c1a4b7df9433fd501ef19e2d688b03e3e8a46ac1a",
+            "train_sha256": "86e222c8f13d8477c833e3c4a5144b3b56081ea63379744aefd3aaf44ce96bf8",
+            "eval_sha256": "5e2aa43f3a493e34dfae89d43b8fb1ce33a71d3a22f1727a89d3985d7d881d9c"
+          }
+        ]
+      },
+      "seconds": 219.6,
+      "metrics": {},
+      "code_sha256": "321d3edcf16ca87366ca945ca9f7c7d0c2d6bad35f50e88f53cceed46cdbdeac",
+      "resume_sha256": "91859914d42601379293fb429cc88b0c547e67c8114ae1733c9126d9927aa48d",
+      "finished_utc": "2026-11-26T19:53:38+00:00",
+      "binaries": []
+    },
+    "export": {
+      "outputs": {
+        "export": {
+          "dir": "playground/_output/207_tree_model_picker/quick/05_export",
+          "export": {
+            "high_depth_complexity": {
+              "dir": "playground/_output/207_tree_model_picker/quick/05_export/high_depth_complexity",
+              "knn_table_bytes": 1566732,
+              "rerank_table_bytes": 50804,
+              "model_bytes": {
+                "rf_pick": 607124,
+                "rf_cost": 31284680,
+                "gbt_pick": 44576,
+                "gbt_rerank": 47436
+              }
+            },
+            "elongated_diagonal": {
+              "dir": "playground/_output/207_tree_model_picker/quick/05_export/elongated_diagonal",
+              "knn_table_bytes": 1566732,
+              "rerank_table_bytes": 50804,
+              "model_bytes": {
+                "rf_pick": 12923304,
+                "rf_cost": 28243460,
+                "gbt_pick": 842664,
+                "gbt_rerank": 47436
+              }
+            },
+            "ellipsoid_cluster": {
+              "dir": "playground/_output/207_tree_model_picker/quick/05_export/ellipsoid_cluster",
+              "knn_table_bytes": 1566732,
+              "rerank_table_bytes": 50804,
+              "model_bytes": {
+                "rf_pick": 3052624,
+                "rf_cost": 28477064,
+                "gbt_pick": 131758,
+                "gbt_rerank": 47436
+              }
+            }
+          },
+          "seed": 1337
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "321d3edcf16ca87366ca945ca9f7c7d0c2d6bad35f50e88f53cceed46cdbdeac",
+      "resume_sha256": "91859914d42601379293fb429cc88b0c547e67c8114ae1733c9126d9927aa48d",
+      "finished_utc": "2026-11-26T19:53:38+00:00",
+      "binaries": []
+    },
+    "latency": {
+      "outputs": {
+        "latency": {
+          "dir": "playground/_output/207_tree_model_picker/quick/06_latency",
+          "latency": {
+            "high_depth_complexity": {
+              "file": "playground/_output/207_tree_model_picker/quick/06_latency/high_depth_complexity/latency.json",
+              "knn_source": "measured here, by idea 188's native tool on these queries"
+            },
+            "elongated_diagonal": {
+              "file": "playground/_output/207_tree_model_picker/quick/06_latency/elongated_diagonal/latency.json",
+              "knn_source": "measured here, by idea 188's native tool on these queries"
+            },
+            "ellipsoid_cluster": {
+              "file": "playground/_output/207_tree_model_picker/quick/06_latency/ellipsoid_cluster/latency.json",
+              "knn_source": "measured here, by idea 188's native tool on these queries"
+            }
+          }
+        }
+      },
+      "seconds": 21.4,
+      "metrics": {},
+      "code_sha256": "321d3edcf16ca87366ca945ca9f7c7d0c2d6bad35f50e88f53cceed46cdbdeac",
+      "resume_sha256": "91859914d42601379293fb429cc88b0c547e67c8114ae1733c9126d9927aa48d",
+      "finished_utc": "2026-11-26T19:54:00+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x207/bin/nosp_x207_tree_time.exe",
+          "sha256": "ef3fe9b49ada5abfd71a725c4b0a411b268e950589576118fe6a2ed7b1f9d3a0",
+          "stage": "latency"
+        },
+        {
+          "path": "build-variants/x188/bin/nosp_x188_pick.exe",
+          "sha256": "06e9a5e19c504f1095ee1d3cbfe76709189d27c34d0d7c76ae5cfb1a3f3b6d05",
+          "stage": "latency"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "score": {
+          "file": "playground/_output/207_tree_model_picker/quick/07_score/scores.json",
+          "arm": "gbt_rerank",
+          "dir": "playground/_output/207_tree_model_picker/quick/07_score"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "321d3edcf16ca87366ca945ca9f7c7d0c2d6bad35f50e88f53cceed46cdbdeac",
+      "resume_sha256": "91859914d42601379293fb429cc88b0c547e67c8114ae1733c9126d9927aa48d",
+      "finished_utc": "2026-11-26T19:54:00+00:00",
+      "binaries": []
+    }
+  }
+}

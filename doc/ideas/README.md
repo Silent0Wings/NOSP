@@ -4,19 +4,19 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 194 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 195 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
 | Status | Ideas |
 |---|---|
 | PASS | 66 |
-| FAIL | 91 |
+| FAIL | 92 |
 | INCOMPLETE | 19 |
 | NOT RUN | 14 |
 | NOT IMPLEMENTED | 4 |
 
-**0 of the 176 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 177 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -143,6 +143,7 @@ Which whole partitioning structure is cheapest per view or per cell, after the c
 | 18 | [_gpu_tracer_remeasure](../../playground/182_gpu_tracer_remeasure/README.md) | Idea 81's timing of the root-split trees moved to the GPU: a compute-shader tracer for our own trees, checked against the CPU tracer, on which each ray-tracing tree winner's trees are timed again. | **PASS** (30/30 units) | not checked | [folder](../../playground/182_gpu_tracer_remeasure/) | [plan](../../.ignore/implementation/plan_182_gpu_tracer_remeasure.md) |
 | 19 | [_root_bvh_time_wider_turbo_confirm](../../playground/191_root_bvh_time_wider_turbo_confirm/README.md) | Idea 81 re-timed with the laptop in Turbo: the same tool, 26 meshes, picks and commands; only the power mode changes. | **PASS** (26/26 units), [graduated](../../winning_ideas/191_root_bvh_time_wider_turbo_confirm/GRADUATION.md) | not checked | [folder](../../playground/191_root_bvh_time_wider_turbo_confirm/) | [plan](../../.ignore/implementation/plan_191_root_bvh_time_wider_turbo_confirm.md) |
 | 18 | [_root_bvh_network_picker](../../playground/188_root_bvh_network_picker/README.md) | Winner 75's per-view tree picker replaced by a small network, tested where the nearest-view lookup leaves room: one small synthetic mesh. | **FAIL** (2/9 units) | not checked | [folder](../../playground/188_root_bvh_network_picker/) | [plan](../../.ignore/implementation/plan_188_root_bvh_network_picker.md) |
+| 20 | [_tree_model_picker](../../playground/207_tree_model_picker/README.md) | Random forest and boosted trees as the per-view tree picker, trained on the pick itself, against the stored-view table on fresh held-out views. | **FAIL** (4/9 units) | not checked | [folder](../../playground/207_tree_model_picker/) | [plan](../../.ignore/implementation/plan_207_tree_model_picker.md) |
 | 20 | [_rbf_tree_picker](../../playground/201_rbf_tree_picker/README.md) | Idea 188's per-view tree picker with a radial basis network in place of the smooth network, on fresh held-out views. | **FAIL** (1/9 units) | not checked | [folder](../../playground/201_rbf_tree_picker/) | [plan](../../.ignore/implementation/plan_201_radial_basis_tree_picker.md) |
 
 ## kNN and the early CPU onion

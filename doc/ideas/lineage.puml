@@ -94,6 +94,7 @@ package "gradient" {
   rectangle "188 root bvh network picker\n<size:9>FAIL</size>" as n188 #C62828
   rectangle "191 root bvh time wider turbo confirm\n<size:9>PASS</size>" as n191 #2E7D32
   rectangle "201 rbf tree picker\n<size:9>FAIL</size>" as n201 #C62828
+  rectangle "207 tree model picker\n<size:9>FAIL</size>" as n207 #C62828
 }
 package "hdc" {
   rectangle "18 axis split model1 hdc\n<size:9>FAIL</size>" as n18 #C62828
@@ -508,4 +509,8 @@ n167 --> n200
 n171 ..> n200
 n188 --> n201
 n194 --> n205
+n188 --> n207
+n201 ..> n207
+n75 ..> n207
+n81 ..> n207
 @enduml
