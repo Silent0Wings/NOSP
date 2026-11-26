@@ -1,0 +1,13 @@
+arm,band,copy_frames,visible_parts,hidden_parts,visible_px,hidden_px
+shared,near_lt4,60,677,0,28710,0
+shared,middle_4_to_9.5,331,62919,481,784288,494
+shared,far_gt9.5,12226,723346,16087,1.4939e+06,18580
+per_copy,near_lt4,60,677,0,28710,0
+per_copy,middle_4_to_9.5,331,62919,481,784288,494
+per_copy,far_gt9.5,12226,723346,15432,1.4939e+06,18121
+shared_fixed2,near_lt4,60,677,0,28710,0
+shared_fixed2,middle_4_to_9.5,331,62919,468,784288,481
+shared_fixed2,far_gt9.5,12226,723346,15447,1.4939e+06,18146
+shared_old_net,near_lt4,60,677,0,28710,0
+shared_old_net,middle_4_to_9.5,331,62919,1268,784288,1290
+shared_old_net,far_gt9.5,12226,723346,23147,1.4939e+06,23967

@@ -122,6 +122,7 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [191_root_bvh_time_wider_turbo_confirm](#191_root_bvh_time_wider_turbo_confirm): Idea 81 re-timed with the laptop in Turbo: the same tool, 26 meshes, picks and commands; only the power mode changes.
 - [201_rbf_tree_picker](#201_rbf_tree_picker): Idea 188's per-view tree picker with a radial basis network in place of the smooth network, on fresh held-out views.
 - [207_tree_model_picker](#207_tree_model_picker): Random forest and boosted trees as the per-view tree picker, trained on the pick itself, against the stored-view table on fresh held-out views.
+- [208_picker_view_density](#208_picker_view_density): A measurement: how the per-view tree picker improves when stored views are allowed closer to the test views (13, 9, 6.5, 4 and 2 degrees), for the stored-view table and a random forest.
 
 **kNN and the early CPU onion**
 
@@ -234,6 +235,7 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [196_mip_residency_fair_baseline](#196_mip_residency_fair_baseline): Idea 192 re-timed against a previous-frame feedback baseline written for speed, with identical decisions.
 - [200_many_copies_shared_onion](#200_many_copies_shared_onion): Many copies of one mesh in a scene share one onion cache of per-part hide masks and one network; a count of the shared cache's hit rate and network calls against the number of copies.
 - [205_growth_rule_five_percent](#205_growth_rule_five_percent): Idea 194's no-network growth rule on small moving meshes with a 5 % tree-quality limit, its threshold calibrated on 32 paths, on freshly drawn meshes and new motion paths.
+- [209_many_copies_shared_cache_timed](#209_many_copies_shared_cache_timed): The timed step of idea 200: hundreds of copies of one mesh, one shared cache of hide masks with a distance-aware zone, at most 16 network answers per frame, against drawing whole, live culling, a cache per copy and winner 168's tables.
 
 ## Ideas
 
@@ -10813,3 +10815,112 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\207_tree_model_pick
 - other ideas named in its code (may be a comment): `56_classifier_vs_sah`, `69_classifier_onion_cache`, `72_baseline_panel`, `73_direction_distance_table`, `75_root_split_bvh_index`, `76_fair_knn_lookup`, `81_root_bvh_time_wider`, `188_root_bvh_network_picker`, `201_rbf_tree_picker`
 
 **Outputs:** `playground\_output\207_tree_model_picker\quick\` (smoke run) and `playground\_output\207_tree_model_picker\full\` (the verdict); numbered stage folders: `01_pins`, `02_fresh_cap`, `03_small`, `04_train`, `05_export`, `06_latency`, `07_score`, `08_summary`; each mode also has `verdict.json` and `state.json`
+
+## 208_picker_view_density
+
+**A measurement: how the per-view tree picker improves when stored views are allowed closer to the test views (13, 9, 6.5, 4 and 2 degrees), for the stored-view table and a random forest.**
+
+- **Verdict:** PASS (lineage.json, from the full run). Family: Partitioner gradient and structure selection.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\208_picker_view_density\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-26T21:27:10+00:00
+- **Last full run:** PASS (exit 0), finished 2026-11-26T22:01:35+00:00
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\208_picker_view_density\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\208_picker_view_density\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\208_picker_view_density\run_all.bat
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\208_picker_view_density\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\208_picker_view_density -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `pins` [_stage]: sha256 of every imported and stored file; empty pins are INCOMPLETE
+2. `fresh_cap` [_stage]: test views: 36 new cap directions x 6 shells, 2 degrees from 188's, 201's and 207's directions, counted
+3. `extra` [_stage]: nested extra training views per gap level, leak-checked, counted by 188's tool (one call per mesh)
+4. `small` [_stage]: table at every level: frozen kNN 75 and the refit kNN on all rows, nearest-stored distances, table bytes
+5. `train` [_stage]: forest (random forest on the pick) per level, fitted in the tabular environment on the inner rows
+6. `score` [_stage]: every arm and level on the same test views; oracle; per-seed forest ratios
+7. `summary` [_stage]: pooled and per-mesh read-out, gap closed, the density-or-model sentence, GateSpec validity
+
+**Gate, as declared:** idea 208, a measurement of view density: the stored-view table and a random forest at four extra-view levels (gaps 9, 6.5, 4 and 2 degrees from the held-out test views) against the baseline level 13 (no extra views), on fresh held-out cap views, for every mesh of the nine. PASS means the measurement is valid, never a win.
+
+**Inputs:**
+- configs: `playground\208_picker_view_density\configs\density.json`
+- other ideas named in its code (may be a comment): `56_classifier_vs_sah`, `69_classifier_onion_cache`, `72_baseline_panel`, `73_direction_distance_table`, `75_root_split_bvh_index`, `76_fair_knn_lookup`, `188_root_bvh_network_picker`, `201_rbf_tree_picker`, `207_tree_model_picker`
+
+**Outputs:** `playground\_output\208_picker_view_density\quick\` (smoke run) and `playground\_output\208_picker_view_density\full\` (the verdict); numbered stage folders: `01_pins`, `02_fresh_cap`, `03_extra`, `04_small`, `05_train`, `06_score`, `07_summary`; each mode also has `verdict.json` and `state.json`
+
+## 209_many_copies_shared_cache_timed
+
+**The timed step of idea 200: hundreds of copies of one mesh, one shared cache of hide masks with a distance-aware zone, at most 16 network answers per frame, against drawing whole, live culling, a cache per copy and winner 168's tables.**
+
+- **Verdict:** PASS (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** `winning_ideas\209_many_copies_shared_cache_timed\` (frozen copy)
+- **Folder:** `playground\209_many_copies_shared_cache_timed\`; frozen copy `winning_ideas\209_many_copies_shared_cache_timed\` (never run or built there)
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-26T22:42:06+00:00
+- **Last full run:** PASS (exit 0), finished 2026-11-26T23:30:21+00:00
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem this idea's own C++ tool (builds into build-variants, not into build\bin)
+playground\209_many_copies_shared_cache_timed\cpp\build_tool.bat
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\209_many_copies_shared_cache_timed\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\209_many_copies_shared_cache_timed\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\209_many_copies_shared_cache_timed\run_all.bat
+rem timed idea: the measured wrapper (hardware preflight, CPU load record)
+playground\run_measured.bat playground\209_many_copies_shared_cache_timed --quick
+playground\run_measured.bat playground\209_many_copies_shared_cache_timed
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\209_many_copies_shared_cache_timed\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\209_many_copies_shared_cache_timed -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [source_stage]: the pins: every input of another idea is read by path and checked by sha256
+2. `scenes` [scenes_stage]: single-mesh and mixed scenes, training and new test paths, in the tool's formats
+3. `retrain` [retrain_stage]: training poses (split), labels (tool, GPU), networks (149's recipe, GPU)
+4. `export` [export_stage]: the networks in the tool's format (X149NET1, FP32), with their sha256
+5. `tool` [tool_stage]: the tool at its pin, its self-check and the shared toy checks
+6. `parity` [parity_stage]: the tool's plans-only counts against timed_core's replay, every frame
+7. `timing` [timing_stage]: per run: the tool's scene mode, every arm in shuffled rounds (power guard before and after) (timed: use run_measured)
+8. `score` [score_stage]: ratios per path, bootstrap over paths, worst of the seeds, the A/A control, stats
+9. `summary` [summary_stage]: summary.md and summary.json; the GateSpec decision (full run only)
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
+
+**Inputs:**
+- configs: `playground\209_many_copies_shared_cache_timed\configs\many_copies_timed.json`
+- other ideas named in its code (may be a comment): `149_gpu_resident_visibility`, `166_real_scene_harness`, `168_scene_stored_tables`, `200_many_copies_shared_onion`
+
+**Outputs:** `playground\_output\209_many_copies_shared_cache_timed\quick\` (smoke run) and `playground\_output\209_many_copies_shared_cache_timed\full\` (the verdict); numbered stage folders: `01_source`, `02_scenes`, `03_retrain`, `04_export`, `05_tool`, `06_parity`, `07_timing`, `08_score`, `09_summary`; each mode also has `verdict.json` and `state.json`

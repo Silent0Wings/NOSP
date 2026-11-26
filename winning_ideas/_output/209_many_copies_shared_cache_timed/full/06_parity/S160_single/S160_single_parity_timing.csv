@@ -1,0 +1,10 @@
+# tool=nosp_x209_many_copies mode=scene
+# renderer=NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2
+# gl_version=4.3
+# scene=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\209_many_copies_shared_cache_timed\full\02_scenes\S160_single\S160_single.scene.txt
+# path=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\209_many_copies_shared_cache_timed\full\02_scenes\S160_single\S160_single.mix_1_o5090.path.txt
+# meshes=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\209_many_copies_shared_cache_timed\full\06_parity\S160_single\meshes_parity_seed1337.txt
+# frames_per_sample=60
+# objects=160
+# triangles=14801120
+round,phase,arm,frames,gpu_ns_per_frame,submit_ns_per_frame,decide_ns_per_frame,frame_ns,frustum_kept_per_frame

@@ -1,0 +1,3 @@
+{"mode": "labels", "device": "gpu", "rows": 1024, "parts": 1464, "triangles": 92507, "seconds": 0.290}
+[x149] renderer: NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 (GL 4.3)
+[x149] 92507 triangles, 1464 parts

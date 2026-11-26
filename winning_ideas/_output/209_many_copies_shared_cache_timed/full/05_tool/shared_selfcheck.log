@@ -1,0 +1,6 @@
+SHARED_CHECK two_copies_share_one_entry_and_one_answer PASS
+SHARED_CHECK budget_answers_largest_on_screen_first PASS
+SHARED_CHECK unanswered_miss_is_drawn_whole PASS
+SHARED_CHECK distance_aware_zone_per_shell PASS
+SHARED_CHECK validity_ball PASS
+SHARED_CHECK failures=0
