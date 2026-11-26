@@ -1,0 +1,280 @@
+{
+  "idea": "184_refit_or_rebuild_reset",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on 16 held-out deterministic moving-object paths per mesh (32 frames each: paths 16 to 31 of split_motion_paths; the 12 training paths and the 4 calibration paths are excluded), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over paths (each path's frames timed as one block, K runs per block) of the single-thread time of the learned refit-or-rebuild update (refit every box, score each candidate node of the top five levels with a small network read from its live tree, rebuild the subtrees of the top-most candidates whose score is above the calibrated tau, and reset the features of every rebuilt candidate) divided by the same pooled sum of the growth rule (no network: a candidate is a rebuild root when its box area has grown past its calibrated factor times its area at its last rebuild) is below 1, and the upper end of its 95 % bootstrap CI over whole motion paths (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, is below 1; the same CI upper end of the learned update divided by the engine rule (refit every frame, rebuild the whole tree when its SAH sum has grown past 1.2 times its value after the last rebuild) is below 1; and the median over the tier's meshes of the learned update's pooled SAH sum over paths and frames, divided by the growth rule's, and divided by the engine rule's, is at most 1. All timed by idea 184's tool (build-variants/x184) on the CPU. Per tier, the pooled A/A controls (baseline_b against baseline, growth_b against growth) must each have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if not, if a tier has fewer than 3 meshes, or if the GPU named by nvidia-smi is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. The network must decide: on any mesh and seed where the learned arm never rebuilds, rebuilds the whole tree on every frame, gives the same score to every candidate on every frame, or matches the growth rule's rebuilds and SAH sum on every frame, or where the growth or engine rule never rebuilds, the verdict is INCOMPLETE, recorded BLOCKED (degenerate). The tau of each arm is chosen on the 4 calibration paths only, by choose_tau. The always-refit, interval and always-rebuild ablations and the oracle are reported only.",
+  "passed": 0,
+  "total": 3,
+  "key_metrics": {
+    "median_ratio_vs_growth_T100k": 1.310936996,
+    "ci_upper_vs_growth_T100k": 1.467474313,
+    "ci_upper_vs_baseline_T100k": 0.880531448,
+    "median_quality_vs_growth_T100k": 0.999424519,
+    "median_quality_vs_baseline_T100k": 1.009589924,
+    "median_ratio_vs_growth_T250k": 1.008435235,
+    "ci_upper_vs_growth_T250k": 1.083008214,
+    "ci_upper_vs_baseline_T250k": 1.547307783,
+    "median_quality_vs_growth_T250k": 1.000758407,
+    "median_quality_vs_baseline_T250k": 1.007766405,
+    "median_ratio_vs_growth_T500k": 0.755065815,
+    "ci_upper_vs_growth_T500k": 0.843385138,
+    "ci_upper_vs_baseline_T500k": 1.576538141,
+    "median_quality_vs_growth_T500k": 1.00504655,
+    "median_quality_vs_baseline_T500k": 1.005228491
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "12_summary/gate_summary.md",
+  "detail": "every tier must satisfy median_ratio_vs_growth < 1 and ci_upper_vs_growth < 1 and ci_upper_vs_baseline < 1 and median_quality_vs_growth <= 1 and median_quality_vs_baseline <= 1: 0/3 pass; RETRY of loser 118 (plan_184 section 1 to 3), gate A, strict, two references (owner's choice 2026-11-25); the learned arm is not claimed to win unless the verdict says so.",
+  "finished_utc": "2026-11-26T02:59:23+00:00",
+  "provenance": {
+    "cosmetic_override": {
+      "reason": "score stage only: the phase-timer check and the short-block check of the two reported ablations become notes (neither is in the gate text); no timed or gated number changes",
+      "utc": "2026-11-26T02:59:13+00:00",
+      "env": "NOSP_COSMETIC_CHANGE",
+      "code_sha256": "523b82997995933c61146213fb16faceb3c93c403ba39188fe61eadc268a45aa",
+      "resume_sha256": "f49b121292bcaea1d2756128fd0d1e8519d00248a126934dc2f41b4b674fa777",
+      "stages": [
+        "source",
+        "tool",
+        "tree",
+        "motion",
+        "dump",
+        "train",
+        "headroom",
+        "calibrate",
+        "timing"
+      ],
+      "from_code_sha256": {
+        "source": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "tool": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "tree": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "motion": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "dump": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "train": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "headroom": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "calibrate": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "timing": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54"
+      }
+    },
+    "flow_sha256": "f98f42a910c4bbe056cfb466a866265b7518be35aecfca7e7bb0a99efcdca267",
+    "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "e2e2c6c4d83ea42b175d524a5de9fe5af2ce5eafd012f114c9e115cb8b347474",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "gpu_train.py",
+      "import_scan.py",
+      "pipeline.py",
+      "power_guard.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "64269d08feca2f2355b099cee602c97e83e04295",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+        "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+        "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+        "stage": "dump"
+      },
+      {
+        "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+        "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+        "stage": "headroom"
+      },
+      {
+        "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+        "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+        "stage": "calibrate"
+      },
+      {
+        "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+        "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "resumed",
+        "code_sha256": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "finished_utc": "2026-11-26T00:51:24+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "b15928eb23122b439c61811198ed114e2aa6be3d820ce98af29f7916bd969146",
+        "cosmetic_reason": "score stage only: the phase-timer check and the short-block check of the two reported ablations become notes (neither is in the gate text); no timed or gated number changes"
+      },
+      {
+        "name": "tool",
+        "status": "resumed",
+        "code_sha256": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "finished_utc": "2026-11-26T00:51:24+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "b15928eb23122b439c61811198ed114e2aa6be3d820ce98af29f7916bd969146",
+        "cosmetic_reason": "score stage only: the phase-timer check and the short-block check of the two reported ablations become notes (neither is in the gate text); no timed or gated number changes"
+      },
+      {
+        "name": "tree",
+        "status": "resumed",
+        "code_sha256": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "finished_utc": "2026-11-26T00:51:25+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "b15928eb23122b439c61811198ed114e2aa6be3d820ce98af29f7916bd969146",
+        "cosmetic_reason": "score stage only: the phase-timer check and the short-block check of the two reported ablations become notes (neither is in the gate text); no timed or gated number changes"
+      },
+      {
+        "name": "motion",
+        "status": "resumed",
+        "code_sha256": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "finished_utc": "2026-11-26T00:51:33+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "b15928eb23122b439c61811198ed114e2aa6be3d820ce98af29f7916bd969146",
+        "cosmetic_reason": "score stage only: the phase-timer check and the short-block check of the two reported ablations become notes (neither is in the gate text); no timed or gated number changes"
+      },
+      {
+        "name": "dump",
+        "status": "resumed",
+        "code_sha256": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "finished_utc": "2026-11-26T00:53:06+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "b15928eb23122b439c61811198ed114e2aa6be3d820ce98af29f7916bd969146",
+        "cosmetic_reason": "score stage only: the phase-timer check and the short-block check of the two reported ablations become notes (neither is in the gate text); no timed or gated number changes"
+      },
+      {
+        "name": "train",
+        "status": "resumed",
+        "code_sha256": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "finished_utc": "2026-11-26T00:57:57+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "b15928eb23122b439c61811198ed114e2aa6be3d820ce98af29f7916bd969146",
+        "cosmetic_reason": "score stage only: the phase-timer check and the short-block check of the two reported ablations become notes (neither is in the gate text); no timed or gated number changes"
+      },
+      {
+        "name": "headroom",
+        "status": "resumed",
+        "code_sha256": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "finished_utc": "2026-11-26T00:58:38+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "b15928eb23122b439c61811198ed114e2aa6be3d820ce98af29f7916bd969146",
+        "cosmetic_reason": "score stage only: the phase-timer check and the short-block check of the two reported ablations become notes (neither is in the gate text); no timed or gated number changes"
+      },
+      {
+        "name": "calibrate",
+        "status": "resumed",
+        "code_sha256": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "finished_utc": "2026-11-26T01:09:57+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "b15928eb23122b439c61811198ed114e2aa6be3d820ce98af29f7916bd969146",
+        "cosmetic_reason": "score stage only: the phase-timer check and the short-block check of the two reported ablations become notes (neither is in the gate text); no timed or gated number changes"
+      },
+      {
+        "name": "timing",
+        "status": "resumed",
+        "code_sha256": "d24584ef0259196e41479e634f9d4049eb91498947d931b0e0b33553ee1e3f54",
+        "finished_utc": "2026-11-26T02:57:39+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "b15928eb23122b439c61811198ed114e2aa6be3d820ce98af29f7916bd969146",
+        "cosmetic_reason": "score stage only: the phase-timer check and the short-block check of the two reported ablations become notes (neither is in the gate text); no timed or gated number changes"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "523b82997995933c61146213fb16faceb3c93c403ba39188fe61eadc268a45aa",
+        "resume_sha256": "f49b121292bcaea1d2756128fd0d1e8519d00248a126934dc2f41b4b674fa777",
+        "finished_utc": "2026-11-26T02:59:13+00:00"
+      },
+      {
+        "name": "gpu_infer",
+        "status": "ran",
+        "code_sha256": "523b82997995933c61146213fb16faceb3c93c403ba39188fe61eadc268a45aa",
+        "resume_sha256": "f49b121292bcaea1d2756128fd0d1e8519d00248a126934dc2f41b4b674fa777",
+        "finished_utc": "2026-11-26T02:59:16+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "523b82997995933c61146213fb16faceb3c93c403ba39188fe61eadc268a45aa",
+        "resume_sha256": "f49b121292bcaea1d2756128fd0d1e8519d00248a126934dc2f41b4b674fa777",
+        "finished_utc": "2026-11-26T02:59:16+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "tier",
+      "criteria": [
+        {
+          "metric": "median_ratio_vs_growth",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_growth",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_baseline",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "median_quality_vs_growth",
+          "op": "<=",
+          "threshold": 1.0
+        },
+        {
+          "metric": "median_quality_vs_baseline",
+          "op": "<=",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every size tier",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "the growth rule (no network; tau chosen on the calibration paths) and the engine rule (refit each frame, rebuild the whole tree past 1.2 times the SAH sum), timed in the same rounds on the same motion paths",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per size tier: the worst-seed pooled time ratio against the growth rule (median and CI upper end) and against the engine rule (CI upper end); the worst-seed SAH-sum ratios (median over the tier's meshes) against both; the pooled A/A controls and the guards are read before any verdict; ablations are reported, never gated",
+      "describe": "every tier: median_ratio_vs_growth < 1 and ci_upper_vs_growth < 1 and ci_upper_vs_baseline < 1 and median_quality_vs_growth <= 1 and median_quality_vs_baseline <= 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 3
+    },
+    "predictions": []
+  }
+}
