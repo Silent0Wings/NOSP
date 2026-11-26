@@ -4,19 +4,19 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 188 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 194 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
 | Status | Ideas |
 |---|---|
-| PASS | 63 |
-| FAIL | 88 |
+| PASS | 66 |
+| FAIL | 91 |
 | INCOMPLETE | 19 |
 | NOT RUN | 14 |
 | NOT IMPLEMENTED | 4 |
 
-**0 of the 170 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 176 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -143,6 +143,7 @@ Which whole partitioning structure is cheapest per view or per cell, after the c
 | 18 | [_gpu_tracer_remeasure](../../playground/182_gpu_tracer_remeasure/README.md) | Idea 81's timing of the root-split trees moved to the GPU: a compute-shader tracer for our own trees, checked against the CPU tracer, on which each ray-tracing tree winner's trees are timed again. | **PASS** (30/30 units) | not checked | [folder](../../playground/182_gpu_tracer_remeasure/) | [plan](../../.ignore/implementation/plan_182_gpu_tracer_remeasure.md) |
 | 19 | [_root_bvh_time_wider_turbo_confirm](../../playground/191_root_bvh_time_wider_turbo_confirm/README.md) | Idea 81 re-timed with the laptop in Turbo: the same tool, 26 meshes, picks and commands; only the power mode changes. | **PASS** (26/26 units), [graduated](../../winning_ideas/191_root_bvh_time_wider_turbo_confirm/GRADUATION.md) | not checked | [folder](../../playground/191_root_bvh_time_wider_turbo_confirm/) | [plan](../../.ignore/implementation/plan_191_root_bvh_time_wider_turbo_confirm.md) |
 | 18 | [_root_bvh_network_picker](../../playground/188_root_bvh_network_picker/README.md) | Winner 75's per-view tree picker replaced by a small network, tested where the nearest-view lookup leaves room: one small synthetic mesh. | **FAIL** (2/9 units) | not checked | [folder](../../playground/188_root_bvh_network_picker/) | [plan](../../.ignore/implementation/plan_188_root_bvh_network_picker.md) |
+| 20 | [_rbf_tree_picker](../../playground/201_rbf_tree_picker/README.md) | Idea 188's per-view tree picker with a radial basis network in place of the smooth network, on fresh held-out views. | **FAIL** (1/9 units) | not checked | [folder](../../playground/201_rbf_tree_picker/) | [plan](../../.ignore/implementation/plan_201_radial_basis_tree_picker.md) |
 
 ## kNN and the early CPU onion
 
@@ -258,6 +259,11 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 18 | [_refit_or_rebuild_reset](../../playground/184_refit_or_rebuild_reset/README.md) | Idea 118 rebuilt so the learned features reset when a subtree is rebuilt, with the tuned no-network rule as a gated-against arm. | **FAIL** (0/3 units) | not checked | [folder](../../playground/184_refit_or_rebuild_reset/) | [plan](../../.ignore/implementation/plan_184_refit_or_rebuild_reset.md) |
 | 19 | [_mip_residency_timed_retry](../../playground/192_mip_residency_timed_retry/README.md) | Idea 113 tried again at a 1 % byte budget on fresh textures: first an untimed count, then, only if there is room, the timed stall. | **PASS** (3/3 units) | not checked | [folder](../../playground/192_mip_residency_timed_retry/) | [plan](../../.ignore/implementation/plan_192_mip_residency_timed_retry.md) |
 | 19 | [_splat_cutoff_tradeoff_curve](../../playground/193_splat_cutoff_tradeoff_curve/README.md) | Idea 185's network and pose table compared with no quality bar: sort keys removed against picture quality at several margins. | **PASS** (32/32 units) | not checked | [folder](../../playground/193_splat_cutoff_tradeoff_curve/) | [plan](../../.ignore/implementation/plan_193_splat_cutoff_tradeoff_curve.md) |
+| 20 | [_many_copies_shared_onion](../../playground/200_many_copies_shared_onion/README.md) | Many copies of one mesh in a scene share one onion cache of per-part hide masks and one network; a count of the shared cache's hit rate and network calls against the number of copies. | **PASS** (9576/9576 units) | not checked | [folder](../../playground/200_many_copies_shared_onion/) | [plan](../../.ignore/implementation/plan_200_many_copies_shared_onion.md) |
+| 19 | [_growth_rule_small_meshes](../../playground/194_growth_rule_small_meshes/README.md) | On small moving meshes, rebuild only the subtrees whose box has grown (no network), against the engine rule that rebuilds the whole tree; a tree up to 2 % worse is accepted. | **FAIL** (0/1 units) | not checked | [folder](../../playground/194_growth_rule_small_meshes/) | [plan](../../.ignore/implementation/plan_194_growth_rule_small_meshes.md) |
+| 20 | [_growth_rule_five_percent](../../playground/205_growth_rule_five_percent/README.md) | Idea 194's no-network growth rule on small moving meshes with a 5 % tree-quality limit, its threshold calibrated on 32 paths, on freshly drawn meshes and new motion paths. | **PASS** (1/1 units), [graduated](../../winning_ideas/205_growth_rule_five_percent/GRADUATION.md) | not checked | [folder](../../playground/205_growth_rule_five_percent/) | [plan](../../.ignore/implementation/plan_194_growth_rule_small_meshes.md) |
+| 19 | [_mip_residency_lookahead](../../playground/195_mip_residency_lookahead/README.md) | Idea 192's network with rules that cut its prefetch uploads: look-ahead voting on predicted views, hold, confident-only prefetch, averaged scores, level hysteresis, nearest level in place of a stall. A count first. | **PASS** (27/27 units) | not checked | [folder](../../playground/195_mip_residency_lookahead/) | [plan](../../.ignore/implementation/plan_195_mip_residency_lookahead_two_copies.md) |
+| 19 | [_mip_residency_fair_baseline](../../playground/196_mip_residency_fair_baseline/README.md) | Idea 192 re-timed against a previous-frame feedback baseline written for speed, with identical decisions. | **FAIL** (0/3 units) | not checked | [folder](../../playground/196_mip_residency_fair_baseline/) | [plan](../../.ignore/implementation/plan_196_mip_residency_fair_baseline.md) |
 | 19 | [_curved_statues_turbo_confirm](../../playground/190_curved_statues_turbo_confirm/README.md) | Winner 183 timed again with the laptop in Turbo: the same tool, meshes, views, trained fields and commands; only the power mode changes. | **PASS** (5/5 units), [graduated](../../winning_ideas/190_curved_statues_turbo_confirm/GRADUATION.md) | not checked | [folder](../../playground/190_curved_statues_turbo_confirm/) | [plan](../../.ignore/implementation/plan_190_curved_statues_turbo_confirm.md) |
 | 18 | [_curved_occlusion_statues](../../playground/183_curved_occlusion_statues/README.md) | Idea 179's curved occlusion field tried on four large statues with complex, self-hiding features (Lucy, Happy Buddha, Armadillo, Thai Statue): does the dragon pattern hold? | **PASS** (5/5 units), [graduated](../../winning_ideas/183_curved_occlusion_statues/GRADUATION.md) | not checked | [folder](../../playground/183_curved_occlusion_statues/) | [plan](../../.ignore/implementation/plan_183_curved_occlusion_statues.md) |
 | 15 | [_part_lod_table](../../playground/159_part_lod_table/README.md) | Idea 154's level of detail per part taken from a table by camera region, as idea 145 stores answers, with no network at run time. | **FAIL** | not checked | [folder](../../playground/159_part_lod_table/) | [plan](../../.ignore/implementation/plan_part_lod_table.md) |

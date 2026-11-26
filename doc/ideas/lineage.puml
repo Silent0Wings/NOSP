@@ -93,6 +93,7 @@ package "gradient" {
   rectangle "182 gpu tracer remeasure\n<size:9>PASS</size>" as n182 #2E7D32
   rectangle "188 root bvh network picker\n<size:9>FAIL</size>" as n188 #C62828
   rectangle "191 root bvh time wider turbo confirm\n<size:9>PASS</size>" as n191 #2E7D32
+  rectangle "201 rbf tree picker\n<size:9>FAIL</size>" as n201 #C62828
 }
 package "hdc" {
   rectangle "18 axis split model1 hdc\n<size:9>FAIL</size>" as n18 #C62828
@@ -199,6 +200,11 @@ package "culling" {
   rectangle "190 curved statues turbo confirm\n<size:9>PASS</size>" as n190 #2E7D32
   rectangle "192 mip residency timed retry\n<size:9>PASS</size>" as n192 #2E7D32
   rectangle "193 splat cutoff tradeoff curve\n<size:9>PASS</size>" as n193 #2E7D32
+  rectangle "194 growth rule small meshes\n<size:9>FAIL</size>" as n194 #C62828
+  rectangle "195 mip residency lookahead\n<size:9>PASS</size>" as n195 #2E7D32
+  rectangle "196 mip residency fair baseline\n<size:9>FAIL</size>" as n196 #C62828
+  rectangle "200 many copies shared onion\n<size:9>PASS</size>" as n200 #2E7D32
+  rectangle "205 growth rule five percent\n<size:9>PASS</size>" as n205 #2E7D32
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828
@@ -495,4 +501,11 @@ n81 --> n191
 n113 --> n192
 n187 ..> n192
 n185 --> n193
+n184 --> n194
+n192 --> n195
+n192 --> n196
+n167 --> n200
+n171 ..> n200
+n188 --> n201
+n194 --> n205
 @enduml

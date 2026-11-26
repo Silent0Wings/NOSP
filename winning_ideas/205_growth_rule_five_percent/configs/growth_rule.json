@@ -1,0 +1,179 @@
+{
+  "_comment": "Fixed before any run: idea 205, a VARIANT of idea 194 (owner's choice 2026-11-26, multiple choice: 'Raise the quality limit to 5 %', as a separate idea). Idea 194's run 1 (FAIL at 2 %, growth rule 68 % faster, tree 4.9 % worse, tau = 3, the loosest value of its grid, chosen on 4 calibration paths) is the reason. Changes against idea 194: quality_limit 1.05; the calibration is on 32 paths (ids 0 to 31) of three to nine FRESH calibration meshes (seeds 20261921 to 20261923, same rule as the test meshes; idea 184's T100k meshes are no longer used for calibration), an addition of this idea, named as such, chosen by the median over meshes with a margin of 0.01 added by the main session (cap 1.04), with the grid extended by 4.0 and 6.0 (the tool accepts any tau above 0); fresh seeds 20261911 to 20261914, every mesh in 80000 to 130000 triangles kept unless its member list equals one of idea 184's three T100k lists or one of idea 194's kept test lists (read from idea 194's state.json at run time); test ids 64 to 95 of a 96-path generator (ids 0 to 31 equal idea 184's, 32 to 63 were read by idea 194, 64 to 95 are new); reported idea 184 T250k and T500k meshes on ids 64 to 95. Pins that idea 194 filled keep their values. Empty pins end the run INCOMPLETE; the main session fills them after the files are final.",
+  "idea95_flow": "playground/95_occlusion_mesh_size_tiers/scripts/run_flow.py",
+  "idea184_flow": "playground/184_refit_or_rebuild_reset/scripts/run_flow.py",
+  "tool": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+  "tool_sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+  "manifest_184": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/manifest.json",
+  "prior_194_state": "playground/_output/194_growth_rule_small_meshes/full/state.json",
+  "fresh_merge_seeds": [
+    20261911,
+    20261912,
+    20261913,
+    20261914
+  ],
+  "fresh_tier": "T100k",
+  "merge_gap": 0.1,
+  "directions": 32,
+  "prepare_tool": "build-variants/x79/bin/nosp_x79_buckets.exe",
+  "prepare_tool_sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+  "prepare_flow": "playground/79_view_culled_imposter_buckets/scripts/run_flow.py",
+  "selfcheck": {
+    "obj": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_1.obj",
+    "obj_sha256": "c16e05c943273d3f8de5d28b0d64d9d2a63f46c10e48511075fa9a96090244e2",
+    "groups_184_path": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_1/groups.csv",
+    "groups_sha256": "be60ed4351bd157bc70b180115f81b6adb453f5ae419876b8d04d1dbf760aa9f"
+  },
+  "tri_lo": 80000,
+  "tri_hi": 130000,
+  "min_test_meshes": 4,
+  "calibration_merge_seeds": [20261921, 20261922, 20261923],
+  "min_calibration_meshes": 4,
+  "calibration_margin": 0.01,
+  "members184_names": ["T100k_1", "T100k_2", "T100k_3"],
+  "reported_meshes": [
+    "T250k_1",
+    "T250k_2",
+    "T250k_3",
+    "T500k_1",
+    "T500k_2",
+    "T500k_3"
+  ],
+  "groups_95": {
+    "T100k_1": {
+      "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_1/groups.csv",
+      "sha256": "be60ed4351bd157bc70b180115f81b6adb453f5ae419876b8d04d1dbf760aa9f"
+    },
+    "T100k_2": {
+      "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_2/groups.csv",
+      "sha256": "990c160ce8dd15d30c720669e2a11638d23d5dbf73bde16acc353cd04503b498"
+    },
+    "T100k_3": {
+      "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_3/groups.csv",
+      "sha256": "109956ae1fad7ba3b5a29310333c40b3853e72f5d4f76522c141eec74f80e5b7"
+    },
+    "T250k_1": {
+      "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_1/groups.csv",
+      "sha256": "9e9adfeddacf83b574c3de3e97bbdf50056d687ea0c0a6f97b600db0fdbe69f8"
+    },
+    "T250k_2": {
+      "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_2/groups.csv",
+      "sha256": "5d8bad20d54f34d45877bcbbc362eaaf20bd805707e3c3e03f04c76323348465"
+    },
+    "T250k_3": {
+      "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_3/groups.csv",
+      "sha256": "dc92c380f06f7649f87420e13fda12bc46d8d20b66a24e4a418f9ef477146b69"
+    },
+    "T500k_1": {
+      "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_1/groups.csv",
+      "sha256": "55238d460ab237991c50c17980fe8d57b80c35f38608b9f101c51a5dd4126992"
+    },
+    "T500k_2": {
+      "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_2/groups.csv",
+      "sha256": "8a8655af3e54d422220736ddbb484c898957f28107429f31df29fddbaeef34ae"
+    },
+    "T500k_3": {
+      "groups": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_3/groups.csv",
+      "sha256": "6bbfa2b981d1764f3689653cb8a84e1a5f17706d0085e7103ac97540010a370c"
+    }
+  },
+  "split": {
+    "paths": 96,
+    "calib_first": 0,
+    "calib_last": 31,
+    "test_first": 64,
+    "test_last": 95
+  },
+  "frames": 32,
+  "motion_seed": 20261118,
+  "motion_chunk": 8,
+  "motion": {
+    "slab_share": 0.25,
+    "turn": 0.6,
+    "shift": 0.1
+  },
+  "max_root_depth": 4,
+  "interval_frames": 8,
+  "growth_grid": [
+    1.05,
+    1.1,
+    1.2,
+    1.35,
+    1.5,
+    1.75,
+    2.0,
+    2.5,
+    3.0,
+    4.0,
+    6.0
+  ],
+  "quality_limit": 1.05,
+  "calib_warmup": 2,
+  "calib_repeats": 10,
+  "warmup": 5,
+  "repeats": 60,
+  "quick_repeats": 3,
+  "order_seed": 20261318,
+  "block_min_ns": 5000000,
+  "aa_ratio_max": 0.015,
+  "aa_half_width_max": 0.015,
+  "allow_battery": false,
+  "stage_limits": {
+    "source": {
+      "estimate_min": 1,
+      "timeout_s": 300
+    },
+    "meshes": {
+      "estimate_min": 5,
+      "timeout_s": 900
+    },
+    "prepare": {
+      "estimate_min": 38,
+      "estimate_s_per_mesh": 120,
+      "timeout_s": 4600
+    },
+    "tree": {
+      "estimate_min": 6,
+      "timeout_s": 900
+    },
+    "motion": {
+      "estimate_min": 11,
+      "timeout_s": 1320
+    },
+    "calibrate": {
+      "estimate_min": 20,
+      "timeout_s": 2400
+    },
+    "timing": {
+      "estimate_min": 70,
+      "timeout_s": 9000
+    },
+    "score": {
+      "estimate_min": 2,
+      "timeout_s": 300
+    },
+    "summary": {
+      "estimate_min": 1,
+      "timeout_s": 120
+    }
+  },
+  "pins": {
+    "playground/95_occlusion_mesh_size_tiers/scripts/run_flow.py": "6093a02e0c7bca6e734e6ea7f8f38c16d887380752236ab5af9c41b84ebe2e56",
+    "playground/95_occlusion_mesh_size_tiers/scripts/size_core.py": "9ed41bd6aaaf636412a1eaa64a9c7b71babe9f3b2a34a0a446fd28ba558df1be",
+    "playground/95_occlusion_mesh_size_tiers/scripts/mesh_merge.py": "f6f416a282ec1a72bffbe32a605b2032713b7c5491806fdaafd911f706da2e93",
+    "playground/95_occlusion_mesh_size_tiers/configs/size_tiers.json": "d3cd2e0e08c90b662ad5f4114e05fed4e1b69695cae3059a8e5ffd4719aaf830",
+    "playground/118_refit_or_rebuild/scripts/refit_or_rebuild_core.py": "3680472ec5f289e5a2b7428d213bbeaaa7dbf583b992d65a4088659bed5a0bb9",
+    "playground/100_occlusion_node_pruning/scripts/node_core.py": "3d4302f454f872363e9b6228b53ac12cf174216667e7b59b40b6e6099a417e34",
+    "playground/100_occlusion_node_pruning/scripts/run_flow.py": "3d554f7f794fd627f7f47e37860ad5b98a7988355f34f8f63f494227f83d81b1",
+    "playground/184_refit_or_rebuild_reset/scripts/run_flow.py": "f75bb0e018ac8efe11b81154d7c03eba0d00750ef0b8425160dfdb0e4165358d",
+    "playground/184_refit_or_rebuild_reset/scripts/reset_core.py": "fa4955832c4a3692c9f77798db7005e769b34cbf6e8646a19a697ee38978ba9f",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/manifest.json": "fd041f4c819c1fabb9aacb394e7f545cb1e1ff7d523e0fc3844fa26ff9a2d25d",
+    "playground/_output/89_view_culled_closed_meshes/full/state.json": "873231e517eda2c71c3649207412434ff9bab942a488d733199b6afabca45680",
+    "playground/_output/194_growth_rule_small_meshes/full/state.json": "2c8b849244af470c7cbb1998ecc3ed2cd1085c457bb7766198c5e1406ec722ab",
+    "playground/93_pooled_gpu_draw/scripts/pooled_core.py": "9a7cd466bdb498e73ccd6c833a2298d33baee53a923df3eef44435dbf9373288",
+    "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py": "6eee140e151f7d07b474452150593123df0e4101c31434c8c004dab0842ff96b",
+    "build-variants/x79/bin/nosp_x79_buckets.exe": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+    "playground/79_view_culled_imposter_buckets/scripts/run_flow.py": "302852100e1d5d5a90de3d545e8a93660304118b0012cb336998ec088df11d77",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_1.obj": "c16e05c943273d3f8de5d28b0d64d9d2a63f46c10e48511075fa9a96090244e2"
+  }
+}
