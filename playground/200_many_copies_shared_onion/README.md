@@ -57,6 +57,16 @@ Capacity is the number of entries per table: unbounded, 64 or 4. When a table is
 
 Zone degrees 2, 4, 8 and 16; shells per octave 2.0 (165's frozen value) and 1.0; leave scale 1.0 and 1.2; capacity unbounded, 64 and 4 entries per table. That is 48 settings, each reported. None is chosen on the test data: the summary shows all of them. The frozen setting for the read-out is zone 2, shells 2.0, leave scale 1.0.
 
+## Second count (added 2026-11-26)
+
+Three new stages after `gpu_infer`, before `summary`; the first count's stages are unchanged.
+
+- `count_lod`: a distance-aware zone, zone_deg(d) = clamp(z0 * (d / d0) ** p, z0, zmax), evaluated per distance shell at the shell's lower edge. 24 settings (d0 2, 4, 8 units; p 1.0 and 0.5; zmax 16 and 32; leave scale 1.0 and 1.2), both cache models, unbounded capacity.
+- `count_budget`: at most B network answers per frame (B = 1, 4, 16) for fixed zone 2 and for the best distance-aware setting, shared model. The best setting is chosen from the `count_lod` rows at S640 (fewest shared calls per frame, among the settings whose zone at the nearest occupied shell is still 2 degrees; ties to the smaller zmax), before any holes are looked at. Unanswered misses are served stale from the held entry, or unculled.
+- `holes_lod`: pixel-weighted holes for S160 and S640, four arms, 400 served lookups per arm; truth is idea 149's tool, pixel counts of the mesh alone at the actual eye in a 1024 by 1024 image.
+
+The new code is in `scripts/lod_core.py` (the replay with the zone per shell and the budget), so `copies_core.py` is unchanged. Tests: 8 new tests in `tests/test_many_copies.py` (zone clamp, key grouping, budget order and cap, stale vs unculled, pixel weighting, the choice rule) plus the parity test, which checks the second count's replay with a constant zone against `copies_core.replay` for both cache models and leave scales 1.0 and 1.2. The flow's `count_budget` stage also raises if its unbudgeted fixed zone 2 run differs from the first count.
+
 ## Run
 
 `run_all.bat --quick` is the wiring check and never a result. `run_all.bat --full` runs everything and is needed on purpose. `run_all.bat --list` lists the stages. Every input from another idea must be pinned in `configs/many_copies.json` first; until then the run stops as INCOMPLETE.

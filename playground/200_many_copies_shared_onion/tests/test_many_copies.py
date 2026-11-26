@@ -18,6 +18,7 @@ if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
 import copies_core as CC  # noqa: E402
+import lod_core as LC  # noqa: E402
 
 RUN_FLOW = (SCRIPTS / "run_flow.py").read_text(encoding="utf-8")
 CONFIG = json.loads((IDEA / "configs" / "many_copies.json").read_text(encoding="utf-8"))
@@ -241,6 +242,121 @@ def test_unbounded_capacity_keeps_all_entries():
     for k in range(100):
         CC._store(tab, k, k, None)
     assert len(tab) == 100
+
+
+# -- second count: distance-aware zone, budget, pixel weighting, the choice -------------------------------------------
+
+def _eye_at(dist, az_deg, el_deg=0.0):
+    a, b = math.radians(az_deg), math.radians(el_deg)
+    return np.array([dist * math.cos(b) * math.cos(a), dist * math.sin(b), dist * math.cos(b) * math.sin(a)])
+
+
+def test_zone_clamps_at_z0_and_zmax_and_is_monotone():
+    d = np.array([0.5, 2.0, 4.0, 8.0, 16.0, 64.0, 512.0])
+    z = LC.zone_deg_of_distance(d, 2.0, 2.0, 1.0, 16.0)
+    assert z[0] == 2.0 and z[1] == 2.0
+    assert z[-1] == 16.0
+    assert np.all(np.diff(z) >= 0)
+    z_half = LC.zone_deg_of_distance(d, 2.0, 2.0, 0.5, 32.0)
+    assert np.all(np.diff(z_half) >= 0) and z_half[-1] <= 32.0 and z_half[0] == 2.0
+
+
+def test_lod_keys_with_a_constant_zone_equal_the_first_counts_keys():
+    eo = np.array([_eye_at(3.0, 10.0, 20.0), _eye_at(7.0, 200.0, -30.0), _eye_at(1.5, 350.0, 5.0)])
+    rig = np.zeros((3, 3))
+    unit = np.ones(3)
+    k_lod, _s, _z, _d = LC.lod_keys(eo, rig, unit, 2.0, 2.0, 1.0, 2.0, 2.0)
+    k_first = CC.zone_keys(eo, rig, unit, 2.0, 2.0)
+    assert np.array_equal(k_lod, k_first)
+
+
+def test_wider_shell_zone_groups_two_directions_that_a_two_degree_zone_separates():
+    rig = np.zeros((2, 3))
+    unit = np.ones(2)
+    e = np.array([_eye_at(8.5, 1.0), _eye_at(8.5, 3.0)])
+    wide, _s1, zw, _d1 = LC.lod_keys(e, rig, unit, 2.0, 2.0, 1.0, 8.0, 2.0)
+    tight, _s2, zt, _d2 = LC.lod_keys(e, rig, unit, 2.0, 2.0, 1.0, 2.0, 2.0)
+    assert zw[0] == 8.0 and zt[0] == 2.0  # the shell at 8 units gets zone 8 with d0 = 2, p = 1
+    assert wide[0] == wide[1]
+    assert tight[0] != tight[1]
+
+
+def test_budget_order_is_by_screen_size_then_copy_index():
+    assert LC.budget_order([1.0, 4.0, 2.0], [0, 1, 2]) == [1, 2, 0]
+    assert LC.budget_order([2.0, 2.0, 5.0], [7, 3, 4]) == [2, 1, 0]
+
+
+def test_budget_never_answers_more_than_b():
+    eo = np.array([[_eye_at(3.0, 0.0), _eye_at(3.0, 120.0), _eye_at(3.0, 240.0)]])
+    res = LC.lod_replay(eo, np.ones((1, 3), bool), np.zeros(3, np.int64), np.zeros((3, 3)), np.ones(3),
+                        np.array([1464]), 2.0, 2.0, 1.0, 2.0, 2.0, 1.0, budget=1)
+    assert res["network_calls"] == 1 and res["max_calls_per_frame"] == 1
+    assert int(res["cat_tot"][2]) == 1 and int(res["cat_tot"][4]) == 2  # one answered, two unculled (no held entry)
+
+
+def test_held_unanswered_miss_is_stale_and_one_without_held_entry_is_unculled():
+    eo = np.zeros((2, 3, 3))
+    eo[0, 0] = _eye_at(3.0, 0.0)
+    eo[0, 1] = _eye_at(3.0, 0.0)
+    eo[1, 0] = _eye_at(3.0, 30.0)
+    eo[1, 1] = _eye_at(3.0, 150.0)
+    eo[1, 2] = _eye_at(3.0, 240.0)
+    kept = np.array([[True, True, False], [True, True, True]])
+    res = LC.lod_replay(eo, kept, np.zeros(3, np.int64), np.zeros((3, 3)), np.ones(3), np.array([1464]),
+                        2.0, 2.0, 1.0, 2.0, 2.0, 1.0, budget=1)
+    assert int(res["cat_tot"][3]) == 1  # copy 1 in frame 1: held entry, answer not in budget -> stale
+    assert int(res["cat_tot"][4]) == 1  # copy 2 in frame 1: no held entry -> unculled
+    assert int(res["cat_tot"][2]) == 3 and res["network_calls"] == 2
+    assert np.allclose(res["stale_angles"], [150.0], atol=1e-6)
+    assert res["stale_runs"].tolist() == [1]
+    assert res["identity_violations"] == 0 and res["budget_violations"] == 0
+
+
+def test_pooled_pixel_share_is_screen_weighted_and_the_pair_mean_is_not():
+    wrong = [100.0, 50.0]   # a near pair with many pixels, a far pair with few
+    vis = [10000.0, 100.0]
+    assert abs(LC.pooled_share(wrong, vis) - 150.0 / 10100.0) < 1e-12
+    assert abs(LC.mean_share(wrong, vis) - (0.01 + 0.5) / 2.0) < 1e-12
+
+
+def test_choose_best_rule_on_toy_rows():
+    rows = [
+        {"d0": 2, "p": 1, "zmax": 16, "leave_scale": 1.0, "network_calls": 100, "frames": 600},  # zone 8 at shell 6
+        {"d0": 8, "p": 1, "zmax": 16, "leave_scale": 1.0, "network_calls": 50, "frames": 600},   # zone 2 at shell 6
+        {"d0": 8, "p": 0.5, "zmax": 32, "leave_scale": 1.0, "network_calls": 50, "frames": 600},  # tie: larger zmax
+        {"d0": 8, "p": 1, "zmax": 16, "leave_scale": 1.2, "network_calls": 60, "frames": 600},
+    ]
+    best = LC.choose_best(rows, 6, 2.0, 2.0)
+    assert best["d0"] == 8.0 and best["p"] == 1.0 and best["zmax"] == 16.0 and best["L"] == 1.0
+    assert best["zone_at_nearest"] == 2.0
+
+
+def test_lod_replay_with_a_constant_zone_matches_copies_replay():
+    """Parity: the second count's replay with a constant zone (d0 = 1e9) reproduces copies_core.replay, for both cache
+    models and leave scales 1.0 and 1.2: hits, held hits, misses and network calls per frame."""
+    F, C = 6, 4
+    eo = np.zeros((F, C, 3))
+    for f in range(F):
+        for c in range(C):
+            az = (f * 7 + c * 31) % 360
+            el = ((f * 3 + c * 5) % 40) - 20
+            eo[f, c] = _eye_at(3.0 + 0.7 * c + 0.4 * (f % 2), az, el)
+    rig = np.zeros((C, 3))
+    unit = np.ones(C)
+    kept = np.ones((F, C), bool)
+    kept[2, 1] = False
+    kept[4, 3] = False
+    keys = CC.zone_keys(eo.reshape(-1, 3), np.zeros((F * C, 3)), np.ones(F * C), 2.0, 2.0).reshape(F, C)
+    models = (("shared", np.zeros(C, np.int64), np.array([1464])),
+              ("per_object", np.arange(C, dtype=np.int64), np.full(C, 1464)))
+    for _name, cache_of, parts in models:
+        for L in (1.0, 1.2):
+            ref = CC.replay(eo, keys, kept, cache_of, rig, parts, 2.0, 2.0, L)
+            new = LC.lod_replay(eo, kept, cache_of, rig, unit, parts, 2.0, 1.0e9, 1.0, 2.0, 2.0, L)
+            assert ref["hits"] == int(new["cat_tot"][0] + new["cat_tot"][1])
+            assert ref["held_hits"] == int(new["cat_tot"][0])
+            assert ref["misses"] == new["misses"]
+            assert np.array_equal(ref["calls_per_frame"], new["calls_per_frame"])
 
 
 # -- flow text: gate phrases, decision path, banned word, timeouts ----------------------------------------------------

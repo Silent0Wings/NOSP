@@ -155,6 +155,29 @@
     ],
     "fovy_deg": 45.0
   },
+  "lod": {
+    "_comment": "Second count (2026-11-26): a distance-aware zone. zone_deg(d) = clamp(z0 * (d / d0) ** p, z0, zmax), d in units of the mesh's unit radius, evaluated per distance shell at the shell's lower edge (2 ** (shell / shells_per_octave) units). Grid: d0 in [2, 4, 8] units; p in [1.0] (constant projected error) and [0.5]; zmax in [16, 32]; leave scale 1.0 and 1.2; 24 settings. Unbounded capacity. The fixed zones of the first count (2 and 16 degrees) are read from its stored rows, not recomputed.",
+    "z0": 2.0,
+    "d0": [2.0, 4.0, 8.0],
+    "p": [1.0, 0.5],
+    "zmax": [16.0, 32.0],
+    "shells_per_octave": 2.0,
+    "leave_scale": [1.0, 1.2],
+    "capacity": null
+  },
+  "budget": {
+    "_comment": "Inference priority with a per-frame budget: at most B network answers per frame; the missing keys are answered largest screen size first (projected area (unit / distance) ** 2), ties by copy index. Unanswered misses are served stale (held entry) or unculled. Shared model only. Run for fixed zone 2 and the best distance-aware setting (chosen from count_lod rows at S640 before any holes, by the rule in lod_core.choose_best), budgets none (unbudgeted), 1, 4, 16.",
+    "B": [1, 4, 16]
+  },
+  "holes_lod": {
+    "_comment": "Holes weighted by screen pixels. For S160_T100k1 and S640_T100k1: 400 served lookups per arm (fresh and stale; unculled excluded) drawn by split_hole_sample_lod with seed 20261127. Arms: fixed zone 2, fixed zone 16, the best distance-aware setting, and the best setting with budget 4. Truth: idea 149's tool, labels mode, pixel counts of the mesh alone at the copy's actual eye (1024 by 1024, 45 degrees). Band edges in units: near below 4, middle 4 to 9.5, far above 9.5. Up to 4 x 2 x 400 = 3200 tool poses in one call.",
+    "scenes": ["S160_T100k1", "S640_T100k1"],
+    "pairs_per_arm": 400,
+    "seed": 20261127,
+    "budget_B": 4,
+    "band_edges": [0.0, 4.0, 9.5, 1000000000.0],
+    "band_names": ["near (under 4 units)", "middle (4 to 9.5 units)", "far (above 9.5 units)"]
+  },
   "gpu": {
     "net_seed": 1337,
     "batches": [
@@ -203,6 +226,9 @@
       "timeout_seconds": 300,
       "device": "GPU (torch CUDA, inference only)"
     },
+    "count_lod": {"estimate_seconds": 600, "timeout_seconds": 1800, "device": "CPU (numpy per frame; no network). 3024 replays (7 scenes x 9 paths x 24 settings x 2 models). The first count ran 6048 replays in about 3 minutes; the per-frame keys with a zone per shell cost more, so 600 s is a guess with a 3x margin"},
+    "count_budget": {"estimate_seconds": 600, "timeout_seconds": 1800, "device": "CPU (numpy per frame; no network). 504 replays (7 scenes x 9 paths x 2 arms x 4 budgets, shared model)"},
+    "holes_lod": {"estimate_seconds": 900, "timeout_seconds": 2700, "device": "CPU replays (72); GPU network inference (torch CUDA, 3 seeds, batch 64); idea 149's tool (GPU raster) for up to 3200 poses in one call. The first count's holes stage was estimated at 900 s for up to 6400 poses; 900 s here is a guess with fewer poses"},
     "summary": {
       "estimate_seconds": 10,
       "timeout_seconds": 120,
