@@ -8,10 +8,10 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 182,
+  "ideas": 188,
   "roots": 51,
-  "variant_edges": 160,
-  "builds_on_edges": 117
+  "variant_edges": 166,
+  "builds_on_edges": 118
  },
  "roots": [
   "01_axis_split_model1",
@@ -773,7 +773,8 @@
     "directional-scene-buckets"
    ],
    "children": [
-    "35_kmeans_bucket_gate"
+    "35_kmeans_bucket_gate",
+    "186_directional_buckets_clean_gate0"
    ]
   },
   {
@@ -833,7 +834,8 @@
     "per-instance-view-bucket"
    ],
    "children": [
-    "111_instance_culling"
+    "111_instance_culling",
+    "189_fine_cell_view_bucket"
    ]
   },
   {
@@ -1667,7 +1669,8 @@
     "85_root_bvh_scene_type",
     "90_root_split_wide_tree",
     "176_ray_scene_shadow_count",
-    "181_orientation_trees"
+    "181_orientation_trees",
+    "188_root_bvh_network_picker"
    ]
   },
   {
@@ -2518,7 +2521,8 @@
    ],
    "fail_class": "measurement",
    "children": [
-    "187_mip_residency_headroom"
+    "187_mip_residency_headroom",
+    "192_mip_residency_timed_retry"
    ]
   },
   {
@@ -2614,7 +2618,9 @@
     "refit-or-rebuild"
    ],
    "fail_class": "measurement",
-   "children": []
+   "children": [
+    "184_refit_or_rebuild_reset"
+   ]
   },
   {
    "id": "119_reflection_probe_choice",
@@ -4041,6 +4047,27 @@
    ]
   },
   {
+   "id": "184_refit_or_rebuild_reset",
+   "number": 184,
+   "family": "culling",
+   "summary": "Idea 118 rebuilt so the learned features reset when a subtree is rebuilt, with the tuned no-network rule as a gated-against arm. Idea 118's learned arm measured box growth against frame 0, so a node it rebuilt stayed marked and it rebuilt far too often.",
+   "parent": "118_refit_or_rebuild",
+   "parent_source": "one_line",
+   "parents": [
+    "118_refit_or_rebuild"
+   ],
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_184_refit_or_rebuild_reset.md"
+   ],
+   "backlog": [
+    "idea-184-plan",
+    "idea-184-build-run"
+   ],
+   "children": []
+  },
+  {
    "id": "185_splat_cutoff_matched_quality",
    "number": 185,
    "family": "culling",
@@ -4051,13 +4078,36 @@
     "33_gaussian_splat_view_culling"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "FAIL",
    "plans": [
     "plan_185_splat_cutoff_matched_quality.md"
    ],
    "backlog": [
     "idea-185-plan",
     "idea-185-build-run"
+   ],
+   "children": [
+    "193_splat_cutoff_tradeoff_curve"
+   ]
+  },
+  {
+   "id": "186_directional_buckets_clean_gate0",
+   "number": 186,
+   "family": "path",
+   "summary": "Idea 34's Gate 0 measured again with separate rays for building, choosing and scoring, and a builder that no longer leaves fat leaves where no build ray passed. Idea 34 chose each direction's tree on the same rays it was built with, and its builder left leaves of up to 16 triangles wherever the sparse build rays missed.",
+   "parent": "34_directional_scene_buckets",
+   "parent_source": "one_line",
+   "parents": [
+    "34_directional_scene_buckets"
+   ],
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_186_directional_buckets_clean_gate0.md"
+   ],
+   "backlog": [
+    "idea-186-plan",
+    "idea-186-build-run"
    ],
    "children": []
   },
@@ -4079,6 +4129,48 @@
    "backlog": [
     "idea-187-plan",
     "idea-187-build-run"
+   ],
+   "children": []
+  },
+  {
+   "id": "188_root_bvh_network_picker",
+   "number": 188,
+   "family": "gradient",
+   "summary": "Winner 75's per-view tree picker replaced by a small network, tested where the nearest-view lookup leaves room: one small synthetic mesh. The gain so far is seen on one small synthetic mesh.",
+   "parent": "75_root_split_bvh_index",
+   "parent_source": "one_line",
+   "parents": [
+    "75_root_split_bvh_index"
+   ],
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_188_root_bvh_network_picker.md"
+   ],
+   "backlog": [
+    "idea-188-plan",
+    "idea-188-build-run"
+   ],
+   "children": []
+  },
+  {
+   "id": "189_fine_cell_view_bucket",
+   "number": 189,
+   "family": "path",
+   "summary": "Idea 37 measured again on fresh rays before any redesign: does a tree built for a direction still help on rays it never saw. Idea 37 built, chose and scored its twelve per-direction trees on the same rays, so its 8 to 14 % gain at a tree's own direction was never tested.",
+   "parent": "37_per_instance_view_bucket",
+   "parent_source": "one_line",
+   "parents": [
+    "37_per_instance_view_bucket"
+   ],
+   "builds_on": [],
+   "status": "PASS",
+   "plans": [
+    "plan_189_fine_cell_view_bucket.md"
+   ],
+   "backlog": [
+    "idea-189-plan",
+    "idea-189-build-run"
    ],
    "children": []
   },
@@ -4123,6 +4215,49 @@
     "idea-81-turbo-confirm",
     "idea-191-build",
     "idea-191-run"
+   ],
+   "children": []
+  },
+  {
+   "id": "192_mip_residency_timed_retry",
+   "number": 192,
+   "family": "culling",
+   "summary": "Idea 113 tried again at a 1 % byte budget on fresh textures: first an untimed count, then, only if there is room, the timed stall. Idea 113 never timed anything because its budget held every needed mip.",
+   "parent": "113_mip_residency_prefetch",
+   "parent_source": "one_line",
+   "parents": [
+    "113_mip_residency_prefetch"
+   ],
+   "builds_on": [
+    "187_mip_residency_headroom"
+   ],
+   "status": "PASS",
+   "plans": [
+    "plan_192_mip_residency_timed_retry.md"
+   ],
+   "backlog": [
+    "idea-113-timed-retry-plan",
+    "idea-192-build-run"
+   ],
+   "children": []
+  },
+  {
+   "id": "193_splat_cutoff_tradeoff_curve",
+   "number": 193,
+   "family": "culling",
+   "summary": "Idea 185's network and pose table compared with no quality bar: sort keys removed against picture quality at several margins. Idea 185 lost because its quality bar made the safety margin as wide as its single worst view.",
+   "parent": "185_splat_cutoff_matched_quality",
+   "parent_source": "one_line",
+   "parents": [
+    "185_splat_cutoff_matched_quality"
+   ],
+   "builds_on": [],
+   "status": "PASS",
+   "plans": [
+    "plan_193_splat_cutoff_tradeoff_curve.md"
+   ],
+   "backlog": [
+    "idea-193-build-run"
    ],
    "children": []
   }
@@ -5494,13 +5629,33 @@
    "kind": "variant"
   },
   {
+   "from": "118_refit_or_rebuild",
+   "to": "184_refit_or_rebuild_reset",
+   "kind": "variant"
+  },
+  {
    "from": "33_gaussian_splat_view_culling",
    "to": "185_splat_cutoff_matched_quality",
    "kind": "variant"
   },
   {
+   "from": "34_directional_scene_buckets",
+   "to": "186_directional_buckets_clean_gate0",
+   "kind": "variant"
+  },
+  {
    "from": "113_mip_residency_prefetch",
    "to": "187_mip_residency_headroom",
+   "kind": "variant"
+  },
+  {
+   "from": "75_root_split_bvh_index",
+   "to": "188_root_bvh_network_picker",
+   "kind": "variant"
+  },
+  {
+   "from": "37_per_instance_view_bucket",
+   "to": "189_fine_cell_view_bucket",
    "kind": "variant"
   },
   {
@@ -5512,10 +5667,25 @@
    "from": "81_root_bvh_time_wider",
    "to": "191_root_bvh_time_wider_turbo_confirm",
    "kind": "variant"
+  },
+  {
+   "from": "113_mip_residency_prefetch",
+   "to": "192_mip_residency_timed_retry",
+   "kind": "variant"
+  },
+  {
+   "from": "187_mip_residency_headroom",
+   "to": "192_mip_residency_timed_retry",
+   "kind": "builds_on"
+  },
+  {
+   "from": "185_splat_cutoff_matched_quality",
+   "to": "193_splat_cutoff_tradeoff_curve",
+   "kind": "variant"
   }
  ],
  "fail_class_counts": {
-  "failed": 103,
+  "failed": 107,
   "by_class": {
    "idea": 14,
    "model": 5,
@@ -5524,6 +5694,6 @@
    "gate_rule": 1,
    "invalid": 0
   },
-  "unclassified": 77
+  "unclassified": 81
  }
 }
