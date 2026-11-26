@@ -8,10 +8,10 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 188,
+  "ideas": 194,
   "roots": 51,
-  "variant_edges": 166,
-  "builds_on_edges": 118
+  "variant_edges": 172,
+  "builds_on_edges": 119
  },
  "roots": [
   "01_axis_split_model1",
@@ -3687,7 +3687,8 @@
    ],
    "fail_class": "invalid",
    "children": [
-    "171_scene_visibility_caches_fixed"
+    "171_scene_visibility_caches_fixed",
+    "200_many_copies_shared_onion"
    ]
   },
   {
@@ -4065,7 +4066,9 @@
     "idea-184-plan",
     "idea-184-build-run"
    ],
-   "children": []
+   "children": [
+    "194_growth_rule_small_meshes"
+   ]
   },
   {
    "id": "185_splat_cutoff_matched_quality",
@@ -4151,7 +4154,9 @@
     "idea-188-plan",
     "idea-188-build-run"
    ],
-   "children": []
+   "children": [
+    "201_rbf_tree_picker"
+   ]
   },
   {
    "id": "189_fine_cell_view_bucket",
@@ -4239,7 +4244,10 @@
     "idea-113-timed-retry-plan",
     "idea-192-build-run"
    ],
-   "children": []
+   "children": [
+    "195_mip_residency_lookahead",
+    "196_mip_residency_fair_baseline"
+   ]
   },
   {
    "id": "193_splat_cutoff_tradeoff_curve",
@@ -4258,6 +4266,130 @@
    ],
    "backlog": [
     "idea-193-build-run"
+   ],
+   "children": []
+  },
+  {
+   "id": "194_growth_rule_small_meshes",
+   "number": 194,
+   "family": "culling",
+   "summary": "On small moving meshes, rebuild only the subtrees whose box has grown (no network), against the engine rule that rebuilds the whole tree; a tree up to 2 % worse is accepted. Idea 184's network lost, but its no-network growth rule was about 47 % faster than the engine rule on small meshes with a tree about 1 % worse.",
+   "parent": "184_refit_or_rebuild_reset",
+   "parent_source": "abstract",
+   "parents": [
+    "184_refit_or_rebuild_reset"
+   ],
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_194_growth_rule_small_meshes.md"
+   ],
+   "backlog": [
+    "idea-growth-rule-small-meshes"
+   ],
+   "children": [
+    "205_growth_rule_five_percent"
+   ]
+  },
+  {
+   "id": "195_mip_residency_lookahead",
+   "number": 195,
+   "family": "culling",
+   "summary": "Idea 192's network with rules that cut its prefetch uploads: look-ahead voting on predicted views, hold, confident-only prefetch, averaged scores, level hysteresis, nearest level in place of a stall. A count first. Idea 192 has fewer stalls than previous-frame feedback but prefetches 4 to 5 times more bytes, so with upload time counted it is slower.",
+   "parent": "192_mip_residency_timed_retry",
+   "parent_source": "one_line",
+   "parents": [
+    "192_mip_residency_timed_retry"
+   ],
+   "builds_on": [],
+   "status": "PASS",
+   "plans": [
+    "plan_195_mip_residency_lookahead_two_copies.md"
+   ],
+   "backlog": [
+    "idea-195-lookahead-plan-build"
+   ],
+   "children": []
+  },
+  {
+   "id": "196_mip_residency_fair_baseline",
+   "number": 196,
+   "family": "culling",
+   "summary": "Idea 192 re-timed against a previous-frame feedback baseline written for speed, with identical decisions. In idea 192's timed run the plan step cost more for the feedback baseline than for the learned arm on the same code (64-bit scores with many ties).",
+   "parent": "192_mip_residency_timed_retry",
+   "parent_source": "one_line",
+   "parents": [
+    "192_mip_residency_timed_retry"
+   ],
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_196_mip_residency_fair_baseline.md"
+   ],
+   "backlog": [
+    "idea-196-fair-baseline"
+   ],
+   "children": []
+  },
+  {
+   "id": "200_many_copies_shared_onion",
+   "number": 200,
+   "family": "culling",
+   "summary": "Many copies of one mesh in a scene share one onion cache of per-part hide masks and one network; a count of the shared cache's hit rate and network calls against the number of copies. Ideas 167 and 171 gave every scene object its own cache.",
+   "parent": "167_scene_visibility_caches",
+   "parent_source": "abstract",
+   "parents": [
+    "167_scene_visibility_caches"
+   ],
+   "builds_on": [
+    "171_scene_visibility_caches_fixed"
+   ],
+   "status": "PASS",
+   "plans": [
+    "plan_200_many_copies_shared_onion.md"
+   ],
+   "backlog": [
+    "idea-200-many-copies-count"
+   ],
+   "children": []
+  },
+  {
+   "id": "201_rbf_tree_picker",
+   "number": 201,
+   "family": "gradient",
+   "summary": "Idea 188's per-view tree picker with a radial basis network in place of the smooth network, on fresh held-out views. Idea 188's network lost to a nearest-view table on 7 of 9 meshes because the best plane changes sharply from view to view.",
+   "parent": "188_root_bvh_network_picker",
+   "parent_source": "one_line",
+   "parents": [
+    "188_root_bvh_network_picker"
+   ],
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_201_radial_basis_tree_picker.md"
+   ],
+   "backlog": [
+    "idea-201-rbf-picker"
+   ],
+   "children": []
+  },
+  {
+   "id": "205_growth_rule_five_percent",
+   "number": 205,
+   "family": "culling",
+   "summary": "Idea 194's no-network growth rule on small moving meshes with a 5 % tree-quality limit, its threshold calibrated on 32 paths, on freshly drawn meshes and new motion paths. Idea 194 was 68 % faster than the engine rule on small meshes but its tree was 4.9 % worse, against a 2 % limit; its threshold had been calibrated on only 4 motion paths.",
+   "parent": "194_growth_rule_small_meshes",
+   "parent_source": "one_line",
+   "parents": [
+    "194_growth_rule_small_meshes"
+   ],
+   "builds_on": [],
+   "status": "PASS",
+   "plans": [
+    "plan_194_growth_rule_small_meshes.md"
+   ],
+   "backlog": [
+    "idea-205-growth-rule-five-percent"
    ],
    "children": []
   }
@@ -5682,10 +5814,45 @@
    "from": "185_splat_cutoff_matched_quality",
    "to": "193_splat_cutoff_tradeoff_curve",
    "kind": "variant"
+  },
+  {
+   "from": "184_refit_or_rebuild_reset",
+   "to": "194_growth_rule_small_meshes",
+   "kind": "variant"
+  },
+  {
+   "from": "192_mip_residency_timed_retry",
+   "to": "195_mip_residency_lookahead",
+   "kind": "variant"
+  },
+  {
+   "from": "192_mip_residency_timed_retry",
+   "to": "196_mip_residency_fair_baseline",
+   "kind": "variant"
+  },
+  {
+   "from": "167_scene_visibility_caches",
+   "to": "200_many_copies_shared_onion",
+   "kind": "variant"
+  },
+  {
+   "from": "171_scene_visibility_caches_fixed",
+   "to": "200_many_copies_shared_onion",
+   "kind": "builds_on"
+  },
+  {
+   "from": "188_root_bvh_network_picker",
+   "to": "201_rbf_tree_picker",
+   "kind": "variant"
+  },
+  {
+   "from": "194_growth_rule_small_meshes",
+   "to": "205_growth_rule_five_percent",
+   "kind": "variant"
   }
  ],
  "fail_class_counts": {
-  "failed": 107,
+  "failed": 110,
   "by_class": {
    "idea": 14,
    "model": 5,
@@ -5694,6 +5861,6 @@
    "gate_rule": 1,
    "invalid": 0
   },
-  "unclassified": 81
+  "unclassified": 84
  }
 }
