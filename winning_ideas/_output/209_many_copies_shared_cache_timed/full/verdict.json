@@ -1,0 +1,242 @@
+{
+  "idea": "209_many_copies_shared_cache_timed",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "DECLARED by the owner (plan 209 section 8, 2026-11-26): for every scene size (single-mesh S160 and S640 of T100k_1), the whole frame time of arm shared is below each gated baseline, separately: whole (every copy drawn whole, one DrawElements per copy) and live (the scene's live culling: the per-object frustum test, and the frustum test plus the depth pyramid; the faster of the two per scene size). The 95 % bootstrap upper end over whole camera paths below 1, worst of the 3 model seeds. METHOD (main session's addition): the cached arms are primed (the frames before each sample are replayed untimed, timing.prime_frames = 64: the steady state of a running application); the cold figure is reported. per_copy, shared_fixed2, shared_old_net and tables_168 are reported against shared. Holes are reported only.",
+  "passed": 2,
+  "total": 2,
+  "key_metrics": {},
+  "mode": "full",
+  "dataset": null,
+  "report": "09_summary/summary.md",
+  "detail": "every scene size must satisfy whole_med < 1 and whole_hi < 1 and live_med < 1 and live_hi < 1: 2/2 pass; gate: shared against whole and live at every scene size",
+  "finished_utc": "2026-11-26T23:30:21+00:00",
+  "provenance": {
+    "cosmetic_override": {
+      "reason": "summary stage only: the scored networks' hashes are recorded under the key the integrity check reads (model_sha256); no timed or gated number changes",
+      "utc": "2026-11-26T23:30:12+00:00",
+      "env": "NOSP_COSMETIC_CHANGE",
+      "code_sha256": "d235c28a41c3f4c0acf815749ef61aaac4f46f16286ab4c89e1a7c82f102315d",
+      "resume_sha256": "67c2736270c21b82f758d1747881bb68d8661e08f634c3b3613d28d2835314af",
+      "stages": [
+        "source",
+        "scenes",
+        "retrain",
+        "export",
+        "tool",
+        "parity",
+        "timing",
+        "score"
+      ],
+      "from_code_sha256": {
+        "source": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "scenes": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "retrain": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "export": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "tool": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "parity": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "timing": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "score": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127"
+      }
+    },
+    "flow_sha256": "23f8e6c88c1acc7ba57f9ae80415125baa73c29d9175b174d763dc887cbefde5",
+    "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "e2e2c6c4d83ea42b175d524a5de9fe5af2ce5eafd012f114c9e115cb8b347474",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "gpu_train.py",
+      "import_scan.py",
+      "pipeline.py",
+      "power_guard.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "4d2cdaa4a1c1371722ebbabf25a368f85d7374e0",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x209/bin/nosp_x209_many_copies.exe",
+        "sha256": "49c7fc2d19a239c7a0183c13a86f28de63f8918f58166f883daaabc7adfaa854",
+        "stage": "retrain"
+      },
+      {
+        "path": "build-variants/x209/bin/nosp_x209_many_copies.exe",
+        "sha256": "49c7fc2d19a239c7a0183c13a86f28de63f8918f58166f883daaabc7adfaa854",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x209/bin/nosp_x209_many_copies.exe",
+        "sha256": "49c7fc2d19a239c7a0183c13a86f28de63f8918f58166f883daaabc7adfaa854",
+        "stage": "parity"
+      },
+      {
+        "path": "build-variants/x209/bin/nosp_x209_many_copies.exe",
+        "sha256": "49c7fc2d19a239c7a0183c13a86f28de63f8918f58166f883daaabc7adfaa854",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "resumed",
+        "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "finished_utc": "2026-11-26T22:42:19+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
+        "cosmetic_reason": "summary stage only: the scored networks' hashes are recorded under the key the integrity check reads (model_sha256); no timed or gated number changes"
+      },
+      {
+        "name": "scenes",
+        "status": "resumed",
+        "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "finished_utc": "2026-11-26T22:42:28+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
+        "cosmetic_reason": "summary stage only: the scored networks' hashes are recorded under the key the integrity check reads (model_sha256); no timed or gated number changes"
+      },
+      {
+        "name": "retrain",
+        "status": "resumed",
+        "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "finished_utc": "2026-11-26T22:42:39+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
+        "cosmetic_reason": "summary stage only: the scored networks' hashes are recorded under the key the integrity check reads (model_sha256); no timed or gated number changes"
+      },
+      {
+        "name": "export",
+        "status": "resumed",
+        "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "finished_utc": "2026-11-26T22:42:39+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
+        "cosmetic_reason": "summary stage only: the scored networks' hashes are recorded under the key the integrity check reads (model_sha256); no timed or gated number changes"
+      },
+      {
+        "name": "tool",
+        "status": "resumed",
+        "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "finished_utc": "2026-11-26T22:42:39+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
+        "cosmetic_reason": "summary stage only: the scored networks' hashes are recorded under the key the integrity check reads (model_sha256); no timed or gated number changes"
+      },
+      {
+        "name": "parity",
+        "status": "resumed",
+        "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "finished_utc": "2026-11-26T22:43:01+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
+        "cosmetic_reason": "summary stage only: the scored networks' hashes are recorded under the key the integrity check reads (model_sha256); no timed or gated number changes"
+      },
+      {
+        "name": "timing",
+        "status": "resumed",
+        "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "finished_utc": "2026-11-26T23:28:49+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
+        "cosmetic_reason": "summary stage only: the scored networks' hashes are recorded under the key the integrity check reads (model_sha256); no timed or gated number changes"
+      },
+      {
+        "name": "score",
+        "status": "resumed",
+        "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "finished_utc": "2026-11-26T23:28:51+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
+        "cosmetic_reason": "summary stage only: the scored networks' hashes are recorded under the key the integrity check reads (model_sha256); no timed or gated number changes"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "d235c28a41c3f4c0acf815749ef61aaac4f46f16286ab4c89e1a7c82f102315d",
+        "resume_sha256": "67c2736270c21b82f758d1747881bb68d8661e08f634c3b3613d28d2835314af",
+        "finished_utc": "2026-11-26T23:30:12+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "scene size",
+      "criteria": [
+        {
+          "metric": "whole_med",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "whole_hi",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "live_med",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "live_hi",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every scene size",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 2,
+      "baseline": "whole (every copy drawn whole) and live (the scene's live culling: the per-object frustum test, and the frustum test plus the depth pyramid; the faster of the two per scene size), the same run and the same camera paths",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 27,
+      "min_seeds_full": 3,
+      "notes": "a size passes when the shared arm's frame time over each gated baseline has a median over paths below 1 and a 95 % bootstrap upper end below 1, worst of the 3 model seeds. The A/A control (whole_b against whole) gates the whole run (INCOMPLETE). Holes are reported, never a criterion.",
+      "describe": "every scene size: whole_med < 1 and whole_hi < 1 and live_med < 1 and live_hi < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 3
+    },
+    "predictions": [
+      {
+        "network": "04_export/T100k_1/seed1337_all.x149net",
+        "model_sha256": "f3c16afc80e69357c79067351ae4126b33cdd4971383a5095afc43e3e66a42dd"
+      },
+      {
+        "network": "04_export/T100k_1/seed2024_all.x149net",
+        "model_sha256": "67f8ea459e7710ba2cc7ba916d3d64e70632f112e98e59b2852c3ea5f85b92e9"
+      },
+      {
+        "network": "04_export/T100k_1/seed7_all.x149net",
+        "model_sha256": "acaea2f7b14edc18fcde7b3d0d49ef0a651f1a16290996285189eaf92db01d91"
+      }
+    ]
+  }
+}

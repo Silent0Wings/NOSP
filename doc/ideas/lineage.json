@@ -8,9 +8,9 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 195,
+  "ideas": 197,
   "roots": 51,
-  "variant_edges": 173,
+  "variant_edges": 176,
   "builds_on_edges": 122
  },
  "roots": [
@@ -3714,7 +3714,8 @@
     "build-168-scene-tables"
    ],
    "children": [
-    "175_scene_combined"
+    "175_scene_combined",
+    "209_many_copies_shared_cache_timed"
    ]
   },
   {
@@ -4352,7 +4353,9 @@
    "backlog": [
     "idea-200-many-copies-count"
    ],
-   "children": []
+   "children": [
+    "209_many_copies_shared_cache_timed"
+   ]
   },
   {
    "id": "201_rbf_tree_picker",
@@ -4415,6 +4418,49 @@
    ],
    "backlog": [
     "idea-207-tree-model-picker"
+   ],
+   "children": [
+    "208_picker_view_density"
+   ]
+  },
+  {
+   "id": "208_picker_view_density",
+   "number": 208,
+   "family": "gradient",
+   "summary": "A measurement: how the per-view tree picker improves when stored views are allowed closer to the test views (13, 9, 6.5, 4 and 2 degrees), for the stored-view table and a random forest. In idea 207 every picker, the table included, stayed about 12 points short of the perfect pick on the main mesh, with test views at least 13 degrees from any stored view.",
+   "parent": "207_tree_model_picker",
+   "parent_source": "abstract",
+   "parents": [
+    "207_tree_model_picker"
+   ],
+   "builds_on": [],
+   "status": "PASS",
+   "plans": [
+    "plan_207_tree_model_picker.md"
+   ],
+   "backlog": [
+    "idea-208-picker-view-density"
+   ],
+   "children": []
+  },
+  {
+   "id": "209_many_copies_shared_cache_timed",
+   "number": 209,
+   "family": "culling",
+   "summary": "The timed step of idea 200: hundreds of copies of one mesh, one shared cache of hide masks with a distance-aware zone, at most 16 network answers per frame, against drawing whole, live culling, a cache per copy and winner 168's tables. Idea 200 counted that a cache of hide masks leaves 1 to 3 % of the copies needing the network and that a distance-aware zone halves that.",
+   "parent": "200_many_copies_shared_onion",
+   "parent_source": "one_line",
+   "parents": [
+    "200_many_copies_shared_onion",
+    "168_scene_stored_tables"
+   ],
+   "builds_on": [],
+   "status": "PASS",
+   "plans": [
+    "plan_209_many_copies_shared_cache_timed.md"
+   ],
+   "backlog": [
+    "idea-209-many-copies-timed"
    ],
    "children": []
   }
@@ -5894,6 +5940,21 @@
    "from": "81_root_bvh_time_wider",
    "to": "207_tree_model_picker",
    "kind": "builds_on"
+  },
+  {
+   "from": "207_tree_model_picker",
+   "to": "208_picker_view_density",
+   "kind": "variant"
+  },
+  {
+   "from": "200_many_copies_shared_onion",
+   "to": "209_many_copies_shared_cache_timed",
+   "kind": "variant"
+  },
+  {
+   "from": "168_scene_stored_tables",
+   "to": "209_many_copies_shared_cache_timed",
+   "kind": "variant"
   }
  ],
  "fail_class_counts": {

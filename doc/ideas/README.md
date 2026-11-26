@@ -4,19 +4,19 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 195 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 197 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
 | Status | Ideas |
 |---|---|
-| PASS | 66 |
+| PASS | 68 |
 | FAIL | 92 |
 | INCOMPLETE | 19 |
 | NOT RUN | 14 |
 | NOT IMPLEMENTED | 4 |
 
-**0 of the 177 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 179 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -144,6 +144,7 @@ Which whole partitioning structure is cheapest per view or per cell, after the c
 | 19 | [_root_bvh_time_wider_turbo_confirm](../../playground/191_root_bvh_time_wider_turbo_confirm/README.md) | Idea 81 re-timed with the laptop in Turbo: the same tool, 26 meshes, picks and commands; only the power mode changes. | **PASS** (26/26 units), [graduated](../../winning_ideas/191_root_bvh_time_wider_turbo_confirm/GRADUATION.md) | not checked | [folder](../../playground/191_root_bvh_time_wider_turbo_confirm/) | [plan](../../.ignore/implementation/plan_191_root_bvh_time_wider_turbo_confirm.md) |
 | 18 | [_root_bvh_network_picker](../../playground/188_root_bvh_network_picker/README.md) | Winner 75's per-view tree picker replaced by a small network, tested where the nearest-view lookup leaves room: one small synthetic mesh. | **FAIL** (2/9 units) | not checked | [folder](../../playground/188_root_bvh_network_picker/) | [plan](../../.ignore/implementation/plan_188_root_bvh_network_picker.md) |
 | 20 | [_tree_model_picker](../../playground/207_tree_model_picker/README.md) | Random forest and boosted trees as the per-view tree picker, trained on the pick itself, against the stored-view table on fresh held-out views. | **FAIL** (4/9 units) | not checked | [folder](../../playground/207_tree_model_picker/) | [plan](../../.ignore/implementation/plan_207_tree_model_picker.md) |
+| 20 | [_picker_view_density](../../playground/208_picker_view_density/README.md) | A measurement: how the per-view tree picker improves when stored views are allowed closer to the test views (13, 9, 6.5, 4 and 2 degrees), for the stored-view table and a random forest. | **PASS** (9/9 units) | not checked | [folder](../../playground/208_picker_view_density/) | [plan](../../.ignore/implementation/plan_207_tree_model_picker.md) |
 | 20 | [_rbf_tree_picker](../../playground/201_rbf_tree_picker/README.md) | Idea 188's per-view tree picker with a radial basis network in place of the smooth network, on fresh held-out views. | **FAIL** (1/9 units) | not checked | [folder](../../playground/201_rbf_tree_picker/) | [plan](../../.ignore/implementation/plan_201_radial_basis_tree_picker.md) |
 
 ## kNN and the early CPU onion
@@ -263,6 +264,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 20 | [_many_copies_shared_onion](../../playground/200_many_copies_shared_onion/README.md) | Many copies of one mesh in a scene share one onion cache of per-part hide masks and one network; a count of the shared cache's hit rate and network calls against the number of copies. | **PASS** (9576/9576 units) | not checked | [folder](../../playground/200_many_copies_shared_onion/) | [plan](../../.ignore/implementation/plan_200_many_copies_shared_onion.md) |
 | 19 | [_growth_rule_small_meshes](../../playground/194_growth_rule_small_meshes/README.md) | On small moving meshes, rebuild only the subtrees whose box has grown (no network), against the engine rule that rebuilds the whole tree; a tree up to 2 % worse is accepted. | **FAIL** (0/1 units) | not checked | [folder](../../playground/194_growth_rule_small_meshes/) | [plan](../../.ignore/implementation/plan_194_growth_rule_small_meshes.md) |
 | 20 | [_growth_rule_five_percent](../../playground/205_growth_rule_five_percent/README.md) | Idea 194's no-network growth rule on small moving meshes with a 5 % tree-quality limit, its threshold calibrated on 32 paths, on freshly drawn meshes and new motion paths. | **PASS** (1/1 units), [graduated](../../winning_ideas/205_growth_rule_five_percent/GRADUATION.md) | not checked | [folder](../../playground/205_growth_rule_five_percent/) | [plan](../../.ignore/implementation/plan_194_growth_rule_small_meshes.md) |
+| 20 | [_many_copies_shared_cache_timed](../../playground/209_many_copies_shared_cache_timed/README.md) | The timed step of idea 200: hundreds of copies of one mesh, one shared cache of hide masks with a distance-aware zone, at most 16 network answers per frame, against drawing whole, live culling, a cache per copy and winner 168's tables. | **PASS** (2/2 units), [graduated](../../winning_ideas/209_many_copies_shared_cache_timed/GRADUATION.md) | not checked | [folder](../../playground/209_many_copies_shared_cache_timed/) | [plan](../../.ignore/implementation/plan_209_many_copies_shared_cache_timed.md) |
 | 19 | [_mip_residency_lookahead](../../playground/195_mip_residency_lookahead/README.md) | Idea 192's network with rules that cut its prefetch uploads: look-ahead voting on predicted views, hold, confident-only prefetch, averaged scores, level hysteresis, nearest level in place of a stall. A count first. | **PASS** (27/27 units) | not checked | [folder](../../playground/195_mip_residency_lookahead/) | [plan](../../.ignore/implementation/plan_195_mip_residency_lookahead_two_copies.md) |
 | 19 | [_mip_residency_fair_baseline](../../playground/196_mip_residency_fair_baseline/README.md) | Idea 192 re-timed against a previous-frame feedback baseline written for speed, with identical decisions. | **FAIL** (0/3 units) | not checked | [folder](../../playground/196_mip_residency_fair_baseline/) | [plan](../../.ignore/implementation/plan_196_mip_residency_fair_baseline.md) |
 | 19 | [_curved_statues_turbo_confirm](../../playground/190_curved_statues_turbo_confirm/README.md) | Winner 183 timed again with the laptop in Turbo: the same tool, meshes, views, trained fields and commands; only the power mode changes. | **PASS** (5/5 units), [graduated](../../winning_ideas/190_curved_statues_turbo_confirm/GRADUATION.md) | not checked | [folder](../../playground/190_curved_statues_turbo_confirm/) | [plan](../../.ignore/implementation/plan_190_curved_statues_turbo_confirm.md) |

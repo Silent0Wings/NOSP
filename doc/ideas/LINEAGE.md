@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 195 ideas, 51 roots, 173 variant edges, 122 builds-on edges.
+Counts: 197 ideas, 51 roots, 176 variant edges, 122 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -249,6 +249,8 @@ graph LR
   n201["201 rbf tree picker"]:::fail
   n205["205 growth rule five percent"]:::pass
   n207["207 tree model picker"]:::fail
+  n208["208 picker view density"]:::pass
+  n209["209 many copies shared cache timed"]:::pass
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -422,6 +424,9 @@ graph LR
   n188 --> n201
   n194 --> n205
   n188 --> n207
+  n207 --> n208
+  n200 --> n209
+  n168 --> n209
 ```
 
 ## Nodes
@@ -591,7 +596,7 @@ graph LR
 | 165 configurable onion cache | culling | PASS | 160 | 167, 172, 180 | Idea 160's onion cache made configurable: K anchors, zone size, an outer layer, linear or bucketed search, per-view or tour protocol, tuned on views apart from the held-out ones. The owner's idea: the onion as a configurable, tuned solution with spatial buckets, so a camera in one layer and quadrant searches only that area. |
 | 166 real scene harness | culling | PASS | 95 | 167, 168, 169, 171 | A real scene for the winners: 10, 40 and 160 instanced objects (2.3, 9.2 and 38 million triangles), seeded walk-through camera paths, per-object frustum and depth-pyramid baselines, and a control. Every winner so far was measured on one object with mostly smooth cameras. |
 | 167 scene visibility caches | culling | PASS | 166, 149, 160, 165 | 171, 200 | Idea 166's scene with idea 149's table (V3), idea 160's onion (V2) and idea 165's tuned onion (4 anchors, 4 degrees), one cache per object in its own frame; the network on a miss. The three visibility caches that won on one object are tested in the owner's real scene: 10, 40 and 160 instanced objects. |
-| 168 scene stored tables | culling | PASS | 145, 147, 166 | 175 | The stored tables of winners 145 and 147 used per object inside idea 166's scene: one table per mesh, looked up with the camera in the object's own frame; no network. Second group of the owner's real scene test. |
+| 168 scene stored tables | culling | PASS | 145, 147, 166 | 175, 209 | The stored tables of winners 145 and 147 used per object inside idea 166's scene: one table per mesh, looked up with the camera in the object's own frame; no network. Second group of the owner's real scene test. |
 | 169 scene shadow tables | culling | PASS | 166 | 175 | Shadow-caster tables per object in idea 166's scene under one far sun: each object draws into the sun's shadow map only the groups its table lists for the sun's direction in its own frame. Third group of the owner's real scene test. |
 | 171 scene visibility caches fixed | culling | PASS | 167, 149, 166 | 175 | Idea 167 rebuilt with its tool fault fixed: idea 149's three per-mesh caches (v3, v2, onion4) run per object of idea 166's scene and are judged apart against per-object frustum culling and draw-everything. Idea 167's pass was invalid: its cull pass read another mesh's part table for every object. |
 | 172 onscreen checks | culling | not run | 149, 160, 165 | - | An untimed check, in a copy, of what the cache winners 149, 160 and 165 and the scene harness's baselines really put on screen, against what their lists say. Idea 167 failed because its tool drew every object from another mesh's part table, which one-mesh self-checks could not see. |
@@ -619,10 +624,12 @@ graph LR
 | 194 growth rule small meshes | culling | FAIL | 184 | 205 | On small moving meshes, rebuild only the subtrees whose box has grown (no network), against the engine rule that rebuilds the whole tree; a tree up to 2 % worse is accepted. Idea 184's network lost, but its no-network growth rule was about 47 % faster than the engine rule on small meshes with a tree about 1 % worse. |
 | 195 mip residency lookahead | culling | PASS | 192 | - | Idea 192's network with rules that cut its prefetch uploads: look-ahead voting on predicted views, hold, confident-only prefetch, averaged scores, level hysteresis, nearest level in place of a stall. A count first. Idea 192 has fewer stalls than previous-frame feedback but prefetches 4 to 5 times more bytes, so with upload time counted it is slower. |
 | 196 mip residency fair baseline | culling | FAIL | 192 | - | Idea 192 re-timed against a previous-frame feedback baseline written for speed, with identical decisions. In idea 192's timed run the plan step cost more for the feedback baseline than for the learned arm on the same code (64-bit scores with many ties). |
-| 200 many copies shared onion | culling | PASS | 167 | - | Many copies of one mesh in a scene share one onion cache of per-part hide masks and one network; a count of the shared cache's hit rate and network calls against the number of copies. Ideas 167 and 171 gave every scene object its own cache. |
+| 200 many copies shared onion | culling | PASS | 167 | 209 | Many copies of one mesh in a scene share one onion cache of per-part hide masks and one network; a count of the shared cache's hit rate and network calls against the number of copies. Ideas 167 and 171 gave every scene object its own cache. |
 | 201 rbf tree picker | gradient | FAIL | 188 | - | Idea 188's per-view tree picker with a radial basis network in place of the smooth network, on fresh held-out views. Idea 188's network lost to a nearest-view table on 7 of 9 meshes because the best plane changes sharply from view to view. |
 | 205 growth rule five percent | culling | PASS | 194 | - | Idea 194's no-network growth rule on small moving meshes with a 5 % tree-quality limit, its threshold calibrated on 32 paths, on freshly drawn meshes and new motion paths. Idea 194 was 68 % faster than the engine rule on small meshes but its tree was 4.9 % worse, against a 2 % limit; its threshold had been calibrated on only 4 motion paths. |
-| 207 tree model picker | gradient | FAIL | 188 | - | Random forest and boosted trees as the per-view tree picker, trained on the pick itself, against the stored-view table on fresh held-out views. Ideas 188 and 201 tried to replace the stored-view table of winners 75 and 81 with smooth networks trained to predict costs, and lost. |
+| 207 tree model picker | gradient | FAIL | 188 | 208 | Random forest and boosted trees as the per-view tree picker, trained on the pick itself, against the stored-view table on fresh held-out views. Ideas 188 and 201 tried to replace the stored-view table of winners 75 and 81 with smooth networks trained to predict costs, and lost. |
+| 208 picker view density | gradient | PASS | 207 | - | A measurement: how the per-view tree picker improves when stored views are allowed closer to the test views (13, 9, 6.5, 4 and 2 degrees), for the stored-view table and a random forest. In idea 207 every picker, the table included, stayed about 12 points short of the perfect pick on the main mesh, with test views at least 13 degrees from any stored view. |
+| 209 many copies shared cache timed | culling | PASS | 200, 168 | - | The timed step of idea 200: hundreds of copies of one mesh, one shared cache of hide masks with a distance-aware zone, at most 16 network answers per frame, against drawing whole, live culling, a cache per copy and winner 168's tables. Idea 200 counted that a cache of hide masks leaves 1 to 3 % of the copies needing the network and that a distance-aware zone halves that. |
 
 ## Failures by class
 
