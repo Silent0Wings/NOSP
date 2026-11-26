@@ -1127,8 +1127,8 @@ int main(int argc, char** argv) {
             ExportInputs sahIn{};
             sahIn.triangles = tris;
             sahIn.objectBoxes = boxes;
-            sahIn.bucketSize = 8;
-            sahIn.maxDepth = 12;
+            sahIn.bucketSize = args.bucket;  // idea 72's default-sah member: config B (bucket 4, depth 48)
+            sahIn.maxDepth = 48;
             sahIn.binCount = args.bins;
             CountedTree sahTree;
             const ExportResult sr = BuildCountedSahTree(sahIn, sahTree);
