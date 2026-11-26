@@ -45,6 +45,7 @@ for _p in (SHARED, SCRIPTS):
 
 import flow_common as fc  # noqa: E402  (_shared, read only)
 import copies_core as CC  # noqa: E402  (this idea's pure helpers)
+import lod_core as LC  # noqa: E402  (this idea's second count: distance-aware zone, budget, rules)
 from gate_spec import Criterion, GateSpec  # noqa: E402  (_shared, pure)
 from pipeline import Context, Incomplete, Params, Pipeline, Stage  # noqa: E402  (_shared, read only)
 
@@ -62,12 +63,15 @@ GATE = (
     "calls, cache bytes, gaps, the holes table and the GPU times are reported in the detail and the key metrics and never "
     "decide the verdict. PASS means the count is valid, never a win. Tested for copies that are moved and rotated (and "
     "uniformly scaled in principle); no stretch (non-uniform scale), no deformation; idea 166's scene has no scaling "
-    "at all."
+    "at all. The second count's replays (distance-aware zone, and the budget runs) are checked by the same rules, and "
+    "the budget runs also by: answers per frame at most the budget, and fresh, answered, stale and unculled lookups "
+    "adding up to the kept copies every frame."
 )
 GATE_SPEC = GateSpec(
     quantifier="every", unit="run",
     criteria=(Criterion("pins_match", "==", 1), Criterion("finished", "==", 1),
-              Criterion("lookups_equal_kept", "==", 1), Criterion("hit_rate_in_unit", "==", 1)),
+              Criterion("lookups_equal_kept", "==", 1), Criterion("hit_rate_in_unit", "==", 1),
+              Criterion("answered_within_budget", "==", 1), Criterion("split_identity", "==", 1)),
     quantifier_phrase="for every run",
     min_units=1,
     model_scored=False,
@@ -828,7 +832,11 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
             "pins_match": 1.0 if ctx.out["pins_match"] else 0.0,
             "finished": float(r["finished"]), "lookups_equal_kept": float(r["lookups_equal_kept"]),
             "hit_rate_in_unit": float(r["hit_rate_in_unit"]),
+            "answered_within_budget": 1.0, "split_identity": 1.0,
         })
+    new_rows, new_planned = lod_gate_rows(ctx)
+    gate_rows += new_rows
+    expected += new_planned
     result = GATE_SPEC.evaluate(gate_rows, expected=expected)
     agg = aggregate(rows)
     gap_rows = gaps(agg)
@@ -978,6 +986,7 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
            "- Holes: a sample of hits (400 per single-mesh scene and zone); the truth is the mesh alone (idea 149's tool), "
            "not the scene with other objects; the sample is at unbounded capacity only.", "",
            "A passing validity gate means the count is valid. It never means that a method wins.", ""]
+    Ls += new_summary_sections(ctx)
     report = rep / "summary.md"
     report.write_text("\n".join(Ls), encoding="utf-8")
     (rep / "summary.json").write_text(json.dumps({
@@ -999,6 +1008,610 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
     return ctx.decide_gate(result, report="reports/summary.md", note=DECLARED)
 
 
+# -- second count (2026-11-26): distance-aware zone, inference budget, pixel-weighted holes ----------------------------
+# New stages and summary sections only: the first count's stages above are not changed.
+
+LC_SPO = float(CFG["lod"]["shells_per_octave"])
+
+
+def _div(a: float, b: float) -> float:
+    return float(a) / float(b) if b else 0.0
+
+
+def _pct(x: float) -> str:
+    return "n/a" if not math.isfinite(float(x)) else f"{100.0 * float(x):.1f} %"
+
+
+def _lod_grid() -> List[Dict[str, Any]]:
+    g = CFG["lod"]
+    out: List[Dict[str, Any]] = []
+    for d0 in g["d0"]:
+        for p in g["p"]:
+            for zmax in g["zmax"]:
+                for L in g["leave_scale"]:
+                    out.append({"z0": float(g["z0"]), "d0": float(d0), "p": float(p), "zmax": float(zmax),
+                                "L": float(L),
+                                "label": f"lod d0={float(d0):g} p={float(p):g} zmax={float(zmax):g} L={float(L):g}"})
+    return out
+
+
+def _fixed_arm(zone: float, L: float = 1.0) -> Dict[str, Any]:
+    """A constant zone: z0 = zmax = zone (the clamp is then constant), as in the first count."""
+    return {"z0": float(zone), "d0": 1.0, "p": 1.0, "zmax": float(zone), "L": float(L),
+            "label": f"fixed zone {float(zone):g} L={float(L):g}"}
+
+
+def _prep(sname: str, pname: str) -> Tuple[Dict[str, Any], np.ndarray, np.ndarray, np.ndarray]:
+    """Scene, object-frame eyes and directions (F, C, 3), and the frustum-kept mask (F, C) of one path."""
+    spec = scene_spec(sname)
+    sc = build_scene(sname)
+    R, t = CC.copy_frames(sc["M"])
+    eyes, dirs = path_xyz(spec["paths_from"], pname)
+    fr = CFG["frustum"]
+    kept = CC.frustum_kept(sc["centres"], sc["radius"], eyes, dirs, fovy_deg=float(fr["fovy_deg"]),
+                           aspect=float(fr["aspect"]), near=float(fr["near"]), far=float(fr["far"]))
+    return sc, CC.object_frame_eyes(eyes, R, t), CC.object_frame_dirs(dirs, R), kept
+
+
+def _arm_row(sname: str, sc: Dict[str, Any], pname: str, arm: Dict[str, Any], model: str, budget: Optional[int],
+             res: Dict[str, Any], F: int, kept_total: int) -> Dict[str, Any]:
+    cat = res["cat_tot"]
+    lookups = int(res["lookups"])
+    hits = int(cat[0] + cat[1])
+    hr = _div(hits, lookups)
+    st = res["stale_angles"]
+    sr = res["stale_runs"]
+    return {
+        "scene": sname, "copies": sc["copies"], "single_mesh": int(sc["single"]), "path": pname,
+        "setting": arm["label"], "z0": arm["z0"], "d0": arm["d0"], "p": arm["p"], "zmax": arm["zmax"],
+        "leave_scale": arm["L"], "capacity": "none", "model": model,
+        "budget": "none" if budget is None else int(budget),
+        "frames": res["frames"], "frustum_kept_lookups": kept_total, "lookups": lookups,
+        "fresh_held": int(cat[0]), "fresh_table": int(cat[1]), "hits": hits, "hit_rate": hr,
+        "answered": int(cat[2]), "stale": int(cat[3]), "unculled": int(cat[4]),
+        "fresh_share": hr, "answered_share": _div(cat[2], lookups), "stale_share": _div(cat[3], lookups),
+        "unculled_share": _div(cat[4], lookups),
+        "misses": res["misses"], "network_calls": res["network_calls"],
+        "calls_per_frame": _div(res["network_calls"], F), "max_calls_per_frame": res["max_calls_per_frame"],
+        "zero_call_frames": res["zero_call_frames"], "zero_call_share": _div(res["zero_call_frames"], F),
+        "entries_end": res["entries_end"], "cache_bytes_end": res["cache_bytes_end"],
+        "stale_angle_mean_deg": float(st.mean()) if st.size else 0.0,
+        "stale_angle_p95_deg": float(np.percentile(st, 95)) if st.size else 0.0,
+        "stale_frames_mean": float(sr.mean()) if sr.size else 0.0,
+        "stale_frames_p95": float(np.percentile(sr, 95)) if sr.size else 0.0,
+        "budget_violations": res["budget_violations"], "identity_violations": res["identity_violations"],
+        "lookups_equal_kept": int(lookups == kept_total), "hit_rate_in_unit": int(0.0 <= hr <= 1.0),
+        "finished": int(F == FRAMES and res["frames"] == FRAMES), "pins_match": 1,
+        "answered_within_budget": int(res["budget_violations"] == 0),
+        "split_identity": int(res["identity_violations"] == 0 and int(cat.sum()) == kept_total),
+    }
+
+
+def _write_rows(path: Path, rows: List[Dict[str, Any]]) -> None:
+    keys = list(rows[0].keys()) if rows else ["scene"]
+    with path.open("w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=keys)
+        w.writeheader()
+        for r in rows:
+            w.writerow(r)
+
+
+def body_count_lod(ctx: Context) -> Dict[str, Any]:
+    """The distance-aware zone grid, both cache models, every scene and path; no budget; unbounded capacity."""
+    grid = _lod_grid()
+    rows: List[Dict[str, Any]] = []
+    hist: Dict[str, Dict[int, int]] = {}
+    nearest: Dict[str, int] = {}
+    for sname in ctx.p["scenes"]:
+        for pname in ctx.p["paths"]:
+            sc, eo, do, kept = _prep(sname, pname)
+            F = eo.shape[0]
+            kept_total = int(kept.sum())
+            dist_u = np.linalg.norm(eo - sc["rig"][None], axis=2) / sc["unit"][None]
+            shells = np.floor(np.log2(np.maximum(dist_u, 1e-12)) * LC_SPO).astype(np.int64)[kept]
+            if shells.size:
+                vals, cnts = np.unique(shells, return_counts=True)
+                hh = hist.setdefault(sname, {})
+                for v, cc in zip(vals.tolist(), cnts.tolist()):
+                    hh[v] = hh.get(v, 0) + int(cc)
+                nearest[sname] = min(nearest.get(sname, 10 ** 9), int(vals.min()))
+            pre_cache: Dict[Tuple[float, float, float], Any] = {}  # keys per (d0, p, zmax), shared by L and model
+            for model in MODELS:
+                cache_of, parts = model_arrays(sc, model)
+                for arm in grid:
+                    zk = (arm["d0"], arm["p"], arm["zmax"])
+                    if zk not in pre_cache:
+                        pre_cache[zk] = LC.precompute_keys(eo, sc["rig"], sc["unit"], arm["z0"], arm["d0"],
+                                                           arm["p"], arm["zmax"], LC_SPO)
+                    res = LC.lod_replay(eo, kept, cache_of, sc["rig"], sc["unit"], parts, arm["z0"], arm["d0"],
+                                        arm["p"], arm["zmax"], LC_SPO, arm["L"], budget=None, capacity=None,
+                                        pre=pre_cache[zk])
+                    rows.append(_arm_row(sname, sc, pname, arm, model, None, res, F, kept_total))
+            print(f"  {sname} {pname}: {len(grid)} lod settings x 2 models", flush=True)
+    lod_path = ctx.stage_dir / "lod_rows.csv"
+    _write_rows(lod_path, rows)
+    shell_rows: List[Dict[str, Any]] = []
+    uniq = sorted({(a["d0"], a["p"], a["zmax"]) for a in grid})
+    for sname, hh in sorted(hist.items()):
+        total = float(sum(hh.values()))
+        for s in sorted(hh):
+            for d0, p, zmax in uniq:
+                z = float(LC.zone_of_shell(s, CFG["lod"]["z0"], d0, p, zmax, LC_SPO))
+                shell_rows.append({"scene": sname, "shell": s, "lower_edge_units": 2.0 ** (s / LC_SPO),
+                                   "share_of_kept_copies": hh[s] / total, "d0": d0, "p": p, "zmax": zmax,
+                                   "zone_deg": z})
+    shell_path = ctx.stage_dir / "lod_shell_table.csv"
+    if shell_rows:
+        _write_rows(shell_path, shell_rows)
+    return {"lod_rows": str(lod_path), "lod_shell_table": str(shell_path), "nearest_shell": nearest,
+            "lod_rows_n": len(rows)}
+
+
+def body_count_budget(ctx: Context) -> Dict[str, Any]:
+    """Fixed zone 2 and the best distance-aware setting, shared model, budgets None (unbudgeted), 1, 4, 16."""
+    z0 = float(CFG["lod"]["z0"])
+    nearest = {k: int(v) for k, v in ctx.out["nearest_shell"].items()}
+    key = "S640_T100k1" if "S640_T100k1" in nearest else "S10_T100k1"
+    if key not in nearest:
+        raise Incomplete("no nearest occupied shell for the choice of the distance-aware setting")
+    frozen_L = float(CFG["frozen_setting"]["leave_scale"])
+    lod_rows = [r for r in _read(ctx.out["lod_rows"]) if r["scene"] == key and r["model"] == "shared"
+                and float(r["leave_scale"]) == frozen_L]  # leave scale 1.2 rows are reported, not chosen
+    best = LC.choose_best(lod_rows, nearest[key], z0, LC_SPO)
+    best["scene_used"] = key
+    print(f"  choice of the distance-aware setting (made before any holes): {best['label']}; {best['rule']}; "
+          f"{best['candidates']} candidates; {best['calls_per_frame']:.3f} shared calls per frame at {key}; "
+          f"zone at the nearest occupied shell (shell {best['nearest_shell']}) = {best['zone_at_nearest']:g}", flush=True)
+    arms = [_fixed_arm(2.0), dict(best)]
+    budgets: List[Optional[int]] = [None] + [int(b) for b in CFG["budget"]["B"]]
+    rows: List[Dict[str, Any]] = []
+    groups: Dict[Tuple[str, str, str], Dict[str, Any]] = {}
+    for sname in ctx.p["scenes"]:
+        for pname in ctx.p["paths"]:
+            sc, eo, do, kept = _prep(sname, pname)
+            F = eo.shape[0]
+            kept_total = int(kept.sum())
+            cache_of, parts = model_arrays(sc, "shared")
+            for arm in arms:
+                for B in budgets:
+                    res = LC.lod_replay(eo, kept, cache_of, sc["rig"], sc["unit"], parts, arm["z0"], arm["d0"],
+                                        arm["p"], arm["zmax"], LC_SPO, arm["L"], budget=B, capacity=None)
+                    rows.append(_arm_row(sname, sc, pname, arm, "shared", B, res, F, kept_total))
+                    bl = "none" if B is None else str(int(B))
+                    g = groups.setdefault((sname, arm["label"], bl), {
+                        "frames": 0, "lookups": 0, "tot": np.zeros(5, np.int64), "calls": 0, "calls_max": 0,
+                        "angles": [], "runs": [], "shell": np.zeros((N_SHELL_OUT, 5), np.int64), "viol": 0,
+                        "ident": 0, "kept": 0})
+                    g["frames"] += F
+                    g["lookups"] += int(res["lookups"])
+                    g["tot"] += res["cat_tot"]
+                    g["calls"] += int(res["network_calls"])
+                    g["calls_max"] = max(g["calls_max"], int(res["max_calls_per_frame"]))
+                    g["angles"].append(res["stale_angles"])
+                    g["runs"].append(res["stale_runs"])
+                    g["shell"] += res["shell_cat"][:N_SHELL_OUT]
+                    g["viol"] += int(res["budget_violations"])
+                    g["ident"] += int(res["identity_violations"])
+                    g["kept"] += kept_total
+    # reconciliation: the unbudgeted fixed zone 2 arm against the first count's rows (not a gate)
+    first = [r for r in _read(ctx.out["count_rows"]) if r["model"] == "shared" and r["capacity"] == "none"
+             and float(r["zone_deg"]) == 2.0 and float(r["shells_per_octave"]) == 2.0 and float(r["leave_scale"]) == 1.0]
+    recon: Dict[str, Any] = {}
+    for sname in ctx.p["scenes"]:
+        g = groups.get((sname, _fixed_arm(2.0)["label"], "none"))
+        fr_rows = [r for r in first if r["scene"] == sname]
+        if g is None or not fr_rows:
+            continue
+        mine_h = int(g["tot"][0] + g["tot"][1])
+        mine_c = int(g["calls"])
+        first_h = sum(int(r["hits"]) for r in fr_rows)
+        first_c = sum(int(r["network_calls"]) for r in fr_rows)
+        recon[sname] = {"hits_mine": mine_h, "hits_first_count": first_h, "calls_mine": mine_c,
+                        "calls_first_count": first_c, "equal": bool(mine_h == first_h and mine_c == first_c)}
+    # parity: the unbudgeted fixed zone 2 replay must reproduce the first count's hits and calls in every scene
+    bad_parity = [s for s, v in recon.items() if not v["equal"]]
+    if bad_parity:
+        raise fc.StepFailed(f"lod replay differs from the first count in {bad_parity}: {recon}")
+    # summaries per group (budget summary, shell split)
+    sum_rows: List[Dict[str, Any]] = []
+    shell_rows2: List[Dict[str, Any]] = []
+    for (sname, arm_label, bl), g in sorted(groups.items()):
+        ang = np.concatenate(g["angles"]) if g["angles"] else np.zeros(0)
+        runs_a = np.concatenate(g["runs"]) if g["runs"] else np.zeros(0, np.int64)
+        lk = max(g["lookups"], 1)
+        sum_rows.append({
+            "scene": sname, "arm": arm_label, "budget": bl, "frames": g["frames"], "lookups": g["lookups"],
+            "answered_calls_per_frame": _div(g["calls"], g["frames"]), "max_calls_per_frame": g["calls_max"],
+            "fresh_share": _div(g["tot"][0] + g["tot"][1], lk), "answered_share": _div(g["tot"][2], lk),
+            "stale_share": _div(g["tot"][3], lk), "unculled_share": _div(g["tot"][4], lk),
+            "stale_angle_mean_deg": float(ang.mean()) if ang.size else 0.0,
+            "stale_angle_p95_deg": float(np.percentile(ang, 95)) if ang.size else 0.0,
+            "stale_frames_mean": float(runs_a.mean()) if runs_a.size else 0.0,
+            "stale_frames_p95": float(np.percentile(runs_a, 95)) if runs_a.size else 0.0,
+            "budget_violations": g["viol"], "identity_violations": g["ident"],
+        })
+        for s in range(N_SHELL_OUT):
+            tot = g["shell"][s]
+            n_s = int(tot.sum())
+            if n_s == 0:
+                continue
+            shell_rows2.append({"scene": sname, "arm": arm_label, "budget": bl, "shell": s - SHELL_OFF_OUT,
+                                "lower_edge_units": 2.0 ** ((s - SHELL_OFF_OUT) / LC_SPO), "lookups": n_s,
+                                "fresh_share": _div(tot[0] + tot[1], n_s), "answered_share": _div(tot[2], n_s),
+                                "stale_share": _div(tot[3], n_s), "unculled_share": _div(tot[4], n_s)})
+    rep_rows = rows
+    b_path = ctx.stage_dir / "budget_rows.csv"
+    _write_rows(b_path, rep_rows)
+    s_path = ctx.stage_dir / "budget_summary.csv"
+    _write_rows(s_path, sum_rows)
+    h_path = ctx.stage_dir / "budget_shell.csv"
+    _write_rows(h_path, shell_rows2)
+    return {"budget_rows": str(b_path), "budget_summary": str(s_path), "budget_shell": str(h_path),
+            "best_lod": best, "budget_reconcile": recon, "budget_rows_n": len(rep_rows)}
+
+
+N_SHELL_OUT = LC.N_SHELL
+SHELL_OFF_OUT = LC.SHELL_OFF
+
+
+def split_hole_sample_lod(total: int, n: int, seed: int) -> np.ndarray:
+    """Seeded sample without replacement of the served lookups (sorted positions). All when fewer than n."""
+    rng = np.random.default_rng(int(seed))
+    k = min(int(n), int(total))
+    if k <= 0:
+        return np.zeros(0, np.int64)
+    return np.sort(rng.choice(int(total), size=k, replace=False)).astype(np.int64)
+
+
+def body_holes_lod(ctx: Context) -> Dict[str, Any]:
+    """Pixel-weighted holes for the single-mesh scenes listed in holes_lod: four arms; served lookups only."""
+    try:
+        import torch  # lazy: this stage alone runs the network, on CUDA
+    except ImportError as exc:
+        raise Incomplete(f"torch is not importable ({exc}); the holes stage runs the network on CUDA only") from exc
+    if not torch.cuda.is_available():
+        raise Incomplete("CUDA is not visible to torch; the holes_lod stage runs the network on CUDA only (no CPU fallback)")
+    if not TOOL.is_file():
+        raise Incomplete(f"{CFG['tool']} is not built")
+    H = CFG["holes_lod"]
+    stage = ctx.stage_dir
+    best = dict(ctx.out["best_lod"])
+    B_arm = int(H["budget_B"])
+    arms: List[Tuple[str, Dict[str, Any], Optional[int]]] = [
+        ("fixed_zone_2", _fixed_arm(2.0), None),
+        ("fixed_zone_16", _fixed_arm(16.0), None),
+        ("best_lod", best, None),
+        (f"best_lod_budget_{B_arm}", best, B_arm),
+    ]
+    fc.run([TOOL, "--mode", "selfcheck"], log=stage / "selfcheck.log")
+    mesh_args = _mesh_args()
+    tinfo = _pool()[RIG_MESH]
+    rig_T = np.asarray(tinfo["rig_centre"], np.float64)
+    unit_T = float(tinfo["unit_radius"])
+    edges = tuple(float(v) for v in H["band_edges"])
+    band_names = list(H["band_names"])
+    if ctx.mode == "quick":
+        scenes = [s for s in ctx.p["scenes"] if scene_spec(s)["single"]][:1]
+        n_arm = int(ctx.p["holes_pairs"])
+    else:
+        scenes = [s for s in H["scenes"] if s in ctx.p["scenes"]]
+        n_arm = int(H["pairs_per_arm"])
+    if not scenes:
+        raise Incomplete("no holes_lod scene is in this run")
+    pairs: List[Dict[str, Any]] = []
+    poses: List[Tuple[np.ndarray, np.ndarray]] = []
+    pose_uid: Dict[Tuple[str, int, int, int], int] = {}
+    arm_info: Dict[Tuple[str, str], Dict[str, int]] = {}
+    spo = LC_SPO
+    for sname in scenes:
+        prepped = [_prep(sname, pname) for pname in ctx.p["paths"]]
+        sc = prepped[0][0]
+        cache_of, parts = model_arrays(sc, "shared")
+        for arm_name, arm, B in arms:
+            served: List[np.ndarray] = []
+            lookups_t = 0
+            unc_t = 0
+            for _s, eo, do, kept in prepped:
+                res = LC.lod_replay(eo, kept, cache_of, sc["rig"], sc["unit"], parts, arm["z0"], arm["d0"], arm["p"],
+                                    arm["zmax"], spo, arm["L"], budget=B, capacity=None, record=True)
+                ev = res["events"]
+                lookups_t += int(res["lookups"])
+                unc_t += int(res["cat_tot"][4])
+                served.append(ev[ev[:, 4] != 4])
+            counts = [len(x) for x in served]
+            offs = np.cumsum([0] + counts)
+            picks = split_hole_sample_lod(int(offs[-1]), n_arm, int(H["seed"]))
+            for g in picks.tolist():
+                pi = int(np.searchsorted(offs, g, side="right") - 1)
+                f, c, sf, scp, cat = (int(v) for v in served[pi][g - int(offs[pi])])
+                _s, eo, do, _k = prepped[pi]
+                ae = eo[f, c].copy()
+                ad = do[f, c].copy()
+                uk = (sname, pi, f, c)
+                if uk not in pose_uid:
+                    pose_uid[uk] = len(poses)
+                    poses.append((ae, ad))
+                dist_u = float(np.linalg.norm(ae - rig_T)) / unit_T
+                band = int(CC.band_of_distance(np.asarray([dist_u]), edges)[0])
+                pairs.append({"scene": sname, "arm": arm_name, "uid": pose_uid[uk], "band": band, "cat": cat,
+                              "s_eye": eo[sf, scp].copy(), "s_dir": do[sf, scp].copy()})
+            arm_info[(sname, arm_name)] = {"lookups": lookups_t, "unculled": unc_t, "served": int(offs[-1])}
+            print(f"  {sname} {arm_name}: {int(offs[-1])} served lookups, {len(picks)} sampled", flush=True)
+    if not poses:
+        raise Incomplete("no served lookup was sampled: holes_lod has nothing to compare")
+    csv_path = stage / "truth_poses_lod.csv"
+    with csv_path.open("w", encoding="utf-8") as fh:
+        fh.write("index,px,py,pz,tx,ty,tz,ux,uy,uz,fovy\n")
+        for i, (e, d) in enumerate(poses):
+            tg = e + d
+            fh.write(f"{i},{e[0]:.9g},{e[1]:.9g},{e[2]:.9g},{tg[0]:.9g},{tg[1]:.9g},{tg[2]:.9g},0,1,0,"
+                     f"{float(CFG['holes']['fovy_deg']):.9g}\n")
+    rows_path = stage / "truth_rows_lod.txt"
+    rows_path.write_text("".join(f"{i}\n" for i in range(len(poses))), encoding="utf-8")
+    fc.run([TOOL, "--mode", "labels", *_tool_common(mesh_args, rig_T, unit_T), "--poses", str(csv_path),
+            "--rows", str(rows_path), "--out", str(stage / "truth_lod")], log=stage / "truth_lod.log")
+    P = _parts_count(RIG_MESH)
+    raw = np.fromfile(stage / "truth_lod_counts.bin", np.uint32)
+    if raw.size != len(poses) * P:
+        raise fc.StepFailed(f"the tool wrote {raw.size} counts, expected {len(poses)} x {P}")
+    counts = raw.reshape(len(poses), P)
+    vis_all = counts > 0
+    V = _V()
+    parts_arr = V.read_parts(LABELS / RIG_MESH / "train_parts.bin")
+    pinned_parts = LABELS / RIG_MESH / "train_parts.bin"
+    truth_parts = stage / "truth_lod_parts.bin"  # written by the tool only when it writes a parts file
+    if truth_parts.is_file():
+        parts_check = {"written": True, "parts": truth_parts.stat().st_size // PART_RECORD_BYTES,
+                       "pinned_parts": P, "count_equal": truth_parts.stat().st_size == pinned_parts.stat().st_size,
+                       "bytes_equal": truth_parts.read_bytes() == pinned_parts.read_bytes()}
+    else:
+        parts_check = {"written": False}
+    nets = [_load_net(torch, int(s)) for s in CFG["holes"]["net_seeds"]]
+    acc: Dict[Tuple[str, str, str], Dict[str, float]] = {}
+    for start in range(0, len(pairs), 64):
+        chunk = pairs[start:start + 64]
+        geo = np.stack([V.features(parts_arr, p["s_eye"], p["s_dir"], rig_T, unit_T) for p in chunk]).astype(np.float32)
+        hidden = []
+        for t_net, zc, emb in nets:
+            X = np.concatenate([geo, np.broadcast_to(emb[None], (geo.shape[0],) + emb.shape)], axis=2).astype(np.float32)
+            hidden.append(cuda_logits(torch, t_net, X) < zc)
+        majority = np.sum(np.stack(hidden), axis=0) * 2 > len(nets)
+        for k, p in enumerate(chunk):
+            vis = vis_all[p["uid"]]
+            cnt = counts[p["uid"]].astype(np.int64)
+            wrong = majority[k] & vis
+            v_parts = float(vis.sum())
+            w_parts = float(wrong.sum())
+            v_px = float(cnt[vis].sum())
+            w_px = float(cnt[wrong].sum())
+            for grp in ("all", band_names[p["band"]]):
+                a = acc.setdefault((p["scene"], p["arm"], grp), {
+                    "pairs": 0.0, "lw_parts": [], "lv_parts": [], "lw_px": [], "lv_px": []})
+                a["pairs"] += 1
+                a["lw_parts"].append(w_parts)
+                a["lv_parts"].append(v_parts)
+                a["lw_px"].append(w_px)
+                a["lv_px"].append(v_px)
+    out_rows: List[Dict[str, Any]] = []
+    for (scene, arm_name, grp), a in sorted(acc.items()):
+        info = arm_info.get((scene, arm_name), {"lookups": 0, "unculled": 0, "served": 0})
+        out_rows.append({
+            "scene": scene, "arm": arm_name, "group": grp, "pairs": int(a["pairs"]),
+            "mean_wrong_share_parts": LC.mean_share(a["lw_parts"], a["lv_parts"]),
+            "mean_wrong_share_pixels": LC.mean_share(a["lw_px"], a["lv_px"]),
+            "pooled_pixel_share": LC.pooled_share(a["lw_px"], a["lv_px"]),
+            "pooled_part_share": LC.pooled_share(a["lw_parts"], a["lv_parts"]),
+            "arm_lookups": info["lookups"], "arm_served_share": _div(info["served"], info["lookups"]),
+            "arm_unculled_share": _div(info["unculled"], info["lookups"]),
+        })
+    holes_metrics = {f"{r['arm']}|{r['scene']}": r["pooled_pixel_share"] for r in out_rows if r["group"] == "all"}
+    h_path = stage / "holes_lod_rows.csv"
+    _write_rows(h_path, out_rows)
+    return {"holes_lod_rows": str(h_path), "holes_lod_pairs": len(pairs), "holes_lod_poses": len(poses),
+            "holes_lod_parts_check": parts_check, "holes_lod_metrics": holes_metrics}
+
+
+def lod_gate_rows(ctx: Context) -> Tuple[List[Dict[str, Any]], int]:
+    """Validity rows of the new replays (the same criteria as the first count, plus the budget checks)."""
+    rows: List[Dict[str, Any]] = []
+    pins = 1.0 if ctx.out["pins_match"] else 0.0
+    for tag, path in (("lod", ctx.out["lod_rows"]), ("budget", ctx.out["budget_rows"])):
+        for r in _read(path):
+            rows.append({
+                "unit": f"{tag}/{r['scene']}/{r['path']}/{r['setting']}/budget {r['budget']}/{r['model']}",
+                "pins_match": pins, "finished": float(r["finished"]),
+                "lookups_equal_kept": float(r["lookups_equal_kept"]),
+                "hit_rate_in_unit": float(r["hit_rate_in_unit"]),
+                "answered_within_budget": float(r["answered_within_budget"]),
+                "split_identity": float(r["split_identity"]),
+            })
+    n_scene_paths = len(ctx.p["scenes"]) * len(ctx.p["paths"])
+    planned = n_scene_paths * len(_lod_grid()) * len(MODELS) + n_scene_paths * 2 * (1 + len(CFG["budget"]["B"]))
+    return rows, planned
+
+
+def new_summary_sections(ctx: Context) -> List[str]:
+    """The three new summary sections, each with one plain sentence on the effect and a 'what this does not say' line."""
+    lod = _read(ctx.out["lod_rows"])
+    bsum = _read(ctx.out["budget_summary"])
+    bshell = _read(ctx.out["budget_shell"])
+    holes = _read(ctx.out["holes_lod_rows"])
+    best = ctx.out["best_lod"]
+    first = _read(ctx.out["count_rows"])
+    lines: List[str] = []
+    summ: Dict[str, Any] = {"best_lod": best, "budget_reconcile": ctx.out.get("budget_reconcile", {})}
+
+    def pool(rows: List[Dict[str, str]], keyf: Callable[[Dict[str, str]], Optional[str]]) -> Dict[Tuple[str, str], Dict[str, float]]:
+        out: Dict[Tuple[str, str], Dict[str, float]] = {}
+        for r in rows:
+            k = keyf(r)
+            if k is None:
+                continue
+            a = out.setdefault(k, {"lookups": 0.0, "hits": 0.0, "calls": 0.0, "frames": 0.0, "zero": 0.0,
+                                   "entries": 0.0, "bytes": 0.0, "n": 0.0})
+            a["lookups"] += float(r["lookups"])
+            a["hits"] += float(r["hits"])
+            a["calls"] += float(r["network_calls"])
+            a["frames"] += float(r["frames"])
+            a["zero"] += float(r["zero_call_frames"])
+            a["entries"] += float(r["entries_end"])
+            a["bytes"] += float(r["cache_bytes_end"])
+            a["n"] += 1.0
+        return out
+
+    def first_key(r: Dict[str, str]) -> Optional[str]:
+        if r["model"] != "shared" or r["capacity"] != "none" or float(r["shells_per_octave"]) != 2.0:
+            return None
+        if float(r["zone_deg"]) not in (2.0, 16.0):
+            return None
+        return f"fixed zone {float(r['zone_deg']):g} L={float(r['leave_scale']):g}"
+
+    def lod_key(r: Dict[str, str]) -> Optional[str]:
+        return r["setting"] if r["model"] == "shared" else None
+
+    fa = pool(first, lambda r: (r["scene"], first_key(r)) if first_key(r) else None)
+    la = pool(lod, lambda r: (r["scene"], lod_key(r)) if lod_key(r) else None)
+    best_label = best["label"]
+    scenes_all = sorted({k[0] for k in fa} | {k[0] for k in la})
+
+    def stats(a: Dict[str, float]) -> Tuple[float, float, float, float, float]:
+        return (_div(a["hits"], a["lookups"]), _div(a["calls"], a["frames"]), _div(a["zero"], a["frames"]),
+                _div(a["entries"], a["n"]), _div(a["bytes"], a["n"]) / 1.0e6)
+
+    ns = ctx.out.get("nearest_shell", {}).get("S640_T100k1")
+    ns_txt = (f"the nearest occupied shell at S640 is {int(ns)} (lower edge {2.0 ** (int(ns) / LC_SPO):.2f} units)"
+              if ns is not None else "no nearest occupied shell was recorded")
+    lines += [f"Choice: {best['candidates']} of the 12 settings at leave scale 1.0 keep the zone at the nearest occupied "
+              f"shell at z0 (the rule); {ns_txt}. The choice uses leave scale 1.0 only, like the fixed zones.", "",
+              "## Distance-aware zone", "",
+              "Shared model, shells 2.0, unbounded capacity, every path pooled per scene. Fixed zones 2 and 16 degrees "
+              "are read from the first count (not recomputed). Best = " + best["label"] + " (" + RULE_SHORT + ").", "",
+              "| scene | arm | hit rate | network calls per frame | share of frames with no call | entries (mean per "
+              "path) | cache MB (mean per path) |", "|---|---|---:|---:|---:|---:|---:|"]
+    for s in scenes_all:
+        arms_here = [("fixed zone 2 degrees L=1", fa.get((s, "fixed zone 2 L=1"))),
+                     ("fixed zone 16 degrees L=1", fa.get((s, "fixed zone 16 L=1"))),
+                     (f"best distance-aware ({best['label']})", la.get((s, best_label)))]
+        for lab, a in arms_here:
+            if a is None:
+                continue
+            h, c, z, e, m = stats(a)
+            lines.append(f"| {s} | {lab} | {_pct(h)} | {c:.2f} | {_pct(z)} | {e:.0f} | {m:.2f} |")
+    f2 = fa.get(("S640_T100k1", "fixed zone 2 L=1"))
+    bs = la.get(("S640_T100k1", best_label))
+    if f2 and bs:
+        c2, cb = stats(f2)[1], stats(bs)[1]
+        h2, hb = stats(f2)[0], stats(bs)[0]
+        lines += ["", f"At S640 the best distance-aware setting needs {cb:.2f} network calls per frame against {c2:.2f} "
+                  f"for the fixed 2 degree zone ({_pct(_div(c2 - cb, c2))} fewer), with a hit rate of {_pct(hb)} against "
+                  f"{_pct(h2)}."]
+        summ["S640_calls_fixed2"] = c2
+        summ["S640_calls_best"] = cb
+    lines += ["", "Distribution of copies by distance shell and the zone each shell gets (S640, best setting and zone 2):", ""]
+    if ctx.out.get("lod_shell_table"):
+        for r in _read(ctx.out["lod_shell_table"]):
+            if r["scene"] == "S640_T100k1" and float(r["d0"]) == float(best["d0"]) and float(r["p"]) == float(best["p"]) \
+                    and float(r["zmax"]) == float(best["zmax"]):
+                lines.append(f"- shell {r['shell']} (lower edge {float(r['lower_edge_units']):.2f} units): "
+                             f"{_pct(float(r['share_of_kept_copies']))} of kept copies, zone {float(r['zone_deg']):g} "
+                             f"degrees (fixed 2 degrees: 2).")
+    lines += ["", "What this does not say: no frame time; uniform scale only, no stretch, no deformation; the cache "
+              "stops at the mask, and the network was trained for 1.6 to 9.5 units.", ""]
+
+    # budget
+    lines += ["## Inference budget with priority by screen size", "",
+              "Shared model. Per frame at most B network answers; misses ranked by screen size (largest first). Unanswered "
+              "misses are served stale (held entry) or unculled (no mask). Budget none = the unbudgeted run of the same setting. "
+              "Stale frames count kept frames only (frames in which the copy is in view).",
+              "", "| scene | arm | budget | answered calls per frame (max) | fresh share | answered this frame share | "
+              "stale share | unculled share | stale angle mean / p95 (deg) | stale frames mean / p95 |",
+              "|---|---|---|---:|---:|---:|---:|---:|---:|---:|"]
+    for r in bsum:
+        if r["scene"] not in ("S160_T100k1", "S640_T100k1"):
+            continue
+        lines.append(f"| {r['scene']} | {r['arm']} | {r['budget']} | {float(r['answered_calls_per_frame']):.2f} "
+                     f"({r['max_calls_per_frame']}) | {_pct(r['fresh_share'])} | {_pct(r['answered_share'])} | "
+                     f"{_pct(r['stale_share'])} | "
+                     f"{_pct(r['unculled_share'])} | {float(r['stale_angle_mean_deg']):.2f} / "
+                     f"{float(r['stale_angle_p95_deg']):.2f} | {float(r['stale_frames_mean']):.2f} / "
+                     f"{float(r['stale_frames_p95']):.2f} |")
+    bsel = {(r["arm"], r["budget"]): r for r in bsum if r["scene"] == "S640_T100k1"}
+    bb = bsel.get((best_label, "4"))
+    bn = bsel.get((best_label, "none"))
+    bf = bsel.get((_fixed_arm(2.0)["label"], "none"))
+    if bb and bn and bf:
+        lines += ["", f"At S640 with 4 answers per frame, the best distance-aware setting serves {_pct(bb['fresh_share'])} of "
+                  f"its lookups fresh (unbudgeted: {_pct(bn['fresh_share'])}; fixed zone 2 unbudgeted: "
+                  f"{_pct(bf['fresh_share'])}), with {_pct(bb['stale_share'])} stale and {_pct(bb['unculled_share'])} unculled.",
+                  f"Fresh {_pct(bb['fresh_share'])} + answered this frame {_pct(bb['answered_share'])} + stale "
+                  f"{_pct(bb['stale_share'])} + unculled {_pct(bb['unculled_share'])} = "
+                  f"{_pct(bb['fresh_share'] + bb['answered_share'] + bb['stale_share'] + bb['unculled_share'])}; "
+                  "an answered miss gets a fresh mask in the same frame."]
+        summ["S640_budget4_fresh"] = float(bb["fresh_share"])
+    near_far = [r for r in bshell if r["scene"] == "S640_T100k1" and r["arm"] == best_label and r["budget"] == "4"]
+    if near_far:
+        lines += ["", "Priority by distance at S640 (best setting, budget 4): fresh share by distance shell, near first:", ""]
+        for r in sorted(near_far, key=lambda x: float(x["lower_edge_units"])):
+            lines.append(f"- shell {r['shell']} (lower edge {float(r['lower_edge_units']):.2f} units): {int(r['lookups'])} "
+                         f"lookups, fresh {_pct(r['fresh_share'])}, stale {_pct(r['stale_share'])}, unculled "
+                         f"{_pct(r['unculled_share'])}")
+    rec = ctx.out.get("budget_reconcile", {})
+    if rec:
+        ok = all(v.get("equal") for v in rec.values())
+        lines += ["", f"Check: the unbudgeted fixed zone 2 run reproduces the first count's hits and calls: "
+                  f"{'yes, in every scene' if ok else 'NO: see summary.json'}."]
+    lines += ["", "What this does not say: no frame time; uniform scale only, no stretch, no deformation; the network was "
+              "trained for 1.6 to 9.5 units; a stale mask is the mask of an earlier eye, and its error is not measured here.", ""]
+
+    # holes
+    lines += ["## Holes weighted by screen pixels", "",
+              "Single-mesh scenes; served lookups only (fresh and stale; unculled copies carry no mask). Truth: idea 149's "
+              "tool renders the mesh alone at the copy's actual eye (1024 by 1024 image, 45 degree field), so a pixel is a "
+              "pixel of that image. Pooled = sum of wrongly hidden pixels over the sum of visible pixels.", "",
+              "| scene | arm | group | pairs | mean wrong share of visible parts | mean wrong share of visible pixels | "
+              "pooled screen-weighted pixel share | served share of lookups | unculled share |",
+              "|---|---|---|---:|---:|---:|---:|---:|---:|"]
+    for r in holes:
+        lines.append(f"| {r['scene']} | {r['arm']} | {r['group']} | {r['pairs']} | {_pct(r['mean_wrong_share_parts'])} | "
+                     f"{_pct(r['mean_wrong_share_pixels'])} | {_pct(r['pooled_pixel_share'])} | "
+                     f"{_pct(r['arm_served_share'])} | {_pct(r['arm_unculled_share'])} |")
+    hsel = {(r["arm"], r["group"]): r for r in holes if r["scene"] == "S640_T100k1"}
+    hb = hsel.get((f"best_lod_budget_{int(CFG['holes_lod']['budget_B'])}", "all"))
+    h2 = hsel.get(("fixed_zone_2", "all"))
+    hbest = hsel.get(("best_lod", "all"))
+    if hb and h2:
+        extra = f", against {_pct(hbest['pooled_pixel_share'])} unbudgeted for the best setting" if hbest else ""
+        lines += ["", f"At S640, the pooled screen-weighted share of wrongly hidden pixels is "
+                  f"{_pct(hb['pooled_pixel_share'])} with a budget of 4 answers per frame, against "
+                  f"{_pct(h2['pooled_pixel_share'])} for the fixed 2 degree zone{extra}."]
+        summ["S640_holes_pooled_budget4"] = float(hb["pooled_pixel_share"])
+        summ["S640_holes_pooled_fixed2"] = float(h2["pooled_pixel_share"])
+    lines += ["", "What this does not say: no frame time; uniform scale only, no stretch, no deformation; the sample is 400 "
+              "served lookups per arm and scene (unculled lookups are not in the pooled figure, their share is reported); "
+              "the network was trained for 1.6 to 9.5 units, and the near band below 4 units and the far band above 9.5 "
+              "units are reported as they are.", ""]
+    # headline numbers for the verdict's key metrics (S640, shared model)
+    s2 = fa.get(("S640_T100k1", "fixed zone 2 L=1"))
+    s16 = fa.get(("S640_T100k1", "fixed zone 16 L=1"))
+    sb = la.get(("S640_T100k1", best_label))
+    for tag, a in (("fixed2", s2), ("fixed16", s16), ("best", sb)):
+        if a:
+            ctx.metrics[f"calls_per_frame_S640_{tag}"] = float(stats(a)[1])
+    hm = ctx.out.get("holes_lod_metrics") or {}
+    for tag, arm in (("fixed2", "fixed_zone_2"), ("fixed16", "fixed_zone_16"), ("best", "best_lod")):
+        v = hm.get(f"{arm}|S640_T100k1")
+        if v is not None and math.isfinite(float(v)):
+            ctx.metrics[f"pooled_pixel_wrong_share_S640_{tag}"] = float(v)
+    if bb:
+        ctx.metrics["stale_share_S640_best_B4"] = float(bb["stale_share"])
+        ctx.metrics["unculled_share_S640_best_B4"] = float(bb["unculled_share"])
+    (ctx.root / "reports" / "summary_second_count.json").write_text(json.dumps(summ, indent=2, default=float),
+                                                                    encoding="utf-8")
+    return lines
+
+
+RULE_SHORT = "fewest shared calls per frame at S640 with the zone at the nearest occupied shell still 2 degrees; ties to the smaller zmax"
+
 # -- wiring -----------------------------------------------------------------------------------------------------------
 
 PARAMS = Params(
@@ -1014,6 +1627,9 @@ STAGES = [
     _stage("count", body_count, "cache replay for every scene, path, setting (48) and cache model"),
     _stage("holes", body_holes, "a seeded sample of served masks against idea 149's tool at the actual eye (reported)"),
     _stage("gpu_infer", body_gpu_infer, "torch CUDA time for batch sizes 1, 4, 16, 64 (reported)"),
+    _stage("count_lod", body_count_lod, "distance-aware zone grid (24 settings), both models, every scene and path"),
+    _stage("count_budget", body_count_budget, "per-frame answer budget (1, 4, 16) for fixed zone 2 and the best distance-aware setting"),
+    _stage("holes_lod", body_holes_lod, "pixel-weighted holes for S160 and S640: four arms, served lookups, CUDA network, tool truth (reported)"),
     _stage("summary", body_summary, "validity gate, aggregate and gap tables, go / stop read-out, summary.md"),
 ]
 PIPE = Pipeline(IDEA, gate=GATE, params=PARAMS, stages=STAGES, gate_spec=GATE_SPEC, timed_stages=["gpu_infer"])
