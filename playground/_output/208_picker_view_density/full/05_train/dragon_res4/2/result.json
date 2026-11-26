@@ -1,0 +1,205 @@
+{
+ "chosen_setting_index": 5,
+ "chosen_setting": {
+  "n_estimators": 64,
+  "max_depth": 8,
+  "min_samples_leaf": 4,
+  "max_features": null
+ },
+ "grid": [
+  {
+   "setting": {
+    "n_estimators": 64,
+    "max_depth": 8,
+    "min_samples_leaf": 1,
+    "max_features": "sqrt"
+   },
+   "inner_ratio_by_seed": {
+    "1337": 0.9631977211649453,
+    "2024": 0.9630709393921151,
+    "7": 0.9630572343738787
+   },
+   "inner_mean": 0.9631086316436464,
+   "nodes_mean": 28942.666666666668
+  },
+  {
+   "setting": {
+    "n_estimators": 64,
+    "max_depth": 8,
+    "min_samples_leaf": 1,
+    "max_features": null
+   },
+   "inner_ratio_by_seed": {
+    "1337": 0.9618373635243407,
+    "2024": 0.9618747935464811,
+    "7": 0.9622581614138731
+   },
+   "inner_mean": 0.961990106161565,
+   "nodes_mean": 28514.666666666668
+  },
+  {
+   "setting": {
+    "n_estimators": 64,
+    "max_depth": 8,
+    "min_samples_leaf": 2,
+    "max_features": "sqrt"
+   },
+   "inner_ratio_by_seed": {
+    "1337": 0.9631902682828521,
+    "2024": 0.9631273328503153,
+    "7": 0.9631118888272772
+   },
+   "inner_mean": 0.9631431633201482,
+   "nodes_mean": 27148.666666666668
+  },
+  {
+   "setting": {
+    "n_estimators": 64,
+    "max_depth": 8,
+    "min_samples_leaf": 2,
+    "max_features": null
+   },
+   "inner_ratio_by_seed": {
+    "1337": 0.9618374877390382,
+    "2024": 0.9618473421052571,
+    "7": 0.9620928316885011
+   },
+   "inner_mean": 0.9619258871775989,
+   "nodes_mean": 27462.666666666668
+  },
+  {
+   "setting": {
+    "n_estimators": 64,
+    "max_depth": 8,
+    "min_samples_leaf": 4,
+    "max_features": "sqrt"
+   },
+   "inner_ratio_by_seed": {
+    "1337": 0.9631790061547759,
+    "2024": 0.9629066861944912,
+    "7": 0.9630593874286589
+   },
+   "inner_mean": 0.9630483599259754,
+   "nodes_mean": 24324.666666666668
+  },
+  {
+   "setting": {
+    "n_estimators": 64,
+    "max_depth": 8,
+    "min_samples_leaf": 4,
+    "max_features": null
+   },
+   "inner_ratio_by_seed": {
+    "1337": 0.9621660769419373,
+    "2024": 0.9618604674550536,
+    "7": 0.9623892078894152
+   },
+   "inner_mean": 0.9621385840954687,
+   "nodes_mean": 25214.0
+  },
+  {
+   "setting": {
+    "n_estimators": 64,
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "max_features": "sqrt"
+   },
+   "inner_ratio_by_seed": {
+    "1337": 0.9617873050095648,
+    "2024": 0.9620928316849473,
+    "7": 0.9622602730585222
+   },
+   "inner_mean": 0.9620468032510114,
+   "nodes_mean": 326084.0
+  },
+  {
+   "setting": {
+    "n_estimators": 64,
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "max_features": null
+   },
+   "inner_ratio_by_seed": {
+    "1337": 0.9619797135248621,
+    "2024": 0.961792853257536,
+    "7": 0.9619447263924623
+   },
+   "inner_mean": 0.9619057643916201,
+   "nodes_mean": 268782.6666666667
+  },
+  {
+   "setting": {
+    "n_estimators": 64,
+    "max_depth": null,
+    "min_samples_leaf": 2,
+    "max_features": "sqrt"
+   },
+   "inner_ratio_by_seed": {
+    "1337": 0.9621962196974597,
+    "2024": 0.962056436789333,
+    "7": 0.962274102294541
+   },
+   "inner_mean": 0.9621755862604445,
+   "nodes_mean": 163714.0
+  },
+  {
+   "setting": {
+    "n_estimators": 64,
+    "max_depth": null,
+    "min_samples_leaf": 2,
+    "max_features": null
+   },
+   "inner_ratio_by_seed": {
+    "1337": 0.9618335956765934,
+    "2024": 0.9619458029271205,
+    "7": 0.9618409243437177
+   },
+   "inner_mean": 0.9618734409824773,
+   "nodes_mean": 154710.0
+  },
+  {
+   "setting": {
+    "n_estimators": 64,
+    "max_depth": null,
+    "min_samples_leaf": 4,
+    "max_features": "sqrt"
+   },
+   "inner_ratio_by_seed": {
+    "1337": 0.9622231742816462,
+    "2024": 0.9623128158646803,
+    "7": 0.9624862609505564
+   },
+   "inner_mean": 0.9623407503656276,
+   "nodes_mean": 81272.0
+  },
+  {
+   "setting": {
+    "n_estimators": 64,
+    "max_depth": null,
+    "min_samples_leaf": 4,
+    "max_features": null
+   },
+   "inner_ratio_by_seed": {
+    "1337": 0.9618086699389311,
+    "2024": 0.96202186371244,
+    "7": 0.9621775875047638
+   },
+   "inner_mean": 0.962002707052045,
+   "nodes_mean": 80408.66666666667
+  }
+ ],
+ "refit_inner_ratio_by_seed": {
+  "1337": 0.9621660769419373,
+  "2024": 0.9618604674550536,
+  "7": 0.9623892078894152
+ },
+ "refit_nodes_by_seed": [
+  25194,
+  25212,
+  25236
+ ],
+ "cpu_s": 58.40625,
+ "fit_rows": 5358,
+ "inner_rows": 186,
+ "fresh_rows": 216
+}
