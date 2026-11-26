@@ -1,18 +1,18 @@
 {
   "idea": "209_many_copies_shared_cache_timed",
-  "verdict": "FAIL",
-  "exit_code": 4,
+  "verdict": "PASS",
+  "exit_code": 0,
   "gate": "DECLARED by the owner (plan 209 section 8, 2026-11-26): for every scene size (single-mesh S160 and S640 of T100k_1), the whole frame time of arm shared is below each gated baseline, separately: whole (every copy drawn whole, one DrawElements per copy) and live (the scene's live culling: the per-object frustum test, and the frustum test plus the depth pyramid; the faster of the two per scene size). The 95 % bootstrap upper end over whole camera paths below 1, worst of the 3 model seeds. METHOD (main session's addition): the cached arms are primed (the frames before each sample are replayed untimed, timing.prime_frames = 64: the steady state of a running application); the cold figure is reported. per_copy, shared_fixed2, shared_old_net and tables_168 are reported against shared. Holes are reported only.",
-  "passed": 1,
+  "passed": 2,
   "total": 2,
   "key_metrics": {},
   "mode": "full",
   "dataset": null,
   "report": "09_summary/summary.md",
-  "detail": "every scene size must satisfy whole_med < 1 and whole_hi < 1 and live_med < 1 and live_hi < 1: 1/2 pass; gate: shared against whole and live at every scene size",
-  "finished_utc": "2026-11-26T22:23:19+00:00",
+  "detail": "every scene size must satisfy whole_med < 1 and whole_hi < 1 and live_med < 1 and live_hi < 1: 2/2 pass; gate: shared against whole and live at every scene size",
+  "finished_utc": "2026-11-26T23:28:58+00:00",
   "provenance": {
-    "flow_sha256": "46d52229f4d77b54fcabfc3446bfa4197bbb0467eabe650f58afb3b26b5222af",
+    "flow_sha256": "c9264af9b6251b138be9069388ea97b45226930d74a00c518922908ecb4969fe",
     "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
     "imported_sha256": {},
     "shared_scoped_sha256": "e2e2c6c4d83ea42b175d524a5de9fe5af2ce5eafd012f114c9e115cb8b347474",
@@ -27,7 +27,7 @@
       "stages.py",
       "thermal.py"
     ],
-    "git_commit": "d7e7d4727d091c03d130dba580bf048daacf610f",
+    "git_commit": "9717043ea0fea53ed9d6cb8cf55b361e7095f8f5",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -56,22 +56,22 @@
     "binaries": [
       {
         "path": "build-variants/x209/bin/nosp_x209_many_copies.exe",
-        "sha256": "7b486ef879092080da88d2a2d919299e5fcbd3722f287fd449aeb731e73c6c1b",
+        "sha256": "49c7fc2d19a239c7a0183c13a86f28de63f8918f58166f883daaabc7adfaa854",
         "stage": "retrain"
       },
       {
         "path": "build-variants/x209/bin/nosp_x209_many_copies.exe",
-        "sha256": "7b486ef879092080da88d2a2d919299e5fcbd3722f287fd449aeb731e73c6c1b",
+        "sha256": "49c7fc2d19a239c7a0183c13a86f28de63f8918f58166f883daaabc7adfaa854",
         "stage": "tool"
       },
       {
         "path": "build-variants/x209/bin/nosp_x209_many_copies.exe",
-        "sha256": "7b486ef879092080da88d2a2d919299e5fcbd3722f287fd449aeb731e73c6c1b",
+        "sha256": "49c7fc2d19a239c7a0183c13a86f28de63f8918f58166f883daaabc7adfaa854",
         "stage": "parity"
       },
       {
         "path": "build-variants/x209/bin/nosp_x209_many_copies.exe",
-        "sha256": "7b486ef879092080da88d2a2d919299e5fcbd3722f287fd449aeb731e73c6c1b",
+        "sha256": "49c7fc2d19a239c7a0183c13a86f28de63f8918f58166f883daaabc7adfaa854",
         "stage": "timing"
       }
     ],
@@ -79,65 +79,65 @@
       {
         "name": "source",
         "status": "ran",
-        "code_sha256": "a62bbbb2bbf36a39e434300e393becf0f992f8459e704efff7c2f427d95a3060",
-        "resume_sha256": "a1153de7a4cc90075cee6e0fdf07a80f9c996fc4773682e551af7868cce16b06",
-        "finished_utc": "2026-11-26T22:16:12+00:00"
+        "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
+        "finished_utc": "2026-11-26T22:42:19+00:00"
       },
       {
         "name": "scenes",
         "status": "ran",
-        "code_sha256": "a62bbbb2bbf36a39e434300e393becf0f992f8459e704efff7c2f427d95a3060",
-        "resume_sha256": "a1153de7a4cc90075cee6e0fdf07a80f9c996fc4773682e551af7868cce16b06",
-        "finished_utc": "2026-11-26T22:16:16+00:00"
+        "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
+        "finished_utc": "2026-11-26T22:42:28+00:00"
       },
       {
         "name": "retrain",
         "status": "ran",
-        "code_sha256": "a62bbbb2bbf36a39e434300e393becf0f992f8459e704efff7c2f427d95a3060",
-        "resume_sha256": "a1153de7a4cc90075cee6e0fdf07a80f9c996fc4773682e551af7868cce16b06",
-        "finished_utc": "2026-11-26T22:16:25+00:00"
+        "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
+        "finished_utc": "2026-11-26T22:42:39+00:00"
       },
       {
         "name": "export",
         "status": "ran",
-        "code_sha256": "a62bbbb2bbf36a39e434300e393becf0f992f8459e704efff7c2f427d95a3060",
-        "resume_sha256": "a1153de7a4cc90075cee6e0fdf07a80f9c996fc4773682e551af7868cce16b06",
-        "finished_utc": "2026-11-26T22:16:25+00:00"
+        "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
+        "finished_utc": "2026-11-26T22:42:39+00:00"
       },
       {
         "name": "tool",
         "status": "ran",
-        "code_sha256": "a62bbbb2bbf36a39e434300e393becf0f992f8459e704efff7c2f427d95a3060",
-        "resume_sha256": "a1153de7a4cc90075cee6e0fdf07a80f9c996fc4773682e551af7868cce16b06",
-        "finished_utc": "2026-11-26T22:16:26+00:00"
+        "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
+        "finished_utc": "2026-11-26T22:42:39+00:00"
       },
       {
         "name": "parity",
         "status": "ran",
-        "code_sha256": "a62bbbb2bbf36a39e434300e393becf0f992f8459e704efff7c2f427d95a3060",
-        "resume_sha256": "a1153de7a4cc90075cee6e0fdf07a80f9c996fc4773682e551af7868cce16b06",
-        "finished_utc": "2026-11-26T22:16:42+00:00"
+        "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
+        "finished_utc": "2026-11-26T22:43:01+00:00"
       },
       {
         "name": "timing",
         "status": "ran",
-        "code_sha256": "a62bbbb2bbf36a39e434300e393becf0f992f8459e704efff7c2f427d95a3060",
-        "resume_sha256": "a1153de7a4cc90075cee6e0fdf07a80f9c996fc4773682e551af7868cce16b06",
-        "finished_utc": "2026-11-26T22:23:12+00:00"
+        "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
+        "finished_utc": "2026-11-26T23:28:49+00:00"
       },
       {
         "name": "score",
         "status": "ran",
-        "code_sha256": "a62bbbb2bbf36a39e434300e393becf0f992f8459e704efff7c2f427d95a3060",
-        "resume_sha256": "a1153de7a4cc90075cee6e0fdf07a80f9c996fc4773682e551af7868cce16b06",
-        "finished_utc": "2026-11-26T22:23:12+00:00"
+        "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
+        "finished_utc": "2026-11-26T23:28:51+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
-        "code_sha256": "a62bbbb2bbf36a39e434300e393becf0f992f8459e704efff7c2f427d95a3060",
-        "resume_sha256": "a1153de7a4cc90075cee6e0fdf07a80f9c996fc4773682e551af7868cce16b06",
-        "finished_utc": "2026-11-26T22:23:12+00:00"
+        "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+        "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
+        "finished_utc": "2026-11-26T23:28:51+00:00"
       }
     ],
     "gate_spec": {
@@ -172,7 +172,7 @@
       "baseline": "whole (every copy drawn whole) and live (the scene's live culling: the per-object frustum test, and the frustum test plus the depth pyramid; the faster of the two per scene size), the same run and the same camera paths",
       "baseline_nested": false,
       "model_scored": true,
-      "min_views_full": 4,
+      "min_views_full": 27,
       "min_seeds_full": 3,
       "notes": "a size passes when the shared arm's frame time over each gated baseline has a median over paths below 1 and a 95 % bootstrap upper end below 1, worst of the 3 model seeds. The A/A control (whole_b against whole) gates the whole run (INCOMPLETE). Holes are reported, never a criterion.",
       "describe": "every scene size: whole_med < 1 and whole_hi < 1 and live_med < 1 and live_hi < 1"
