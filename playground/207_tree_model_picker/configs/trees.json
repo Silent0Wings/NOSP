@@ -1,0 +1,291 @@
+{
+  "_comment": "Idea 207, random forest and boosted trees as the per-view tree picker (idea 201's flow with the radial basis network replaced by tree models). Trees are fitted in the TABULAR environment (tabular_python: scikit-learn 1.6.1, LightGBM 4.6.0); the flow runs under the standard interpreter. Pins are sha256 of every file read from another idea or from another idea's stage; they are EMPTY here and the main session fills them. An empty pin ends the run INCOMPLETE. Meshes, rays, bucket, bins, ct, ci and the kNN grid are idea 75's and idea 188's (copied values).",
+  "tabular_python": "tools/tabular/.venv/Scripts/python.exe",
+  "meshes": {
+    "high_depth_complexity": {
+      "path": "assets/models/high_depth_complexity.obj.txt",
+      "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8"
+    },
+    "elongated_diagonal": {
+      "path": "assets/models/elongated_diagonal.obj.txt",
+      "sha256": "27054315dd4443b34ea9357d8908c983362d2ac1bbcc20942efa7ce33c129419"
+    },
+    "ellipsoid_cluster": {
+      "path": "assets/models/ellipsoid_cluster.obj.txt",
+      "sha256": "df22af448905169039904b8efa040e5126faee18e33a6227766d1302d47b239d"
+    },
+    "curved_torus": {
+      "path": "assets/models/curved_torus.obj.txt",
+      "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+    },
+    "suzane_lvl_1": {
+      "path": "assets/canonical/suzane_lvl_1.obj",
+      "sha256": "07449af5bf9dd0712e545fac4f7fa52f68b89a6f71b92a0b29d17dcfabb68d49"
+    },
+    "bunny": null,
+    "dragon_res4": {
+      "path": "external/3d/dragon_res4.obj.txt",
+      "sha256": "11a9ab798e58bed0fca93b9f64968fde9fc98961293a8c33762cc8f026456313"
+    },
+    "dragon_res3": {
+      "path": "external/3d/dragon_res3.obj.txt",
+      "sha256": "125311bc4a43e5c7c0ff1693e692727283674d8d06af5a72c11d54507baf9eed"
+    },
+    "crytek_sponza": {
+      "path": "external/downloads/crytek_sponza/unpacked/sponza.obj",
+      "sha256": "dc9d77fa783772e92f47e67ddef8344858fa14e224711b5dd7d39f7db7042493"
+    }
+  },
+  "triangles": {
+    "high_depth_complexity": 192,
+    "elongated_diagonal": 260,
+    "ellipsoid_cluster": 720,
+    "curved_torus": 768,
+    "suzane_lvl_1": 1968,
+    "bunny": 4968,
+    "dragon_res4": 11102,
+    "dragon_res3": 47794,
+    "crytek_sponza": 262000
+  },
+  "rays": 64,
+  "bucket": 4,
+  "bins": 16,
+  "ct": 1.0,
+  "ci": 1.2,
+  "upstream_72_dir": "playground/_output/72_baseline_panel/full/02_measure",
+  "stored_75_dir": "winning_ideas/_output/75_root_split_bvh_index/full/02_measure",
+  "planes_75_dir": "winning_ideas/_output/75_root_split_bvh_index/full/02_measure",
+  "record_81_dir": "winning_ideas/_output/81_root_bvh_time_wider/full",
+  "tool_188": "build-variants/x188/bin/nosp_x188_pick.exe",
+  "tool_207": "build-variants/x207/bin/nosp_x207_tree_time.exe",
+  "inputs_188": {
+    "_comment": "Idea 188's own outputs, read only: dense_dir holds <mesh>/dense.npz (188's dense stage); train_dir holds selection.json and model_A_1337.npz per mesh (188's stored network). Set to the full run's folders; every file read is pinned.",
+    "dense_dir": "playground/_output/188_root_bvh_network_picker/full/04_dense",
+    "train_dir": "playground/_output/188_root_bvh_network_picker/full/05_train"
+  },
+  "inputs_201": {
+    "_comment": "Idea 201's outputs, read only. fresh_dir/<mesh>/fresh.npz: its fresh held-out directions (key_direction, read as the directions to keep 2 degrees from; the list is state.json outputs.fresh_cap.fresh). model_dir/<mesh>/model_K256_s1337.npz: its stored radial basis network (K chosen by 201 at 256, seed 1337), a fixed REFERENCE arm on the new views.",
+    "fresh_dir": "playground/_output/201_rbf_tree_picker/full/02_fresh_cap",
+    "model_dir": "playground/_output/201_rbf_tree_picker/full/03_train",
+    "model_K": 256,
+    "model_seed": 1337
+  },
+  "frozen": {
+    "claim_mesh": "high_depth_complexity",
+    "knn75_ratio": 0.944338,
+    "oracle_ratio": 0.846421,
+    "tolerance": 1e-06
+  },
+  "pins": {
+    "playground/56_classifier_vs_sah/scripts/classifier_core.py": "1a6034337ab47667a3757a9244d29889dcb44f7242671c8426b5e8f48e40edd9",
+    "playground/69_classifier_onion_cache/scripts/cache_core.py": "6ded01f3e06bb639ede56fd2a3cb36782e956a15d571c681a5495cdf1079e1ce",
+    "playground/73_direction_distance_table/scripts/bar_core.py": "8bae8f06c89f9cb11f320501508cdf234009aac7bb68478759017126d75eabbc",
+    "playground/76_fair_knn_lookup/scripts/knn_core.py": "d8989d4122f6d4b0f5a79bed99271c49658723133e94e586c9593acf0a13a8b6",
+    "playground/75_root_split_bvh_index/scripts/root_core.py": "ceda20b76b82a454f92b6c2b5e6707575aa2846a2cab2717eab27be6f1d76e47",
+    "playground/188_root_bvh_network_picker/scripts/picker_core.py": "f4f32ee3b6ba2c8d1575675adf587b1b8b51d71a0d8194d67478df2658a39f0e",
+    "playground/188_root_bvh_network_picker/scripts/native_infer.py": "bbb42384ff3dbca30e61dadb0046158be712d07542aaa4f734dc37f2d4274ddd",
+    "playground/188_root_bvh_network_picker/scripts/train_picker.py": "2d12ce097d022b373debaabd4ce1a5ebf1c321da6facb647a90c4b4e275d932c",
+    "build-variants/x188/bin/nosp_x188_pick.exe": "06e9a5e19c504f1095ee1d3cbfe76709189d27c34d0d7c76ae5cfb1a3f3b6d05",
+    "build-variants/x207/bin/nosp_x207_tree_time.exe": "ef3fe9b49ada5abfd71a725c4b0a411b268e950589576118fe6a2ed7b1f9d3a0",
+    "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/bunny/joined.npz": "e0d6d26bbbc863d10d45737afcfdf80d5547f0e86c425e4325d5df4ce878f495",
+    "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/elongated_diagonal/joined.npz": "45f59633d61a83c591cb500a8ee88296310cf24a0e23a268a5534665da6fb27f",
+    "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/ellipsoid_cluster/joined.npz": "0248681df2be9ec999099d0c51c2db3bf6bac5742a48e2f667a619d30d00e446",
+    "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/curved_torus/joined.npz": "e532041bc9b79fd295d6241f0b33a3c99e088850bec89711333d73c3cd184ac2",
+    "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/suzane_lvl_1/joined.npz": "4fef9e459d98184058382fce531ce391dcf75c5f3d73643600eed4e0a75c1e3a",
+    "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/dragon_res4/joined.npz": "70d4b8e4b73bce1b095e2bcb71d365e3a4089864dd0a71f22c920f00b893ad86",
+    "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/dragon_res3/joined.npz": "e625db009a26b8ed67c4804fb27d1d3f625b46396aea7e1c5256843845278bc9",
+    "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/crytek_sponza/joined.npz": "e630f2c98d693562bb7a2b6e3cc943dcd64ae8e476d248078732b923f1df1cf6",
+    "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/high_depth_complexity/joined.npz": "e0ecaf15e6bc1c327ddb285db28ec8596b4fa71ce1db9c5a0dc554489ff6e960",
+    "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/bunny/x75_planes.csv": "6114bd138d25025c215a9c58e85cad730f958b18b15503cb44d5434702fcd2e7",
+    "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/elongated_diagonal/x75_planes.csv": "4316f5c1cf909e7cde292e1fbc31a754d9543231575494a54b4588173cfad7cc",
+    "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/ellipsoid_cluster/x75_planes.csv": "87c202c9acac6d4d72ba24fc5ebc9592e8f50a4cd01196b8f83fa5439c659c23",
+    "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/curved_torus/x75_planes.csv": "8f765b9c901f6156225fe5d5297230451b9bb1c9a74a3a7e83370efd60fbe351",
+    "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/suzane_lvl_1/x75_planes.csv": "de91cf0ba3bc49d1bf4c2401231ceb1f519eeda8a351153865568464fa1de1b0",
+    "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/dragon_res4/x75_planes.csv": "3da9e973cfec1f7e1d74c08be4caf6f5b0086ad230be2669e25e86f8c8d140f8",
+    "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/dragon_res3/x75_planes.csv": "34b59c05dc8d1a770ecd17a2f3a96ccfc7923fdf35793f713027bb7d106f52db",
+    "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/crytek_sponza/x75_planes.csv": "fd39b09d1ea8dda07019c31ab9c13e834e51744d8c06dbbf4cb47ce37255a006",
+    "winning_ideas/_output/75_root_split_bvh_index/full/02_measure/high_depth_complexity/x75_planes.csv": "731868663045e32b4b27f909a63e16dd368e17cc7b2811c2939da4cb7af1c748",
+    "playground/_output/72_baseline_panel/full/02_measure/bunny/poses.csv": "682ba49bfa0d447360bfed5a340a0a842fe86230fd54511d7edc7775a76bde91",
+    "playground/_output/72_baseline_panel/full/02_measure/crytek_sponza/poses.csv": "4f14898de88056f82273313c58e6fd657fc53a34cdb08bb78b7d369a92a624a7",
+    "playground/_output/72_baseline_panel/full/02_measure/curved_torus/poses.csv": "d6d42b73723077e10cbb9fdca9b17593eea81d68a5299afca014acad780973c0",
+    "playground/_output/72_baseline_panel/full/02_measure/dragon_res3/poses.csv": "890b9cc4bf31b1c0049df06cec957a682d9844ce0b145b91ffada77475739b39",
+    "playground/_output/72_baseline_panel/full/02_measure/dragon_res4/poses.csv": "6c740100e3db1586c09c2f755ea4ed5aded09589c6a5ac41decc6079ce0443ec",
+    "playground/_output/72_baseline_panel/full/02_measure/ellipsoid_cluster/poses.csv": "d7f7b58629b465b938851a7e20d77c920499b4bbf5319bbd2bce4b289410d661",
+    "playground/_output/72_baseline_panel/full/02_measure/elongated_diagonal/poses.csv": "58aa9a544eeab7fddd0d6fbc16e7ba47f9ced98a3438be08535128bca83dd42f",
+    "playground/_output/72_baseline_panel/full/02_measure/high_depth_complexity/poses.csv": "445ccd585e1f931162d643859f1564f383a379891ad346a0b012431c33fe336a",
+    "playground/_output/72_baseline_panel/full/02_measure/suzane_lvl_1/poses.csv": "017c9dcc5708ca5439e1b830b1f4e5ae63897d7b98633a4ae6a7bc583495861a",
+    "playground/_output/188_root_bvh_network_picker/full/04_dense/bunny/dense.npz": "d4429b49dabf4936d935fcc597dca7b64887651eb0205f4a32021ea095e47683",
+    "playground/_output/188_root_bvh_network_picker/full/04_dense/crytek_sponza/dense.npz": "07c8b438bebedc5d690862b16842f4e5b31eaa3143b453309df374e96aec1ffa",
+    "playground/_output/188_root_bvh_network_picker/full/04_dense/curved_torus/dense.npz": "494a375e625ca1d6ac5881b4a8f6df7f5169b1605141e851a431354bc7b607b4",
+    "playground/_output/188_root_bvh_network_picker/full/04_dense/dragon_res3/dense.npz": "c0cc871dbada8b4603b920d430c0ce8754b6d99b0b28d547cf5e8b751859f2d0",
+    "playground/_output/188_root_bvh_network_picker/full/04_dense/dragon_res4/dense.npz": "c5d2a45bdb97c70746972ada4a6a842d6ddcb64d4c51637aa9e7684e55cfffc1",
+    "playground/_output/188_root_bvh_network_picker/full/04_dense/ellipsoid_cluster/dense.npz": "c2426ebf8f02043542b19c756c815d90f8060b2b46840d07227d9a3a33fc7982",
+    "playground/_output/188_root_bvh_network_picker/full/04_dense/elongated_diagonal/dense.npz": "a9a991c82e82867e9afcca0f197176fec24ed22c28612087b521db46759b4a1b",
+    "playground/_output/188_root_bvh_network_picker/full/04_dense/high_depth_complexity/dense.npz": "62f59cc212c7e2ab2910dad13808e51c006fbaf4c94fbbabce822210efb05ecf",
+    "playground/_output/188_root_bvh_network_picker/full/04_dense/suzane_lvl_1/dense.npz": "a7f1346f229a978ae608aec992d1f32cdd361888978ce98708d918225124070c",
+    "playground/_output/188_root_bvh_network_picker/full/05_train/selection.json": "f6b4256b39882c32c400dc83040b70aad3862991f5460e84d6cc83d8c8c15fde",
+    "playground/_output/188_root_bvh_network_picker/full/05_train/bunny/model_A_1337.npz": "a2c2c084d33dd40ba9f9ea5819fd1b5bfd5cf8520e581e5bb88b80796ab1c0d7",
+    "playground/_output/188_root_bvh_network_picker/full/05_train/crytek_sponza/model_A_1337.npz": "d478229cfffcacc03dc243053cf0aa76938e8ec9da5c7627e43bc68a62827956",
+    "playground/_output/188_root_bvh_network_picker/full/05_train/curved_torus/model_A_1337.npz": "3513b0abab1fa80bc6c55d561a76f52d6cc00ce6b2dd2b79d570bc8e0b1fba18",
+    "playground/_output/188_root_bvh_network_picker/full/05_train/dragon_res3/model_A_1337.npz": "86e0167cd8d42f0a4d5ea2b8bf62e5b89b18aae11965da0448f402ee614addc5",
+    "playground/_output/188_root_bvh_network_picker/full/05_train/dragon_res4/model_A_1337.npz": "f4088a527ea513ea88a94911b305de6e0b9919e654a1d8db9f0fe6b81eaf3006",
+    "playground/_output/188_root_bvh_network_picker/full/05_train/ellipsoid_cluster/model_A_1337.npz": "bcacf390123a76d1a637f3bc6909d9c90f169003516d980672ab74116f9924e9",
+    "playground/_output/188_root_bvh_network_picker/full/05_train/elongated_diagonal/model_A_1337.npz": "5c9992618fe80701a9cc77b6ee902bc90f5c4a641bb6c9d0903b1510505c5203",
+    "playground/_output/188_root_bvh_network_picker/full/05_train/high_depth_complexity/model_A_1337.npz": "30ac2db1905bdd768e1c16f6089f3bae6585dd4c1d6c080882a8a34628f556ba",
+    "playground/_output/188_root_bvh_network_picker/full/05_train/suzane_lvl_1/model_A_1337.npz": "2e750265301a61b250076ae2d3e30d87ed1a9814ec33f410622af443ae4e2081",
+    "playground/_output/201_rbf_tree_picker/full/02_fresh_cap/bunny/fresh.npz": "4e74be9eb9325eaa41d762a45ddff9721bf918c85b2093ef52038b183bbb1cca",
+    "playground/_output/201_rbf_tree_picker/full/02_fresh_cap/crytek_sponza/fresh.npz": "37e7d3a99ee63a3857fb78581e90cd91c9f6d29637aacc9108fbe2962b3ecf82",
+    "playground/_output/201_rbf_tree_picker/full/02_fresh_cap/curved_torus/fresh.npz": "c2e44825287774e9b001f0592e5f4be77895e4ae773bf5403f26e23d33da2729",
+    "playground/_output/201_rbf_tree_picker/full/02_fresh_cap/dragon_res3/fresh.npz": "82e17a333bf2cabc432561cc4a544559212e05c5507537af67c18da86bd8395c",
+    "playground/_output/201_rbf_tree_picker/full/02_fresh_cap/dragon_res4/fresh.npz": "87d4ff20cf73c7effa463c2736a7813c237e494253c747fb3b7630c5ca935fac",
+    "playground/_output/201_rbf_tree_picker/full/02_fresh_cap/ellipsoid_cluster/fresh.npz": "0d5c7f8d0e10b01f7b14bc2161f4d4e755aaf8b6d85b1ff145dd26b971df6000",
+    "playground/_output/201_rbf_tree_picker/full/02_fresh_cap/elongated_diagonal/fresh.npz": "694a1e08928e29578e0157e5220e15da1e0edd9f08816eb0469833d2aea9347d",
+    "playground/_output/201_rbf_tree_picker/full/02_fresh_cap/high_depth_complexity/fresh.npz": "21560db7daed504302dec37d8a09f916b7071a32ce5ec625479a8e1144b6a1e2",
+    "playground/_output/201_rbf_tree_picker/full/02_fresh_cap/suzane_lvl_1/fresh.npz": "8412d058aa39020da62c08f09fd78dd3f5f8b1110975431accc852e3da8ea078",
+    "playground/_output/201_rbf_tree_picker/full/03_train/bunny/model_K256_s1337.npz": "b49e4708e1c15b4e90a77c7054fcac776ef038d9b807b6704f805d785e604ec4",
+    "playground/_output/201_rbf_tree_picker/full/03_train/crytek_sponza/model_K256_s1337.npz": "0cb6e84928ef8f683395a7759cde7cda65e8c7ae8976efc3e401574518d5807b",
+    "playground/_output/201_rbf_tree_picker/full/03_train/curved_torus/model_K256_s1337.npz": "15a8d376abb4c881c0add956c9333848f4c04006d651708c49558ff8ee173803",
+    "playground/_output/201_rbf_tree_picker/full/03_train/dragon_res3/model_K256_s1337.npz": "c3da3bd2de9897c84999b625cdb5ef2866d58882af4ce4b89a94e62b82a174c2",
+    "playground/_output/201_rbf_tree_picker/full/03_train/dragon_res4/model_K256_s1337.npz": "929c240d23623c2c97dcfe6db19be1325cac9dc77ad4d5da6d48a60eefc4230a",
+    "playground/_output/201_rbf_tree_picker/full/03_train/ellipsoid_cluster/model_K256_s1337.npz": "5ce6126db2ec0545bd3c45b26c5aca7a7d3d258318225f31f9f40d7cf4d2dfb3",
+    "playground/_output/201_rbf_tree_picker/full/03_train/elongated_diagonal/model_K256_s1337.npz": "d44ac931351abbcbe63db5c8f770afed8ef2e3984de22dcebce1c91530d38a6c",
+    "playground/_output/201_rbf_tree_picker/full/03_train/high_depth_complexity/model_K256_s1337.npz": "e30bd6c54ed3069124d02cf2b7e580696eb2b4d553ed83172b6b80105f3e7123",
+    "playground/_output/201_rbf_tree_picker/full/03_train/suzane_lvl_1/model_K256_s1337.npz": "3f89a933038fc4f6ff4d536ab76a1e77da682e6d1c5b3c3c6a566492b3f7d465"
+  },
+  "fresh": {
+    "directions": 36,
+    "seed": 20261127,
+    "min_gap_deg": 2.0,
+    "cap_unit_y": 0.7,
+    "max_tries": 200000,
+    "_comment": "Fresh held-out cap directions: unit y > 0.7 (the cap rule); at least min_gap_deg from every old cap direction of idea 188, from every fresh direction idea 201 read, and from each other; at least the per-mesh guard angle (the closest training direction to any cap direction) from every training and dense direction. Counted with 188's tool, without the cap-poses argument."
+  },
+  "seeds": [
+    1337,
+    2024,
+    7
+  ],
+  "arms": [
+    "rf_pick",
+    "rf_cost",
+    "gbt_pick",
+    "gbt_rerank"
+  ],
+  "fit": {
+    "mesh_timeout_s": 900,
+    "_comment": "Per-mesh limit for scripts/fit_trees.py. Grids: rf_pick 12 settings, rf_cost 4, gbt_pick 8 (n_estimators 100 only), gbt_rerank 8: 32 settings x 3 seeds = 96 grid fits, plus 4 arms x 3 seeds = 12 refits of the chosen settings: 108 fits per mesh, 972 in all. Single fits take 3 to 9 s (auditor's measurement), so one mesh is about 108 x 6 s = 650 s on average, inside the 900 s limit."
+  },
+  "linear": {
+    "ridge": 0.001
+  },
+  "knn_grid": {
+    "k": [
+      1,
+      3,
+      5,
+      9,
+      15
+    ],
+    "beta": [
+      0.5,
+      1.0,
+      2.0,
+      "same_shell"
+    ],
+    "lam": [
+      0.0,
+      0.5,
+      2.0,
+      8.0
+    ]
+  },
+  "mlp188": {
+    "_comment": "Idea 188's configs, copied for the feature kinds. The stored network is the one 188's selection.json chose.",
+    "seeds": [
+      1337,
+      2024,
+      7
+    ],
+    "configs": [
+      {
+        "name": "A",
+        "features": "dir_logr",
+        "learning_rate": 0.003
+      },
+      {
+        "name": "B",
+        "features": "dir_logr",
+        "learning_rate": 0.001
+      },
+      {
+        "name": "C",
+        "features": "dir_logr_sh2",
+        "learning_rate": 0.003
+      },
+      {
+        "name": "D",
+        "features": "dir_logr_sh2",
+        "learning_rate": 0.001
+      },
+      {
+        "name": "E",
+        "features": "dir_logr_ff",
+        "learning_rate": 0.003
+      },
+      {
+        "name": "F",
+        "features": "dir_logr_ff",
+        "learning_rate": 0.001
+      }
+    ]
+  },
+  "bootstrap": {
+    "resamples": 10000,
+    "seed": 20261125,
+    "level": 0.95
+  },
+  "gate": {
+    "gap_closed_min": 0.3,
+    "no_harm_max": 0.002,
+    "min_meshes": 9
+  },
+  "agreement_min": 0.99,
+  "native_ratio_tolerance": 0.0005,
+  "latency_repeat": 3,
+  "quick_meshes": 3,
+  "stage_limits": {
+    "pins": {
+      "estimate_s": 60,
+      "timeout_s": 300
+    },
+    "fresh_cap": {
+      "estimate_s": 600,
+      "timeout_s": 1800
+    },
+    "train": {
+      "estimate_s": 2700,
+      "timeout_s": 9000,
+      "_comment": "Estimate 2700 s: nine meshes at about 650 s each from 108 fits per mesh at 3 to 9 s per fit (auditor's measurement), a planned figure, not a full-run timing. The timeout (9000 s) is 3.3 times the estimate; a slower real run ends INCOMPLETE and the estimate is raised."
+    },
+    "small": {
+      "estimate_s": 600,
+      "timeout_s": 1800
+    },
+    "export": {
+      "estimate_s": 120,
+      "timeout_s": 600
+    },
+    "latency": {
+      "estimate_s": 240,
+      "timeout_s": 900
+    },
+    "score": {
+      "estimate_s": 180,
+      "timeout_s": 600
+    },
+    "summary": {
+      "estimate_s": 60,
+      "timeout_s": 300
+    }
+  }
+}
