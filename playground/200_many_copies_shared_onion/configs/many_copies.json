@@ -1,0 +1,264 @@
+{
+  "_comment": "Idea 200, step 1 (the count): many copies of one mesh share one onion cache of cell masks, and one network. Settings from .ignore/implementation/plan_200_many_copies_shared_onion.md, the owner's rules of 2026-11-26, and the audit of the same day (REVISE). Pins: every file this flow reads from another idea is listed under pins with an empty value; the main session fills in the sha256 after checking the files. An empty pin ends the run INCOMPLETE (not set up); a changed pinned file ends it ERROR. Frozen values: 165's zone 2 degrees and 2.0 shells per octave (read from 165's config by the source stage); 166's camera: fovy 45 degrees, near 0.1, far 4000, square image (166's tool: width = height = 1024). Estimates are not measured. count: 6048 replays (9 paths x 7 scenes x 48 settings x 2 models; 48 settings = 4 zones x 2 shells x 2 leave scales x 3 capacities) over 600 frames; the per-frame held test is vectorised; the estimate of 2700 s is a guess with a margin, the timeout is 2.7x the estimate. holes: one replay per (scene, zone) is NOT repeated: the stored hit records of the count stage are reused (a replay is run only if the count stage's records are absent); a sample of 400 pairs per (single-mesh scene, zone) at unbounded capacity, shells 2.0 and leave scale 1.0: at most 6400 pairs and so at most 6400 tool poses, one tool call; the estimate of 900 s is a guess, the timeout is 3x. gpu_infer: 4 batch sizes x (5 warm-up + 30 timed) calls plus torch start-up, about 60 s. Timeouts are hard limits.",
+  "frames": 600,
+  "tool": "build-variants/x149/bin/nosp_x149_gpu_visibility.exe",
+  "pool": [
+    "T100k_1",
+    "T100k_2",
+    "T100k_3",
+    "T250k_1",
+    "T250k_2",
+    "T250k_3",
+    "T500k_1",
+    "T500k_2",
+    "T500k_3"
+  ],
+  "rig_mesh": "T100k_1",
+  "frozen_setting": {
+    "zone_deg": 2.0,
+    "shells_per_octave": 2.0,
+    "leave_scale": 1.0,
+    "capacity": null
+  },
+  "settings": {
+    "zone_deg": [
+      2.0,
+      4.0,
+      8.0,
+      16.0
+    ],
+    "shells_per_octave": [
+      2.0,
+      1.0
+    ],
+    "leave_scale": [
+      1.0,
+      1.2
+    ],
+    "capacity": [
+      null,
+      64,
+      4
+    ],
+    "_comment": "grid: 4 x 2 x 2 x 3 = 48 settings. Shells: 165's frozen 2.0 and half of it, 1.0. Leave scale: no hysteresis (1.0) and 20 % more reach on the held entry (1.2). Capacity: entries per table, null = unbounded, 64 and 4 as bounded arms; the same eviction rule for both cache models. None is chosen on the data; the summary shows all of them."
+  },
+  "frustum": {
+    "fovy_deg": 45.0,
+    "aspect": 1.0,
+    "near": 0.1,
+    "far": 4000.0
+  },
+  "paths": [
+    "mix_1",
+    "mix_2",
+    "mix_3",
+    "mix_4",
+    "slow_5",
+    "slow_6",
+    "fast_7",
+    "fast_8",
+    "inplace_9"
+  ],
+  "scenes": [
+    {
+      "name": "S10",
+      "layout": "S10",
+      "paths_from": "S10",
+      "single": false,
+      "copies": 10
+    },
+    {
+      "name": "S40",
+      "layout": "S40",
+      "paths_from": "S40",
+      "single": false,
+      "copies": 40
+    },
+    {
+      "name": "S160",
+      "layout": "S160",
+      "paths_from": "S160",
+      "single": false,
+      "copies": 160
+    },
+    {
+      "name": "S10_T100k1",
+      "layout": "S10",
+      "paths_from": "S10",
+      "single": true,
+      "copies": 10
+    },
+    {
+      "name": "S40_T100k1",
+      "layout": "S40",
+      "paths_from": "S40",
+      "single": true,
+      "copies": 40
+    },
+    {
+      "name": "S160_T100k1",
+      "layout": "S160",
+      "paths_from": "S160",
+      "single": true,
+      "copies": 160
+    },
+    {
+      "name": "S640_T100k1",
+      "layout": "S640",
+      "paths_from": "S640",
+      "single": true,
+      "copies": 640
+    }
+  ],
+  "_scenes_comment": "single: every copy is T100k_1, with 166's centres and yaws (the variant is built here from 166's object_transform). S640: 166's build_layout at a size registered in its SIZES table at run time (16 rows x 40 columns); its camera paths are built by 166's camera_paths.build_paths on that layout (same path list, 600 frames), written under this idea's output.",
+  "layout_sizes": {
+    "S640": [
+      640,
+      16,
+      40
+    ]
+  },
+  "tool_common": {
+    "max_group": 64,
+    "width": 1024,
+    "height": 1024,
+    "hiz_base": 512,
+    "hiz_levels": 4
+  },
+  "holes": {
+    "seed": 20261126,
+    "pairs_per_scene_setting": 400,
+    "zone_deg": [
+      2.0,
+      4.0,
+      8.0,
+      16.0
+    ],
+    "shells_per_octave": 2.0,
+    "leave_scale": 1.0,
+    "capacity": null,
+    "net_seeds": [
+      1337,
+      2024,
+      7
+    ],
+    "band_edges": [
+      0.0,
+      2.0,
+      8.0,
+      1000000000.0
+    ],
+    "band_names": [
+      "near (under 2 units)",
+      "mid (2 to 8 units)",
+      "far (8 units or more)"
+    ],
+    "fovy_deg": 45.0
+  },
+  "gpu": {
+    "net_seed": 1337,
+    "batches": [
+      1,
+      4,
+      16,
+      64
+    ],
+    "warmup": 5,
+    "reps": 30
+  },
+  "quick": {
+    "scenes": [
+      "S10",
+      "S10_T100k1"
+    ],
+    "paths": [
+      "mix_1",
+      "inplace_9"
+    ],
+    "pairs_per_scene_setting": 40
+  },
+  "stages": {
+    "source": {
+      "estimate_seconds": 30,
+      "timeout_seconds": 120,
+      "device": "CPU (hashes and reads only)"
+    },
+    "scenes": {
+      "estimate_seconds": 120,
+      "timeout_seconds": 600,
+      "device": "CPU (166's layout and path functions, numpy)"
+    },
+    "count": {
+      "estimate_seconds": 2700,
+      "timeout_seconds": 7200,
+      "device": "CPU (numpy per frame; the held test vectorised; no network)"
+    },
+    "holes": {
+      "estimate_seconds": 900,
+      "timeout_seconds": 2700,
+      "device": "CPU replays only when the count records are absent; GPU network inference (torch CUDA); idea 149's tool (GPU raster) for the truth"
+    },
+    "gpu_infer": {
+      "estimate_seconds": 60,
+      "timeout_seconds": 300,
+      "device": "GPU (torch CUDA, inference only)"
+    },
+    "summary": {
+      "estimate_seconds": 10,
+      "timeout_seconds": 120,
+      "device": "CPU"
+    }
+  },
+  "pins": {
+    "playground/_output/166_real_scene_harness/scene_build/S10.json": "b0b453a97a6ec27a6d99c9747e850ae9fb7d13482a716d5ca7fe363c7f561d91",
+    "playground/_output/166_real_scene_harness/scene_build/S40.json": "8ba39cbf22b740f41d3015dd103329487c9f1bfcefc92d4b8dba21a31bce68ac",
+    "playground/_output/166_real_scene_harness/scene_build/S160.json": "d2dfec256546c8e73a68992720812ebab55de635093276c825adfccf683260b8",
+    "playground/_output/166_real_scene_harness/scene_build/S10.mix_1.path.txt": "376fddad9c6ffa65ed739d196c75d31c5efceb9c564dc89985865669f2715dea",
+    "playground/_output/166_real_scene_harness/scene_build/S10.mix_2.path.txt": "c12da7d9bee00b15e3a8a8919dfe669722c3ea767bd4d0747db07824ffdd7652",
+    "playground/_output/166_real_scene_harness/scene_build/S10.mix_3.path.txt": "f2ef2243033314bd6518d578b695c9cfc0a346f7a13c346aeec3b8d90e699ea2",
+    "playground/_output/166_real_scene_harness/scene_build/S10.mix_4.path.txt": "aa4e85496672da2b3f0e78493e32030d4aadd92b4d366376f19392468f37bac5",
+    "playground/_output/166_real_scene_harness/scene_build/S10.slow_5.path.txt": "008b523cdeada4b8b43435aa09c640165128b4e03477596d65db6c83cf68d4e2",
+    "playground/_output/166_real_scene_harness/scene_build/S10.slow_6.path.txt": "1d5c2fc708aaab93e9cd1f02edfbf762af697e19062eac8e030eaee91f3ac440",
+    "playground/_output/166_real_scene_harness/scene_build/S10.fast_7.path.txt": "c1663661e10e9319524c0474f4b55b2026104f49bec2b1590f0f16942da78ac9",
+    "playground/_output/166_real_scene_harness/scene_build/S10.fast_8.path.txt": "1aeeda03573ae4b12a64ab2f30823218be6b51fd5312c78bea422c4bfd7e869b",
+    "playground/_output/166_real_scene_harness/scene_build/S10.inplace_9.path.txt": "02f8d9f925edd1f16a543ad81d6781a9f6e8bb6127f6308f5ce00fc5b0d66bb6",
+    "playground/_output/166_real_scene_harness/scene_build/S40.mix_1.path.txt": "3675e13f4f2ded9a0ed0a5229c05b442c47724f2f60472e710f7bdac2a71f589",
+    "playground/_output/166_real_scene_harness/scene_build/S40.mix_2.path.txt": "43d086aeaffd4963d4e69a09df5d1d3a87135a34fd7bf33f1483768771570742",
+    "playground/_output/166_real_scene_harness/scene_build/S40.mix_3.path.txt": "8d48ec418f0c7b093fb5b9d464981e87655be56b2b0828e7f74ac7e4445752be",
+    "playground/_output/166_real_scene_harness/scene_build/S40.mix_4.path.txt": "70d83e55bf767d3a4364e18099ca14aafdbda36c5efac726cb14c32f77c8fd0c",
+    "playground/_output/166_real_scene_harness/scene_build/S40.slow_5.path.txt": "e31ab16b325db3af246a145b76a6e28340ebeb2c5b76ad5af57f3cf3a935e77f",
+    "playground/_output/166_real_scene_harness/scene_build/S40.slow_6.path.txt": "36eaa8875c369fc41fdbe37b5dac5f01907fe26ca7e90c33f4c6b9effd735808",
+    "playground/_output/166_real_scene_harness/scene_build/S40.fast_7.path.txt": "7c8cd5eb6942eed68518c90b6ceddc938f0ce4da36b83a8bb1725e95776a36be",
+    "playground/_output/166_real_scene_harness/scene_build/S40.fast_8.path.txt": "ebc6aa15acd9c1becd6fcd3b635c186f5dbb98b670fd00f5f937ce257244ebca",
+    "playground/_output/166_real_scene_harness/scene_build/S40.inplace_9.path.txt": "05394afa363b323f2713a1bf7094d29ab38a6900dbac78e95c19876d73715efd",
+    "playground/_output/166_real_scene_harness/scene_build/S160.mix_1.path.txt": "c785306b83707f8138cc1cf532d3382647c12e704404f813188a637fd28802ea",
+    "playground/_output/166_real_scene_harness/scene_build/S160.mix_2.path.txt": "2ffbc481a6629aba25a277f5f28c71d0d320ec76a9d6c0c933295e1d70ab8726",
+    "playground/_output/166_real_scene_harness/scene_build/S160.mix_3.path.txt": "7bce1b75e14c4ca5e205b45496803cb60b3ab0d152425c198dc51ffca617808d",
+    "playground/_output/166_real_scene_harness/scene_build/S160.mix_4.path.txt": "0f781488c8b03165f59cdaf924b225a024f6144d8e98f0758c57bbc5e9409afc",
+    "playground/_output/166_real_scene_harness/scene_build/S160.slow_5.path.txt": "4614257068ff49b549e66572e094b1c62ac6d9bce4a507ccaabbf3862c98a364",
+    "playground/_output/166_real_scene_harness/scene_build/S160.slow_6.path.txt": "8ea278e42c3dcc656c0c6c00cc33e1e3a43959936a64bdae7eaff0efd87231a3",
+    "playground/_output/166_real_scene_harness/scene_build/S160.fast_7.path.txt": "b4696d3b05e9987dd608c0b27b34418271e5f624a025794f2d1be3a00c2a1f74",
+    "playground/_output/166_real_scene_harness/scene_build/S160.fast_8.path.txt": "56a15a949e6e16ae066471e0fb02e226439795a38a0ce2fad7c7c6e0656edd6c",
+    "playground/_output/166_real_scene_harness/scene_build/S160.inplace_9.path.txt": "71f53698b05414c5d2d33639dc10ba677a5e3f2aac6b56a5785ad3294261d0b2",
+    "playground/166_real_scene_harness/scripts/scene_layout.py": "61bc585d48d3357ab066f3accff6927812fd205c0c433d7e5f4305b5783560bd",
+    "playground/166_real_scene_harness/scripts/seeded.py": "1f31114bd96330e445744e7ed3eb9c8776efcbe1c170db8798e8601fd8789a68",
+    "playground/166_real_scene_harness/scripts/camera_paths.py": "7217a8f9fb99427fac1477cbc659a435e5a6b00b1430ed98af3d5ca27a397a78",
+    "playground/_output/149_gpu_resident_visibility/full/03_labels/T100k_1/train_parts.bin": "5b921a18e9198be6dd649222faf36ff41e0345159ae4d014fc73aba7eeb73466",
+    "playground/_output/149_gpu_resident_visibility/full/03_labels/T100k_2/train_parts.bin": "0de735c13dc51d33e6bc5444bfce08dc19f8df3fd6f387ed96091c87512fc8d9",
+    "playground/_output/149_gpu_resident_visibility/full/03_labels/T100k_3/train_parts.bin": "fc6dd45c21032c2464c41fe1b584d9b1e1870db289f600dc6293a65a7f0f81f6",
+    "playground/_output/149_gpu_resident_visibility/full/03_labels/T250k_1/train_parts.bin": "ffe219be856bd4b35d0c318b3ae2ad4ea888debdf31a264d1e5c1f5320264af7",
+    "playground/_output/149_gpu_resident_visibility/full/03_labels/T250k_2/train_parts.bin": "e2a75b34f7193a88a786f4d6c741f148209e01ec756adf01c218f49fc10aaeaf",
+    "playground/_output/149_gpu_resident_visibility/full/03_labels/T250k_3/train_parts.bin": "66577db6551b20a808a4c5559bd0616b8f7d6d80808ce3dc673cfea5041fae17",
+    "playground/_output/149_gpu_resident_visibility/full/03_labels/T500k_1/train_parts.bin": "364841ff80a235aeed54760f2ec1d73ecf60b1c230ce8ab8e9a430e432fcf14c",
+    "playground/_output/149_gpu_resident_visibility/full/03_labels/T500k_2/train_parts.bin": "8783d5268f9c1963411eb8110b5fac527269698dbcedffac32c956be6e5b26d0",
+    "playground/_output/149_gpu_resident_visibility/full/03_labels/T500k_3/train_parts.bin": "784548545bf6b2c9522aca58bd4d8c21efc143408abb3957346bfd39b0acad4e",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_1/seed1337_all.x149net": "bff7b456987e3089dbb6f3f61e0fc7a9aca9a414a14c7074b4d3cf6ad7ba8c35",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_1/seed2024_all.x149net": "0a74efffc76ab20e4ac4e1e1edec460e0667535f61ab08ce2e1503ae8703bdbe",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_1/seed7_all.x149net": "0a5f31cd05fb7f867bed7114748b9c0988eafef7d00f3679de080a405c5c64af",
+    "playground/149_gpu_resident_visibility/scripts/visibility_core.py": "a10ba84e29bdeaf674f03744879f74c9426a325600a0d53c7ff4c56cd73265c4",
+    "playground/149_gpu_resident_visibility/configs/gpu_resident_visibility.json": "de3ecf7c5a37b1efd0d72d7acd19eb3fb42d44248b9aed96421ace28b3bb872a",
+    "playground/165_configurable_onion_cache/configs/configurable_onion_cache.json": "a5ac82ac2f3e347d30481ddbff0640ed46f97331c8ac852dc5b681a0b8cddd66",
+    "playground/_output/101_occlusion_query_skip/full/state.json": "ca363b69540045804be3affd7cf604a3ff5219650c450bb6e1a988ca085161ae",
+    "build-variants/x149/bin/nosp_x149_gpu_visibility.exe": "97aff2287767b6e3cdeaeebb37418b5d21a40a45abb4bc8af21a62dae67c3c6c"
+  }
+}
