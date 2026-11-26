@@ -89,7 +89,7 @@ def test_every_config_key_the_flow_reads_exists():
 def test_every_pin_is_empty_for_the_main_session_or_names_a_sha256():
     for rel, want in CFG["pins"].items():
         assert want == "" or re.fullmatch(r"[0-9a-f]{64}", want), rel
-    assert CFG["tool_sha256"] == ""
+    assert CFG["tool_sha256"] == "" or re.fullmatch(r"[0-9a-f]{64}", CFG["tool_sha256"])
 
 
 def test_scene_timing_arms_are_the_tool_names():
