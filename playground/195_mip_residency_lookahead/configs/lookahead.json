@@ -1,0 +1,162 @@
+{
+  "_comment": "Idea 195, step 1 (the untimed count), revision of the owner's decisions: the count runs on idea 192's texture seeds (their stored networks). Those test views were already read by idea 192: a measurement, not a win claim; a timed step would use fresh seeds with newly trained networks. The parity check runs on all three seeds against idea 192's stored count (coarse path, feedback and learned arms, charged and missed bytes, relative tolerance parity_tolerance); a mismatch ends INCOMPLETE and names the first run, the size of the difference and, when CUDA is present, the first differing view. Network scores: idea 192's predict_stacked on CUDA when available, else the numpy float32 forward (recorded in the summary). Pins are empty until the main session fills them: an empty pin ends the run INCOMPLETE (not set up); a changed pinned file ends it ERROR. Training-path tuning: idea 192's networks were trained on the tuning path, so the tuned settings are optimistic. Run-time estimates (not measured): a plan call costs about 0.12 ms at 744 entries, 0.23 ms at 1856 and 0.45 ms at 3720 (the three tiers); the count path has 108 views (106 scored); the tuning path has 2000 views.",
+  "core_113": "playground/113_mip_residency_prefetch/scripts/mip_residency_prefetch_core.py",
+  "config_113": "playground/113_mip_residency_prefetch/configs/mip_residency_prefetch.json",
+  "core_187": "playground/187_mip_residency_headroom/scripts/headroom_core.py",
+  "timed_core_192": "playground/192_mip_residency_timed_retry/scripts/timed_retry_core.py",
+  "train_gpu_192": "playground/192_mip_residency_timed_retry/scripts/train_gpu.py",
+  "run_flow_192": "playground/192_mip_residency_timed_retry/scripts/run_flow.py",
+  "config_192": "playground/192_mip_residency_timed_retry/configs/mip_residency_timed_retry.json",
+  "models_index_192": "playground/_output/192_mip_residency_timed_retry/full_step1_count/03_train/models_index.json",
+  "results_192": "playground/_output/192_mip_residency_timed_retry/full_step1_count/04_count/results.json",
+  "costs_192": "playground/_output/192_mip_residency_timed_retry/full_step1_count/04_count/costs.json",
+  "weights_manifest": "configs/weights_pins.json",
+  "data_template": "playground/_output/113_mip_residency_prefetch/full/03_data/{mesh}/data.npz",
+  "meshes": [
+    "T100k_1",
+    "T100k_2",
+    "T100k_3",
+    "T250k_1",
+    "T250k_2",
+    "T250k_3",
+    "T500k_1",
+    "T500k_2",
+    "T500k_3"
+  ],
+  "tiers": [
+    "T100k",
+    "T250k",
+    "T500k"
+  ],
+  "quick_meshes": [
+    "T100k_1"
+  ],
+  "pins": {
+    "playground/113_mip_residency_prefetch/scripts/mip_residency_prefetch_core.py": "4c313a06c1cd1997d10712e23aa38e8b06d7aaedfa3881b30124aee5e812389c",
+    "playground/113_mip_residency_prefetch/configs/mip_residency_prefetch.json": "ffc006cd096c4d2d91182554b6dcc971a0265bbe0e95e7074c1432719f344e1f",
+    "playground/187_mip_residency_headroom/scripts/headroom_core.py": "1324912c84b05f8779d9d068d71e394d880cdd4459b2cca88eb00767bf9cea69",
+    "playground/192_mip_residency_timed_retry/scripts/timed_retry_core.py": "f6f3cf6fd5d7fcf603887ece6e8f57477d5c17af8fded071654359d67d0ed370",
+    "playground/192_mip_residency_timed_retry/scripts/train_gpu.py": "daee1b002f4795285274a3065812639f23b7ae44ef2865e8f8a049b19e1f6159",
+    "playground/192_mip_residency_timed_retry/scripts/run_flow.py": "f8fc1d70d0055166f81e761d0422633c1bb27e6a8828f13c4b25b211850d7842",
+    "playground/192_mip_residency_timed_retry/configs/mip_residency_timed_retry.json": "cf9b2a68203396aa12b8b6831125a5030c94292d4b15db65c98f80686cc9d546",
+    "playground/_output/192_mip_residency_timed_retry/full_step1_count/03_train/models_index.json": "d04b5a9fa3a81f711fa7bc414ffd839e7545313dd63a5244f62512c36be9012e",
+    "playground/_output/192_mip_residency_timed_retry/full_step1_count/04_count/results.json": "2556749fd686e1c5a18529c1be1874ce6f1405121cb4e072e279e89d45c6f065",
+    "playground/_output/192_mip_residency_timed_retry/full_step1_count/04_count/costs.json": "80e67b80f243ab694813f607774dfaee8a20c4258d4560029e45aa10d37de7b2",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T100k_1/data.npz": "c828b114cf52533df35992413d726984f27eb7f109f7d23d668e1d67078ecd8b",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T100k_2/data.npz": "56c4584217a29ec4ad322871d1949ce2d587da84c4701a3ac0ce93fb91c15a7d",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T100k_3/data.npz": "7cb2753d1821ee8afb2caf64a167dc292abb596a08c8cd6703575ce90d74b7de",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T250k_1/data.npz": "586dfe415978470d053a21b21b86659fd8ea11a77b788878bc89012b8451253c",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T250k_2/data.npz": "5970e70cfd96b2ae63d5f2c40e94c905e2d5bdadd0b18e2d5dced496a4e582fe",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T250k_3/data.npz": "9eae04eeb35577337a894d4895638dcf818edbf41c6dbdcb134a4d74872a5e68",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T500k_1/data.npz": "7002deb4457674708c22a94d9ec27e2515554ca817409eab956e4d70ff7f44d2",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T500k_2/data.npz": "e308621d66818e481778aeb4e64ca6f8581f3c25512379aad005072461045523",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T500k_3/data.npz": "2a2b30c2a2508b5077a60875ccf14c04ecc350a36135e2cd85f13e93e6351667"
+  },
+  "base_side": 512,
+  "mips": 8,
+  "height": 1024,
+  "patch_size_range": [
+    0.02,
+    0.08
+  ],
+  "first_scored_view": 2,
+  "direction_ids": 36,
+  "budget_share": 0.01,
+  "stored_seeds": [
+    20280100,
+    20280200,
+    20280300
+  ],
+  "count_seeds": [
+    20280100,
+    20280200,
+    20280300
+  ],
+  "tune_seed": 20280100,
+  "train_path_seed_base": 20280500,
+  "train_views": 2000,
+  "count_views": 108,
+  "model_seeds": [
+    1337,
+    2024,
+    7
+  ],
+  "tune_model_seed": 1337,
+  "parity_tolerance": 1e-09,
+  "tune_grid": {
+    "_comment": "Tuned arms (lookahead_boost and lookahead_vote): 2 x 2 x 2 x 2 = 16 settings per arm, tuned on the training path only, one setting per tier per arm. K views per batch, N views between batches, M as a fraction of K (vote count ceil(M*K)), H views of hold.",
+    "K": [
+      4,
+      8
+    ],
+    "N": [
+      1,
+      2
+    ],
+    "M": [
+      0.5,
+      1.0
+    ],
+    "H": [
+      0,
+      4
+    ]
+  },
+  "hold_boost": 2.0,
+  "vote_boost": 1.0,
+  "keep_boost": 2.0,
+  "approx_arms": {
+    "_comment": "Fixed parameters of the approximation arms (plan section 8); counted in full, not tuned.",
+    "hold_H": [
+      2,
+      4,
+      8
+    ],
+    "confident_t": [
+      0.5,
+      0.7,
+      0.9
+    ],
+    "feedback_plus_t": [
+      0.5,
+      0.7,
+      0.9
+    ],
+    "averaged_alpha": [
+      0.3,
+      0.5,
+      0.7
+    ],
+    "hysteresis_P": [
+      2,
+      4
+    ]
+  },
+  "stage_limits": {
+    "_comment": "Estimates from 0.12 / 0.23 / 0.45 ms per plan call (744 / 1856 / 3720 entries). Tune: 3 meshes per tier x (8 vote plans + 1 decision + 1 feedback + 16 settings x (1 boost + 2 vote) plans) per view x 2000 views = about 348k plan calls per tier: about 42 s, 80 s and 157 s, about 280 s in all. Count: 9 combos per tier x about 8900 plan calls each (108 views, 3 model seeds): about 10 s, 18 s and 36 s, about 65 s in all. Timeouts are twice the estimates.",
+    "source": {
+      "estimate_s": 30,
+      "timeout_s": 300
+    },
+    "labels": {
+      "estimate_s": 300,
+      "timeout_s": 1200
+    },
+    "tune": {
+      "estimate_s": 300,
+      "timeout_s": 600
+    },
+    "count": {
+      "estimate_s": 120,
+      "timeout_s": 300
+    },
+    "gpu_infer": {
+      "estimate_s": 120,
+      "timeout_s": 600
+    },
+    "summary": {
+      "estimate_s": 10,
+      "timeout_s": 120
+    }
+  }
+}
