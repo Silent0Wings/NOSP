@@ -123,7 +123,7 @@
     "tool": {"estimate_s": 10, "timeout_s": 120},
     "export": {"estimate_s": 30, "timeout_s": 300},
     "schedule": {"estimate_s": 120, "timeout_s": 600},
-    "timing_coarse": {"estimate_s": 2700, "timeout_s": 9000},
+    "timing_coarse": {"estimate_s": 5400, "timeout_s": 12000},
     "timing_fine": {"estimate_s": 3600, "timeout_s": 12000},
     "score": {"estimate_s": 60, "timeout_s": 300}
   },
@@ -136,5 +136,5 @@
   "quick_views": 36,
   "rate_default_bytes_per_ns": 1.0,
   "decide_default_ns_per_entry": 6.0,
-  "timing": {"warmup": 5, "repeats": 20, "quick_repeats": 3, "inner": 64, "decide_inner": 8, "width": 1024, "height": 1024}
+  "timing": {"warmup": 5, "repeats": 60, "quick_repeats": 3, "inner": 64, "decide_inner": 8, "width": 1024, "height": 1024}
 }
