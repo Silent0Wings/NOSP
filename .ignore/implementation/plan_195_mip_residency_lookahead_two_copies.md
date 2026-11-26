@@ -76,3 +76,7 @@ activity during timing.
   path, where the previous frame is already a good guess, is where look-ahead should be easy but also where 192 lost to
   feedback in the count (reported only).
 - Cutting churn may bring stalls back. The count shows both sides before anything is timed.
+
+## 8. Added 2026-11-26: approximation arms (the owner's suggestion)
+
+Counted beside the look-ahead arm, each as a rule on 192's stored network: (a) hold: no eviction for H views after an upload; (b) confident-only prefetch: only entries above a score threshold, budget may stay unused; (c) feedback plus extras: feedback's set plus the network's most confident entries; (d) averaged scores: an exponential average of the scores over the last views; (e) level hysteresis: a texture keeps its loaded level unless the wanted one is two or more levels away or has been wanted for several views; (f) nearest level in place of a stall: a missing level is served by a loaded neighbour, no upload. For (e) and (f) the quality loss is reported beside the gain: the share of views with a texture one level off, and for how many views. Settings tuned on the training path only.
