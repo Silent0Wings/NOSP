@@ -29,6 +29,10 @@ Result: **RUN 1 FAIL 2026-11-26 as gated (full timed run in Turbo, alone, about 
 - **Priming:** `--prime-frames N` replays the N frames before each sample untimed. The gated numbers use 64 (the steady state of a running application; this is an addition of the main session). A cold pass with `--prime-frames 0` is reported for `shared` and `per_copy`.
 - **Modes:** `--mode shared_selfcheck` (toy cases, no GL); `--plans-only --plans-out F` (per frame counts, kept copy ids and eyes at `%.9g`, and a hash of the answered lists; the parity replay runs from these eyes); `--holes-out F` (wrongly hidden pixels per band, against the tool's per-part pixel reference).
 
+## Run 2
+
+Run 1 FAILED its gate as declared: at 160 copies the range over only four camera paths crossed 1. The owner chose a declared re-run with 27 new camera paths, the same gate. The 27 are idea 166's nine kinds of path (mix 1 to 4, slow 5 and 6, fast 7 and 8, in place 9) at three test seed offsets (5090, 6090, 7090), named `<kind>_o<offset>`. Run 1 used offset 2090; training paths (offset 4090) and the networks are unchanged. Paths that 166's checks reject at a size are skipped and listed in the summary; at least 20 per size are required. Run 1's outputs are kept under `full_run1` (this run writes `full`). The gated numbers stay primed, as in run 1's note above.
+
 ## What is not done
 
 - **`tables_168` holes:** not measured (the holes pass covers the shared arms only). The arm's key is checked against `scripts/tables168_core.py` (a Python port, not used to draw) in `tests/test_tables168.py`.
