@@ -1,0 +1,94 @@
+{
+  "views": 309,
+  "warmup": 50,
+  "timing_passes": 5,
+  "parts_us": {
+    "feature_build_cpu": {
+      "poses": 309,
+      "passes": 5,
+      "p50_us": 1118.0,
+      "p95_us": 1142.94,
+      "mean_us": 1118.8126213592232
+    },
+    "feature_build_fast_cpu": {
+      "poses": 309,
+      "passes": 5,
+      "p50_us": 10.8,
+      "p95_us": 11.1,
+      "mean_us": 10.844012944983819
+    },
+    "feature_build_fast_compute_only_cpu": {
+      "poses": 309,
+      "passes": 5,
+      "p50_us": 8.5,
+      "p95_us": 8.7,
+      "mean_us": 8.520711974110032
+    },
+    "network_onnx_cpu_batch1": {
+      "poses": 309,
+      "passes": 5,
+      "p50_us": 17.8,
+      "p95_us": 18.4,
+      "mean_us": 17.89190938511327
+    },
+    "network_gpu": {
+      "method": "torch 2.8.0+cu126 on cuda, 185's stored weights fit_t0.99_s3.pt (inference only)",
+      "batch1": {
+        "poses": 309,
+        "passes": 5,
+        "p50_us": 378.1,
+        "p95_us": 387.7,
+        "mean_us": 378.57022653721685
+      },
+      "batched": {
+        "views": 309,
+        "reps": 5,
+        "per_view_p50_us": 1.3417475728155341,
+        "per_view_min_us": 1.2841423948220065
+      }
+    },
+    "pose_table_lookup_cpu": {
+      "poses": 309,
+      "passes": 5,
+      "p50_us": 20.2,
+      "p95_us": 20.7,
+      "mean_us": 20.15663430420712
+    }
+  },
+  "fast_features_max_abs_diff_to_185": 2.9787750710497107e-08,
+  "fast_features_speed_ratio_185_over_fast": 103.17330189805419,
+  "shares_learned_cpu_percent": {
+    "feature_build_cpu": 98.42598415848688,
+    "network_onnx_cpu_batch1": 1.5740158415131238
+  },
+  "shares_learned_cpu_fast_features_percent": {
+    "feature_build_fast_cpu": 37.73678401693808,
+    "network_onnx_cpu_batch1": 62.26321598306192
+  },
+  "shares_learned_gpu_batch1_percent": {
+    "feature_build_cpu": 74.71787345039769,
+    "network_gpu_batch1": 25.282126549602296
+  },
+  "shares_table_percent": {
+    "pose_table_lookup_cpu": 100.0
+  },
+  "splat_pass": {
+    "measured": false,
+    "statement": "the evaluator counts sort keys and does not time the splat pass; the time saved by a cutoff is therefore not measured here",
+    "rough_wall_us_per_view": {
+      "runs": 32,
+      "min": 141273.8503761662,
+      "max": 172031.38947101086,
+      "mean": 150487.74249827594
+    },
+    "rough_note": "ROUGH upper figure: wall time of one evaluator run divided by its views. Each run renders every method in its CSV, loads the mesh and computes PSNR, so it is not per arm and not sort or raster time alone."
+  },
+  "validity": {
+    "feature_build_cpu": "measured",
+    "network_onnx_cpu_batch1": "measured",
+    "network_gpu": "measured",
+    "pose_table_lookup_cpu": "measured",
+    "feature_build_fast_cpu": "measured",
+    "splat_pass_sort_and_raster": "not measurable here: the evaluator writes no time column (rough figure only)"
+  }
+}
