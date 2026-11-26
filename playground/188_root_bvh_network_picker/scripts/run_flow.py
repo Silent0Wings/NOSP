@@ -386,10 +386,12 @@ def body_train() -> Dict[str, Any]:
     cfgs, seeds = active_configs(), active_seeds()
     rows: List[Dict[str, Any]] = []
     paths: Dict[str, Dict[str, Any]] = {}
+    capped: Dict[str, int] = {}  # fits that ran to the step cap, per mesh (reported only; never gates)
     for mesh in active():
         A = combined(mesh)
         mdir = out / mesh
         mdir.mkdir(parents=True, exist_ok=True)
+        capped[mesh] = 0
         picks_mesh: Dict[str, np.ndarray] = {}
         for cfg in cfgs:
             X = PC.features(A["key_direction"], A["key_log_radius"], cfg["features"])
@@ -407,11 +409,14 @@ def body_train() -> Dict[str, Any]:
                 paths[f"{mesh}|{tag}"] = {"mesh": mesh, "config": cfg["name"], "seed": int(m["seed"]),
                                           "model": _rel(model_path), "fit_sha256": sha_of_array(A["fit"]),
                                           "inner_sha256": sha_of_array(A["inner"])}
+                reached = bool(m["reached_max_steps"])
+                capped[mesh] += int(reached)
                 rows.append({"mesh": mesh, "config": cfg["name"], "seed": m["seed"], "inner_ratio": inner_ratio,
                              "best_step": m["best_step"], "steps_run": m["steps_run"],
-                             "seconds_per_network": per_net})
+                             "reached_max_steps": reached, "seconds_per_network": per_net})
+                cap_note = " (REACHED THE STEP CAP)" if reached else ""
                 print(f"  {mesh} {tag}: inner ratio {inner_ratio:.5f}, best step {m['best_step']}, "
-                      f"{per_net:.2f} s on {res['device']}", flush=True)
+                      f"{per_net:.2f} s on {res['device']}{cap_note}", flush=True)
         np.savez(out / f"picks_{mesh}.npz", **picks_mesh)
     chosen = choose_config(rows, cfgs)
     provenance = []
@@ -428,7 +433,7 @@ def body_train() -> Dict[str, Any]:
     sel_path = out / "selection.json"
     sel_path.write_text(json.dumps(sel, indent=1, default=float), encoding="utf-8")
     return {"dir": _rel(out), "selection": _rel(sel_path), "chosen": chosen, "seeds": seeds,
-            "device": sel["device"], "prediction_provenance": provenance}
+            "device": sel["device"], "prediction_provenance": provenance, "capped_fits": capped}
 
 
 def choose_config(rows: List[Dict[str, Any]], cfgs: List[Dict[str, Any]]) -> str:
@@ -852,7 +857,7 @@ STAGES = [
     _stage("parity", body_parity, "idea 75's kNN and oracle recomputed from stored data; must match 0.944338 and 0.846421"),
     _stage("precheck", body_precheck, "room per mesh from idea 75's stored scores; reports only"),
     _stage("dense", body_dense, "self-check; original views equal to 75's costs; dense views outside the cap, counted"),
-    _stage("train", body_train, "MLP on CUDA only (gpu_train); 4 configs x 3 seeds; selection on the inner cap"),
+    _stage("train", body_train, "MLP on CUDA only (gpu_train); 6 configs x 3 seeds; selection on the inner cap"),
     _stage("small", body_small, "kNN refitted on the same views (two arms); linear and boosted tree (CPU); cap picks"),
     _stage("export", body_export, "queries, kNN, network, linear and pick table for the native tool"),
     _stage("latency", body_latency, "native CPU timing at batch 1 per arm; native picks scored against Python"),

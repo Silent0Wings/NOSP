@@ -35,6 +35,7 @@ def train_mlp_models(gt: Any, X: np.ndarray, Y: np.ndarray, fit_rows: Sequence[i
         sd = {k: v.detach().cpu().numpy() for k, v in m["state_dict"].items()}
         models.append({"seed": int(m["seed"]), "layers": PC.layers_from_state(sd),
                        "best_step": int(m["best_step"]), "steps_run": int(m["steps_run"]),
+                       "reached_max_steps": bool(int(m["steps_run"]) >= int(max_steps)),
                        "val_loss": float(m["val_loss"])})
     return {"models": models, "seconds": float(seconds), "device": out["device"],
             "device_name": out["device_name"], "torch_build": out["torch_build"], "precision": out["precision"]}

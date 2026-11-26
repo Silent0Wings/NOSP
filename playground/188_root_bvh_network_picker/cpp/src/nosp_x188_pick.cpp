@@ -669,7 +669,7 @@ bool LoadQueries(const std::string& path, Queries& q) {
     const bool ok = ReadU32(g.f, q.n) && ReadU32(g.f, q.f) && ReadVec(g.f, q.feat, std::size_t(q.n) * q.f) &&
                     ReadVec(g.f, q.shell, q.n) && ReadVec(g.f, q.table, q.n) &&
                     ReadVec(g.f, q.rawDir, std::size_t(q.n) * 3) && ReadVec(g.f, q.rawLogr, q.n);
-    return ok && (q.f == 4 || q.f == 9);
+    return ok && (q.f == 4 || q.f == 9 || q.f == 28);
 }
 
 /// The 4-column build (unit direction and log radius) only: what the kNN reads.
@@ -682,9 +682,36 @@ void BuildFeatures4(const Queries& q, std::size_t i, float* out) {
     out[3] = q.rawLogr[i];
 }
 
-/// Feature build for one query: unit direction, log radius, and (f == 9) the five real l = 2 harmonics. Output
-/// matches scripts/picker_core.features(); RunLatency checks that against the stored features.
+/// The 28-column build (scripts/picker_core.features, kind dir_logr_ff): the unit direction, the log radius, then for
+/// k = 0..3 and for x, y, z in turn, sin and cos of 2^k * pi * v. Computed in double (pi as numpy's), cast to float.
+/// Writes into the caller's buffer; no allocation.
+void BuildFeaturesFf(const Queries& q, std::size_t i, float* out) {
+    constexpr double kPi = 3.14159265358979323846;
+    const float* d = &q.rawDir[i * 3];
+    const double dx = d[0], dy = d[1], dz = d[2];
+    const double len = std::sqrt(dx * dx + dy * dy + dz * dz);
+    const double v[3] = { dx / len, dy / len, dz / len };
+    out[0] = static_cast<float>(v[0]);
+    out[1] = static_cast<float>(v[1]);
+    out[2] = static_cast<float>(v[2]);
+    out[3] = q.rawLogr[i];
+    std::size_t col = 4;
+    for (int k = 0; k < 4; ++k) {
+        const double freq = static_cast<double>(1 << k) * kPi;
+        for (int c = 0; c < 3; ++c) {
+            out[col++] = static_cast<float>(std::sin(freq * v[c]));
+            out[col++] = static_cast<float>(std::cos(freq * v[c]));
+        }
+    }
+}
+
+/// Feature build for one query: unit direction, log radius, and (f == 9) the five real l = 2 harmonics, or (f == 28)
+/// the Fourier lift. Output matches scripts/picker_core.features(); RunLatency checks that against the stored features.
 void BuildFeatures(const Queries& q, std::size_t i, float* out) {
+    if (q.f == 28) {
+        BuildFeaturesFf(q, i, out);
+        return;
+    }
     const float* d = &q.rawDir[i * 3];
     const float len = std::sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
     const float x = d[0] / len, y = d[1] / len, z = d[2] / len;
