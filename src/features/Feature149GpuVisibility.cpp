@@ -76,12 +76,20 @@ void AppendCone(std::vector<DebugLine168>& lines, Vector3 rig, Vector3 eye, floa
 class GpuVisibilityFeature final : public SceneFeature {
 public:
     const char* Id() const noexcept override { return "149"; }
+    /// Mode 180 shows winner 180's recorded sentence; the other modes show feature 149's.
+    const char* RecordedId() const override { return core_.Mode() == GpuVisMode::TwoLayer180 ? "180" : "149"; }
     const char* Title() const noexcept override { return title_.c_str(); }
     const char* Summary() const noexcept override {
         return "The network picks the visible parts on the GPU; a stored list is reused per camera cell, zone or anchor "
-               "(modes 149, 160 and 165).";
+               "(modes 149, 160, 165 and 180).";
     }
     const char* Limit() const noexcept override {
+        if (core_.Mode() == GpuVisMode::TwoLayer180) {
+            if (!core_.TwoLayerReady()) return "No lean pass for this network size: mode 180 runs as V2 (160).";
+            return "On fast camera motion the small tier (T100k) loses to the whole-mesh draw: 18 % slower at 2 degrees a "
+                   "frame and about 120 % slower on the no-momentum walk (recorded, idea 180). The slowest 1 % of frames are "
+                   "about 140 to 370 % longer than the median (largest at 100k triangles).";
+        }
         return "The recorded path is a slow 4-degree sway, and pose-keyed caches win only for a slow camera (idea 163: "
                "about 0.3 to 1.8 degrees a frame); 165's recorded run had a performance hiccup.";
     }
@@ -90,7 +98,7 @@ public:
         stats_ = FrameStats{};
         baseline_ = FrameStats{};
         // Smoke runs choose the mode and the mesh from the environment (the app has no other switch for them):
-        // NOSP_149_MODE = V1 | V2 | V3 | V4 | 165, NOSP_149_MESH = 0..8 (default V3, mesh 0 = T100k_1).
+        // NOSP_149_MODE = V1 | V2 | V3 | V4 | 165 | 180, NOSP_149_MESH = 0..8 (default V3, mesh 0 = T100k_1).
         if (const char* m = std::getenv("NOSP_149_MODE")) {
             const std::string want = m;
             for (int k = 0; k < kGpuVisModeCount; ++k) {
@@ -100,10 +108,11 @@ public:
         if (const char* mesh = std::getenv("NOSP_149_MESH")) mesh_ = std::atoi(mesh);
         if (dataroot::ActiveFor("149")) {
             mesh_ = 0; // a session has the one mesh it was trained on
-            // 160 is V2 (one stored answer, 2 degrees), 165 the onion cache with the session's own K and zone; 149 keeps the
-            // app's default mode. The player can still cycle the modes with M.
+            // 160 is V2 (one stored answer, 2 degrees), 165 the onion cache with the session's own K and zone; 180 the two-layer
+            // onion; 149 keeps the app's default mode. The player can still cycle the modes with M.
             const dataroot::Session& ses = dataroot::ActiveSession();
             if (ses.idea == "160") core_.SetMode(GpuVisMode::V2);
+            if (ses.idea == "180") core_.SetMode(GpuVisMode::TwoLayer180);
             if (ses.idea == "165") {
                 core_.SetOnion(ses.onionAnchors > 0 ? ses.onionAnchors : 4, ses.zoneDeg > 0.0f ? ses.zoneDeg : 4.0f);
                 core_.SetMode(GpuVisMode::Onion165);
@@ -144,6 +153,7 @@ public:
             RefreshTitle();
         }
         core_.Decide(camera, aspect);
+        UpdateLive();
         stats_.objectsKept = 1;
         stats_.objectsTotal = 1;
         stats_.decideUs = core_.DecideUs();
@@ -169,7 +179,8 @@ public:
 
     void SetDebugView(bool on) override { debugOn_ = on; }
     const char* KeysHelp() const noexcept override {
-        return dataroot::ActiveFor("149") ? "M: next mode (149 / 160 / 165)" : "M: next mode (149 / 160 / 165)   N: next mesh";
+        return dataroot::ActiveFor("149") ? "M: next mode (V1, V2 = 160, V3 = 149, V4, 165, 180)"
+                                          : "M: next mode (V1, V2 = 160, V3 = 149, V4, 165, 180)   N: next mesh";
     }
     const char* DebugLegend() const noexcept override {
         return "Green means the picture came from the cache this frame and orange means the network ran (it flashes at the "
@@ -230,11 +241,29 @@ private:
         case GpuVisMode::V3: return "V3";
         case GpuVisMode::V4: return "V4";
         case GpuVisMode::Onion165: return "165";
+        case GpuVisMode::TwoLayer180: return "180";
         }
         return "?";
     }
 
+    /// Mode 180's live line (under 60 characters): the rule's counts since the view started, written into a fixed buffer
+    /// (no allocation per frame). The interface has no row for it yet, so the title stays short and the line is not shown.
+    void UpdateLive() {
+        liveOn_ = core_.Mode() == GpuVisMode::TwoLayer180 && core_.Loaded();
+        if (!liveOn_ || !core_.TwoLayerReady()) return;
+        const TwoLayerStats180 t = core_.TwoLayerStats();
+        const unsigned long long misses = static_cast<unsigned long long>(t.v2Misses);
+        const unsigned long long own = static_cast<unsigned long long>(t.layer1Runs);
+        std::snprintf(live_, sizeof live_, "prefetch %llu, promos %llu, avoided %llu of %llu",
+                      static_cast<unsigned long long>(t.prefetchRuns), static_cast<unsigned long long>(t.promotions),
+                      misses > own ? misses - own : 0ull, misses);
+    }
+
     void RefreshTitle() {
+        if (core_.Mode() == GpuVisMode::TwoLayer180) {
+            title_ = "180 two-layer onion";
+            return;
+        }
         std::string mode = GpuVisModeName(core_.Mode());
         if (core_.Mode() == GpuVisMode::Onion165) {
             char buf[64];
@@ -249,6 +278,8 @@ private:
     int mesh_ = 0;
     std::size_t ownFrame_ = 0;
     std::string title_ = "149 GPU visibility";
+    char live_[256] = {};        ///< mode 180's live line (UpdateLive)
+    bool liveOn_ = false;
     FrameStats stats_{};
     FrameStats baseline_{};
 };

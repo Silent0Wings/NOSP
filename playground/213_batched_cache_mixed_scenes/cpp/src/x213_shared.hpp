@@ -69,7 +69,8 @@ struct SharedState {
     std::vector<std::map<std::uint64_t, SharedEntry*>> tables;  // table entry per key: one per mesh, or per object
     std::vector<SharedEntry*> held;                             // per object: the entry it last used
     std::vector<std::unique_ptr<SharedEntry>> pool;             // every entry answered since the last reset (owned)
-    std::vector<SharedFreeBuf> freeBufs;                        // GL buffers of reset entries, reused by part capacity
+    std::map<std::uint32_t, std::vector<SharedFreeBuf>> freeBufs;  // one free list per part count (reset entries, reused)
+    std::uint64_t allocs = 0;                                   // GL buffer pairs allocated (the timed frames count theirs)
     std::vector<Affine> tfs;                                    // per object: its affine (object frame)
     std::vector<V3> meshRig;                                    // per mesh: rig centre (object frame)
     std::vector<float> meshUnit;                                // per mesh: unit radius
@@ -295,28 +296,24 @@ SharedCounts SharedFrame(SharedState& st, const SceneRig& rig, const MeshList& m
         up->key = p.key;
         up->owner = p.owner;
         up->mesh = p.mesh;
-        // idea 213 (fix A): reuse a free buffer pair only when it was sized for this mesh's part count (exact match,
-        // searched from the newest); otherwise allocate. Mixed scenes have meshes of different sizes.
+        // idea 213 (fix A): one free list per part count; an answer pops from its mesh's list (O(1)). Only a list that is
+        // empty allocates (counted in st.allocs; during a timed frame that is a timed allocation).
         const std::uint32_t wantParts = m.sc->partCount;
-        std::size_t freeAt = st.freeBufs.size();
-        for (std::size_t q = st.freeBufs.size(); q-- > 0;) {
-            if (st.freeBufs[q].parts == wantParts) {
-                freeAt = q;
-                break;
-            }
-        }
-        if (freeAt < st.freeBufs.size()) {
-            up->cmd = st.freeBufs[freeAt].cmd;
-            up->counter = st.freeBufs[freeAt].counter;
-            up->parts = st.freeBufs[freeAt].parts;
-            st.freeBufs.erase(st.freeBufs.begin() + static_cast<std::ptrdiff_t>(freeAt));
+        std::vector<SharedFreeBuf>& freeList = st.freeBufs[wantParts];
+        if (!freeList.empty()) {
+            const SharedFreeBuf b = freeList.back();
+            freeList.pop_back();
+            // The capacity assert on the popped pair: its buffers must cover this mesh's list before RunCull writes it.
+            if (b.parts < wantParts) Fail("shared arm: a free buffer is smaller than the mesh's part list");
+            up->cmd = b.cmd;
+            up->counter = b.counter;
+            up->parts = b.parts;
         } else {
             up->cmd = MakeBuffer(kStorageBuffer, std::size_t{ 20 } * wantParts, nullptr);
             up->counter = MakeBuffer(kStorageBuffer, 4, nullptr);
             up->parts = wantParts;
+            st.allocs++;
         }
-        // idea 213 (fix A): the buffer's recorded capacity must cover this mesh's list before RunCull writes it.
-        if (up->parts < wantParts) Fail("shared arm: a reused buffer is smaller than the mesh's part list");
         SharedEntry* e = up.get();
         st.pool.push_back(std::move(up));
         p.fresh = e;
@@ -404,17 +401,37 @@ SharedCounts SharedFrame(SharedState& st, const SceneRig& rig, const MeshList& m
 void SharedReset(SharedState& st) {
     for (auto& tb : st.tables) tb.clear();
     for (auto& h : st.held) h = nullptr;
-    for (auto& e : st.pool) st.freeBufs.push_back(SharedFreeBuf{ e->cmd, e->counter, e->parts });
+    for (auto& e : st.pool) st.freeBufs[e->parts].push_back(SharedFreeBuf{ e->cmd, e->counter, e->parts });
     st.pool.clear();
     st.entries = 0;
+}
+
+/// idea 213: untimed, after the priming. Every part count present in the scene gets a free list of at least `perMesh`
+/// pairs per mesh with that count, so the timed frames pop pairs instead of allocating. Allocations here are not timed.
+void SharedReserve(SharedState& st, const MeshList& meshes, std::size_t perMesh) {
+    std::map<std::uint32_t, std::size_t> meshesOfParts;
+    for (const auto& m : meshes) meshesOfParts[m->sc->partCount]++;
+    for (const auto& kv : meshesOfParts) {
+        std::vector<SharedFreeBuf>& freeList = st.freeBufs[kv.first];
+        const std::size_t want = perMesh * kv.second;
+        while (freeList.size() < want) {
+            SharedFreeBuf b;
+            b.parts = kv.first;
+            b.cmd = MakeBuffer(kStorageBuffer, std::size_t{ 20 } * kv.first, nullptr);
+            b.counter = MakeBuffer(kStorageBuffer, 4, nullptr);
+            freeList.push_back(b);
+        }
+    }
 }
 
 /// Resets and deletes the GL buffers (called once per arm, at the end of its use).
 void SharedRelease(SharedState& st) {
     SharedReset(st);
-    for (auto& b : st.freeBufs) {
-        gl.DeleteBuffers(1, &b.cmd);
-        gl.DeleteBuffers(1, &b.counter);
+    for (auto& kv : st.freeBufs) {
+        for (auto& b : kv.second) {
+            gl.DeleteBuffers(1, &b.cmd);
+            gl.DeleteBuffers(1, &b.counter);
+        }
     }
     st.freeBufs.clear();
 }

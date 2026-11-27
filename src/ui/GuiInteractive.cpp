@@ -72,12 +72,16 @@ constexpr IdeaOption kIdeas[] = {
     { "175", "175 Whole frame (scene)", "Sun shadows (169) and the visibility cache (171). Reuses a 149 session, else trains one.", true },
     { "164", "164 Tiled lights", "Light lists per screen tile from a pose table, 128 lights around your mesh. The table is built when opened (about 440 MB).", true },
     { "157", "157 Grid classifier", "A network picks the root plane of the tree from 21 directions and 25 offsets.", true },
+    { "180", "180 Two-layer onion (149 mode)", "149's onion cache with a second layer that runs the network ahead of the camera. Reuses a 149 session, else trains one.", true },
+    { "183", "183 Curved occlusion field (one mesh)", "A curved field that skips the parts of one large statue the camera cannot see. Trained on the GPU, about 1 to 3 minutes.", true },
+    { "212", "212 Batched shared cache (scene)", "Copies of one mesh share one hidden-part cache; the misses of a frame are answered by one GPU call. Trains on the GPU.", true },
+    { "205", "205 Growth rule (tree update)", "Keeps a tree of moving boxes up to date with no network, under a 5 % quality limit. Prepares the tree and motion, then replays on the CPU.", true },
 };
 
 /// The finished idea a follow-up reuses (160 and 165 the 149 network, 62 the 56 classifier, 81 the 75 pick); empty for the rest.
 /// 175 has a second base, its sun table (SecondBaseIdeaOf); this one is the base --base-session names.
 const char* BaseIdeaOf(const std::string& idea) {
-    if (idea == "160" || idea == "165") return "149";
+    if (idea == "160" || idea == "165" || idea == "180") return "149";
     if (idea == "62") return "56";
     if (idea == "81") return "75";
     if (idea == "162") return "146";
@@ -108,7 +112,7 @@ std::string IdeaLineOf(const IdeaOption& idea, const std::vector<std::pair<std::
 std::string FeatureOfIdea(const std::string& idea) {
     if (idea == "59") return "09";
     if (idea == "61") return "47";
-    if (idea == "160" || idea == "165") return "149";
+    if (idea == "160" || idea == "165" || idea == "180") return "149";
     if (idea == "62") return "56";
     if (idea == "81") return "75";
     if (idea == "162") return "146";

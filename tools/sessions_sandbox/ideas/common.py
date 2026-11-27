@@ -27,9 +27,13 @@ class StageFailed(RuntimeError):
 
 
 class Stage:
-    def __init__(self, name: str, fn: Callable[[Any], None]):
+    """One stage of a session. `watch`: the stage runs in this process (no child tool to time it), so the runner arms a
+    watchdog for it: the stage's estimate times two, and on expiry the session ends as failed (train_session.py)."""
+
+    def __init__(self, name: str, fn: Callable[[Any], None], watch: bool = False):
         self.name = name
         self.fn = fn
+        self.watch = bool(watch)
 
 
 def mesh_name_of(path: Path) -> str:

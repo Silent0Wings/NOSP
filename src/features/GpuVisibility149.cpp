@@ -19,6 +19,7 @@
 //     winner's cold pass per view. The winner's warm pass (the same path again, caches kept) is not replayed.
 #include "nosp/features/GpuVisibility149.hpp"
 #include "nosp/features/DataRoot.hpp"
+#include "nosp/features/TwoLayer180.hpp"
 
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/render/gl/GlApi.hpp"
@@ -581,6 +582,127 @@ void main() {
 }
 )GLSL";
 
+// Port only (mode TwoLayer180): the triangle words of each list, summed from the list's commands after the timed query
+// (the winner keeps no triangle count; the panel shows one). One workgroup per list; kept[list] parts, each p.count / 3.
+constexpr const char* kTriSource = R"GLSL(#version 430
+layout(local_size_x = 256) in;
+layout(std430, binding = 1) readonly buffer Commands { uint cmds[]; };
+layout(std430, binding = 2) buffer Counter { uint kept[]; };
+uniform int partCount;
+uniform int slots;
+shared uint part[256];
+void main() {
+    uint list = gl_WorkGroupID.x;
+    uint t = gl_LocalInvocationID.x;
+    uint n = min(kept[list], uint(partCount));
+    uint s = 0u;
+    for (uint k = t; k < n; k += 256u) s += cmds[5u * (list * uint(partCount) + k)] / 3u;
+    part[t] = s;
+    barrier();
+    for (uint st = 128u; st > 0u; st >>= 1u) {
+        if (t < st) part[t] += part[t + st];
+        barrier();
+    }
+    if (t == 0u) kept[uint(slots) + list] = part[0];
+}
+)GLSL";
+
+// Winner 180's lean network pass (its cull.comp with NET_MULTI and VERT_STAGE, the arithmetic of NET_ALL above, copied):
+// one point per part, one instance per run, rasterizer discard on, so the points draw nothing. Each run fills its own
+// list (the counter word and the triangle word of the list, as the cull writes them); the runs of a frame share one pass.
+// Only mode TwoLayer180 uses it. The defines (NIN, H1, H2, EMB, KSLOTS, MAX_RUNS) are put after the #version line.
+constexpr const char* kLeanVertex = R"GLSL(#version 430
+struct Part {
+    vec4 sphere;
+    vec4 cone;
+    uint first;
+    uint count;
+    float sinA;
+    float perimPerArea;
+};
+
+layout(std430, binding = 0) readonly buffer Parts { Part parts[]; };
+layout(std430, binding = 1) writeonly buffer Commands { uint cmds[]; };
+layout(std430, binding = 2) buffer Counter { uint kept[]; };
+layout(std430, binding = 3) readonly buffer Weights { float w[]; };
+layout(std430, binding = 4) readonly buffer Emb { float emb[]; };
+
+uniform int partCount;
+uniform int lists[MAX_RUNS];
+uniform vec3 eyes[MAX_RUNS];
+uniform vec3 fwds[MAX_RUNS];
+uniform vec3 rig;
+uniform float unit;
+uniform float zcut;
+
+float netLogit(uint i, Part p, vec3 eye, vec3 fwd) {
+    float x[NIN];
+    vec3 c = p.sphere.xyz;
+    vec3 v = c - eye;
+    float dist = max(length(v), 1.0e-12);
+    vec3 dir = v / dist;
+    vec3 ce = eye - rig;
+    float cd = max(length(ce), 1.0e-12);
+    vec3 cdir = ce / cd;
+    vec3 rel = (c - rig) / unit;
+    x[0] = cdir.x; x[1] = cdir.y; x[2] = cdir.z;
+    x[3] = log2(cd / unit) * (1.0 / 3.0);
+    x[4] = dot(dir, p.cone.xyz);
+    x[5] = max(p.cone.w, -1.0);
+    x[6] = min(p.sphere.w / dist * 16.0, 4.0);
+    x[7] = rel.x; x[8] = rel.y; x[9] = rel.z;
+    x[10] = p.cone.x; x[11] = p.cone.y; x[12] = p.cone.z;
+    x[13] = dot(dir, fwd);
+    x[14] = (dist - cd) / unit;
+    for (int k = 0; k < EMB; ++k) x[15 + k] = emb[i * uint(EMB) + uint(k)];
+    float h1[H1];
+    int o = 0;
+    for (int j = 0; j < H1; ++j) {
+        float s = w[NIN * H1 + j];
+        for (int k = 0; k < NIN; ++k) s += w[o + k] * x[k];
+        h1[j] = max(s, 0.0);
+        o += NIN;
+    }
+    int w2 = NIN * H1 + H1;
+    int b2 = w2 + H1 * H2;
+    float h2[H2];
+    o = w2;
+    for (int j = 0; j < H2; ++j) {
+        float s = w[b2 + j];
+        for (int k = 0; k < H1; ++k) s += w[o + k] * h1[k];
+        h2[j] = max(s, 0.0);
+        o += H1;
+    }
+    int w3 = b2 + H2;
+    float z = w[w3 + H2];
+    for (int k = 0; k < H2; ++k) z += w[w3 + k] * h2[k];
+    return z;
+}
+
+void main() {
+    uint i = uint(gl_VertexID);
+    uint run = uint(gl_InstanceID);
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    if (i >= uint(partCount)) return;
+    Part p = parts[i];
+    if (netLogit(i, p, eyes[run], fwds[run]) >= zcut) {
+        uint list = uint(lists[run]);
+        uint o = 5u * (list * uint(partCount) + atomicAdd(kept[list], 1u));
+        cmds[o] = p.count;
+        cmds[o + 1u] = 1u;
+        cmds[o + 2u] = p.first;
+        cmds[o + 3u] = 0u;
+        cmds[o + 4u] = i;
+    }
+}
+)GLSL";
+
+// The lean pass draws nothing (rasterizer discard): its fragment stage is empty.
+constexpr const char* kLeanFragment = R"GLSL(#version 430
+void main() {
+}
+)GLSL";
+
 // The whole mesh and the lists: flat lambert with the plain pipeline's light (the same picture for every mode).
 constexpr const char* kDrawVertex = R"GLSL(#version 430
 layout(location = 0) in vec3 aPos;
@@ -691,6 +813,30 @@ const RawGl& Raw() {
 }
 
 // ---- files -------------------------------------------------------------------------------------------------------
+
+// The lean pass's raw calls: the instanced point draw and the rasterizer-discard switch (rlgl exposes neither). Kept apart
+// from RawGl, so the other modes' checks do not depend on them.
+using PfnDrawArraysInstanced = void (*)(unsigned int, int, int, int);
+using PfnEnableGl = void (*)(unsigned int);
+constexpr unsigned int kGlPoints = 0x0000, kGlRasterizerDiscard = 0x8C89;
+
+struct LeanGl {
+    PfnDrawArraysInstanced drawArraysInstanced = nullptr;
+    PfnEnableGl enable = nullptr;
+    PfnEnableGl disable = nullptr;
+    [[nodiscard]] bool Ok() const noexcept { return drawArraysInstanced && enable && disable; }
+};
+
+const LeanGl& Lean() {
+    static const LeanGl lean = [] {
+        LeanGl l;
+        l.drawArraysInstanced = reinterpret_cast<PfnDrawArraysInstanced>(rlGetProcAddress("glDrawArraysInstanced"));
+        l.enable = reinterpret_cast<PfnEnableGl>(rlGetProcAddress("glEnable"));
+        l.disable = reinterpret_cast<PfnEnableGl>(rlGetProcAddress("glDisable"));
+        return l;
+    }();
+    return lean;
+}
 
 std::string ReadAll(const std::string& path) {
     std::ifstream in(path, std::ios::binary);
@@ -907,6 +1053,12 @@ struct Decision {
     std::uint32_t listSlot = 0;  ///< the list drawn (and the cull writes): 0 for V1, V2, V4; the slot for V3 and 165
     std::uint32_t cacheSlot = 0; ///< V4: the cache slot of the frame's zone
     std::uint32_t keyTag = 0, v4Flags = 0, frameIdx = 0;
+    // mode TwoLayer180: the frame runs the lean pass over its network runs (leanCount of them, one pass), then draws listSlot
+    bool lean = false;
+    std::uint32_t leanCount = 0;
+    std::uint32_t leanList[twolayer180::kMaxRuns] = {};
+    Vec3 leanEye[twolayer180::kMaxRuns] = {};
+    Vec3 leanFwd[twolayer180::kMaxRuns] = {};
 };
 
 struct GpuVisibility149::Impl {
@@ -938,6 +1090,21 @@ struct GpuVisibility149::Impl {
     int v4Miss = -1;                                        // V4's miss path: 1 network, 0 pyramid; -1 not calibrated
     double calibModelNs = 0.0, calibExactNs = 0.0;
 
+    // mode TwoLayer180 (winner 180's two-layer rule, TwoLayer180.hpp; the lean pass built per network size)
+    struct LeanProg {
+        unsigned int id = 0;
+        int partCount = -1, lists = -1, eyes = -1, fwds = -1, rig = -1, unit = -1, zcut = -1;
+    };
+    std::map<std::string, LeanProg> leanPrograms;  ///< one per defines string (the network's sizes), kept until Release
+    const LeanProg* lean = nullptr;                ///< the loaded mesh's lean pass; null: the mode runs as V2
+    twolayer180::Rule two;                         ///< the rule's lists and history (reset with the caches)
+    twolayer180::Config twoCfg = twolayer180::GatedConfig();
+    bool v2ShadowHave = false;                     ///< the V2 shadow of the panel's "misses avoided"
+    Vec3 v2ShadowEye;
+    std::uint64_t v2Misses = 0;
+    Vec3 serveEye;                                 ///< the anchor that serves this frame (the DEBUG VIEW)
+    float serveZone = 0.0f;
+
     // GPU, per mesh
     unsigned int vao = 0, positions = 0, indices = 0, partsBuf = 0, weightsBuf = 0, embBuf = 0, cmdBuf = 0, counterBuf = 0,
                  cacheBuf = 0, statsBuf = 0, logitBuf = 0, wholeCmd = 0;
@@ -952,6 +1119,8 @@ struct GpuVisibility149::Impl {
     unsigned int drawProg = 0, copyProg = 0, blitProg = 0, pyrProg = 0, blitVao = 0, pyr = 0;
     unsigned int fbo = 0, colour = 0, depth = 0, baseFbo = 0, baseColour = 0, baseDepth = 0;
     int drawVp = -1, drawEye = -1, drawTint = -1, copyWords = -1, pyrSrcLod = -1;
+    unsigned int triProg = 0; // mode TwoLayer180: the lean lists' triangle sums (SumLeanTriangles)
+    int triPartCount = -1, triSlots = -1;
     unsigned int debugProg = 0; // DEBUG VIEW: the overlay's shader, made on first use
     int debugVp = -1, debugColour = -1;
     std::map<std::string, CullProg> cullPrograms;
@@ -976,6 +1145,10 @@ struct GpuVisibility149::Impl {
         copyProg = rlLoadShaderProgramCompute(rlLoadShader(kCopySource, RL_COMPUTE_SHADER));
         if (copyProg == 0) throw std::runtime_error("the counter copy shader failed to build");
         copyWords = rlGetLocationUniform(copyProg, "words");
+        triProg = rlLoadShaderProgramCompute(rlLoadShader(kTriSource, RL_COMPUTE_SHADER));
+        if (triProg == 0) throw std::runtime_error("the lean triangle sum shader failed to build");
+        triPartCount = rlGetLocationUniform(triProg, "partCount");
+        triSlots = rlGetLocationUniform(triProg, "slots");
         pyrProg = rlLoadShaderProgramCompute(rlLoadShader(kPyramidSource, RL_COMPUTE_SHADER));
         if (pyrProg == 0) throw std::runtime_error("the depth pyramid shader failed to build");
         pyrSrcLod = rlGetLocationUniform(pyrProg, "srcLod");
@@ -1059,6 +1232,7 @@ struct GpuVisibility149::Impl {
         for (auto& l : ringLists) l.clear();
         submitted = 0;
         loaded = false;
+        lean = nullptr;
     }
 
     void UploadMesh() {
@@ -1294,9 +1468,129 @@ struct GpuVisibility149::Impl {
         rlDisableShader();
     }
 
+    // ---- mode TwoLayer180 -------------------------------------------------------------------------------------------
+
+    /// The defines of the lean pass for the loaded mesh: the list layout and the network's sizes (as the cull's).
+    [[nodiscard]] std::string LeanDefines() const {
+        return "#define KSLOTS " + std::to_string(kSlots) + "\n#define MAX_RUNS " + std::to_string(twolayer180::kMaxRuns) +
+               "\n" + NetDefines();
+    }
+
+    /// The lean pass of the loaded mesh's network sizes: built once per size (never per frame). A failure leaves lean
+    /// null: the mode then runs as V2, and the panel says so (no stand-in network).
+    void EnsureLean() {
+        lean = nullptr;
+        if (!loaded) return;
+        try {
+            const std::string key = LeanDefines();
+            const auto found = leanPrograms.find(key);
+            if (found != leanPrograms.end()) {
+                lean = &found->second;
+                return;
+            }
+            if (!Lean().Ok()) throw std::runtime_error("the lean pass needs glDrawArraysInstanced, glEnable and glDisable");
+            std::string text = kLeanVertex;
+            text.insert(text.find('\n') + 1, key);
+            LeanProg p;
+            p.id = rlLoadShaderProgram(text.c_str(), kLeanFragment);
+            if (p.id == 0 || p.id == rlGetShaderIdDefault()) throw std::runtime_error("the lean network pass failed to build");
+            p.partCount = rlGetLocationUniform(p.id, "partCount");
+            p.lists = rlGetLocationUniform(p.id, "lists[0]");
+            p.eyes = rlGetLocationUniform(p.id, "eyes[0]");
+            p.fwds = rlGetLocationUniform(p.id, "fwds[0]");
+            p.rig = rlGetLocationUniform(p.id, "rig");
+            p.unit = rlGetLocationUniform(p.id, "unit");
+            p.zcut = rlGetLocationUniform(p.id, "zcut");
+            lean = &leanPrograms.emplace(key, p).first->second;
+        } catch (const std::exception& e) {
+            std::printf("[NOSP] 149 mode 180: the lean pass is not available (%s); the mode runs as V2\n", e.what());
+            lean = nullptr;
+        }
+    }
+
+    /// The lean pass of a decided frame: the frame's network runs (layer 1's miss, then the prefetches) in ONE pass. Each
+    /// run's list counter is reset first, the pass writes the kept parts, and a barrier orders the draw after it. Nothing
+    /// is read back.
+    void LeanPass(const Decision& dec) {
+        const LeanProg& p = *lean;
+        const std::uint32_t zero = 0;
+        for (std::uint32_t i = 0; i < dec.leanCount; ++i) {
+            rlUpdateShaderBuffer(counterBuf, &zero, sizeof zero, 4 * dec.leanList[i]);
+        }
+        rlBindShaderBuffer(cmdBuf, 1);
+        rlBindShaderBuffer(counterBuf, 2);
+        rlBindShaderBuffer(partsBuf, 0);
+        rlBindShaderBuffer(weightsBuf, 3);
+        rlBindShaderBuffer(embBuf, 4);
+        rlEnableShader(p.id);
+        const int parts = static_cast<int>(partsCount);
+        const int runs = static_cast<int>(dec.leanCount);
+        int lists[twolayer180::kMaxRuns] = {};
+        float eyes[3 * twolayer180::kMaxRuns] = {};
+        float fwds[3 * twolayer180::kMaxRuns] = {};
+        for (std::uint32_t i = 0; i < dec.leanCount; ++i) {
+            lists[i] = static_cast<int>(dec.leanList[i]);
+            eyes[3 * i] = dec.leanEye[i].x;
+            eyes[3 * i + 1] = dec.leanEye[i].y;
+            eyes[3 * i + 2] = dec.leanEye[i].z;
+            fwds[3 * i] = dec.leanFwd[i].x;
+            fwds[3 * i + 1] = dec.leanFwd[i].y;
+            fwds[3 * i + 2] = dec.leanFwd[i].z;
+        }
+        const float rig[3] = { cpu.rig.x, cpu.rig.y, cpu.rig.z };
+        const float zcut = cpu.zcut;
+        rlSetUniform(p.partCount, &parts, RL_SHADER_UNIFORM_INT, 1);
+        rlSetUniform(p.lists, lists, RL_SHADER_UNIFORM_INT, runs);
+        rlSetUniform(p.eyes, eyes, RL_SHADER_UNIFORM_VEC3, runs);
+        rlSetUniform(p.fwds, fwds, RL_SHADER_UNIFORM_VEC3, runs);
+        rlSetUniform(p.rig, rig, RL_SHADER_UNIFORM_VEC3, 1);
+        rlSetUniform(p.unit, &cpu.unit, RL_SHADER_UNIFORM_FLOAT, 1);
+        rlSetUniform(p.zcut, &zcut, RL_SHADER_UNIFORM_FLOAT, 1);
+        rlEnableVertexArray(blitVao); // no attributes: the points read none, the shader reads the part by vertex id
+        Lean().enable(kGlRasterizerDiscard);
+        Lean().drawArraysInstanced(kGlPoints, 0, parts, runs);
+        Lean().disable(kGlRasterizerDiscard);
+        rlDisableVertexArray();
+        rlDisableShader();
+        render::gl::api.MemoryBarrier(render::gl::kStorageBarrier | render::gl::kCommandBarrier);
+    }
+
+    /// Mode TwoLayer180's host decision for this frame (the rule of TwoLayer180.hpp): the list it draws and its network
+    /// runs. Also the V2 shadow count of the panel (the misses winner 160's V2 would have had on this path).
+    void DecideTwoLayer(const Cam& cam, Decision& nd) {
+        const Vec3 eye = cam.eye;
+        if (!v2ShadowHave || !InsideBall(eye, v2ShadowEye, cpu.rig, ZoneParams{ kZoneWinner, kShells })) {
+            v2ShadowHave = true;
+            v2ShadowEye = eye;
+            ++v2Misses;
+        }
+        const twolayer180::Vec3f e{ eye.x, eye.y, eye.z };
+        const twolayer180::Vec3f rig{ cpu.rig.x, cpu.rig.y, cpu.rig.z };
+        const twolayer180::Frame f = two.Step(e, rig, frame);
+        nd.lean = true;
+        nd.listSlot = f.drawList;
+        nd.leanCount = f.runCount;
+        nd.netRun = f.runCount > 0;
+        for (std::uint32_t i = 0; i < f.runCount; ++i) {
+            nd.leanList[i] = f.runs[i].list;
+            nd.leanEye[i] = Vec3{ f.runs[i].eye.x, f.runs[i].eye.y, f.runs[i].eye.z };
+            nd.leanFwd[i] = Norm(cam.target - nd.leanEye[i]); // the view direction, as MakeCam computes it
+        }
+        serveEye = Vec3{ f.servingEye.x, f.servingEye.y, f.servingEye.z };
+        serveZone = f.servingZoneDeg;
+    }
+
     /// The method's GL side of a frame: pyramid if decided, the cull if it runs, the list's draw into the method's
     /// framebuffer, and the counter copy for the panel. The caller times it.
     void RunMethod(const Decision& dec, const CamState& c) {
+        if (dec.lean) {
+            // mode TwoLayer180: the frame's network runs in one lean pass, then the list it draws
+            if (dec.leanCount > 0) LeanPass(dec); // the winner submits only when there is a run
+            BindFrame(fbo);
+            ClearTarget();
+            DrawList(c, dec.listSlot);
+            return;
+        }
         if (dec.pyramid) BuildPyramid();
         BindFrame(fbo);
         if (dec.cullNow) {
@@ -1307,10 +1601,26 @@ struct GpuVisibility149::Impl {
         DrawList(c, dec.listSlot);
     }
 
+    /// Mode TwoLayer180, untimed: the triangle word of every lean list, summed from its commands (after the lean pass,
+    /// which keeps no triangle count). One workgroup per list; the barrier orders the copy after it.
+    void SumLeanTriangles() {
+        const int parts = static_cast<int>(partsCount);
+        const int slots = static_cast<int>(kSlots);
+        rlBindShaderBuffer(cmdBuf, 1);
+        rlBindShaderBuffer(counterBuf, 2);
+        rlEnableShader(triProg);
+        rlSetUniform(triPartCount, &parts, RL_SHADER_UNIFORM_INT, 1);
+        rlSetUniform(triSlots, &slots, RL_SHADER_UNIFORM_INT, 1);
+        rlComputeShaderDispatch(static_cast<unsigned int>(kSlots), 1, 1);
+        rlDisableShader();
+        render::gl::api.MemoryBarrier(render::gl::kStorageBarrier);
+    }
+
     /// The panel's counts for this frame: a copy of the counter words into the ring. It runs after the timed query,
     /// as the baseline has no such copy (instrumentation, not part of the method); the counts are read a few frames late.
     void CountFrame(const Decision& dec) {
         const std::uint32_t slot = static_cast<std::uint32_t>(submitted % kRing);
+        if (dec.lean) SumLeanTriangles();
         rlBindShaderBuffer(counterBuf, 0);
         rlBindShaderBuffer(ringBuf[slot], 1);
         rlEnableShader(copyProg);
@@ -1333,6 +1643,9 @@ struct GpuVisibility149::Impl {
         frame = 0;
         netRunsView = 0;
         needPrime = true;
+        two.Reset(twoCfg); // mode TwoLayer180: a new view starts its lists and history empty
+        v2ShadowHave = false;
+        v2Misses = 0;
     }
 
     /// Untimed: V4's cache and stats cleared, the whole mesh drawn at this frame's camera, the pyramid built from it.
@@ -1465,10 +1778,14 @@ struct GpuVisibility149::Impl {
         if (drawProg != 0) rlUnloadShaderProgram(drawProg);
         if (blitProg != 0) rlUnloadShaderProgram(blitProg);
         if (copyProg != 0) rlUnloadShaderProgram(copyProg);
+        if (triProg != 0) rlUnloadShaderProgram(triProg);
         if (pyrProg != 0) rlUnloadShaderProgram(pyrProg);
         if (debugProg != 0) rlUnloadShaderProgram(debugProg);
         debugProg = 0;
         for (auto& kv : cullPrograms) rlUnloadShaderProgram(kv.second.id);
+        for (auto& kv : leanPrograms) rlUnloadShaderProgram(kv.second.id);
+        leanPrograms.clear();
+        lean = nullptr;
         if (blitVao != 0) rlUnloadVertexArray(blitVao);
         for (unsigned int fb : { fbo, baseFbo }) {
             if (fb != 0) rlUnloadFramebuffer(fb);
@@ -1477,7 +1794,7 @@ struct GpuVisibility149::Impl {
             if (t != 0) rlUnloadTexture(t);
         }
         cullPrograms.clear();
-        drawProg = blitProg = copyProg = pyrProg = blitVao = 0;
+        drawProg = blitProg = copyProg = triProg = pyrProg = blitVao = 0;
         fbo = colour = depth = baseFbo = baseColour = baseDepth = pyr = 0;
         shared = false;
     }
@@ -1492,6 +1809,7 @@ const char* GpuVisModeName(GpuVisMode m) noexcept {
     case GpuVisMode::V3: return "V3 cell table (149 winner)";
     case GpuVisMode::V4: return "V4 exact tests, occlusion cache";
     case GpuVisMode::Onion165: return "165 onion, 4 anchors, 4 deg";
+    case GpuVisMode::TwoLayer180: return "180 two-layer onion (lean pass)";
     }
     return "?";
 }
@@ -1525,6 +1843,7 @@ bool GpuVisibility149::Load(int mesh, std::string& error, const ProgressFn& prog
         s.ResetCaches();
         s.v4Miss = -1;
         s.needPrime = true;
+        if (s.mode == GpuVisMode::TwoLayer180) s.EnsureLean();
         if (progress) progress("ready", 1.0f);
         std::printf("[NOSP] 149 %s: %u parts, %u triangles, net %u->%u->%u, extra %.1f MB\n", s.cpu.name.c_str(), s.partsCount,
                     s.triCount, s.cpu.net.nIn, s.cpu.net.h1, s.cpu.net.h2, static_cast<double>(ExtraBytes()) / (1024.0 * 1024.0));
@@ -1554,6 +1873,7 @@ std::uint32_t GpuVisibility149::Triangles() const noexcept { return impl_->triCo
 void GpuVisibility149::SetMode(GpuVisMode m) noexcept {
     impl_->mode = m;
     impl_->ResetCaches();
+    if (m == GpuVisMode::TwoLayer180) impl_->EnsureLean(); // built here, not in the first frame's Decide
 }
 
 void GpuVisibility149::SetOnion(int anchors, float zoneDeg) noexcept {
@@ -1592,6 +1912,12 @@ void GpuVisibility149::Decide(const Camera3D& camera, float aspect) {
     case GpuVisMode::V1:
         nd.netRun = nd.cullNow = true;
         break;
+    case GpuVisMode::TwoLayer180:
+        if (s.lean != nullptr) {
+            s.DecideTwoLayer(cam, nd);
+            break;
+        }
+        [[fallthrough]]; // no lean pass for this network size: the mode runs as V2
     case GpuVisMode::V2:
         // The zone test: the network runs only when the camera has left the stored answer's ball.
         if (!s.haveLast || !InsideBall(eye, s.lastEye, s.cpu.rig, ZoneParams{ kZoneWinner, kShells })) {
@@ -1716,6 +2042,17 @@ GpuVisibility149::DebugFrame149 GpuVisibility149::DebugFrame() const {
     switch (s.mode) {
     case GpuVisMode::V1:
         break; // no cache: the network runs every frame
+    case GpuVisMode::TwoLayer180:
+        if (s.lean != nullptr) {
+            f.hasCache = true;
+            f.count = 1;
+            f.eyes[0] = toRl(s.serveEye);
+            f.full[0] = true;
+            f.focus = 0;
+            f.zoneDeg = s.serveZone;
+            break;
+        }
+        [[fallthrough]]; // no lean pass for this network size: Decide runs the mode as V2, so the debug view shows V2's facts
     case GpuVisMode::V2:
         f.hasCache = true;
         f.count = 1;
@@ -1748,6 +2085,24 @@ GpuVisibility149::DebugFrame149 GpuVisibility149::DebugFrame() const {
     }
     return f;
 }
+
+TwoLayerStats180 GpuVisibility149::TwoLayerStats() const {
+    const Impl& s = *impl_;
+    TwoLayerStats180 t;
+    if (s.mode != GpuVisMode::TwoLayer180) return t;
+    const twolayer180::Counts& c = s.two.Totals();
+    t.layer1Runs = c.layer1Runs;
+    t.v2Misses = s.v2Misses;
+    t.prefetchRuns = c.prefetchRuns;
+    t.promotions = c.promotions;
+    t.prefetchUsed = c.prefetchUsed;
+    t.prefetchWasted = c.prefetchWasted;
+    t.sleeps = c.sleeps;
+    t.asleep = s.two.Asleep(s.frame);
+    return t;
+}
+
+bool GpuVisibility149::TwoLayerReady() const noexcept { return impl_->lean != nullptr; }
 
 bool GpuVisibility149::DrawDebug(const float fill[4], const float edge[4]) {
     Impl& s = *impl_;

@@ -7,7 +7,7 @@
     "three scenes. The env-gated same-answers checks' large inputs (168 table_checks, 146 08_draw, 149 06_guard) are",
     "not shipped: those checks are developer diagnostics (NOSP_CHECK_146, NOSP_MESH145_SELFCHECK, ...)."
   ],
-  "product": { "name": "NOSP", "manufacturer": "NOSP", "version": "0.1.2" },
+  "product": { "name": "NOSP", "manufacturer": "NOSP", "version": "0.1.3" },
   "exclude": ["**/__pycache__/**", "**/*.pyc", "**/*.pdb", "**/*.ilk", "**/.venv/**", ".ignore/**", "**/*.log"],
   "vc_runtime": {
     "comment": "app-local VC++ 2015-2022 x64 runtime (/MD), copied from the local Visual Studio redist into every folder with an exe",
@@ -16,7 +16,7 @@
               "vcruntime140.dll", "vcruntime140_1.dll", "concrt140.dll"],
     "into": ["build/bin", "build-variants/x75/bin", "build-variants/x79/bin", "build-variants/x80/bin", "build-variants/x100/bin",
              "build-variants/x109/bin", "build-variants/x146/bin", "build-variants/x149/bin", "build-variants/x162/bin",
-             "build-variants/x169/bin"]
+             "build-variants/x169/bin", "build-variants/x179/bin", "build-variants/x184/bin"]
   },
   "groups": {
     "app": [
@@ -44,7 +44,9 @@
       "build-variants/x146/bin/*.*",
       "build-variants/x149/bin/*.*",
       "build-variants/x162/bin/*.*",
-      "build-variants/x169/bin/*.*"
+      "build-variants/x169/bin/*.*",
+      "build-variants/x179/bin/*.*",
+      "build-variants/x184/bin/*.*"
     ],
     "python_scripts": [
       "tools/sessions_sandbox/**/*.py",
@@ -131,6 +133,29 @@
     ],
     "replay_169_175": [
       "playground/_output/169_scene_shadow_tables/tables/T*.sun.bin"
+    ],
+    "replay_183": [
+      "winning_ideas/_output/183_curved_occlusion_statues/full/06_train/dragon_res1/seed1337/atlas.x179f.bin",
+      "winning_ideas/_output/183_curved_occlusion_statues/full/06_train/dragon_res1/seed1337/mask_wide_k3.x183m.bin",
+      "winning_ideas/_output/183_curved_occlusion_statues/full/06_train/armadillo/seed1337/atlas.x179f.bin",
+      "winning_ideas/_output/183_curved_occlusion_statues/full/06_train/armadillo/seed1337/mask_wide_k2.x183m.bin",
+      "winning_ideas/_output/183_curved_occlusion_statues/full/03_tool/views/dragon_res1_held.csv",
+      "winning_ideas/_output/183_curved_occlusion_statues/full/03_tool/views/armadillo_held.csv",
+      "external/3d/dragon_res1.obj.txt",
+      "external/3d/stanford/converted/armadillo.obj.txt"
+    ],
+    "replay_212": [
+      "playground/_output/209_many_copies_shared_cache_timed/full/02_scenes/S160_single/S160_single.scene.txt",
+      "playground/_output/209_many_copies_shared_cache_timed/full/02_scenes/S160_single/S160_single.mix_1_o5090.path.txt",
+      "playground/_output/209_many_copies_shared_cache_timed/full/02_scenes/S640_single/S640_single.scene.txt",
+      "playground/_output/209_many_copies_shared_cache_timed/full/02_scenes/S640_single/S640_single.mix_1_o5090.path.txt",
+      "playground/_output/209_many_copies_shared_cache_timed/full/04_export/T100k_1/seed1337_all.x149net",
+      "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_1.obj",
+      "playground/_output/166_real_scene_harness/scene_build/scene_manifest.json"
+    ],
+    "replay_205": [
+      "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/F1_T100k_1/tree.bin",
+      "tools/package/replay_data/205/F1_T100k_1_motion_paths64_95.bin"
     ],
     "replay_164": [
       "playground/_output/106_tiled_light_lists/full/02_scene/T100k_1/*.csv",

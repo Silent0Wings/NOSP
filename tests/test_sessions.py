@@ -240,7 +240,7 @@ def test_estimate_all_matches_the_real_full_sessions() -> None:
                                    "--sessions-dir", str(empty)], capture_output=True, text=True, timeout=120)
             assert proc.returncode == 0, proc.stderr
             out = json.loads(proc.stdout)
-            assert out["triangles"] == tris and len(out["estimates"]) == 2 * 24, len(out["estimates"])
+            assert out["triangles"] == tris and len(out["estimates"]) == 2 * 28, len(out["estimates"])  # 24 ideas + 180, 183, 212, 205
             for e in out["estimates"]:
                 assert "error" not in e, e
                 assert abs(e["total_seconds"] - sum(s["seconds"] for s in e["stages"])) < 0.5, e
@@ -702,7 +702,9 @@ def test_gui_main_menu_cancels_the_runner() -> None:
     def body(root: Path) -> None:
         shot = root / "mm_train"
         out = run_app_smoke(root, "--gui-smoke-mesh", str(MESH), "--gui-smoke-idea", "149", "--gui-smoke-quick",
-                            "--gui-smoke-main-menu-after", "6", "--gui-smoke-confirm", "yes", "--gui-smoke-shot", str(shot))
+                            "--gui-smoke-main-menu-after", "2", "--gui-smoke-confirm", "yes", "--gui-smoke-shot", str(shot))
+        # 2 s, not 6: a quick 149 session now finishes in about 4 to 5 s on this machine (Turbo), so at 6 s there was nothing
+        # left to cancel and the session read "done" (found 2026-11-27; the cancel itself works at 1 s and at 2 s)
         assert "runner pid" in out, out[-2000:]
         assert "confirm answered yes" in out, out[-2000:]
         assert "at the menu; runner none, session status cancelled" in out, out[-2000:]
@@ -1212,8 +1214,224 @@ def test_sandbox_sessions_never_touch_the_recorded_runs() -> None:
     with_temp(body)
 
 
+# -- the four ports of 2026-11-27 (180 mode of 160, 183, 212, 205): pure checks, no run on a GPU --------------------------
+
+PORT_STAGES = {
+    "180": ["rig-poses", "labels", "train", "export", "guard", "two_layer"],
+    "183": ["rig", "labels", "train", "widen", "check"],
+    "212": ["rig-poses", "scene", "labels", "train", "export"],
+    "205": ["prepare", "tree", "motion", "replay", "report"],
+}
+
+
+def test_estimate_of_the_four_ports() -> None:
+    """The runner's --estimate (no run) for 180, 183, 212 and 205, quick and full: the stage names in order, the total as the sum
+    of the stages, a full run longer than a quick one, and no training stage for 205 (a CPU method)."""
+    empty = Path(tempfile.mkdtemp(prefix="nosp_est_"))
+    try:
+        for idea, names in PORT_STAGES.items():
+            totals: Dict[bool, float] = {}
+            for quick in (True, False):
+                args = [PY, "-I", str(RUNNER), "--idea", idea, "--mesh", str(MESH), "--estimate", "--sessions-dir", str(empty)]
+                if quick:
+                    args.append("--quick")
+                proc = subprocess.run(args, capture_output=True, text=True, timeout=60)
+                assert proc.returncode == 0, (idea, proc.stderr)
+                est = json.loads(proc.stdout)
+                got = [st["name"] for st in est["stages"]]
+                assert got == ["device check"] + names, (idea, got)
+                assert abs(est["total_seconds"] - sum(st["seconds"] for st in est["stages"])) < 0.5, est
+                totals[quick] = est["total_seconds"]
+            assert totals[True] > 0 and totals[False] > 0, (idea, totals)
+            if idea == "183":   # 180 and 212 inherit 149's chain, whose small-mesh full stages are shorter than its quick ones;
+                assert totals[False] > totals[True], (idea, totals)   # 205's replay has a 1 s floor on a small mesh (equal is fine)
+            if idea == "205":
+                assert totals[False] >= totals[True], (idea, totals)
+            print(f"  estimate {idea}: quick {totals[True]} s, full {totals[False]} s, stages {names}")
+        assert "train" not in PORT_STAGES["205"], "205 is a CPU method: nothing is trained"
+    finally:
+        shutil.rmtree(empty, ignore_errors=True)
+
+
+def test_time_limits_are_twice_the_estimate() -> None:
+    """Every stage of a port has a time limit of twice its estimate (never under the 30 s floor)."""
+    sys.path.insert(0, str(SANDBOX))
+    import estimate as E  # type: ignore
+
+    for idea in ("183", "212", "205"):
+        settings = {"quick": False, "train_views": 2048, "held_views": 108, "check_views": 16}
+        tris = 200000
+        for st in E.model(idea, False, tris, settings):
+            lim = E.timeout_of(idea, st["name"], False, tris, settings)
+            assert lim == max(E.TIMEOUT_FLOOR_S, E.TIMEOUT_FACTOR * st["seconds"]), (idea, st, lim)
+            assert lim >= E.TIMEOUT_FACTOR * st["seconds"] - 1e-9, (idea, st, lim)
+
+
+def test_port_180_is_the_winners_arm_two160() -> None:
+    """The 180 mode's config is winner 180's two160 (mode arc2, the frozen layer 2), and its replay on one synthetic camera
+    orbit runs the network within the rule's cap (one run per frame and up to 1 + chain prefetch runs in a frame)."""
+    import numpy as np
+
+    sys.path.insert(0, str(SANDBOX))
+    from ideas import x160 as X  # type: ignore
+    from ideas.common import WINNERS  # type: ignore
+
+    scripts = WINNERS / "180_two_layer_prefetch_onion" / "scripts"
+    sys.dont_write_bytecode = True   # no __pycache__ next to the winners' scripts (the runner does the same)
+    sys.path.insert(0, str(scripts))
+    import two_layer_rule as TL  # type: ignore
+
+    cfg = X.two_layer_config(TL, X.settings("180", True, None))
+    assert (cfg.mode, cfg.K, cfg.zone_deg, cfg.chain, cfg.same_frame, cfg.wide_steps, cfg.retire_miss) == \
+        ("arc2", 1, 2.0, 2, True, 1, True), cfg
+    cache = TL.TwoLayerCache(cfg, np.zeros(3), 1.0, "float64")
+    frames = 256
+    eyes = [np.array([2.5 * np.sin(np.radians(0.5 * k)), 0.3, 2.5 * np.cos(np.radians(0.5 * k))]) for k in range(frames)]
+    runs = sum(int(cache.step(e, k)["runs"]) for k, e in enumerate(eyes))
+    assert 1 <= runs <= (1 + cfg.chain) * frames, runs
+
+
+def test_port_205_tables_and_tool_files() -> None:
+    """205's group table reader, the tool's tree file layout (node count, arrays, boxes, triangles) and the tool CSV reader."""
+    import numpy as np
+
+    sys.path.insert(0, str(SANDBOX))
+    from ideas import x205 as X  # type: ignore
+
+    root = Path(tempfile.mkdtemp(prefix="nosp_205_"))
+    try:
+        (root / "groups.csv").write_text("group,removable,cx,cy,cz,area,triangles\n0,1,0,0,0,2.5,64\n1,false,1,0,0,1.0,32\n"
+                                         "2,0,0,1,0,0.5,16\n", encoding="utf-8")
+        removable, centre, area, tris = X.read_group_table(root / "groups.csv")
+        assert removable.tolist() == [True, False, False] and tris.tolist() == [64, 32, 16] and centre.shape == (3, 3)
+
+        class Tree:
+            left = np.array([1, -1], np.int32)
+            right = np.array([-1, -1], np.int32)
+            group = np.array([-1, 0], np.int32)
+
+        boxes = np.zeros((2, 3))
+        path = X.write_tool_tree(root / "tree.bin", Tree, boxes, boxes + 1.0, tris)
+        nodes, groups = 2, 3
+        assert path.stat().st_size == 4 + 3 * nodes * 4 + 2 * nodes * 3 * 4 + groups * 4, path.stat().st_size
+        (root / "t.csv").write_text("# order_seed=20261318\n# warmup=2\narm,block_ns_median\nbaseline,100\ngrowth,80\n", encoding="utf-8")
+        header, rows = X.read_tool_csv(root / "t.csv")
+        assert header["order_seed"] == "20261318" and rows[1]["arm"] == "growth" and float(rows[1]["block_ns_median"]) == 80.0
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+class _FakeSession:
+    """The attributes the adapters read in expected_files and stages (nothing runs)."""
+
+    def __init__(self, mesh: Path) -> None:
+        self.mesh_src = mesh
+        self.idea = ""
+        self.settings: Dict[str, object] = {}
+        self.info: Dict[str, object] = {}
+
+
+def test_180_expects_two_layer_json() -> None:
+    """A 180 session's cache file is 07_onion/<mesh>/two_layer.json (its two_layer stage writes it); 160 and 165 keep onion.json.
+    Expecting onion.json for 180 failed every 180 session after its last stage."""
+    sys.path.insert(0, str(SANDBOX))
+    from ideas import x160 as X  # type: ignore
+
+    m = "curved_torus"
+    names180 = X.expected_files("180", _FakeSession(MESH))
+    names160 = X.expected_files("160", _FakeSession(MESH))
+    assert f"07_onion/{m}/two_layer.json" in names180 and f"07_onion/{m}/onion.json" not in names180, names180
+    assert f"07_onion/{m}/onion.json" in names160 and f"07_onion/{m}/two_layer.json" not in names160, names160
+    assert f"05_export/{m}/seed1337_all.x149net" in names180, names180
+
+
+def test_port_stages_are_watched_and_existing_ideas_are_not() -> None:
+    """The in-process stages of 180, 183, 212 and 205 carry the watchdog flag; the existing ideas (160, 165) do not."""
+    sys.path.insert(0, str(SANDBOX))
+    from ideas import x160, x183, x205, x212  # type: ignore
+
+    for idea, mod in (("183", x183), ("212", x212), ("205", x205)):
+        stages = mod.stages(idea, mod.settings(idea, True, None))
+        # 205's replay stage is a child tool with its own time limit: every other stage runs in this process and is watched
+        inproc = [st for st in stages if not (idea == "205" and st.name == "replay")]
+        assert stages and all(st.watch for st in inproc), (idea, [(st.name, st.watch) for st in stages])
+    s180 = x160.settings("180", True, None)
+    flags180 = [(st.name, st.watch) for st in x160.stages("180", s180)]
+    assert flags180[-1] == ("two_layer", True) and not any(w for _, w in flags180[:-1]), flags180
+    flags160 = [st.watch for st in x160.stages("160", x160.settings("160", True, None))]
+    assert not any(flags160), flags160
+
+
+def test_183_session_layout_is_the_apps() -> None:
+    """The names the app opens a 183 session through: held.csv, atlas and mask in 06_train, and equal.json (k) in 07_check."""
+    sys.path.insert(0, str(SANDBOX))
+    from ideas import x183 as X  # type: ignore
+
+    m = "curved_torus"
+    names = X.expected_files("183", _FakeSession(MESH))
+    for want in (f"05_views/{m}/held.csv", f"06_train/{m}/seed1337/atlas.x179f.bin", f"06_train/{m}/seed1337/mask.x179m.bin",
+                 f"07_check/{m}/equal.json"):
+        assert want in names, (want, names)
+    assert f"06_train/{m}/seed1337/equal.json" not in names, names
+
+
+def test_212_layout_and_network_sha_in_the_scene_manifest() -> None:
+    """The names the app opens a 212 session through, and the manifest's network_sha256 (idea 171's schema) written after export."""
+    sys.path.insert(0, str(SANDBOX))
+    from ideas import x212 as X  # type: ignore
+
+    m = "curved_torus"
+    names = X.expected_files("212", _FakeSession(MESH))
+    for want in ("scene/scene_manifest.json", "scene/S160.scene.txt", "scene/S160.mix_1.path.txt", f"05_export/{m}/seed1337_all.x149net"):
+        assert want in names, (want, names)
+    root = Path(tempfile.mkdtemp(prefix="nosp_212_"))
+    try:
+        man = root / "scene_manifest.json"
+        man.write_text(json.dumps({"pool": {"mesh": {"sha256": "a" * 64, "triangles": 4}}, "scenes": {}}), encoding="utf-8")
+        X.add_network_sha(man, "b" * 64)
+        pool = json.loads(man.read_text(encoding="utf-8"))["pool"]["mesh"]
+        assert pool["network_sha256"] == "b" * 64 and pool["sha256"] == "a" * 64 and pool["triangles"] == 4, pool
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def test_183_212_summary_lines_are_plain() -> None:
+    """The yellow summary lines of 183 and 212 carry no file path, no backslash and no raw tool dump, and each fits a panel line."""
+    sys.path.insert(0, str(SANDBOX))
+    from ideas import x183, x212  # type: ignore
+
+    raw = ("FIELD_CHECK model=C:\\Users\\Gica\\sessions\\s_183\\atlas.x179f.bin kind=0 D=256 K=224 views=12 fallback_views=0 "
+           "units=144 max_abs_err=9.54e-07 differing_units=0 ok=1")
+    text_ok, passed_ok = x183.check_summary(raw)
+    assert passed_ok and text_ok == "check: the app's scoring equals the trained field on 12 views (0 differing units)", text_ok
+    text_bad, passed_bad = x183.check_summary(raw.replace("differing_units=0", "differing_units=3").replace("ok=1", "ok=0"))
+    assert not passed_bad and text_bad == "check FAILED: 3 differing units", text_bad
+    lines = [x183.tau_line(0.0123, 32, 0.0025), text_ok, text_bad,
+             *x212.summary_lines({"S160": {"objects": 160}, "S640": {"objects": 640}})]
+    for line in lines:
+        assert "\\" not in line and "FIELD_CHECK" not in line and len(line) < 150, line
+
+
+def test_stage_watchdog_fires_once_and_cancel_stops_it() -> None:
+    """The runner's stage watchdog: an expired stage calls its expiry once; a cancelled one never fires; the failure text is
+    the one session.json carries."""
+    sys.path.insert(0, str(SANDBOX))
+    import train_session as T  # type: ignore
+
+    fired: List[int] = []
+    T.StageWatchdog(0.05, lambda: fired.append(1)).start()
+    time.sleep(0.4)
+    assert fired == [1], fired
+    quiet: List[int] = []
+    dog = T.StageWatchdog(0.2, lambda: quiet.append(1)).start()
+    dog.cancel()
+    time.sleep(0.4)
+    assert quiet == [], quiet
+    assert T.stage_fail_text("train") == "stage train exceeded its time limit"
+
+
 def main() -> int:
-    tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
+    tests =[(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
     failed = 0
     t_all = time.time()
     for name, fn in tests:

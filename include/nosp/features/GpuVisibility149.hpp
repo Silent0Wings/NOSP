@@ -28,9 +28,22 @@
 
 namespace nosp::features {
 
-/// The modes: V1 to V4 as winner 149 ran them; 160 is the V2 mode (its own verdict arm); 165 is the onion cache.
-enum class GpuVisMode : int { V1 = 0, V2 = 1, V3 = 2, V4 = 3, Onion165 = 4 };
-inline constexpr int kGpuVisModeCount = 5;
+/// The modes: V1 to V4 as winner 149 ran them; 160 is the V2 mode (its own verdict arm); 165 is the onion cache; 180 is
+/// the two-layer onion (TwoLayer180.hpp: V2's layer 1 plus a prefetch for the zone ahead, one lean network pass).
+enum class GpuVisMode : int { V1 = 0, V2 = 1, V3 = 2, V4 = 3, Onion165 = 4, TwoLayer180 = 5 };
+inline constexpr int kGpuVisModeCount = 6;
+
+/// The two-layer mode's counts since the view started (reset with the caches), for the panel.
+struct TwoLayerStats180 {
+    std::uint64_t layer1Runs = 0;      ///< layer-1 misses: network runs into the frame's own list
+    std::uint64_t v2Misses = 0;        ///< the misses winner 160's V2 would have had on the same path (a shadow count)
+    std::uint64_t prefetchRuns = 0;    ///< layer-2 prefetches started (each one a network run, in the same pass)
+    std::uint64_t promotions = 0;      ///< frames served by a spare list
+    std::uint64_t prefetchUsed = 0;    ///< prefetches that went on to serve a frame
+    std::uint64_t prefetchWasted = 0;  ///< prefetches overwritten before they served a frame
+    std::uint64_t sleeps = 0;          ///< times the switch-off put layer 2 to sleep
+    bool asleep = false;               ///< layer 2 sleeps now: the misses are V2's
+};
 /// A short name for the panel, e.g. "V3 table (149, winner)".
 [[nodiscard]] const char* GpuVisModeName(GpuVisMode m) noexcept;
 
@@ -85,6 +98,10 @@ public:
         Matrix viewProj{};               ///< the view-projection of the frame (the rlgl matrix the list was drawn with)
     };
     [[nodiscard]] DebugFrame149 DebugFrame() const;
+    /// Mode TwoLayer180: the counts since the view started (zeros in the other modes).
+    [[nodiscard]] TwoLayerStats180 TwoLayerStats() const;
+    /// Mode TwoLayer180: the lean network pass is built (false: the mode runs as V2, and the panel says so).
+    [[nodiscard]] bool TwoLayerReady() const noexcept;
     /// DEBUG VIEW (untimed, after Submit, into the bound framebuffer; no read-back): the list the frame drew, drawn again as a
     /// translucent fill (\p fill, rgba 0..1), then as wire edges (\p edge). Depth test off (the picture is a copy). False when
     /// the GPU refuses the debug program.

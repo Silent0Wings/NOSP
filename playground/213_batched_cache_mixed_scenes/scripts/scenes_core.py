@@ -1,6 +1,7 @@
 """Idea 213 (inherits idea 209's scenes): the helpers that read idea 166's scene layouts, the mesh pool, and the object-frame eyes.
-The flow of idea 213 reads idea 209's run-2 scene files and does not write scenes, so only the read helpers are used here
-(pool, layout, object_frame_eyes, modules166). The original stage notes follow.
+Idea 213's scenes are MIXED: nine meshes in one scene, each object keeps its own mesh (mixed_objects). The flow reads idea
+209's S160_mixed scene (read only) and the scenes stage of this run writes the new S640_mixed scene (write_scene) from a new
+layout seed; the camera paths are built here by idea 209's functions. The original stage notes follow.
 
 Idea 209, stage scenes: the single-mesh scenes (every copy T100k_1, 160 and 640 copies), idea 166's mixed S160, the
 camera paths (training and test, with seeds that are not 166's own), and the files the tool reads.
@@ -78,6 +79,18 @@ def layout(name: str, seed: Optional[int] = None) -> Dict[str, Any]:
             return sl.finish_layout(sl.build_layout("S640", pool()))
         return sl.finish_layout(sl.build_layout("S640", pool(), seed=int(seed)))
     raise ValueError(f"layout {name} is not a size of this idea")
+
+
+def check_layout_166(lay: Dict[str, Any]) -> List[str]:
+    """Idea 166's own layout checks (scene_layout.check_layout), as text. An empty list means no problem."""
+    sl, _cp = modules166()
+    return [str(x) for x in sl.check_layout(lay)]
+
+
+def layout_sha256(lay: Dict[str, Any]) -> str:
+    """sha256 of the layout's canonical JSON (sorted keys), the value the scenes stage stores."""
+    import hashlib
+    return hashlib.sha256(json.dumps(lay, sort_keys=True).encode("utf-8")).hexdigest()
 
 
 def mixed_objects(lay: Dict[str, Any], names: Sequence[str]) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
@@ -174,9 +187,10 @@ def load_scenes209() -> Any:
 
 
 def source_pin_names(scene_keys: Sequence[str], seeds: Sequence[int]) -> List[str]:
-    """Every file of idea 209's run 2 that this idea reads: per single-mesh scene the scene file and the two matrices, the
-    retrained network of each model seed, and idea 209's scenes_core.py (loaded by path). The camera paths of this idea are
-    generated here, so the old run's path files are not read and not pinned."""
+    """Every file of idea 209's run 2 that this idea reads: per read scene (the mixed S160 scene of idea 209: its scene file and
+    two matrices), the retrained T100k_1 network of each model seed, and idea 209's scenes_core.py (loaded by path). The
+    S640 mixed scene is written by this run's scenes stage, and the camera paths are generated there too, so neither is pinned
+    here. The other meshes' networks are idea 149's and are pinned in the config."""
     names: List[str] = []
     for key in scene_keys:
         base = f"{SRC_SCENES_209}/{key}"

@@ -80,6 +80,7 @@ struct BatchState {
     std::vector<std::unique_ptr<BatchEntry>> pool;             // every adopted answer since the last reset (owned)
     std::vector<std::unique_ptr<BatchBufs>> allBufs;           // every batch buffer ever made (released at the end)
     std::vector<BatchBufs*> freeBufs;                          // buffers no entry and no batch uses
+    std::uint64_t allocs = 0;                                  // batch buffer sets allocated (timed frames count theirs)
     std::vector<BatchPending> inflight;                        // shared_async: issued, not yet adopted (issue order)
     std::set<std::pair<std::uint32_t, std::uint64_t>> pendingKeys;  // (mesh, key) of the in-flight answers
     std::vector<Affine> tfs;                                   // per object: its affine (object frame)
@@ -137,6 +138,18 @@ bool BatchMayIssue(std::size_t inflightNow) { return inflightNow < kBatchRing; }
 
 // ---- GL side ----------------------------------------------------------------------------------------------------
 
+/// Makes one batch buffer set (no free list involved); owned by st.allBufs.
+BatchBufs* BatchNewBufs(BatchState& st, std::uint32_t mesh, std::uint32_t parts, std::uint32_t cap) {
+    auto up = std::make_unique<BatchBufs>();
+    up->mesh = mesh;
+    up->cap = cap;
+    up->cmd = MakeBuffer(kStorageBuffer, std::size_t{ 20 } * parts * cap, nullptr);
+    up->counter = MakeBuffer(kStorageBuffer, std::size_t{ 4 } * cap, nullptr);
+    up->pose = MakeBuffer(kStorageBuffer, std::size_t{ 32 } * cap, nullptr);
+    st.allBufs.push_back(std::move(up));
+    return st.allBufs.back().get();
+}
+
 /// A batch buffer of a mesh: a free one of that mesh, else a new one (lists of kBatchMax slices of the mesh's parts).
 BatchBufs* BatchAcquire(BatchState& st, std::uint32_t mesh, std::uint32_t parts, std::uint32_t slots) {
     std::uint32_t cap = 1;  // the smallest power of two that holds the batch: a 1-pose batch gets 1-slot buffers
@@ -147,14 +160,21 @@ BatchBufs* BatchAcquire(BatchState& st, std::uint32_t mesh, std::uint32_t parts,
         st.freeBufs.erase(st.freeBufs.begin() + static_cast<std::ptrdiff_t>(i));
         return b;
     }
-    auto up = std::make_unique<BatchBufs>();
-    up->mesh = mesh;
-    up->cap = cap;
-    up->cmd = MakeBuffer(kStorageBuffer, std::size_t{ 20 } * parts * cap, nullptr);
-    up->counter = MakeBuffer(kStorageBuffer, std::size_t{ 4 } * cap, nullptr);
-    up->pose = MakeBuffer(kStorageBuffer, std::size_t{ 32 } * cap, nullptr);
-    st.allBufs.push_back(std::move(up));
-    return st.allBufs.back().get();
+    st.allocs++;  // idea 213: a timed allocation when this runs inside a timed frame
+    return BatchNewBufs(st, mesh, parts, cap);
+}
+
+/// idea 213: untimed, after the priming. Every mesh of the scene gets at least kBatchMax free buffers of each capacity class
+/// (1, 2, 4, 8, 16), so a timed frame's batch pops one instead of allocating. Allocations made here are not timed.
+void BatchReserve(BatchState& st, const MeshList& meshes) {
+    for (std::uint32_t m = 0; m < meshes.size(); ++m) {
+        const std::uint32_t parts = meshes[m]->sc->partCount;
+        for (std::uint32_t cap = 1; cap <= kBatchMax; cap *= 2) {
+            std::size_t have = 0;
+            for (const BatchBufs* b : st.freeBufs) have += (b->mesh == m && b->cap == cap) ? 1 : 0;
+            for (; have < kBatchMax; ++have) st.freeBufs.push_back(BatchNewBufs(st, m, parts, cap));
+        }
+    }
 }
 
 /// One batched dispatch of the mesh's network cull over the poses of `entries` (slot i = entries[i]): the counts cleared,

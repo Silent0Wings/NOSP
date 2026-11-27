@@ -3107,6 +3107,7 @@ int RunScene(const Args& a, const Window& win) {
     const int roundCount = a.Has("plans-only") ? 0 : warmup + repeats;  // plans-only: untimed passes only
     const int primeFrames = static_cast<int>(a.Num("prime-frames", 0));  // idea 209: frames replayed before each sample (untimed)
     if (primeFrames < 0) Fail("bad --prime-frames (0 or more)");
+    std::map<std::string, std::uint64_t> timedAllocs;  // idea 213: GL buffer allocations inside the timed frames, per arm
     for (int round = 0; round < roundCount; ++round) {
         std::vector<std::vector<std::string>> units;
         const bool twinsW = std::find(arms.begin(), arms.end(), "draw_all") != arms.end() &&
@@ -3133,6 +3134,8 @@ int RunScene(const Args& a, const Window& win) {
                 // so the timed frames run on a warm cache (the steady state of a running application; 0 = cold).
                 SharedReset(shs);
                 SharedPrime(shs, rig, meshes, path, start, primeFrames, width, height);
+                SharedReserve(shs, meshes, static_cast<std::size_t>(shs.budget));  // untimed: free pairs for the timed frames
+                const std::uint64_t allocsBefore = shs.allocs;
                 std::vector<SharedTimes> per(static_cast<std::size_t>(frames));
                 rig.BeginFrame();
                 gl.BeginQuery(kTimeElapsed, q);
@@ -3143,6 +3146,7 @@ int RunScene(const Args& a, const Window& win) {
                 }
                 gl.EndQuery(kTimeElapsed);
                 gl.GetQueryObjectui64v(q, kQueryResult, &gpuNs);
+                timedAllocs[arm] += shs.allocs - allocsBefore;
                 for (int i = 0; i < frames; ++i) {  // host times, read after the query (they are not inside it)
                     const SharedTimes& pt = per[static_cast<std::size_t>(i)];
                     decideNs += pt.decide * 1.0e9;
@@ -3158,7 +3162,9 @@ int RunScene(const Args& a, const Window& win) {
                 BatchState& bs = batch[arm];
                 BatchReset(bs);
                 BatchPrime(bs, rig, meshes, path, start, primeFrames, width, height);
+                BatchReserve(bs, meshes);  // untimed: free buffer sets per mesh and capacity class for the timed frames
                 gl.Finish();  // untimed: the priming's GPU work is finished before the first timed frame
+                const std::uint64_t allocsBefore = bs.allocs;
                 std::vector<BatchTimes> per(static_cast<std::size_t>(frames));
                 rig.BeginFrame();
                 gl.BeginQuery(kTimeElapsed, q);
@@ -3169,6 +3175,7 @@ int RunScene(const Args& a, const Window& win) {
                 }
                 gl.EndQuery(kTimeElapsed);
                 gl.GetQueryObjectui64v(q, kQueryResult, &gpuNs);
+                timedAllocs[arm] += bs.allocs - allocsBefore;
                 BatchDrain(bs);  // outside the timed region: the batches still in flight are waited for and discarded
                 for (int i = 0; i < frames; ++i) {  // host times, read after the query (they are not inside it)
                     const BatchTimes& pt = per[static_cast<std::size_t>(i)];
@@ -3333,6 +3340,7 @@ int RunScene(const Args& a, const Window& win) {
                << " inflight_mean=" << inflightSum / nf << " delay_frames_mean="
                << (bs.arrivals ? static_cast<double>(bs.delaySum) / static_cast<double>(bs.arrivals) : 0.0)
                << " delay_frames_max=" << bs.delayMax << " entries_end=" << entriesEnd << " bytes_end=" << bytesEnd
+               << " timed_allocs=" << timedAllocs[arm]
                << " (holes: not measured for this arm in this build)\n";
             continue;
         }
@@ -3361,7 +3369,8 @@ int RunScene(const Args& a, const Window& win) {
             st << "# " << arm << ": batches_per_frame=" << static_cast<double>(tot.batches) / nf << " misses_per_frame="
                << static_cast<double>(tot.misses) / nf << " answered_per_frame=" << static_cast<double>(tot.answered) / nf
                << " whole_per_frame=" << static_cast<double>(tot.whole) / nf << " entries_end=" << shs.entries
-               << " bytes_end=" << SharedBytes(shs, rig, meshes) << " (holes: not measured for this arm in this build)\n";
+               << " bytes_end=" << SharedBytes(shs, rig, meshes) << " timed_allocs=" << timedAllocs[arm]
+               << " (holes: not measured for this arm in this build)\n";
             continue;
         }
         if (arm == "tables_168") {

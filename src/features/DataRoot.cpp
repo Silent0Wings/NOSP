@@ -26,6 +26,7 @@ std::string_view FeatureOf(std::string_view idea) noexcept {
     if (idea == "147") return "145"; // 147 draws 145's table with normal bins (one feature)
     if (idea == "62") return "56";
     if (idea == "81") return "75";
+    if (idea == "180") return "149"; // 180 is a mode of feature 149 (two-layer onion beside 160 and 165)
     return idea;
 }
 
@@ -37,6 +38,11 @@ std::string RecordedDir(std::string_view idea) {
     if (idea == "61") return "winning_ideas/_output/61_hybrid_root_confirm/full";
     if (idea == "56") return "winning_ideas/_output/56_classifier_vs_sah/full";
     if (idea == "75") return "winning_ideas/_output/75_root_split_bvh_index/full";
+    // Batch 3 (2026-11-27): the winners' folders carry a name after the number
+    if (idea == "180") return "winning_ideas/_output/149_gpu_resident_visibility/full"; // a mode of feature 149: the same recorded networks
+    if (idea == "183") return "winning_ideas/_output/183_curved_occlusion_statues/full";
+    if (idea == "212") return "playground/_output/209_many_copies_shared_cache_timed/full"; // its scenes and networks: playground/_output/209_* (read by the feature)
+    if (idea == "205") return "winning_ideas/_output/205_growth_rule_five_percent/full";
     return "winning_ideas/_output/" + std::string(idea) + "/full";
 }
 

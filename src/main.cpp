@@ -399,7 +399,7 @@ int RunWinners(const std::string& sceneName, const std::string& pathName, const 
         Color verdictColor = GRAY;
         const std::string verdict = LiveVerdict(plain != nullptr || feature->OwnBaselineStats() != nullptr, st, bs, baseName, verdictColor);
         const std::size_t memoryBytes = feature->ExtraMemoryBytes();
-        const nosp::features::RecordedResult rec = nosp::features::RecordedFor(feature->Id());
+        const nosp::features::RecordedResult rec = nosp::features::RecordedFor(feature->RecordedId());
         const std::string sceneLine = ownScene
             ? std::string(TextFormat("Its own scene | its own recorded path (%zu frames)", ownFrames))
             : std::string(TextFormat("Scene %s (scene winners' nine meshes) | path %s", sceneName.c_str(), pathName.c_str()));
