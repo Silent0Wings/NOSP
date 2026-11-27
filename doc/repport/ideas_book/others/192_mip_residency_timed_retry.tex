@@ -264,3 +264,89 @@ Count run: about 5 minutes. Training: none. Time per part: \notrecorded (counted
   \src{doc/ideas/catalog.json}{entry 195: the gate note, the GPU batch numbers, the 61 degree look-ahead error}
   \src{.ignore/owner_decisions.md}{items 288 (the two-copy idea), 295 (the count), 306 (the owner's choice of a count first)}
 \end{itemize}
+
+\clearpage
+\ideaheader{\detokenize{206_mip_residency_on_demand}}{Idea 206: Texture mip residency, network run only after the camera moves}{\verdictMeasurement}{culling}{measurement}{CPU+GPU}{none}{Dated 2026-11-26. A count, never a win. The network runs only after the camera has moved, with level hysteresis. On new camera paths it is not ahead of feedback on upload bytes, stall bytes or decision cost.}
+
+\subsection*{Mechanism}
+The network runs only when the camera has moved: 20 degrees, or 10 to 25 \% of the radius. Between runs the last plan is kept. Level hysteresis keeps a texture at its loaded level unless the wanted level is two or more levels away. The count reads upload bytes, stall bytes and decision cost, against feedback. It times nothing.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data] (pose) {camera pose};
+  \node[nosp/gate, right=of pose] (moved) {moved past 20 degrees or 10 to 25 \%?};
+  \node[nosp/model, right=of moved] (net) {network scores (GPU)};
+  \node[nosp/cpu, right=of net] (plan) {hysteresis, plan within 1 \% budget};
+  \node[nosp/data, below=of plan] (cnt) {count bytes and stalls};
+  \node[nosp/cpu, below=of moved] (keep) {keep last plan};
+  \draw[nosp/arrow] (pose) -- (moved);
+  \draw[nosp/arrow] (moved) -- node[above, font=\scriptsize] {yes} (net);
+  \draw[nosp/arrow] (net) -- (plan);
+  \draw[nosp/arrow] (plan) -- (cnt);
+  \draw[nosp/arrow] (moved) -- node[right, font=\scriptsize] {no} (keep);
+  \draw[nosp/arrow] (keep) -| (cnt);
+\end{tikzpicture}
+\caption{\texttt{206} count: the network runs on a fifth to a half of the views.}
+\end{figure}
+
+\subsection*{Visual}
+Schematic: there is no picture of this count in the repository. The sketch above shows the flow.
+
+\subsection*{Model}
+No model training is recorded for this count. The count uses 27 meshes, 3 texture seeds and 3 model seeds, and scores the networks on the GPU. Training time: \notrecorded.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 6mm]
+  \node[nosp/data] (arms) {feedback, network every view, network when moved, with and without hysteresis};
+  \node[nosp/cpu, right=of arms] (runs) {27 meshes, new paths: coarse and slow, 3 texture seeds, 3 model seeds};
+  \node[nosp/gate, right=of runs] (valid) {count valid?};
+  \node[nosp/pass, right=of valid] (pass) {count valid: never a win};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (valid); \draw[nosp/arrow] (valid) -- (pass);
+\end{tikzpicture}
+\caption{\texttt{206} gate: a measurement. PASS means the count is valid, never that an arm wins.}
+\end{figure}
+The gate, as recorded: measurement only. PASS means the count is valid. The count is valid, and it is not ahead of feedback on any of the three measures, in any tier, on either path kind (decision 316).
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{\texttt{206}, coarse new paths: upload bytes and stall bytes as a share of feedback's (100 \% is feedback). Decision cost (counted only when the plan can change) for the last row only.}
+\begin{tabularx}{\linewidth}{@{}Xccc@{}}\toprule
+Arm (coarse paths) & T100k & T250k & T500k \\\midrule
+Network every view (idea 192's rule): uploads & 255 \% & 353 \% & 279 \% \\
+Network every view: stalls & 37 \% & 8 \% & 26 \% \\
+Level hysteresis P4 every view (idea 195's rule): uploads & 124 \% & 147 \% & 156 \% \\
+Level hysteresis P4 every view: stalls & 117 \% & 137 \% & 165 \% \\
+Network only when moved, P4: uploads & 117 \% & 152 \% & 150 \% \\
+Network only when moved, P4: stalls & 120 \% & 151 \% & 162 \% \\
+Network only when moved, no hysteresis: uploads & 210 \% & 299 \% & 250 \% \\
+Network only when moved, no hysteresis: stalls & 45 \% & 11 \% & 27 \% \\
+Network only when moved, no hysteresis: decision cost & 62 \% & 130 \% & 184 \% \\
+\bottomrule\end{tabularx}
+\end{table}
+Ahead of feedback on all three measures in every tier: no, on both path kinds. The deciding number is upload bytes. Skipping the network saves decision cost (it runs on 26 \%, 38 \% and 47 \% of the views, coarse), but the bytes lose.
+
+On the slow paths (about 0.5 to 1.2 degrees per view), feedback is far ahead. Every learned arm uploads 270 \% to 500 \% of feedback's bytes. The hysteresis arms stall 550 \% to 780 \% as much. The network runs on only 17 to 20 \% of the views there.
+
+\paragraph{Correction to idea 195.} Idea 195 counted level hysteresis P4 below feedback: uploads 97 \%, 84 \% and 82 \% of feedback's, and stalls 76 \%, 61 \% and 67 \%. On the new coarse paths the same rule uploads 124 \%, 147 \% and 156 \%, and stalls 117 \%, 137 \% and 165 \%. The result above stands on the stored walk only. The difference is the paths, not the code: this count's code reproduces idea 195's recorded bytes on the stored walk exactly, for feedback, the network and P4, in all three tiers.
+
+\paragraph{Smooth motion.} On smooth slow motion, feedback is close to ideal: the last view's need is the next view's need. A real frame sequence may look more like that than the coarse walk does.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item The networks are tuned on the walk they were trained on, so the chosen settings are optimistic. The slow steps are outside what the networks were trained on.
+  \item Three of 162 scoring paths were left out, because the 1 \% budget does not bind on them. This was my setup choice.
+  \item The hysteresis step is not timed. The decision cost of the hysteresis arms is a lower bound.
+  \item Not timed: no frame time, no GPU split. The decision costs use idea 196's CPU figures for the network (6.5, 14.7 and 30.6 microseconds per run, 16 \% to 24 \% of the learned decision). The plan step is the larger part.
+  \item Reading: no timed build follows. The texture level prefetch family (192, 195, 196, 206) has no rule ahead of a fair feedback baseline on unseen paths.
+\end{itemize}
+
+\subsection*{Cost}
+Count run times: \notrecorded. Training time: \notrecorded. Network scores run on the GPU. Decision costs: from idea 196's record (see Limits).
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{.ignore/owner_decisions.md}{item 316 (the count, the three measures, the slow paths, the correction to 195, the smooth-motion finding, the reading)}
+  \src{doc/ideas/catalog.json}{entry 206: abstract, gate note (count done 2026-11-26, not ahead), plan file}
+  \src{.ignore/owner_decisions.md}{item 295 (idea 195's count, the source of the section above)}
+  \src{.ignore/owner_decisions.md}{item 316 also gives idea 196's CPU network times (6.5, 14.7 and 30.6 microseconds per run) used for the decision cost}
+\end{itemize}
