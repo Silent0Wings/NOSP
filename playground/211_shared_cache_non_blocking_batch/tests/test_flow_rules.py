@@ -35,7 +35,7 @@ def test_proposed_gate_block_is_marked_and_names_the_owner_step():
 def test_gate_baselines_are_shared_live_and_tables_168_in_flow_and_config():
     assert CFG["baselines_gated"] == ["shared", "live", "tables_168"]
     assert '"baselines": ["shared", "live", "tables_168"]' in FLOW_TEXT
-    assert 'criteria=tuple(Criterion(m, "<", float(PROPOSED_GATE["limit"])) for m in B.gate_metric_names(GATE_BASES))' in FLOW_TEXT
+    assert 'criteria=tuple(Criterion(m, "<", gate_limit(m)) for m in B.gate_metric_names(GATE_BASES))' in FLOW_TEXT
     assert '"limit": 1.0' in FLOW_TEXT
     assert CFG["gated_arm"] == "shared_batch"
     assert '"gated_arm": "shared_batch"' in FLOW_TEXT

@@ -101,11 +101,23 @@ PROPOSED_GATE: Dict[str, Any] = {
     "gated_arm": "shared_batch",
     "baselines": ["shared", "live", "tables_168"],
     "limit": 1.0,
+    # OWNER'S DECISION 2026-11-26, AFTER THE RUN ("make it so that it is faster or equal to 209"; decision 321): against
+    # idea 209's shared arm the rule is "faster or equal". "Equal" is my definition, stated to the owner: within the 1.5 %
+    # stopwatch tolerance the owner set for the A/A control. The other two baselines keep "below 1".
+    "limits": {"shared": 1.015},
 }
+
+
+def gate_limit(metric: str) -> float:
+    """The limit of one gate metric: the per-baseline limit when the owner set one, else the common limit."""
+    for base, lim in PROPOSED_GATE["limits"].items():
+        if metric in (f"vs_{base}_med", f"vs_{base}_hi"):
+            return float(lim)
+    return float(PROPOSED_GATE["limit"])
 GATE_BASES: List[str] = list(PROPOSED_GATE["baselines"])
 GATE_SPEC = GateSpec(
     quantifier="every", unit="scene size",
-    criteria=tuple(Criterion(m, "<", float(PROPOSED_GATE["limit"])) for m in B.gate_metric_names(GATE_BASES)),
+    criteria=tuple(Criterion(m, "<", gate_limit(m)) for m in B.gate_metric_names(GATE_BASES)),
     quantifier_phrase=CFG["gate_quantifier_phrase"],
     min_units=len(SIZES), model_scored=True,
     baseline="shared (idea 209's cache with one dispatch per answer), live (the scene's live culling: the faster of the "
@@ -680,7 +692,7 @@ def summary_stage() -> Stage:
                     ok_all = False
                     parts_txt.append(f"{size}: no data")
                     continue
-                beats = r["median"] < float(PROPOSED_GATE["limit"]) and r["ci_hi"] < float(PROPOSED_GATE["limit"])
+                beats = r["median"] < gate_limit(f"vs_{base}_med") and r["ci_hi"] < gate_limit(f"vs_{base}_hi")
                 ok_all = ok_all and beats
                 parts_txt.append(f"{size}: ratio {r['median']:.3f}, CI upper {r['ci_hi']:.3f}")
             lines.append(f"- against {label}: beaten at both sizes: {'yes' if ok_all else 'no'}; " + "; ".join(parts_txt) + ".")

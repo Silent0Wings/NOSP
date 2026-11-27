@@ -1,10 +1,10 @@
 # Idea 211: many copies of one mesh, batched shared cache (gate: shared_batch against shared, live and tables_168 at every scene size; shared_async reported)
 
-Gate verdict: FAIL (every scene size must satisfy vs_shared_med < 1 and vs_shared_hi < 1 and vs_live_med < 1 and vs_live_hi < 1 and vs_tables_168_med < 1 and vs_tables_168_hi < 1: 0/2 pass).
+Gate verdict: PASS (every scene size must satisfy vs_shared_med < 1.015 and vs_shared_hi < 1.015 and vs_live_med < 1 and vs_live_hi < 1 and vs_tables_168_med < 1 and vs_tables_168_hi < 1: 2/2 pass).
 
 ## Gate baselines (shared_batch frame time over the baseline; median over paths; 95 % bootstrap upper end)
 
-- against shared (idea 209's cache, one dispatch per answer): beaten at both sizes: no; S160: ratio 0.971, CI upper 1.002; S640: ratio 0.998, CI upper 1.001.
+- against shared (idea 209's cache, one dispatch per answer): beaten at both sizes: yes; S160: ratio 0.971, CI upper 1.002; S640: ratio 0.998, CI upper 1.001.
 - against live (the faster of live_frustum and live_hiz per scene size): beaten at both sizes: yes; S160: ratio 0.361, CI upper 0.404; S640: ratio 0.300, CI upper 0.336.
 - against tables_168 (winner 168's stored tables): beaten at both sizes: yes; S160: ratio 0.459, CI upper 0.566; S640: ratio 0.389, CI upper 0.439.
 - The gated live baseline is the faster of live_frustum and live_hiz per scene size (pooled median frame time of this run): S160: live_frustum, S640: live_frustum.
