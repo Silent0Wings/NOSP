@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 185's grid head predicted each screen tile's cutoff on its own and used one safety margin for all views. This variant shares structure across tiles with a small transposed-convolution decoder (8 x 8 tiles) and learns a per-tile margin with a quantile loss; the read-out is the curve of sort keys removed against the share of views at 40, 35 and 30 dB. Training on the GPU only; the splat pass is counted, not timed.
 
-**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
+**Current status:** **PASS** (62/62 units, full run 2026-11-27).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -25,7 +25,7 @@ Decided by `GateSpec`: **every** `evaluator run`, minimum 1 unit(s).
 
 Baseline: idea 185's recorded no-cutoff (b0_frustum) and oracle key sums; no method is compared here.
 
-Note: MEASUREMENT ONLY, as idea 193 (picked by a sub-agent in the owner's absence, decision 331). PASS means the measurement is valid, never a win. Being built 2026-11-27, NOT RUN.
+Note: MEASUREMENT ONLY, as idea 193 (picked by a sub-agent in the owner's absence, decision 331). PASS means the measurement is valid, never a win. FULL RUN 2026-11-27: MEASUREMENT VALID (42 of 42 evaluator runs; a description, never a win). Sort keys removed at equal quality: at the strict level (99 % of views at 40 dB) the convolutional head removes 12.91 % against 18.40 % (185's scalar network), 17.97 % (grid network), 17.39 % (pose table); at 95 % of views at 35 dB and at 90 % at 30 dB it removes 24.91 % against 19.74 / 19.31 / 21.83 %; the constant reaches 27.92 % at the loosest of the three. Best possible 29.13 % (one cutoff per view) and 38.28 % (per tile). Inference per view: CPU 31.5 microseconds at batch 1 (5.6 batched); GPU 624 microseconds at batch 1 (2.7 batched); feature 11.1; pose table 20.5. Report copy: playground/_output/202_convolutional_splat_cutoff/full_run1_reports/. RERUN WITH DEEPER CUTS 2026-11-27 (owner's word: quality may be lost for speed; the cut amounts 0.02 to 0.15 and the two looser levels are my choices; the test views had been read once, so a description): accepting lower quality raises the removed share from about 18 % (40 dB) to 57 % (25 dB), but the head is the best arm only at 95 % of views at 35 dB (28.50 % against pose table 25.09 %, scalar 22.59 %, grid 22.11 %). At 90 % at 30 dB the constant removes 37.47 % against the head's 34.23 %; at 75 % at 30 dB 47.38 against 44.23; at 90 % at 25 dB 57.17 against 54.11. So the looser the level, the less a learned cutoff adds over a constant. Not verified: these are shares of sort keys, not frame time; the splat pass is not timed.
 
 - **Folder:** [`playground/202_convolutional_splat_cutoff/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -144,3 +144,7 @@ Before the first full run the sha256 pins in `configs/flow.json` must be filled 
 - The test views are a description of those views, not fresh evidence.
 - Counted sort keys, not time.
 - A passing validity gate means the measurement is valid. It never means that a method wins.
+
+Result: **FULL RUN 2026-11-27: MEASUREMENT VALID (42 of 42 evaluator runs; a description, never a win). Sort keys removed at equal quality: at the strict level (99 % of views at 40 dB) the convolutional head removes 12.91 % against 18.40 % (185's scalar network), 17.97 % (grid network), 17.39 % (pose table); at 95 % of views at 35 dB and at 90 % at 30 dB it removes 24.91 % against 19.74 / 19.31 / 21.83 %; the constant reaches 27.92 % at the loosest of the three. Best possible 29.13 % (one cutoff per view) and 38.28 % (per tile). Inference per view: CPU 31.5 microseconds at batch 1 (5.6 batched); GPU 624 microseconds at batch 1 (2.7 batched); feature 11.1; pose table 20.5. Report copy: playground/_output/202_convolutional_splat_cutoff/full_run1_reports/.**
+
+Result (rerun): **RERUN WITH DEEPER CUTS 2026-11-27 (owner's word: quality may be lost for speed; the cut amounts 0.02 to 0.15 and the two looser levels are my choices; the test views had been read once, so a description): accepting lower quality raises the removed share from about 18 % (40 dB) to 57 % (25 dB), but the head is the best arm only at 95 % of views at 35 dB (28.50 % against pose table 25.09 %, scalar 22.59 %, grid 22.11 %). At 90 % at 30 dB the constant removes 37.47 % against the head's 34.23 %; at 75 % at 30 dB 47.38 against 44.23; at 90 % at 25 dB 57.17 against 54.11. So the looser the level, the less a learned cutoff adds over a constant. Not verified: these are shares of sort keys, not frame time; the splat pass is not timed.**

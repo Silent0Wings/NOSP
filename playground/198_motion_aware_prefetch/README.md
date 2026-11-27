@@ -4,7 +4,7 @@
 
 **Abstract:** The owner's idea: prefetch that knows the camera's motion. Idea 196 showed fast feedback spends only 3 to 12 microseconds per view on stalls, less than one network call, so there is no room on time; room can only be in stall bytes. This count uses no model: feedback, idea 187's oracle rule, a constant-velocity guess, and the guess gated on the previous view's error, on new path seeds at five speeds (speed 1 the coarse walk, the others smooth curves through its poses).
 
-**Current status:** **PASS** (130/130 units, full run 2026-11-27).
+**Current status:** **PASS** (500/500 units, full run 2026-11-27).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -12,7 +12,7 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 **Formal declaration**
 
-> idea 198, motion-aware texture prefetch (plan_198), step 1: the untimed count. Validity of the count, for every run (one per mesh, texture seed and walk speed): every pinned file matches its pin. PASS means only that the count is valid, never that an arm is ahead. Scope: the scoring walks are new camera path seeds (score_path_seed_base plus the mesh index; never read by ideas 113, 187, 192, 195, 196 or 206). Each walk has five speeds (k = 1, 2, 4, 8, 16): speed 1 is the coarse walk, the others a smooth curve through its poses with k views per step. The arms are feedback, the oracle (idea 187's rule on the true need), a constant-velocity guess, and the gated guess (the guess only where the guess for the previous view was within 2 degrees, else feedback). No model is used. The verdict line is reported beside the gate, not in it: GO to step 2 only when, in every size tier, pooled over the five speeds, the gated guess's gap to the oracle is at least 2 % of the needed bytes at upload bytes at most 1.0 times feedback's; otherwise NO second step.
+> idea 198, motion-aware texture prefetch (plan_198), step 1: the untimed count. Validity of the count, for every run (one per mesh, texture seed, motion kind and walk speed): every pinned file matches its pin. PASS means only that the count is valid, never that an arm is ahead. Scope: the scoring walks are new camera path seeds (kind_seed_bases plus the mesh index; never read by ideas 113, 187, 192, 195, 196 or 206). Four motion kinds: smooth (the first run's walk), sudden turns, stop and go, reversals (abrupt, added 2026-11-27). Each walk has five speeds (k = 1, 2, 4, 8, 16). The arms are feedback, the oracle (idea 187's rule on the true need), a constant-velocity guess, and the gated guess (the guess only where the guess for the previous view was within 2 degrees, else feedback). No model is used. The verdict line is reported beside the gate, not in it: per motion kind, GO to step 2 only when, in every size tier, pooled over the five speeds, the gated guess's gap to the oracle is at least 2 % of the needed bytes at upload bytes at most 1.0 times feedback's; otherwise NO second step.
 
 Decided by `GateSpec`: **every** `run`, minimum 1 unit(s).
 
@@ -22,7 +22,7 @@ Decided by `GateSpec`: **every** `run`, minimum 1 unit(s).
 
 Baseline: none: a validity count; feedback and the oracle (187's rule) are the references in the summary.
 
-Note: MEASUREMENT ONLY, a count; the count rule was picked by a sub-agent in the owner's absence (decision 332): GO to a model only when, in every size tier, the gated guess's gap to the best possible is at least 2 % of the needed bytes at upload bytes at most 1.0 times feedback's. PASS means the count is valid, never a win. COUNT DONE 2026-11-27: NO SECOND STEP (valid count; untimed, CPU, no model; 9 meshes in 3 tiers, 3 texture seeds, new path seeds, 5 speeds; one walk left out for a non-binding budget). Pooled over the speeds, T100k / T250k / T500k: the gated velocity guess leaves a gap to the best possible of 0.7 / 1.0 / 0.9 % of the needed bytes (the rule asks for at least 2 %), and uploads 3 / 7 / 9 % more bytes than feedback (the rule allows none). So there is nothing for a learned model to win. What the plain guess already does, per speed: on smooth motion (4 or more views per coarse step) it closes 75 to 96 % of the gap between feedback and the best possible and cuts stall bytes to 4 to 25 % of feedback's in the two larger tiers (75 to 89 % in T100k), for 0.2 to 11 % more upload bytes; on the coarse walk (speed 1) it closes only 14 to 21 %, with 5 to 14 % more bytes, and the gap there is 9 to 13 % of needed bytes, but the median guess error is 1.6 to 2.3 degrees with turns of 4 to 9 degrees per view: jumpy motion that nothing predicts. Guess error on smooth motion: 0.007 to 0.15 degrees (median). Reported limit on time, from idea 196: stalls cost 3.0 / 8.8 / 12.1 microseconds per view against 6.5 / 14.7 / 30.6 for one network call. My own choices, named: pooling the rule over the five speeds by bytes (per speed the rule fails too: speeds 4 to 16 on the gap, every speed on upload bytes), the smooth walks (a curve through the coarse poses; the first build cut steps in straight lines, which makes a velocity guess exact by construction and was replaced after the audit), the gate's 2 degree threshold. Not verified: no time was measured; the slow walks are smoothed versions of the coarse walk, not recorded camera motion; the best possible is idea 187's greedy rule, not an optimal plan. ⭐ SIDE BENEFIT: a plain velocity guess with no network removes most stall bytes on smooth motion for a few percent more upload; whether that is worth a timed rule is the owner's call.
+Note: MEASUREMENT ONLY, a count; the count rule was picked by a sub-agent in the owner's absence (decision 332): GO to a model only when, in every size tier, the gated guess's gap to the best possible is at least 2 % of the needed bytes at upload bytes at most 1.0 times feedback's. PASS means the count is valid, never a win. COUNT DONE 2026-11-27: NO SECOND STEP (valid count; untimed, CPU, no model; 9 meshes in 3 tiers, 3 texture seeds, new path seeds, 5 speeds; one walk left out for a non-binding budget). Pooled over the speeds, T100k / T250k / T500k: the gated velocity guess leaves a gap to the best possible of 0.7 / 1.0 / 0.9 % of the needed bytes (the rule asks for at least 2 %), and uploads 3 / 7 / 9 % more bytes than feedback (the rule allows none). So there is nothing for a learned model to win. What the plain guess already does, per speed: on smooth motion (4 or more views per coarse step) it closes 75 to 96 % of the gap between feedback and the best possible and cuts stall bytes to 4 to 25 % of feedback's in the two larger tiers (75 to 89 % in T100k), for 0.2 to 11 % more upload bytes; on the coarse walk (speed 1) it closes only 14 to 21 %, with 5 to 14 % more bytes, and the gap there is 9 to 13 % of needed bytes, but the median guess error is 1.6 to 2.3 degrees with turns of 4 to 9 degrees per view: jumpy motion that nothing predicts. Guess error on smooth motion: 0.007 to 0.15 degrees (median). Reported limit on time, from idea 196: stalls cost 3.0 / 8.8 / 12.1 microseconds per view against 6.5 / 14.7 / 30.6 for one network call. My own choices, named: pooling the rule over the five speeds by bytes (per speed the rule fails too: speeds 4 to 16 on the gap, every speed on upload bytes), the smooth walks (a curve through the coarse poses; the first build cut steps in straight lines, which makes a velocity guess exact by construction and was replaced after the audit), the gate's 2 degree threshold. Not verified: no time was measured; the slow walks are smoothed versions of the coarse walk, not recorded camera motion; the best possible is idea 187's greedy rule, not an optimal plan. ⭐ SIDE BENEFIT: a plain velocity guess with no network removes most stall bytes on smooth motion for a few percent more upload; whether that is worth a timed rule is the owner's call. RECOUNT WITH ABRUPT MOTION 2026-11-27 (owner's chat; untimed count, no model; first count kept in full_run1): three new motion kinds beside the smooth one, each read on its own by the same rule (gap to the best possible at least 2 % of the needed bytes in every tier, uploads at most 1.0 times feedback's). Still NO on all four kinds: smooth 0.7 % (uploads 1.03 to 1.09 times), sudden turns 1.9 % (1.09 to 1.14), stop and go 1.6 % (1.10 to 1.13), reversals 1.8 % (1.10 to 1.15); the smallest tier's gap is the one named. At the slowest walk alone the gap is 9 to 13 % on smooth motion, but uploads stay above feedback's. CLOSED on the owner's pick (decision 340). Not verified: no time; no learned guess was tried.
 
 - **Folder:** [`playground/198_motion_aware_prefetch/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -33,13 +33,15 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
+Abrupt motion kinds added 2026-11-27 after the first full run, on the owner's word; the count rule is unchanged; the first result stays in the README.
+
 **Abstract:** Feedback prefetch of texture levels lags by one step of camera movement. The owner's idea: a learned model that sees the motion and says whether to prefetch at all. Before any model is trained, this step asks whether there is room for one. It runs on the CPU with no model and no network: a velocity guess (the pose of each view guessed from the two poses before it), gated by the previous view's angle error, is compared with feedback and with 187's oracle rule (the true need of each view), at five camera speeds, on new camera path seeds. The verdict line says GO to step 2 or NO second step.
 
-**Current status:** Being built 2026-11-27, NOT RUN. Not measured. The verdict line does not exist yet.
+**Current status:** COUNT DONE 2026-11-27 for the smooth kind (the first run). The recount with abrupt motion kinds is pending (see Result).
 
-**Formal declaration (draft)**
+**Formal declaration**
 
-> MEASUREMENT ONLY, plan_198 step 1 (the untimed count): a velocity guess and its gate against feedback and the oracle, on new camera path seeds at five speeds (speed 1 the coarse walk, the others smooth curves). PASS means the count is valid, never that an arm is ahead.
+> MEASUREMENT ONLY, plan_198 step 1 (the untimed count): a velocity guess and its gate against feedback and the oracle, on new camera path seeds, at five speeds and four motion kinds (smooth; sudden turns, stop and go and reversals added 2026-11-27 after the first full run). PASS means the count is valid, never that an arm is ahead.
 
 Baseline: none; feedback and the oracle are the references. The gate of the flow is validity only (every pin matches), as in idea 206. The verdict line is separate, by the rule below.
 
@@ -76,9 +78,24 @@ All four arms are on the same walks, the same textures and the same byte budget 
 - **Why not a straight cut.** A linear cut of each step (206's `subdivide_path`) makes a constant-velocity guess exact on k-1 of every k views by construction. The curved walks avoid that.
 - The same budget rule applies to every speed.
 
+## The motion kinds (added 2026-11-27)
+
+The first full run used one kind of walk, smooth curves. On smooth motion a velocity guess is nearly exact, so the recount adds three abrupt kinds beside the smooth one. Same scene, 108 views, speeds, tiers and texture seeds for all four:
+
+| Kind | What the camera does | Parameters (`abrupt` in the config) |
+|---|---|---|
+| `smooth` | the first run's walk, unchanged (idea 113's `split_camera_path`) | none |
+| `sudden_turns` | the heading turns by 60 to 150 degrees at random frames | 4 turns per walk, at least 6 frames apart |
+| `stop_and_go` | the camera holds still for 4 to 10 coarse frames (4 to 10 times k fine frames at speed k), then restarts; on restart it turns by a random angle with probability 0.5 | 3 stops per walk |
+| `reversals` | the heading flips by 180 degrees: the camera goes back along its path | 2 reversals per walk, at least 10 frames apart |
+
+The abrupt walks (`motion_core.split_motion_path`) move the camera along a shell around the rig with the same step law as idea 113's smooth walk: each view turns the camera by an angle drawn from N(0.24, 0.06) rad, and the shell switches at about one view in 25. At speed k the walk is built at the fine step: the draw divided by k, with (views - 1) * k + 1 frames. The abrupt changes are scheduled in coarse frames (the same times at every speed) and placed at coarse frame * k, so each turn is one sharp corner at its frame, not smoothed by a curve. Their seeds are `kind_seed_bases` (sudden turns 20281100, stop and go 20281200, reversals 20281300), each plus the mesh index. Shell switches are counted as abrupt changes for every kind, the smooth kind included, without changing its walk.
+
+Every arm and read-out is computed per kind and reported side by side. The count rule is applied to each kind on its own, and each kind gets one summary line ("gap X %, rule asks 2 %: second step yes/no"). There is no single line across kinds. The summary also shows, per kind, how many frames per walk lie within 10 frames after an abrupt change.
+
 ## The rule (the count's verdict)
 
-GO to step 2 only when, **in every size tier, pooled over the five speeds** (bytes summed over the speeds first, then the shares taken), the gated guess has both:
+The rule is applied **per motion kind** (each kind on its own rows, the same thresholds). For each kind, GO to step 2 only when, **in every size tier, pooled over the five speeds** (bytes summed over the speeds first, then the shares taken), the gated guess has both:
 
 1. a gap to the oracle of at least **2 %** of the needed bytes: (stall of the gated guess minus stall of the oracle) over the needed bytes; and
 2. upload bytes (stall plus prefetch) at most **1.0 times** feedback's.
@@ -93,18 +110,18 @@ A walk (mesh and texture seed) whose budget does not bind at some speed is left 
 
 ## Data
 
-- **Scoring walks.** NEW camera path seeds: `score_path_seed_base` (20280700) plus the mesh index 0 to 8, built with idea 113's `split_camera_path` (the coarse walk).
+- **Scoring walks.** NEW camera path seeds: `score_path_seed_base` (20280700) plus the mesh index 0 to 8, built with idea 113's `split_camera_path` (the coarse walk, the smooth kind). The abrupt kinds use their own seed bases (`kind_seed_bases`, see above).
 - **Textures.** NEW texture seeds: 20280800, 20280900 and 20281000, each plus the mesh index (idea 113's `split_textures`, the mesh's own radius and patch sizes).
 - **Seeds already used.** Every seed that ideas 113, 187, 192, 195, 196 and 206 read is listed in the config as `seeds_already_used` (each base with mesh indices 0 to 8). The source stage and a test refuse any overlap.
 - **Mesh data.** Idea 113's full data (`03_data/{mesh}/data.npz`); the stored need masks are re-derived and checked, as in 206.
-- **No model.** No network is trained or loaded. No random draws in the flow.
+- **No model.** No network is trained or loaded. Random draws only in `motion_core.split_motion_path` (seeded, the abrupt kinds), as idea 113 does for its walk.
 
 ## Stages
 
 - `source`: pins; the new seeds against the seeds already used; first scored view at least 2; idea 196's recorded per-view times.
-- `labels`: per mesh, speed and texture seed, the walk, the true need of each view and the need of its guessed pose; the guess errors (`guess_error.csv`).
+- `labels`: per mesh, motion kind, speed and texture seed, the walk, the true need of each view and the need of its guessed pose; the guess errors (`guess_error.csv`) and the abrupt-frame counts (`abrupt_frames.csv`).
 - `count`: the four arms on every kept walk, bytes and stalls, the oracle gap (`arms.csv`, `results.json`).
-- `summary`: the verdict per tier, the walks left out, the guess error and the gate, bytes beside stalls, absolute MB per arm, the network part against the stall time per tier, the seconds per stage (`summary.md`).
+- `summary`: the verdict line per kind, the abrupt-frame share per kind, the walks left out, then for each kind the guess error and the gate, bytes beside stalls, absolute MB per arm; the network part against the stall time per tier; the seconds per stage (`summary.md`).
 
 ## What this does not say
 
@@ -113,19 +130,22 @@ A walk (mesh and texture seed) whose budget does not bind at some speed is left 
 - The oracle is idea 187's oracle rule (true need, the same greedy step and budget), not an optimal plan. A gap can therefore be negative. A gap to it is room, not a promise.
 - The velocity guess is one step ahead with constant velocity; no learned model is in this count. If one is built later it is step 2.
 - The gate threshold (2 degrees) is a stand-in choice fixed before the count, not tuned.
+- The abrupt kinds are synthetic: seeded walks with sudden turns, stops and reversals, not recorded camera motion. The abrupt share is counted on the coarse walk (speed 1), with two windows: 10 frames after each change, and the 1-frame window (the event frames, where the one-step guess is most likely wrong).
 - A valid count is never a win.
 
 ## Files
 
 - `scripts/run_flow.py`: the stages, run through the shared pipeline. Loads idea 113, 187, 195 and 206 modules by path; never edits them.
-- `scripts/motion_core.py`: pure numpy helpers: the Catmull-Rom walks, the velocity guess and its errors, the causal gate, the carry plans (oracle, guess), the gated plan, the arm rows, the oracle gap closed, the gap share, the verdict per tier pooled over speeds, the seed check.
+- `scripts/motion_core.py`: pure numpy helpers: the Catmull-Rom walks, the abrupt walks (`split_motion_path`, the only random draws, seeded), the frames near an abrupt change, the velocity guess and its errors, the causal gate, the carry plans (oracle, guess), the gated plan, the arm rows per kind, the oracle gap closed, the gap share, the verdict per tier pooled over speeds and per kind, the summary line per kind, the seed check.
 - `configs/motion_prefetch.json`: meshes, tiers, speeds, seeds, the seeds already used, the rule, the gate threshold, the pins (all empty until the main session fills them), stage estimates and timeouts (estimates are not measured).
-- `tests/test_motion_core.py`: toy tests of the guess (zero error on a straight constant-speed path), the guess arm equal to the oracle on that path, the gate falling back after a jump, the curved walks (coarse poses kept, length, speed 1 unchanged), the oracle gap closed, the arm rows feeding the verdict, pooling over speeds, the verdict failing on a short tier, and the equality of the greedy step with idea 187's plan step.
+- `tests/test_motion_core.py`: toy tests of the abrupt walks (the heading turns, the stop frames with zero displacement, the reversals, the seed, the shells), the frames near an abrupt change, the verdict per kind and its summary line; and of the guess (zero error on a straight constant-speed path), the guess arm equal to the oracle on that path, the gate falling back after a jump, the curved walks (coarse poses kept, length, speed 1 unchanged), the oracle gap closed, the arm rows feeding the verdict, pooling over speeds, the verdict failing on a short tier, and the equality of the greedy step with idea 187's plan step.
 - `tests/test_flow_config.py`: config keys, the count rule values, the speeds, the first scored view, the count limits, the meshes and tiers against idea 206, the pins, the seed check against every seed used, and a text check.
 - `run_all.bat`: calls `check_integrity.bat` first, then the flow.
 
 ## Result
 
-None yet. Being built 2026-11-27, NOT RUN. The pins are empty, so a run ends INCOMPLETE (not set up) until the main session fills them.
+Recount with abrupt motion (added 2026-11-27): **not run yet**. The flow now has four kinds (smooth, sudden turns, stop and go, reversals). The first result below stays as it is; the recount is a new run of the same flow. A rough estimate, not measured: the first run took about one minute (labels 9 s, count 50 s); four kinds take about four times as long, a few minutes.
 
 Result: **COUNT DONE 2026-11-27: NO SECOND STEP (valid count; untimed, CPU, no model; 9 meshes in 3 tiers, 3 texture seeds, new path seeds, 5 speeds; one walk left out for a non-binding budget). Pooled over the speeds, T100k / T250k / T500k: the gated velocity guess leaves a gap to the best possible of 0.7 / 1.0 / 0.9 % of the needed bytes (the rule asks for at least 2 %), and uploads 3 / 7 / 9 % more bytes than feedback (the rule allows none). So there is nothing for a learned model to win. What the plain guess already does, per speed: on smooth motion (4 or more views per coarse step) it closes 75 to 96 % of the gap between feedback and the best possible and cuts stall bytes to 4 to 25 % of feedback's in the two larger tiers (75 to 89 % in T100k), for 0.2 to 11 % more upload bytes; on the coarse walk (speed 1) it closes only 14 to 21 %, with 5 to 14 % more bytes, and the gap there is 9 to 13 % of needed bytes, but the median guess error is 1.6 to 2.3 degrees with turns of 4 to 9 degrees per view: jumpy motion that nothing predicts. Guess error on smooth motion: 0.007 to 0.15 degrees (median). Reported limit on time, from idea 196: stalls cost 3.0 / 8.8 / 12.1 microseconds per view against 6.5 / 14.7 / 30.6 for one network call. My own choices, named: pooling the rule over the five speeds by bytes (per speed the rule fails too: speeds 4 to 16 on the gap, every speed on upload bytes), the smooth walks (a curve through the coarse poses; the first build cut steps in straight lines, which makes a velocity guess exact by construction and was replaced after the audit), the gate's 2 degree threshold. Not verified: no time was measured; the slow walks are smoothed versions of the coarse walk, not recorded camera motion; the best possible is idea 187's greedy rule, not an optimal plan. ⭐ SIDE BENEFIT: a plain velocity guess with no network removes most stall bytes on smooth motion for a few percent more upload; whether that is worth a timed rule is the owner's call.**
+
+Result (recount): **RECOUNT WITH ABRUPT MOTION 2026-11-27 (owner's chat; untimed count, no model; first count kept in full_run1): three new motion kinds beside the smooth one, each read on its own by the same rule (gap to the best possible at least 2 % of the needed bytes in every tier, uploads at most 1.0 times feedback's). Still NO on all four kinds: smooth 0.7 % (uploads 1.03 to 1.09 times), sudden turns 1.9 % (1.09 to 1.14), stop and go 1.6 % (1.10 to 1.13), reversals 1.8 % (1.10 to 1.15); the smallest tier's gap is the one named. At the slowest walk alone the gap is 9 to 13 % on smooth motion, but uploads stay above feedback's. CLOSED on the owner's pick (decision 340). Not verified: no time; no learned guess was tried.**

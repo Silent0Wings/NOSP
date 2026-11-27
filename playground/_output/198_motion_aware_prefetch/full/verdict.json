@@ -2,19 +2,22 @@
   "idea": "198_motion_aware_prefetch",
   "verdict": "PASS",
   "exit_code": 0,
-  "gate": "idea 198, motion-aware texture prefetch (plan_198), step 1: the untimed count. Validity of the count, for every run (one per mesh, texture seed and walk speed): every pinned file matches its pin. PASS means only that the count is valid, never that an arm is ahead. Scope: the scoring walks are new camera path seeds (score_path_seed_base plus the mesh index; never read by ideas 113, 187, 192, 195, 196 or 206). Each walk has five speeds (k = 1, 2, 4, 8, 16): speed 1 is the coarse walk, the others a smooth curve through its poses with k views per step. The arms are feedback, the oracle (idea 187's rule on the true need), a constant-velocity guess, and the gated guess (the guess only where the guess for the previous view was within 2 degrees, else feedback). No model is used. The verdict line is reported beside the gate, not in it: GO to step 2 only when, in every size tier, pooled over the five speeds, the gated guess's gap to the oracle is at least 2 % of the needed bytes at upload bytes at most 1.0 times feedback's; otherwise NO second step.",
-  "passed": 130,
-  "total": 130,
+  "gate": "idea 198, motion-aware texture prefetch (plan_198), step 1: the untimed count. Validity of the count, for every run (one per mesh, texture seed, motion kind and walk speed): every pinned file matches its pin. PASS means only that the count is valid, never that an arm is ahead. Scope: the scoring walks are new camera path seeds (kind_seed_bases plus the mesh index; never read by ideas 113, 187, 192, 195, 196 or 206). Four motion kinds: smooth (the first run's walk), sudden turns, stop and go, reversals (abrupt, added 2026-11-27). Each walk has five speeds (k = 1, 2, 4, 8, 16). The arms are feedback, the oracle (idea 187's rule on the true need), a constant-velocity guess, and the gated guess (the guess only where the guess for the previous view was within 2 degrees, else feedback). No model is used. The verdict line is reported beside the gate, not in it: per motion kind, GO to step 2 only when, in every size tier, pooled over the five speeds, the gated guess's gap to the oracle is at least 2 % of the needed bytes at upload bytes at most 1.0 times feedback's; otherwise NO second step.",
+  "passed": 500,
+  "total": 500,
   "key_metrics": {
-    "go_to_step_2": 0.0
+    "go_to_step_2_smooth": 0.0,
+    "go_to_step_2_sudden_turns": 0.0,
+    "go_to_step_2_stop_and_go": 0.0,
+    "go_to_step_2_reversals": 0.0
   },
   "mode": "full",
   "dataset": null,
   "report": "playground/_output/198_motion_aware_prefetch/full/04_summary/summary.md",
-  "detail": "every run must satisfy pins_match == 1: 130/130 pass; MEASUREMENT ONLY, plan_198 step 1 (the untimed count): a velocity guess and its gate against feedback and the oracle, on new camera path seeds at five speeds (speed 1 the coarse walk, the others smooth curves). PASS means the count is valid, never that an arm is ahead. Verdict line: NO second step.",
-  "finished_utc": "2026-11-27T09:20:27+00:00",
+  "detail": "every run must satisfy pins_match == 1: 500/500 pass; MEASUREMENT ONLY, plan_198 step 1 (the untimed count): a velocity guess and its gate against feedback and the oracle, on new camera path seeds, at five speeds and four motion kinds (smooth; sudden turns, stop and go and reversals added 2026-11-27 after the first full run). PASS means the count is valid, never that an arm is ahead. Verdict lines per kind: smooth NO second step; sudden_turns NO second step; stop_and_go NO second step; reversals NO second step.",
+  "finished_utc": "2026-11-27T12:08:49+00:00",
   "provenance": {
-    "flow_sha256": "70e4436bc04a73a2603b6fb2699dca9c4f64e1392a92d0e289ef18c553444f8d",
+    "flow_sha256": "65442ee69643fdd42cbd066e54a8e6e040f01e533ebcb25be4d7d05e6e16e44c",
     "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
     "imported_sha256": {},
     "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
@@ -27,7 +30,7 @@
       "stages.py",
       "thermal.py"
     ],
-    "git_commit": "ec82cd0ea37ae3637ffd7fc4195b57c4ac1f439f",
+    "git_commit": "4ffae0d0b8f2e21bf3849299492d38a395b9e316",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -58,30 +61,30 @@
       {
         "name": "source",
         "status": "ran",
-        "code_sha256": "383101817fa05188ff13cf6e11b2787863bbb55a32a1ad1f1e4b060224a1e7a3",
-        "resume_sha256": "bc2f2fc4c710e07961884e2c79a1fcb507e97805f0034bc688888dff068b0466",
-        "finished_utc": "2026-11-27T09:19:20+00:00"
+        "code_sha256": "da7a400d9d9faea43eaf0b4c9fa5780c91dcbd08dc89a7bbacca293b55221aed",
+        "resume_sha256": "9cb42373ee9f266c9bc644d9073ca16d97ad112794a95aaf9bbead443ab148dc",
+        "finished_utc": "2026-11-27T12:04:04+00:00"
       },
       {
         "name": "labels",
         "status": "ran",
-        "code_sha256": "383101817fa05188ff13cf6e11b2787863bbb55a32a1ad1f1e4b060224a1e7a3",
-        "resume_sha256": "bc2f2fc4c710e07961884e2c79a1fcb507e97805f0034bc688888dff068b0466",
-        "finished_utc": "2026-11-27T09:19:29+00:00"
+        "code_sha256": "da7a400d9d9faea43eaf0b4c9fa5780c91dcbd08dc89a7bbacca293b55221aed",
+        "resume_sha256": "9cb42373ee9f266c9bc644d9073ca16d97ad112794a95aaf9bbead443ab148dc",
+        "finished_utc": "2026-11-27T12:04:45+00:00"
       },
       {
         "name": "count",
         "status": "ran",
-        "code_sha256": "383101817fa05188ff13cf6e11b2787863bbb55a32a1ad1f1e4b060224a1e7a3",
-        "resume_sha256": "bc2f2fc4c710e07961884e2c79a1fcb507e97805f0034bc688888dff068b0466",
-        "finished_utc": "2026-11-27T09:20:19+00:00"
+        "code_sha256": "da7a400d9d9faea43eaf0b4c9fa5780c91dcbd08dc89a7bbacca293b55221aed",
+        "resume_sha256": "9cb42373ee9f266c9bc644d9073ca16d97ad112794a95aaf9bbead443ab148dc",
+        "finished_utc": "2026-11-27T12:08:41+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
-        "code_sha256": "383101817fa05188ff13cf6e11b2787863bbb55a32a1ad1f1e4b060224a1e7a3",
-        "resume_sha256": "bc2f2fc4c710e07961884e2c79a1fcb507e97805f0034bc688888dff068b0466",
-        "finished_utc": "2026-11-27T09:20:19+00:00"
+        "code_sha256": "da7a400d9d9faea43eaf0b4c9fa5780c91dcbd08dc89a7bbacca293b55221aed",
+        "resume_sha256": "9cb42373ee9f266c9bc644d9073ca16d97ad112794a95aaf9bbead443ab148dc",
+        "finished_utc": "2026-11-27T12:08:41+00:00"
       }
     ],
     "gate_spec": {
@@ -103,7 +106,7 @@
       "model_scored": false,
       "min_views_full": 256,
       "min_seeds_full": 3,
-      "notes": "one row per mesh, texture seed and speed on the scoring walk: the pins match",
+      "notes": "one row per mesh, texture seed, motion kind and speed on the scoring walk: the pins match",
       "describe": "every run: pins_match == 1"
     },
     "units": {

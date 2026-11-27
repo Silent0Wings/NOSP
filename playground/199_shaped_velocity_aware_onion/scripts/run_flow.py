@@ -7,8 +7,8 @@
 Stages (the engine numbers the output folders 01_source ... 07_summary):
   source    every file read from another idea is pinned; 101's rig and unit; 165's frozen zone; 180's layer-1 store
             (K and ring) and 149's tool arguments
-  probes    per mesh: 36 anchors (rows of 149's held views); per anchor the probes of six directions (sideways 7
-            steps, radial 9 steps) and four sideways diagonals (7 steps); 12 path-created points; every replay frame
+  probes    per mesh: 36 anchors (rows of 149's held views); per anchor the probes of six directions (sideways and
+            radial, 10 steps each: 0.005 to 2.56) and four sideways diagonals (10 steps); 12 path-created points; every replay frame
             of 180's held paths. One pose CSV and one registry per mesh.
   truth     idea 149's tool, labels mode, ONE call per mesh over every pose of that mesh: visible pixels per part
   anchors   idea 149's tool, infer mode, ONE call per mesh and seed over the anchors, the path-check points and the
@@ -52,6 +52,7 @@ from gate_spec import Criterion, GateSpec  # noqa: E402  (_shared, pure)
 from pipeline import Context, Incomplete, Params, Pipeline, Stage  # noqa: E402  (_shared, read only)
 
 CFG: Dict[str, Any] = json.loads((IDEA / "configs" / "shaped_onion.json").read_text(encoding="utf-8"))
+CFG_SHA = fc.sha256_file(IDEA / "configs" / "shaped_onion.json")  # in PARAMS.common: a config-only change is not resumed
 TOOL = REPO / CFG["tool"]
 DIRS = SC.DIRS
 RADIAL = SC.RADIAL
@@ -63,6 +64,7 @@ SHRINK = float(CFG["diagonal"]["shrink_margin"])
 MARGINS = tuple(float(m) for m in CFG["margins_pct_points"])
 GO_MARGIN = float(CFG["go_margin_pct_points"])
 GO_THRESHOLD = float(CFG["go_rule"]["threshold"])
+CAP_LIMIT = float(CFG["capped"]["limit_share"])
 EDGES = tuple(float(e) for e in CFG["bands"]["edges_units"])
 BAND_NAMES = list(CFG["bands"]["names"])
 UP = tuple(float(v) for v in CFG["frustum"]["up"])
@@ -618,7 +620,7 @@ def body_anchors(ctx: Context) -> Dict[str, Any]:
 
 REACH_FIELDS = (["tier", "mesh", "seed", "anchor_view", "margin", "dist_units"]
                 + [f"reach_{n}_raw" for n in DIRS] + [f"reach_{n}" for n in DIRS]
-                + ["censored_mask", "diagonal_fails", "geometry_fails", "anchor_wrong_pixel_share", "group",
+                + ["censored_mask", "diagonal_fails", "geometry_fails", "anchor_wrong_pixel_share", "group", "toward_ceiling",
                    "quadrants_shrunk"])
 
 
@@ -679,6 +681,7 @@ def body_reaches(ctx: Context) -> Dict[str, Any]:
                             **{f"reach_{n}": guarded6[i] for i, n in enumerate(DIRS)},
                             "censored_mask": SC.censored_mask(cens), "diagonal_fails": fails,
                             "geometry_fails": geom, "anchor_wrong_pixel_share": s0, "group": group,
+                            "toward_ceiling": SC.toward_ceiling(e["dist_units"], STEPS_RAD, BOUND_UNITS),
                             "quadrants_shrunk": ";".join(shr)})
                         if m == GO_MARGIN:
                             if group == "anchor":
@@ -970,6 +973,25 @@ def _ratio_of_row(r: Dict[str, str], censor_to_max: bool = False) -> float:
     return SC.lopsided_ratio(raw)
 
 
+def _med(vals: Sequence[float]) -> float:
+    ok = [float(v) for v in vals if not np.isnan(float(v))]
+    return float(np.median(ok)) if ok else float("nan")
+
+
+def _group_stats(sel: List[Dict[str, str]]) -> Dict[str, Any]:
+    """One group of anchor rows (a tier and seed, a band, or all): medians of the declared ratio (the go rule's), of
+    sideways over away alone and of sideways over toward alone; the toward ceiling at the group's median distance; the
+    share of toward reaches at their geometric ceiling; the capped share per direction."""
+    raw = [[float(r[f"reach_{n}_raw"]) for n in DIRS] for r in sel]
+    side = [float(np.mean(x[2:])) for x in raw]
+    return {"n": len(sel), "shares": SC.capped_shares([int(r["censored_mask"]) for r in sel]),
+            "declared": _med([_ratio_of_row(r) for r in sel]),
+            "side_away": _med([SC.ratio_pair(sd, x[1]) for sd, x in zip(side, raw)]),
+            "side_toward": _med([SC.ratio_pair(sd, x[0]) for sd, x in zip(side, raw)]),
+            "ceiling": SC.toward_ceiling(float(np.median([float(r["dist_units"]) for r in sel])), STEPS_RAD, BOUND_UNITS),
+            "geo": float(np.mean([abs(x[0] - float(r["toward_ceiling"])) < 1e-12 for x, r in zip(raw, sel)]))}
+
+
 def body_summary(ctx: Context) -> Dict[str, Any]:
     rep = ctx.root / "reports"
     rep.mkdir(parents=True, exist_ok=True)
@@ -1031,12 +1053,39 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
         Ls.append(f"| {tier} | " + " | ".join(_f(per_seed[s]) for s in seeds) +
                   f" | {_f(worst)} (seed {worst_seed}) | {len(anchors_sel)} | {n_inf} | {n_nan} | "
                   f"{'yes' if censored else 'no'} | {verdict} |")
+    # capped reaches: a reach that passed the largest step (censored) is only a lower bound. Shares per direction, tier
+    # and seed, anchors at the 1-point margin; the status line reads them (the go rule does not)
+    anc = [r for r in rows if r["group"] == "anchor" and float(r["margin"]) == GO_MARGIN]
+    stats_ts: List[Tuple[str, int, Dict[str, Any]]] = []
+    stats_tsb: List[Tuple[str, int, int, Dict[str, Any]]] = []
+    for tier in tiers:
+        for s in seeds:
+            sel = [r for r in anc if r["tier"] == tier and int(r["seed"]) == s]
+            if not sel:
+                continue
+            stats_ts.append((tier, s, _group_stats(sel)))
+            for b in range(len(BAND_NAMES)):
+                selb = [r for r in sel if SC.band_of(float(r["dist_units"]), EDGES) == b]
+                if selb:
+                    stats_tsb.append((tier, s, b, _group_stats(selb)))
+    stats_b: List[Tuple[int, Dict[str, Any]]] = []
+    for b in range(len(BAND_NAMES)):
+        selb = [r for r in anc if SC.band_of(float(r["dist_units"]), EDGES) == b]
+        if selb:
+            stats_b.append((b, _group_stats(selb)))
+    # the status reads every capped share (tier and seed, tier seed band, band): any direction over the limit
+    cap_ok, cap_label = SC.capped_status([x[-1]["shares"] for x in stats_ts + stats_tsb + stats_b], CAP_LIMIT)
+    geo_all = _group_stats(anc)["geo"] if anc else float("nan")
+    cap_label = f"{cap_label}; toward capped by geometry on {100 * geo_all:.1f} % of anchors"
     go = len(go_tier) == len(tiers) and all(v["pass"] for v in go_tier.values())
     Ls += ["", "## Read-out", "",
            ("**GO**" if go else "**NO GO**") + ": go if the worst seed's median sideways over radial raw reach ratio at "
            f"the 1-point margin is at least {GO_THRESHOLD:g} in EVERY size tier. A tier whose median anchor has a censored "
            "radial reach gives only an upper bound and passes only if its cautious ratio (censored reach held at the "
-           "largest step) is still at least 2.", ""]
+           "largest step) is still at least 2.", "",
+           f"Ratio status: **{cap_label}**. A direction counts as capped when more than {CAP_LIMIT * 100:.0f} % of its "
+           f"anchor reaches (1-point margin) passed the largest ladder step, in any tier, seed or direction (table below). "
+           "A capped reach is only a lower bound, so a capped ratio is not a measurement of the shape.", ""]
     # per tier and margin: the table of the whole anchor group
     Ls += ["## Lopsidedness per tier and margin (all seeds pooled, raw reaches)", "",
            "| tier | margin (points) | anchors | median ratio | share at or above 2 | median left/right | median up/down | "
@@ -1061,6 +1110,35 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
                       f"{_f(np.mean(fin >= GO_THRESHOLD) if fin.size else float('nan'))} | {_f(np.nanmedian(lr))} | "
                       f"{_f(np.nanmedian(ud))} | " + ", ".join(_f(c, 2) for c in np.mean(cens, axis=0)) +
                       f" | {_f(dfail, 2)} | {_f(gfail, 2)} | {_f(np.nanmedian(vol), 1)} |")
+    # capped reaches per direction, tier and seed (1-point margin, anchors)
+    Ls += ["", "## Capped reaches (passed the largest step), per direction, tier and seed", "",
+           f"Share of anchor reaches at the 1-point margin that passed the largest ladder step (censored; "
+           f"{max(STEPS_RAD):g} radial, {max(STEPS_SIDE):g} sideways). Over {CAP_LIMIT * 100:.0f} % in any cell: "
+           "still capped, ratio not trustworthy.", "",
+           "| tier | seed | " + " | ".join(DIRS) + " | toward at ceiling |", "|---|---:|" + "---:|" * (len(DIRS) + 1)]
+    for tier, s, st in stats_ts:
+        Ls.append(f"| {tier} | {s} | " + " | ".join(_f(x, 3) for x in st["shares"]) + f" | {_f(st['geo'], 3)} |")
+    Ls += ["", "## Capped shares per distance band (all tiers and seeds pooled)", "",
+           "Toward ceiling: the geometric ceiling of the toward reach at the band's median anchor distance (the largest toward "
+           "step that keeps the eye in front of the object and outside the bounding sphere). Toward at ceiling: the share "
+           "of anchors whose toward reach equals that ceiling for their own distance.", "",
+           "| band | anchors | toward ceiling | toward at ceiling | " + " | ".join(f"capped {d}" for d in DIRS) + " |",
+           "|---|---:|---:|---:|" + "---:|" * len(DIRS)]
+    for b, st in stats_b:
+        Ls.append(f"| {BAND_NAMES[b]} | {st['n']} | {_f(st['ceiling'], 2)} | {_f(st['geo'], 3)} | "
+                  + " | ".join(_f(x, 3) for x in st["shares"]) + " |")
+    Ls += ["", "## Ratios and capped shares per tier, seed and distance band (1-point margin, anchors)", "",
+           "The go rule's declared ratio is unchanged and still decides. Alone, sideways over away and sideways over toward "
+           "show what each radial reach does. The toward reach is capped by geometry: its ceiling can be the limit, so a "
+           "short toward reach lowers the radial mean and can raise the declared ratio up to about twice the "
+           "sideways-over-away value. Medians over anchors; a zero denominator gives infinity (kept).", "",
+           "| tier | seed | band | anchors | declared ratio | sideways over away | sideways over toward | toward ceiling | "
+           "toward at ceiling | " + " | ".join(f"capped {d}" for d in DIRS) + " |",
+           "|---|---:|---|---:|---:|---:|---:|---:|---:|" + "---:|" * len(DIRS)]
+    for tier, s, b, st in stats_tsb:
+        Ls.append(f"| {tier} | {s} | {BAND_NAMES[b]} | {st['n']} | {_f(st['declared'])} | {_f(st['side_away'])} | "
+                  f"{_f(st['side_toward'])} | {_f(st['ceiling'], 2)} | {_f(st['geo'], 3)} | "
+                  + " | ".join(_f(x, 3) for x in st["shares"]) + " |")
     # path-created points
     Ls += ["", "## Path-created points against the band median (raw reaches, 1-point margin)", "",
            f"{pc['points']} points checked (12 per mesh in full mode). Deviation = |reach - band median| / band median, over "
@@ -1090,8 +1168,13 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
                   f"{_f(c['rows'] / max(c['seconds'], 1e-9), 1)} |")
     Ls += ["", "## What the count does not cover", "",
            "- Frame time: nothing is timed here. The tool rows above are timing of the tool calls only.",
+           "- Far probes: at 8 units the away 2.56 probe leaves the object about 43 pixels in radius (1024 by 1024 image, "
+           "45 degree fovy). Small parts drop to zero pixels there, so their holes weigh nothing, which favours long away "
+           "reaches.",
+           "- Sideways and diagonal probes orbit the eye round the object centre at constant distance (since 2026-11-27); "
+           "the first count shifted the eye, which also moved it away by sqrt(1 + q^2).",
            "- The stored answers and the truth are idea 149's tool, not a render of the full scene.",
-           "- A radial probe past the object (toward 1.28) is kept when its camera stands outside the bounding sphere; it is "
+           "- A radial probe past the object (toward 1.28 and 2.56) is kept when its camera stands outside the bounding sphere; it is "
            "a camera on the far side, judged by position only.",
            "- Momentum: the lead point only chooses among containing stored points; with capacity 4 that choice can act, "
            "and the lead outside share and frame counts show how often the lead point lies in no stored region.",
@@ -1102,7 +1185,7 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
            "A passing validity gate means the count is valid. It never means that a method wins.", ""]
     report = rep / "summary.md"
     report.write_text("\n".join(Ls), encoding="utf-8")
-    (rep / "summary.json").write_text(json.dumps({"go": go, "go_tiers": go_tier,
+    (rep / "summary.json").write_text(json.dumps({"go": go, "go_tiers": go_tier, "capped_status": cap_label, "capped_trustworthy": cap_ok,
                                                   "pathcheck": {k: v for k, v in pc.items() if k != "rows"}},
                                                  indent=2, default=float), encoding="utf-8")
     gate_rows: List[Dict[str, float]] = []
@@ -1136,7 +1219,7 @@ PARAMS = Params(
     quick=dict(meshes=list(CFG["quick"]["meshes"]), seeds=[int(s) for s in CFG["quick"]["seeds"]],
                anchors=int(CFG["quick"]["anchors"]), views=int(CFG["quick"]["views"]),
                pathcheck=int(CFG["quick"]["path_check_points"])),
-    common=dict(),
+    common=dict(config_sha256=CFG_SHA),
 )
 STAGES = [
     _stage("source", body_source, "every pinned input present and at its pin; 165's frozen setting; 180's store; 149's tool arguments"),

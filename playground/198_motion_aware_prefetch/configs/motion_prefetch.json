@@ -1,11 +1,11 @@
 {
-  "_comment": "Idea 198, step 1 of plan .ignore/implementation/plan_198_motion_aware_prefetch.md: THE COUNT. Untimed, CPU, numpy only, NO model and NO network. It asks whether motion-aware texture prefetch has any room. Four arms on the same walks and the same textures: feedback (113's rule), oracle (the true need of each view, idea 187's oracle rule), guess (the plan for the pose guessed from the two poses before the view, one step ahead) and gated_guess (the guess only where the guess made for the previous view was within gate_threshold_deg, else feedback). Scoring walks are NEW camera path seeds (score_path_seed_base plus the mesh index), each cut at five speeds (speeds: each step of the walk cut into k views; a larger k is a slower camera). Textures are NEW seeds (count_seeds plus the mesh index). Pins are empty until the main session fills them: an empty pin ends the run INCOMPLETE (not set up); a changed pinned file ends it ERROR. Time per part is idea 196's recorded breakdown (microseconds per view), printed beside the count and never measured here.",
+  "_comment": "Idea 198, step 1 of plan .ignore/implementation/plan_198_motion_aware_prefetch.md: THE COUNT. Untimed, CPU, numpy only, NO model and NO network. It asks whether motion-aware texture prefetch has any room. Four arms on the same walks and the same textures: feedback (113's rule), oracle (the true need of each view, idea 187's oracle rule), guess (the plan for the pose guessed from the two poses before the view, one step ahead) and gated_guess (the guess only where the guess made for the previous view was within gate_threshold_deg, else feedback). Scoring walks are NEW camera path seeds, one base per motion kind (kind_seed_bases plus the mesh index), each cut at five speeds (speeds: each step of the walk cut into k views; a larger k is a slower camera). Motion kinds: smooth (the first full run, idea 113's walk) and three abrupt kinds added 2026-11-27 after the first full run, on the owner's word (sudden_turns, stop_and_go, reversals; see abrupt). Abrupt motion kinds added 2026-11-27 after the first full run, on the owner's word; the count rule is unchanged; the first result stays in the README. Textures are NEW seeds (count_seeds plus the mesh index). Pins are filled: the source stage checks them, an empty pin ends the run INCOMPLETE (not set up), a changed pinned file ends it ERROR. The flow's own config file is pinned too (config_sha256, in the flow's parameters), so a config-only change is never resumed silently. Time per part is idea 196's recorded breakdown (microseconds per view), printed beside the count and never measured here.",
   "gate_status": "COUNT RULE decided by a stand-in reader in the owner's absence, 2026-11-27",
   "count_rule": {
-    "_comment": "The verdict line of the count. GO to step 2 only when, in every size tier, pooled over the five speeds (bytes summed over the speeds first, then the shares taken), the gated guess has (a) a gap to the oracle of at least gap_share_min of the needed bytes (stall bytes of the gated guess minus stall bytes of the oracle, over the needed bytes), and (b) upload bytes (charged: stall plus prefetch) at most upload_ratio_max times feedback's. Otherwise NO second step. Per-speed numbers are reported in the summary but do not decide. The flow's own gate is validity only (every pin matches), as in idea 206.",
+    "_comment": "The verdict line of the count. GO to step 2 only when, in every size tier, pooled over the five speeds (bytes summed over the speeds first, then the shares taken), the gated guess has (a) a gap to the oracle of at least gap_share_min of the needed bytes (stall bytes of the gated guess minus stall bytes of the oracle, over the needed bytes), and (b) upload bytes (charged: stall plus prefetch) at most upload_ratio_max times feedback's. Otherwise NO second step. Per-speed numbers are reported in the summary but do not decide. The flow's own gate is validity only (every pin matches), as in idea 206. Since 2026-11-27 the rule is applied per motion kind (each kind on its own rows, the same thresholds); each kind's line is stated in the summary. The rule itself is unchanged.",
     "gap_share_min": 0.02,
     "upload_ratio_max": 1.0,
-    "scope": "per size tier, pooled over the five speeds (sum of bytes over speeds, then the shares), gated_guess arm against feedback and the oracle",
+    "scope": "per motion kind, per size tier, pooled over the five speeds (sum of bytes over speeds, then the shares), gated_guess arm against feedback and the oracle",
     "go": "GO to step 2",
     "no": "NO second step"
   },
@@ -36,7 +36,7 @@
     "T500k"
   ],
   "quick_meshes": [
-    "T100k_1"
+    "T100k_2"
   ],
   "pins": {
     "playground/113_mip_residency_prefetch/scripts/mip_residency_prefetch_core.py": "4c313a06c1cd1997d10712e23aa38e8b06d7aaedfa3881b30124aee5e812389c",
@@ -71,7 +71,36 @@
     20280900,
     20281000
   ],
-  "new_seed_plan": "Path seeds: score_path_seed_base (20280700) plus the mesh index 0 to 8. Texture seeds: 20280800, 20280900, 20281000, each plus the mesh index 0 to 8. No tuning walk: there is no model and the gate threshold is fixed above, so no setting is chosen on any walk.",
+  "new_seed_plan": "Path seeds: kind_seed_bases (smooth 20280700 = score_path_seed_base; sudden_turns 20281100; stop_and_go 20281200; reversals 20281300), each plus the mesh index 0 to 8. Texture seeds: 20280800, 20280900, 20281000, each plus the mesh index 0 to 8, shared by all kinds. No tuning walk: there is no model and the gate threshold is fixed above, so no setting is chosen on any walk.",
+  "motion_kinds": ["smooth", "sudden_turns", "stop_and_go", "reversals"],
+  "abrupt_kinds": ["sudden_turns", "stop_and_go", "reversals"],
+  "kind_seed_bases": {
+    "smooth": 20280700,
+    "sudden_turns": 20281100,
+    "stop_and_go": 20281200,
+    "reversals": 20281300
+  },
+  "motion_kinds_comment": "Added 2026-11-27 after the first full run, on the owner's word: the smooth kind is the first run's walk (idea 113's split_camera_path, unchanged); the three abrupt kinds are built by motion_core.split_motion_path from their own seeds, on the same scene, frame count (score_views), speeds and tiers. Every arm and read-out is computed per kind; the count rule is applied per kind.",
+  "abrupt_window_frames": 10,
+  "abrupt_window_comment": "Two windows are counted per walk on the coarse walk (speed 1): abrupt_window_frames frames after each abrupt change, and the 1-frame window (the event frames themselves, where the one-step guess is most likely wrong). Shell switches count as abrupt changes for every kind, smooth included. Reported, not part of the rule.",
+  "abrupt": {
+    "_comment": "Parameters of split_motion_path (all draws are seeded, in coarse frames for the schedule). step_law: between abrupt changes each view turns the camera by N(mean_rad, sd_rad) radians along its shell, as idea 113's split_camera_path does (about N(0.24, 0.06) per coarse view); at speed k the fine step is that draw divided by k, floored at floor_rad / k; the shell switch rate is shell_switch_per_coarse_view per coarse view (113's 1 in 25), divided by k at the fine step. sudden_turns: turns_per_walk turns of a sign times a magnitude in turn_deg, at least turn_min_gap coarse frames apart. stop_and_go: stops_per_walk stops, each holding still for stop_frames coarse frames, that is stop_frames * k fine frames (zero displacement); on restart the heading turns by a uniform angle in restart_turn_deg with probability restart_turn_prob. reversals: reversals_per_walk reversals (heading flipped by 180 degrees), at least reversal_min_gap coarse frames apart. An abrupt change at coarse frame e is at fine frame e * k: one sharp corner, not smoothed. Abrupt changes start at coarse frame 2 or later.",
+    "step_law": {
+      "mean_rad": 0.24,
+      "sd_rad": 0.06,
+      "floor_rad": 0.02,
+      "shell_switch_per_coarse_view": 0.04
+    },
+    "turns_per_walk": 4,
+    "turn_deg": [60.0, 150.0],
+    "turn_min_gap": 6,
+    "stops_per_walk": 3,
+    "stop_frames": [4, 10],
+    "restart_turn_prob": 0.5,
+    "restart_turn_deg": [-180.0, 180.0],
+    "reversals_per_walk": 2,
+    "reversal_min_gap": 10
+  },
   "seeds_already_used": {
     "_comment": "Every seed an earlier idea used. Each base is listed with mesh_index_max 8 (nine meshes: base plus index 0 to 8), so every seed the idea read is covered. The flow and tests refuse a new seed in this set. 113: texture, path and order seed 20261313 (read from its config). 187: order seed 20261109, fresh seeds 20270100 to 20270500 (read from its config). 192: order seed 20261109, fresh texture seeds 20280100, 20280200, 20280300 and training path base 20280500 (read from its config). 195: count and stored texture seeds 20280100, 20280200, 20280300, tuning seed 20280100, training path base 20280500 (read from its config). 196: order seed 20261109 and fresh seeds 20280100, 20280200, 20280300 (read from its config). 206: count seeds 20280100, 20280200, 20280300, training path base 20280500, scoring path base 20280600 (read from its config and from its flow).",
     "113": {
@@ -137,11 +166,11 @@
     8,
     16
   ],
-  "speeds_comment": "k = 1 is the coarse walk exactly as split_camera_path builds it (about 13.6 degrees and 6 % of the radius per view). For k = 2, 4, 8, 16 the walk is a uniform Catmull-Rom curve through the coarse poses with k views per step (motion_core.curved_walk; positions on the curve, forwards on the same curve and normalised; end poses repeated at the ends). Each step is about 1/k of the coarse step per view, but the walk is curved, not a straight cut, so a constant-velocity guess is not exact on it. 113's split_camera_path has no step parameter, which is why the curve is built from its poses. The guess and the gate are built on the walk at each speed.",
+  "speeds_comment": "Speed k has (views - 1) * k + 1 frames. Smooth kind: k = 1 is idea 113's split_camera_path walk exactly; k = 2, 4, 8, 16 are a uniform Catmull-Rom curve through its coarse poses (motion_core.curved_walk). Abrupt kinds: built at the fine step of each speed (motion_core.split_motion_path with speed_k = k), so every abrupt change stays a sharp corner at its frame; between changes the motion is the smooth kind's step law divided by k. The guess and the gate are built on the walk at each speed.",
   "guess_method": "Constant velocity, one step ahead: the guess for view v comes from the poses v-2 and v-1 through idea 195's extrapolate_poses (rotation of the forward applied once, linear position). View 0 and view 1 guess the last pose seen.",
-  "quick_comment": "quick: one mesh and one texture seed, all five speeds: wiring only, never a verdict.",
+  "quick_comment": "quick: one mesh and one texture seed, all four motion kinds and all five speeds: wiring only, never a verdict.",
   "stage_limits": {
-    "_comment": "Estimates, NOT measured. Source reads recorded files only. Labels: 9 meshes x 5 speeds x 3 texture seeds of need masks (up to about 1700 views per speed, a few hundred textures per mesh). Count: 27 combinations x 5 speeds x 4 arms, one plan per view per arm (a greedy call at a few hundred to a few thousand entries) plus the accounting. Timeouts are at least twice the estimates.",
+    "_comment": "Estimates, NOT measured for the four-kind run. The first run (smooth only) took about 60 s: labels 9.1 s, count 49.7 s. Labels: 9 meshes x 4 kinds x 5 speeds x 3 texture seeds of need masks (up to about 1700 fine views per speed, a few hundred textures per mesh). Count: 9 meshes x 3 texture seeds x 4 kinds x 5 speeds, 4 arms each, one plan per view per arm (a greedy call at a few hundred to a few thousand entries) plus the accounting. The estimates allow about four times the first run. Timeouts are at least twice the estimates.",
     "source": {
       "estimate_s": 30,
       "timeout_s": 300

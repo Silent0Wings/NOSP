@@ -4,7 +4,7 @@
 
 **Abstract:** Winner 205 was timed on 32-frame motion that returns to its start. This follow-up replays its frozen threshold 2.5 on 400-frame motion of two kinds, on its 12 test meshes, and reports tree quality and update time per frame bin, to see whether never rebuilding keeps degrading and whether the growth rule stays inside its 5 % quality limit. The ray cost is a model line only.
 
-**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
+**Current status:** **PASS** (1/1 units, full run 2026-11-27).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `run`, minimum 1 unit(s).
 
 Baseline: none: a validity gate; the engine rule is the reference of the reported numbers only.
 
-Note: MEASUREMENT ONLY (design picked by a sub-agent in the owner's absence, decision 331). PASS means the measurement is valid, never a win. Being built 2026-11-27, NOT RUN.
+Note: MEASUREMENT ONLY (design picked by a stand-in reader in the owner's absence, decision 331). PASS means the measurement is valid, never a win. FULL RUN 2026-11-27: MEASUREMENT VALID (a description, never a win). 400 frames, 12 test meshes, 8 paths per kind. Drift: the growth rule's update time is 0.74 of the engine rule's (26 % less); its tree cost is 1.18 times the engine's in frames 1 to 32 and 1.00 after frame 200; never rebuilding goes from 1.52 to 30.8 times. Growing cycle: growth rule 0.44 of the engine's update time (range over paths 0.34 to 0.57), tree cost 1.04 to 1.06; never rebuilding 1.09 to 1.76. Control (second copy of the engine rule): 1.0066 and 1.0061. Time by part: refit 13.27 microseconds (65 %) and rebuilds 6.16 of 20.40 on drift; refit 13.41 (88 %) and rebuilds 1.33 of 15.28 on growing. Model line only: the rule pays while a frame's traversal is under 299 microseconds (drift) or 407 (growing). Not verified: no rays traced; triangles are not in the tool's tree.
 
 - **Folder:** [`playground/214_growth_rule_longer_motion/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -153,3 +153,5 @@ Total estimate about 79 min. The timing estimate is the main session's scaling, 
 ## Tests
 
 `python -B -m pytest tests -q` (text and arithmetic only; no tool is run).
+
+Result (full run): **FULL RUN 2026-11-27: MEASUREMENT VALID (a description, never a win). 400 frames, 12 test meshes, 8 paths per kind. Drift: the growth rule's update time is 0.74 of the engine rule's (26 % less); its tree cost is 1.18 times the engine's in frames 1 to 32 and 1.00 after frame 200; never rebuilding goes from 1.52 to 30.8 times. Growing cycle: growth rule 0.44 of the engine's update time (range over paths 0.34 to 0.57), tree cost 1.04 to 1.06; never rebuilding 1.09 to 1.76. Control (second copy of the engine rule): 1.0066 and 1.0061. Time by part: refit 13.27 microseconds (65 %) and rebuilds 6.16 of 20.40 on drift; refit 13.41 (88 %) and rebuilds 1.33 of 15.28 on growing. Model line only: the rule pays while a frame's traversal is under 299 microseconds (drift) or 407 (growing). Not verified: no rays traced; triangles are not in the tool's tree.**

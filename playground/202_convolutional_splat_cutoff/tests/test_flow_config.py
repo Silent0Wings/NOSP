@@ -37,7 +37,15 @@ def test_seeds_and_multipliers_are_the_planned_ones():
 
 def test_quality_levels_match_idea_193():
     levels = {q["name"]: (q["psnr_db"], q["share"]) for q in CFG["quality_levels"]}
-    assert levels == {"q40_99": (40.0, 0.99), "q35_95": (35.0, 0.95), "q30_90": (30.0, 0.9)}
+    first = {k: levels[k] for k in ("q40_99", "q35_95", "q30_90")}
+    assert first == {"q40_99": (40.0, 0.99), "q35_95": (35.0, 0.95), "q30_90": (30.0, 0.9)}
+
+
+def test_looser_levels_and_deeper_cuts_added_on_the_owner_s_word():
+    levels = {q["name"]: (q["psnr_db"], q["share"]) for q in CFG["quality_levels"]}
+    assert levels["q30_75"] == (30.0, 0.75) and levels["q25_90"] == (25.0, 0.9)
+    assert CFG["deeper_cuts"] == [0.02, 0.05, 0.1, 0.15]
+    assert "AFTER THE FIRST FULL RUN" in CFG["_deeper_cuts_note"]
 
 
 def test_quantiles_and_own_k_rule_are_fixed_in_config():

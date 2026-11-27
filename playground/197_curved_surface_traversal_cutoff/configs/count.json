@@ -1,6 +1,6 @@
 {
-  "_comment": "Idea 197, step 1 (the count): how many box and triangle tests per ray a per-tile depth limit from winner 183's curved occlusion surface removes. Untimed, CPU only, no network is trained. Plan: .ignore/implementation/plan_197_curved_surface_traversal_cutoff.md. Every pin left empty (configs/source_pins.json, tool_sha256, tool_source_sha256) makes the flow stop INCOMPLETE until the main session fills it. The limit formula below was fixed before any run.",
-  "status": "CODE WRITTEN, NOT COMPILED, NOT RUN. Tool: playground/197_curved_surface_traversal_cutoff/cpp/src/nosp_x197_count.cpp (built by the user with cpp/build_tool.bat). Audit and compile fixes applied 2026-11-27 (includes, namespaces, one tool pass per mesh and view set, straight-distance limit, quick run writes its summary, share check against idea 183).",
+  "_comment": "Idea 197, step 1 (the count): how many box and triangle tests per ray a per-tile depth limit from winner 183's curved occlusion surface removes. Untimed, CPU only, no network is trained. Plan: .ignore/implementation/plan_197_curved_surface_traversal_cutoff.md. Every pin left empty (configs/source_pins.json, tool_sha256, tool_source_sha256) makes the flow stop INCOMPLETE until the main session fills it. The limit formula below was fixed before any run. Shadow rays added 2026-11-27 after the first full count, on the owner's word; the count rule is unchanged; the first result stays in the README.",
+  "status": "First count run 2026-11-27; shadow-ray pass compiled and pinned 2026-11-27. Tool: playground/197_curved_surface_traversal_cutoff/cpp/src/nosp_x197_count.cpp (built by the user with cpp/build_tool.bat). Audit and compile fixes applied 2026-11-27 (includes, namespaces, one tool pass per mesh and view set, straight-distance limit, quick run writes its summary, share check against idea 183). Shadow rays added 2026-11-27: the tool source changed, so tool_sha256 and tool_source_sha256 are empty until the main session builds and pins them.",
   "gate": "COUNT RULE (stop rule, decided before the run). Weighted tests = 1.0 x box tests + 1.2 x triangle tests per ray. First the oracle: it must save at least 5 % of weighted tests (median over views, per mesh) on at least 4 of the 5 meshes, in one view set; otherwise NO GO. Then, in the view set with the most passing meshes, the cutoff at the declared pair (16 pixel tiles, margin 1 cell radius) must save at least 5 % on at least 4 of the 5 meshes, each mesh counted at the lowest of its 3 model seeds; then GO, else NO GO. GO maps to PASS, NO GO to FAIL. Hits lost, hits changed and visible cells wrongly skipped are reported, never a criterion. The sweep (tiles 8, 16, 32 pixels; margins 0.5, 1, 2 cell radii) is reported only. Stated as a count: at least 4 of 5 meshes.",
   "gate_status": "COUNT RULE decided by a stand-in reader in the owner's absence, 2026-11-27",
   "gate_quantifier_phrase": "at least 4 of 5 meshes",
@@ -9,8 +9,8 @@
   "weights": {"box": 1.0, "tri": 1.2},
   "tool": "build-variants/x197/bin/nosp_x197_count.exe",
   "tool_source": "playground/197_curved_surface_traversal_cutoff/cpp/src/nosp_x197_count.cpp",
-  "tool_source_sha256": "607cd6d6a8adb55a6f2d0d621bc58f473e11473cdcbc30db6cad781b57748570",
-  "tool_sha256": "438bc5a54521d913d24b044af7c939e5d553886fb89714aaec31f350ebb94ac7",
+  "tool_source_sha256": "63b87787b05422d37bf6455a09ca5ccfe13f206448523beb8dd0927297e1a268",
+  "tool_sha256": "033e5694f21e7f58b26d85166ee129281d11e8e6dc0f7159352e12d853b0aae4",
   "source_183": "playground/_output/183_curved_occlusion_statues/full",
   "share_183": "playground/_output/183_curved_occlusion_statues/full/08_share",
   "share_check": {"tolerance": 0.01, "note": "the median over held views of the hidden triangle share must match idea 183's record (methods.field.tri_share.median in 08_share/<mesh>_seed<S>/skip_share.json) within 1 percentage point, else the limits stage fails"},
@@ -40,7 +40,30 @@
     "margin": 1.0,
     "added": "2026-11-27, after the first full count, decided in the owner's absence; reported beside the count rule, never part of it; the rule and its gate are unchanged"
   },
-  "quick": {"meshes": ["armadillo"], "seeds": [1337], "viewsets": ["held"], "res": 64, "views": 6},
+  "shadow": {
+    "enabled": true,
+    "note": "Shadow rays added 2026-11-27 after the first full count, on the owner's word; the count rule is unchanged; the first result stays in the README. One any-hit ray per primary hit pixel and light, from the hit point pushed off the surface by epsilon_rel x half diagonal on the light's side. Lights are directions in the view frame (A = right, B = up, C = toward the viewer); a light must not lie along the view axis (A = B = 0). The light grid is orthographic over the mesh box.",
+    "lights": [[0.55, 0.45, 0.70], [-0.60, 0.35, 0.72], [0.10, -0.75, 0.65]],
+    "light_res": 256,
+    "light_tiles": 16,
+    "margin": 1.0,
+    "margin_note": "unused since the third round (the directional control was removed; the point control declares nothing)",
+    "epsilon_rel": 0.0001,
+    "arms": {
+      "any_hit_no_limit": "the plain any-hit walk through the triangle tree; the exact baseline (always run)",
+      "best_possible_from_light": "directional lights: limit = the deepest EXACTLY LIT origin of this view in the light tile (from the exact walks); a point deeper than the limit is declared in shadow with no walk; a tile with no lit origin declares all its points; zero false shadows by construction",
+      "control_all_cells_from_light": "directional lights: nothing declared (a model-free control can declare nothing), so it equals the baseline; point lights: nothing declared, equal to the baseline",
+      "back_facing": "a hit whose camera-facing normal has Dot(n, toLight) <= 0 is back-facing to that light: not counted in any arm (rays, in_shadow, every arm); tallied in the backfacing column",
+      "surface_from_light": {"blocked": true, "for": "directional lights", "reason": "the pinned field scores camera positions (view terms from the eye, inside the trained distance shells; outside them it keeps every cell). A directional light has no eye, so no light-side kept mask exists in the pinned data; placing an invented eye would invent the surface, so this arm is not produced for directional lights"},
+      "surface_from_light_<seed>": "point_at_eye lights only: a cell not kept from the light's recorded eye (the learned mask of that model seed) is declared shadow with zero tests; the mask is valid at a recorded eye",
+      "best_possible_from_light (point)": "a cell is declared shadow when every shadow ray of this view that starts in it is occluded by this light (exact walks of this view); zero false shadows by construction",
+      "control_all_cells_from_light (point)": "every cell kept, nothing declared: equals the baseline; kept as the explicit control row"
+    },
+    "point_light_view_offsets": [27, 54, 81],
+    "point_light_note": "point_at_eye lights stand at the recorded eyes of the views (view + offset) mod N of the same view set and model seed, where the learned mask is valid; a shadow ray ends at the light (an occluder beyond the light does not count). The point lights are the main session's choice, 2026-11-27.",
+    "verdict": "shadow count rule, its own line per light kind: GO if the best possible limit and then the learned arm each save at least 5 % of weighted tests on at least 4 of 5 meshes; the directional kind has no learned arm: its verdict reads 'learned arm BLOCKED: no eye for a directional light' and reports the best possible saving as a ceiling"
+  },
+  "quick": {"meshes": ["armadillo"], "seeds": [1337], "viewsets": ["held"], "res": 64, "views": 6, "shadow_light_res": 64, "shadow_point_offsets": [1]},
   "stages": {
     "source": {"timeout_seconds": 900},
     "tool": {"timeout_seconds": 1800, "estimate_seconds": 900},

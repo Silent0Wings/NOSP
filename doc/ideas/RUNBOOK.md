@@ -10613,8 +10613,8 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\196_mip_residency_f
 - **Verdict:** PASS (lineage.json, from the full run). Family: Occlusion and culling.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\197_curved_surface_traversal_cutoff\`
-- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T09:37:26+00:00
-- **Last full run:** PASS (exit 0), finished 2026-11-27T09:43:08+00:00
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T11:56:25+00:00
+- **Last full run:** PASS (exit 0), finished 2026-11-27T12:03:40+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):
@@ -10664,8 +10664,8 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\197_curved_surface_
 - **Verdict:** PASS (lineage.json, from the full run). Family: View-conditioned predictors.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\198_motion_aware_prefetch\`
-- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T09:19:12+00:00
-- **Last full run:** PASS (exit 0), finished 2026-11-27T09:20:27+00:00
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T12:01:49+00:00
+- **Last full run:** PASS (exit 0), finished 2026-11-27T12:08:49+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):
@@ -10692,12 +10692,12 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\198_motion_aware_pr
 
 **Stages, in flow order** (read from `scripts/run_flow.py`):
 
-1. `source` [_stage]: pins; the new seeds against every seed an earlier idea used; idea 196's recorded times
-2. `labels` [_stage]: per mesh, speed and texture seed: curved walks, true need, need of the guessed pose, guess errors
+1. `source` [_stage]: pins; the new seeds of every kind against every seed an earlier idea used; idea 196's times
+2. `labels` [_stage]: per mesh, kind, speed and texture seed: walks, true need, need of the guessed pose, guess errors
 3. `count` [_stage]: the four arms on every walk: feedback, oracle, guess, gated guess; bytes and stalls
-4. `summary` [_stage]: per tier and speed: guess error, bytes beside stalls, gap to oracle, verdict per tier
+4. `summary` [_stage]: per kind: verdict line, rule per tier and per speed, abrupt shares, guess error, bytes
 
-**Gate, as declared:** idea 198, motion-aware texture prefetch (plan_198), step 1: the untimed count. Validity of the count, for every run (one per mesh, texture seed and walk speed): every pinned file matches its pin. PASS means only that the count is valid, never that an arm is ahead. Scope: the scoring walks are new camera path seeds (score_path_seed_base plus the mesh index; never read by ideas 113, 187, 192, 195, 196 or 206). Each walk has five speeds (k = 1, 2, 4, 8, 16): speed 1 is the coarse walk, the others a smooth curve through its poses with k views per step. The arms are feedback, the oracle (idea 187's rule on the true need), a constant-velocity guess, and the gated guess (the guess only where the guess for the previous view was within 2 degrees, else feedback). No model is used. The verdict line is reported beside the gate, not in it: GO to step 2 only when, in every size tier, pooled over the five speeds, the gated guess's gap to the oracle is at least 2 % of the needed bytes at upload bytes at most 1.0 times feedback's; otherwise NO second step.
+**Gate, as declared:** idea 198, motion-aware texture prefetch (plan_198), step 1: the untimed count. Validity of the count, for every run (one per mesh, texture seed, motion kind and walk speed): every pinned file matches its pin. PASS means only that the count is valid, never that an arm is ahead. Scope: the scoring walks are new camera path seeds (kind_seed_bases plus the mesh index; never read by ideas 113, 187, 192, 195, 196 or 206). Four motion kinds: smooth (the first run's walk), sudden turns, stop and go, reversals (abrupt, added 2026-11-27). Each walk has five speeds (k = 1, 2, 4, 8, 16). The arms are feedback, the oracle (idea 187's rule on the true need), a constant-velocity guess, and the gated guess (the guess only where the guess for the previous view was within 2 degrees, else feedback). No model is used. The verdict line is reported beside the gate, not in it: per motion kind, GO to step 2 only when, in every size tier, pooled over the five speeds, the gated guess's gap to the oracle is at least 2 % of the needed bytes at upload bytes at most 1.0 times feedback's; otherwise NO second step.
 
 **Inputs:**
 - configs: `playground\198_motion_aware_prefetch\configs\motion_prefetch.json`
@@ -10712,8 +10712,8 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\198_motion_aware_pr
 - **Verdict:** PASS (lineage.json, from the full run). Family: Occlusion and culling.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\199_shaped_velocity_aware_onion\`
-- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T09:31:58+00:00
-- **Last full run:** PASS (exit 0), finished 2026-11-27T09:44:19+00:00
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T12:01:31+00:00
+- **Last full run:** PASS (exit 0), finished 2026-11-27T14:56:25+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):
@@ -10871,11 +10871,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\201_rbf_tree_picker
 
 **A small convolutional decoder with a learned per-tile margin for the splat depth cutoff, measured on idea 193's trade-off curve against idea 185's networks, the pose table and a constant.**
 
-- **Verdict:** not run (lineage.json, from the full run). Family: View-conditioned predictors.
+- **Verdict:** PASS (lineage.json, from the full run). Family: View-conditioned predictors.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\202_convolutional_splat_cutoff\`
-- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T09:18:06+00:00
-- **Last full run:** not recorded
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T13:52:25+00:00
+- **Last full run:** PASS (exit 0), finished 2026-11-27T14:42:19+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):
@@ -10956,7 +10956,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\203_graph_network_n
 
 **Inputs:**
 - configs: none
-- other ideas named in its code (may be a comment): `205_growth_rule_five_percent`
+- other ideas named in its code (may be a comment): `205_growth_rule_five_percent`, `214_growth_rule_longer_motion`
 
 **Outputs:** `playground\_output\203_graph_network_node_decisions\quick\` (smoke run) and `playground\_output\203_graph_network_node_decisions\full\` (the verdict)
 
@@ -11455,11 +11455,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\213_batched_cache_m
 
 **A measurement: winner 205's growth rule against the engine rule and never rebuilding on longer motion (400 frames; drift that never returns, and cycles of growing amplitude).**
 
-- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Verdict:** PASS (lineage.json, from the full run). Family: Occlusion and culling.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\214_growth_rule_longer_motion\`
 - **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T09:19:46+00:00
-- **Last full run:** not recorded
+- **Last full run:** PASS (exit 0), finished 2026-11-27T10:01:47+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):

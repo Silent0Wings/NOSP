@@ -72,16 +72,59 @@ def probe_eyes(eye: Sequence[float], rig: Sequence[float], up_hint: Sequence[flo
                radial_steps: Sequence[float], quadrants: Sequence[Tuple[str, str]]) -> Dict[str, Dict]:
     """Probe eyes of one anchor. 'axis' maps each direction to one eye per step (radial directions use radial_steps,
     the others side_steps); 'diag' maps each sideways quadrant ('right-up' and so on) to one eye per side step, at
-    (q, q) on the two axes of the quadrant."""
+    (q, q) on the two axes of the quadrant.
+
+    Radial probes move the eye linearly along the view axis. Sideways and diagonal probes ORBIT the eye round the object
+    centre at constant distance (since 2026-11-27: the first count shifted the eye sideways, which also moved it away by
+    sqrt(1 + q^2)): a sideways step q is the angle atan(q); a diagonal step q is the angle atan(q * sqrt(2)) toward the
+    diagonal. The reach is still recorded as the step value q (a tangent of the orbit angle)."""
     out: Dict[str, Dict] = {"axis": {}, "diag": {}}
     for name in DIRS:
-        steps = radial_steps if name in RADIAL else side_steps
-        out["axis"][name] = [world_offset(eye, rig, up_hint, np.asarray(DIR_VEC[name]) * q) for q in steps]
+        if name in RADIAL:
+            out["axis"][name] = [world_offset(eye, rig, up_hint, np.asarray(DIR_VEC[name]) * q) for q in radial_steps]
+        else:
+            d2 = _dir2(name)
+            out["axis"][name] = [orbit_eye(eye, rig, up_hint, d2, q) for q in side_steps]
     for a, b in quadrants:
-        out["diag"][f"{a}-{b}"] = [world_offset(eye, rig, up_hint,
-                                                np.asarray(DIR_VEC[a]) * q + np.asarray(DIR_VEC[b]) * q)
-                                   for q in side_steps]
+        d2 = (_dir2(a) + _dir2(b)) / math.sqrt(2.0)
+        out["diag"][f"{a}-{b}"] = [orbit_eye(eye, rig, up_hint, d2, q * math.sqrt(2.0)) for q in side_steps]
     return out
+
+
+def _dir2(name: str) -> np.ndarray:
+    """Unit pair (right, up) of a sideways direction name in the anchor frame."""
+    return np.asarray(DIR_VEC[name][:2], float)
+
+
+def orbit_eye(eye: Sequence[float], rig: Sequence[float], up_hint: Sequence[float], dir2: Sequence[float],
+              tan_angle: float) -> np.ndarray:
+    """The eye moved round the object centre at the SAME distance: the angle atan(tan_angle) from the anchor's eye, toward
+    dir2 (a unit pair in the anchor frame's right and up axes). The frame comes from the anchor (the up-vector guard of
+    frame_matrix stays in use near the poles)."""
+    d = distance(eye, rig)
+    M = frame_matrix(eye, rig, up_hint)
+    th = math.atan(float(tan_angle))
+    c = np.array([float(dir2[0]) * math.sin(th), float(dir2[1]) * math.sin(th), -math.cos(th)])
+    return np.asarray(rig, float) + d * (M.T @ c)
+
+
+def toward_ceiling(dist_units: float, steps: Sequence[float], bound_units: float = 1.0) -> float:
+    """Geometric ceiling of the toward reach for an anchor at dist_units from the object centre (units of the unit
+    radius): the largest toward step q that keeps the eye in front of the object (q < 1) and outside the bounding sphere
+    (distance (1 - q) * d at least the bound). 0 when no step is allowed."""
+    best = 0.0
+    for q in steps:
+        q = float(q)
+        if q < 1.0 and (1.0 - q) * float(dist_units) >= float(bound_units) - EPS:
+            best = q
+    return best
+
+
+def ratio_pair(num: float, den: float) -> float:
+    """num over den for one anchor: +infinity when den is 0 and num above 0, NaN when both are 0 (as lopsided_ratio)."""
+    if den > 0.0:
+        return float(num) / float(den)
+    return float("inf") if num > 0.0 else float("nan")
 
 
 def inside_bounding(eye: Sequence[float], rig: Sequence[float], radius: float) -> bool:
@@ -95,15 +138,30 @@ def inverse_reaches(reach6: Sequence[float]) -> np.ndarray:
 
 
 def plane_values(frac: np.ndarray, inv: np.ndarray, scale) -> np.ndarray:
-    """Plane test value per row: |x| / rx + |y| / ry + |z| / rz with the sign's reach, divided by the leave scale.
+    """Plane test value per row: tan_x / rx + tan_y / ry + |radial| / rz with the sign's reach, divided by the leave scale.
     frac (A, 3), inv (A, 6) in DIRS order, scale scalar or (A,). Inside when the value is at most 1."""
     f = np.atleast_2d(np.asarray(frac, float))
     iv = np.atleast_2d(np.asarray(inv, float))
     s = np.broadcast_to(np.asarray(scale, float), (f.shape[0],))
     ix = np.where(f[:, 0] >= 0, iv[:, DIR_INDEX["right"]], iv[:, DIR_INDEX["left"]])
     iy = np.where(f[:, 1] >= 0, iv[:, DIR_INDEX["up"]], iv[:, DIR_INDEX["down"]])
-    iz = np.where(f[:, 2] >= 0, iv[:, DIR_INDEX["toward"]], iv[:, DIR_INDEX["away"]])
-    return (np.abs(f[:, 0]) * ix + np.abs(f[:, 1]) * iy + np.abs(f[:, 2]) * iz) / s
+    # radial coordinate: how much nearer the centre the point is than the stored eye, as a fraction of the anchor
+    # distance (positive toward, negative away). An orbit at constant distance has radial 0; a pure toward or away
+    # step has radial z. (Main session, 2026-11-27: the linear z of an orbit point is curvature, not a radial move.)
+    radial = 1.0 - np.sqrt(f[:, 0] ** 2 + f[:, 1] ** 2 + (1.0 - f[:, 2]) ** 2)
+    iz = np.where(radial >= 0, iv[:, DIR_INDEX["toward"]], iv[:, DIR_INDEX["away"]])
+    # sideways probes orbit at constant distance (orbit_eye), so the sideways reach q is a tangent of the orbit angle:
+    # the lateral offset of an eye seen from the object centre is (x, y) / (1 - z) for an offset (x, y, z) from the
+    # stored eye in its frame (the centre sits at z = +1 from the eye). Beyond the centre (1 - z <= 0) a lateral offset
+    # is infinitely far; no lateral offset gives 0.
+    den = 1.0 - f[:, 2]
+    ok = den > 1e-12
+    safe = np.where(ok, den, 1.0)
+    ax, ay = np.abs(f[:, 0]), np.abs(f[:, 1])
+    tx = np.where(ok, ax / safe, np.where(ax > 0.0, np.inf, 0.0))
+    ty = np.where(ok, ay / safe, np.where(ay > 0.0, np.inf, 0.0))
+    # at or past the object centre (1 - z <= 0) a point is never inside a region
+    return np.where(ok, (tx * ix + ty * iy + np.abs(radial) * iz) / s, np.inf)
 
 
 def plane_inside(frac: Sequence[float], inv: Sequence[float], scale: float = 1.0) -> bool:
@@ -279,6 +337,27 @@ def tier_verdict(worst: float, censored: bool, cautious: float, threshold: float
             return True, "GO (upper bound: radial reach censored)"
         return False, "NO GO"
     return True, "GO"
+
+
+def capped_shares(masks: Sequence[int]) -> List[float]:
+    """Share of rows whose reach is capped, per direction in DIRS order. A reach is capped when it passed the largest
+    ladder step (censored; bit k of the row's censored_mask set for direction k). Empty input gives NaN for each."""
+    m = np.asarray(list(masks), np.int64)
+    if m.size == 0:
+        return [float("nan")] * len(DIRS)
+    return [float(np.mean(((m >> k) & 1).astype(float))) for k in range(len(DIRS))]
+
+
+def capped_status(shares_by_group: Sequence[Sequence[float]], limit: float = 0.20) -> Tuple[bool, str]:
+    """Ratio status from the capped shares of every (tier, seed) group. Still capped, so the ratio is not trustworthy,
+    when any direction in any group is above the limit (exactly at the limit is not above it). Returns (trustworthy,
+    label); no finite share gives (False, a 'no reaches' label)."""
+    vals = [float(x) for g in shares_by_group for x in g if not np.isnan(float(x))]
+    if not vals:
+        return False, "no anchor reaches, ratio status unknown"
+    if max(vals) > float(limit):
+        return False, "still capped, ratio not trustworthy"
+    return True, "not capped above the limit, ratio not decided by capped reaches"
 
 
 def lru_slot(filled: Sequence[bool], used: Sequence[int]) -> int:

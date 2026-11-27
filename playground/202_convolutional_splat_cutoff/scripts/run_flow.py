@@ -312,6 +312,17 @@ def body_train(ctx: Context) -> Dict[str, Any]:
 
 # -- 03 export: ONNX, parity, prediction CSVs for every arm and margin --------------------------------
 
+DEEPER_LABEL = "deeper cut (cutoff lowered by this amount)"
+
+
+def deeper_cut(values, d: float) -> np.ndarray:
+    """A cutoff lowered by d and clipped to [0, 1]: more keys removed, more quality lost. d must be finite and > 0."""
+    dd = float(d)
+    if not np.isfinite(dd) or dd <= 0.0:
+        raise ValueError(f"a deeper cut must be a finite number > 0, got {d}")
+    return np.clip(np.asarray(values, dtype=np.float64) - dd, 0.0, 1.0)
+
+
 def margins_for_arm(listed: Sequence[float], own: float, include_own: bool) -> List[Tuple[float, str]]:
     return CC.margins_for_arm(listed, own, include_own)
 
@@ -374,6 +385,15 @@ def body_export(ctx: Context) -> Dict[str, Any]:
         runs.append({"name": name, "arm": CONV, "margin": float(k), "label": label,
                      "csv": str(path), "method": "pred_grid"})
 
+    # Deeper cuts (owner, 2026-11-27, after the first full run): the k = 0 cutoff lowered by each amount.
+    for j, d in enumerate(p["deeper"]):
+        grid = deeper_cut(EP.arm_grid(cut, mar, 0.0), d)
+        name = f"{CONV}_d{j:02d}"
+        path = stage / f"pred_{name}.csv"
+        EP.write_prediction_csv(path, view, grid.mean(axis=1), grid)
+        runs.append({"name": name, "arm": CONV, "margin": -float(d), "label": DEEPER_LABEL,
+                     "csv": str(path), "method": "pred_grid"})
+
     # Declared reference, not a method: the true per-tile grid of the test views (best possible per tile).
     truth_path = stage / "pred_grid_oracle.csv"
     t_grid_true = np.asarray(arrs["t_grid"], dtype=np.float64)[test]
@@ -425,6 +445,14 @@ def body_export(ctx: Context) -> Dict[str, Any]:
                 t_g = CC.clip_unit(spec["grid"], margin) if spec["grid"] is not None else None
                 EP.write_prediction_csv(path, view, t_s, t_g)
                 runs.append({"name": name, "arm": spec["arm"], "margin": float(margin), "label": label,
+                             "csv": str(path), "method": "pred_grid" if t_g is not None else "pred_scalar"})
+            for j, d in enumerate(p["deeper"]):
+                name = f"{spec['arm']}_d{j:02d}"
+                path = stage / f"pred_{name}.csv"
+                t_s = deeper_cut(CC.clip_unit(spec["col"], 0.0), d)
+                t_g = deeper_cut(CC.clip_unit(spec["grid"], 0.0), d) if spec["grid"] is not None else None
+                EP.write_prediction_csv(path, view, t_s, t_g)
+                runs.append({"name": name, "arm": spec["arm"], "margin": -float(d), "label": DEEPER_LABEL,
                              "csv": str(path), "method": "pred_grid" if t_g is not None else "pred_scalar"})
     print(f"  {len(runs)} prediction files; ONNX parity max abs {parity:.2e}; 185 checks: "
           + ", ".join(f"{k} {v:.1e}" for k, v in checks.items()), flush=True)
@@ -739,6 +767,10 @@ def render(ctx: Context, result: Any, gate_rows: List[Dict[str, float]], results
         "cutoff + k x learned margin). For the other arms it is an additive margin in cutoff units. The rows "
         "'own' are each arm's own margin, or the convolutional arm's own k. The two oracle rows are references, "
         "not methods: the scalar oracle (one cutoff per view) and the grid oracle (the true tile values).", "",
+        "**Deeper cuts and looser levels (added 2026-11-27 after the first full run, on the owner's word that quality "
+        "may be lost for speed).** A negative margin_or_k is a deeper cut: the arm's smallest-margin cutoff lowered by "
+        "that amount (the convolutional head at k = 0), the same amounts for every arm. The levels q30_75 and q25_90 "
+        "are the looser ones. The test views have been read before, so this is a description, not fresh evidence.", "",
         "Pre-margin check (max abs difference to 185's stored predictions): "
         + ", ".join(f"{k} {v:.1e}" for k, v in pred_check.items()) + ".", "",
         f"185 record (test views): no-cutoff keys {record['b0_keys']:.0f}, oracle keys {record['oracle_keys']:.0f}.", "",
@@ -759,34 +791,34 @@ def render(ctx: Context, result: Any, gate_rows: List[Dict[str, float]], results
     for m in matched:
         lines += [f"### {m['name']}: at least {100 * m['share']:.0f} % of the test views at {m['psnr_db']:.0f} dB or more",
                   "", "| arm | removal (%) | margin_or_k | margin source | views at 40 dB | views at 35 dB | views at 30 dB | "
-                  "worst view (dB) |", "|---|---:|---:|---|---:|---:|---:|---:|"]
+                  "views at 25 dB | worst view (dB) |", "|---|---:|---:|---|---:|---:|---:|---:|---:|"]
         for arm in arm_names:
             if arm not in m["best"]:
                 continue
             b = m["best"][arm]
             if b is None:
-                lines.append(f"| {arm_names[arm]} | none (no margin meets the level) | - | - | - | - | - | - |")
+                lines.append(f"| {arm_names[arm]} | none (no margin meets the level) | - | - | - | - | - | - | - |")
                 continue
             c = _row(curve, arm, b["margin"]) or {}
             lines.append(f"| {arm_names[arm]} | {b['removal_pct']:.2f} | {b['margin']:.4f} | {b['label']} | "
                          f"{_f(c.get('share_40db'), 4)} | {_f(c.get('share_35db'), 4)} | {_f(c.get('share_30db'), 4)} | "
-                         f"{_f(c.get('worst_psnr_db'), 2)} |")
+                         f"{_f(c.get('share_25db'), 4)} | {_f(c.get('worst_psnr_db'), 2)} |")
         for label, v in m["diffs"].items():
-            lines.append(f"| {label} | {'n/a' if v is None else f'{v:+.2f} points'} | - | - | - | - | - | - |")
+            lines.append(f"| {label} | {'n/a' if v is None else f'{v:+.2f} points'} | - | - | - | - | - | - | - |")
         lines.append("")
     lines += ["## Curve (per arm and margin)", "",
               "The evaluator caps PSNR at 200 dB. Lossless views sit at the cap and pull the mean up, so the median "
               "and the count at the cap are shown beside the mean.", "",
               "| arm | margin_or_k | margin source | removal (%) | views at 40 dB | views at 35 dB | views at 30 dB | "
-              "worst PSNR (dB) | mean PSNR (dB) | median PSNR (dB) | views at cap |",
-              "|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+              "views at 25 dB | worst PSNR (dB) | mean PSNR (dB) | median PSNR (dB) | views at cap |",
+              "|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for c in curve:
         lines.append(f"| {c['arm']} | {c['margin']:.4f} | {c['label']} | {_f(c['removal_pct'], 2)} | "
                      f"{_f(c['share_40db'], 4)} | {_f(c['share_35db'], 4)} | {_f(c['share_30db'], 4)} | "
-                     f"{_f(c['worst_psnr_db'], 2)} | {_f(c['mean_psnr_db'], 2)} | {_f(c['median_psnr_db'], 2)} | "
+                     f"{_f(c.get('share_25db'), 4)} | {_f(c['worst_psnr_db'], 2)} | {_f(c['mean_psnr_db'], 2)} | {_f(c['median_psnr_db'], 2)} | "
                      f"{int(c['views_at_cap'])} |")
     if not curve:
-        lines.append("| (no finished run) | - | - | - | - | - | - | - | - | - | - |")
+        lines.append("| (no finished run) | - | - | - | - | - | - | - | - | - | - | - |")
     lines += ["", "## Worst view per arm", "", "| arm | worst view at the smallest margin (dB) | "
               "worst view at the largest margin (dB) |", "|---|---:|---:|"]
     for arm in arm_names:
@@ -829,10 +861,12 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
         if r["exit_code"] != 0 or r["scored_views"] != n_expected or r["arm_keys"] is None or r["b0_keys"] is None:
             continue
         curve.append({"arm": r["arm"], "margin": r["margin"], "label": r["label"], "run": r["name"],
-                      **CC.arm_summary(r["psnr"], r["arm_keys"], r["b0_keys"])})
+                      **CC.arm_summary(r["psnr"], r["arm_keys"], r["b0_keys"]),
+                      "share_25db": CC.share_at(r["psnr"], 25.0)})
         if not oracle_done and r.get("oracle_psnr") and r.get("oracle_keys") is not None:
             curve.append({"arm": ORACLE, "margin": 0.0, "label": ORACLE_LABEL,
-                          "run": r["name"], **CC.arm_summary(r["oracle_psnr"], r["oracle_keys"], r["b0_keys"])})
+                          "run": r["name"], **CC.arm_summary(r["oracle_psnr"], r["oracle_keys"], r["b0_keys"]),
+                          "share_25db": CC.share_at(r["oracle_psnr"], 25.0)})
             oracle_done = True
     arms = list(ctx.p["arms"]) + [GRID_ORACLE] + ([ORACLE] if oracle_done else [])
     matched: List[Dict[str, Any]] = []
@@ -884,9 +918,9 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
 
 PARAMS = Params(
     full=dict(k=list(CFG["k_multipliers"]), margins=list(CFG["margins"]), arms=list(CFG["arms"]),
-              include_own=True, seeds=list(CFG["seeds"]), epochs=int(CFG["conv"]["epochs"])),
+              deeper=list(CFG["deeper_cuts"]), include_own=True, seeds=list(CFG["seeds"]), epochs=int(CFG["conv"]["epochs"])),
     quick=dict(k=list(CFG["quick_k_multipliers"]), margins=list(CFG["quick_margins"]), arms=list(CFG["quick_arms"]),
-               include_own=False, seeds=list(CFG["quick_seeds"]), epochs=int(CFG["conv"]["quick_epochs"])),
+               deeper=list(CFG["quick_deeper_cuts"]), include_own=False, seeds=list(CFG["quick_seeds"]), epochs=int(CFG["conv"]["quick_epochs"])),
     common=dict(splats=int(CFG["splats"]), res=int(CFG["res"]), warmup=int(CFG["warmup"])),
 )
 STAGES = [

@@ -33,7 +33,7 @@ def test_config_keys_are_present():
 
 
 def test_the_train_limit_and_estimate():
-    assert CONFIG["stages"]["train"]["timeout_seconds"] == 18000
+    assert CONFIG["stages"]["train"]["timeout_seconds"] == 30000  # raised 2026-11-27 with the resumed run
     assert CONFIG["train_estimate_hours"] == 2
 
 
@@ -97,6 +97,9 @@ def test_the_folder_has_no_banned_word():
     for path in IDEA.rglob("*"):
         if path.is_file() and path.suffix in {".py", ".md", ".json", ".bat"}:
             text = path.read_text(encoding="utf-8").lower()
+            if path.name == "README.md" and "<!-- idea-card:start" in text and "<!-- idea-card:end -->" in text:
+                # the generated card is written from doc/ideas/catalog.json, not in this folder
+                text = text.split("<!-- idea-card:start")[0] + text.split("<!-- idea-card:end -->", 1)[1]
             assert BANNED not in text, str(path)
 
 

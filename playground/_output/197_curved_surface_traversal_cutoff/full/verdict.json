@@ -10,9 +10,9 @@
   "dataset": null,
   "report": "05_summary/summary.md",
   "detail": "at least 4 meshes must satisfy cutoff_saving_pct >= 5: 5/5 pass; view set wide: the cutoff saving at the declared pair per mesh, the lowest of its seeds; the oracle passed first",
-  "finished_utc": "2026-11-27T09:43:08+00:00",
+  "finished_utc": "2026-11-27T12:03:40+00:00",
   "provenance": {
-    "flow_sha256": "6caa904a5ac9631832b3b76c7c0793fe11423fbb4c16413686540e3d7bcc8c6b",
+    "flow_sha256": "9f171f604496b68e8c45debd35fb4f5065224534b001619112bb5890bbf8626b",
     "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
     "imported_sha256": {},
     "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
@@ -25,7 +25,7 @@
       "stages.py",
       "thermal.py"
     ],
-    "git_commit": "ec82cd0ea37ae3637ffd7fc4195b57c4ac1f439f",
+    "git_commit": "4ffae0d0b8f2e21bf3849299492d38a395b9e316",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -56,37 +56,37 @@
       {
         "name": "source",
         "status": "ran",
-        "code_sha256": "5d32a329c723c69688da849f82b5bfd5e34254f8d3d0f967eb1f9222ed0e5f52",
-        "resume_sha256": "17a56fccf2de2b3e5bbdb664742ae1153b955f7a882724b69af8011e1a404157",
-        "finished_utc": "2026-11-27T09:37:41+00:00"
+        "code_sha256": "296d7d2cd60599bc63320122435361db008d255a617978b68348620164d7aae8",
+        "resume_sha256": "54021055d2fdabdeabe41811677f7a7103d14272385187c5e9cdddb848e2fa1c",
+        "finished_utc": "2026-11-27T11:56:35+00:00"
       },
       {
         "name": "tool",
         "status": "ran",
-        "code_sha256": "5d32a329c723c69688da849f82b5bfd5e34254f8d3d0f967eb1f9222ed0e5f52",
-        "resume_sha256": "17a56fccf2de2b3e5bbdb664742ae1153b955f7a882724b69af8011e1a404157",
-        "finished_utc": "2026-11-27T09:37:41+00:00"
+        "code_sha256": "296d7d2cd60599bc63320122435361db008d255a617978b68348620164d7aae8",
+        "resume_sha256": "54021055d2fdabdeabe41811677f7a7103d14272385187c5e9cdddb848e2fa1c",
+        "finished_utc": "2026-11-27T11:56:35+00:00"
       },
       {
         "name": "limits",
         "status": "ran",
-        "code_sha256": "5d32a329c723c69688da849f82b5bfd5e34254f8d3d0f967eb1f9222ed0e5f52",
-        "resume_sha256": "17a56fccf2de2b3e5bbdb664742ae1153b955f7a882724b69af8011e1a404157",
-        "finished_utc": "2026-11-27T09:42:29+00:00"
+        "code_sha256": "296d7d2cd60599bc63320122435361db008d255a617978b68348620164d7aae8",
+        "resume_sha256": "54021055d2fdabdeabe41811677f7a7103d14272385187c5e9cdddb848e2fa1c",
+        "finished_utc": "2026-11-27T12:02:51+00:00"
       },
       {
         "name": "count",
         "status": "ran",
-        "code_sha256": "5d32a329c723c69688da849f82b5bfd5e34254f8d3d0f967eb1f9222ed0e5f52",
-        "resume_sha256": "17a56fccf2de2b3e5bbdb664742ae1153b955f7a882724b69af8011e1a404157",
-        "finished_utc": "2026-11-27T09:42:59+00:00"
+        "code_sha256": "296d7d2cd60599bc63320122435361db008d255a617978b68348620164d7aae8",
+        "resume_sha256": "54021055d2fdabdeabe41811677f7a7103d14272385187c5e9cdddb848e2fa1c",
+        "finished_utc": "2026-11-27T12:03:31+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
-        "code_sha256": "5d32a329c723c69688da849f82b5bfd5e34254f8d3d0f967eb1f9222ed0e5f52",
-        "resume_sha256": "17a56fccf2de2b3e5bbdb664742ae1153b955f7a882724b69af8011e1a404157",
-        "finished_utc": "2026-11-27T09:42:59+00:00"
+        "code_sha256": "296d7d2cd60599bc63320122435361db008d255a617978b68348620164d7aae8",
+        "resume_sha256": "54021055d2fdabdeabe41811677f7a7103d14272385187c5e9cdddb848e2fa1c",
+        "finished_utc": "2026-11-27T12:03:32+00:00"
       }
     ],
     "gate_spec": {

@@ -2,34 +2,36 @@
   "go": false,
   "go_tiers": {
     "T100k": {
-      "worst": 0.33333333333333337,
+      "worst": 0.4222222222222222,
       "worst_seed": 1337,
       "censored": true,
-      "cautious": 0.33333333333333337,
+      "cautious": 0.4444444444444445,
       "pass": false,
       "label": "NO GO"
     },
     "T250k": {
-      "worst": 0.33333333333333337,
+      "worst": 0.3,
       "worst_seed": 1337,
       "censored": true,
-      "cautious": 0.33333333333333337,
+      "cautious": 0.3,
       "pass": false,
       "label": "NO GO"
     },
     "T500k": {
-      "worst": 0.33333333333333337,
-      "worst_seed": 1337,
-      "censored": true,
-      "cautious": 0.33333333333333337,
+      "worst": 0.375,
+      "worst_seed": 7,
+      "censored": false,
+      "cautious": 0.375,
       "pass": false,
       "label": "NO GO"
     }
   },
+  "capped_status": "still capped, ratio not trustworthy; toward capped by geometry on 100.0 % of anchors",
+  "capped_trustworthy": false,
   "pathcheck": {
     "points": 324,
-    "deviation_median": 1.8584173901981813e-08,
-    "deviation_p90": 4.9238013227016286e-08,
+    "deviation_median": 2.6097430667830988e-08,
+    "deviation_p90": 0.7499999943024086,
     "reference": "raw band medians of the anchors at the 1-point margin, same mesh and seed"
   }
 }
