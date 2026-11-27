@@ -194,7 +194,7 @@ void GuiApp::FrameRunning() {
     rows.push_back(TextRow{ std::string(TextFormat("Scene %s | camera: %s", sceneName_.c_str(), cameraText.c_str())), 16, RAYWHITE });
     rows.push_back(TextRow{ std::string(TextFormat("Chosen: %s", chosen_->Title())), 18, ORANGE });
     // What it wins on, as recorded (decisions file), then its limit.
-    const features::RecordedResult rec = features::RecordedFor(chosen_->Id());
+    const features::RecordedResult rec = features::RecordedFor(chosen_->RecordedId());
     if (features::dataroot::ActiveFor(chosen_->Id())) {
         // Interactive mode: the network and tables are the user's own session, so the recorded line does not apply.
         const features::dataroot::Session& ses = features::dataroot::ActiveSession();
@@ -224,12 +224,17 @@ void GuiApp::FrameRunning() {
                                                    "networks, extra maps); the plain pipeline keeps 0.", extraMb)), 15, LIGHTGRAY });
     rows.push_back(TextRow{ std::string(TextFormat("Chosen: decide %.1f us | GPU %s", cs.decideUs, GpuText(cs).c_str())), 16, SKYBLUE });
     rows.push_back(TextRow{ std::string(TextFormat("        kept %zu of %zu objects | %zu groups drawn", cs.objectsKept, cs.objectsTotal, cs.groupsDrawn)), 16, SKYBLUE });
+    // The feature's own live rows (shown, not recorded), one line each.
+    std::vector<std::string> liveRows;
+    chosen_->LiveRows(liveRows);
+    for (const std::string& line : liveRows) rows.push_back(TextRow{ line, 16, LIGHTGRAY });
 
     std::string verdict;
     Color verdictColor = GRAY;
+    const bool countedIsQuality = chosen_->CountedCostIsQualityLimit();
     if (!plain_ && chosen_->OwnBaselineStats() == nullptr) {
         verdict = "The chosen method is the plain pipeline itself: nothing to compare.";
-    } else if (cs.countedCost >= 0.0 && bs.countedCost > 0.0) {
+    } else if (cs.countedCost >= 0.0 && bs.countedCost > 0.0 && !countedIsQuality) {
         // A counted winner (ray tracing, structure choice) wins on a counted cost, never on time.
         verdict = "Its recorded gain is a counted cost, not time: see the 'Counted' line (no time verdict).";
     } else if (!(cs.gpuUs < 0.0 && bs.gpuUs < 0.0 && cs.decideUs > 0.0 && bs.decideUs > 0.0) &&
@@ -262,7 +267,7 @@ void GuiApp::FrameRunning() {
         }
     }
     // Counted winners (ray tracing, structure choice): their gain is a counted cost, never a time.
-    if (cs.countedCost >= 0.0 && bs.countedCost > 0.0) {
+    if (cs.countedCost >= 0.0 && bs.countedCost > 0.0 && !countedIsQuality) {  // a quality limit is shown by the feature's own live row
         const double r = cs.countedCost / bs.countedCost;
         rows.push_back(TextRow{ std::string(TextFormat("Counted %s: chosen %.0f vs %s %.0f: %.1f %% %s (counted, not time)",
                                                        cs.countedCostName != nullptr ? cs.countedCostName : "cost",

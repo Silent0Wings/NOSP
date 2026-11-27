@@ -45,6 +45,8 @@ constexpr Entry kEntries[] = {
     { "145", &MakeMeshTable145, "Hidden parts" },
     { "149", &MakeGpuVisibility149, "Hidden parts" },
     { "125", &MakeLiveCache125, "Hidden parts" },
+    { "183", &MakeCurvedField183, "Hidden parts" },
+    { "212", &MakeSharedBatch212, "Hidden parts" },
     { "169", &MakeSunShadowTable169, "Shadows" },
     { "146", &MakeCasterTable146, "Shadows" },
     { "175", &MakeCombined175, "Whole frame" },
@@ -54,6 +56,7 @@ constexpr Entry kEntries[] = {
     { "56", &MakeSplitClassifier56, "Ray tracing" },
     { "75", &MakeRootSplitBvh75, "Ray tracing" },
     { "157", &MakeGridClassifier157, "Ray tracing" },
+    { "205", &MakeGrowthRule205, "Ray tracing" },
     { "14", &MakeStructureChoice14, "Structure choice" },
 };
 
@@ -126,6 +129,24 @@ RecordedResult RecordedFor(std::string_view id) noexcept {
         return { "counted cost, not time (in-sample)",
                  "Recorded: per view, the cheapest structure costs 5.69 % less counted work than tinybvh alone (in-sample: "
                  "chosen and scored on the same grid); timed, the choice gains nothing." };
+    // Batch 3 (2026-11-27): sentences from the decisions file (items 265, 261, 323, 305); 180 is a mode of feature 149.
+    if (id == "180")
+        return { "speed (small meshes lose)",
+                 "Recorded: the two-layer onion passes at all three size tiers against winner 160's setting, with the whole-mesh "
+                 "draw as a second check (item 265); on the small tier it loses to the whole-mesh draw on fast motion. The "
+                 "slowest 1 % of frames are about 2.4 to 4.7 times the median frame (item 327)." };
+    if (id == "183")
+        return { "speed (large self-hiding meshes)",
+                 "Recorded: the curved field is 17 to 24 % faster than drawing the whole mesh on all five large meshes, scoring "
+                 "cost counted (item 261)." };
+    if (id == "212")
+        return { "speed (many copies, mean frame)",
+                 "Recorded: the batched shared cache's mean frame time is 67 to 69 % below idea 209's cache and 60 to 67 % below "
+                 "live culling, at 160 and 640 copies (items 323, 327)." };
+    if (id == "205")
+        return { "speed (update time, 5 % quality limit)",
+                 "Recorded: the growth rule's update time is 60 % lower than the engine rule's on fresh small meshes, with its "
+                 "tree 2.6 % worse at the median (item 305); the limit is 5 %." };
     return {};
 }
 

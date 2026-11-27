@@ -257,6 +257,44 @@ def test_banned_word_absent_from_idea_files():
         assert BANNED not in path.read_text(encoding="utf-8", errors="ignore").lower(), path.name
 
 
+def test_full_run_refuses_while_the_gate_is_proposed_and_quick_runs_are_not_affected():
+    body = _block("def source_stage", "def _write_paths")
+    assert 'if ctx.mode != "quick" and CFG["gate_status"] == "PROPOSED":' in body
+    assert "raise Incomplete" in body and "the owner has not confirmed the gate" in body
+    assert body.index('CFG["gate_status"] == "PROPOSED"') < body.index("_unpinned()")
+    assert CFG["gate_status"] == "PROPOSED"  # until the owner answers; the coordinator sets it
+
+
+def test_network_provenance_is_built_from_the_mesh_table_paths_27_entries():
+    body = _block("def source_stage", "def _write_paths")
+    assert "for name in mesh_names:" in body and "_net_of(name, int(s), str(nets[str(s)]))[0]" in body
+    assert 'if len(nets27) != 27:' in body
+    assert '"networks_27": nets27' in body
+    assert 'net, orig = _net_of(name, seed, retrained)' in FLOW_TEXT  # _mesh_table uses the same helper
+    assert 'ctx.out["source"]["networks_27"]' in FLOW_TEXT
+    # The 27 paths themselves: 9 meshes (the pool) x 3 seeds, each one pinned (the retrained T100k_1 in source_pins.json,
+    # the eight originals of idea 149 in the config pins), all distinct.
+    pool_names = sorted(S.pool())
+    assert len(pool_names) == 9
+    rel = []
+    for seed in CFG["seeds"]:
+        for name in pool_names:
+            orig = f"playground/_output/149_gpu_resident_visibility/full/05_export/{name}/seed{seed}_all.x149net"
+            if name == S.RIG_MESH:
+                rel.append(f"{S.SRC_NETS_209}/seed{seed}_all.x149net")
+            else:
+                rel.append(orig)
+    assert len(rel) == len(set(rel)) == 27
+    pinned = set(CFG["pins"]) | set(json.loads(PINS.read_text(encoding="utf-8")))
+    for path in rel:
+        assert path in pinned, path
+
+
+def test_batch_parity_failure_is_incomplete_not_a_step_failure():
+    assert 'raise Incomplete(f"INCOMPLETE: {key}: batch parity FAIL: {problems[0]}")' in FLOW_TEXT
+    assert 'raise fc.StepFailed(f"{key}: batch parity FAIL' not in FLOW_TEXT
+
+
 def test_the_flow_text_is_ascii_only():
     assert FLOW_TEXT.isascii()
 

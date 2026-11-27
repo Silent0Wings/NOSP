@@ -51,7 +51,7 @@ if (-not $SkipBuild) {
 }
 
 # 2. the session tools of the nine idea builds: never rebuilt here (their recorded verdicts name the binary)
-foreach ($v in 'x75', 'x79', 'x80', 'x100', 'x109', 'x146', 'x149', 'x162', 'x169') {
+foreach ($v in 'x75', 'x79', 'x80', 'x100', 'x109', 'x146', 'x149', 'x162', 'x169', 'x179', 'x184') {
     $bin = Join-Path $Repo "build-variants\$v\bin"
     if (-not (Get-ChildItem -LiteralPath $bin -Filter '*.exe' -ErrorAction SilentlyContinue)) {
         throw "build-variants\$v\bin has no tool: build it with that idea's cpp/build_tool.bat (playground/<idea>/cpp), then run this again"

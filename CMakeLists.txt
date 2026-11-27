@@ -3170,7 +3170,13 @@ if(NOSP_BUILD_TESTS)
     add_executable(nosp_check_175 ${_nosp_wf}/same_answers_175.cpp)
     add_executable(nosp_check_169 ${_nosp_wf}/test_sun_shadow_169.cpp)
     add_executable(nosp_check_171 ${_nosp_wf}/SameAnswers171.cpp)
-    foreach(_t nosp_check_168 nosp_check_174 nosp_check_14 nosp_check_157 nosp_check_175 nosp_check_169 nosp_check_171)
+    # Batch 3 (2026-11-27): same-answers checks of the ports of 180 (feature 149's mode), 183, 212 and 205
+    add_executable(nosp_check_180 ${_nosp_wf}/same_answers_180.cpp)
+    add_executable(nosp_check_183 ${_nosp_wf}/same_answers_183.cpp)
+    add_executable(nosp_check_212 ${_nosp_wf}/same_answers_212.cpp)
+    add_executable(nosp_check_205 ${_nosp_wf}/same_answers_205.cpp)
+    foreach(_t nosp_check_168 nosp_check_174 nosp_check_14 nosp_check_157 nosp_check_175 nosp_check_169 nosp_check_171
+               nosp_check_180 nosp_check_183 nosp_check_212 nosp_check_205)
         target_link_libraries(${_t} PRIVATE nosp_core)
     endforeach()
 
@@ -3196,6 +3202,20 @@ if(NOSP_BUILD_TESTS)
         WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
     add_test(NAME winners_171_visibility_cache COMMAND nosp_check_171 S40 mix_1 32)
     set_tests_properties(winners_171_visibility_cache PROPERTIES LABELS "winners;gpu" TIMEOUT 900
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    # Batch 3 (2026-11-27): the four ports. 180 is host only (its recorded eyes), 205 is CPU only (the run root is the
+    # repository), 183 and 212 draw (GL, hidden window).
+    add_test(NAME winners_180_two_layer COMMAND nosp_check_180)
+    set_tests_properties(winners_180_two_layer PROPERTIES LABELS "winners" TIMEOUT 900
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    add_test(NAME winners_183_curved_field COMMAND nosp_check_183)
+    set_tests_properties(winners_183_curved_field PROPERTIES LABELS "winners;gpu" TIMEOUT 900
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    add_test(NAME winners_212_shared_batch COMMAND nosp_check_212 S160)
+    set_tests_properties(winners_212_shared_batch PROPERTIES LABELS "winners;gpu" TIMEOUT 900
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    add_test(NAME winners_205_growth_rule COMMAND nosp_check_205 .)
+    set_tests_properties(winners_205_growth_rule PROPERTIES LABELS "winners" TIMEOUT 900
         WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
 
     # (b) load-time checks run through nosp_app.exe. PASS = the check's success line; FAIL = its failure line.

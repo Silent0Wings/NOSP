@@ -41,13 +41,33 @@ def test_fix_a_a_freed_buffer_is_reused_only_for_the_same_part_capacity():
     # is asserted before RunCull writes the list.
     shared = CPP["cpp/src/x213_shared.hpp"]
     assert "struct SharedFreeBuf" in shared and "std::uint32_t parts = 0;" in shared
-    assert "std::vector<SharedFreeBuf> freeBufs;" in shared
-    assert "if (st.freeBufs[q].parts == wantParts) {" in shared
-    assert "up->parts = st.freeBufs[freeAt].parts;" in shared
-    assert 'if (up->parts < wantParts) Fail("shared arm: a reused buffer is smaller than the mesh\'s part list");' in shared
-    assert shared.index("if (up->parts < wantParts)") < shared.index("m.sc->RunCull(prog, p.cam, e->cmd, 0, e->counter, 0);")
-    assert "st.freeBufs.push_back(SharedFreeBuf{ e->cmd, e->counter, e->parts });" in shared
-    assert "gl.DeleteBuffers(1, &b.cmd);" in shared and "gl.DeleteBuffers(1, &b.counter);" in shared
+    # One free list per part count (O(1) pop), with the capacity assert on the popped pair before RunCull.
+    assert "std::map<std::uint32_t, std::vector<SharedFreeBuf>> freeBufs;" in shared
+    assert "std::vector<SharedFreeBuf>& freeList = st.freeBufs[wantParts];" in shared
+    assert "freeList.pop_back();" in shared
+    assert 'if (b.parts < wantParts) Fail("shared arm: a free buffer is smaller than the mesh\'s part list");' in shared
+    assert shared.index("if (b.parts < wantParts)") < shared.index("m.sc->RunCull(prog, p.cam, e->cmd, 0, e->counter, 0);")
+    assert "st.freeBufs[e->parts].push_back(SharedFreeBuf{ e->cmd, e->counter, e->parts });" in shared
+    assert "for (auto& b : kv.second) {" in shared and "gl.DeleteBuffers(1, &b.cmd);" in shared
+    assert "gl.DeleteBuffers(1, &b.counter);" in shared
+
+
+def test_timed_allocations_are_counted_and_the_pools_are_reserved_outside_the_timer():
+    # Audit item 3: the reserve runs after priming and before the timer; the allocations inside the timed frames are summed
+    # per arm and written to the stats output as timed_allocs (shared, per_copy and the batch arms).
+    shared = CPP["cpp/src/x213_shared.hpp"]
+    batch = CPP["cpp/src/x213_batch.hpp"]
+    main = CPP["cpp/src/nosp_x213_many_copies.cpp"]
+    assert "void SharedReserve(SharedState& st, const MeshList& meshes, std::size_t perMesh)" in shared
+    assert "void BatchReserve(BatchState& st, const MeshList& meshes)" in batch
+    assert "st.allocs++;" in shared and "st.allocs++;" in batch
+    assert "std::uint64_t allocs = 0;" in shared and "std::uint64_t allocs = 0;" in batch
+    shared_block = main[main.index("SharedPrime(shs, rig, meshes, path, start"):main.index("timedAllocs[arm] += shs.allocs - allocsBefore;")]
+    assert "SharedReserve(shs, meshes, static_cast<std::size_t>(shs.budget));" in shared_block
+    assert shared_block.index("SharedReserve(") < shared_block.index("allocsBefore = shs.allocs")
+    batch_block = main[main.index("BatchPrime(bs, rig, meshes, path, start"):main.index("timedAllocs[arm] += bs.allocs - allocsBefore;")]
+    assert "BatchReserve(bs, meshes);" in batch_block and batch_block.index("BatchReserve(") < batch_block.index("allocsBefore = bs.allocs")
+    assert main.count('" timed_allocs=" << timedAllocs[arm]') == 2  # the shared and the batch stats lines
 
 
 def test_parity_key_compares_the_listed_count():

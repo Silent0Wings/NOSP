@@ -40,7 +40,7 @@ import os
 import sys
 import threading
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 IDEA = Path(__file__).resolve().parents[1]
 _playground = IDEA.parent
@@ -297,11 +297,17 @@ def _mesh_table(seed: int, names: List[str], retrained: str) -> str:
     for k, name in enumerate(names):
         pm = pool[name]
         rig = pm["rig_centre"]
-        orig = f"playground/_output/149_gpu_resident_visibility/full/05_export/{name}/seed{seed}_all.x149net"
-        net = retrained if name == RIG else orig
+        net, orig = _net_of(name, seed, retrained)
         table = _table168(name, seed)
         lines.append(f"{k} {pm['path']} 64 {rig[0]:.9g} {rig[1]:.9g} {rig[2]:.9g} {pm['unit_radius']:.9g} {net} {orig} {table}")
     return "\n".join(lines) + "\n"
+
+
+def _net_of(name: str, seed: int, retrained: str) -> Tuple[str, str]:
+    """(network, original network) of one mesh and model seed, as the mesh table writes them: T100k_1 takes the retrained
+    network (idea 209's export), the other meshes idea 149's originals (repo-relative paths; the original is always named)."""
+    orig = f"playground/_output/149_gpu_resident_visibility/full/05_export/{name}/seed{seed}_all.x149net"
+    return (retrained if name == RIG else orig), orig
 
 
 def _worst_of(values: List[float]) -> float:
@@ -326,6 +332,9 @@ def _saved(ratio: float) -> str:
 
 def source_stage():
     def fn(ctx: Context):
+        if ctx.mode != "quick" and CFG["gate_status"] == "PROPOSED":
+            raise Incomplete("INCOMPLETE: the owner has not confirmed the gate (configs gate_status is PROPOSED); "
+                             "a full run waits for the owner's answer")
         bad = _unpinned()
         if bad:
             raise Incomplete(f"INCOMPLETE: the run is not set up: {len(bad)} pin(s) empty, for example " + "; ".join(bad[:5]))
@@ -362,8 +371,18 @@ def source_stage():
             scenes[key] = {"size": size, "scene": str(folder / f"{key}.scene.txt"), "M": str(folder / f"{key}.M.npy"),
                            "mesh_of": str(folder / f"{key}.mesh_of.npy"), "names": names, "copies": copies}
         nets = {str(s): str(fc.REPO / SRC_NETS / f"seed{s}_all.x149net") for s in CFG["seeds"]}
-        net_sha = {s: fc.sha256_file(Path(p)) for s, p in nets.items()}
-        return {"source": {"scenes": scenes, "networks": nets, "network_sha256": net_sha,
+        # Provenance of every network the timed arms evaluate: 9 meshes x 3 seeds, the paths _mesh_table writes.
+        mesh_names = scenes[SCENE_KEY["S160"]]["names"]
+        nets27: List[Dict[str, Any]] = []
+        for s in CFG["seeds"]:
+            for name in mesh_names:
+                net_rel = _net_of(name, int(s), str(nets[str(s)]))[0]
+                nets27.append({"mesh": name, "seed": int(s), "network": net_rel,
+                               "model_sha256": fc.sha256_file(fc.REPO / net_rel)})
+        if len(nets27) != 27:
+            raise fc.StepFailed(f"expected 27 networks (9 meshes x 3 seeds), found {len(nets27)}")
+        net_sha = {f"{e['seed']}:{e['mesh']}": e["model_sha256"] for e in nets27}
+        return {"source": {"scenes": scenes, "networks": nets, "network_sha256": net_sha, "networks_27": nets27,
                            "pins_checked": len(SRC_PINS) + len(CFG["pins"]), "meshes_checked": len(pl)}}
     return Stage("source", guarded(fn, "source"),
                  "the pins: every input of another idea is read by path and checked by sha256 (idea 209's run 2, read only)")
@@ -445,7 +464,13 @@ def scenes_stage() -> Stage:
             else:
                 # A NEW layout seed for the larger mixed scene (idea 166's functions, the same pool of nine meshes).
                 lay = S.layout(size, seed=int(CFG["layout_seed_640_mixed"]))
+                problems = S.check_layout_166(lay)  # idea 166's own layout checks
+                if problems:
+                    raise fc.StepFailed(f"{key}: idea 166's check_layout rejects the new layout: {problems[:4]}")
                 info = _build_mixed_scene(ctx, key, lay, mesh_names)
+                info["layout_sha256"] = S.layout_sha256(lay)
+                info["layout_seed"] = int(CFG["layout_seed_640_mixed"])
+                info["layout_check"] = "check_layout: no problems"
             if info["copies"] != int(CFG["objects"][size]):
                 raise fc.StepFailed(f"{key}: {info['copies']} objects, expected {CFG['objects'][size]}")
             found = _write_paths(ctx, key, s9, lay)
@@ -457,10 +482,15 @@ def scenes_stage() -> Stage:
             info.update(found)
             info["kind"] = "mixed"
             out[key] = info
+        # The seeds checked against: idea 209's path offsets, and ideas 211 and 212's (8090, 9090, 10090), recorded as checked.
         return {"scenes": {"scenes": out, "path_seeds": S.path_seeds_of(PATH_OFFSETS),
-                           "used_209": S.path_seeds_of(USED_OFFSETS_209)}}
+                           "used_209": S.path_seeds_of(USED_OFFSETS_209),
+                           "checked_against": {"idea_209_offsets": USED_OFFSETS_209,
+                                               "ideas_211_212_offsets": [int(o) for o in CFG["path_seed_offsets_211_212_used"]],
+                                               "new_offsets": PATH_OFFSETS, "clashes": []}}}
     return Stage("scenes", guarded(fn, "scenes"),
-                 "27 new camera paths per scene, built by idea 209's path functions (loaded by path), checked against idea 209's seeds")
+                 "27 new camera paths per scene, built by idea 209's path functions (loaded by path), checked against the path "
+                 "seeds of ideas 209, 211 and 212; the S640 mixed scene is written by this stage")
 
 
 def tool_stage() -> Stage:
@@ -525,8 +555,8 @@ def parity_stage() -> Stage:
             verdicts[key] = {"verdict": verdict, "problems": problems, "csv": _rel(ctx, parity_csv)}
             if verdict == "INCOMPLETE":
                 raise Incomplete(f"INCOMPLETE: {key}: batch parity: {problems[0]}")
-            if verdict == "FAIL":
-                raise fc.StepFailed(f"{key}: batch parity FAIL: {problems[0]}")
+            if verdict == "FAIL":  # the gate text: a batch parity failure is INCOMPLETE, never a silent pass
+                raise Incomplete(f"INCOMPLETE: {key}: batch parity FAIL: {problems[0]}")
             # The plans of shared and shared_batch against timed_core's replay (idea 209's rule, every frame)
             M = np.load(_abs(ctx, info["M"]))
             mesh_of = np.load(_abs(ctx, info["mesh_of"]))
@@ -930,6 +960,10 @@ def summary_stage() -> Stage:
                 f"batches per frame {_n(s.get('batches_per_frame'))}, hit rate {_pct(s.get('hit_rate'))}, "
                 f"drawn whole {_pct((s.get('whole_per_frame') or 0.0) / kept if kept else None)}, "
                 f"entries at end {_n(s.get('entries_end'))}, bytes at end {_n(s.get('bytes_end'))}.")
+            lines.append(f"- {size} {GATED}: GL buffer allocations inside timed frames (per timed sample, summed over the "
+                         f"samples): {_n(s.get('timed_allocs'))} (the reserve after priming is outside the timer).")
+            sh = stats.get(size, {}).get("shared") or {}
+            lines.append(f"- {size} shared: GL buffer allocations inside timed frames: {_n(sh.get('timed_allocs'))}.")
         lines.append("")
         lines.append("## Stats per frame (medians over runs): shared, for comparison")
         lines.append("")
@@ -957,7 +991,8 @@ def summary_stage() -> Stage:
                      "ideas 209 and 211 charged tables_168 its decide time twice (about 1 to 2 %). The gated numbers use primed "
                      "caches (--prime-frames 64): the frames before each "
                      "sample are replayed untimed. The cold pass is reported for shared and per_copy.")
-        lines.append("- Inference runs on the GPU: one batched call per frame with misses; no CPU inference arm is timed.")
+        lines.append("- Inference runs on the GPU: one batched call per mesh present among the frame's misses; no CPU inference arm "
+                     "is timed.")
         lines.append("")
         lines.append("## Holes by distance band (wrongly hidden pixels over visible pixels, weighted by screen pixels; reported only)")
         lines.append(f"- Frames: WARM caches. The holes come from a separate untimed invocation per scene, on the parity path "
@@ -1037,12 +1072,13 @@ def summary_stage() -> Stage:
         js.write_text(json.dumps({"rows": rows, "ratio": ratio, "ratio_median": ratio_med, "aa": sc["aa"], "stats": stats,
                                   "parts": sc["parts"], "wins": wins, "worst": worst, "pooled": sc["pooled"],
                                   "tails": sc["tails"], "holes": holes, "parity": ctx.out["parity"]["verdicts"],
-                                  "gate": result.verdict, "prediction_provenance": ctx.out["source"]["network_sha256"]},
+                                  "gate": result.verdict, "prediction_provenance": ctx.out["source"]["networks_27"]},
                                  indent=2, default=str), encoding="utf-8")
-        # The integrity check reads model_sha256 for a model-scored gate: the networks the timed arms evaluated.
-        nets = ctx.out["source"]["networks"]
-        ctx.out["prediction_provenance"] = [{"network": str(nets[s]), "model_sha256": str(v)}
-                                            for s, v in sorted(ctx.out["source"]["network_sha256"].items(), key=lambda kv: str(kv[0]))]
+        # The integrity check reads model_sha256 for a model-scored gate: all 27 networks the timed arms evaluated
+        # (9 meshes x 3 seeds; T100k_1 retrained, the other eight idea 149's originals).
+        ctx.out["prediction_provenance"] = [{"network": e["network"], "mesh": e["mesh"], "seed": e["seed"],
+                                             "model_sha256": str(e["model_sha256"])}
+                                            for e in ctx.out["source"]["networks_27"]]
         return ctx.decide_gate(result, report=_rel(ctx, md),
                                note="gate: shared_batch's mean frame time against shared, live and tables_168 at every scene "
                                     "size, and the worst path against live")

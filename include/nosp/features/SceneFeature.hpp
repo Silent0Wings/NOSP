@@ -83,6 +83,13 @@ public:
     /// The feature's own keys for the running screen's shortcut panel, "M: next mode   N: next mesh"; nullptr when it has
     /// none. Written next to the feature's key handling (Decide) so the two stay together; never W, A, S, D, Q, E (the camera).
     [[nodiscard]] virtual const char* KeysHelp() const noexcept { return nullptr; }
+
+    /// Which idea's recorded sentence the panel shows (a multi-mode feature returns the mode's idea).
+    [[nodiscard]] virtual const char* RecordedId() const { return Id(); }
+    /// True: the counted figure is a quality limit, not a cost; the time verdict still runs.
+    [[nodiscard]] virtual bool CountedCostIsQualityLimit() const { return false; }
+    /// Extra live panel rows (each under 110 characters), shown and labelled as not recorded by the panel.
+    virtual void LiveRows(std::vector<std::string>& rows) const { (void)rows; }
 };
 
 /// What a winner wins on, as recorded (the decisions file), for the panels. Empty strings for unknown ids.
@@ -127,6 +134,10 @@ struct FeatureInfo {
 [[nodiscard]] std::unique_ptr<SceneFeature> MakeRootSplitBvh75();      // Feature75RootSplitBvh.cpp (75 + 81)
 [[nodiscard]] std::unique_ptr<SceneFeature> MakeGridClassifier157();   // Feature157GridClassifier.cpp
 [[nodiscard]] std::unique_ptr<SceneFeature> MakeStructureChoice14();   // Feature14StructureChoice.cpp
+// Batch 3 (plan_app_ports_180_183_205_212.md; 180 is a mode of feature 149, so it has no factory here).
+[[nodiscard]] std::unique_ptr<SceneFeature> MakeCurvedField183();      // Feature183CurvedField.cpp
+[[nodiscard]] std::unique_ptr<SceneFeature> MakeSharedBatch212();      // Feature212SharedBatch.cpp
+[[nodiscard]] std::unique_ptr<SceneFeature> MakeGrowthRule205();       // Feature205GrowthRule.cpp
 
 /// A "not built yet" entry for a winner whose step is not built yet: Load fails with "not built yet (step N)".
 [[nodiscard]] std::unique_ptr<SceneFeature> MakeNotBuiltFeature(const char* id, const char* title, const char* step);

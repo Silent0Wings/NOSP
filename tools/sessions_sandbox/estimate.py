@@ -43,7 +43,8 @@ FULL_WORK = {"09": 1.0, "59": 1024 / 240, "47": 1.0, "61": 1024 / 240, "56": 1.0
 # With a finished base session on the mesh the base's stages become one "reuse" copy; without it the base's stages run first.
 FOLLOW = {"160": ("149", "onion", 0.1, 0.2, "onion"), "165": ("149", "onion", 0.1, 0.2, "onion"),  # see X149_ONION_*
           "62": ("56", "rejitter", 0.7, 168.6, "mesh"),     # winner 62's score stage: 168.6 s on the bunny, 972 views, 3 seeds
-          "81": ("75", "time", 0.3, 60.0, "mesh")}          # idea 80's timer, 50 repeats; the winner's units took 13 to 286 s
+          "81": ("75", "time", 0.3, 60.0, "mesh"),        # idea 80's timer, 50 repeats; the winner's units took 13 to 286 s
+          "180": ("149", "two_layer", 0.2, 0.4, "onion")}  # winner 180's two-layer replay: Python per frame, the 149 network runs on a miss
 REUSE_SECONDS = {True: 0.05, False: 0.1}   # the copy of a base session: 0.01 to 0.13 s in every real session
 
 # Idea 149 (and the chain of 160, 165, 171, 175 without a base session), fitted on the app's real full sessions of 2026-11-23
@@ -178,6 +179,69 @@ def x169_stages(quick: bool, tris: int, reuse: bool = False) -> List[Dict[str, A
     return [{"name": "fill", "seconds": fill}, {"name": "check", "seconds": X169_CHECK_FIXED_S + X169_CHECK_PER_TRI * tris}]
 
 
+# Ideas 183, 212 and 205 (ported in the app, 2026-11-27). NOT yet measured on this machine: each number is read off the winner's
+# recorded quick or full state.json (playground/_output/<idea>/) and scaled by its own work (views, paths, triangles). A session
+# writes its real stage seconds into session.json; refit these constants on the first real sessions (as for 149 above).
+# 183 (curved field, GPU): the x179 tool's labels (one pass per view, grows with the triangles), the atlas fit on CUDA (the
+# winner's quick run: 27.2 s for 256 views; the unit term sqrt(triangles / 1e5) above 100k is a guess), the widened-mask pick
+# (cheap), and the check against the CPU reference (the winner's quick run: 11.0 s for 16 views).
+# the labels: 2 tool launches (the fixed part), then the winner's measured rate 0.0119 s per view and million triangles (quick_rates.json)
+X183_LABEL_FIXED_S, X183_LABEL_PER_VIEW_S, X183_LABEL_PER_VIEW_PER_TRI = 2.0, 0.004, 1.2e-8
+X183_TRAIN_FIXED_S, X183_TRAIN_PER_256_S = 5.0, 22.2
+X183_CHECK_FIXED_S, X183_CHECK_PER_VIEW_S = 3.0, 0.5
+X183_WIDEN_S = 1.0
+X183_SETTINGS = {True: (256, 12, 16), False: (2048, 108, 16)}   # train views, held-out views, check views (quick, full)
+# 212 (batched shared cache): the scene of the copies (two sizes, one layout each: about 3 s) and idea 149's chain on the training
+# poses (the same network recipe; the labels cover 1.6 to 16 units, a wider range than 149's 9.5, so a little more work).
+X212_SCENE_FIXED_S, X212_SCENE_PER_TRI = 3.0, 2.0e-6
+# 205 (growth rule, no network, CPU): prepare (the x79 tool per mesh, grows with the triangles), tree (the x184 build), motion
+# (96 paths of 32 frames), replay (two arms on 32 paths; winner 205's calibration: about 20 s per arm at 10 rounds on 100k triangles).
+X205_PREPARE_FIXED_S, X205_PREPARE_PER_TRI = 0.5, 1.0e-5
+X205_TREE_FIXED_S, X205_TREE_PER_TRI = 0.2, 1.0e-6
+X205_MOTION_PER_100K_S = 5.0
+X205_REPLAY_PER_ARM_10_ROUNDS_S = 20.4
+
+
+def x183_stages(quick: bool, tris: int, settings: Dict[str, Any]) -> List[Dict[str, Any]]:
+    train_v, held_v, check_v = X183_SETTINGS[quick]
+    train_v = int(settings.get("train_views", train_v))
+    held_v = int(settings.get("held_views", held_v))
+    check_v = int(settings.get("check_views", check_v))
+    scale = max(1.0, math.sqrt(max(tris, 1) / 1.0e5))
+    views = train_v + held_v
+    return [{"name": "rig", "seconds": 1.0 + 1.0e-6 * tris},
+            {"name": "labels", "seconds": X183_LABEL_FIXED_S + views * (X183_LABEL_PER_VIEW_S + X183_LABEL_PER_VIEW_PER_TRI * tris)},
+            {"name": "train", "seconds": X183_TRAIN_FIXED_S + X183_TRAIN_PER_256_S * (train_v / 256.0) * scale},
+            {"name": "widen", "seconds": X183_WIDEN_S},
+            {"name": "check", "seconds": X183_CHECK_FIXED_S + X183_CHECK_PER_VIEW_S * check_v}]
+
+
+def x212_stages(quick: bool, tris: int, settings: Dict[str, Any]) -> List[Dict[str, Any]]:
+    chain = [st for st in x149_stages(quick, tris) if st["name"] != "guard"]   # rig-poses, labels, train, export
+    return chain[:1] + [{"name": "scene", "seconds": X212_SCENE_FIXED_S + X212_SCENE_PER_TRI * tris}] + chain[1:]
+
+
+def x205_stages(quick: bool, tris: int) -> List[Dict[str, Any]]:
+    reps = 3 if quick else 10
+    return [{"name": "prepare", "seconds": X205_PREPARE_FIXED_S + X205_PREPARE_PER_TRI * tris},
+            {"name": "tree", "seconds": X205_TREE_FIXED_S + X205_TREE_PER_TRI * tris},
+            {"name": "motion", "seconds": max(0.5, X205_MOTION_PER_100K_S * tris / 1.0e5)},
+            {"name": "replay", "seconds": max(1.0, 2 * X205_REPLAY_PER_ARM_10_ROUNDS_S * (reps / 10.0) * tris / 1.0e5)},
+            {"name": "report", "seconds": 0.1}]
+
+
+# A stage's time limit: twice its estimate, never under TIMEOUT_FLOOR_S (a tool or a Python start is that long even for a
+# few-second stage). The runner stops a child tool that passes it (status failed, with the reason in session.json).
+TIMEOUT_FACTOR, TIMEOUT_FLOOR_S = 2.0, 30.0
+
+
+def timeout_of(idea: str, stage: str, quick: bool, tris: int, settings: Dict[str, Any]) -> float:
+    for st in model(idea, quick, tris, settings):
+        if st["name"] == stage:
+            return max(TIMEOUT_FLOOR_S, TIMEOUT_FACTOR * float(st["seconds"]))
+    raise KeyError(f"idea {idea} has no stage {stage!r} in its estimate")
+
+
 def scene_model(idea: str, quick: bool, tris: int, settings: Dict[str, Any]) -> List[Dict[str, Any]]:
     out: List[Dict[str, Any]] = []
     if idea in ("168", "174"):
@@ -200,6 +264,12 @@ def _mesh_scale(tris: int, ref: int) -> float:
 
 def model(idea: str, quick: bool, tris: int, settings: Dict[str, Any]) -> List[Dict[str, Any]]:
     out: List[Dict[str, Any]] = []
+    if idea == "183":
+        return x183_stages(quick, tris, settings)
+    if idea == "212":
+        return x212_stages(quick, tris, settings)
+    if idea == "205":
+        return x205_stages(quick, tris)
     if idea in ("168", "174", "169", "171", "175", "164"):
         return scene_model(idea, quick, tris, settings)
     if idea in FOLLOW:

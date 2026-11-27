@@ -53,7 +53,7 @@ SHARED = REPO / "playground" / "_shared"
 WINNERS = REPO / "winning_ideas"
 PYRUN = HERE / "pyrun.py"
 SESSIONS = REPO / "sessions"
-IDEAS = ("09", "59", "47", "61", "56", "75", "149", "160", "165", "62", "81", "14", "157", "146", "162", "145", "147", "125", "168", "174", "169", "171", "175", "164")
+IDEAS = ("09", "59", "47", "61", "56", "75", "149", "160", "165", "62", "81", "14", "157", "146", "162", "145", "147", "125", "168", "174", "169", "171", "175", "164", "180", "183", "212", "205")
 
 EXIT_DONE, EXIT_FAILED, EXIT_USAGE, EXIT_CANCELLED = 0, 1, 2, 3
 
@@ -144,6 +144,43 @@ def _bind_children_to_runner() -> bool:
         return True
     except Exception:
         return False
+
+
+# -- stage watchdog -----------------------------------------------------------------------------------------
+
+def stage_fail_text(stage_name: str) -> str:
+    """The session's error text when a stage passes its time limit (session.json: status failed)."""
+    return f"stage {stage_name} exceeded its time limit"
+
+
+class StageWatchdog:
+    """Calls `on_expire` once when `limit_s` seconds pass without `cancel()`. A timer thread: it fires even while the stage
+    is inside a native call (a torch kernel), which a check in the stage's own loop cannot reach. Used for the stages that run
+    in this process (a stage with a child tool is timed by that child's own limit, in Session.run)."""
+
+    def __init__(self, limit_s: float, on_expire: Callable[[], None]):
+        self.limit_s = float(limit_s)
+        self._on_expire = on_expire
+        self._lock = threading.Lock()
+        self._done = False
+        self._timer = threading.Timer(self.limit_s, self._fire)
+        self._timer.daemon = True
+
+    def start(self) -> "StageWatchdog":
+        self._timer.start()
+        return self
+
+    def cancel(self) -> None:
+        with self._lock:
+            self._done = True
+        self._timer.cancel()
+
+    def _fire(self) -> None:
+        with self._lock:
+            if self._done:
+                return
+            self._done = True
+        self._on_expire()
 
 
 # -- the session --------------------------------------------------------------------------------------------
@@ -240,8 +277,24 @@ class Session:
                 else:
                     proc.kill()
 
+    def expire(self, stage_name: str, limit_s: float) -> None:
+        """The watchdog's timer thread calls this when an in-process stage passes its limit: the child tools are stopped, the
+        session is written as failed, and the runner ends with EXIT_FAILED (os._exit: the stage may be inside a native call
+        that no exception can reach). The state files are written here because the main thread's own `finally` does not run."""
+        msg = stage_fail_text(stage_name)
+        self.kill_children()
+        self.status, self.error, self.ended = "failed", msg, now_iso()
+        self.last_line = msg
+        self.log(f"failed: {msg} (limit {limit_s:.0f} s, twice the stage's estimate)")
+        try:
+            self.write_progress()
+            self.write_session()
+        finally:
+            self.log_file.close()
+            os._exit(EXIT_FAILED)
+
     def run(self, cmd: Sequence[Any], *, ok_codes: Sequence[int] = (0,), cwd: Optional[Path] = None,
-            env: Optional[Dict[str, str]] = None) -> str:
+            env: Optional[Dict[str, str]] = None, timeout: Optional[float] = None) -> str:
         """Run a tool, stream its output into log.txt and the progress line; returns the captured output."""
         cmd = [str(c) for c in cmd]
         self.log("$ " + " ".join(f'"{c}"' if " " in c else c for c in cmd))
@@ -269,6 +322,10 @@ class Session:
         try:
             while proc.poll() is None:
                 self.check_cancel()
+                if timeout is not None and time.time() - t0 > timeout:
+                    self.kill_children()
+                    raise StageFailed(f"{Path(cmd[0]).name} passed its time limit of {timeout:.0f} s (twice its estimate); "
+                                      "it was stopped")
                 time.sleep(0.2)
         finally:
             if proc.poll() is None:
@@ -324,6 +381,14 @@ def load_idea_module(idea: str):
         from ideas import x171 as mod
     elif idea == "164":
         from ideas import x164 as mod
+    elif idea == "180":
+        from ideas import x160 as mod   # 180 is a mode of the 160 adapter (winner 180's two-layer rule on 160's cache)
+    elif idea == "183":
+        from ideas import x183 as mod
+    elif idea == "212":
+        from ideas import x212 as mod
+    elif idea == "205":
+        from ideas import x205 as mod
     else:
         raise ValueError(f"idea {idea!r} is not trainable on one mesh here; choose one of {', '.join(IDEAS)}")
     return mod
@@ -446,10 +511,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             sess.log(f"==== stage {index + 1}/{len(stages)}: {stage.name} ====")
             sess.write_progress()
             t0 = time.time()
+            dog = None
+            if getattr(stage, "watch", False):   # an in-process stage: its limit is the estimate's (twice), see StageWatchdog
+                import estimate as est  # the runner's estimate module (HERE is on sys.path)
+                limit = est.timeout_of(args.idea, stage.name, bool(settings.get("quick")),
+                                       int(sess.info.get("triangles", 0)), settings)
+                dog = StageWatchdog(limit, lambda n=stage.name, lim=limit: sess.expire(n, lim)).start()
             try:
                 stage.fn(sess)
             finally:
+                if dog is not None:
+                    dog.cancel()
                 sess.stage_seconds[stage.name] = round(time.time() - t0, 2)
+
             sess.stage_fraction = 1.0
             sess.stage_index = index + 1
             sess.write_progress()
