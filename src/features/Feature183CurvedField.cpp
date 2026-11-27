@@ -105,10 +105,12 @@ public:
         if (!loaded_) return;
         if (IsKeyPressed(KEY_M)) {
             mode_ = static_cast<CurvedArm183>((static_cast<int>(mode_) + 1) % 3);
+            ResetLiveCounts();
             UpdateTitle();
         }
         if (IsKeyPressed(KEY_N)) {
             mesh_ = (mesh_ + 1) % meshes_.size();
+            ResetLiveCounts();
             UpdateTitle();
         }
         view_.viewProj = PlainPipeline::ViewProjection(camera, aspect);
@@ -181,6 +183,11 @@ public:
         if (m == nullptr || mode_ == CurvedArm183::Whole) return;
         rows.push_back("rescorings: " + std::to_string(m->Rescorings(mode_)) + " of " + std::to_string(m->Frames(mode_)) +
                        " frames; frames drawn whole (outside the trained range): " + std::to_string(m->Fallbacks(mode_)));
+        // No counted triangles yet (the first frames after load, or after N or M): the share would read 100 %.
+        if (stats_.trianglesDrawn == 0) {
+            rows.push_back("triangles skipped: counting...");
+            return;
+        }
         const double total = static_cast<double>(m->Triangles());
         const double skipped = total > 0.0 ? 100.0 * (1.0 - static_cast<double>(stats_.trianglesDrawn) / total) : 0.0;
         rows.push_back("triangles skipped: " + std::to_string(static_cast<int>(skipped + 0.5)) + " %");
@@ -188,6 +195,13 @@ public:
 
 private:
     CurvedField179& Current() const { return *meshes_[mesh_]; }
+
+    /// On N or M: the shown mesh's lagged count read starts again, and the panel's counts are cleared.
+    void ResetLiveCounts() {
+        if (mesh_ < meshes_.size() && meshes_[mesh_]) meshes_[mesh_]->ResetCounts();
+        stats_.trianglesDrawn = 0;
+        stats_.groupsDrawn = 0;
+    }
     const CurvedField179* Mesh() const noexcept { return loaded_ && mesh_ < meshes_.size() ? meshes_[mesh_].get() : nullptr; }
 
     /// The title: "183 curved field: <mesh>, <mode>", plus the fallback note while a fallback frame is drawn. The live

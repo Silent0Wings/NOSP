@@ -1126,6 +1126,16 @@ void CurvedField179::ResetZone(CurvedArm183 arm) noexcept {
     if (impl_ && arm != CurvedArm183::Whole) impl_->zone[static_cast<std::size_t>(arm)] = Impl::Zone{};
 }
 
+void CurvedField179::ResetCounts() noexcept {
+    if (!impl_) return;
+    Impl& s = *impl_;
+    s.recordCount = 0;
+    s.recordArm = -1;
+    s.cachedSeq1 = 0;
+    s.cached = CurvedCounts183{};
+    s.submitted = 0;
+}
+
 void CurvedField179::Decide(CurvedArm183 arm, Vector3 eyeRay) {
     if (!impl_) return;
     Impl& s = *impl_;
@@ -1279,7 +1289,7 @@ std::vector<CurvedInputs183> CurvedRecordedInputs183() {
         in.atlasRel = "06_train/" + m + "/seed1337/atlas.x179f.bin";
         in.maskRel = "06_train/" + m + "/seed1337/mask.x179m.bin";
         in.viewsRel = "05_views/" + m + "/held.csv";
-        in.equalRel = "06_train/" + m + "/seed1337/equal.json";
+        in.equalRel = "07_check/" + m + "/equal.json";
         in.widenedK = 0;
         return { in };
     }
