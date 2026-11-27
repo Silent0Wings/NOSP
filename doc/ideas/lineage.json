@@ -4527,7 +4527,7 @@
     "168_scene_stored_tables"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_212_batched_cache_mean_frame.md"
    ],

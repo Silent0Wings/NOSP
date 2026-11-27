@@ -11040,11 +11040,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\211_shared_cache_no
 
 **Idea 211's batched shared hide-mask cache re-timed on 27 fresh camera paths, judged on mean frame time and the worst path against idea 209's arm, live culling and winner 168's tables.**
 
-- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
-- **Graduated:** no (not graduated)
-- **Folder:** `playground\212_batched_cache_mean_frame\`
-- **Last quick run:** not recorded
-- **Last full run:** not recorded
+- **Verdict:** PASS (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** `winning_ideas\212_batched_cache_mean_frame\` (frozen copy)
+- **Folder:** `playground\212_batched_cache_mean_frame\`; frozen copy `winning_ideas\212_batched_cache_mean_frame\` (never run or built there)
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T04:03:13+00:00
+- **Last full run:** PASS (exit 0), finished 2026-11-27T04:20:15+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):

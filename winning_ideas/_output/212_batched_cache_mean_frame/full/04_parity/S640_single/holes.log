@@ -1,0 +1,4 @@
+[x149] renderer: NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 (GL 4.3)
+[x149] scene: 640 objects, 59204480 triangles, 1 meshes
+SCENE_MS setup=318.6 rounds=0.1 stats=2310.0
+[x149] wrote C:\Users\Gica\Github_Clones\NOSP-\playground\_output\212_batched_cache_mean_frame\full\04_parity\S640_single\S640_single_holes_timing.csv and C:\Users\Gica\Github_Clones\NOSP-\playground\_output\212_batched_cache_mean_frame\full\04_parity\S640_single\S640_single_holes_stats.csv
