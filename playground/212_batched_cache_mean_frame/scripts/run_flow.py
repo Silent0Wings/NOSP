@@ -490,6 +490,10 @@ def parity_stage() -> Stage:
             result: Dict[str, Any] = {}
             for arm in REPLAY_ARMS:
                 rr = rows.get(arm)
+                if not rr and arm != "shared":
+                    # the tool writes plans rows for the shared arm only (as in idea 211); the batch arm is covered by the
+                    # batch parity rule above (its masks against shared, key by key)
+                    continue
                 if not rr:
                     raise Incomplete(f"INCOMPLETE: {key}: the plans CSV has no {arm} rows")
                 kept = np.zeros((PARITY_FRAMES, len(M)), bool)
