@@ -1430,6 +1430,41 @@ def test_stage_watchdog_fires_once_and_cancel_stops_it() -> None:
     assert T.stage_fail_text("train") == "stage train exceeded its time limit"
 
 
+def test_watchdog_expiry_keeps_its_reason_and_never_raises() -> None:
+    """An expiry writes session.json as failed with the stage's reason, and a timer thread whose log is already closed (the
+    main thread got there first) raises nothing: os._exit is patched, so the test process survives."""
+    import threading
+    from unittest import mock
+    sys.path.insert(0, str(SANDBOX))
+    import train_session as T  # type: ignore
+
+    work = Path(tempfile.mkdtemp(prefix="watchdog_"))
+    try:
+        out = work / "session"
+        out.mkdir()
+        exits: List[int] = []
+        with mock.patch.object(T.os, "_exit", lambda code: exits.append(code)):
+            sess = T.Session("09", out, MESH, {}, {})
+            sess.expire("train", 1.0)
+            assert exits == [T.EXIT_FAILED], exits
+            assert sess.expired == "train" and sess.status == "failed"
+            written = json.loads((out / "session.json").read_text(encoding="utf-8"))
+            assert written["status"] == "failed" and written["error"] == T.stage_fail_text("train"), written
+            # a second session whose log the main thread has closed: the timer thread must end quietly
+            closed = T.Session("09", out, MESH, {}, {})
+            closed.log_file.close()
+            escaped: List[BaseException] = []
+            hook = lambda args: escaped.append(args.exc_value)  # noqa: E731
+            with mock.patch.object(threading, "excepthook", hook):
+                timer = threading.Thread(target=closed.expire, args=("train", 1.0))
+                timer.start()
+                timer.join(10.0)
+            assert not timer.is_alive() and escaped == [], escaped
+            assert exits == [T.EXIT_FAILED, T.EXIT_FAILED], exits
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
 def main() -> int:
     tests =[(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
     failed = 0

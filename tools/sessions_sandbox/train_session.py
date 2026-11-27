@@ -97,7 +97,8 @@ def count_triangles(path: Path) -> int:
 
 
 def write_json_atomic(path: Path, obj: Any) -> None:
-    tmp = path.with_name(path.name + ".tmp")
+    # one temporary name per thread: the main thread and the watchdog's timer thread may write the same file
+    tmp = path.with_name(f"{path.name}.{threading.get_ident()}.tmp")
     tmp.write_text(json.dumps(obj, indent=2, default=str), encoding="utf-8")
     for attempt in range(20):  # a reader (the app) may hold the file open for a moment on Windows
         try:
@@ -174,6 +175,7 @@ class StageWatchdog:
         self._on_expire = on_expire
         self._lock = threading.Lock()
         self._done = False
+        self._fired = False
         self._timer = threading.Timer(self.limit_s, self._fire)
         self._timer.daemon = True
 
@@ -181,16 +183,20 @@ class StageWatchdog:
         self._timer.start()
         return self
 
-    def cancel(self) -> None:
+    def cancel(self) -> bool:
+        """Stops the timer. Returns True when it had already fired (its expiry is then under way)."""
         with self._lock:
+            fired = self._fired
             self._done = True
         self._timer.cancel()
+        return fired
 
     def _fire(self) -> None:
         with self._lock:
             if self._done:
                 return
             self._done = True
+            self._fired = True
         self._on_expire()
 
 
@@ -217,6 +223,7 @@ class Session:
         self.started = now_iso()
         self.ended: Optional[str] = None
         self.cancelled = False
+        self.expired: Optional[str] = None  # the stage name when the watchdog expired it (kept as the failure reason)
         self.children: List[subprocess.Popen] = []
         self._log_lock = threading.Lock()
         self._progress_lock = threading.Lock()
@@ -293,17 +300,26 @@ class Session:
         session is written as failed, and the runner ends with EXIT_FAILED (os._exit: the stage may be inside a native call
         that no exception can reach). The state files are written here because the main thread's own `finally` does not run."""
         msg = stage_fail_text(stage_name)
-        self.kill_children()
+        # the flag and the reason first: the main thread (whose child was just killed) keeps this reason
+        self.expired = stage_name
         self.status, self.error, self.ended = "failed", msg, now_iso()
-        self.last_line = msg
-        self.log(f"failed: {msg} (limit {limit_s:.0f} s, twice the stage's estimate)")
         try:
+            self.kill_children()
+            self.last_line = msg
+            self.log(f"failed: {msg} (limit {limit_s:.0f} s, twice the stage's estimate)")
             self.write_progress()
             self.write_session()
-        finally:
             self.log_file.close()
             shutil.rmtree(self.out / G.TMP_NAME, ignore_errors=True)
+        except BaseException:  # noqa: BLE001 - the state is written or the main thread has closed the log: exit anyway
+            pass
+        finally:
             os._exit(EXIT_FAILED)
+
+    def wait_for_expiry(self) -> None:
+        """The main thread's wait when the watchdog has expired the stage: its timer thread ends the process (os._exit) within
+        moments, so the main thread writes nothing more and does not close the log under it."""
+        threading.Event().wait(60.0)
 
     def run(self, cmd: Sequence[Any], *, ok_codes: Sequence[int] = (0,), cwd: Optional[Path] = None,
             env: Optional[Dict[str, str]] = None, timeout: Optional[float] = None) -> str:
@@ -569,9 +585,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             try:
                 stage.fn(sess)
             finally:
-                if dog is not None:
-                    dog.cancel()
+                fired = dog.cancel() if dog is not None else False
                 sess.stage_seconds[stage.name] = round(time.time() - t0, 2)
+            if fired:  # the watchdog fired as the stage ended: its expiry ends the process; nothing more is written here
+                sess.wait_for_expiry()
+                return EXIT_FAILED
             sess.stage_fraction = 1.0
             sess.stage_index = index + 1
             sess.write_progress()
@@ -592,12 +610,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         sess.log("cancelled")
     except BaseException as exc:  # noqa: BLE001 - every failure must end in a written status
         sess.status, code = "failed", EXIT_FAILED
-        sess.error = f"{type(exc).__name__}: {exc}"
-        if G.REFUSED and "refused" not in sess.error:
-            sess.error += f" (and {len(G.REFUSED)} write(s) outside the session were refused, e.g. {G.REFUSED[0]})"
+        if sess.expired is None:  # a watchdog expiry keeps its own reason (its child's failure is a consequence)
+            sess.error = f"{type(exc).__name__}: {exc}"
+            if G.REFUSED and "refused" not in sess.error:
+                sess.error += f" (and {len(G.REFUSED)} write(s) outside the session were refused, e.g. {G.REFUSED[0]})"
         sess.kill_children()
         sess.log(traceback.format_exc())
     finally:
+        if sess.expired is not None:
+            sess.wait_for_expiry()  # the timer thread writes the state and ends the process; the log stays open for it
         sess.ended = now_iso()
         sess.kill_children()
         if sess.status == "running":

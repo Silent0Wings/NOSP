@@ -109,6 +109,9 @@ public:
     [[nodiscard]] std::uint64_t Fallbacks(CurvedArm183 arm) const noexcept;
     /// Empties the arm's zone cache and counts (the winner's start of a path).
     void ResetZone(CurvedArm183 arm) noexcept;
+    /// Starts the lagged count read again (no record, no cached read, no frame count): the next frames read zeros until
+    /// their own counts are in, so a switch of mesh or arm never shows the previous state's counts.
+    void ResetCounts() noexcept;
 
     /// CPU part of a frame: the zone test and, on a miss, the blend and the coefficients (Field) or the mask row
     /// (WidenedMask). Sets what DrawArm and CopyCounts use.

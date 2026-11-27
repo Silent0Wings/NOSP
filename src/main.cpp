@@ -212,11 +212,12 @@ const nosp::features::FrameStats& DirectBaseline(const nosp::features::SceneFeat
 }
 
 std::string LiveVerdict(bool hasBaseline, const nosp::features::FrameStats& cs, const nosp::features::FrameStats& bs,
-                        const char* baseName, Color& color) {
+                        const char* baseName, Color& color, bool countedIsQuality) {
     color = GRAY;
     if (!hasBaseline) return "The chosen method is the plain pipeline itself: nothing to compare.";
     // A counted winner (ray tracing, structure choice) wins on a counted cost, never on time: no time verdict.
-    if (cs.countedCost >= 0.0 && bs.countedCost > 0.0)
+    // A quality-limit feature (205: the tree quality limit) is shown by its own live row: the time verdict runs.
+    if (cs.countedCost >= 0.0 && bs.countedCost > 0.0 && !countedIsQuality)
         return "Its recorded gain is a counted cost, not time: see the 'Counted' line (no time verdict).";
     // A CPU-only feature (164: the tile light lists are built on the CPU) has no GPU time on either side: compare
     // the CPU time (decide) instead, and say so.
@@ -397,13 +398,14 @@ int RunWinners(const std::string& sceneName, const std::string& pathName, const 
         const char* baseName = "plain";
         const nosp::features::FrameStats& bs = DirectBaseline(*feature, plain.get(), baseName);
         Color verdictColor = GRAY;
-        const std::string verdict = LiveVerdict(plain != nullptr || feature->OwnBaselineStats() != nullptr, st, bs, baseName, verdictColor);
+        const std::string verdict = LiveVerdict(plain != nullptr || feature->OwnBaselineStats() != nullptr, st, bs, baseName, verdictColor, feature->CountedCostIsQualityLimit());
         const std::size_t memoryBytes = feature->ExtraMemoryBytes();
         const nosp::features::RecordedResult rec = nosp::features::RecordedFor(feature->RecordedId());
         const std::string sceneLine = ownScene
             ? std::string(TextFormat("Its own scene | its own recorded path (%zu frames)", ownFrames))
             : std::string(TextFormat("Scene %s (scene winners' nine meshes) | path %s", sceneName.c_str(), pathName.c_str()));
         const std::string cameraLine = TextFormat("Camera: %s | load %.1f s", freeCamera ? "free" : TextFormat("path frame %zu", pathFrame), scene.loadMs / 1000.0);
+        const bool countedIsQuality = feature->CountedCostIsQualityLimit();
         std::vector<nosp::ui::TextRow> panelRows = {
             { sceneLine, 16, RAYWHITE },
             { TextFormat("Chosen: %s", feature->Title()), 18, ORANGE },
@@ -423,8 +425,13 @@ int RunWinners(const std::string& sceneName, const std::string& pathName, const 
                                   ? std::string(TextFormat("        kept %zu of %zu objects | %zu groups drawn | triangles %llu of %zu", st.objectsKept, st.objectsTotal, st.groupsDrawn, static_cast<unsigned long long>(st.trianglesDrawn), sceneTris))
                                   : std::string(TextFormat("        kept %zu of %zu objects | %zu groups drawn | triangles %llu", st.objectsKept, st.objectsTotal, st.groupsDrawn, static_cast<unsigned long long>(st.trianglesDrawn))),
                               16, SKYBLUE });
+        // The feature's own live rows (shown, not recorded), one line each.
+        std::vector<std::string> liveRows;
+        feature->LiveRows(liveRows);
+        for (const std::string& line : liveRows) panelRows.push_back({ line, 16, LIGHTGRAY });
         // Counted winners (ray tracing, structure choice): their gain is a counted cost, never a time.
-        if (st.countedCost >= 0.0 && bs.countedCost > 0.0) {
+        // A quality limit is shown by the feature's own live row instead.
+        if (st.countedCost >= 0.0 && bs.countedCost > 0.0 && !countedIsQuality) {
             const double r = st.countedCost / bs.countedCost;
             panelRows.push_back({ TextFormat("Counted %s: chosen %.0f vs %s %.0f: %.1f %% %s (counted, not time)",
                                              st.countedCostName != nullptr ? st.countedCostName : "cost", st.countedCost, baseName,
@@ -446,7 +453,7 @@ int RunWinners(const std::string& sceneName, const std::string& pathName, const 
         const char* baseName = "plain";
         const nosp::features::FrameStats& bs = DirectBaseline(*feature, plain.get(), baseName);
         Color verdictColor = GRAY;
-        const std::string verdict = LiveVerdict(plain != nullptr || feature->OwnBaselineStats() != nullptr, st, bs, baseName, verdictColor);
+        const std::string verdict = LiveVerdict(plain != nullptr || feature->OwnBaselineStats() != nullptr, st, bs, baseName, verdictColor, feature->CountedCostIsQualityLimit());
         std::printf("[NOSP] smoke: winners scene %s, feature %s, path %s, last frame kept %zu of %zu objects, %zu groups, %llu "
                     "triangles, decide %.1f us, GPU %s | memory %.1f MB beyond the scene | baseline %s: GPU %s | %s\n",
                     sceneName.c_str(), feature->Id(), pathName.c_str(), st.objectsKept, st.objectsTotal, st.groupsDrawn,

@@ -18,7 +18,7 @@ Stages (each has a time estimate in estimate.py and a time limit of twice that; 
 Quick (--quick): 3 timed rounds instead of 10; wiring only. The replay times are the tool's own (a timed run on this machine).
 
 Layout the app opens (<m> = the mesh name; the formats are those of the recorded 205 run's 04_tree/<tree>/tree.bin and
-05_motion/<tree>/motion.bin, little endian, checked by test_port_205_tables_and_tool_files):
+04_motion/<tree>/motion.bin, little endian, checked by test_port_205_tables_and_tool_files):
     03_tree/<m>/tree.bin     int32 N (nodes), then int32 left[N], right[N], group[N], float32 box_min[N, 3],
                              box_max[N, 3] (per node, refit by idea 118), int32 triangles[G] (per group; G = the group count).
                              Size: 4 + 12 N + 24 N + 4 G bytes.
