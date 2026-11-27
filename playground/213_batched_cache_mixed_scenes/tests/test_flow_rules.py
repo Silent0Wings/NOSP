@@ -60,7 +60,8 @@ def test_gate_metrics_include_the_worst_path_and_the_spec_is_every_scene_size():
 
 
 def test_gate_is_proposed_and_the_config_says_so():
-    assert "PROPOSED" in FLOW_TEXT and "PROPOSED" in CFG["gate"] and CFG["gate_status"] == "PROPOSED"
+    # the owner confirmed the gate on 2026-11-27 ("Your variant rule"): the status carries the answer, never PROPOSED again
+    assert "PROPOSED" in FLOW_TEXT and CFG["gate_status"].startswith("OWNER 2026-11-27") and "Your variant rule" in CFG["gate"]
     assert CFG["gated_arm"] == "shared_batch" and CFG["baselines_gated"] == ["shared", "live", "tables_168"]
 
 
@@ -262,7 +263,7 @@ def test_full_run_refuses_while_the_gate_is_proposed_and_quick_runs_are_not_affe
     assert 'if ctx.mode != "quick" and CFG["gate_status"] == "PROPOSED":' in body
     assert "raise Incomplete" in body and "the owner has not confirmed the gate" in body
     assert body.index('CFG["gate_status"] == "PROPOSED"') < body.index("_unpinned()")
-    assert CFG["gate_status"] == "PROPOSED"  # until the owner answers; the coordinator sets it
+    assert CFG["gate_status"].startswith("OWNER 2026-11-27")  # the owner answered: "Your variant rule"
 
 
 def test_network_provenance_is_built_from_the_mesh_table_paths_27_entries():
