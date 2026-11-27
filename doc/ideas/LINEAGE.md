@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 197 ideas, 51 roots, 176 variant edges, 122 builds-on edges.
+Counts: 199 ideas, 51 roots, 178 variant edges, 123 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -248,9 +248,11 @@ graph LR
   n200["200 many copies shared onion"]:::pass
   n201["201 rbf tree picker"]:::fail
   n205["205 growth rule five percent"]:::pass
+  n206["206 mip residency on demand"]:::pass
   n207["207 tree model picker"]:::fail
   n208["208 picker view density"]:::pass
   n209["209 many copies shared cache timed"]:::pass
+  n211["211 shared cache non blocking batch"]:::notrun
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -423,10 +425,12 @@ graph LR
   n167 --> n200
   n188 --> n201
   n194 --> n205
+  n196 --> n206
   n188 --> n207
   n207 --> n208
   n200 --> n209
   n168 --> n209
+  n209 --> n211
 ```
 
 ## Nodes
@@ -623,13 +627,15 @@ graph LR
 | 193 splat cutoff tradeoff curve | culling | PASS | 185 | - | Idea 185's network and pose table compared with no quality bar: sort keys removed against picture quality at several margins. Idea 185 lost because its quality bar made the safety margin as wide as its single worst view. |
 | 194 growth rule small meshes | culling | FAIL | 184 | 205 | On small moving meshes, rebuild only the subtrees whose box has grown (no network), against the engine rule that rebuilds the whole tree; a tree up to 2 % worse is accepted. Idea 184's network lost, but its no-network growth rule was about 47 % faster than the engine rule on small meshes with a tree about 1 % worse. |
 | 195 mip residency lookahead | culling | PASS | 192 | - | Idea 192's network with rules that cut its prefetch uploads: look-ahead voting on predicted views, hold, confident-only prefetch, averaged scores, level hysteresis, nearest level in place of a stall. A count first. Idea 192 has fewer stalls than previous-frame feedback but prefetches 4 to 5 times more bytes, so with upload time counted it is slower. |
-| 196 mip residency fair baseline | culling | FAIL | 192 | - | Idea 192 re-timed against a previous-frame feedback baseline written for speed, with identical decisions. In idea 192's timed run the plan step cost more for the feedback baseline than for the learned arm on the same code (64-bit scores with many ties). |
+| 196 mip residency fair baseline | culling | FAIL | 192 | 206 | Idea 192 re-timed against a previous-frame feedback baseline written for speed, with identical decisions. In idea 192's timed run the plan step cost more for the feedback baseline than for the learned arm on the same code (64-bit scores with many ties). |
 | 200 many copies shared onion | culling | PASS | 167 | 209 | Many copies of one mesh in a scene share one onion cache of per-part hide masks and one network; a count of the shared cache's hit rate and network calls against the number of copies. Ideas 167 and 171 gave every scene object its own cache. |
 | 201 rbf tree picker | gradient | FAIL | 188 | - | Idea 188's per-view tree picker with a radial basis network in place of the smooth network, on fresh held-out views. Idea 188's network lost to a nearest-view table on 7 of 9 meshes because the best plane changes sharply from view to view. |
 | 205 growth rule five percent | culling | PASS | 194 | - | Idea 194's no-network growth rule on small moving meshes with a 5 % tree-quality limit, its threshold calibrated on 32 paths, on freshly drawn meshes and new motion paths. Idea 194 was 68 % faster than the engine rule on small meshes but its tree was 4.9 % worse, against a 2 % limit; its threshold had been calibrated on only 4 motion paths. |
+| 206 mip residency on demand | predictors | PASS | 196 | - | A count: texture level prefetch with the network run only when the camera has moved, plus level hysteresis, against the fair feedback baseline on new camera paths (coarse and slow). Idea 196 showed the learned texture prefetch loses in time because the network runs every view; idea 195 counted a hysteresis rule below feedback on bytes. |
 | 207 tree model picker | gradient | FAIL | 188 | 208 | Random forest and boosted trees as the per-view tree picker, trained on the pick itself, against the stored-view table on fresh held-out views. Ideas 188 and 201 tried to replace the stored-view table of winners 75 and 81 with smooth networks trained to predict costs, and lost. |
 | 208 picker view density | gradient | PASS | 207 | - | A measurement: how the per-view tree picker improves when stored views are allowed closer to the test views (13, 9, 6.5, 4 and 2 degrees), for the stored-view table and a random forest. In idea 207 every picker, the table included, stayed about 12 points short of the perfect pick on the main mesh, with test views at least 13 degrees from any stored view. |
-| 209 many copies shared cache timed | culling | PASS | 200, 168 | - | The timed step of idea 200: hundreds of copies of one mesh, one shared cache of hide masks with a distance-aware zone, at most 16 network answers per frame, against drawing whole, live culling, a cache per copy and winner 168's tables. Idea 200 counted that a cache of hide masks leaves 1 to 3 % of the copies needing the network and that a distance-aware zone halves that. |
+| 209 many copies shared cache timed | culling | PASS | 200, 168 | 211 | The timed step of idea 200: hundreds of copies of one mesh, one shared cache of hide masks with a distance-aware zone, at most 16 network answers per frame, against drawing whole, live culling, a cache per copy and winner 168's tables. Idea 200 counted that a cache of hide masks leaves 1 to 3 % of the copies needing the network and that a distance-aware zone halves that. |
+| 211 shared cache non blocking batch | culling | not run | 209 | - | A variant of winner 209: a frame's cache misses answered by one batched network call instead of up to 16 separate ones, timed on idea 209's 27 paths. On 3 to 6 of idea 209's 27 camera paths the shared hide-mask cache loses to live culling, and on those paths the network step takes 1.4 to 6.2 ms per frame. |
 
 ## Failures by class
 

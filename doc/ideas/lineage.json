@@ -8,10 +8,10 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 197,
+  "ideas": 199,
   "roots": 51,
-  "variant_edges": 176,
-  "builds_on_edges": 122
+  "variant_edges": 178,
+  "builds_on_edges": 123
  },
  "roots": [
   "01_axis_split_model1",
@@ -4331,7 +4331,9 @@
    "backlog": [
     "idea-196-fair-baseline"
    ],
-   "children": []
+   "children": [
+    "206_mip_residency_on_demand"
+   ]
   },
   {
    "id": "200_many_copies_shared_onion",
@@ -4394,6 +4396,28 @@
    ],
    "backlog": [
     "idea-205-growth-rule-five-percent"
+   ],
+   "children": []
+  },
+  {
+   "id": "206_mip_residency_on_demand",
+   "number": 206,
+   "family": "predictors",
+   "summary": "A count: texture level prefetch with the network run only when the camera has moved, plus level hysteresis, against the fair feedback baseline on new camera paths (coarse and slow). Idea 196 showed the learned texture prefetch loses in time because the network runs every view; idea 195 counted a hysteresis rule below feedback on bytes.",
+   "parent": "196_mip_residency_fair_baseline",
+   "parent_source": "abstract",
+   "parents": [
+    "196_mip_residency_fair_baseline"
+   ],
+   "builds_on": [
+    "195_mip_residency_lookahead"
+   ],
+   "status": "PASS",
+   "plans": [
+    "plan_206_mip_residency_on_demand.md"
+   ],
+   "backlog": [
+    "idea-206-mip-residency-on-demand"
    ],
    "children": []
   },
@@ -4461,6 +4485,28 @@
    ],
    "backlog": [
     "idea-209-many-copies-timed"
+   ],
+   "children": [
+    "211_shared_cache_non_blocking_batch"
+   ]
+  },
+  {
+   "id": "211_shared_cache_non_blocking_batch",
+   "number": 211,
+   "family": "culling",
+   "summary": "A variant of winner 209: a frame's cache misses answered by one batched network call instead of up to 16 separate ones, timed on idea 209's 27 paths. On 3 to 6 of idea 209's 27 camera paths the shared hide-mask cache loses to live culling, and on those paths the network step takes 1.4 to 6.2 ms per frame.",
+   "parent": "209_many_copies_shared_cache_timed",
+   "parent_source": "one_line",
+   "parents": [
+    "209_many_copies_shared_cache_timed"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_211_non_blocking_batch.md"
+   ],
+   "backlog": [
+    "idea-211-non-blocking-batch"
    ],
    "children": []
   }
@@ -5922,6 +5968,16 @@
    "kind": "variant"
   },
   {
+   "from": "196_mip_residency_fair_baseline",
+   "to": "206_mip_residency_on_demand",
+   "kind": "variant"
+  },
+  {
+   "from": "195_mip_residency_lookahead",
+   "to": "206_mip_residency_on_demand",
+   "kind": "builds_on"
+  },
+  {
    "from": "188_root_bvh_network_picker",
    "to": "207_tree_model_picker",
    "kind": "variant"
@@ -5954,6 +6010,11 @@
   {
    "from": "168_scene_stored_tables",
    "to": "209_many_copies_shared_cache_timed",
+   "kind": "variant"
+  },
+  {
+   "from": "209_many_copies_shared_cache_timed",
+   "to": "211_shared_cache_non_blocking_batch",
    "kind": "variant"
   }
  ],
