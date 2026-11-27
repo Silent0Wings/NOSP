@@ -60,6 +60,9 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [130_view_param_grid_classifier](#130_view_param_grid_classifier): Idea 16's view-conditioned predictor recast as a 21-way normal classifier.
 - [156_structure_walk_time_check](#156_structure_walk_time_check): Measures the real walk time per acceleration structure beside the counted operations, per view; a measurement for idea 55 and the structure-selection ideas, no model.
 - [157_grid_classifier_offset_bins](#157_grid_classifier_offset_bins): Idea 130's grid classifier with the offset as 21 x 25 bin logits, decoded to a measured grid offset, features and network timed natively.
+- [198_motion_aware_prefetch](#198_motion_aware_prefetch): A count: a plain velocity guess and its gate for texture level prefetch, against feedback and the best possible, on new camera paths at five speeds; decides whether a motion-aware model has room.
+- [202_convolutional_splat_cutoff](#202_convolutional_splat_cutoff): A small convolutional decoder with a learned per-tile margin for the splat depth cutoff, measured on idea 193's trade-off curve against idea 185's networks, the pose table and a constant.
+- [203_graph_network_node_decisions](#203_graph_network_node_decisions): A count that decides whether a graph network for per-node rebuild decisions is built: the best possible picker against winner 205's growth rule.
 - [206_mip_residency_on_demand](#206_mip_residency_on_demand): A count: texture level prefetch with the network run only when the camera has moved, plus level hysteresis, against the fair feedback baseline on new camera paths (coarse and slow).
 
 **Model 1 on the high-depth-complexity mesh**
@@ -234,12 +237,16 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [194_growth_rule_small_meshes](#194_growth_rule_small_meshes): On small moving meshes, rebuild only the subtrees whose box has grown (no network), against the engine rule that rebuilds the whole tree; a tree up to 2 % worse is accepted.
 - [195_mip_residency_lookahead](#195_mip_residency_lookahead): Idea 192's network with rules that cut its prefetch uploads: look-ahead voting on predicted views, hold, confident-only prefetch, averaged scores, level hysteresis, nearest level in place of a stall. A count first.
 - [196_mip_residency_fair_baseline](#196_mip_residency_fair_baseline): Idea 192 re-timed against a previous-frame feedback baseline written for speed, with identical decisions.
+- [197_curved_surface_traversal_cutoff](#197_curved_surface_traversal_cutoff): A count: a depth limit per screen tile for ray traversal, taken from winner 183's curved occlusion surface, against the unlimited closest-hit walk and against the same tile limit without the learned surface.
+- [199_shaped_velocity_aware_onion](#199_shaped_velocity_aware_onion): A count: winner 180's cached visibility answers with a shaped validity region (6 measured reaches per cached point, leave hysteresis, a momentum lead), against the 2 degree zone, evenly widened zones and winner 180's own rule.
 - [200_many_copies_shared_onion](#200_many_copies_shared_onion): Many copies of one mesh in a scene share one onion cache of per-part hide masks and one network; a count of the shared cache's hit rate and network calls against the number of copies.
+- [204_sine_field_curved_occlusion](#204_sine_field_curved_occlusion): A count: a small sine-activated field (with a planar term) for the visible/hidden boundary of cells, against winner 183's field at equal wrongly hidden pixels.
 - [205_growth_rule_five_percent](#205_growth_rule_five_percent): Idea 194's no-network growth rule on small moving meshes with a 5 % tree-quality limit, its threshold calibrated on 32 paths, on freshly drawn meshes and new motion paths.
 - [209_many_copies_shared_cache_timed](#209_many_copies_shared_cache_timed): The timed step of idea 200: hundreds of copies of one mesh, one shared cache of hide masks with a distance-aware zone, at most 16 network answers per frame, against drawing whole, live culling, a cache per copy and winner 168's tables.
 - [211_shared_cache_non_blocking_batch](#211_shared_cache_non_blocking_batch): A variant of winner 209: a frame's cache misses answered by one batched network call instead of up to 16 separate ones, timed on idea 209's 27 paths.
 - [212_batched_cache_mean_frame](#212_batched_cache_mean_frame): Idea 211's batched shared hide-mask cache re-timed on 27 fresh camera paths, judged on mean frame time and the worst path against idea 209's arm, live culling and winner 168's tables.
 - [213_batched_cache_mixed_scenes](#213_batched_cache_mixed_scenes): Winner 212's batched shared hide-mask cache timed on scenes with several different meshes (160 and 640 objects), with the two mixed-scene faults of decision 324 fixed.
+- [214_growth_rule_longer_motion](#214_growth_rule_longer_motion): A measurement: winner 205's growth rule against the engine rule and never rebuilding on longer motion (400 frames; drift that never returns, and cycles of growing amplitude).
 
 ## Ideas
 
@@ -10599,6 +10606,156 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\196_mip_residency_f
 
 **Outputs:** `playground\_output\196_mip_residency_fair_baseline\quick\` (smoke run) and `playground\_output\196_mip_residency_fair_baseline\full\` (the verdict); numbered stage folders: `01_source`, `02_tool`, `03_self_check`, `04_parity`, `05_timing_coarse`, `06_score`, `07_summary`; each mode also has `verdict.json` and `state.json`
 
+## 197_curved_surface_traversal_cutoff
+
+**A count: a depth limit per screen tile for ray traversal, taken from winner 183's curved occlusion surface, against the unlimited closest-hit walk and against the same tile limit without the learned surface.**
+
+- **Verdict:** PASS (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\197_curved_surface_traversal_cutoff\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T09:37:26+00:00
+- **Last full run:** PASS (exit 0), finished 2026-11-27T09:43:08+00:00
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem this idea's own C++ tool (builds into build-variants, not into build\bin)
+playground\197_curved_surface_traversal_cutoff\cpp\build_tool.bat
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\197_curved_surface_traversal_cutoff\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\197_curved_surface_traversal_cutoff\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\197_curved_surface_traversal_cutoff\run_all.bat
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\197_curved_surface_traversal_cutoff\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\197_curved_surface_traversal_cutoff -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [source_stage]: the pins: meshes, idea 183's held views, held units, field models and share records (read only)
+2. `tool` [tool_stage]: the tool at its pin, and its self-check (failures=0, 2 x 2 tile case included)
+3. `limits` [limits_stage]: the unlimited pass (clusters checked), the oracle and cutoff limits, the 183 share check per seed
+4. `count` [count_stage]: one tool pass per mesh and view set: the unlimited arm, the oracle, the cutoff per seed, the sweep
+5. `summary` [summary_stage]: summary.md and summary.json; the count rule through GateSpec
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
+
+**Inputs:**
+- configs: `playground\197_curved_surface_traversal_cutoff\configs\count.json`, `playground\197_curved_surface_traversal_cutoff\configs\source_pins.json`
+- other ideas named in its code (may be a comment): `179_curved_occlusion_large_meshes`, `183_curved_occlusion_statues`
+
+**Outputs:** `playground\_output\197_curved_surface_traversal_cutoff\quick\` (smoke run) and `playground\_output\197_curved_surface_traversal_cutoff\full\` (the verdict); numbered stage folders: `01_source`, `02_tool`, `03_limits`, `04_count`, `05_summary`; each mode also has `verdict.json` and `state.json`
+
+## 198_motion_aware_prefetch
+
+**A count: a plain velocity guess and its gate for texture level prefetch, against feedback and the best possible, on new camera paths at five speeds; decides whether a motion-aware model has room.**
+
+- **Verdict:** PASS (lineage.json, from the full run). Family: View-conditioned predictors.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\198_motion_aware_prefetch\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T09:19:12+00:00
+- **Last full run:** PASS (exit 0), finished 2026-11-27T09:20:27+00:00
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\198_motion_aware_prefetch\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\198_motion_aware_prefetch\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\198_motion_aware_prefetch\run_all.bat
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\198_motion_aware_prefetch\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\198_motion_aware_prefetch -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [_stage]: pins; the new seeds against every seed an earlier idea used; idea 196's recorded times
+2. `labels` [_stage]: per mesh, speed and texture seed: curved walks, true need, need of the guessed pose, guess errors
+3. `count` [_stage]: the four arms on every walk: feedback, oracle, guess, gated guess; bytes and stalls
+4. `summary` [_stage]: per tier and speed: guess error, bytes beside stalls, gap to oracle, verdict per tier
+
+**Gate, as declared:** idea 198, motion-aware texture prefetch (plan_198), step 1: the untimed count. Validity of the count, for every run (one per mesh, texture seed and walk speed): every pinned file matches its pin. PASS means only that the count is valid, never that an arm is ahead. Scope: the scoring walks are new camera path seeds (score_path_seed_base plus the mesh index; never read by ideas 113, 187, 192, 195, 196 or 206). Each walk has five speeds (k = 1, 2, 4, 8, 16): speed 1 is the coarse walk, the others a smooth curve through its poses with k views per step. The arms are feedback, the oracle (idea 187's rule on the true need), a constant-velocity guess, and the gated guess (the guess only where the guess for the previous view was within 2 degrees, else feedback). No model is used. The verdict line is reported beside the gate, not in it: GO to step 2 only when, in every size tier, pooled over the five speeds, the gated guess's gap to the oracle is at least 2 % of the needed bytes at upload bytes at most 1.0 times feedback's; otherwise NO second step.
+
+**Inputs:**
+- configs: `playground\198_motion_aware_prefetch\configs\motion_prefetch.json`
+- other ideas named in its code (may be a comment): `113_mip_residency_prefetch`, `187_mip_residency_headroom`, `195_mip_residency_lookahead`, `196_mip_residency_fair_baseline`, `206_mip_residency_on_demand`
+
+**Outputs:** `playground\_output\198_motion_aware_prefetch\quick\` (smoke run) and `playground\_output\198_motion_aware_prefetch\full\` (the verdict); numbered stage folders: `01_source`, `02_labels`, `03_count`, `04_summary`; each mode also has `verdict.json` and `state.json`
+
+## 199_shaped_velocity_aware_onion
+
+**A count: winner 180's cached visibility answers with a shaped validity region (6 measured reaches per cached point, leave hysteresis, a momentum lead), against the 2 degree zone, evenly widened zones and winner 180's own rule.**
+
+- **Verdict:** PASS (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\199_shaped_velocity_aware_onion\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T09:31:58+00:00
+- **Last full run:** PASS (exit 0), finished 2026-11-27T09:44:19+00:00
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\199_shaped_velocity_aware_onion\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\199_shaped_velocity_aware_onion\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\199_shaped_velocity_aware_onion\run_all.bat
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\199_shaped_velocity_aware_onion\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\199_shaped_velocity_aware_onion -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [_stage]: every pinned input present and at its pin; 165's frozen setting; 180's store; 149's tool arguments
+2. `probes` [_stage]: anchors, their probes, path-created points and replay frames: one pose CSV per mesh
+3. `truth` [_stage]: idea 149's tool, labels mode, one call per mesh: visible pixels per part at every pose
+4. `anchors` [_stage]: idea 149's tool, infer mode, one call per mesh and seed: the stored answers, packed
+5. `reaches` [_stage]: raw and guarded reaches per anchor, seed and margin; band medians; path-point check
+6. `replay` [_stage]: untimed replay on 180's held paths: winner-180 rule, plane arms, momentum, even zones
+7. `summary` [_stage]: go rule per tier (worst seed), validity gate, summary.md
+
+**Gate, as declared:** Idea 199 count validity gate (measurement only, step 1). Validity: for every run (one per mesh and seed), the pins match, every replay path of 180's held paths is replayed on all of its frames for every arm, the labels and the stored answers cover every pose the flow asked for, and every wrongly hidden share lies between 0 and 1. The raw reach ratios, the go rule per tier (worst seed; a censored radial reach gives only an upper bound and needs the cautious ratio at least 2), the guarded reaches, the stale shares, the coverage volumes and the path-point check are reported in the detail and never decide the verdict. PASS means the count is valid, never a win.
+
+**Inputs:**
+- configs: `playground\199_shaped_velocity_aware_onion\configs\shaped_onion.json`
+- other ideas named in its code (may be a comment): `95_occlusion_mesh_size_tiers`, `101_occlusion_query_skip`, `149_gpu_resident_visibility`, `165_configurable_onion_cache`, `180_two_layer_prefetch_onion`
+
+**Outputs:** `playground\_output\199_shaped_velocity_aware_onion\quick\` (smoke run) and `playground\_output\199_shaped_velocity_aware_onion\full\` (the verdict); numbered stage folders: `01_source`, `02_probes`, `03_truth`, `04_anchors`, `05_reaches`, `06_replay`, `07_summary`; each mode also has `verdict.json` and `state.json`
+
 ## 200_many_copies_shared_onion
 
 **Many copies of one mesh in a scene share one onion cache of per-part hide masks and one network; a count of the shared cache's hit rate and network calls against the number of copies.**
@@ -10709,6 +10866,151 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\201_rbf_tree_picker
 - other ideas named in its code (may be a comment): `56_classifier_vs_sah`, `69_classifier_onion_cache`, `72_baseline_panel`, `73_direction_distance_table`, `75_root_split_bvh_index`, `76_fair_knn_lookup`, `81_root_bvh_time_wider`, `188_root_bvh_network_picker`
 
 **Outputs:** `playground\_output\201_rbf_tree_picker\quick\` (smoke run) and `playground\_output\201_rbf_tree_picker\full\` (the verdict); numbered stage folders: `01_pins`, `02_fresh_cap`, `03_train`, `04_small`, `05_export`, `06_latency`, `07_gpu_infer`, `08_score`, `09_summary`; each mode also has `verdict.json` and `state.json`
+
+## 202_convolutional_splat_cutoff
+
+**A small convolutional decoder with a learned per-tile margin for the splat depth cutoff, measured on idea 193's trade-off curve against idea 185's networks, the pose table and a constant.**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: View-conditioned predictors.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\202_convolutional_splat_cutoff\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T09:18:06+00:00
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\202_convolutional_splat_cutoff\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\202_convolutional_splat_cutoff\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\202_convolutional_splat_cutoff\run_all.bat
+rem timed idea: the measured wrapper (hardware preflight, CPU load record)
+playground\run_measured.bat playground\202_convolutional_splat_cutoff --quick
+playground\run_measured.bat playground\202_convolutional_splat_cutoff
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\202_convolutional_splat_cutoff\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\202_convolutional_splat_cutoff -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [_stage]: idea 185's files and modules present and pinned; its record; test and selection views
+2. `train` [_stage]: convolutional head, CUDA only (refuses the CPU; the flow ends INCOMPLETE without CUDA)
+3. `export` [_stage]: ONNX export and parity; one prediction CSV per multiplier k and per 185 arm and margin
+4. `eval` [_stage]: nosp_splat_datagen --eval on each CSV, each run killed at its limit
+5. `breakdown` [_stage]: measured time per view by part: feature build, network on CPU and GPU (batch 1 and batched), pose table (timed: use run_measured)
+6. `summary` [_stage]: validity gate, curve.csv, the matched-quality read, reports/summary.md
+
+**Gate, as declared:** Idea 202 validity gate (measurement only). Validity: for every evaluator run (one per arm and margin), the pins match, the run finished with every test view scored (309 on the full run), and its no-cutoff (b0_frustum) and oracle key sums equal idea 185's record. The curve (removal, shares at 40, 35 and 30 dB, worst and mean PSNR) and the matched-quality read are reported in the detail and the key metrics and never decide the verdict.
+
+**Inputs:**
+- configs: `playground\202_convolutional_splat_cutoff\configs\flow.json`
+- other ideas named in its code (may be a comment): `33_gaussian_splat_view_culling`, `185_splat_cutoff_matched_quality`, `193_splat_cutoff_tradeoff_curve`
+
+**Outputs:** `playground\_output\202_convolutional_splat_cutoff\quick\` (smoke run) and `playground\_output\202_convolutional_splat_cutoff\full\` (the verdict); numbered stage folders: `01_source`, `02_train`, `03_export`, `04_eval`, `05_breakdown`, `06_summary`; each mode also has `verdict.json` and `state.json`
+
+## 203_graph_network_node_decisions
+
+**A count that decides whether a graph network for per-node rebuild decisions is built: the best possible picker against winner 205's growth rule.**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: View-conditioned predictors.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\203_graph_network_node_decisions\`
+- **Last quick run:** not recorded
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\203_graph_network_node_decisions\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\203_graph_network_node_decisions\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\203_graph_network_node_decisions\run_all.bat
+rem the tests of this idea
+rem no tests folder in this idea: pytest collects nothing
+tools\training\.venv\Scripts\python.exe -m pytest playground\203_graph_network_node_decisions -q
+```
+
+**Stages:** not recorded (no run_flow.py).
+
+**Inputs:**
+- configs: none
+- other ideas named in its code (may be a comment): `205_growth_rule_five_percent`
+
+**Outputs:** `playground\_output\203_graph_network_node_decisions\quick\` (smoke run) and `playground\_output\203_graph_network_node_decisions\full\` (the verdict)
+
+## 204_sine_field_curved_occlusion
+
+**A count: a small sine-activated field (with a planar term) for the visible/hidden boundary of cells, against winner 183's field at equal wrongly hidden pixels.**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\204_sine_field_curved_occlusion\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T09:25:14+00:00
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\204_sine_field_curved_occlusion\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\204_sine_field_curved_occlusion\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\204_sine_field_curved_occlusion\run_all.bat
+rem timed idea: the measured wrapper (hardware preflight, CPU load record)
+playground\run_measured.bat playground\204_sine_field_curved_occlusion --quick
+playground\run_measured.bat playground\204_sine_field_curved_occlusion
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\204_sine_field_curved_occlusion\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\204_sine_field_curved_occlusion -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [source_stage]: the pins of winner 183's record (sha256); the tier record and every equal-quality record hold their keys
+2. `train` [train_stage]: a small sine network per mesh (planar term added): size x w0 x lr chosen on the inner validation views, seeds
+3. `score` [score_stage]: reproduction of 183's atlas arm; matched on validation views (the go rule); held views read
+4. `inference` [inference_stage]: GPU device pass (gated) and host preparation (reported); CPU whole calls (reported) (timed: use run_measured)
+5. `summary` [summary_stage]: summary.md and summary.json; the count's verdict (GO / NO GO)
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
+
+**Inputs:**
+- configs: `playground\204_sine_field_curved_occlusion\configs\sine.json`, `playground\204_sine_field_curved_occlusion\configs\source_pins.json`
+- other ideas named in its code (may be a comment): `179_curved_occlusion_large_meshes`, `183_curved_occlusion_statues`
+
+**Outputs:** `playground\_output\204_sine_field_curved_occlusion\quick\` (smoke run) and `playground\_output\204_sine_field_curved_occlusion\full\` (the verdict); numbered stage folders: `01_source`, `02_train`, `03_score`, `04_inference`, `05_summary`; each mode also has `verdict.json` and `state.json`
 
 ## 205_growth_rule_five_percent
 
@@ -11148,3 +11450,55 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\213_batched_cache_m
 - other ideas named in its code (may be a comment): `149_gpu_resident_visibility`, `166_real_scene_harness`, `168_scene_stored_tables`, `200_many_copies_shared_onion`, `209_many_copies_shared_cache_timed`
 
 **Outputs:** `playground\_output\213_batched_cache_mixed_scenes\quick\` (smoke run) and `playground\_output\213_batched_cache_mixed_scenes\full\` (the verdict); numbered stage folders: `01_source`, `02_scenes`, `03_tool`, `04_parity`, `05_timing`, `06_score`, `07_summary`; each mode also has `verdict.json` and `state.json`
+
+## 214_growth_rule_longer_motion
+
+**A measurement: winner 205's growth rule against the engine rule and never rebuilding on longer motion (400 frames; drift that never returns, and cycles of growing amplitude).**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\214_growth_rule_longer_motion\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T09:19:46+00:00
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\214_growth_rule_longer_motion\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\214_growth_rule_longer_motion\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\214_growth_rule_longer_motion\run_all.bat
+rem timed idea: the measured wrapper (hardware preflight, CPU load record)
+playground\run_measured.bat playground\214_growth_rule_longer_motion --quick
+playground\run_measured.bat playground\214_growth_rule_longer_motion
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\214_growth_rule_longer_motion\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\214_growth_rule_longer_motion -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [_stage]: the pins, the tool at its pin and its --self-check
+2. `motion` [_stage]: per mesh and motion kind: seeded paths of 400 frames in the tool's layout
+3. `timing` [_stage]: five arms on the paths of each mesh and kind, with the profile pass (timed: use run_measured)
+4. `score` [_stage]: SAH per frame bin, time ratios with ranges, A/A control, rebuilds, phase table, model line
+5. `summary` [_stage]: summary.md and the validity gate (GateSpec, one row)
+
+**Gate, as declared:** Idea 214 validity gate (measurement only). Validity: on every mesh and motion kind of the run, the pinned tool, trees and groups tables are unchanged, and each timed file has the header and the row count the design states. The time, SAH, rebuild and phase numbers are reported and never decide the verdict; a failed A/A control ends the run INCOMPLETE.
+
+**Inputs:**
+- configs: `playground\214_growth_rule_longer_motion\configs\longer_motion.json`
+- other ideas named in its code (may be a comment): `100_occlusion_node_pruning`, `118_refit_or_rebuild`, `184_refit_or_rebuild_reset`, `205_growth_rule_five_percent`
+
+**Outputs:** `playground\_output\214_growth_rule_longer_motion\quick\` (smoke run) and `playground\_output\214_growth_rule_longer_motion\full\` (the verdict); numbered stage folders: `01_source`, `02_motion`, `03_timing`, `04_score`, `05_summary`; each mode also has `verdict.json` and `state.json`

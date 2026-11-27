@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 201 ideas, 51 roots, 182 variant edges, 126 builds-on edges.
+Counts: 208 ideas, 51 roots, 190 variant edges, 131 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -245,8 +245,14 @@ graph LR
   n194["194 growth rule small meshes"]:::fail
   n195["195 mip residency lookahead"]:::pass
   n196["196 mip residency fair baseline"]:::fail
+  n197["197 curved surface traversal cutoff"]:::pass
+  n198["198 motion aware prefetch"]:::pass
+  n199["199 shaped velocity aware onion"]:::pass
   n200["200 many copies shared onion"]:::pass
   n201["201 rbf tree picker"]:::fail
+  n202["202 convolutional splat cutoff"]:::notrun
+  n203["203 graph network node decisions"]:::notrun
+  n204["204 sine field curved occlusion"]:::notrun
   n205["205 growth rule five percent"]:::pass
   n206["206 mip residency on demand"]:::pass
   n207["207 tree model picker"]:::fail
@@ -255,6 +261,7 @@ graph LR
   n211["211 shared cache non blocking batch"]:::pass
   n212["212 batched cache mean frame"]:::pass
   n213["213 batched cache mixed scenes"]:::pass
+  n214["214 growth rule longer motion"]:::notrun
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -424,8 +431,15 @@ graph LR
   n184 --> n194
   n192 --> n195
   n192 --> n196
+  n183 --> n197
+  n196 --> n198
+  n180 --> n199
   n167 --> n200
   n188 --> n201
+  n193 --> n202
+  n185 --> n202
+  n194 --> n203
+  n183 --> n204
   n194 --> n205
   n196 --> n206
   n188 --> n207
@@ -437,6 +451,7 @@ graph LR
   n209 --> n212
   n168 --> n212
   n212 --> n213
+  n205 --> n214
 ```
 
 ## Nodes
@@ -617,12 +632,12 @@ graph LR
 | 177 axis split near view holdout | hdc | FAIL | 22 | - | Idea 22's axis-split Model 1 tested on unseen views close to the trained ones, sorted by their angle to the nearest trained view, with the early stop fixed and training on the GPU. Idea 22 failed 5/8 on a cap of directions 6 to 44 degrees away from any trained one, which is an extrapolation test, and two of its three failing seeds had stopped training at epoch 1 and epoch 11. |
 | 178 path swap recheck | path | not run | 26 | - | Idea 26's tree swaps along a camera path checked again: the real cost of a swap measured in ms, a large mesh and paths whose views really differ, the exact oracle only, no network. Idea 26 answered "no" from one bunny run, with a swap price that was chosen, not measured; idea 53 inherited that FAIL. |
 | 179 curved occlusion large meshes | culling | not run | 27 | 183 | Idea 27's curved occlusion field on large meshes: one weight set per anchor view fitted on the GPU, blended for the camera and scored in one GPU pass, timed as a whole frame against the whole-mesh draw. Idea 27 never reached a frame time: it was tested on two small meshes, its fits ran on the CPU one view at a time, and its one small formula for every view fitted badly. |
-| 180 two layer prefetch onion | culling | PASS | 160, 165 | - | Two-layer inference on a copy of the onion cache of winners 160 and 165: layer 1 answers now as the winners do, layer 2 runs the network ahead of time for the zone the camera is about to enter. The winners keep the list of visible parts computed for one camera position and reuse it while the camera stays inside a small zone; the frame that leaves the zone pays for a network run. |
+| 180 two layer prefetch onion | culling | PASS | 160, 165 | 199 | Two-layer inference on a copy of the onion cache of winners 160 and 165: layer 1 answers now as the winners do, layer 2 runs the network ahead of time for the zone the camera is about to enter. The winners keep the list of visible parts computed for one camera position and reuse it while the camera stays inside a small zone; the frame that leaves the zone pays for a network run. |
 | 181 orientation trees | gradient | not run | 75 | - | One tree per camera-facing region of the same mesh: n regions of view directions, each tree holding only the triangles seen from its region, with direction-aware splits and real triangle cutting, picked by the nearest region. Winner 75 keeps many whole-mesh trees that differ only in the root plane and picks one per view. |
 | 182 gpu tracer remeasure | gradient | PASS | 81 | - | Idea 81's timing of the root-split trees moved to the GPU: a compute-shader tracer for our own trees, checked against the CPU tracer, on which each ray-tracing tree winner's trees are timed again. Every ray-tracing tree winner (09, 14, 47, 56, 59, 61, 62, 75, 81) was measured on the CPU. |
-| 183 curved occlusion statues | culling | PASS | 179 | 190 | Idea 179's curved occlusion field tried on four large statues with complex, self-hiding features (Lucy, Happy Buddha, Armadillo, Thai Statue): does the dragon pattern hold? Idea 179 rests on its 12-mesh gate and is conditionally good: its field skips 30.5 % of the triangles on dragon_res1, a mesh that hides much of itself, and 3.0 % on T500k_1. |
+| 183 curved occlusion statues | culling | PASS | 179 | 190, 197, 204 | Idea 179's curved occlusion field tried on four large statues with complex, self-hiding features (Lucy, Happy Buddha, Armadillo, Thai Statue): does the dragon pattern hold? Idea 179 rests on its 12-mesh gate and is conditionally good: its field skips 30.5 % of the triangles on dragon_res1, a mesh that hides much of itself, and 3.0 % on T500k_1. |
 | 184 refit or rebuild reset | culling | FAIL | 118 | 194 | Idea 118 rebuilt so the learned features reset when a subtree is rebuilt, with the tuned no-network rule as a gated-against arm. Idea 118's learned arm measured box growth against frame 0, so a node it rebuilt stayed marked and it rebuilt far too often. |
-| 185 splat cutoff matched quality | culling | FAIL | 33 | 193 | Idea 33 rebuilt so the depth cutoff is learned with twin-safe splits and compared with a pose table, a constant and a teleport at the same quality. Idea 33 lost on a test that even a perfect answer fails: its teleport comparison counted sort keys without matching quality. |
+| 185 splat cutoff matched quality | culling | FAIL | 33 | 193, 202 | Idea 33 rebuilt so the depth cutoff is learned with twin-safe splits and compared with a pose table, a constant and a teleport at the same quality. Idea 33 lost on a test that even a perfect answer fails: its teleport comparison counted sort keys without matching quality. |
 | 186 directional buckets clean gate0 | path | FAIL | 34 | - | Idea 34's Gate 0 measured again with separate rays for building, choosing and scoring, and a builder that no longer leaves fat leaves where no build ray passed. Idea 34 chose each direction's tree on the same rays it was built with, and its builder left leaves of up to 16 triangles wherever the sparse build rays missed. |
 | 187 mip residency headroom | culling | PASS | 113 | - | Idea 113 measured for room before any retry: an untimed count of the mip bytes a previous-frame plan misses against a plan that knows the view. Idea 113 never timed anything: its 2 % byte budget held every mip the scored views needed, so no plan could differ. |
 | 188 root bvh network picker | gradient | FAIL | 75 | 201, 207 | Winner 75's per-view tree picker replaced by a small network, tested where the nearest-view lookup leaves room: one small synthetic mesh. The gain so far is seen on one small synthetic mesh. |
@@ -630,13 +645,19 @@ graph LR
 | 190 curved statues turbo confirm | culling | PASS | 183 | - | Winner 183 timed again with the laptop in Turbo: the same tool, meshes, views, trained fields and commands; only the power mode changes. Winner 183's full run was recorded with the laptop in Silent mode. |
 | 191 root bvh time wider turbo confirm | gradient | PASS | 81 | - | Idea 81 re-timed with the laptop in Turbo: the same tool, 26 meshes, picks and commands; only the power mode changes. Winner 81's full run was recorded in the Performance power mode, not Turbo. |
 | 192 mip residency timed retry | culling | PASS | 113 | 195, 196 | Idea 113 tried again at a 1 % byte budget on fresh textures: first an untimed count, then, only if there is room, the timed stall. Idea 113 never timed anything because its budget held every needed mip. |
-| 193 splat cutoff tradeoff curve | culling | PASS | 185 | - | Idea 185's network and pose table compared with no quality bar: sort keys removed against picture quality at several margins. Idea 185 lost because its quality bar made the safety margin as wide as its single worst view. |
-| 194 growth rule small meshes | culling | FAIL | 184 | 205 | On small moving meshes, rebuild only the subtrees whose box has grown (no network), against the engine rule that rebuilds the whole tree; a tree up to 2 % worse is accepted. Idea 184's network lost, but its no-network growth rule was about 47 % faster than the engine rule on small meshes with a tree about 1 % worse. |
+| 193 splat cutoff tradeoff curve | culling | PASS | 185 | 202 | Idea 185's network and pose table compared with no quality bar: sort keys removed against picture quality at several margins. Idea 185 lost because its quality bar made the safety margin as wide as its single worst view. |
+| 194 growth rule small meshes | culling | FAIL | 184 | 203, 205 | On small moving meshes, rebuild only the subtrees whose box has grown (no network), against the engine rule that rebuilds the whole tree; a tree up to 2 % worse is accepted. Idea 184's network lost, but its no-network growth rule was about 47 % faster than the engine rule on small meshes with a tree about 1 % worse. |
 | 195 mip residency lookahead | culling | PASS | 192 | - | Idea 192's network with rules that cut its prefetch uploads: look-ahead voting on predicted views, hold, confident-only prefetch, averaged scores, level hysteresis, nearest level in place of a stall. A count first. Idea 192 has fewer stalls than previous-frame feedback but prefetches 4 to 5 times more bytes, so with upload time counted it is slower. |
-| 196 mip residency fair baseline | culling | FAIL | 192 | 206 | Idea 192 re-timed against a previous-frame feedback baseline written for speed, with identical decisions. In idea 192's timed run the plan step cost more for the feedback baseline than for the learned arm on the same code (64-bit scores with many ties). |
+| 196 mip residency fair baseline | culling | FAIL | 192 | 198, 206 | Idea 192 re-timed against a previous-frame feedback baseline written for speed, with identical decisions. In idea 192's timed run the plan step cost more for the feedback baseline than for the learned arm on the same code (64-bit scores with many ties). |
+| 197 curved surface traversal cutoff | culling | PASS | 183 | - | A count: a depth limit per screen tile for ray traversal, taken from winner 183's curved occlusion surface, against the unlimited closest-hit walk and against the same tile limit without the learned surface. The owner's idea: use the curved occlusion surface of ideas 27, 179 and 183 to cut ray traversal short behind the visible front. |
+| 198 motion aware prefetch | predictors | PASS | 196 | - | A count: a plain velocity guess and its gate for texture level prefetch, against feedback and the best possible, on new camera paths at five speeds; decides whether a motion-aware model has room. The owner's idea: prefetch that knows the camera's motion. |
+| 199 shaped velocity aware onion | culling | PASS | 180 | - | A count: winner 180's cached visibility answers with a shaped validity region (6 measured reaches per cached point, leave hysteresis, a momentum lead), against the 2 degree zone, evenly widened zones and winner 180's own rule. The owner's idea: a cached point's validity is not one radius but 6 reaches (toward, away, left, right, up, down in the view frame), tested with a plane form, with hysteresis and a momentum lead. |
 | 200 many copies shared onion | culling | PASS | 167 | 209 | Many copies of one mesh in a scene share one onion cache of per-part hide masks and one network; a count of the shared cache's hit rate and network calls against the number of copies. Ideas 167 and 171 gave every scene object its own cache. |
 | 201 rbf tree picker | gradient | FAIL | 188 | - | Idea 188's per-view tree picker with a radial basis network in place of the smooth network, on fresh held-out views. Idea 188's network lost to a nearest-view table on 7 of 9 meshes because the best plane changes sharply from view to view. |
-| 205 growth rule five percent | culling | PASS | 194 | - | Idea 194's no-network growth rule on small moving meshes with a 5 % tree-quality limit, its threshold calibrated on 32 paths, on freshly drawn meshes and new motion paths. Idea 194 was 68 % faster than the engine rule on small meshes but its tree was 4.9 % worse, against a 2 % limit; its threshold had been calibrated on only 4 motion paths. |
+| 202 convolutional splat cutoff | predictors | not run | 193, 185 | - | A small convolutional decoder with a learned per-tile margin for the splat depth cutoff, measured on idea 193's trade-off curve against idea 185's networks, the pose table and a constant. Idea 185's grid head predicted each screen tile's cutoff on its own and used one safety margin for all views. |
+| 203 graph network node decisions | predictors | not run | 194 | - | A count that decides whether a graph network for per-node rebuild decisions is built: the best possible picker against winner 205's growth rule. Plan 203 builds a small graph network over the 31-node top of the tree only if a best-possible arm is clearly ahead of the growth rule at the same tree quality. |
+| 204 sine field curved occlusion | culling | not run | 183 | - | A count: a small sine-activated field (with a planar term) for the visible/hidden boundary of cells, against winner 183's field at equal wrongly hidden pixels. One sine-activated network per mesh maps a cell centre and the camera to one value; cells above a margin are hidden. |
+| 205 growth rule five percent | culling | PASS | 194 | 214 | Idea 194's no-network growth rule on small moving meshes with a 5 % tree-quality limit, its threshold calibrated on 32 paths, on freshly drawn meshes and new motion paths. Idea 194 was 68 % faster than the engine rule on small meshes but its tree was 4.9 % worse, against a 2 % limit; its threshold had been calibrated on only 4 motion paths. |
 | 206 mip residency on demand | predictors | PASS | 196 | - | A count: texture level prefetch with the network run only when the camera has moved, plus level hysteresis, against the fair feedback baseline on new camera paths (coarse and slow). Idea 196 showed the learned texture prefetch loses in time because the network runs every view; idea 195 counted a hysteresis rule below feedback on bytes. |
 | 207 tree model picker | gradient | FAIL | 188 | 208 | Random forest and boosted trees as the per-view tree picker, trained on the pick itself, against the stored-view table on fresh held-out views. Ideas 188 and 201 tried to replace the stored-view table of winners 75 and 81 with smooth networks trained to predict costs, and lost. |
 | 208 picker view density | gradient | PASS | 207 | - | A measurement: how the per-view tree picker improves when stored views are allowed closer to the test views (13, 9, 6.5, 4 and 2 degrees), for the stored-view table and a random forest. In idea 207 every picker, the table included, stayed about 12 points short of the perfect pick on the main mesh, with test views at least 13 degrees from any stored view. |
@@ -644,6 +665,7 @@ graph LR
 | 211 shared cache non blocking batch | culling | PASS | 209 | 212 | A variant of winner 209: a frame's cache misses answered by one batched network call instead of up to 16 separate ones, timed on idea 209's 27 paths. On 3 to 6 of idea 209's 27 camera paths the shared hide-mask cache loses to live culling, and on those paths the network step takes 1.4 to 6.2 ms per frame. |
 | 212 batched cache mean frame | culling | PASS | 211, 209, 168 | 213 | Idea 211's batched shared hide-mask cache re-timed on 27 fresh camera paths, judged on mean frame time and the worst path against idea 209's arm, live culling and winner 168's tables. Idea 211 tied idea 209 on the median frame but removed its slow frames. |
 | 213 batched cache mixed scenes | culling | PASS | 212 | - | Winner 212's batched shared hide-mask cache timed on scenes with several different meshes (160 and 640 objects), with the two mixed-scene faults of decision 324 fixed. Ideas 209, 211 and 212 were gated on scenes with copies of one mesh. |
+| 214 growth rule longer motion | culling | not run | 205 | - | A measurement: winner 205's growth rule against the engine rule and never rebuilding on longer motion (400 frames; drift that never returns, and cycles of growing amplitude). Winner 205 was timed on 32-frame motion that returns to its start. |
 
 ## Failures by class
 

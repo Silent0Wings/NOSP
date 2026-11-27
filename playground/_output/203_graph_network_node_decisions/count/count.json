@@ -1,0 +1,410 @@
+{
+ "tau": 2.5,
+ "ratios": [
+  1.02,
+  1.05,
+  1.1,
+  1.2,
+  1.35,
+  1.5,
+  2.0,
+  3.0
+ ],
+ "meshes": [
+  {
+   "work_saved_pct": 60.33507779846159,
+   "sah_gain_pct": 0.04217796221810399,
+   "mesh": "C1_T100k_1",
+   "growth_sah_over_baseline": 1.0512907131020222,
+   "growth_nodes": 28471.0,
+   "oracles": {
+    "oracle_0": {
+     "ratio": 1.02,
+     "nodes_over_growth": 37.528959291911065,
+     "sah_over_growth": 0.894387436277977
+    },
+    "oracle_1": {
+     "ratio": 1.05,
+     "nodes_over_growth": 19.45112570685961,
+     "sah_over_growth": 0.9021751910723882
+    },
+    "oracle_2": {
+     "ratio": 1.1,
+     "nodes_over_growth": 10.124301921253204,
+     "sah_over_growth": 0.9152852257552464
+    },
+    "oracle_3": {
+     "ratio": 1.2,
+     "nodes_over_growth": 4.485897931228267,
+     "sah_over_growth": 0.9374842226970332
+    },
+    "oracle_4": {
+     "ratio": 1.35,
+     "nodes_over_growth": 1.9264514769414491,
+     "sah_over_growth": 0.9585540110242706
+    },
+    "oracle_5": {
+     "ratio": 1.5,
+     "nodes_over_growth": 1.0500158055565312,
+     "sah_over_growth": 0.9739499198819308
+    },
+    "oracle_6": {
+     "ratio": 2.0,
+     "nodes_over_growth": 0.39664922201538405,
+     "sah_over_growth": 0.999578220377819
+    },
+    "oracle_7": {
+     "ratio": 3.0,
+     "nodes_over_growth": 0.11566155034947842,
+     "sah_over_growth": 1.0118352977960507
+    }
+   }
+  },
+  {
+   "work_saved_pct": 0.0,
+   "sah_gain_pct": 0.0,
+   "mesh": "C1_T100k_2",
+   "growth_sah_over_baseline": 1.0313672433263383,
+   "growth_nodes": 3103.0,
+   "oracles": {
+    "oracle_0": {
+     "ratio": 1.02,
+     "nodes_over_growth": 283.86496938446663,
+     "sah_over_growth": 0.9060615742680697
+    },
+    "oracle_1": {
+     "ratio": 1.05,
+     "nodes_over_growth": 142.59426361585562,
+     "sah_over_growth": 0.9143304804151114
+    },
+    "oracle_2": {
+     "ratio": 1.1,
+     "nodes_over_growth": 70.62616822429906,
+     "sah_over_growth": 0.9288989989718833
+    },
+    "oracle_3": {
+     "ratio": 1.2,
+     "nodes_over_growth": 27.401869158878505,
+     "sah_over_growth": 0.9512744602794161
+    },
+    "oracle_4": {
+     "ratio": 1.35,
+     "nodes_over_growth": 9.593941347083467,
+     "sah_over_growth": 0.9753555185800201
+    },
+    "oracle_5": {
+     "ratio": 1.5,
+     "nodes_over_growth": 3.6090879793747987,
+     "sah_over_growth": 0.990528005512815
+    },
+    "oracle_6": {
+     "ratio": 2.0,
+     "nodes_over_growth": 0.3074444086368031,
+     "sah_over_growth": 1.0008475922803584
+    },
+    "oracle_7": {
+     "ratio": 3.0,
+     "nodes_over_growth": 0.0,
+     "sah_over_growth": 1.0018257258995238
+    }
+   }
+  },
+  {
+   "work_saved_pct": 0.0,
+   "sah_gain_pct": 0.0,
+   "mesh": "C1_T100k_3",
+   "growth_sah_over_baseline": 1.0570600219068833,
+   "growth_nodes": 23741.0,
+   "oracles": {
+    "oracle_0": {
+     "ratio": 1.02,
+     "nodes_over_growth": 41.50566530474706,
+     "sah_over_growth": 0.8844296644347627
+    },
+    "oracle_1": {
+     "ratio": 1.05,
+     "nodes_over_growth": 22.846004801819635,
+     "sah_over_growth": 0.8910088647155436
+    },
+    "oracle_2": {
+     "ratio": 1.1,
+     "nodes_over_growth": 11.508529548039258,
+     "sah_over_growth": 0.9043735741009739
+    },
+    "oracle_3": {
+     "ratio": 1.2,
+     "nodes_over_growth": 5.325217977338781,
+     "sah_over_growth": 0.9246371506292045
+    },
+    "oracle_4": {
+     "ratio": 1.35,
+     "nodes_over_growth": 2.3165410050124255,
+     "sah_over_growth": 0.952731356813411
+    },
+    "oracle_5": {
+     "ratio": 1.5,
+     "nodes_over_growth": 1.2986394844362075,
+     "sah_over_growth": 0.9712402960541298
+    },
+    "oracle_6": {
+     "ratio": 2.0,
+     "nodes_over_growth": 0.3362537382587086,
+     "sah_over_growth": 1.0085763408295685
+    },
+    "oracle_7": {
+     "ratio": 3.0,
+     "nodes_over_growth": 0.018196369150414893,
+     "sah_over_growth": 1.0278567384701984
+    }
+   }
+  },
+  {
+   "work_saved_pct": 39.14219474497682,
+   "sah_gain_pct": 0.6641401578364126,
+   "mesh": "C2_T100k_2",
+   "growth_sah_over_baseline": 1.0382868748753113,
+   "growth_nodes": 25880.0,
+   "oracles": {
+    "oracle_0": {
+     "ratio": 1.02,
+     "nodes_over_growth": 31.8112828438949,
+     "sah_over_growth": 0.8892767829818294
+    },
+    "oracle_1": {
+     "ratio": 1.05,
+     "nodes_over_growth": 16.81066460587326,
+     "sah_over_growth": 0.9004402940077646
+    },
+    "oracle_2": {
+     "ratio": 1.1,
+     "nodes_over_growth": 9.314760432766615,
+     "sah_over_growth": 0.9140382591010752
+    },
+    "oracle_3": {
+     "ratio": 1.2,
+     "nodes_over_growth": 3.734273570324575,
+     "sah_over_growth": 0.9430692397381214
+    },
+    "oracle_4": {
+     "ratio": 1.35,
+     "nodes_over_growth": 1.8903786707882535,
+     "sah_over_growth": 0.9643521429234524
+    },
+    "oracle_5": {
+     "ratio": 1.5,
+     "nodes_over_growth": 1.2261205564142195,
+     "sah_over_growth": 0.9755425198519145
+    },
+    "oracle_6": {
+     "ratio": 2.0,
+     "nodes_over_growth": 0.6085780525502318,
+     "sah_over_growth": 0.9933585984216359
+    },
+    "oracle_7": {
+     "ratio": 3.0,
+     "nodes_over_growth": 0.17925038639876353,
+     "sah_over_growth": 1.0150204260474525
+    }
+   }
+  },
+  {
+   "work_saved_pct": 35.77463112803427,
+   "sah_gain_pct": 0.3418209469525202,
+   "mesh": "C2_T100k_3",
+   "growth_sah_over_baseline": 1.0098137378057892,
+   "growth_nodes": 33616.0,
+   "oracles": {
+    "oracle_0": {
+     "ratio": 1.02,
+     "nodes_over_growth": 12.564195621132795,
+     "sah_over_growth": 0.9299939901085074
+    },
+    "oracle_1": {
+     "ratio": 1.05,
+     "nodes_over_growth": 7.8631603998096145,
+     "sah_over_growth": 0.9389948346883215
+    },
+    "oracle_2": {
+     "ratio": 1.1,
+     "nodes_over_growth": 4.947078772013327,
+     "sah_over_growth": 0.9542342828010845
+    },
+    "oracle_3": {
+     "ratio": 1.2,
+     "nodes_over_growth": 2.8288910042836743,
+     "sah_over_growth": 0.968739093480026
+    },
+    "oracle_4": {
+     "ratio": 1.35,
+     "nodes_over_growth": 1.8079485959067112,
+     "sah_over_growth": 0.9782330288796304
+    },
+    "oracle_5": {
+     "ratio": 1.5,
+     "nodes_over_growth": 1.254045692527368,
+     "sah_over_growth": 0.9879220936744685
+    },
+    "oracle_6": {
+     "ratio": 2.0,
+     "nodes_over_growth": 0.6422536887196573,
+     "sah_over_growth": 0.9965817905304748
+    },
+    "oracle_7": {
+     "ratio": 3.0,
+     "nodes_over_growth": 0.3107151356496906,
+     "sah_over_growth": 1.0000854802706294
+    }
+   }
+  },
+  {
+   "work_saved_pct": 48.25805979166285,
+   "sah_gain_pct": 2.0949942722952586,
+   "mesh": "C3_T100k_1",
+   "growth_sah_over_baseline": 1.0377028811667357,
+   "growth_nodes": 54623.0,
+   "oracles": {
+    "oracle_0": {
+     "ratio": 1.02,
+     "nodes_over_growth": 14.749739120883145,
+     "sah_over_growth": 0.9038093601739099
+    },
+    "oracle_1": {
+     "ratio": 1.05,
+     "nodes_over_growth": 8.856360873624663,
+     "sah_over_growth": 0.911245424084333
+    },
+    "oracle_2": {
+     "ratio": 1.1,
+     "nodes_over_growth": 4.981930688537796,
+     "sah_over_growth": 0.9231724140993952
+    },
+    "oracle_3": {
+     "ratio": 1.2,
+     "nodes_over_growth": 2.360415942002453,
+     "sah_over_growth": 0.947845960479218
+    },
+    "oracle_4": {
+     "ratio": 1.35,
+     "nodes_over_growth": 1.302345165955733,
+     "sah_over_growth": 0.9678580354503694
+    },
+    "oracle_5": {
+     "ratio": 1.5,
+     "nodes_over_growth": 0.8796843820368709,
+     "sah_over_growth": 0.9790500572770474
+    },
+    "oracle_6": {
+     "ratio": 2.0,
+     "nodes_over_growth": 0.5174194020833714,
+     "sah_over_growth": 0.9957164124167512
+    },
+    "oracle_7": {
+     "ratio": 3.0,
+     "nodes_over_growth": 0.2826465042198341,
+     "sah_over_growth": 1.0166936806122322
+    }
+   }
+  },
+  {
+   "work_saved_pct": 0.0,
+   "sah_gain_pct": 0.0,
+   "mesh": "C3_T100k_2",
+   "growth_sah_over_baseline": 1.0447185757829769,
+   "growth_nodes": 6932.0,
+   "oracles": {
+    "oracle_0": {
+     "ratio": 1.02,
+     "nodes_over_growth": 124.38315060588575,
+     "sah_over_growth": 0.8973659568256567
+    },
+    "oracle_1": {
+     "ratio": 1.05,
+     "nodes_over_growth": 58.03159261396422,
+     "sah_over_growth": 0.9080994221242547
+    },
+    "oracle_2": {
+     "ratio": 1.1,
+     "nodes_over_growth": 31.37276399307559,
+     "sah_over_growth": 0.9206164862098332
+    },
+    "oracle_3": {
+     "ratio": 1.2,
+     "nodes_over_growth": 12.578620888632429,
+     "sah_over_growth": 0.9456596698235206
+    },
+    "oracle_4": {
+     "ratio": 1.35,
+     "nodes_over_growth": 5.691431044431622,
+     "sah_over_growth": 0.9642263074211957
+    },
+    "oracle_5": {
+     "ratio": 1.5,
+     "nodes_over_growth": 2.9098384304673974,
+     "sah_over_growth": 0.9791913040279825
+    },
+    "oracle_6": {
+     "ratio": 2.0,
+     "nodes_over_growth": 1.0949221004039238,
+     "sah_over_growth": 0.9959776657553393
+    },
+    "oracle_7": {
+     "ratio": 3.0,
+     "nodes_over_growth": 0.09362377380265435,
+     "sah_over_growth": 1.0061179380248504
+    }
+   }
+  },
+  {
+   "work_saved_pct": 34.098785989505686,
+   "sah_gain_pct": 0.31864257779353755,
+   "mesh": "C3_T100k_3",
+   "growth_sah_over_baseline": 0.9898850724943711,
+   "growth_nodes": 51647.0,
+   "oracles": {
+    "oracle_0": {
+     "ratio": 1.02,
+     "nodes_over_growth": 11.220825991829148,
+     "sah_over_growth": 0.9465847645867169
+    },
+    "oracle_1": {
+     "ratio": 1.05,
+     "nodes_over_growth": 6.958255077739269,
+     "sah_over_growth": 0.9528647860073838
+    },
+    "oracle_2": {
+     "ratio": 1.1,
+     "nodes_over_growth": 3.991829147869189,
+     "sah_over_growth": 0.9626887605692586
+    },
+    "oracle_3": {
+     "ratio": 1.2,
+     "nodes_over_growth": 2.2480879818769726,
+     "sah_over_growth": 0.97435310868653
+    },
+    "oracle_4": {
+     "ratio": 1.35,
+     "nodes_over_growth": 1.4953627509826322,
+     "sah_over_growth": 0.985502185572931
+    },
+    "oracle_5": {
+     "ratio": 1.5,
+     "nodes_over_growth": 1.0981083121962554,
+     "sah_over_growth": 0.990721280115853
+    },
+    "oracle_6": {
+     "ratio": 2.0,
+     "nodes_over_growth": 0.6590121401049431,
+     "sah_over_growth": 0.9968135742220646
+    },
+    "oracle_7": {
+     "ratio": 3.0,
+     "nodes_over_growth": 0.37845373400197496,
+     "sah_over_growth": 1.0030050631007947
+    }
+   }
+  }
+ ],
+ "median_work_saved_pct": 34.93670855876998,
+ "median_sah_gain_pct": 0.18041027000582077,
+ "seconds": 163.4838376045227
+}

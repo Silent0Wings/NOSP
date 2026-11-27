@@ -1,0 +1,51 @@
+{
+  "_comment": "Idea 197, step 1 (the count): how many box and triangle tests per ray a per-tile depth limit from winner 183's curved occlusion surface removes. Untimed, CPU only, no network is trained. Plan: .ignore/implementation/plan_197_curved_surface_traversal_cutoff.md. Every pin left empty (configs/source_pins.json, tool_sha256, tool_source_sha256) makes the flow stop INCOMPLETE until the main session fills it. The limit formula below was fixed before any run.",
+  "status": "CODE WRITTEN, NOT COMPILED, NOT RUN. Tool: playground/197_curved_surface_traversal_cutoff/cpp/src/nosp_x197_count.cpp (built by the user with cpp/build_tool.bat). Audit and compile fixes applied 2026-11-27 (includes, namespaces, one tool pass per mesh and view set, straight-distance limit, quick run writes its summary, share check against idea 183).",
+  "gate": "COUNT RULE (stop rule, decided before the run). Weighted tests = 1.0 x box tests + 1.2 x triangle tests per ray. First the oracle: it must save at least 5 % of weighted tests (median over views, per mesh) on at least 4 of the 5 meshes, in one view set; otherwise NO GO. Then, in the view set with the most passing meshes, the cutoff at the declared pair (16 pixel tiles, margin 1 cell radius) must save at least 5 % on at least 4 of the 5 meshes, each mesh counted at the lowest of its 3 model seeds; then GO, else NO GO. GO maps to PASS, NO GO to FAIL. Hits lost, hits changed and visible cells wrongly skipped are reported, never a criterion. The sweep (tiles 8, 16, 32 pixels; margins 0.5, 1, 2 cell radii) is reported only. Stated as a count: at least 4 of 5 meshes.",
+  "gate_status": "COUNT RULE decided by a stand-in reader in the owner's absence, 2026-11-27",
+  "gate_quantifier_phrase": "at least 4 of 5 meshes",
+  "limit_formula": "per tile: the largest over the kept cells touching the tile of |centroid - eye| + r x (1 + margin); a tile touched by no kept cell gets 0. This form was fixed before any run (it replaces an earlier form with a cosine division, which was never smaller than this bound and was not run).",
+  "stop_rule": {"threshold_pct": 5.0, "meshes_needed": 4, "meshes_total": 5, "weights": {"box": 1.0, "tri": 1.2}},
+  "weights": {"box": 1.0, "tri": 1.2},
+  "tool": "build-variants/x197/bin/nosp_x197_count.exe",
+  "tool_source": "playground/197_curved_surface_traversal_cutoff/cpp/src/nosp_x197_count.cpp",
+  "tool_source_sha256": "607cd6d6a8adb55a6f2d0d621bc58f473e11473cdcbc30db6cad781b57748570",
+  "tool_sha256": "438bc5a54521d913d24b044af7c939e5d553886fb89714aaec31f350ebb94ac7",
+  "source_183": "playground/_output/183_curved_occlusion_statues/full",
+  "share_183": "playground/_output/183_curved_occlusion_statues/full/08_share",
+  "share_check": {"tolerance": 0.01, "note": "the median over held views of the hidden triangle share must match idea 183's record (methods.field.tri_share.median in 08_share/<mesh>_seed<S>/skip_share.json) within 1 percentage point, else the limits stage fails"},
+  "meshes": ["armadillo", "happy_buddha", "lucy_2m5", "thai_statue_2m5", "dragon_res1"],
+  "mesh_paths": {
+    "armadillo": "external/3d/stanford/converted/armadillo.obj.txt",
+    "happy_buddha": "external/3d/stanford/converted/happy_buddha.obj.txt",
+    "lucy_2m5": "external/3d/stanford/converted/lucy_2m5.obj.txt",
+    "thai_statue_2m5": "external/3d/stanford/converted/thai_statue_2m5.obj.txt",
+    "dragon_res1": "external/3d/dragon_res1.obj.txt"
+  },
+  "seeds": [1337, 2024, 7],
+  "viewsets": {
+    "held": {"fov_scale": 1.0, "note": "183's held views as they are"},
+    "wide": {"fov_scale": 2.0, "note": "the same held positions, field of view doubled (capped at 120 degrees in the tool)"}
+  },
+  "res": 256,
+  "declared": {"tiles": 16, "margin": 1.0, "note": "tile 16 pixels on the 256 grid; margin in cell radii"},
+  "sweep": {"seed": 1337, "tiles": [32, 16, 8], "margins": [0.5, 1.0, 2.0], "note": "reported only; tiles 32, 16, 8 are 8, 16 and 32 pixel tiles"},
+  "bucket": 4,
+  "threads": 8,
+  "oracle_eps": 0.0001,
+  "control_arm": {
+    "label": "control_all_cells",
+    "description": "the same per-tile limit with NO learned surface: every cell of the mesh is treated as kept; at the declared pair, 16 pixel tiles and margin 1 cell radius; one per mesh and view set, no seed",
+    "tiles": 16,
+    "margin": 1.0,
+    "added": "2026-11-27, after the first full count, decided in the owner's absence; reported beside the count rule, never part of it; the rule and its gate are unchanged"
+  },
+  "quick": {"meshes": ["armadillo"], "seeds": [1337], "viewsets": ["held"], "res": 64, "views": 6},
+  "stages": {
+    "source": {"timeout_seconds": 900},
+    "tool": {"timeout_seconds": 1800, "estimate_seconds": 900},
+    "limits": {"timeout_seconds": 1800, "estimate_seconds": 900},
+    "count": {"timeout_seconds": 1800, "estimate_seconds": 900},
+    "summary": {"timeout_seconds": 600}
+  }
+}
