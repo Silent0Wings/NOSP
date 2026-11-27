@@ -22,6 +22,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace nosp::features {
@@ -138,5 +139,29 @@ private:
     struct Impl;
     std::unique_ptr<Impl> impl_;
 };
+
+namespace detail {
+
+/// A mask file as the port reads it (exposed for tests/features/same_answers_183.cpp): K stored views, U units, words per
+/// row, the rig's centre and radius, the rho weight, K x 3 anchors and K x words bits (row k, bit u = draw unit u).
+struct MaskFile183 {
+    std::uint32_t k = 0, units = 0, words = 0;
+    Vector3 centre{};
+    float radius = 1.0f, rhoWeight = 0.0f;
+    std::vector<float> anchors;
+    std::vector<std::uint32_t> bits;
+};
+
+/// The port's mask reader (the "X179MSK1" magic, the CRC, the sizes). Throws std::runtime_error with the reason.
+[[nodiscard]] MaskFile183 ReadMaskFile183(const std::string& path, const std::string& name);
+
+/// The port's widening at load (WidenRows): each row becomes the union of the rows of its k nearest stored views.
+void WidenMaskFile183(MaskFile183& mask, std::uint32_t k);
+
+/// Every stored view ranked for row \p row by the widening's distance, nearest first, ties to the lower index (the view
+/// itself included). The first k entries are the views WidenMaskFile183 with k unites into that row.
+[[nodiscard]] std::vector<std::pair<double, std::uint32_t>> RankedNeighbours183(const MaskFile183& mask, std::uint32_t row);
+
+} // namespace detail
 
 } // namespace nosp::features

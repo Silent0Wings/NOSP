@@ -1444,12 +1444,14 @@ def test_watchdog_expiry_keeps_its_reason_and_never_raises() -> None:
         out.mkdir()
         exits: List[int] = []
         with mock.patch.object(T.os, "_exit", lambda code: exits.append(code)):
+            (out / "progress.json.4242.tmp").write_text("{}", encoding="utf-8")  # a write the kill cut short
             sess = T.Session("09", out, MESH, {}, {})
             sess.expire("train", 1.0)
             assert exits == [T.EXIT_FAILED], exits
             assert sess.expired == "train" and sess.status == "failed"
             written = json.loads((out / "session.json").read_text(encoding="utf-8"))
             assert written["status"] == "failed" and written["error"] == T.stage_fail_text("train"), written
+            assert not list(out.glob("*.tmp")), "a temporary file was left behind"
             # a second session whose log the main thread has closed: the timer thread must end quietly
             closed = T.Session("09", out, MESH, {}, {})
             closed.log_file.close()
@@ -1463,6 +1465,104 @@ def test_watchdog_expiry_keeps_its_reason_and_never_raises() -> None:
             assert exits == [T.EXIT_FAILED, T.EXIT_FAILED], exits
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+
+def load_direct_runner():
+    """tools/sessions/train_session.py (the direct runner, no guard) under its own module name."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("train_session_direct", RUNNER)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def run_direct_main(T, root: Path, stage_fn: Callable[..., None]):
+    """The direct runner's main() on one fake stage. No GPU (resolve_device is faked), no job object, no signal handlers,
+    and no wait for an expiry (wait_for_expiry is patched). Returns (exit code, session.json)."""
+    import types
+    from unittest import mock
+
+    fake_mod = types.SimpleNamespace(
+        settings=lambda idea, quick, seeds: {"quick": True},
+        stages=lambda idea, settings: [types.SimpleNamespace(name="train", fn=stage_fn)],
+        expected_files=lambda idea, sess: [])
+    gpu = types.ModuleType("gpu_train")
+    gpu.resolve_device = lambda name: {"device": "cuda", "device_name": "fake", "torch_build": "fake", "cpu_fallback": False}
+    out = root / "session"
+    with mock.patch.dict(sys.modules, {"gpu_train": gpu}), \
+            mock.patch.object(T, "load_idea_module", lambda idea: fake_mod), \
+            mock.patch.object(T, "_bind_children_to_runner", lambda: False), \
+            mock.patch.object(T.signal, "signal", lambda *a: None), \
+            mock.patch.object(T.Session, "wait_for_expiry", lambda self, seconds=60.0: None):
+        code = T.main(["--idea", "09", "--mesh", str(MESH), "--out", str(out), "--quick"])
+    return code, read_json(out / "session.json")
+
+
+def test_watchdog_main_failure_keeps_expiry_reason() -> None:
+    """A stage that fails after its watchdog expired keeps the expiry's reason and status in session.json (not its own error)."""
+    T = load_direct_runner()
+
+    def failing(sess) -> None:
+        sess.expired = "train"   # what expire() sets first; the child's failure is the consequence
+        sess.status, sess.error = "failed", T.stage_fail_text("train")
+        raise T.StageFailed("command failed with exit 1: tool.exe")
+
+    def body(root: Path) -> None:
+        code, session = run_direct_main(T, root, failing)
+        assert code == T.EXIT_FAILED, code
+        assert session["status"] == "failed" and session["error"] == "stage train exceeded its time limit", session
+    with_temp(body)
+
+
+def test_watchdog_cancelled_branch_does_not_overwrite_expiry() -> None:
+    """The Cancelled branch leaves an expiry in progress with its own status, error and reason."""
+    T = load_direct_runner()
+
+    def cancelled(sess) -> None:
+        sess.expired = "train"
+        sess.status, sess.error = "failed", T.stage_fail_text("train")
+        raise T.Cancelled()
+
+    def body(root: Path) -> None:
+        code, session = run_direct_main(T, root, cancelled)
+        assert code == T.EXIT_CANCELLED, code
+        assert session["status"] == "failed" and session["error"] == "stage train exceeded its time limit", session
+    with_temp(body)
+
+
+def test_stage_watchdog_cancel_reports_a_fired_expiry() -> None:
+    """cancel() returns True once the watchdog has fired, False when it was stopped before its limit."""
+    sys.path.insert(0, str(SANDBOX))
+    import train_session as T  # type: ignore
+
+    fired = T.StageWatchdog(0.02, lambda: None).start()
+    time.sleep(0.3)
+    assert fired.cancel() is True
+    idle = T.StageWatchdog(10.0, lambda: None).start()
+    assert idle.cancel() is False
+
+
+def test_watchdog_wait_for_expiry_waits_once() -> None:
+    """The first call waits its time; the second returns at once (the fired path and the run's finally both call it)."""
+    import shutil as _shutil
+    sys.path.insert(0, str(SANDBOX))
+    import train_session as T  # type: ignore
+
+    work = Path(tempfile.mkdtemp(prefix="watchdog_wait_"))
+    try:
+        out = work / "session"
+        out.mkdir()
+        sess = T.Session("09", out, MESH, {}, {})
+        t0 = time.time()
+        sess.wait_for_expiry(0.2)
+        assert time.time() - t0 >= 0.15, "the first call did not wait"
+        t1 = time.time()
+        sess.wait_for_expiry()
+        assert time.time() - t1 < 0.5, "the second call waited again"
+        sess.log_file.close()
+    finally:
+        _shutil.rmtree(work, ignore_errors=True)
 
 
 def main() -> int:

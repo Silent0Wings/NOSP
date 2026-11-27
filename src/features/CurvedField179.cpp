@@ -578,26 +578,36 @@ int ReadWidenedK(const std::string& path) {
 /// Widens a stored mask at load (idea 183's rule, the union the flow bakes): each stored view's row becomes the union of the
 /// rows of its k nearest stored views, by the field's distance |omega - omega_i|^2 + (rho_weight (rho - rho_i))^2, ties to the
 /// lower index, the view itself included. k = 1 leaves the mask as it is. Double arithmetic, as the tool's numpy.
-void WidenRows(WidenedMask& m, std::uint32_t k) {
-    if (k <= 1) return;
-    const std::uint32_t K = m.K, W = m.words;
-    k = std::min(k, K);
-    std::vector<double> ox(K), oy(K), oz(K), orho(K);
-    for (std::uint32_t i = 0; i < K; ++i) {
+/// The omega and rho of every stored view of a mask (the widening's inputs, in double as the tool's numpy).
+void StoredViewTerms(const WidenedMask& m, std::vector<double>& ox, std::vector<double>& oy, std::vector<double>& oz,
+                     std::vector<double>& orho) {
+    for (std::uint32_t i = 0; i < m.K; ++i) {
         const ViewTerms t = TermsOf(m.centre, m.radius, V3{ m.anchors[3 * i], m.anchors[3 * i + 1], m.anchors[3 * i + 2] });
         ox[i] = t.omega[0];
         oy[i] = t.omega[1];
         oz[i] = t.omega[2];
         orho[i] = t.rho;
     }
+}
+
+/// The widening's distance between stored views i and j: |omega_i - omega_j|^2 + (rho_weight (rho_j - rho_i))^2.
+double ViewDistance(const std::vector<double>& ox, const std::vector<double>& oy, const std::vector<double>& oz,
+                    const std::vector<double>& orho, double rw, std::uint32_t i, std::uint32_t j) {
+    const double dx = ox[i] - ox[j], dy = oy[i] - oy[j], dz = oz[i] - oz[j], dr = rw * (orho[j] - orho[i]);
+    return dx * dx + dy * dy + dz * dz + dr * dr;
+}
+
+void WidenRows(WidenedMask& m, std::uint32_t k) {
+    if (k <= 1) return;
+    const std::uint32_t K = m.K, W = m.words;
+    k = std::min(k, K);
+    std::vector<double> ox(K), oy(K), oz(K), orho(K);
+    StoredViewTerms(m, ox, oy, oz, orho);
     const double rw = double(m.rhoWeight);
     std::vector<std::uint32_t> bits(std::size_t{ K } * W, 0u);
     std::vector<std::pair<double, std::uint32_t>> byDistance(K);
     for (std::uint32_t i = 0; i < K; ++i) {
-        for (std::uint32_t j = 0; j < K; ++j) {
-            const double dx = ox[i] - ox[j], dy = oy[i] - oy[j], dz = oz[i] - oz[j], dr = rw * (orho[j] - orho[i]);
-            byDistance[j] = { dx * dx + dy * dy + dz * dz + dr * dr, j };
-        }
+        for (std::uint32_t j = 0; j < K; ++j) byDistance[j] = { ViewDistance(ox, oy, oz, orho, rw, i, j), j };
         std::partial_sort(byDistance.begin(), byDistance.begin() + k, byDistance.end());
         std::uint32_t* row = bits.data() + std::size_t{ i } * W;
         for (std::uint32_t n = 0; n < k; ++n) {
@@ -725,6 +735,61 @@ unsigned int MakeCompute(const char* body, const char* defines) {
 }
 
 } // namespace
+
+namespace detail {
+
+namespace {
+
+/// The port's WidenedMask from the exposed mask (the same fields; the derived ones are rebuilt where they are used).
+WidenedMask AsWidened(const MaskFile183& f) {
+    WidenedMask m;
+    m.K = f.k;
+    m.U = f.units;
+    m.words = f.words;
+    m.centre = V3{ f.centre.x, f.centre.y, f.centre.z };
+    m.radius = f.radius;
+    m.rhoWeight = f.rhoWeight;
+    m.anchors = f.anchors;
+    m.bits = f.bits;
+    return m;
+}
+
+} // namespace
+
+MaskFile183 ReadMaskFile183(const std::string& path, const std::string& name) {
+    const WidenedMask m = ParseMask(ReadAll(path), name);
+    MaskFile183 out;
+    out.k = m.K;
+    out.units = m.U;
+    out.words = m.words;
+    out.centre = Vector3{ m.centre.x, m.centre.y, m.centre.z };
+    out.radius = m.radius;
+    out.rhoWeight = m.rhoWeight;
+    out.anchors = m.anchors;
+    out.bits = m.bits;
+    return out;
+}
+
+void WidenMaskFile183(MaskFile183& mask, std::uint32_t k) {
+    WidenedMask m = AsWidened(mask);
+    WidenRows(m, k);
+    mask.bits = std::move(m.bits);
+}
+
+std::vector<std::pair<double, std::uint32_t>> RankedNeighbours183(const MaskFile183& mask, std::uint32_t row) {
+    const WidenedMask m = AsWidened(mask);
+    const std::uint32_t K = m.K;
+    if (row >= K) throw std::out_of_range("RankedNeighbours183: no stored view " + std::to_string(row));
+    std::vector<double> ox(K), oy(K), oz(K), orho(K);
+    StoredViewTerms(m, ox, oy, oz, orho);
+    const double rw = double(m.rhoWeight);
+    std::vector<std::pair<double, std::uint32_t>> ranked(K);
+    for (std::uint32_t j = 0; j < K; ++j) ranked[j] = { ViewDistance(ox, oy, oz, orho, rw, row, j), j };
+    std::sort(ranked.begin(), ranked.end());
+    return ranked;
+}
+
+} // namespace detail
 
 // ---- the private state ------------------------------------------------------------------------------------------
 

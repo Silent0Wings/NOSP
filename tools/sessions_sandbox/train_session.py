@@ -107,6 +107,7 @@ def write_json_atomic(path: Path, obj: Any) -> None:
         except OSError:
             time.sleep(0.05)
     path.write_text(json.dumps(obj, indent=2, default=str), encoding="utf-8")
+    tmp.unlink(missing_ok=True)  # the fallback wrote the file itself: the temporary name is not needed any more
 
 
 # -- windows job object: the children die with the runner -----------------------------------------------
@@ -231,6 +232,7 @@ class Session:
         self.log_file = open(out / "log.txt", "a", encoding="utf-8", errors="replace", buffering=1)
         self.info: Dict[str, Any] = {}
         self.expected: List[str] = []
+        self._expiry_waited = False
 
     # logging -------------------------------------------------------------------------------------------------
     def log(self, text: str) -> None:
@@ -291,7 +293,10 @@ class Session:
         for proc in list(self.children):
             if proc.poll() is None:
                 if os.name == "nt":
-                    subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
+                    try:
+                        subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True, timeout=10)
+                    except subprocess.TimeoutExpired:
+                        pass  # a stuck taskkill must not hold the expiry: expire's last-resort timer ends the process
                 else:
                     proc.kill()
 
@@ -299,6 +304,9 @@ class Session:
         """The watchdog's timer thread calls this when an in-process stage passes its limit: the child tools are stopped, the
         session is written as failed, and the runner ends with EXIT_FAILED (os._exit: the stage may be inside a native call
         that no exception can reach). The state files are written here because the main thread's own `finally` does not run."""
+        last_resort = threading.Timer(30.0, os._exit, [EXIT_FAILED])  # if the steps below hang, the process still ends
+        last_resort.daemon = True
+        last_resort.start()
         msg = stage_fail_text(stage_name)
         # the flag and the reason first: the main thread (whose child was just killed) keeps this reason
         self.expired = stage_name
@@ -311,15 +319,23 @@ class Session:
             self.write_session()
             self.log_file.close()
             shutil.rmtree(self.out / G.TMP_NAME, ignore_errors=True)
+            for leftover in self.out.glob("*.tmp"):  # temporary files of a write_json_atomic the kill cut short
+                if leftover.is_file():
+                    leftover.unlink(missing_ok=True)
         except BaseException:  # noqa: BLE001 - the state is written or the main thread has closed the log: exit anyway
             pass
         finally:
+            last_resort.cancel()
             os._exit(EXIT_FAILED)
 
-    def wait_for_expiry(self) -> None:
+    def wait_for_expiry(self, seconds: float = 60.0) -> None:
         """The main thread's wait when the watchdog has expired the stage: its timer thread ends the process (os._exit) within
-        moments, so the main thread writes nothing more and does not close the log under it."""
-        threading.Event().wait(60.0)
+        moments, so the main thread writes nothing more and does not close the log under it. Waits once: the fired path and the
+        run's finally both call it, and the second call returns at once."""
+        if self._expiry_waited:
+            return
+        self._expiry_waited = True
+        threading.Event().wait(seconds)
 
     def run(self, cmd: Sequence[Any], *, ok_codes: Sequence[int] = (0,), cwd: Optional[Path] = None,
             env: Optional[Dict[str, str]] = None, timeout: Optional[float] = None) -> str:
@@ -604,8 +620,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         sess.stage_name = "done"
         sess.last_line = "done"
     except Cancelled:
-        sess.status, code = "cancelled", EXIT_CANCELLED
-        sess.error = "cancelled by the user"
+        if sess.expired is None:  # an expiry in progress keeps its own reason and status
+            sess.status, sess.error = "cancelled", "cancelled by the user"
+        code = EXIT_CANCELLED
         sess.kill_children()
         sess.log("cancelled")
     except BaseException as exc:  # noqa: BLE001 - every failure must end in a written status
