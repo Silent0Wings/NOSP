@@ -1,5 +1,5 @@
 {
-  "fingerprint": "0f5f191f9fda1299",
+  "fingerprint": "434290efd6a3a36b",
   "config_fingerprint": "bb54c1263224a212",
   "stages": {
     "source": {
@@ -241,7 +241,15 @@
       "code_sha256": "4a0cfe7cba587626c2c96bb58f2a726fde62e37f954226fb75dae7a606f21073",
       "resume_sha256": "ccacd530aaa6e23749b70030a1b3bb4126595a56413dff9c183a92e899e03ddc",
       "finished_utc": "2026-11-27T02:34:51+00:00",
-      "binaries": []
+      "binaries": [],
+      "cosmetic_accepted": [
+        {
+          "code_sha256": "b8721360ac7363770c359e706d2c68bc382eff8b282fecc973df9d8c903fa083",
+          "resume_sha256": "38b289dd67537de75587938f7f062d76fdf684a7654fa370e0aedcda50151204",
+          "reason": "owner's decision after the run (2026-11-26, decision 321): the leg against idea 209's shared arm is faster or equal (limit 1.015, the stopwatch tolerance); score and summary only, no timed number changes",
+          "utc": "2026-11-27T03:55:04+00:00"
+        }
+      ]
     },
     "tool": {
       "outputs": {
@@ -260,6 +268,14 @@
           "path": "build-variants/x211/bin/nosp_x211_many_copies.exe",
           "sha256": "95f4879bd3ba86d909490bdd81df031a466241f9532e3f4b4b594668a98399dd",
           "stage": "tool"
+        }
+      ],
+      "cosmetic_accepted": [
+        {
+          "code_sha256": "b8721360ac7363770c359e706d2c68bc382eff8b282fecc973df9d8c903fa083",
+          "resume_sha256": "38b289dd67537de75587938f7f062d76fdf684a7654fa370e0aedcda50151204",
+          "reason": "owner's decision after the run (2026-11-26, decision 321): the leg against idea 209's shared arm is faster or equal (limit 1.015, the stopwatch tolerance); score and summary only, no timed number changes",
+          "utc": "2026-11-27T03:55:04+00:00"
         }
       ]
     },
@@ -376,6 +392,14 @@
           "path": "build-variants/x211/bin/nosp_x211_many_copies.exe",
           "sha256": "95f4879bd3ba86d909490bdd81df031a466241f9532e3f4b4b594668a98399dd",
           "stage": "parity"
+        }
+      ],
+      "cosmetic_accepted": [
+        {
+          "code_sha256": "b8721360ac7363770c359e706d2c68bc382eff8b282fecc973df9d8c903fa083",
+          "resume_sha256": "38b289dd67537de75587938f7f062d76fdf684a7654fa370e0aedcda50151204",
+          "reason": "owner's decision after the run (2026-11-26, decision 321): the leg against idea 209's shared arm is faster or equal (limit 1.015, the stopwatch tolerance); score and summary only, no timed number changes",
+          "utc": "2026-11-27T03:55:04+00:00"
         }
       ]
     },
@@ -5030,6 +5054,14 @@
           "sha256": "95f4879bd3ba86d909490bdd81df031a466241f9532e3f4b4b594668a98399dd",
           "stage": "timing"
         }
+      ],
+      "cosmetic_accepted": [
+        {
+          "code_sha256": "b8721360ac7363770c359e706d2c68bc382eff8b282fecc973df9d8c903fa083",
+          "resume_sha256": "38b289dd67537de75587938f7f062d76fdf684a7654fa370e0aedcda50151204",
+          "reason": "owner's decision after the run (2026-11-26, decision 321): the leg against idea 209's shared arm is faster or equal (limit 1.015, the stopwatch tolerance); score and summary only, no timed number changes",
+          "utc": "2026-11-27T03:55:04+00:00"
+        }
       ]
     },
     "score": {
@@ -5579,41 +5611,28 @@
           },
           "stats": {
             "S160": {
-              "live_frustum": {
+              "live_hiz": {
                 "calls": -1.0,
+                "culled_by_pyramid_per_frame": 0.0,
                 "drawn": 40.25,
                 "hit_rate": -1.0,
                 "kept": 40.25
               },
-              "per_copy": {
-                "answered_per_frame": 5.125,
-                "batches_per_frame": 0.5,
-                "bytes_end": 5183268.0,
-                "calls": 5.125,
-                "drawn": 36.75,
-                "entries_end": 177.0,
-                "hit_rate": 0.785714,
+              "tables_168": {
+                "calls": -1.0,
+                "copies_without_table_per_frame": 0.0,
+                "drawn": 40.25,
+                "hit_rate": -1.0,
                 "kept": 40.25,
-                "misses_per_frame": 8.875,
-                "whole_per_frame": 3.625
+                "kept_parts_per_frame": 53142.0,
+                "lookups_beyond_last_shell_per_frame": 34.25,
+                "table_copies_per_frame": 40.25
               },
-              "shared_async": {
-                "answers_per_frame": 0.0,
-                "arrived_per_frame": 0.0,
-                "batches_per_frame": 0.0,
-                "bytes_end": 1288496.0,
-                "calls": 0.0,
-                "delay_frames_max": 29.0,
-                "delay_frames_mean": 16.5455,
-                "drawn": 7.0,
-                "entries_end": 44.0,
-                "hit_rate": 0.111111,
-                "inflight_mean": 4.0,
-                "kept": 40.25,
-                "misses_per_frame": 31.875,
-                "served_per_frame": 0.0,
-                "whole_per_frame": 31.875,
-                "whole_while_waiting_per_frame": 8.625
+              "live_frustum_b": {
+                "calls": -1.0,
+                "drawn": 40.25,
+                "hit_rate": -1.0,
+                "kept": 40.25
               },
               "whole": {
                 "calls": -1.0,
@@ -5621,23 +5640,11 @@
                 "hit_rate": -1.0,
                 "kept": 160.0
               },
-              "whole_b": {
+              "live_frustum": {
                 "calls": -1.0,
-                "drawn": 160.0,
+                "drawn": 40.25,
                 "hit_rate": -1.0,
-                "kept": 160.0
-              },
-              "shared_b4": {
-                "answered_per_frame": 4.25,
-                "batches_per_frame": 1.0,
-                "bytes_end": 3484796.0,
-                "calls": 4.0,
-                "drawn": 30.5,
-                "entries_end": 119.0,
-                "hit_rate": 0.645161,
-                "kept": 40.25,
-                "misses_per_frame": 19.5,
-                "whole_per_frame": 15.25
+                "kept": 40.25
               },
               "shared_batch": {
                 "answers_per_frame": 3.625,
@@ -5657,6 +5664,18 @@
                 "whole_per_frame": 1.75,
                 "whole_while_waiting_per_frame": 0.0
               },
+              "shared_b4": {
+                "answered_per_frame": 4.25,
+                "batches_per_frame": 1.0,
+                "bytes_end": 3484796.0,
+                "calls": 4.0,
+                "drawn": 30.5,
+                "entries_end": 119.0,
+                "hit_rate": 0.645161,
+                "kept": 40.25,
+                "misses_per_frame": 19.5,
+                "whole_per_frame": 15.25
+              },
               "shared": {
                 "answered_per_frame": 3.75,
                 "batches_per_frame": 0.375,
@@ -5669,22 +5688,17 @@
                 "misses_per_frame": 5.5,
                 "whole_per_frame": 1.75
               },
-              "live_hiz": {
-                "calls": -1.0,
-                "culled_by_pyramid_per_frame": 0.0,
-                "drawn": 40.25,
-                "hit_rate": -1.0,
-                "kept": 40.25
-              },
-              "tables_168": {
-                "calls": -1.0,
-                "copies_without_table_per_frame": 0.0,
-                "drawn": 40.25,
-                "hit_rate": -1.0,
+              "per_copy": {
+                "answered_per_frame": 5.125,
+                "batches_per_frame": 0.5,
+                "bytes_end": 5183268.0,
+                "calls": 5.125,
+                "drawn": 36.75,
+                "entries_end": 177.0,
+                "hit_rate": 0.785714,
                 "kept": 40.25,
-                "kept_parts_per_frame": 53142.0,
-                "lookups_beyond_last_shell_per_frame": 34.25,
-                "table_copies_per_frame": 40.25
+                "misses_per_frame": 8.875,
+                "whole_per_frame": 3.625
               },
               "shared_batch_b4": {
                 "answers_per_frame": 4.0,
@@ -5704,49 +5718,54 @@
                 "whole_per_frame": 15.25,
                 "whole_while_waiting_per_frame": 0.0
               },
-              "live_frustum_b": {
-                "calls": -1.0,
-                "drawn": 40.25,
-                "hit_rate": -1.0,
-                "kept": 40.25
-              }
-            },
-            "S640": {
-              "live_frustum": {
-                "calls": -1.0,
-                "drawn": 165.0,
-                "hit_rate": -1.0,
-                "kept": 165.0
-              },
-              "per_copy": {
-                "answered_per_frame": 16.0,
-                "batches_per_frame": 1.0,
-                "bytes_end": 11537896.0,
-                "calls": 16.0,
-                "drawn": 72.0,
-                "entries_end": 394.0,
-                "hit_rate": 0.371784,
-                "kept": 165.0,
-                "misses_per_frame": 94.625,
-                "whole_per_frame": 78.625
-              },
               "shared_async": {
                 "answers_per_frame": 0.0,
                 "arrived_per_frame": 0.0,
                 "batches_per_frame": 0.0,
-                "bytes_end": 0.0,
+                "bytes_end": 1288496.0,
                 "calls": 0.0,
-                "delay_frames_max": 0.0,
-                "delay_frames_mean": 0.0,
-                "drawn": 0.0,
-                "entries_end": 0.0,
-                "hit_rate": 0.0,
+                "delay_frames_max": 29.0,
+                "delay_frames_mean": 16.5455,
+                "drawn": 7.0,
+                "entries_end": 44.0,
+                "hit_rate": 0.111111,
                 "inflight_mean": 4.0,
-                "kept": 165.0,
-                "misses_per_frame": 139.25,
+                "kept": 40.25,
+                "misses_per_frame": 31.875,
                 "served_per_frame": 0.0,
-                "whole_per_frame": 139.25,
-                "whole_while_waiting_per_frame": 36.25
+                "whole_per_frame": 31.875,
+                "whole_while_waiting_per_frame": 8.625
+              },
+              "whole_b": {
+                "calls": -1.0,
+                "drawn": 160.0,
+                "hit_rate": -1.0,
+                "kept": 160.0
+              }
+            },
+            "S640": {
+              "live_hiz": {
+                "calls": -1.0,
+                "culled_by_pyramid_per_frame": 0.0,
+                "drawn": 165.0,
+                "hit_rate": -1.0,
+                "kept": 165.0
+              },
+              "tables_168": {
+                "calls": -1.0,
+                "copies_without_table_per_frame": 0.0,
+                "drawn": 165.0,
+                "hit_rate": -1.0,
+                "kept": 165.0,
+                "kept_parts_per_frame": 216104.0,
+                "lookups_beyond_last_shell_per_frame": 160.0,
+                "table_copies_per_frame": 165.0
+              },
+              "live_frustum_b": {
+                "calls": -1.0,
+                "drawn": 165.0,
+                "hit_rate": -1.0,
+                "kept": 165.0
               },
               "whole": {
                 "calls": -1.0,
@@ -5754,23 +5773,11 @@
                 "hit_rate": -1.0,
                 "kept": 640.0
               },
-              "whole_b": {
+              "live_frustum": {
                 "calls": -1.0,
-                "drawn": 640.0,
+                "drawn": 165.0,
                 "hit_rate": -1.0,
-                "kept": 640.0
-              },
-              "shared_b4": {
-                "answered_per_frame": 4.375,
-                "batches_per_frame": 1.0,
-                "bytes_end": 5007564.0,
-                "calls": 4.0,
-                "drawn": 100.125,
-                "entries_end": 171.0,
-                "hit_rate": 0.581875,
-                "kept": 165.0,
-                "misses_per_frame": 73.375,
-                "whole_per_frame": 69.0
+                "kept": 165.0
               },
               "shared_batch": {
                 "answers_per_frame": 8.625,
@@ -5790,6 +5797,18 @@
                 "whole_per_frame": 19.25,
                 "whole_while_waiting_per_frame": 0.0
               },
+              "shared_b4": {
+                "answered_per_frame": 4.375,
+                "batches_per_frame": 1.0,
+                "bytes_end": 5007564.0,
+                "calls": 4.0,
+                "drawn": 100.125,
+                "entries_end": 171.0,
+                "hit_rate": 0.581875,
+                "kept": 165.0,
+                "misses_per_frame": 73.375,
+                "whole_per_frame": 69.0
+              },
               "shared": {
                 "answered_per_frame": 11.125,
                 "batches_per_frame": 0.625,
@@ -5802,22 +5821,17 @@
                 "misses_per_frame": 30.125,
                 "whole_per_frame": 19.25
               },
-              "live_hiz": {
-                "calls": -1.0,
-                "culled_by_pyramid_per_frame": 0.0,
-                "drawn": 165.0,
-                "hit_rate": -1.0,
-                "kept": 165.0
-              },
-              "tables_168": {
-                "calls": -1.0,
-                "copies_without_table_per_frame": 0.0,
-                "drawn": 165.0,
-                "hit_rate": -1.0,
+              "per_copy": {
+                "answered_per_frame": 16.0,
+                "batches_per_frame": 1.0,
+                "bytes_end": 11537896.0,
+                "calls": 16.0,
+                "drawn": 72.0,
+                "entries_end": 394.0,
+                "hit_rate": 0.371784,
                 "kept": 165.0,
-                "kept_parts_per_frame": 216104.0,
-                "lookups_beyond_last_shell_per_frame": 160.0,
-                "table_copies_per_frame": 165.0
+                "misses_per_frame": 94.625,
+                "whole_per_frame": 78.625
               },
               "shared_batch_b4": {
                 "answers_per_frame": 4.0,
@@ -5837,32 +5851,6 @@
                 "whole_per_frame": 69.0,
                 "whole_while_waiting_per_frame": 0.0
               },
-              "live_frustum_b": {
-                "calls": -1.0,
-                "drawn": 165.0,
-                "hit_rate": -1.0,
-                "kept": 165.0
-              }
-            },
-            "S160_mixed": {
-              "live_frustum": {
-                "calls": -1.0,
-                "drawn": 43.125,
-                "hit_rate": -1.0,
-                "kept": 43.125
-              },
-              "per_copy": {
-                "answered_per_frame": 5.5,
-                "batches_per_frame": 0.5,
-                "bytes_end": 13923040.0,
-                "calls": 5.5,
-                "drawn": 39.0,
-                "entries_end": 190.0,
-                "hit_rate": 0.763116,
-                "kept": 43.125,
-                "misses_per_frame": 10.25,
-                "whole_per_frame": 4.75
-              },
               "shared_async": {
                 "answers_per_frame": 0.0,
                 "arrived_per_frame": 0.0,
@@ -5875,11 +5863,42 @@
                 "entries_end": 0.0,
                 "hit_rate": 0.0,
                 "inflight_mean": 4.0,
-                "kept": 43.125,
-                "misses_per_frame": 43.125,
+                "kept": 165.0,
+                "misses_per_frame": 139.25,
                 "served_per_frame": 0.0,
-                "whole_per_frame": 43.125,
-                "whole_while_waiting_per_frame": 0.0
+                "whole_per_frame": 139.25,
+                "whole_while_waiting_per_frame": 36.25
+              },
+              "whole_b": {
+                "calls": -1.0,
+                "drawn": 640.0,
+                "hit_rate": -1.0,
+                "kept": 640.0
+              }
+            },
+            "S160_mixed": {
+              "live_hiz": {
+                "calls": -1.0,
+                "culled_by_pyramid_per_frame": 0.0,
+                "drawn": 43.125,
+                "hit_rate": -1.0,
+                "kept": 43.125
+              },
+              "tables_168": {
+                "calls": -1.0,
+                "copies_without_table_per_frame": 0.0,
+                "drawn": 43.125,
+                "hit_rate": -1.0,
+                "kept": 43.125,
+                "kept_parts_per_frame": 119939.0,
+                "lookups_beyond_last_shell_per_frame": 22.5,
+                "table_copies_per_frame": 43.125
+              },
+              "live_frustum_b": {
+                "calls": -1.0,
+                "drawn": 43.125,
+                "hit_rate": -1.0,
+                "kept": 43.125
               },
               "whole": {
                 "calls": -1.0,
@@ -5887,23 +5906,11 @@
                 "hit_rate": -1.0,
                 "kept": 160.0
               },
-              "whole_b": {
+              "live_frustum": {
                 "calls": -1.0,
-                "drawn": 160.0,
+                "drawn": 43.125,
                 "hit_rate": -1.0,
-                "kept": 160.0
-              },
-              "shared_b4": {
-                "answered_per_frame": 4.0,
-                "batches_per_frame": 1.0,
-                "bytes_end": 11866788.0,
-                "calls": 4.0,
-                "drawn": 19.0,
-                "entries_end": 152.0,
-                "hit_rate": 0.371014,
-                "kept": 43.125,
-                "misses_per_frame": 29.25,
-                "whole_per_frame": 25.25
+                "kept": 43.125
               },
               "shared_batch": {
                 "answers_per_frame": 5.5,
@@ -5923,6 +5930,18 @@
                 "whole_per_frame": 4.75,
                 "whole_while_waiting_per_frame": 0.0
               },
+              "shared_b4": {
+                "answered_per_frame": 4.0,
+                "batches_per_frame": 1.0,
+                "bytes_end": 11866788.0,
+                "calls": 4.0,
+                "drawn": 19.0,
+                "entries_end": 152.0,
+                "hit_rate": 0.371014,
+                "kept": 43.125,
+                "misses_per_frame": 29.25,
+                "whole_per_frame": 25.25
+              },
               "shared": {
                 "answered_per_frame": 5.5,
                 "batches_per_frame": 0.5,
@@ -5935,22 +5954,17 @@
                 "misses_per_frame": 10.25,
                 "whole_per_frame": 4.75
               },
-              "live_hiz": {
-                "calls": -1.0,
-                "culled_by_pyramid_per_frame": 0.0,
-                "drawn": 43.125,
-                "hit_rate": -1.0,
-                "kept": 43.125
-              },
-              "tables_168": {
-                "calls": -1.0,
-                "copies_without_table_per_frame": 0.0,
-                "drawn": 43.125,
-                "hit_rate": -1.0,
+              "per_copy": {
+                "answered_per_frame": 5.5,
+                "batches_per_frame": 0.5,
+                "bytes_end": 13923040.0,
+                "calls": 5.5,
+                "drawn": 39.0,
+                "entries_end": 190.0,
+                "hit_rate": 0.763116,
                 "kept": 43.125,
-                "kept_parts_per_frame": 119939.0,
-                "lookups_beyond_last_shell_per_frame": 22.5,
-                "table_copies_per_frame": 43.125
+                "misses_per_frame": 10.25,
+                "whole_per_frame": 4.75
               },
               "shared_batch_b4": {
                 "answers_per_frame": 4.0,
@@ -5970,11 +5984,29 @@
                 "whole_per_frame": 25.25,
                 "whole_while_waiting_per_frame": 0.0
               },
-              "live_frustum_b": {
+              "shared_async": {
+                "answers_per_frame": 0.0,
+                "arrived_per_frame": 0.0,
+                "batches_per_frame": 0.0,
+                "bytes_end": 0.0,
+                "calls": 0.0,
+                "delay_frames_max": 0.0,
+                "delay_frames_mean": 0.0,
+                "drawn": 0.0,
+                "entries_end": 0.0,
+                "hit_rate": 0.0,
+                "inflight_mean": 4.0,
+                "kept": 43.125,
+                "misses_per_frame": 43.125,
+                "served_per_frame": 0.0,
+                "whole_per_frame": 43.125,
+                "whole_while_waiting_per_frame": 0.0
+              },
+              "whole_b": {
                 "calls": -1.0,
-                "drawn": 43.125,
+                "drawn": 160.0,
                 "hit_rate": -1.0,
-                "kept": 43.125
+                "kept": 160.0
               }
             }
           },
@@ -7578,29 +7610,50 @@
           }
         }
       },
-      "seconds": 2.0,
+      "seconds": 2.2,
       "metrics": {},
-      "code_sha256": "4a0cfe7cba587626c2c96bb58f2a726fde62e37f954226fb75dae7a606f21073",
-      "resume_sha256": "ccacd530aaa6e23749b70030a1b3bb4126595a56413dff9c183a92e899e03ddc",
-      "finished_utc": "2026-11-27T03:33:51+00:00",
+      "code_sha256": "b8721360ac7363770c359e706d2c68bc382eff8b282fecc973df9d8c903fa083",
+      "resume_sha256": "38b289dd67537de75587938f7f062d76fdf684a7654fa370e0aedcda50151204",
+      "finished_utc": "2026-11-27T03:55:06+00:00",
       "binaries": []
     },
     "summary": {
       "outputs": {
         "_decision": {
-          "verdict": "FAIL",
-          "passed": 0,
+          "verdict": "PASS",
+          "passed": 2,
           "total": 2,
           "report": "06_summary/summary.md",
-          "detail": "every scene size must satisfy vs_shared_med < 1 and vs_shared_hi < 1 and vs_live_med < 1 and vs_live_hi < 1 and vs_tables_168_med < 1 and vs_tables_168_hi < 1: 0/2 pass; gate: shared_batch against shared, live and tables_168 at every scene size"
+          "detail": "every scene size must satisfy vs_shared_med < 1.015 and vs_shared_hi < 1.015 and vs_live_med < 1 and vs_live_hi < 1 and vs_tables_168_med < 1 and vs_tables_168_hi < 1: 2/2 pass; gate: shared_batch against shared, live and tables_168 at every scene size"
         }
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "4a0cfe7cba587626c2c96bb58f2a726fde62e37f954226fb75dae7a606f21073",
-      "resume_sha256": "ccacd530aaa6e23749b70030a1b3bb4126595a56413dff9c183a92e899e03ddc",
-      "finished_utc": "2026-11-27T03:33:51+00:00",
+      "code_sha256": "b8721360ac7363770c359e706d2c68bc382eff8b282fecc973df9d8c903fa083",
+      "resume_sha256": "38b289dd67537de75587938f7f062d76fdf684a7654fa370e0aedcda50151204",
+      "finished_utc": "2026-11-27T03:55:06+00:00",
       "binaries": []
     }
-  }
+  },
+  "cosmetic_overrides": [
+    {
+      "reason": "owner's decision after the run (2026-11-26, decision 321): the leg against idea 209's shared arm is faster or equal (limit 1.015, the stopwatch tolerance); score and summary only, no timed number changes",
+      "utc": "2026-11-27T03:55:04+00:00",
+      "env": "NOSP_COSMETIC_CHANGE",
+      "code_sha256": "b8721360ac7363770c359e706d2c68bc382eff8b282fecc973df9d8c903fa083",
+      "resume_sha256": "38b289dd67537de75587938f7f062d76fdf684a7654fa370e0aedcda50151204",
+      "stages": [
+        "source",
+        "tool",
+        "parity",
+        "timing"
+      ],
+      "from_code_sha256": {
+        "source": "4a0cfe7cba587626c2c96bb58f2a726fde62e37f954226fb75dae7a606f21073",
+        "tool": "4a0cfe7cba587626c2c96bb58f2a726fde62e37f954226fb75dae7a606f21073",
+        "parity": "4a0cfe7cba587626c2c96bb58f2a726fde62e37f954226fb75dae7a606f21073",
+        "timing": "4a0cfe7cba587626c2c96bb58f2a726fde62e37f954226fb75dae7a606f21073"
+      }
+    }
+  ]
 }

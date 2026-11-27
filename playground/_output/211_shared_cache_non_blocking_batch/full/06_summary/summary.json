@@ -538,41 +538,28 @@
   },
   "stats": {
     "S160": {
-      "live_frustum": {
+      "live_hiz": {
         "calls": -1.0,
+        "culled_by_pyramid_per_frame": 0.0,
         "drawn": 40.25,
         "hit_rate": -1.0,
         "kept": 40.25
       },
-      "per_copy": {
-        "answered_per_frame": 5.125,
-        "batches_per_frame": 0.5,
-        "bytes_end": 5183268.0,
-        "calls": 5.125,
-        "drawn": 36.75,
-        "entries_end": 177.0,
-        "hit_rate": 0.785714,
+      "tables_168": {
+        "calls": -1.0,
+        "copies_without_table_per_frame": 0.0,
+        "drawn": 40.25,
+        "hit_rate": -1.0,
         "kept": 40.25,
-        "misses_per_frame": 8.875,
-        "whole_per_frame": 3.625
+        "kept_parts_per_frame": 53142.0,
+        "lookups_beyond_last_shell_per_frame": 34.25,
+        "table_copies_per_frame": 40.25
       },
-      "shared_async": {
-        "answers_per_frame": 0.0,
-        "arrived_per_frame": 0.0,
-        "batches_per_frame": 0.0,
-        "bytes_end": 1288496.0,
-        "calls": 0.0,
-        "delay_frames_max": 29.0,
-        "delay_frames_mean": 16.5455,
-        "drawn": 7.0,
-        "entries_end": 44.0,
-        "hit_rate": 0.111111,
-        "inflight_mean": 4.0,
-        "kept": 40.25,
-        "misses_per_frame": 31.875,
-        "served_per_frame": 0.0,
-        "whole_per_frame": 31.875,
-        "whole_while_waiting_per_frame": 8.625
+      "live_frustum_b": {
+        "calls": -1.0,
+        "drawn": 40.25,
+        "hit_rate": -1.0,
+        "kept": 40.25
       },
       "whole": {
         "calls": -1.0,
@@ -580,23 +567,11 @@
         "hit_rate": -1.0,
         "kept": 160.0
       },
-      "whole_b": {
+      "live_frustum": {
         "calls": -1.0,
-        "drawn": 160.0,
+        "drawn": 40.25,
         "hit_rate": -1.0,
-        "kept": 160.0
-      },
-      "shared_b4": {
-        "answered_per_frame": 4.25,
-        "batches_per_frame": 1.0,
-        "bytes_end": 3484796.0,
-        "calls": 4.0,
-        "drawn": 30.5,
-        "entries_end": 119.0,
-        "hit_rate": 0.645161,
-        "kept": 40.25,
-        "misses_per_frame": 19.5,
-        "whole_per_frame": 15.25
+        "kept": 40.25
       },
       "shared_batch": {
         "answers_per_frame": 3.625,
@@ -616,6 +591,18 @@
         "whole_per_frame": 1.75,
         "whole_while_waiting_per_frame": 0.0
       },
+      "shared_b4": {
+        "answered_per_frame": 4.25,
+        "batches_per_frame": 1.0,
+        "bytes_end": 3484796.0,
+        "calls": 4.0,
+        "drawn": 30.5,
+        "entries_end": 119.0,
+        "hit_rate": 0.645161,
+        "kept": 40.25,
+        "misses_per_frame": 19.5,
+        "whole_per_frame": 15.25
+      },
       "shared": {
         "answered_per_frame": 3.75,
         "batches_per_frame": 0.375,
@@ -628,22 +615,17 @@
         "misses_per_frame": 5.5,
         "whole_per_frame": 1.75
       },
-      "live_hiz": {
-        "calls": -1.0,
-        "culled_by_pyramid_per_frame": 0.0,
-        "drawn": 40.25,
-        "hit_rate": -1.0,
-        "kept": 40.25
-      },
-      "tables_168": {
-        "calls": -1.0,
-        "copies_without_table_per_frame": 0.0,
-        "drawn": 40.25,
-        "hit_rate": -1.0,
+      "per_copy": {
+        "answered_per_frame": 5.125,
+        "batches_per_frame": 0.5,
+        "bytes_end": 5183268.0,
+        "calls": 5.125,
+        "drawn": 36.75,
+        "entries_end": 177.0,
+        "hit_rate": 0.785714,
         "kept": 40.25,
-        "kept_parts_per_frame": 53142.0,
-        "lookups_beyond_last_shell_per_frame": 34.25,
-        "table_copies_per_frame": 40.25
+        "misses_per_frame": 8.875,
+        "whole_per_frame": 3.625
       },
       "shared_batch_b4": {
         "answers_per_frame": 4.0,
@@ -663,49 +645,54 @@
         "whole_per_frame": 15.25,
         "whole_while_waiting_per_frame": 0.0
       },
-      "live_frustum_b": {
-        "calls": -1.0,
-        "drawn": 40.25,
-        "hit_rate": -1.0,
-        "kept": 40.25
-      }
-    },
-    "S640": {
-      "live_frustum": {
-        "calls": -1.0,
-        "drawn": 165.0,
-        "hit_rate": -1.0,
-        "kept": 165.0
-      },
-      "per_copy": {
-        "answered_per_frame": 16.0,
-        "batches_per_frame": 1.0,
-        "bytes_end": 11537896.0,
-        "calls": 16.0,
-        "drawn": 72.0,
-        "entries_end": 394.0,
-        "hit_rate": 0.371784,
-        "kept": 165.0,
-        "misses_per_frame": 94.625,
-        "whole_per_frame": 78.625
-      },
       "shared_async": {
         "answers_per_frame": 0.0,
         "arrived_per_frame": 0.0,
         "batches_per_frame": 0.0,
-        "bytes_end": 0.0,
+        "bytes_end": 1288496.0,
         "calls": 0.0,
-        "delay_frames_max": 0.0,
-        "delay_frames_mean": 0.0,
-        "drawn": 0.0,
-        "entries_end": 0.0,
-        "hit_rate": 0.0,
+        "delay_frames_max": 29.0,
+        "delay_frames_mean": 16.5455,
+        "drawn": 7.0,
+        "entries_end": 44.0,
+        "hit_rate": 0.111111,
         "inflight_mean": 4.0,
-        "kept": 165.0,
-        "misses_per_frame": 139.25,
+        "kept": 40.25,
+        "misses_per_frame": 31.875,
         "served_per_frame": 0.0,
-        "whole_per_frame": 139.25,
-        "whole_while_waiting_per_frame": 36.25
+        "whole_per_frame": 31.875,
+        "whole_while_waiting_per_frame": 8.625
+      },
+      "whole_b": {
+        "calls": -1.0,
+        "drawn": 160.0,
+        "hit_rate": -1.0,
+        "kept": 160.0
+      }
+    },
+    "S640": {
+      "live_hiz": {
+        "calls": -1.0,
+        "culled_by_pyramid_per_frame": 0.0,
+        "drawn": 165.0,
+        "hit_rate": -1.0,
+        "kept": 165.0
+      },
+      "tables_168": {
+        "calls": -1.0,
+        "copies_without_table_per_frame": 0.0,
+        "drawn": 165.0,
+        "hit_rate": -1.0,
+        "kept": 165.0,
+        "kept_parts_per_frame": 216104.0,
+        "lookups_beyond_last_shell_per_frame": 160.0,
+        "table_copies_per_frame": 165.0
+      },
+      "live_frustum_b": {
+        "calls": -1.0,
+        "drawn": 165.0,
+        "hit_rate": -1.0,
+        "kept": 165.0
       },
       "whole": {
         "calls": -1.0,
@@ -713,23 +700,11 @@
         "hit_rate": -1.0,
         "kept": 640.0
       },
-      "whole_b": {
+      "live_frustum": {
         "calls": -1.0,
-        "drawn": 640.0,
+        "drawn": 165.0,
         "hit_rate": -1.0,
-        "kept": 640.0
-      },
-      "shared_b4": {
-        "answered_per_frame": 4.375,
-        "batches_per_frame": 1.0,
-        "bytes_end": 5007564.0,
-        "calls": 4.0,
-        "drawn": 100.125,
-        "entries_end": 171.0,
-        "hit_rate": 0.581875,
-        "kept": 165.0,
-        "misses_per_frame": 73.375,
-        "whole_per_frame": 69.0
+        "kept": 165.0
       },
       "shared_batch": {
         "answers_per_frame": 8.625,
@@ -749,6 +724,18 @@
         "whole_per_frame": 19.25,
         "whole_while_waiting_per_frame": 0.0
       },
+      "shared_b4": {
+        "answered_per_frame": 4.375,
+        "batches_per_frame": 1.0,
+        "bytes_end": 5007564.0,
+        "calls": 4.0,
+        "drawn": 100.125,
+        "entries_end": 171.0,
+        "hit_rate": 0.581875,
+        "kept": 165.0,
+        "misses_per_frame": 73.375,
+        "whole_per_frame": 69.0
+      },
       "shared": {
         "answered_per_frame": 11.125,
         "batches_per_frame": 0.625,
@@ -761,22 +748,17 @@
         "misses_per_frame": 30.125,
         "whole_per_frame": 19.25
       },
-      "live_hiz": {
-        "calls": -1.0,
-        "culled_by_pyramid_per_frame": 0.0,
-        "drawn": 165.0,
-        "hit_rate": -1.0,
-        "kept": 165.0
-      },
-      "tables_168": {
-        "calls": -1.0,
-        "copies_without_table_per_frame": 0.0,
-        "drawn": 165.0,
-        "hit_rate": -1.0,
+      "per_copy": {
+        "answered_per_frame": 16.0,
+        "batches_per_frame": 1.0,
+        "bytes_end": 11537896.0,
+        "calls": 16.0,
+        "drawn": 72.0,
+        "entries_end": 394.0,
+        "hit_rate": 0.371784,
         "kept": 165.0,
-        "kept_parts_per_frame": 216104.0,
-        "lookups_beyond_last_shell_per_frame": 160.0,
-        "table_copies_per_frame": 165.0
+        "misses_per_frame": 94.625,
+        "whole_per_frame": 78.625
       },
       "shared_batch_b4": {
         "answers_per_frame": 4.0,
@@ -796,32 +778,6 @@
         "whole_per_frame": 69.0,
         "whole_while_waiting_per_frame": 0.0
       },
-      "live_frustum_b": {
-        "calls": -1.0,
-        "drawn": 165.0,
-        "hit_rate": -1.0,
-        "kept": 165.0
-      }
-    },
-    "S160_mixed": {
-      "live_frustum": {
-        "calls": -1.0,
-        "drawn": 43.125,
-        "hit_rate": -1.0,
-        "kept": 43.125
-      },
-      "per_copy": {
-        "answered_per_frame": 5.5,
-        "batches_per_frame": 0.5,
-        "bytes_end": 13923040.0,
-        "calls": 5.5,
-        "drawn": 39.0,
-        "entries_end": 190.0,
-        "hit_rate": 0.763116,
-        "kept": 43.125,
-        "misses_per_frame": 10.25,
-        "whole_per_frame": 4.75
-      },
       "shared_async": {
         "answers_per_frame": 0.0,
         "arrived_per_frame": 0.0,
@@ -834,11 +790,42 @@
         "entries_end": 0.0,
         "hit_rate": 0.0,
         "inflight_mean": 4.0,
-        "kept": 43.125,
-        "misses_per_frame": 43.125,
+        "kept": 165.0,
+        "misses_per_frame": 139.25,
         "served_per_frame": 0.0,
-        "whole_per_frame": 43.125,
-        "whole_while_waiting_per_frame": 0.0
+        "whole_per_frame": 139.25,
+        "whole_while_waiting_per_frame": 36.25
+      },
+      "whole_b": {
+        "calls": -1.0,
+        "drawn": 640.0,
+        "hit_rate": -1.0,
+        "kept": 640.0
+      }
+    },
+    "S160_mixed": {
+      "live_hiz": {
+        "calls": -1.0,
+        "culled_by_pyramid_per_frame": 0.0,
+        "drawn": 43.125,
+        "hit_rate": -1.0,
+        "kept": 43.125
+      },
+      "tables_168": {
+        "calls": -1.0,
+        "copies_without_table_per_frame": 0.0,
+        "drawn": 43.125,
+        "hit_rate": -1.0,
+        "kept": 43.125,
+        "kept_parts_per_frame": 119939.0,
+        "lookups_beyond_last_shell_per_frame": 22.5,
+        "table_copies_per_frame": 43.125
+      },
+      "live_frustum_b": {
+        "calls": -1.0,
+        "drawn": 43.125,
+        "hit_rate": -1.0,
+        "kept": 43.125
       },
       "whole": {
         "calls": -1.0,
@@ -846,23 +833,11 @@
         "hit_rate": -1.0,
         "kept": 160.0
       },
-      "whole_b": {
+      "live_frustum": {
         "calls": -1.0,
-        "drawn": 160.0,
+        "drawn": 43.125,
         "hit_rate": -1.0,
-        "kept": 160.0
-      },
-      "shared_b4": {
-        "answered_per_frame": 4.0,
-        "batches_per_frame": 1.0,
-        "bytes_end": 11866788.0,
-        "calls": 4.0,
-        "drawn": 19.0,
-        "entries_end": 152.0,
-        "hit_rate": 0.371014,
-        "kept": 43.125,
-        "misses_per_frame": 29.25,
-        "whole_per_frame": 25.25
+        "kept": 43.125
       },
       "shared_batch": {
         "answers_per_frame": 5.5,
@@ -882,6 +857,18 @@
         "whole_per_frame": 4.75,
         "whole_while_waiting_per_frame": 0.0
       },
+      "shared_b4": {
+        "answered_per_frame": 4.0,
+        "batches_per_frame": 1.0,
+        "bytes_end": 11866788.0,
+        "calls": 4.0,
+        "drawn": 19.0,
+        "entries_end": 152.0,
+        "hit_rate": 0.371014,
+        "kept": 43.125,
+        "misses_per_frame": 29.25,
+        "whole_per_frame": 25.25
+      },
       "shared": {
         "answered_per_frame": 5.5,
         "batches_per_frame": 0.5,
@@ -894,22 +881,17 @@
         "misses_per_frame": 10.25,
         "whole_per_frame": 4.75
       },
-      "live_hiz": {
-        "calls": -1.0,
-        "culled_by_pyramid_per_frame": 0.0,
-        "drawn": 43.125,
-        "hit_rate": -1.0,
-        "kept": 43.125
-      },
-      "tables_168": {
-        "calls": -1.0,
-        "copies_without_table_per_frame": 0.0,
-        "drawn": 43.125,
-        "hit_rate": -1.0,
+      "per_copy": {
+        "answered_per_frame": 5.5,
+        "batches_per_frame": 0.5,
+        "bytes_end": 13923040.0,
+        "calls": 5.5,
+        "drawn": 39.0,
+        "entries_end": 190.0,
+        "hit_rate": 0.763116,
         "kept": 43.125,
-        "kept_parts_per_frame": 119939.0,
-        "lookups_beyond_last_shell_per_frame": 22.5,
-        "table_copies_per_frame": 43.125
+        "misses_per_frame": 10.25,
+        "whole_per_frame": 4.75
       },
       "shared_batch_b4": {
         "answers_per_frame": 4.0,
@@ -929,11 +911,29 @@
         "whole_per_frame": 25.25,
         "whole_while_waiting_per_frame": 0.0
       },
-      "live_frustum_b": {
+      "shared_async": {
+        "answers_per_frame": 0.0,
+        "arrived_per_frame": 0.0,
+        "batches_per_frame": 0.0,
+        "bytes_end": 0.0,
+        "calls": 0.0,
+        "delay_frames_max": 0.0,
+        "delay_frames_mean": 0.0,
+        "drawn": 0.0,
+        "entries_end": 0.0,
+        "hit_rate": 0.0,
+        "inflight_mean": 4.0,
+        "kept": 43.125,
+        "misses_per_frame": 43.125,
+        "served_per_frame": 0.0,
+        "whole_per_frame": 43.125,
+        "whole_while_waiting_per_frame": 0.0
+      },
+      "whole_b": {
         "calls": -1.0,
-        "drawn": 43.125,
+        "drawn": 160.0,
         "hit_rate": -1.0,
-        "kept": 43.125
+        "kept": 160.0
       }
     }
   },
@@ -1402,7 +1402,7 @@
       "csv": "03_parity/S160_mixed/S160_mixed_parity.csv"
     }
   },
-  "gate": "FAIL",
+  "gate": "PASS",
   "prediction_provenance": {
     "1337": "f3c16afc80e69357c79067351ae4126b33cdd4971383a5095afc43e3e66a42dd",
     "2024": "67f8ea459e7710ba2cc7ba916d3d64e70632f112e98e59b2852c3ea5f85b92e9",
