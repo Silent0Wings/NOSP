@@ -122,6 +122,16 @@
     0.0,
     0.05
   ],
+  "deeper_cuts": [
+    0.02,
+    0.05,
+    0.1,
+    0.15
+  ],
+  "quick_deeper_cuts": [
+    0.05
+  ],
+  "_deeper_cuts_note": "ADDED 2026-11-27 AFTER THE FIRST FULL RUN, on the owner's word (quality may be lost for speed): every arm is also scored with its smallest-margin cutoff lowered by each of these amounts (clip(cutoff - d, 0, 1); the convolutional head at k = 0), so each arm can trade more quality for more removal. Shown with a negative margin_or_k. The amounts are the main session's choice, the same for every arm.",
   "arms": [
     "network_conv",
     "network_scalar",
@@ -148,6 +158,16 @@
       "name": "q30_90",
       "psnr_db": 30.0,
       "share": 0.9
+    },
+    {
+      "name": "q30_75",
+      "psnr_db": 30.0,
+      "share": 0.75
+    },
+    {
+      "name": "q25_90",
+      "psnr_db": 25.0,
+      "share": 0.9
     }
   ],
   "eval_run_timeout_s": 240,
@@ -171,9 +191,9 @@
       "device": "CPU (ONNX Runtime batch 1; torch parity check)"
     },
     "eval": {
-      "estimate_seconds": 2000,
-      "timeout_seconds": 3600,
-      "device": "CPU (nosp_splat_datagen --eval, about 40 runs)"
+      "estimate_seconds": 3000,
+      "timeout_seconds": 6000,
+      "device": "CPU (nosp_splat_datagen --eval, about 62 runs)"
     },
     "breakdown": {
       "estimate_seconds": 300,
@@ -185,5 +205,6 @@
       "timeout_seconds": 60,
       "device": "CPU"
     }
-  }
+  },
+  "_quality_levels_note": "The first three levels are idea 193's. q30_75 and q25_90 were ADDED 2026-11-27 AFTER THE FIRST FULL RUN on the owner's word (a larger allowance for lost quality); the two levels are the main session's choice. Measurement only: no gate reads them."
 }

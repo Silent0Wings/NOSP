@@ -184,7 +184,8 @@ def train_sine(xn: np.ndarray, omega_tr: np.ndarray, rho_tr: np.ndarray, y_tr: n
                omega_va: np.ndarray, rho_va: np.ndarray, y_va: np.ndarray, c_va: np.ndarray, *,
                hidden: Sequence[int], w0: float, seed: int, lr: float, max_epochs: int, patience: int,
                batch_views: int, device_info: Dict[str, Any], tag: str = "",
-               log: Optional[Callable[[str], None]] = None) -> Tuple[Layers, Tuple[float, float], Dict[str, Any]]:
+               log: Optional[Callable[[str], None]] = None,
+               chunk_views: Optional[int] = None) -> Tuple[Layers, Tuple[float, float], Dict[str, Any]]:
     """Trains one network and the planar scalars a, b0 on the training views; keeps the state of the best validation
     loss (early stopping). Logs one line every 10 epochs through `log`. Raises RuntimeError for any device but CUDA,
     before any tensor is made. Returns (layers, (a, b0), meta); meta.stopped_by is "patience" or "max_epochs"."""
@@ -207,12 +208,17 @@ def train_sine(xn: np.ndarray, omega_tr: np.ndarray, rho_tr: np.ndarray, y_tr: n
             f = planar[0] * (om @ xn_t.T) + planar[1] - o                        # f = a * eta + b0 - o
             return (c * torch.relu(1.0 - y * f) ** 2).sum(dim=1)                 # 179's squared hinge, per view
 
+        # chunk_views (added 2026-11-27 after lucy_2m5 filled the 8 GB card): the views of one batch go through the
+        # network in pieces of this many views and their gradients are summed before the one optimiser step. The step
+        # is the same batch mean as before (up to float rounding); only the memory held at once is smaller.
+        chunk = max(1, min(int(batch_views), int(chunk_views) if chunk_views else int(batch_views)))
+
         def val_loss() -> float:
             n = int(va[0].shape[0])
             total = 0.0
             with torch.no_grad():
-                for s in range(0, n, int(batch_views)):
-                    sl = slice(s, min(n, s + int(batch_views)))
+                for s in range(0, n, chunk):
+                    sl = slice(s, min(n, s + chunk))
                     total += float(view_loss(va[0][sl], va[1][sl], va[2][sl], va[3][sl]).sum())
             return total / max(n, 1)
 
@@ -228,11 +234,16 @@ def train_sine(xn: np.ndarray, omega_tr: np.ndarray, rho_tr: np.ndarray, y_tr: n
             train_sum = 0.0
             for s in range(0, V, int(batch_views)):
                 idx = perm[s:s + int(batch_views)]
-                loss = view_loss(tr[0][idx], tr[1][idx], tr[2][idx], tr[3][idx]).mean()
+                nb = int(idx.shape[0])
                 opt.zero_grad(set_to_none=True)
-                loss.backward()
+                batch_sum = 0.0
+                for c0 in range(0, nb, chunk):
+                    sub = idx[c0:c0 + chunk]
+                    part = view_loss(tr[0][sub], tr[1][sub], tr[2][sub], tr[3][sub]).sum() / nb
+                    part.backward()
+                    batch_sum += float(part.detach())
                 opt.step()
-                train_sum += float(loss.detach()) * int(idx.shape[0])
+                train_sum += batch_sum * nb
             vl = val_loss()
             tl = train_sum / V
             history.append({"epoch": epoch + 1, "train": tl, "val": vl, "lr": lr_e,

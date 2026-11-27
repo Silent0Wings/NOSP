@@ -16,7 +16,7 @@ FLOW = (IDEA / "scripts" / "run_flow.py").read_text(encoding="utf-8")
 def test_config_keys_present():
     for key in ("tool", "tool_common", "tiers", "seeds", "anchors", "ladder", "dirs", "diagonal",
                 "margins_pct_points", "go_margin_pct_points", "go_rule", "arms", "bands", "path_check", "replay",
-                "quick", "gate_status", "stages", "pins", "frustum"):
+                "quick", "gate_status", "stages", "pins", "frustum", "capped"):
         assert key in CONFIG, key
 
 
@@ -36,14 +36,47 @@ def test_margins_and_go_rule_are_fixed_before_the_run():
     assert CONFIG["go_rule"]["every_tier"] is True
 
 
-def test_ladder_sideways_is_geometric_and_radial_adds_two_steps():
+def test_ladder_keeps_the_old_steps_and_reaches_past_45_and_60_degrees():
+    """Widened 2026-11-27 after the first full run (owner's word): the old steps stay, the new ones follow the same
+    factor 2. Sideways reaches at least 1.0 (45 degrees) and 1.73 (60 degrees); radial is extended by the same factor."""
     side = CONFIG["ladder"]["steps_sideways"]
     rad = CONFIG["ladder"]["steps_radial"]
-    assert len(side) == 7 and len(rad) == 9
-    assert rad[:7] == side
-    assert rad[7:] == [0.64, 1.28]
+    old = [0.005, 0.01, 0.02, 0.04, 0.08, 0.16, 0.32]
+    assert side[:7] == old
+    assert side[7:] == [0.64, 1.28, 2.56]
+    assert len(side) == 10
+    assert side[-1] >= 1.0 and side[-1] >= 1.73
+    assert rad == side
+    assert rad[:9] == old + [0.64, 1.28]
     for a, b in zip(side, side[1:]):
         assert abs(b / a - 2.0) < 1e-12
+
+
+def test_the_widening_note_is_in_the_config_and_the_readme():
+    sentence = ("Ladder widened 2026-11-27 after the first full run, on the owner's word; the count rule is unchanged; "
+                "the first result stays in the README.")
+    readme = (IDEA / "README.md").read_text(encoding="utf-8")
+    assert sentence in CONFIG["_comment"]
+    assert sentence in readme
+
+
+def test_config_hash_is_in_the_common_parameters_and_the_ceiling_is_written():
+    assert "common=dict(config_sha256=CFG_SHA)" in FLOW
+    assert "toward_ceiling" in FLOW and "_group_stats(" in FLOW
+    assert CONFIG["stages"]["replay"]["estimate_seconds"] == 600
+    assert CONFIG["stages"]["replay"]["timeout_seconds"] == 1200
+    assert "16 arms" in CONFIG["stages"]["replay"]["device"]
+
+
+def test_orbit_note_is_in_the_config_and_the_readme():
+    sentence = "orbit the eye round the object centre at constant distance since 2026-11-27"
+    readme = (IDEA / "README.md").read_text(encoding="utf-8")
+    assert sentence in CONFIG["_comment"] and sentence in readme
+
+
+def test_capped_rule_limit_is_twenty_percent():
+    assert CONFIG["capped"]["limit_share"] == 0.2
+    assert "CAP_LIMIT" in FLOW and "capped_status(" in FLOW and "Ratio status" in FLOW
 
 
 def test_band_edges_sit_between_the_anchor_distances():
@@ -74,8 +107,12 @@ def test_arms_present_and_names_used_by_the_flow():
 
 
 def test_even_grid_is_the_finer_grid_and_has_no_duplicate_two_degree_arm():
-    assert CONFIG["arms"]["even_zone_grid_deg"] == [2.0, 3.0, 4.0, 6.0, 8.0, 12.0, 16.0, 24.0, 32.0]
+    grid = CONFIG["arms"]["even_zone_grid_deg"]
+    assert grid == [2.0, 3.0, 4.0, 6.0, 8.0, 12.0, 16.0, 24.0, 32.0, 48.0, 64.0]
+    assert grid == sorted(set(grid))
+    assert 48.0 in grid and 64.0 in grid      # the wider arms that cover the widened ladder's range
     assert "if float(z) != SPHERE_ZONE" in FLOW
+    assert "for z in ZONE_GRID" in FLOW
 
 
 def test_tiers_have_three_meshes_each_and_nine_in_all():

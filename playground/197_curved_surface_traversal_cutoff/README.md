@@ -22,7 +22,7 @@ Decided by `GateSpec`: **at least 4** `meshes`, minimum 5 unit(s).
 
 Baseline: unlimited closest-hit walk, bucket 4.
 
-Note: A COUNT; the count rule was picked by a sub-agent in the owner's absence (decision 333): GO to a timed build if the best possible limit and then the cutoff at the declared tile size and margin each save at least 5 % of weighted tests (1.0 per box test, 1.2 per triangle test) on at least 4 of 5 meshes, on either view set. Not a gate on time; a PASS here is a valid count, never a winner. COUNT DONE 2026-11-27, CLOSED AS A COUNT, NO TIMED BUILD (untimed, CPU, nothing trained; 5 statues, 108 held views each, 3 model seeds, about 7 million rays per mesh and view set; the kept cells reproduce winner 183's hidden triangle share exactly, 31.51 % on the armadillo). By the declared rule the count reads GO: the cutoff saves 12, 17, 4, 8 and 14 % of weighted tests on 183's own views and 55 to 61 % on the wide views (best possible 23 to 34 % and 60 to 73 %); no hit lost or changed, no visible cell wrongly skipped. But the saving is not the idea's mechanism: 100 % of the saved tests are on rays that MISS the mesh (93 % of rays on 183's views, 99 % on the wide views, 1 to 3 box tests each); rays that hit (about 49 box tests and 6 triangle tests each) save 0.0 %, and even the best possible limit saves 0.1 to 0.2 % of them, because an ordered closest-hit walk already stops at the first hit (the plan's recorded judgement). The margin changes nothing. The control added after the first full count (decided by a sub-agent in the owner's absence: the same tile limit with every cell kept, no learned surface; the count rule unchanged) saves the same: the learned surface adds 0.0 to 1.5 points over it on 183's views and 0.0 to 0.3 points on the wide views, at least 5 points on 0 of 5 meshes in both view sets. So the learned surface adds nothing for ray traversal; what saves tests is a plain 'is anything in this tile' mask for background rays, which needs no model. Closing instead of queueing a timed build is the read-out the sub-agent attached to the control (decision 337), not the owner's word; the GO line stays on the page. Not verified: no time was measured; primary rays only (no shadow or bounce rays); the wide views are the held positions with the field of view doubled, my addition; whether a plain tile mask for background rays is worth a timed rule is not tested (a renderer normally gets it from the tree's root box or a screen bound).
+Note: A COUNT; the count rule was picked by a stand-in reader in the owner's absence (decision 333): GO to a timed build if the best possible limit and then the cutoff at the declared tile size and margin each save at least 5 % of weighted tests (1.0 per box test, 1.2 per triangle test) on at least 4 of 5 meshes, on either view set. Not a gate on time; a PASS here is a valid count, never a winner. COUNT DONE 2026-11-27, CLOSED AS A COUNT, NO TIMED BUILD (untimed, CPU, nothing trained; 5 statues, 108 held views each, 3 model seeds, about 7 million rays per mesh and view set; the kept cells reproduce winner 183's hidden triangle share exactly, 31.51 % on the armadillo). By the declared rule the count reads GO: the cutoff saves 12, 17, 4, 8 and 14 % of weighted tests on 183's own views and 55 to 61 % on the wide views (best possible 23 to 34 % and 60 to 73 %); no hit lost or changed, no visible cell wrongly skipped. But the saving is not the idea's mechanism: 100 % of the saved tests are on rays that MISS the mesh (93 % of rays on 183's views, 99 % on the wide views, 1 to 3 box tests each); rays that hit (about 49 box tests and 6 triangle tests each) save 0.0 %, and even the best possible limit saves 0.1 to 0.2 % of them, because an ordered closest-hit walk already stops at the first hit (the plan's recorded judgement). The margin changes nothing. The control added after the first full count (decided by a stand-in reader in the owner's absence: the same tile limit with every cell kept, no learned surface; the count rule unchanged) saves the same: the learned surface adds 0.0 to 1.5 points over it on 183's views and 0.0 to 0.3 points on the wide views, at least 5 points on 0 of 5 meshes in both view sets. So the learned surface adds nothing for ray traversal; what saves tests is a plain 'is anything in this tile' mask for background rays, which needs no model. Closing instead of queueing a timed build is the read-out the stand-in reader attached to the control (decision 337), not the owner's word; the GO line stays on the page. Not verified: no time was measured; primary rays only (no shadow or bounce rays); the wide views are the held positions with the field of view doubled, my addition; whether a plain tile mask for background rays is worth a timed rule is not tested (a renderer normally gets it from the tree's root box or a screen bound). RECOUNT WITH SHADOW RAYS 2026-11-27 (owner's chat; a count, untimed, nothing new trained; first count kept in full_run1): point lights at recorded eyes, any-hit shadow rays from the visible points, back-facing points (55 to 61 %) left out of every arm. GO on both view sets by the same rule (5 % on 4 of 5): the learned surface taken from the light's side skips 12.7 / 19.2 / 15.7 / 18.3 / 16.9 % of the shadow-ray box and triangle tests (armadillo, happy_buddha, lucy, thai_statue, dragon), against 0.0 % on primary rays that hit. Cost: 0.4 / 0.4 / 0.3 / 1.8 / 0.4 % of lit rays wrongly shadowed. Best possible 26.2 to 44.8 %; the control with every cell kept saves 0 %. Directional lights: the learned arm is blocked (the surface needs an eye position); ceiling 8.1 to 18.9 %. Not verified: no time; the surface's evaluation per light is not counted; lights stand only at positions the surface was trained on; no shadow map arm. Owner's pick (decision 340): a timed build with a shadow map as an extra arm, in a new folder (idea-197-shadow-timed).
 
 - **Folder:** [`playground/197_curved_surface_traversal_cutoff/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -116,4 +116,87 @@ Hits lost, hits changed and visible cells wrongly skipped are reported and are n
 No timing, no training, no GPU, no CPU network inference. The count does not decide whether a timed build is worth it
 until the owner has read the verdict line.
 
-Result: **COUNT DONE 2026-11-27, CLOSED AS A COUNT, NO TIMED BUILD (untimed, CPU, nothing trained; 5 statues, 108 held views each, 3 model seeds, about 7 million rays per mesh and view set; the kept cells reproduce winner 183's hidden triangle share exactly, 31.51 % on the armadillo). By the declared rule the count reads GO: the cutoff saves 12, 17, 4, 8 and 14 % of weighted tests on 183's own views and 55 to 61 % on the wide views (best possible 23 to 34 % and 60 to 73 %); no hit lost or changed, no visible cell wrongly skipped. But the saving is not the idea's mechanism: 100 % of the saved tests are on rays that MISS the mesh (93 % of rays on 183's views, 99 % on the wide views, 1 to 3 box tests each); rays that hit (about 49 box tests and 6 triangle tests each) save 0.0 %, and even the best possible limit saves 0.1 to 0.2 % of them, because an ordered closest-hit walk already stops at the first hit (the plan's recorded judgement). The margin changes nothing. The control added after the first full count (decided by a sub-agent in the owner's absence: the same tile limit with every cell kept, no learned surface; the count rule unchanged) saves the same: the learned surface adds 0.0 to 1.5 points over it on 183's views and 0.0 to 0.3 points on the wide views, at least 5 points on 0 of 5 meshes in both view sets. So the learned surface adds nothing for ray traversal; what saves tests is a plain 'is anything in this tile' mask for background rays, which needs no model. Closing instead of queueing a timed build is the read-out the sub-agent attached to the control (decision 337), not the owner's word; the GO line stays on the page. Not verified: no time was measured; primary rays only (no shadow or bounce rays); the wide views are the held positions with the field of view doubled, my addition; whether a plain tile mask for background rays is worth a timed rule is not tested (a renderer normally gets it from the tree's root box or a screen bound).**
+Result: **COUNT DONE 2026-11-27, CLOSED AS A COUNT, NO TIMED BUILD (untimed, CPU, nothing trained; 5 statues, 108 held views each, 3 model seeds, about 7 million rays per mesh and view set; the kept cells reproduce winner 183's hidden triangle share exactly, 31.51 % on the armadillo). By the declared rule the count reads GO: the cutoff saves 12, 17, 4, 8 and 14 % of weighted tests on 183's own views and 55 to 61 % on the wide views (best possible 23 to 34 % and 60 to 73 %); no hit lost or changed, no visible cell wrongly skipped. But the saving is not the idea's mechanism: 100 % of the saved tests are on rays that MISS the mesh (93 % of rays on 183's views, 99 % on the wide views, 1 to 3 box tests each); rays that hit (about 49 box tests and 6 triangle tests each) save 0.0 %, and even the best possible limit saves 0.1 to 0.2 % of them, because an ordered closest-hit walk already stops at the first hit (the plan's recorded judgement). The margin changes nothing. The control added after the first full count (decided by a stand-in reader in the owner's absence: the same tile limit with every cell kept, no learned surface; the count rule unchanged) saves the same: the learned surface adds 0.0 to 1.5 points over it on 183's views and 0.0 to 0.3 points on the wide views, at least 5 points on 0 of 5 meshes in both view sets. So the learned surface adds nothing for ray traversal; what saves tests is a plain 'is anything in this tile' mask for background rays, which needs no model. Closing instead of queueing a timed build is the read-out the stand-in reader attached to the control (decision 337), not the owner's word; the GO line stays on the page. Not verified: no time was measured; primary rays only (no shadow or bounce rays); the wide views are the held positions with the field of view doubled, my addition; whether a plain tile mask for background rays is worth a timed rule is not tested (a renderer normally gets it from the tree's root box or a screen bound).**
+
+## Shadow rays (added 2026-11-27)
+
+Shadow rays added 2026-11-27 after the first full count, on the owner's word; the count rule is unchanged; the first result stays in the README.
+
+**Status: Not measured.** Code written 2026-11-27, NOT COMPILED, NOT RUN. The primary-ray rows, their verdict and their
+readers are unchanged.
+
+**Question.** The first count traced primary rays only. A shadow ray needs ANY hit, not the closest one, so the first
+test may have been unfair to the idea. The owner asked for a recount with shadow rays.
+
+**What is traced.** For each pixel whose primary ray hits, one any-hit ray runs from the hit point (pushed off the
+surface by `shadow.epsilon_rel` x the mesh half diagonal, on the light's side) toward each of three lights. The lights
+are directions in the view frame (right, up, toward the viewer): `[0.55, 0.45, 0.70]`, `[-0.60, 0.35, 0.72]` and
+`[0.10, -0.75, 0.65]`, set in `configs/count.json` under `shadow`. The light side is an orthographic grid over the mesh
+box (256 x 256, 16 tiles of 16 pixels, as the declared pair).
+
+| arm | how a shadow ray is answered |
+|---|---|
+| `any_hit_no_limit` | the plain any-hit walk through the triangle tree (stop at the first triangle hit); the exact baseline, always run |
+| `best_possible_from_light` | directional lights (third round): the tile limit is the deepest EXACTLY LIT origin of this view in the light tile, taken from the exact walks; a point deeper than the limit is declared in shadow with no walk; a tile with no lit origin declares all its points. Zero false shadows by construction. Point lights: a cell is declared when every shadow ray of this view that starts in it is occluded by that light |
+| `control_all_cells_from_light` | nothing is declared, so it equals the baseline (a model-free control can declare nothing), for both light kinds |
+| `surface_from_light` | directional lights: **BLOCKED, not produced** (see below). Point lights at recorded eyes: see "Point lights" below. |
+
+A point that is not declared in shadow runs the any-hit walk, so the answer of such an arm is the exact answer. Wrong
+answers are counted against the exact any-hit result: declared in shadow but exactly lit (`false_shadow`), and
+answered lit but exactly in shadow (`missed_shadow`, zero by construction).
+
+**Blocker for the learned arm from the light.** The learned surface (idea 183's field, read through `field_core.py`) scores
+camera positions: its view terms come from the eye, and outside the trained distance shells it keeps every cell. A
+directional light has no eye, so the pinned data has no kept mask for a light view. Placing an invented eye would
+invent the surface, so `surface_from_light` is not produced, and the learned minus control read-out and the learned
+half of the shadow rule are reported as BLOCKED.
+
+**Point lights (second round, 2026-11-27).** Point lights stand at recorded eyes, where the learned mask is valid; the
+main session's choice, 2026-11-27. For view i of a view
+set, the lights are the eyes of views (i + s) mod N for each offset s in `shadow.point_light_view_offsets` (default 27, 54,
+81; quick: 1), of the same model seed. A cell that is not kept from the light's eye is hidden from the light, so it is
+declared in shadow with zero tests (`surface_from_light_<seed>`, one row per model seed). Shadow rays end at the light, so
+an occluder beyond the light does not count. Other arms: `any_hit_no_limit` (baseline), `best_possible_from_light` (a cell is
+declared when every shadow ray of this view that starts in it is occluded by this light; zero false shadows by construction),
+`control_all_cells_from_light` (nothing declared; equal to the baseline, kept as the control row).
+
+The triangle-to-cell mapping is the one the primary limited arm uses: `ClusterOfTriangle()` of the hit triangle, the same
+cluster ids as the units file and the kept masks (the field scores units in cluster order). Each point light's rows carry
+`light_kind = point_at_eye` and `light_view`. The point read-out gives the full shadow rule per light kind and the
+learned-minus-control line; the learned saving of a mesh is the lowest of its seeds. The point control declares nothing,
+so learned minus control equals the learned saving. False shadows are shown as a share of the LIT rays and of the DECLARED
+rays beside every saving (not as a share of the in-shadow rays, which can pass 100 %). A point_at_eye kind with a mesh that
+has no `surface_from_light_*` rows stops the flow with StepFailed (no silent BLOCKED).
+
+**Back-facing hit points (third round).** Surface normals are oriented toward the camera. A hit whose normal has
+Dot(n, toLight) <= 0 is back-facing to that light: it is not counted in any arm, nor in rays or in_shadow, and it is
+tallied in the `backfacing` column (one count per view and light, repeated on every arm row of that light). The back-facing
+share per mesh and light kind is printed in the summary. The shadow origin is offset along this camera-facing normal.
+
+**Cell ids and the centroid check (third round).** The tool prints `centroid_crc=<hex>`: the crc32 of its cluster centroids in
+cluster order as float32 x, y, z bytes, the same value as idea 179's `units_hash` (a CRC-32 written in the tool, the zlib
+polynomial). The limits stage compares it with the field's units hash and stops with StepFailed on a mismatch.
+
+**Directional kind (third round).** The learned arm is BLOCKED ("learned arm BLOCKED: no eye for a directional light"), the
+control equals the baseline, and the best possible saving is reported only as a ceiling.
+
+**Output.** `playground/_output/197_curved_surface_traversal_cutoff/<mesh>_<view set>_shadow.csv`, one row per view,
+light and arm, with rays, in-shadow rays, box and triangle tests, declared, false and missed counts, light kind, light view
+and back-facing count. The primary CSVs
+keep their columns.
+
+**Read-out.** The flow's summary gives, per mesh and view set, the saving in weighted tests of each shadow arm against
+`any_hit_no_limit` (median over views, lights pooled, and per light in `summary.json`), the wrong answers, and the best
+possible minus control in points. The shadow rule is stated on its own line, next to the primary verdict, which stays as
+it was: GO only if the best possible limit and then the learned arm each save at least 5 % of weighted tests on at least 4
+of 5 meshes. For directional lights the verdict reads "learned arm BLOCKED: no eye for a directional light" and gives the
+best possible saving as a ceiling.
+
+**Run time.** Not measured. The directional kind no longer traces a light grid; it runs one any-hit walk per facing origin
+and light. The point kind runs one any-hit walk per facing origin and point light. Together this is of the same order as
+the existing limited pass, roughly once more per mesh and view set.
+
+**Not verified.** Nothing compiled or run (the second and third rounds were both written without a build). The tool source and binary pins in `configs/count.json` are empty on purpose:
+the main session builds the tool and pins it before the flow runs.
+
+Result (recount): **RECOUNT WITH SHADOW RAYS 2026-11-27 (owner's chat; a count, untimed, nothing new trained; first count kept in full_run1): point lights at recorded eyes, any-hit shadow rays from the visible points, back-facing points (55 to 61 %) left out of every arm. GO on both view sets by the same rule (5 % on 4 of 5): the learned surface taken from the light's side skips 12.7 / 19.2 / 15.7 / 18.3 / 16.9 % of the shadow-ray box and triangle tests (armadillo, happy_buddha, lucy, thai_statue, dragon), against 0.0 % on primary rays that hit. Cost: 0.4 / 0.4 / 0.3 / 1.8 / 0.4 % of lit rays wrongly shadowed. Best possible 26.2 to 44.8 %; the control with every cell kept saves 0 %. Directional lights: the learned arm is blocked (the surface needs an eye position); ceiling 8.1 to 18.9 %. Not verified: no time; the surface's evaluation per light is not counted; lights stand only at positions the surface was trained on; no shadow map arm. Owner's pick (decision 340): a timed build with a shadow map as an extra arm, in a new folder (idea-197-shadow-timed).**

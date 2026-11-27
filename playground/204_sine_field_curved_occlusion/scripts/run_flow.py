@@ -256,7 +256,8 @@ def _train_mesh(ctx: Context, mesh: str, dev: Dict[str, Any]) -> Dict[str, Any]:
         tr = (om[anchors], rh[anchors], y, c)
         va = (om[val], rh[val], yv, cv)
         common = dict(max_epochs=int(ctx.p["max_epochs"]), patience=int(ctx.p["patience"]),
-                      batch_views=int(CFG["batch_views"]), device_info=dev, log=_log)
+                      batch_views=int(CFG["batch_views"]), device_info=dev, log=_log,
+                      chunk_views=int(CFG.get("chunk_views", CFG["batch_views"])))
         if seed == sel_seed:
             runs: Dict[str, Tuple[SC.Layers, Tuple[float, float], Dict[str, Any]]] = {}
             for name, hidden in ctx.p["sizes"].items():

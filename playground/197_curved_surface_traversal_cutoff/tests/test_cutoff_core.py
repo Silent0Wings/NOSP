@@ -227,6 +227,137 @@ def test_pooled_split_arithmetic_on_hand_values():
     assert nothing["saved_total"] == 0.0 and np.isnan(nothing["miss_share_pct"])
 
 
+def _shadow_row(view, light, arm, rays, in_shadow, box, tri, declared, false, missed, kind="directional", light_view=-1,
+                backfacing=0):
+    return {"view": view, "light": light, "arm": arm, "rays": rays, "in_shadow": in_shadow, "box": box, "tri": tri,
+            "declared": declared, "false": false, "missed": missed, "light_kind": kind, "light_view": light_view,
+            "backfacing": backfacing}
+
+
+def test_shadow_per_view_sums_over_the_lights_and_can_take_one_light():
+    rows = [_shadow_row(0, 0, "any_hit_no_limit", 4, 2, 10, 5, 0, 0, 0),
+            _shadow_row(0, 1, "any_hit_no_limit", 6, 3, 20, 8, 0, 0, 0),
+            _shadow_row(1, 0, "any_hit_no_limit", 2, 1, 4, 2, 0, 0, 0),
+            _shadow_row(0, 0, "best_possible_from_light", 4, 2, 3, 1, 1, 0, 0)]
+    both = C.shadow_per_view(rows, "any_hit_no_limit", 2)
+    assert both["rays"].tolist() == [10.0, 2.0] and both["box"].tolist() == [30.0, 4.0]
+    assert both["tri"].tolist() == [13.0, 2.0] and both["in_shadow"].tolist() == [5.0, 1.0]
+    one = C.shadow_per_view(rows, "any_hit_no_limit", 2, light=1)
+    assert one["rays"].tolist() == [6.0, 0.0] and one["box"].tolist() == [20.0, 0.0]
+    best = C.shadow_per_view(rows, "best_possible_from_light", 2)
+    assert best["declared"].tolist() == [1.0, 0.0]
+
+
+def test_shadow_saving_is_the_same_weighted_rule_as_the_primary_rows():
+    base = {"box": np.array([10.0]), "tri": np.array([5.0])}
+    arm = {"box": np.array([5.0]), "tri": np.array([2.0])}
+    assert abs(C.saving_percent(base, arm)[0] - 100.0 * (1.0 - 7.4 / 16.0)) < 1e-9
+
+
+def test_shadow_wrong_answers_are_counts_and_shares_on_hand_values():
+    d = {"rays": np.array([8.0]), "in_shadow": np.array([2.0]), "declared": np.array([4.0]),
+         "false": np.array([1.0]), "missed": np.array([0.0]), "box": np.array([0.0]), "tri": np.array([0.0]),
+         "backfacing": np.array([0.0])}
+    w = C.shadow_wrong_answers(d)
+    assert w["rays"] == 8.0 and w["false_shadow"] == 1.0 and w["missed_shadow"] == 0.0
+    assert abs(w["false_of_lit_pct"] - 1.0 / 6.0 * 100.0) < 1e-9, "1 false of 6 lit rays"
+    assert abs(w["false_of_declared_pct"] - 25.0) < 1e-9, "1 false of 4 declared rays"
+    assert "in_shadow_share_pct" not in w, "the share of in-shadow rays is no longer printed"
+    none = C.shadow_wrong_answers({k: np.array([0.0]) for k in d})
+    assert np.isnan(none["false_of_lit_pct"]) and np.isnan(none["false_of_declared_pct"])
+
+
+def test_backfacing_share_is_over_all_hit_points_of_the_base_arm():
+    d = {"rays": np.array([6.0, 2.0]), "backfacing": np.array([2.0, 0.0])}
+    assert abs(C.shadow_backfacing_share_pct(d) - 100.0 * 2.0 / 10.0) < 1e-9
+    assert np.isnan(C.shadow_backfacing_share_pct({"rays": np.array([0.0]), "backfacing": np.array([0.0])}))
+
+
+def test_shadow_rule_is_go_only_when_best_and_learned_each_pass_at_four_meshes():
+    five = ["a", "b", "c", "d", "e"]
+    ten = {m: 10.0 for m in five}
+    four = {"a": 10.0, "b": 10.0, "c": 10.0, "d": 10.0, "e": 0.0}
+    assert C.shadow_verdict(ten, ten)[0] == "GO"
+    assert C.shadow_verdict(four, four)[0] == "GO"
+    verdict, text = C.shadow_verdict({m: 0.0 for m in five}, ten)
+    assert verdict == "NO GO" and text.startswith("NO GO:"), "a failing best possible limit is NO GO whatever the learned arm"
+    verdict, text = C.shadow_verdict(ten, ten_minus(ten))
+    assert verdict == "NO GO" and "learned arm" in text
+    verdict, text = C.shadow_verdict(ten, None)
+    assert verdict == "BLOCKED" and text.startswith("learned arm BLOCKED: no eye for a directional light")
+    assert "ceiling" in text and "no GO" in text, "the directional verdict reports the best possible saving as a ceiling"
+
+
+def ten_minus(table):
+    return {m: 0.0 for m in table}
+
+
+def test_shadow_learned_minus_control_is_blocked_without_a_learned_arm_and_counts_points_with_one():
+    five = ["a", "b", "c", "d", "e"]
+    ctrl = {m: 0.0 for m in five}
+    assert C.shadow_learned_minus_control(None, ctrl).startswith("learned arm BLOCKED")
+    learned = {m: 6.0 for m in five[:4]}
+    learned["e"] = 0.0
+    line = C.shadow_learned_minus_control(learned, ctrl)
+    assert "the point control declares nothing" in line
+    assert "adds at least 5 points over the control on 4 of 5 meshes: adds a clear saving" in line
+    assert "adds nothing clear" in C.shadow_learned_minus_control({m: 1.0 for m in five}, ctrl)
+
+
+def test_shadow_rows_read_back_from_a_csv_with_the_tool_column_names(tmp_path):
+    path = tmp_path / "shadow.csv"
+    path.write_text("view,light,arm,rays,in_shadow,box_tests,tri_tests,declared_shadow,false_shadow,missed_shadow,"
+                    "light_kind,light_view,backfacing\n"
+                    "0,1,any_hit_no_limit,5,2,9,4,0,0,0,directional,-1,3\n"
+                    "0,3,surface_from_light_seed1337,5,2,3,1,1,0,0,point_at_eye,27,0\n", encoding="utf-8")
+    rows = C.read_shadow_csv(str(path))
+    assert rows[0] == {"view": 0, "light": 1, "arm": "any_hit_no_limit", "rays": 5, "in_shadow": 2, "box": 9, "tri": 4,
+                       "declared": 0, "false": 0, "missed": 0, "light_kind": "directional", "light_view": -1,
+                       "backfacing": 3}
+    assert rows[1]["light_kind"] == "point_at_eye" and rows[1]["light_view"] == 27 and rows[1]["declared"] == 1
+
+
+def test_shadow_per_view_can_take_one_light_kind_and_arm_names_follow_the_kind():
+    rows = [_shadow_row(0, 0, "any_hit_no_limit", 4, 2, 10, 5, 0, 0, 0),
+            _shadow_row(0, 3, "any_hit_no_limit", 6, 3, 20, 8, 0, 0, 0, kind="point_at_eye", light_view=27),
+            _shadow_row(0, 3, "surface_from_light_seed1337", 6, 3, 8, 3, 2, 0, 0, kind="point_at_eye", light_view=27),
+            _shadow_row(0, 3, "surface_from_light_seed2024", 6, 3, 12, 5, 1, 0, 0, kind="point_at_eye", light_view=27)]
+    pts = C.shadow_per_view(rows, "any_hit_no_limit", 1, kind="point_at_eye")
+    assert pts["rays"].tolist() == [6.0] and pts["box"].tolist() == [20.0]
+    dirs = C.shadow_per_view(rows, "any_hit_no_limit", 1, kind="directional")
+    assert dirs["rays"].tolist() == [4.0]
+    assert C.shadow_arm_names(rows, "point_at_eye") == ["any_hit_no_limit", "surface_from_light_seed1337",
+                                                        "surface_from_light_seed2024"]
+    assert C.shadow_arm_names(rows, "directional") == ["any_hit_no_limit"]
+
+
+def test_false_shadows_are_shown_as_a_share_of_shadow_rays_and_of_lit_rays():
+    # 10 rays, 4 exactly in shadow, 6 lit; 3 false shadows among the declared points.
+    d = {"rays": np.array([10.0]), "in_shadow": np.array([4.0]), "declared": np.array([3.0]),
+         "false": np.array([3.0]), "missed": np.array([0.0]), "box": np.array([0.0]), "tri": np.array([0.0]),
+         "backfacing": np.array([0.0])}
+    w = C.shadow_wrong_answers(d)
+    assert abs(w["false_of_lit_pct"] - 50.0) < 1e-9, "3 false of 6 lit rays"
+    assert abs(w["false_of_declared_pct"] - 100.0) < 1e-9, "3 false of 3 declared rays"
+    assert w["missed_shadow"] == 0.0
+
+
+def test_point_kind_gets_the_full_rule_and_a_learned_minus_control_line():
+    five = ["a", "b", "c", "d", "e"]
+    best = {m: 10.0 for m in five}
+    learned = {m: 10.0 for m in five}
+    ctrl = {m: 0.0 for m in five}
+    verdict, text = C.shadow_verdict(best, learned)
+    assert verdict == "GO" and text.startswith("GO:")
+    weak = {m: 10.0 for m in five[:3]}
+    weak.update({"d": 0.0, "e": 0.0})
+    verdict, _ = C.shadow_verdict(best, weak)
+    assert verdict == "NO GO", "the learned arm must pass at four meshes too"
+    line = C.shadow_learned_minus_control(learned, ctrl)
+    assert "at least 5 points over the control on 5 of 5 meshes: adds a clear saving" in line
+    assert C.shadow_learned_minus_control(None, ctrl).startswith("learned arm BLOCKED")
+
+
 def test_the_split_sentence_states_the_rounded_shares_from_the_pooled_split():
     base = {"hit_box": np.array([10.0]), "hit_tri": np.array([0.0]),
             "miss_box": np.array([0.0]), "miss_tri": np.array([10.0])}

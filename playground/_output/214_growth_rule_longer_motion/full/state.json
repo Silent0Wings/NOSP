@@ -1,0 +1,391 @@
+{
+  "fingerprint": "40dedf57a3f985bc",
+  "config_fingerprint": "5a01f53d8661629e",
+  "stages": {
+    "source": {
+      "outputs": {
+        "tool": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+        "tool_self_check": "01_source/self_check.log",
+        "pins_checked": true,
+        "seconds_source": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "22a1ce87b4d1dac6bf8d8d90cf475155ade398c4a505e8d8d7a024954f1fd1f2",
+      "resume_sha256": "093e5a765ece9a02a410deb7d33dad061c412c09ee7a6f7a2cb24ff1deee914a",
+      "finished_utc": "2026-11-27T09:53:42+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+          "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+          "stage": "source"
+        }
+      ]
+    },
+    "motion": {
+      "outputs": {
+        "motions": {
+          "F1_T100k_1": {
+            "drift": {
+              "file": "02_motion/F1_T100k_1/drift.bin",
+              "groups": 1482,
+              "bytes": 113817612
+            },
+            "growing": {
+              "file": "02_motion/F1_T100k_1/growing.bin",
+              "groups": 1482,
+              "bytes": 113817612
+            }
+          },
+          "F1_T100k_2": {
+            "drift": {
+              "file": "02_motion/F1_T100k_2/drift.bin",
+              "groups": 1622,
+              "bytes": 124569612
+            },
+            "growing": {
+              "file": "02_motion/F1_T100k_2/growing.bin",
+              "groups": 1622,
+              "bytes": 124569612
+            }
+          },
+          "F1_T100k_3": {
+            "drift": {
+              "file": "02_motion/F1_T100k_3/drift.bin",
+              "groups": 1320,
+              "bytes": 101376012
+            },
+            "growing": {
+              "file": "02_motion/F1_T100k_3/growing.bin",
+              "groups": 1320,
+              "bytes": 101376012
+            }
+          },
+          "F2_T100k_1": {
+            "drift": {
+              "file": "02_motion/F2_T100k_1/drift.bin",
+              "groups": 1790,
+              "bytes": 137472012
+            },
+            "growing": {
+              "file": "02_motion/F2_T100k_1/growing.bin",
+              "groups": 1790,
+              "bytes": 137472012
+            }
+          },
+          "F2_T100k_2": {
+            "drift": {
+              "file": "02_motion/F2_T100k_2/drift.bin",
+              "groups": 1364,
+              "bytes": 104755212
+            },
+            "growing": {
+              "file": "02_motion/F2_T100k_2/growing.bin",
+              "groups": 1364,
+              "bytes": 104755212
+            }
+          },
+          "F2_T100k_3": {
+            "drift": {
+              "file": "02_motion/F2_T100k_3/drift.bin",
+              "groups": 1282,
+              "bytes": 98457612
+            },
+            "growing": {
+              "file": "02_motion/F2_T100k_3/growing.bin",
+              "groups": 1282,
+              "bytes": 98457612
+            }
+          },
+          "F3_T100k_1": {
+            "drift": {
+              "file": "02_motion/F3_T100k_1/drift.bin",
+              "groups": 1675,
+              "bytes": 128640012
+            },
+            "growing": {
+              "file": "02_motion/F3_T100k_1/growing.bin",
+              "groups": 1675,
+              "bytes": 128640012
+            }
+          },
+          "F3_T100k_2": {
+            "drift": {
+              "file": "02_motion/F3_T100k_2/drift.bin",
+              "groups": 1361,
+              "bytes": 104524812
+            },
+            "growing": {
+              "file": "02_motion/F3_T100k_2/growing.bin",
+              "groups": 1361,
+              "bytes": 104524812
+            }
+          },
+          "F3_T100k_3": {
+            "drift": {
+              "file": "02_motion/F3_T100k_3/drift.bin",
+              "groups": 1288,
+              "bytes": 98918412
+            },
+            "growing": {
+              "file": "02_motion/F3_T100k_3/growing.bin",
+              "groups": 1288,
+              "bytes": 98918412
+            }
+          },
+          "F4_T100k_1": {
+            "drift": {
+              "file": "02_motion/F4_T100k_1/drift.bin",
+              "groups": 1794,
+              "bytes": 137779212
+            },
+            "growing": {
+              "file": "02_motion/F4_T100k_1/growing.bin",
+              "groups": 1794,
+              "bytes": 137779212
+            }
+          },
+          "F4_T100k_2": {
+            "drift": {
+              "file": "02_motion/F4_T100k_2/drift.bin",
+              "groups": 1420,
+              "bytes": 109056012
+            },
+            "growing": {
+              "file": "02_motion/F4_T100k_2/growing.bin",
+              "groups": 1420,
+              "bytes": 109056012
+            }
+          },
+          "F4_T100k_3": {
+            "drift": {
+              "file": "02_motion/F4_T100k_3/drift.bin",
+              "groups": 1322,
+              "bytes": 101529612
+            },
+            "growing": {
+              "file": "02_motion/F4_T100k_3/growing.bin",
+              "groups": 1322,
+              "bytes": 101529612
+            }
+          }
+        },
+        "seconds_motion": 14.6
+      },
+      "seconds": 14.6,
+      "metrics": {},
+      "code_sha256": "22a1ce87b4d1dac6bf8d8d90cf475155ade398c4a505e8d8d7a024954f1fd1f2",
+      "resume_sha256": "093e5a765ece9a02a410deb7d33dad061c412c09ee7a6f7a2cb24ff1deee914a",
+      "finished_utc": "2026-11-27T09:53:57+00:00",
+      "binaries": []
+    },
+    "timing": {
+      "outputs": {
+        "timed": {
+          "F1_T100k_1": {
+            "drift": {
+              "timing": "03_timing/F1_T100k_1/drift/run_timing.csv",
+              "update": "03_timing/F1_T100k_1/drift/run_update.csv",
+              "profile": "03_timing/F1_T100k_1/drift/run_profile.csv"
+            },
+            "growing": {
+              "timing": "03_timing/F1_T100k_1/growing/run_timing.csv",
+              "update": "03_timing/F1_T100k_1/growing/run_update.csv",
+              "profile": "03_timing/F1_T100k_1/growing/run_profile.csv"
+            }
+          },
+          "F1_T100k_2": {
+            "drift": {
+              "timing": "03_timing/F1_T100k_2/drift/run_timing.csv",
+              "update": "03_timing/F1_T100k_2/drift/run_update.csv",
+              "profile": "03_timing/F1_T100k_2/drift/run_profile.csv"
+            },
+            "growing": {
+              "timing": "03_timing/F1_T100k_2/growing/run_timing.csv",
+              "update": "03_timing/F1_T100k_2/growing/run_update.csv",
+              "profile": "03_timing/F1_T100k_2/growing/run_profile.csv"
+            }
+          },
+          "F1_T100k_3": {
+            "drift": {
+              "timing": "03_timing/F1_T100k_3/drift/run_timing.csv",
+              "update": "03_timing/F1_T100k_3/drift/run_update.csv",
+              "profile": "03_timing/F1_T100k_3/drift/run_profile.csv"
+            },
+            "growing": {
+              "timing": "03_timing/F1_T100k_3/growing/run_timing.csv",
+              "update": "03_timing/F1_T100k_3/growing/run_update.csv",
+              "profile": "03_timing/F1_T100k_3/growing/run_profile.csv"
+            }
+          },
+          "F2_T100k_1": {
+            "drift": {
+              "timing": "03_timing/F2_T100k_1/drift/run_timing.csv",
+              "update": "03_timing/F2_T100k_1/drift/run_update.csv",
+              "profile": "03_timing/F2_T100k_1/drift/run_profile.csv"
+            },
+            "growing": {
+              "timing": "03_timing/F2_T100k_1/growing/run_timing.csv",
+              "update": "03_timing/F2_T100k_1/growing/run_update.csv",
+              "profile": "03_timing/F2_T100k_1/growing/run_profile.csv"
+            }
+          },
+          "F2_T100k_2": {
+            "drift": {
+              "timing": "03_timing/F2_T100k_2/drift/run_timing.csv",
+              "update": "03_timing/F2_T100k_2/drift/run_update.csv",
+              "profile": "03_timing/F2_T100k_2/drift/run_profile.csv"
+            },
+            "growing": {
+              "timing": "03_timing/F2_T100k_2/growing/run_timing.csv",
+              "update": "03_timing/F2_T100k_2/growing/run_update.csv",
+              "profile": "03_timing/F2_T100k_2/growing/run_profile.csv"
+            }
+          },
+          "F2_T100k_3": {
+            "drift": {
+              "timing": "03_timing/F2_T100k_3/drift/run_timing.csv",
+              "update": "03_timing/F2_T100k_3/drift/run_update.csv",
+              "profile": "03_timing/F2_T100k_3/drift/run_profile.csv"
+            },
+            "growing": {
+              "timing": "03_timing/F2_T100k_3/growing/run_timing.csv",
+              "update": "03_timing/F2_T100k_3/growing/run_update.csv",
+              "profile": "03_timing/F2_T100k_3/growing/run_profile.csv"
+            }
+          },
+          "F3_T100k_1": {
+            "drift": {
+              "timing": "03_timing/F3_T100k_1/drift/run_timing.csv",
+              "update": "03_timing/F3_T100k_1/drift/run_update.csv",
+              "profile": "03_timing/F3_T100k_1/drift/run_profile.csv"
+            },
+            "growing": {
+              "timing": "03_timing/F3_T100k_1/growing/run_timing.csv",
+              "update": "03_timing/F3_T100k_1/growing/run_update.csv",
+              "profile": "03_timing/F3_T100k_1/growing/run_profile.csv"
+            }
+          },
+          "F3_T100k_2": {
+            "drift": {
+              "timing": "03_timing/F3_T100k_2/drift/run_timing.csv",
+              "update": "03_timing/F3_T100k_2/drift/run_update.csv",
+              "profile": "03_timing/F3_T100k_2/drift/run_profile.csv"
+            },
+            "growing": {
+              "timing": "03_timing/F3_T100k_2/growing/run_timing.csv",
+              "update": "03_timing/F3_T100k_2/growing/run_update.csv",
+              "profile": "03_timing/F3_T100k_2/growing/run_profile.csv"
+            }
+          },
+          "F3_T100k_3": {
+            "drift": {
+              "timing": "03_timing/F3_T100k_3/drift/run_timing.csv",
+              "update": "03_timing/F3_T100k_3/drift/run_update.csv",
+              "profile": "03_timing/F3_T100k_3/drift/run_profile.csv"
+            },
+            "growing": {
+              "timing": "03_timing/F3_T100k_3/growing/run_timing.csv",
+              "update": "03_timing/F3_T100k_3/growing/run_update.csv",
+              "profile": "03_timing/F3_T100k_3/growing/run_profile.csv"
+            }
+          },
+          "F4_T100k_1": {
+            "drift": {
+              "timing": "03_timing/F4_T100k_1/drift/run_timing.csv",
+              "update": "03_timing/F4_T100k_1/drift/run_update.csv",
+              "profile": "03_timing/F4_T100k_1/drift/run_profile.csv"
+            },
+            "growing": {
+              "timing": "03_timing/F4_T100k_1/growing/run_timing.csv",
+              "update": "03_timing/F4_T100k_1/growing/run_update.csv",
+              "profile": "03_timing/F4_T100k_1/growing/run_profile.csv"
+            }
+          },
+          "F4_T100k_2": {
+            "drift": {
+              "timing": "03_timing/F4_T100k_2/drift/run_timing.csv",
+              "update": "03_timing/F4_T100k_2/drift/run_update.csv",
+              "profile": "03_timing/F4_T100k_2/drift/run_profile.csv"
+            },
+            "growing": {
+              "timing": "03_timing/F4_T100k_2/growing/run_timing.csv",
+              "update": "03_timing/F4_T100k_2/growing/run_update.csv",
+              "profile": "03_timing/F4_T100k_2/growing/run_profile.csv"
+            }
+          },
+          "F4_T100k_3": {
+            "drift": {
+              "timing": "03_timing/F4_T100k_3/drift/run_timing.csv",
+              "update": "03_timing/F4_T100k_3/drift/run_update.csv",
+              "profile": "03_timing/F4_T100k_3/drift/run_profile.csv"
+            },
+            "growing": {
+              "timing": "03_timing/F4_T100k_3/growing/run_timing.csv",
+              "update": "03_timing/F4_T100k_3/growing/run_update.csv",
+              "profile": "03_timing/F4_T100k_3/growing/run_profile.csv"
+            }
+          }
+        },
+        "power": {
+          "before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          }
+        },
+        "rows_complete": true,
+        "seconds_timing": 460.9
+      },
+      "seconds": 460.9,
+      "metrics": {},
+      "code_sha256": "22a1ce87b4d1dac6bf8d8d90cf475155ade398c4a505e8d8d7a024954f1fd1f2",
+      "resume_sha256": "093e5a765ece9a02a410deb7d33dad061c412c09ee7a6f7a2cb24ff1deee914a",
+      "finished_utc": "2026-11-27T10:01:37+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+          "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+          "stage": "timing"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "scores": "04_score/scores.json",
+        "seconds_score": 1.0
+      },
+      "seconds": 1.0,
+      "metrics": {},
+      "code_sha256": "22a1ce87b4d1dac6bf8d8d90cf475155ade398c4a505e8d8d7a024954f1fd1f2",
+      "resume_sha256": "093e5a765ece9a02a410deb7d33dad061c412c09ee7a6f7a2cb24ff1deee914a",
+      "finished_utc": "2026-11-27T10:01:38+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 1,
+          "total": 1,
+          "report": "05_summary/summary.md",
+          "detail": "every run must satisfy pins_match == 1 and rows_complete == 1: 1/1 pass; MEASUREMENT ONLY. PASS means the measurement is valid, never that a rule is faster, lighter or better in quality (decided by a stand-in reader in the owner's absence, 2026-11-27)."
+        },
+        "seconds_summary": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "22a1ce87b4d1dac6bf8d8d90cf475155ade398c4a505e8d8d7a024954f1fd1f2",
+      "resume_sha256": "093e5a765ece9a02a410deb7d33dad061c412c09ee7a6f7a2cb24ff1deee914a",
+      "finished_utc": "2026-11-27T10:01:38+00:00",
+      "binaries": []
+    }
+  }
+}

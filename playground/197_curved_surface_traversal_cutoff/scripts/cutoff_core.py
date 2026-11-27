@@ -335,3 +335,122 @@ def control_readout(diffs: Dict[str, Dict[str, float]], points: float = CONTROL_
         sets = [name for name, cnt in (("held", n), ("wide", m)) if cnt >= needed]
         tail = "the learned surface adds a clear saving over the control on " + " and ".join(sets)
     return f"{head}; {tail}."
+
+
+# -- shadow rays (added 2026-11-27 on the owner's word; the count rule is unchanged, the primary rows are untouched) ------
+# The shadow CSV rows: view, light, arm, rays, in_shadow, box, tri, declared, false, missed (see the C++ header).
+
+SHADOW_BASE = "any_hit_no_limit"
+SHADOW_BEST = "best_possible_from_light"
+SHADOW_CONTROL = "control_all_cells_from_light"
+SHADOW_LEARNED_PREFIX = "surface_from_light_"   # one arm per model seed (point lights only); the directional kind has none
+LIGHT_KIND_DIRECTIONAL = "directional"
+LIGHT_KIND_POINT = "point_at_eye"
+SHADOW_KEYS = ("rays", "in_shadow", "box", "tri", "declared", "false", "missed", "backfacing")
+
+
+def read_shadow_csv(path: str) -> List[Dict[str, Any]]:
+    """The shadow rows, typed (light_kind and light_view are the columns added on the second round)."""
+    rows: List[Dict[str, Any]] = []
+    with open(path, newline="", encoding="utf-8") as fh:
+        for raw in csv.DictReader(fh):
+            rows.append({"view": int(raw["view"]), "light": int(raw["light"]), "arm": raw["arm"],
+                         "rays": int(raw["rays"]), "in_shadow": int(raw["in_shadow"]), "box": int(raw["box_tests"]),
+                         "tri": int(raw["tri_tests"]), "declared": int(raw["declared_shadow"]),
+                         "false": int(raw["false_shadow"]), "missed": int(raw["missed_shadow"]),
+                         "light_kind": raw["light_kind"], "light_view": int(raw["light_view"]),
+                         "backfacing": int(raw["backfacing"])})
+    return rows
+
+
+def shadow_arm_names(rows: List[Dict[str, Any]], kind: str) -> List[str]:
+    """The arm labels of one light kind, in the order the CSV lists them."""
+    seen: List[str] = []
+    for r in rows:
+        if r["light_kind"] == kind and r["arm"] not in seen:
+            seen.append(r["arm"])
+    return seen
+
+
+def shadow_per_view(rows: List[Dict[str, Any]], arm: str, views: int, light: int | None = None,
+                    kind: str | None = None) -> Dict[str, np.ndarray]:
+    """Per view totals of one shadow arm, summed over the lights (or over one light when `light` is given, or over the
+    lights of one light kind when `kind` is given)."""
+    out = {k: np.zeros(views) for k in SHADOW_KEYS}
+    for r in rows:
+        if r["arm"] != arm or (light is not None and r["light"] != light):
+            continue
+        if kind is not None and r["light_kind"] != kind:
+            continue
+        for k in SHADOW_KEYS:
+            out[k][r["view"]] += r[k]
+    return out
+
+
+def shadow_wrong_answers(d: Dict[str, np.ndarray]) -> Dict[str, float]:
+    """Wrong answers of one arm against the exact any-hit result (back-facing points are not in d). Counts, and shares
+    (NaN where the base is zero): false_of_lit_pct = false shadows as a share of the LIT rays (exactly lit);
+    false_of_declared_pct = false shadows as a share of the DECLARED rays. A saving that comes with false shadows is not
+    free: these two shares are printed beside every saving."""
+    rays = float(np.sum(d["rays"]))
+    in_shadow = float(np.sum(d["in_shadow"]))
+    lit = rays - in_shadow
+    declared = float(np.sum(d["declared"]))
+    false = float(np.sum(d["false"]))
+    missed = float(np.sum(d["missed"]))
+    return {
+        "rays": rays,
+        "false_shadow": false,
+        "missed_shadow": missed,
+        "false_of_lit_pct": 100.0 * false / lit if lit > 0 else float("nan"),
+        "false_of_declared_pct": 100.0 * false / declared if declared > 0 else float("nan"),
+    }
+
+
+def shadow_backfacing_share_pct(d: Dict[str, np.ndarray]) -> float:
+    """Back-facing hit points as a share of all hit points of the lights (the base arm's rays plus back-facing ones)."""
+    back = float(np.sum(d["backfacing"]))
+    total = float(np.sum(d["rays"])) + back
+    return 100.0 * back / total if total > 0 else float("nan")
+
+
+def shadow_verdict(best: Dict[str, float], learned: Dict[str, float] | None, threshold: float = STOP_THRESHOLD_PCT,
+                   needed: int = STOP_MESHES_NEEDED) -> Tuple[str, str]:
+    """The shadow count rule (its own line; the primary verdict is unchanged). GO only when the best possible limit and then
+    the learned arm each save at least `threshold` on at least `needed` meshes. learned=None: the learned arm is blocked."""
+    nb = count_passing(best, threshold)
+    if nb < needed:
+        return "NO GO", (f"NO GO: the best possible limit from the light saves at least {threshold:g} % on {nb} of "
+                         f"{len(best)} meshes (needs {needed})")
+    if learned is None:
+        return "BLOCKED", (f"learned arm BLOCKED: no eye for a directional light; the best possible saving (a ceiling) "
+                           f"reaches at least {threshold:g} % on {nb} of {len(best)} meshes, so no GO is possible")
+    nl = count_passing(learned, threshold)
+    if nl < needed:
+        return "NO GO", (f"NO GO: the learned arm from the light saves at least {threshold:g} % on {nl} of "
+                         f"{len(learned)} meshes (needs {needed})")
+    return "GO", (f"GO: the best possible limit saves at least {threshold:g} % on {nb} of {len(best)} meshes and the "
+                  f"learned arm on {nl} (needs {needed} each)")
+
+
+def shadow_learned_minus_control(learned: Dict[str, float] | None, control: Dict[str, float],
+                                 points: float = CONTROL_POINTS, needed: int = STOP_MESHES_NEEDED) -> str:
+    """The read-out line: the learned arm minus the control arm in points, per mesh. learned=None: blocked."""
+    if learned is None:
+        return "learned arm BLOCKED: no eye for a directional light, so no learned-minus-control line"
+    diffs = {m: learned[m] - control[m] for m in control
+             if m in learned and np.isfinite(learned[m]) and np.isfinite(control[m])}
+    n = sum(1 for v in diffs.values() if v >= points)
+    word = "adds a clear saving" if n >= needed else "adds nothing clear"
+    return (f"the point control declares nothing (it equals the baseline), so learned minus control equals the learned "
+            f"saving: the learned surface from the light adds at least {points:g} points over the control on {n} of "
+            f"{len(control)} meshes: {word}")
+
+
+def shadow_savings_line(best: Dict[str, float], control: Dict[str, float]) -> str:
+    """Best possible minus control, in points, per mesh (median saving over views): the room a learned arm could use."""
+    parts = []
+    for m in control:
+        if np.isfinite(best.get(m, float("nan"))) and np.isfinite(control[m]):
+            parts.append(f"{m} {best[m] - control[m]:.1f}")
+    return "best possible minus control, points: " + (", ".join(parts) if parts else "n/a")

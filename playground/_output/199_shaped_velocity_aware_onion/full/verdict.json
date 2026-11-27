@@ -10,9 +10,9 @@
   "dataset": null,
   "report": "reports/summary.md",
   "detail": "every run must satisfy pins_match == 1 and finished == 1 and covered == 1 and shares_in_unit == 1: 27/27 pass; MEASUREMENT ONLY. PASS means the count is valid, never a win. The go / no-go read-out of the lopsidedness rule is reported in summary.md and never decides the verdict.",
-  "finished_utc": "2026-11-27T09:44:19+00:00",
+  "finished_utc": "2026-11-27T14:56:25+00:00",
   "provenance": {
-    "flow_sha256": "43e6295ff576cfe6abeff8ee223131176ae335652465d0cf6464ecaca2b94f17",
+    "flow_sha256": "41ad7ae8be46a0a445125a9bdad94cb8de47bd21bdb46fd1ce0e22d514037873",
     "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
     "imported_sha256": {},
     "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
@@ -25,7 +25,7 @@
       "stages.py",
       "thermal.py"
     ],
-    "git_commit": "ec82cd0ea37ae3637ffd7fc4195b57c4ac1f439f",
+    "git_commit": "4ffae0d0b8f2e21bf3849299492d38a395b9e316",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -56,51 +56,51 @@
       {
         "name": "source",
         "status": "ran",
-        "code_sha256": "19e7d563c963413c57a2d0635c7e570a4a8e4af61fef4f82c14bf6a911969bb2",
-        "resume_sha256": "f8377fd280af648e853a129c75a02d6e797b6b78c584a37ed2a6f1e7c25a8e4d",
-        "finished_utc": "2026-11-27T09:32:19+00:00"
+        "code_sha256": "3fd48fbc4a97f4a5aca6ef2cd32a34e91ac8b937d42740ea21bde5bca50687e3",
+        "resume_sha256": "313c9655e4531a8099e9d5b469ab05ae7012df0c48647eae4e2670747bd1749b",
+        "finished_utc": "2026-11-27T14:42:49+00:00"
       },
       {
         "name": "probes",
         "status": "ran",
-        "code_sha256": "19e7d563c963413c57a2d0635c7e570a4a8e4af61fef4f82c14bf6a911969bb2",
-        "resume_sha256": "f8377fd280af648e853a129c75a02d6e797b6b78c584a37ed2a6f1e7c25a8e4d",
-        "finished_utc": "2026-11-27T09:32:29+00:00"
+        "code_sha256": "3fd48fbc4a97f4a5aca6ef2cd32a34e91ac8b937d42740ea21bde5bca50687e3",
+        "resume_sha256": "313c9655e4531a8099e9d5b469ab05ae7012df0c48647eae4e2670747bd1749b",
+        "finished_utc": "2026-11-27T14:42:59+00:00"
       },
       {
         "name": "truth",
         "status": "ran",
-        "code_sha256": "19e7d563c963413c57a2d0635c7e570a4a8e4af61fef4f82c14bf6a911969bb2",
-        "resume_sha256": "f8377fd280af648e853a129c75a02d6e797b6b78c584a37ed2a6f1e7c25a8e4d",
-        "finished_utc": "2026-11-27T09:34:18+00:00"
+        "code_sha256": "3fd48fbc4a97f4a5aca6ef2cd32a34e91ac8b937d42740ea21bde5bca50687e3",
+        "resume_sha256": "313c9655e4531a8099e9d5b469ab05ae7012df0c48647eae4e2670747bd1749b",
+        "finished_utc": "2026-11-27T14:44:47+00:00"
       },
       {
         "name": "anchors",
         "status": "ran",
-        "code_sha256": "19e7d563c963413c57a2d0635c7e570a4a8e4af61fef4f82c14bf6a911969bb2",
-        "resume_sha256": "f8377fd280af648e853a129c75a02d6e797b6b78c584a37ed2a6f1e7c25a8e4d",
-        "finished_utc": "2026-11-27T09:36:13+00:00"
+        "code_sha256": "3fd48fbc4a97f4a5aca6ef2cd32a34e91ac8b937d42740ea21bde5bca50687e3",
+        "resume_sha256": "313c9655e4531a8099e9d5b469ab05ae7012df0c48647eae4e2670747bd1749b",
+        "finished_utc": "2026-11-27T14:46:40+00:00"
       },
       {
         "name": "reaches",
         "status": "ran",
-        "code_sha256": "19e7d563c963413c57a2d0635c7e570a4a8e4af61fef4f82c14bf6a911969bb2",
-        "resume_sha256": "f8377fd280af648e853a129c75a02d6e797b6b78c584a37ed2a6f1e7c25a8e4d",
-        "finished_utc": "2026-11-27T09:36:18+00:00"
+        "code_sha256": "3fd48fbc4a97f4a5aca6ef2cd32a34e91ac8b937d42740ea21bde5bca50687e3",
+        "resume_sha256": "313c9655e4531a8099e9d5b469ab05ae7012df0c48647eae4e2670747bd1749b",
+        "finished_utc": "2026-11-27T14:46:46+00:00"
       },
       {
         "name": "replay",
         "status": "ran",
-        "code_sha256": "19e7d563c963413c57a2d0635c7e570a4a8e4af61fef4f82c14bf6a911969bb2",
-        "resume_sha256": "f8377fd280af648e853a129c75a02d6e797b6b78c584a37ed2a6f1e7c25a8e4d",
-        "finished_utc": "2026-11-27T09:44:11+00:00"
+        "code_sha256": "3fd48fbc4a97f4a5aca6ef2cd32a34e91ac8b937d42740ea21bde5bca50687e3",
+        "resume_sha256": "313c9655e4531a8099e9d5b469ab05ae7012df0c48647eae4e2670747bd1749b",
+        "finished_utc": "2026-11-27T14:56:16+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
-        "code_sha256": "19e7d563c963413c57a2d0635c7e570a4a8e4af61fef4f82c14bf6a911969bb2",
-        "resume_sha256": "f8377fd280af648e853a129c75a02d6e797b6b78c584a37ed2a6f1e7c25a8e4d",
-        "finished_utc": "2026-11-27T09:44:11+00:00"
+        "code_sha256": "3fd48fbc4a97f4a5aca6ef2cd32a34e91ac8b937d42740ea21bde5bca50687e3",
+        "resume_sha256": "313c9655e4531a8099e9d5b469ab05ae7012df0c48647eae4e2670747bd1749b",
+        "finished_utc": "2026-11-27T14:56:16+00:00"
       }
     ],
     "gate_spec": {

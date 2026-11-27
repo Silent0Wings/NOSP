@@ -250,7 +250,7 @@ graph LR
   n199["199 shaped velocity aware onion"]:::pass
   n200["200 many copies shared onion"]:::pass
   n201["201 rbf tree picker"]:::fail
-  n202["202 convolutional splat cutoff"]:::notrun
+  n202["202 convolutional splat cutoff"]:::pass
   n203["203 graph network node decisions"]:::notrun
   n204["204 sine field curved occlusion"]:::notrun
   n205["205 growth rule five percent"]:::pass
@@ -261,7 +261,7 @@ graph LR
   n211["211 shared cache non blocking batch"]:::pass
   n212["212 batched cache mean frame"]:::pass
   n213["213 batched cache mixed scenes"]:::pass
-  n214["214 growth rule longer motion"]:::notrun
+  n214["214 growth rule longer motion"]:::pass
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -654,7 +654,7 @@ graph LR
 | 199 shaped velocity aware onion | culling | PASS | 180 | - | A count: winner 180's cached visibility answers with a shaped validity region (6 measured reaches per cached point, leave hysteresis, a momentum lead), against the 2 degree zone, evenly widened zones and winner 180's own rule. The owner's idea: a cached point's validity is not one radius but 6 reaches (toward, away, left, right, up, down in the view frame), tested with a plane form, with hysteresis and a momentum lead. |
 | 200 many copies shared onion | culling | PASS | 167 | 209 | Many copies of one mesh in a scene share one onion cache of per-part hide masks and one network; a count of the shared cache's hit rate and network calls against the number of copies. Ideas 167 and 171 gave every scene object its own cache. |
 | 201 rbf tree picker | gradient | FAIL | 188 | - | Idea 188's per-view tree picker with a radial basis network in place of the smooth network, on fresh held-out views. Idea 188's network lost to a nearest-view table on 7 of 9 meshes because the best plane changes sharply from view to view. |
-| 202 convolutional splat cutoff | predictors | not run | 193, 185 | - | A small convolutional decoder with a learned per-tile margin for the splat depth cutoff, measured on idea 193's trade-off curve against idea 185's networks, the pose table and a constant. Idea 185's grid head predicted each screen tile's cutoff on its own and used one safety margin for all views. |
+| 202 convolutional splat cutoff | predictors | PASS | 193, 185 | - | A small convolutional decoder with a learned per-tile margin for the splat depth cutoff, measured on idea 193's trade-off curve against idea 185's networks, the pose table and a constant. Idea 185's grid head predicted each screen tile's cutoff on its own and used one safety margin for all views. |
 | 203 graph network node decisions | predictors | not run | 194 | - | A count that decides whether a graph network for per-node rebuild decisions is built: the best possible picker against winner 205's growth rule. Plan 203 builds a small graph network over the 31-node top of the tree only if a best-possible arm is clearly ahead of the growth rule at the same tree quality. |
 | 204 sine field curved occlusion | culling | not run | 183 | - | A count: a small sine-activated field (with a planar term) for the visible/hidden boundary of cells, against winner 183's field at equal wrongly hidden pixels. One sine-activated network per mesh maps a cell centre and the camera to one value; cells above a margin are hidden. |
 | 205 growth rule five percent | culling | PASS | 194 | 214 | Idea 194's no-network growth rule on small moving meshes with a 5 % tree-quality limit, its threshold calibrated on 32 paths, on freshly drawn meshes and new motion paths. Idea 194 was 68 % faster than the engine rule on small meshes but its tree was 4.9 % worse, against a 2 % limit; its threshold had been calibrated on only 4 motion paths. |
@@ -665,7 +665,7 @@ graph LR
 | 211 shared cache non blocking batch | culling | PASS | 209 | 212 | A variant of winner 209: a frame's cache misses answered by one batched network call instead of up to 16 separate ones, timed on idea 209's 27 paths. On 3 to 6 of idea 209's 27 camera paths the shared hide-mask cache loses to live culling, and on those paths the network step takes 1.4 to 6.2 ms per frame. |
 | 212 batched cache mean frame | culling | PASS | 211, 209, 168 | 213 | Idea 211's batched shared hide-mask cache re-timed on 27 fresh camera paths, judged on mean frame time and the worst path against idea 209's arm, live culling and winner 168's tables. Idea 211 tied idea 209 on the median frame but removed its slow frames. |
 | 213 batched cache mixed scenes | culling | PASS | 212 | - | Winner 212's batched shared hide-mask cache timed on scenes with several different meshes (160 and 640 objects), with the two mixed-scene faults of decision 324 fixed. Ideas 209, 211 and 212 were gated on scenes with copies of one mesh. |
-| 214 growth rule longer motion | culling | not run | 205 | - | A measurement: winner 205's growth rule against the engine rule and never rebuilding on longer motion (400 frames; drift that never returns, and cycles of growing amplitude). Winner 205 was timed on 32-frame motion that returns to its start. |
+| 214 growth rule longer motion | culling | PASS | 205 | - | A measurement: winner 205's growth rule against the engine rule and never rebuilding on longer motion (400 frames; drift that never returns, and cycles of growing amplitude). Winner 205 was timed on 32-frame motion that returns to its start. |
 
 ## Failures by class
 

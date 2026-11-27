@@ -1,6 +1,6 @@
 {
-  "fingerprint": "b4031b0ce230a14e",
-  "config_fingerprint": "bf2e2a51e4246c2c",
+  "fingerprint": "308a1aab346aad60",
+  "config_fingerprint": "62e2101493a78417",
   "stages": {
     "source": {
       "outputs": {
@@ -9,9 +9,9 @@
       },
       "seconds": 0.1,
       "metrics": {},
-      "code_sha256": "19e7d563c963413c57a2d0635c7e570a4a8e4af61fef4f82c14bf6a911969bb2",
-      "resume_sha256": "f8377fd280af648e853a129c75a02d6e797b6b78c584a37ed2a6f1e7c25a8e4d",
-      "finished_utc": "2026-11-27T09:32:19+00:00",
+      "code_sha256": "3fd48fbc4a97f4a5aca6ef2cd32a34e91ac8b937d42740ea21bde5bca50687e3",
+      "resume_sha256": "313c9655e4531a8099e9d5b469ab05ae7012df0c48647eae4e2670747bd1749b",
+      "finished_utc": "2026-11-27T14:42:49+00:00",
       "binaries": []
     },
     "probes": {
@@ -39,11 +39,11 @@
           "T500k_3": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\02_probes\\poses_T500k_3.csv"
         }
       },
-      "seconds": 10.1,
+      "seconds": 10.3,
       "metrics": {},
-      "code_sha256": "19e7d563c963413c57a2d0635c7e570a4a8e4af61fef4f82c14bf6a911969bb2",
-      "resume_sha256": "f8377fd280af648e853a129c75a02d6e797b6b78c584a37ed2a6f1e7c25a8e4d",
-      "finished_utc": "2026-11-27T09:32:29+00:00",
+      "code_sha256": "3fd48fbc4a97f4a5aca6ef2cd32a34e91ac8b937d42740ea21bde5bca50687e3",
+      "resume_sha256": "313c9655e4531a8099e9d5b469ab05ae7012df0c48647eae4e2670747bd1749b",
+      "finished_utc": "2026-11-27T14:42:59+00:00",
       "binaries": []
     },
     "truth": {
@@ -52,55 +52,55 @@
           "T100k_1": {
             "counts": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\03_truth\\T100k_1_truth_counts.bin",
             "parts": 1464,
-            "rows": 30275
+            "rows": 31523
           },
           "T100k_2": {
             "counts": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\03_truth\\T100k_2_truth_counts.bin",
             "parts": 1902,
-            "rows": 30296
+            "rows": 31544
           },
           "T100k_3": {
             "counts": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\03_truth\\T100k_3_truth_counts.bin",
             "parts": 1372,
-            "rows": 30300
+            "rows": 31548
           },
           "T250k_1": {
             "counts": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\03_truth\\T250k_1_truth_counts.bin",
             "parts": 3315,
-            "rows": 30281
+            "rows": 31529
           },
           "T250k_2": {
             "counts": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\03_truth\\T250k_2_truth_counts.bin",
             "parts": 3284,
-            "rows": 30285
+            "rows": 31533
           },
           "T250k_3": {
             "counts": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\03_truth\\T250k_3_truth_counts.bin",
             "parts": 3177,
-            "rows": 30293
+            "rows": 31541
           },
           "T500k_1": {
             "counts": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\03_truth\\T500k_1_truth_counts.bin",
             "parts": 6318,
-            "rows": 30294
+            "rows": 31542
           },
           "T500k_2": {
             "counts": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\03_truth\\T500k_2_truth_counts.bin",
             "parts": 6889,
-            "rows": 30280
+            "rows": 31528
           },
           "T500k_3": {
             "counts": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\03_truth\\T500k_3_truth_counts.bin",
             "parts": 6308,
-            "rows": 30278
+            "rows": 31526
           }
         }
       },
-      "seconds": 108.5,
+      "seconds": 107.8,
       "metrics": {},
-      "code_sha256": "19e7d563c963413c57a2d0635c7e570a4a8e4af61fef4f82c14bf6a911969bb2",
-      "resume_sha256": "f8377fd280af648e853a129c75a02d6e797b6b78c584a37ed2a6f1e7c25a8e4d",
-      "finished_utc": "2026-11-27T09:34:18+00:00",
+      "code_sha256": "3fd48fbc4a97f4a5aca6ef2cd32a34e91ac8b937d42740ea21bde5bca50687e3",
+      "resume_sha256": "313c9655e4531a8099e9d5b469ab05ae7012df0c48647eae4e2670747bd1749b",
+      "finished_utc": "2026-11-27T14:44:47+00:00",
       "binaries": []
     },
     "anchors": {
@@ -369,11 +369,11 @@
           }
         }
       },
-      "seconds": 115.0,
+      "seconds": 113.3,
       "metrics": {},
-      "code_sha256": "19e7d563c963413c57a2d0635c7e570a4a8e4af61fef4f82c14bf6a911969bb2",
-      "resume_sha256": "f8377fd280af648e853a129c75a02d6e797b6b78c584a37ed2a6f1e7c25a8e4d",
-      "finished_utc": "2026-11-27T09:36:13+00:00",
+      "code_sha256": "3fd48fbc4a97f4a5aca6ef2cd32a34e91ac8b937d42740ea21bde5bca50687e3",
+      "resume_sha256": "313c9655e4531a8099e9d5b469ab05ae7012df0c48647eae4e2670747bd1749b",
+      "finished_utc": "2026-11-27T14:46:40+00:00",
       "binaries": []
     },
     "reaches": {
@@ -384,24 +384,24 @@
         "checks_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\05_reaches\\checks.json",
         "reach_rows": 3888
       },
-      "seconds": 5.4,
+      "seconds": 5.9,
       "metrics": {},
-      "code_sha256": "19e7d563c963413c57a2d0635c7e570a4a8e4af61fef4f82c14bf6a911969bb2",
-      "resume_sha256": "f8377fd280af648e853a129c75a02d6e797b6b78c584a37ed2a6f1e7c25a8e4d",
-      "finished_utc": "2026-11-27T09:36:18+00:00",
+      "code_sha256": "3fd48fbc4a97f4a5aca6ef2cd32a34e91ac8b937d42740ea21bde5bca50687e3",
+      "resume_sha256": "313c9655e4531a8099e9d5b469ab05ae7012df0c48647eae4e2670747bd1749b",
+      "finished_utc": "2026-11-27T14:46:46+00:00",
       "binaries": []
     },
     "replay": {
       "outputs": {
         "replay_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\06_replay\\replay.csv",
         "replay_checks": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\06_replay\\replay_checks.json",
-        "replay_rows": 162
+        "replay_rows": 180
       },
-      "seconds": 472.7,
+      "seconds": 570.3,
       "metrics": {},
-      "code_sha256": "19e7d563c963413c57a2d0635c7e570a4a8e4af61fef4f82c14bf6a911969bb2",
-      "resume_sha256": "f8377fd280af648e853a129c75a02d6e797b6b78c584a37ed2a6f1e7c25a8e4d",
-      "finished_utc": "2026-11-27T09:44:11+00:00",
+      "code_sha256": "3fd48fbc4a97f4a5aca6ef2cd32a34e91ac8b937d42740ea21bde5bca50687e3",
+      "resume_sha256": "313c9655e4531a8099e9d5b469ab05ae7012df0c48647eae4e2670747bd1749b",
+      "finished_utc": "2026-11-27T14:56:16+00:00",
       "binaries": []
     },
     "summary": {
@@ -414,11 +414,11 @@
           "detail": "every run must satisfy pins_match == 1 and finished == 1 and covered == 1 and shares_in_unit == 1: 27/27 pass; MEASUREMENT ONLY. PASS means the count is valid, never a win. The go / no-go read-out of the lopsidedness rule is reported in summary.md and never decides the verdict."
         }
       },
-      "seconds": 0.1,
+      "seconds": 0.2,
       "metrics": {},
-      "code_sha256": "19e7d563c963413c57a2d0635c7e570a4a8e4af61fef4f82c14bf6a911969bb2",
-      "resume_sha256": "f8377fd280af648e853a129c75a02d6e797b6b78c584a37ed2a6f1e7c25a8e4d",
-      "finished_utc": "2026-11-27T09:44:11+00:00",
+      "code_sha256": "3fd48fbc4a97f4a5aca6ef2cd32a34e91ac8b937d42740ea21bde5bca50687e3",
+      "resume_sha256": "313c9655e4531a8099e9d5b469ab05ae7012df0c48647eae4e2670747bd1749b",
+      "finished_utc": "2026-11-27T14:56:16+00:00",
       "binaries": []
     }
   }

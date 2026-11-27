@@ -1,12 +1,13 @@
 """
-Idea 198: toy tests of the pure helpers in scripts/motion_core.py. No flow run, no GPU, no network, no random numbers. Run
-from the repository root:
+Idea 198: toy tests of the pure helpers in scripts/motion_core.py. No flow run, no GPU, no network; the seeded abrupt walks are
+checked for their shape, their corners and stops, and for determinism by seed. Run from the repository root:
     python -m pytest playground/198_motion_aware_prefetch/tests/test_motion_core.py -q
 Ideas 187 (headroom_core) and 195 (lookahead_core) are read by path (read only) for the equality check of the greedy step.
 """
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -23,6 +24,11 @@ import motion_core as MC  # noqa: E402
 
 TIERS = ("T100k", "T250k", "T500k")
 SPEEDS = (1, 2, 4, 8, 16)
+CFG = json.loads((IDEA / "configs" / "motion_prefetch.json").read_text(encoding="utf-8"))
+ABRUPT_CFG = CFG["abrupt"]
+RIG = np.zeros(3)
+RADIUS = 1.0
+VIEWS = 108
 
 
 def load_by_path(name: str, rel: str):
@@ -247,3 +253,179 @@ def test_greedy_step_matches_idea_187_plan_greedy():
     theirs = H.plan_greedy(score.reshape(T, M), bytes_, budget).ravel()
     assert np.array_equal(ours, theirs)
     assert 0 < ours.sum() < ours.size
+
+
+# -- the abrupt motion kinds (added 2026-11-27; fine-step walks from 2026-11-27 round 2) -----------------------------------
+def walk(kind, seed, k=1):
+    return MC.split_motion_path(kind, seed, VIEWS, RIG, RADIUS, ABRUPT_CFG, speed_k=k)
+
+
+def angles_deg(a, b):
+    """Angle in degrees between row vectors a and b (both (n, 3), or one (3,) row each)."""
+    a2, b2 = np.atleast_2d(a), np.atleast_2d(b)
+    ua = a2 / np.linalg.norm(a2, axis=1, keepdims=True)
+    ub = b2 / np.linalg.norm(b2, axis=1, keepdims=True)
+    return np.degrees(np.arccos(np.clip(np.sum(ua * ub, axis=1), -1.0, 1.0)))
+
+
+def test_walk_length_is_the_fine_step_count():
+    for kind in MC.ABRUPT_KINDS:
+        for k in (1, 4, 16):
+            pos, fwd, _ = walk(kind, 2, k)
+            assert pos.shape == ((VIEWS - 1) * k + 1, 3) and fwd.shape == pos.shape
+
+
+def test_sudden_turns_are_sharp_corners_at_speed_1_and_4():
+    turns = int(ABRUPT_CFG["turns_per_walk"])
+    for k in (1, 4):
+        pos, fwd, events = walk("sudden_turns", 5, k)
+        assert min(events) >= 2 and list(events) == sorted(int(e) for e in events)
+        d = np.diff(pos, axis=0)  # d[i] = pos[i + 1] - pos[i]
+        corners = [f for f in events if angles_deg(d[f - 2], d[f - 1])[0] >= 59.0]  # the move into f turns, the one before did not
+        assert len(corners) >= turns, (k, len(corners))
+        # between the corners the walk is smooth: the median angle between consecutive moves is small
+        pairs = angles_deg(d[:-1], d[1:])
+        keep = np.ones(pairs.shape[0], bool)
+        for f in events:
+            keep[max(f - 2, 0):f] = False
+        # a walk on a sphere bends by its own step angle (0.24 rad = 13.75 degrees per coarse view, divided by k)
+        assert float(np.median(pairs[keep])) < 1.5 * 13.75 / k
+
+
+def test_stop_and_go_holds_still_for_stop_frames_times_k():
+    lo = int(ABRUPT_CFG["stop_frames"][0])
+    n = int(ABRUPT_CFG["stops_per_walk"])
+    for k in (1, 4):
+        pos, fwd, events = walk("stop_and_go", 7, k)
+        steps = np.linalg.norm(np.diff(pos, axis=0), axis=1)
+        zero = steps < 1e-12
+        assert int(zero.sum()) >= lo * k * n  # every stop holds still for stop_frames * k fine frames
+        run = best = 0
+        for z in zero:
+            run = run + 1 if z else 0
+            best = max(best, run)
+        assert best >= lo * k
+        assert float(steps[~zero].min()) > 1e-6  # the other views move
+        assert np.allclose(np.linalg.norm(fwd, axis=1), 1.0)
+
+
+def test_reversals_flip_the_direction_of_travel_at_speed_1_and_4():
+    for k in (1, 4):
+        pos, fwd, events = walk("reversals", 11, k)
+        d = np.diff(pos, axis=0)
+        flips = [f for f in events if angles_deg(d[f - 2], d[f - 1])[0] >= 140.0]
+        assert len(flips) >= int(ABRUPT_CFG["reversals_per_walk"]), (k, len(flips))
+
+
+def test_abrupt_walks_are_seeded_and_stay_on_their_shells():
+    for kind in MC.ABRUPT_KINDS:
+        for k in (1, 4):
+            a, fa, ea = walk(kind, 3, k)
+            b, fb, eb = walk(kind, 3, k)
+            c, _, _ = walk(kind, 4, k)
+            assert np.array_equal(a, b) and np.array_equal(fa, fb) and np.array_equal(ea, eb)
+            assert not np.array_equal(a, c)
+            r = np.linalg.norm(a - RIG, axis=1)
+            shells = np.array([0.25, 0.5, 1.0]) * RADIUS
+            assert np.all(np.min(np.abs(r[:, None] - shells[None, :]), axis=1) < 1e-9)
+            assert np.allclose(np.sum(fa * (RIG - a), axis=1) / np.linalg.norm(RIG - a, axis=1), 1.0)  # looks at the rig
+
+
+def test_shell_switches_are_events_and_the_smooth_kind_is_not_built_here():
+    pos = np.array([[1.0, 0, 0], [1.0, 0, 0], [1.0, 0, 0], [0.5, 0, 0], [0.5, 0, 0], [0.5, 0, 0]])
+    assert list(MC.shell_switch_frames(pos, [0, 0, 0], 1.0)) == [3]
+    _, _, events = walk("reversals", 9, 1)
+    assert set(int(x) for x in MC.shell_switch_frames(walk("reversals", 9, 1)[0], RIG, RADIUS)) <= set(int(x) for x in events)
+    try:
+        MC.split_motion_path("smooth", 1, VIEWS, RIG, RADIUS, ABRUPT_CFG)
+    except ValueError:
+        return
+    raise AssertionError("the smooth kind must come from idea 113's split_camera_path")
+
+
+def test_frames_near_events_counts_the_window_after_each_event():
+    assert MC.frames_near_events(20, [3, 18], 4) == 6  # 3..6 and 18..19
+    assert MC.frames_near_events(20, [], 4) == 0
+    assert MC.frames_near_events(10, [8], 5) == 2  # clipped at the end of the walk
+    assert MC.frames_near_events(20, [3, 18], 1) == 2  # the 1-frame window: the event frames themselves
+
+
+def _walk_row(kind, tier, speed, needed, stall_fb, stall_or, stall_g, charged_fb, charged_g):
+    w = _walk(tier, speed, needed, stall_fb, stall_or, stall_g, charged_fb, charged_g, seed=speed)
+    w["kind"] = kind
+    w["key"] = f"{kind}|{tier}|{speed}"
+    return w
+
+
+def test_verdict_is_read_per_motion_kind_and_each_kind_has_its_line():
+    res = {}
+    for t in TIERS:
+        for k in SPEEDS:
+            res[f"smooth|{t}|{k}"] = _walk_row("smooth", t, k, 100.0, 20.0, 10.0, 13.0, 50.0, 50.0)  # gap 3 %: passes
+            res[f"sudden|{t}|{k}"] = _walk_row("sudden_turns", t, k, 100.0, 20.0, 10.0, 10.5, 50.0, 50.0)  # gap 0.5 %
+    rows = MC.arm_rows(res, list(TIERS), list(SPEEDS), MC.ARMS, ("smooth", "sudden_turns"))
+    assert {r["kind"] for r in rows} == {"smooth", "sudden_turns"}
+    verdicts = MC.verdict_by_kind(rows, 0.02, 1.0)
+    assert verdicts["smooth"]["verdict"] == MC.GO
+    assert verdicts["sudden_turns"]["verdict"] == MC.NO
+    line_smooth = MC.kind_summary_line("smooth", verdicts["smooth"], 0.02, 1.0)
+    line_turn = MC.kind_summary_line("sudden_turns", verdicts["sudden_turns"], 0.02, 1.0)
+    assert "gap 3.0 %" in line_smooth and "rule asks 2 %" in line_smooth and line_smooth.endswith("second step yes")
+    assert "gap 0.5 %" in line_turn and "second step no" in line_turn and "gap below 2 % in T100k" in line_turn
+
+
+def test_summary_line_names_an_upload_failure_and_a_missing_kind():
+    res = {f"h|{t}|{k}": _walk_row("reversals", t, k, 100.0, 20.0, 10.0, 13.0, 50.0, 51.0) for t in TIERS for k in SPEEDS}
+    verdicts = MC.verdict_by_kind(MC.arm_rows(res, list(TIERS), list(SPEEDS), MC.ARMS, ("reversals",)), 0.02, 1.0,
+                                  kinds=("reversals", "stop_and_go"), tiers=TIERS)
+    line = MC.kind_summary_line("reversals", verdicts["reversals"], 0.02, 1.0)
+    assert "uploads 1.02 times feedback's" in line and "uploads above 1 times feedback's in T100k" in line
+    assert MC.kind_summary_line("stop_and_go", verdicts["stop_and_go"], 0.02, 1.0) == \
+        "- stop_and_go: no rows; second step no"
+
+
+def test_missing_tier_makes_the_kind_no():
+    res = {f"s|{t}|{k}": _walk_row("sudden_turns", t, k, 100.0, 20.0, 10.0, 13.0, 50.0, 50.0)
+           for t in ("T100k", "T250k") for k in SPEEDS}
+    v = MC.verdict_by_kind(MC.arm_rows(res, ["T100k", "T250k"], list(SPEEDS), MC.ARMS, ("sudden_turns",)), 0.02, 1.0,
+                           kinds=("sudden_turns",), tiers=TIERS)["sudden_turns"]
+    assert v["verdict"] == MC.NO and "missing T500k" in v["failing"]
+
+
+def test_rows_without_a_kind_are_the_smooth_kind():
+    res = {"a": _walk("T100k", 1, 100.0, 20.0, 10.0, 13.0, 50.0, 50.0)}
+    verdicts = MC.verdict_by_kind(MC.arm_rows(res, ["T100k"], [1]), 0.02, 1.0)
+    assert list(verdicts) == ["smooth"]
+
+
+def test_summary_lines_on_a_tiny_hand_made_result():
+    res = {}
+    for t in ("T100k",):
+        for k in (1, 2):
+            res[f"smooth|{t}|{k}"] = _walk_row("smooth", t, k, 100.0, 20.0, 10.0, 13.0, 50.0, 50.0)
+            res[f"turn|{t}|{k}"] = _walk_row("sudden_turns", t, k, 100.0, 20.0, 10.0, 10.5, 50.0, 50.0)
+    kinds = ("smooth", "sudden_turns", "reversals")
+    tiers = ("T100k",)
+    rows = MC.arm_rows(res, list(tiers), [1, 2], MC.ARMS, kinds)
+    guess_rows = []
+    abrupt_rows = []
+    for kind in kinds:
+        abrupt_rows.append({"tier": "T100k", "mesh": "T100k_2", "kind": kind, "path_seed": 1, "frames": 108,
+                            "abrupt_events": 4, "frames_within_window": 30, "frames_within_1": 4})
+        for k in (1, 2):
+            guess_rows.append({"tier": "T100k", "mesh": "T100k_2", "kind": kind, "path_seed": 1, "speed_k": k,
+                               "turn_deg_median": "1.0", "move_pct_radius_median": "6.0", "guess_err_deg_median": "0.5",
+                               "guess_err_deg_p95": "2.0", "guess_err_pos_pct_median": "0.1"})
+    times = {"T100k": {"stall_us": 3.0, "net_us": 6.5}}
+    lines, verdicts = MC.summary_lines(
+        head="test", gate_text="gate", declared="declared", kinds=kinds, tiers=tiers, speeds=(1, 2), rows=rows,
+        guess_rows=guess_rows, abrupt_rows=abrupt_rows, left_out=[], dropped=[], times=times, secs={}, window=10,
+        gap_min=0.02, upload_max=1.0)
+    text = "\n".join(lines)
+    assert verdicts["smooth"]["verdict"] == MC.GO and verdicts["sudden_turns"]["verdict"] == MC.NO
+    assert verdicts["reversals"]["failing"] == ["no rows"]
+    assert "- smooth: gap 3.0 %" in text and "second step yes" in text
+    assert "- reversals: no rows; second step no" in text
+    assert "| sudden_turns | T100k | 1 |" in text  # the per-speed table
+    assert "## Motion kind: reversals" in text and "| reversals | T100k | 1 | n/a | n/a | no rows |" in text
+    assert "Window 10" in text and "frames within 1" in text

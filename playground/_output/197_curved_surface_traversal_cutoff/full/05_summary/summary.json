@@ -939,6 +939,942 @@
       "meshes": 5
     }
   },
+  "shadow": {
+    "held": {
+      "directional": {
+        "verdict": "BLOCKED",
+        "reason": "learned arm BLOCKED: no eye for a directional light; the best possible saving (a ceiling) reaches at least 5 % on 5 of 5 meshes, so no GO is possible",
+        "best_saving_pct": {
+          "armadillo": 8.096419264182014,
+          "happy_buddha": 14.304079205258507,
+          "lucy_2m5": 11.650348864711091,
+          "thai_statue_2m5": 15.183774249340438,
+          "dragon_res1": 14.857078930591943
+        },
+        "control_saving_pct": {
+          "armadillo": 0.0,
+          "happy_buddha": 0.0,
+          "lucy_2m5": 0.0,
+          "thai_statue_2m5": 0.0,
+          "dragon_res1": 0.0
+        },
+        "learned_saving_pct": null,
+        "learned_minus_control": "learned arm BLOCKED: no eye for a directional light, so no learned-minus-control line",
+        "learned_minus_control_points": null,
+        "best_minus_control": "best possible minus control, points: armadillo 8.1, happy_buddha 14.3, lucy_2m5 11.7, thai_statue_2m5 15.2, dragon_res1 14.9",
+        "meshes": {
+          "armadillo": {
+            "best_saving_pct": 8.096419264182014,
+            "control_saving_pct": 0.0,
+            "best_wrong": {
+              "rays": 1293203.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": 0.0
+            },
+            "control_wrong": {
+              "rays": 1293203.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": null
+            },
+            "backfacing_share_pct": 12.354158321964206,
+            "learned_arms": {},
+            "learned_saving_pct": null,
+            "learned_wrong": null
+          },
+          "happy_buddha": {
+            "best_saving_pct": 14.304079205258507,
+            "control_saving_pct": 0.0,
+            "best_wrong": {
+              "rays": 1260576.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": 0.0
+            },
+            "control_wrong": {
+              "rays": 1260576.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": null
+            },
+            "backfacing_share_pct": 11.992459943449576,
+            "learned_arms": {},
+            "learned_saving_pct": null,
+            "learned_wrong": null
+          },
+          "lucy_2m5": {
+            "best_saving_pct": 11.650348864711091,
+            "control_saving_pct": 0.0,
+            "best_wrong": {
+              "rays": 755503.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": 0.0
+            },
+            "control_wrong": {
+              "rays": 755503.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": null
+            },
+            "backfacing_share_pct": 13.284070157557226,
+            "learned_arms": {},
+            "learned_saving_pct": null,
+            "learned_wrong": null
+          },
+          "thai_statue_2m5": {
+            "best_saving_pct": 15.183774249340438,
+            "control_saving_pct": 0.0,
+            "best_wrong": {
+              "rays": 945997.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": 0.0
+            },
+            "control_wrong": {
+              "rays": 945997.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": null
+            },
+            "backfacing_share_pct": 11.781085842124945,
+            "learned_arms": {},
+            "learned_saving_pct": null,
+            "learned_wrong": null
+          },
+          "dragon_res1": {
+            "best_saving_pct": 14.857078930591943,
+            "control_saving_pct": 0.0,
+            "best_wrong": {
+              "rays": 1548173.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": 0.0
+            },
+            "control_wrong": {
+              "rays": 1548173.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": null
+            },
+            "backfacing_share_pct": 12.555867901818218,
+            "learned_arms": {},
+            "learned_saving_pct": null,
+            "learned_wrong": null
+          }
+        }
+      },
+      "point_at_eye": {
+        "verdict": "GO",
+        "reason": "GO: the best possible limit saves at least 5 % on 5 of 5 meshes and the learned arm on 5 (needs 4 each)",
+        "best_saving_pct": {
+          "armadillo": 26.212580740019995,
+          "happy_buddha": 40.84954973452703,
+          "lucy_2m5": 37.54558961410281,
+          "thai_statue_2m5": 44.83068959604671,
+          "dragon_res1": 34.33128327899553
+        },
+        "control_saving_pct": {
+          "armadillo": 0.0,
+          "happy_buddha": 0.0,
+          "lucy_2m5": 0.0,
+          "thai_statue_2m5": 0.0,
+          "dragon_res1": 0.0
+        },
+        "learned_saving_pct": {
+          "armadillo": 12.712469024059025,
+          "happy_buddha": 19.19870931141206,
+          "lucy_2m5": 15.659552085744476,
+          "thai_statue_2m5": 18.299109908823716,
+          "dragon_res1": 16.862240151033646
+        },
+        "learned_minus_control": "the point control declares nothing (it equals the baseline), so learned minus control equals the learned saving: the learned surface from the light adds at least 5 points over the control on 5 of 5 meshes: adds a clear saving",
+        "learned_minus_control_points": {
+          "armadillo": 12.712469024059025,
+          "happy_buddha": 19.19870931141206,
+          "lucy_2m5": 15.659552085744476,
+          "thai_statue_2m5": 18.299109908823716,
+          "dragon_res1": 16.862240151033646
+        },
+        "best_minus_control": "best possible minus control, points: armadillo 26.2, happy_buddha 40.8, lucy_2m5 37.5, thai_statue_2m5 44.8, dragon_res1 34.3",
+        "meshes": {
+          "armadillo": {
+            "best_saving_pct": 26.212580740019995,
+            "control_saving_pct": 0.0,
+            "best_wrong": {
+              "rays": 661381.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": 0.0
+            },
+            "control_wrong": {
+              "rays": 661381.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": null
+            },
+            "backfacing_share_pct": 55.17540988161875,
+            "learned_arms": {
+              "surface_from_light_seed1337": {
+                "saving_pct": 12.712469024059025,
+                "wrong": {
+                  "rays": 661381.0,
+                  "false_shadow": 1981.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 0.38562237816688244,
+                  "false_of_declared_pct": 3.01040954334777
+                }
+              },
+              "surface_from_light_seed2024": {
+                "saving_pct": 12.88942399926507,
+                "wrong": {
+                  "rays": 661381.0,
+                  "false_shadow": 1868.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 0.36362574579290075,
+                  "false_of_declared_pct": 2.843399902581588
+                }
+              },
+              "surface_from_light_seed7": {
+                "saving_pct": 13.473718070364583,
+                "wrong": {
+                  "rays": 661381.0,
+                  "false_shadow": 1349.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 0.2625969652433742,
+                  "false_of_declared_pct": 2.060611615189564
+                }
+              }
+            },
+            "learned_saving_pct": 12.712469024059025,
+            "learned_wrong": {
+              "rays": 661381.0,
+              "false_shadow": 1981.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.38562237816688244,
+              "false_of_declared_pct": 3.01040954334777
+            }
+          },
+          "happy_buddha": {
+            "best_saving_pct": 40.84954973452703,
+            "control_saving_pct": 0.0,
+            "best_wrong": {
+              "rays": 557098.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": 0.0
+            },
+            "control_wrong": {
+              "rays": 557098.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": null
+            },
+            "backfacing_share_pct": 61.10601459140573,
+            "learned_arms": {
+              "surface_from_light_seed1337": {
+                "saving_pct": 19.19870931141206,
+                "wrong": {
+                  "rays": 557098.0,
+                  "false_shadow": 1322.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 0.3530539702548024,
+                  "false_of_declared_pct": 1.4356145342397324
+                }
+              },
+              "surface_from_light_seed2024": {
+                "saving_pct": 20.277647872217052,
+                "wrong": {
+                  "rays": 557098.0,
+                  "false_shadow": 1396.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 0.37281644665333147,
+                  "false_of_declared_pct": 1.4588623799521376
+                }
+              },
+              "surface_from_light_seed7": {
+                "saving_pct": 20.363509137870693,
+                "wrong": {
+                  "rays": 557098.0,
+                  "false_shadow": 1419.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 0.37895883796638774,
+                  "false_of_declared_pct": 1.496677565657631
+                }
+              }
+            },
+            "learned_saving_pct": 19.19870931141206,
+            "learned_wrong": {
+              "rays": 557098.0,
+              "false_shadow": 1322.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.3530539702548024,
+              "false_of_declared_pct": 1.4356145342397324
+            }
+          },
+          "lucy_2m5": {
+            "best_saving_pct": 37.54558961410281,
+            "control_saving_pct": 0.0,
+            "best_wrong": {
+              "rays": 366482.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": 0.0
+            },
+            "control_wrong": {
+              "rays": 366482.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": null
+            },
+            "backfacing_share_pct": 57.935537780103964,
+            "learned_arms": {
+              "surface_from_light_seed1337": {
+                "saving_pct": 15.659552085744476,
+                "wrong": {
+                  "rays": 366482.0,
+                  "false_shadow": 705.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 0.2749749402270786,
+                  "false_of_declared_pct": 1.5713107629215237
+                }
+              },
+              "surface_from_light_seed2024": {
+                "saving_pct": 16.55561266984482,
+                "wrong": {
+                  "rays": 366482.0,
+                  "false_shadow": 1047.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 0.40836703889042736,
+                  "false_of_declared_pct": 2.246877548392635
+                }
+              },
+              "surface_from_light_seed7": {
+                "saving_pct": 15.799031187887962,
+                "wrong": {
+                  "rays": 366482.0,
+                  "false_shadow": 1145.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 0.4465905057588723,
+                  "false_of_declared_pct": 2.4358074329355204
+                }
+              }
+            },
+            "learned_saving_pct": 15.659552085744476,
+            "learned_wrong": {
+              "rays": 366482.0,
+              "false_shadow": 705.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.2749749402270786,
+              "false_of_declared_pct": 1.5713107629215237
+            }
+          },
+          "thai_statue_2m5": {
+            "best_saving_pct": 44.83068959604671,
+            "control_saving_pct": 0.0,
+            "best_wrong": {
+              "rays": 427793.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": 0.0
+            },
+            "control_wrong": {
+              "rays": 427793.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": null
+            },
+            "backfacing_share_pct": 60.10618009957765,
+            "learned_arms": {
+              "surface_from_light_seed1337": {
+                "saving_pct": 18.71581298956552,
+                "wrong": {
+                  "rays": 427793.0,
+                  "false_shadow": 4463.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 1.5646089178852012,
+                  "false_of_declared_pct": 7.129734651820375
+                }
+              },
+              "surface_from_light_seed2024": {
+                "saving_pct": 18.683948372404185,
+                "wrong": {
+                  "rays": 427793.0,
+                  "false_shadow": 5652.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 1.9814406461768221,
+                  "false_of_declared_pct": 8.968012185833969
+                }
+              },
+              "surface_from_light_seed7": {
+                "saving_pct": 18.299109908823716,
+                "wrong": {
+                  "rays": 427793.0,
+                  "false_shadow": 5026.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 1.761981721104867,
+                  "false_of_declared_pct": 8.03915609654665
+                }
+              }
+            },
+            "learned_saving_pct": 18.299109908823716,
+            "learned_wrong": {
+              "rays": 427793.0,
+              "false_shadow": 5026.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 1.761981721104867,
+              "false_of_declared_pct": 8.03915609654665
+            }
+          },
+          "dragon_res1": {
+            "best_saving_pct": 34.33128327899553,
+            "control_saving_pct": 0.0,
+            "best_wrong": {
+              "rays": 785673.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": 0.0
+            },
+            "control_wrong": {
+              "rays": 785673.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": null
+            },
+            "backfacing_share_pct": 55.62350357616702,
+            "learned_arms": {
+              "surface_from_light_seed1337": {
+                "saving_pct": 16.862240151033646,
+                "wrong": {
+                  "rays": 785673.0,
+                  "false_shadow": 2151.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 0.36916201424131284,
+                  "false_of_declared_pct": 2.1485506522564277
+                }
+              },
+              "surface_from_light_seed2024": {
+                "saving_pct": 17.564756634784587,
+                "wrong": {
+                  "rays": 785673.0,
+                  "false_shadow": 1273.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 0.21847663604332462,
+                  "false_of_declared_pct": 1.3011836375902037
+                }
+              },
+              "surface_from_light_seed7": {
+                "saving_pct": 17.046277438934514,
+                "wrong": {
+                  "rays": 785673.0,
+                  "false_shadow": 1311.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 0.22499832667148356,
+                  "false_of_declared_pct": 1.3494040389484736
+                }
+              }
+            },
+            "learned_saving_pct": 16.862240151033646,
+            "learned_wrong": {
+              "rays": 785673.0,
+              "false_shadow": 2151.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.36916201424131284,
+              "false_of_declared_pct": 2.1485506522564277
+            }
+          }
+        }
+      }
+    },
+    "wide": {
+      "directional": {
+        "verdict": "BLOCKED",
+        "reason": "learned arm BLOCKED: no eye for a directional light; the best possible saving (a ceiling) reaches at least 5 % on 5 of 5 meshes, so no GO is possible",
+        "best_saving_pct": {
+          "armadillo": 11.05665128972923,
+          "happy_buddha": 17.501746761154376,
+          "lucy_2m5": 16.32976398945174,
+          "thai_statue_2m5": 18.851881537433258,
+          "dragon_res1": 16.86698587154965
+        },
+        "control_saving_pct": {
+          "armadillo": 0.0,
+          "happy_buddha": 0.0,
+          "lucy_2m5": 0.0,
+          "thai_statue_2m5": 0.0,
+          "dragon_res1": 0.0
+        },
+        "learned_saving_pct": null,
+        "learned_minus_control": "learned arm BLOCKED: no eye for a directional light, so no learned-minus-control line",
+        "learned_minus_control_points": null,
+        "best_minus_control": "best possible minus control, points: armadillo 11.1, happy_buddha 17.5, lucy_2m5 16.3, thai_statue_2m5 18.9, dragon_res1 16.9",
+        "meshes": {
+          "armadillo": {
+            "best_saving_pct": 11.05665128972923,
+            "control_saving_pct": 0.0,
+            "best_wrong": {
+              "rays": 222030.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": 0.0
+            },
+            "control_wrong": {
+              "rays": 222030.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": null
+            },
+            "backfacing_share_pct": 12.335354875390884,
+            "learned_arms": {},
+            "learned_saving_pct": null,
+            "learned_wrong": null
+          },
+          "happy_buddha": {
+            "best_saving_pct": 17.501746761154376,
+            "control_saving_pct": 0.0,
+            "best_wrong": {
+              "rays": 216211.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": 0.0
+            },
+            "control_wrong": {
+              "rays": 216211.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": null
+            },
+            "backfacing_share_pct": 11.974090268786998,
+            "learned_arms": {},
+            "learned_saving_pct": null,
+            "learned_wrong": null
+          },
+          "lucy_2m5": {
+            "best_saving_pct": 16.32976398945174,
+            "control_saving_pct": 0.0,
+            "best_wrong": {
+              "rays": 129575.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": 0.0
+            },
+            "control_wrong": {
+              "rays": 129575.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": null
+            },
+            "backfacing_share_pct": 13.208747781238488,
+            "learned_arms": {},
+            "learned_saving_pct": null,
+            "learned_wrong": null
+          },
+          "thai_statue_2m5": {
+            "best_saving_pct": 18.851881537433258,
+            "control_saving_pct": 0.0,
+            "best_wrong": {
+              "rays": 162583.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": 0.0
+            },
+            "control_wrong": {
+              "rays": 162583.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": null
+            },
+            "backfacing_share_pct": 11.735613463626493,
+            "learned_arms": {},
+            "learned_saving_pct": null,
+            "learned_wrong": null
+          },
+          "dragon_res1": {
+            "best_saving_pct": 16.86698587154965,
+            "control_saving_pct": 0.0,
+            "best_wrong": {
+              "rays": 265723.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": 0.0
+            },
+            "control_wrong": {
+              "rays": 265723.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": null
+            },
+            "backfacing_share_pct": 12.578752915708472,
+            "learned_arms": {},
+            "learned_saving_pct": null,
+            "learned_wrong": null
+          }
+        }
+      },
+      "point_at_eye": {
+        "verdict": "GO",
+        "reason": "GO: the best possible limit saves at least 5 % on 5 of 5 meshes and the learned arm on 5 (needs 4 each)",
+        "best_saving_pct": {
+          "armadillo": 28.266812969966015,
+          "happy_buddha": 41.254403676092124,
+          "lucy_2m5": 38.23262801465,
+          "thai_statue_2m5": 43.80368128194458,
+          "dragon_res1": 35.34000228710496
+        },
+        "control_saving_pct": {
+          "armadillo": 0.0,
+          "happy_buddha": 0.0,
+          "lucy_2m5": 0.0,
+          "thai_statue_2m5": 0.0,
+          "dragon_res1": 0.0
+        },
+        "learned_saving_pct": {
+          "armadillo": 12.872661036705729,
+          "happy_buddha": 19.109708436414774,
+          "lucy_2m5": 15.271221562995734,
+          "thai_statue_2m5": 18.405368929279486,
+          "dragon_res1": 17.03929687772044
+        },
+        "learned_minus_control": "the point control declares nothing (it equals the baseline), so learned minus control equals the learned saving: the learned surface from the light adds at least 5 points over the control on 5 of 5 meshes: adds a clear saving",
+        "learned_minus_control_points": {
+          "armadillo": 12.872661036705729,
+          "happy_buddha": 19.109708436414774,
+          "lucy_2m5": 15.271221562995734,
+          "thai_statue_2m5": 18.405368929279486,
+          "dragon_res1": 17.03929687772044
+        },
+        "best_minus_control": "best possible minus control, points: armadillo 28.3, happy_buddha 41.3, lucy_2m5 38.2, thai_statue_2m5 43.8, dragon_res1 35.3",
+        "meshes": {
+          "armadillo": {
+            "best_saving_pct": 28.266812969966015,
+            "control_saving_pct": 0.0,
+            "best_wrong": {
+              "rays": 113496.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": 0.0
+            },
+            "control_wrong": {
+              "rays": 113496.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": null
+            },
+            "backfacing_share_pct": 55.18809817113617,
+            "learned_arms": {
+              "surface_from_light_seed1337": {
+                "saving_pct": 12.872661036705729,
+                "wrong": {
+                  "rays": 113496.0,
+                  "false_shadow": 331.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 0.3756838353801103,
+                  "false_of_declared_pct": 2.931019215443195
+                }
+              },
+              "surface_from_light_seed2024": {
+                "saving_pct": 13.105945556158193,
+                "wrong": {
+                  "rays": 113496.0,
+                  "false_shadow": 314.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 0.3563888951944249,
+                  "false_of_declared_pct": 2.793842868582614
+                }
+              },
+              "surface_from_light_seed7": {
+                "saving_pct": 13.40184881795179,
+                "wrong": {
+                  "rays": 113496.0,
+                  "false_shadow": 225.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 0.25537420833995417,
+                  "false_of_declared_pct": 2.0062416406598307
+                }
+              }
+            },
+            "learned_saving_pct": 12.872661036705729,
+            "learned_wrong": {
+              "rays": 113496.0,
+              "false_shadow": 331.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.3756838353801103,
+              "false_of_declared_pct": 2.931019215443195
+            }
+          },
+          "happy_buddha": {
+            "best_saving_pct": 41.254403676092124,
+            "control_saving_pct": 0.0,
+            "best_wrong": {
+              "rays": 95414.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": 0.0
+            },
+            "control_wrong": {
+              "rays": 95414.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": null
+            },
+            "backfacing_share_pct": 61.154131144604314,
+            "learned_arms": {
+              "surface_from_light_seed1337": {
+                "saving_pct": 19.109708436414774,
+                "wrong": {
+                  "rays": 95414.0,
+                  "false_shadow": 226.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 0.3525411037968365,
+                  "false_of_declared_pct": 1.435194005207341
+                }
+              },
+              "surface_from_light_seed2024": {
+                "saving_pct": 21.007433692606753,
+                "wrong": {
+                  "rays": 95414.0,
+                  "false_shadow": 239.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 0.372820016847097,
+                  "false_of_declared_pct": 1.458740234375
+                }
+              },
+              "surface_from_light_seed7": {
+                "saving_pct": 20.788417498004186,
+                "wrong": {
+                  "rays": 95414.0,
+                  "false_shadow": 235.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 0.3665803512931707,
+                  "false_of_declared_pct": 1.448649981506596
+                }
+              }
+            },
+            "learned_saving_pct": 19.109708436414774,
+            "learned_wrong": {
+              "rays": 95414.0,
+              "false_shadow": 226.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.3525411037968365,
+              "false_of_declared_pct": 1.435194005207341
+            }
+          },
+          "lucy_2m5": {
+            "best_saving_pct": 38.23262801465,
+            "control_saving_pct": 0.0,
+            "best_wrong": {
+              "rays": 62815.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": 0.0
+            },
+            "control_wrong": {
+              "rays": 62815.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": null
+            },
+            "backfacing_share_pct": 57.9255835761412,
+            "learned_arms": {
+              "surface_from_light_seed1337": {
+                "saving_pct": 15.271221562995734,
+                "wrong": {
+                  "rays": 62815.0,
+                  "false_shadow": 122.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 0.2776197519626806,
+                  "false_of_declared_pct": 1.5983230708764575
+                }
+              },
+              "surface_from_light_seed2024": {
+                "saving_pct": 16.079026514261635,
+                "wrong": {
+                  "rays": 62815.0,
+                  "false_shadow": 181.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 0.41187848446922287,
+                  "false_of_declared_pct": 2.2807459677419355
+                }
+              },
+              "surface_from_light_seed7": {
+                "saving_pct": 16.20566623917713,
+                "wrong": {
+                  "rays": 62815.0,
+                  "false_shadow": 195.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 0.4437364887928092,
+                  "false_of_declared_pct": 2.4332418268030946
+                }
+              }
+            },
+            "learned_saving_pct": 15.271221562995734,
+            "learned_wrong": {
+              "rays": 62815.0,
+              "false_shadow": 122.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.2776197519626806,
+              "false_of_declared_pct": 1.5983230708764575
+            }
+          },
+          "thai_statue_2m5": {
+            "best_saving_pct": 43.80368128194458,
+            "control_saving_pct": 0.0,
+            "best_wrong": {
+              "rays": 73647.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": 0.0
+            },
+            "control_wrong": {
+              "rays": 73647.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": null
+            },
+            "backfacing_share_pct": 60.01791530944625,
+            "learned_arms": {
+              "surface_from_light_seed1337": {
+                "saving_pct": 18.556722169946894,
+                "wrong": {
+                  "rays": 73647.0,
+                  "false_shadow": 771.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 1.5716411521291558,
+                  "false_of_declared_pct": 7.088351567527811
+                }
+              },
+              "surface_from_light_seed2024": {
+                "saving_pct": 18.584805891009232,
+                "wrong": {
+                  "rays": 73647.0,
+                  "false_shadow": 993.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 2.024175958578796,
+                  "false_of_declared_pct": 9.043715846994536
+                }
+              },
+              "surface_from_light_seed7": {
+                "saving_pct": 18.405368929279486,
+                "wrong": {
+                  "rays": 73647.0,
+                  "false_shadow": 874.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 1.7816009947611962,
+                  "false_of_declared_pct": 8.011733431111926
+                }
+              }
+            },
+            "learned_saving_pct": 18.405368929279486,
+            "learned_wrong": {
+              "rays": 73647.0,
+              "false_shadow": 874.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 1.7816009947611962,
+              "false_of_declared_pct": 8.011733431111926
+            }
+          },
+          "dragon_res1": {
+            "best_saving_pct": 35.34000228710496,
+            "control_saving_pct": 0.0,
+            "best_wrong": {
+              "rays": 134900.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": 0.0
+            },
+            "control_wrong": {
+              "rays": 134900.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": null
+            },
+            "backfacing_share_pct": 55.61872238507421,
+            "learned_arms": {
+              "surface_from_light_seed1337": {
+                "saving_pct": 17.178483656793915,
+                "wrong": {
+                  "rays": 134900.0,
+                  "false_shadow": 358.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 0.357474512466674,
+                  "false_of_declared_pct": 2.088681446907818
+                }
+              },
+              "surface_from_light_seed2024": {
+                "saving_pct": 17.03929687772044,
+                "wrong": {
+                  "rays": 134900.0,
+                  "false_shadow": 206.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 0.20569762449199677,
+                  "false_of_declared_pct": 1.230953092321482
+                }
+              },
+              "surface_from_light_seed7": {
+                "saving_pct": 17.052808012551857,
+                "wrong": {
+                  "rays": 134900.0,
+                  "false_shadow": 233.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 0.23265799275065654,
+                  "false_of_declared_pct": 1.4015037593984963
+                }
+              }
+            },
+            "learned_saving_pct": 17.03929687772044,
+            "learned_wrong": {
+              "rays": 134900.0,
+              "false_shadow": 206.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.20569762449199677,
+              "false_of_declared_pct": 1.230953092321482
+            }
+          }
+        }
+      }
+    }
+  },
   "oracle": {
     "held": {
       "armadillo": 29.628097098051708,
@@ -972,9 +1908,9 @@
     }
   },
   "seconds": {
-    "seconds_source": 0.21,
-    "seconds_tool": 0.018,
-    "seconds_limits": 288.599,
-    "seconds_count": 29.614
+    "seconds_source": 0.268,
+    "seconds_tool": 0.022,
+    "seconds_limits": 375.805,
+    "seconds_count": 40.445
   }
 }

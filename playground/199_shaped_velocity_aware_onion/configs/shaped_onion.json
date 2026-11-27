@@ -1,5 +1,5 @@
 {
-  "_comment": "Idea 199, step 1 (the count): how lopsided the validity region around a cached visibility answer is. Settings from .ignore/implementation/plan_199_shaped_velocity_aware_onion.md and the owner's decisions of 2026-11-27 (the audit of the same day is in the README). This file is a measurement setup: nothing is trained, nothing is timed. Pins: every file this flow reads from another idea is listed under pins; an empty pin means not yet hashed, and the run ends INCOMPLETE (not set up) until the main session fills in its sha256; a changed pinned file ends it ERROR. Frozen values: winner 180's zone 2 degrees, 2.0 shells per octave and layer-1 store (K 1, ring; read from 180's configs/two_layer.json by the source stage); 149's camera: fovy 45 degrees, square image 1024 x 1024, hierarchical depth 512 with 4 levels. Probes per anchor: 4 sideways diagonals and 4 sideways directions on 7 steps, 2 radial directions on 9 steps (the two extra radial steps 0.64 and 1.28), and the anchor itself. Margins 0.5, 1 and 2 percentage points; 1 point is the one the go rule reads. Estimates are guesses from the calls being seconds each; the timeouts are twice the estimates and are hard limits.",
+  "_comment": "Idea 199, step 1 (the count): how lopsided the validity region around a cached visibility answer is. Settings from .ignore/implementation/plan_199_shaped_velocity_aware_onion.md and the owner's decisions of 2026-11-27 (the audit of the same day is in the README). This file is a measurement setup: nothing is trained, nothing is timed. Pins: every file this flow reads from another idea is listed under pins; an empty pin means not yet hashed, and the run ends INCOMPLETE (not set up) until the main session fills in its sha256; a changed pinned file ends it ERROR. Frozen values: winner 180's zone 2 degrees, 2.0 shells per octave and layer-1 store (K 1, ring; read from 180's configs/two_layer.json by the source stage); 149's camera: fovy 45 degrees, square image 1024 x 1024, hierarchical depth 512 with 4 levels. Probes per anchor: 4 sideways diagonals on 10 steps, 4 sideways directions and 2 radial directions on 10 steps each (0.005 to 2.56, factor 2; see the ladder comment), and the anchor itself. Ladder widened 2026-11-27 after the first full run, on the owner's word; the count rule is unchanged; the first result stays in the README. Sideways and diagonal probes orbit the eye round the object centre at constant distance since 2026-11-27 (the first count shifted the eye sideways, which also moved it away by sqrt(1+q^2)); the reach is still the step value q. Geometric toward ceiling per anchor: see toward_ceiling in the summary. Margins 0.5, 1 and 2 percentage points; 1 point is the one the go rule reads. Estimates are guesses from the calls being seconds each; the timeouts are twice the estimates and are hard limits.",
   "tool": "build-variants/x149/bin/nosp_x149_gpu_visibility.exe",
   "tool_common": {
     "max_group": 64,
@@ -51,7 +51,10 @@
       0.04,
       0.08,
       0.16,
-      0.32
+      0.32,
+      0.64,
+      1.28,
+      2.56
     ],
     "steps_radial": [
       0.005,
@@ -62,10 +65,11 @@
       0.16,
       0.32,
       0.64,
-      1.28
+      1.28,
+      2.56
     ],
     "bounding_radius_units": 1.0,
-    "_comment": "fractions of the anchor distance to the object centre; geometric. Radial directions (toward, away) get two more steps. A radial probe whose camera would stand inside the bounding sphere (radius = the mesh's unit radius, centred on the object) is not rendered: its step counts as failed, and it is counted in the anchor's geometry_fails column. Reach = last passing step before the first failure (0 when the first step fails); censored when the largest step still passes."
+    "_comment": "fractions of the anchor distance to the object centre; geometric, factor 2 throughout. Sideways and radial probes now share the same 10 steps: the old sideways ladder (0.005 to 0.32), then 0.64, 1.28 and 2.56 (2.56 is about 69 degrees sideways; the owner asked for at least 1.0 and about 1.73). The radial ladder was 0.005 to 1.28 and is extended by the same factor to 2.56. A radial probe whose camera would stand inside the bounding sphere (radius = the mesh's unit radius, centred on the object) is not rendered: its step counts as failed, and it is counted in the anchor's geometry_fails column. Reach = last passing step before the first failure (0 when the first step fails); censored when the largest step still passes."
   },
   "dirs": [
     "toward",
@@ -176,9 +180,15 @@
       12.0,
       16.0,
       24.0,
-      32.0
+      32.0,
+      48.0,
+      64.0
     ],
     "even_wide_rule": "one even_wide per shaped arm, per tier and speed: the LARGEST grid zone whose stale wrongly hidden share is at most that shaped arm's share; if even 2 degrees is above it, the row says so and 2 degrees is reported. Even zones use the same store capacity."
+  },
+  "capped": {
+    "limit_share": 0.2,
+    "rule": "a direction is capped when its reach passed the largest ladder step (censored) on more than limit_share of the anchor reaches (1-point margin, raw). Over the limit in any direction, tier or seed: still capped, ratio not trustworthy. A status line in summary.md only; the go rule and the validity gate do not read it."
   },
   "quick": {
     "meshes": [
@@ -221,9 +231,9 @@
       "device": "CPU (ladder, diagonal guard, medians)"
     },
     "replay": {
-      "estimate_seconds": 1200,
-      "timeout_seconds": 2400,
-      "device": "CPU numpy and the pinned 180 cache for one arm (untimed); about 15 minutes expected in full mode"
+      "estimate_seconds": 600,
+      "timeout_seconds": 1200,
+      "device": "CPU numpy and the pinned 180 cache, 16 arms (untimed); the first full run took 473 s for 14 arms, so about 540 s is expected for 16"
     },
     "summary": {
       "estimate_seconds": 15,

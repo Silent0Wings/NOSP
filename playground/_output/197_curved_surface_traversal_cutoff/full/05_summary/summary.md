@@ -112,9 +112,70 @@ View set wide:
 
 ## Seconds per stage (wall time of the stage, not a timing claim)
 
-- source: 0.21 s
-- tool: 0.018 s
-- limits: 288.599 s
-- count: 29.614 s
+- source: 0.268 s
+- tool: 0.022 s
+- limits: 375.805 s
+- count: 40.445 s
 
 Scope: idea 183's held views (and wide views, fov doubled); the field's kept cells as 183 cuts them (f >= tau, outside the trained shells everything is kept), scored here in float64 on the CPU; the tree is one bvh-index build (bucket 4) over every triangle.
+
+## Shadow rays (added 2026-11-27 on the owner's word; the count rule is unchanged; separate verdicts per light kind; the primary verdict above stays as it is)
+
+Weighted tests = 1.0 x box + 1.2 x triangle tests per shadow ray; saving against any_hit_no_limit (median over views, lights of the kind pooled; a learned mesh value is the lowest of its seeds). False shadows are shown as a share of the lit rays and of the declared rays: a saving with false shadows is not free. Back-facing hit points are not counted in any arm.
+
+**Shadow verdict, view set held, directional lights: BLOCKED.** learned arm BLOCKED: no eye for a directional light; the best possible saving (a ceiling) reaches at least 5 % on 5 of 5 meshes, so no GO is possible
+
+learned arm BLOCKED: no eye for a directional light, so no learned-minus-control line
+
+best possible minus control, points: armadillo 8.1, happy_buddha 14.3, lucy_2m5 11.7, thai_statue_2m5 15.2, dragon_res1 14.9
+
+| mesh | best possible saving | best: false shadows (% of lit / % of declared) | learned saving | learned: false shadows (% of lit / % of declared) | control saving | learned minus control (points) | back-facing share |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| armadillo | 8.1 % | 0.0 % / 0.0 % | BLOCKED | n/a | 0.0 % | BLOCKED | 12.4 % |
+| happy_buddha | 14.3 % | 0.0 % / 0.0 % | BLOCKED | n/a | 0.0 % | BLOCKED | 12.0 % |
+| lucy_2m5 | 11.7 % | 0.0 % / 0.0 % | BLOCKED | n/a | 0.0 % | BLOCKED | 13.3 % |
+| thai_statue_2m5 | 15.2 % | 0.0 % / 0.0 % | BLOCKED | n/a | 0.0 % | BLOCKED | 11.8 % |
+| dragon_res1 | 14.9 % | 0.0 % / 0.0 % | BLOCKED | n/a | 0.0 % | BLOCKED | 12.6 % |
+
+**Shadow verdict, view set held, point_at_eye lights: GO.** GO: the best possible limit saves at least 5 % on 5 of 5 meshes and the learned arm on 5 (needs 4 each)
+
+the point control declares nothing (it equals the baseline), so learned minus control equals the learned saving: the learned surface from the light adds at least 5 points over the control on 5 of 5 meshes: adds a clear saving
+
+best possible minus control, points: armadillo 26.2, happy_buddha 40.8, lucy_2m5 37.5, thai_statue_2m5 44.8, dragon_res1 34.3
+
+| mesh | best possible saving | best: false shadows (% of lit / % of declared) | learned saving | learned: false shadows (% of lit / % of declared) | control saving | learned minus control (points) | back-facing share |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| armadillo | 26.2 % | 0.0 % / 0.0 % | 12.7 % | 0.4 % / 3.0 % | 0.0 % | 12.7 | 55.2 % |
+| happy_buddha | 40.8 % | 0.0 % / 0.0 % | 19.2 % | 0.4 % / 1.4 % | 0.0 % | 19.2 | 61.1 % |
+| lucy_2m5 | 37.5 % | 0.0 % / 0.0 % | 15.7 % | 0.3 % / 1.6 % | 0.0 % | 15.7 | 57.9 % |
+| thai_statue_2m5 | 44.8 % | 0.0 % / 0.0 % | 18.3 % | 1.8 % / 8.0 % | 0.0 % | 18.3 | 60.1 % |
+| dragon_res1 | 34.3 % | 0.0 % / 0.0 % | 16.9 % | 0.4 % / 2.1 % | 0.0 % | 16.9 | 55.6 % |
+
+**Shadow verdict, view set wide, directional lights: BLOCKED.** learned arm BLOCKED: no eye for a directional light; the best possible saving (a ceiling) reaches at least 5 % on 5 of 5 meshes, so no GO is possible
+
+learned arm BLOCKED: no eye for a directional light, so no learned-minus-control line
+
+best possible minus control, points: armadillo 11.1, happy_buddha 17.5, lucy_2m5 16.3, thai_statue_2m5 18.9, dragon_res1 16.9
+
+| mesh | best possible saving | best: false shadows (% of lit / % of declared) | learned saving | learned: false shadows (% of lit / % of declared) | control saving | learned minus control (points) | back-facing share |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| armadillo | 11.1 % | 0.0 % / 0.0 % | BLOCKED | n/a | 0.0 % | BLOCKED | 12.3 % |
+| happy_buddha | 17.5 % | 0.0 % / 0.0 % | BLOCKED | n/a | 0.0 % | BLOCKED | 12.0 % |
+| lucy_2m5 | 16.3 % | 0.0 % / 0.0 % | BLOCKED | n/a | 0.0 % | BLOCKED | 13.2 % |
+| thai_statue_2m5 | 18.9 % | 0.0 % / 0.0 % | BLOCKED | n/a | 0.0 % | BLOCKED | 11.7 % |
+| dragon_res1 | 16.9 % | 0.0 % / 0.0 % | BLOCKED | n/a | 0.0 % | BLOCKED | 12.6 % |
+
+**Shadow verdict, view set wide, point_at_eye lights: GO.** GO: the best possible limit saves at least 5 % on 5 of 5 meshes and the learned arm on 5 (needs 4 each)
+
+the point control declares nothing (it equals the baseline), so learned minus control equals the learned saving: the learned surface from the light adds at least 5 points over the control on 5 of 5 meshes: adds a clear saving
+
+best possible minus control, points: armadillo 28.3, happy_buddha 41.3, lucy_2m5 38.2, thai_statue_2m5 43.8, dragon_res1 35.3
+
+| mesh | best possible saving | best: false shadows (% of lit / % of declared) | learned saving | learned: false shadows (% of lit / % of declared) | control saving | learned minus control (points) | back-facing share |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| armadillo | 28.3 % | 0.0 % / 0.0 % | 12.9 % | 0.4 % / 2.9 % | 0.0 % | 12.9 | 55.2 % |
+| happy_buddha | 41.3 % | 0.0 % / 0.0 % | 19.1 % | 0.4 % / 1.4 % | 0.0 % | 19.1 | 61.2 % |
+| lucy_2m5 | 38.2 % | 0.0 % / 0.0 % | 15.3 % | 0.3 % / 1.6 % | 0.0 % | 15.3 | 57.9 % |
+| thai_statue_2m5 | 43.8 % | 0.0 % / 0.0 % | 18.4 % | 1.8 % / 8.0 % | 0.0 % | 18.4 | 60.0 % |
+| dragon_res1 | 35.3 % | 0.0 % / 0.0 % | 17.0 % | 0.2 % / 1.2 % | 0.0 % | 17.0 | 55.6 % |
+

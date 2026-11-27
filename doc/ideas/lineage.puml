@@ -49,7 +49,7 @@ package "predictors" {
   rectangle "156 structure walk time check\n<size:9>FAIL</size>" as n156 #C62828
   rectangle "157 grid classifier offset bins\n<size:9>PASS</size>" as n157 #2E7D32
   rectangle "198 motion aware prefetch\n<size:9>PASS</size>" as n198 #2E7D32
-  rectangle "202 convolutional splat cutoff\n<size:9>not run</size>" as n202 #FFFFFF
+  rectangle "202 convolutional splat cutoff\n<size:9>PASS</size>" as n202 #2E7D32
   rectangle "203 graph network node decisions\n<size:9>not run</size>" as n203 #FFFFFF
   rectangle "206 mip residency on demand\n<size:9>PASS</size>" as n206 #2E7D32
 }
@@ -218,7 +218,7 @@ package "culling" {
   rectangle "211 shared cache non blocking batch\n<size:9>PASS</size>" as n211 #2E7D32
   rectangle "212 batched cache mean frame\n<size:9>PASS</size>" as n212 #2E7D32
   rectangle "213 batched cache mixed scenes\n<size:9>PASS</size>" as n213 #2E7D32
-  rectangle "214 growth rule longer motion\n<size:9>not run</size>" as n214 #FFFFFF
+  rectangle "214 growth rule longer motion\n<size:9>PASS</size>" as n214 #2E7D32
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828

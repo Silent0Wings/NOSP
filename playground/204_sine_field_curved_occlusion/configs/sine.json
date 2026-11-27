@@ -29,6 +29,8 @@
   "max_epochs": 400,
   "patience": 20,
   "batch_views": 64,
+  "chunk_views": 8,
+  "chunk_views_note": "added 2026-11-27 (my choice): lucy_2m5 at width 64 filled the 8 GB card and ran about 13 times slower, so a batch of 64 views is passed in pieces of 8 and the gradients are summed before the one step. Same batch mean as before up to float rounding; armadillo and happy_buddha were trained before this change and are resumed from the done list.",
   "kappa": 1.0,
   "lr_schedule": "cosine decay from lr to 5 % of lr over max_epochs (idea 179's field_train_gpu._lr_at)",
 
@@ -43,7 +45,7 @@
 
   "stages": {
     "source": {"timeout_seconds": 600},
-    "train": {"timeout_seconds": 18000},
+    "train": {"timeout_seconds": 30000},
     "score": {"timeout_seconds": 1800},
     "inference": {"timeout_seconds": 1800},
     "summary": {"timeout_seconds": 300}

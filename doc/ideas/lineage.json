@@ -4468,7 +4468,7 @@
     "185_splat_cutoff_matched_quality"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_202_convolutional_splat_cutoff.md"
    ],
@@ -4714,7 +4714,7 @@
     "205_growth_rule_five_percent"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_214_growth_rule_longer_motion.md"
    ],

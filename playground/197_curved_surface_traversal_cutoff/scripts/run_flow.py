@@ -70,6 +70,15 @@ SWEEP_EXTRA: List[Tuple[int, float]] = [(int(t), float(m)) for t in CFG["sweep"]
 # The control arm (added 2026-11-27, reported beside the rule, never part of it): the same tile limit with every cell kept.
 CONTROL_LABEL = CFG["control_arm"]["label"]
 
+# Shadow rays (added 2026-11-27 on the owner's word; the count rule is unchanged). They run inside the existing limited
+# tool pass, so the primary rows are the same as before; they go to their own CSV per mesh and view set.
+SHADOW = CFG["shadow"]
+SHADOW_ON = bool(SHADOW["enabled"])
+SHADOW_LIGHTS = ";".join(",".join(str(float(x)) for x in light) for light in SHADOW["lights"])
+SHADOW_TILES = int(SHADOW["light_tiles"])
+SHADOW_MARGIN = float(SHADOW["margin"])
+SHADOW_EPS = float(SHADOW["epsilon_rel"])
+
 # The gate: a count rule over one row per mesh (the cutoff saving at the declared pair, the lowest of the seeds).
 GATE_SPEC = GateSpec(
     quantifier="at_least", at_least=4, unit="meshes",
@@ -316,6 +325,13 @@ def limits_stage():
                 views_path = _write_view_subset(full_views, out_dir / f"{mesh}_views.csv", int(ctx.p["views"]))
             V = int(ctx.p["views"]) if ctx.p["views"] is not None else len(eyes_full)
             eyes, targets, ups, fovy = eyes_full[:V], targets_full[:V], ups_full[:V], fovy_full[:V]
+            # The learned masks for the point lights: views x cells, uint8, 1 = kept from that view's eye (the same rows
+            # and cell order as the kept masks used for the tile limits above).
+            kept_files: Dict[str, str] = {}
+            for seed in ctx.p["seeds"]:
+                kp = out_dir / f"{mesh}_seed{seed}_kept.u8"
+                np.ascontiguousarray(kept_full[seed][:V], dtype=np.uint8).tofile(kp)
+                kept_files[str(seed)] = kp.as_posix()
             for vs in ctx.p["viewsets"]:
                 scale = float(VIEWSETS[vs]["fov_scale"])
                 key = f"{mesh}|{vs}"
@@ -330,6 +346,14 @@ def limits_stage():
                 if m is None or int(m.group(1)) != len(units):
                     raise fc.StepFailed(f"{mesh}: the tool's clusters ({m.group(1) if m else 'none'}) differ from the "
                                         f"held units ({len(units)})")
+                # The cell ids of the tool (ClusterOfTriangle order) must be the field's unit order: the kept masks are
+                # indexed by unit. The tool prints the crc32 of its cluster centroids (the same value as units_hash).
+                crc = re.search(r"centroid_crc=([0-9a-f]{8})", text)
+                field_crc = FC.units_hash(centroids)
+                if crc is None or int(crc.group(1), 16) != field_crc:
+                    raise fc.StepFailed(f"{mesh}: the tool's cluster order does not match the field's units (centroid crc "
+                                        f"{crc.group(1) if crc else 'none'}, field {field_crc:08x}); the cell ids would not "
+                                        "index the kept masks")
                 depth = np.fromfile(hits, "<f4").reshape(V, res, res)
                 oracle = np.stack([C.oracle_limits(depth[v], DECL_T) for v in range(V)]).astype("<f4")
                 oracle_file = out_dir / f"{mesh}_{vs}_oracle_T{DECL_T}.f32"
@@ -353,7 +377,8 @@ def limits_stage():
                 ctrl.astype("<f4").tofile(control_file)
                 items[key] = {"control": control_file.as_posix(), "none_csv": none_csv.as_posix(), "hits": hits.as_posix(), "hitcell": hitcell.as_posix(),
                               "oracle": oracle_file.as_posix(), "cutoff": {s: v["tmax"] for s, v in cutoff.items()},
-                              "sweep": sweep_files, "views": V, "views_csv": views_path.as_posix(), "fov_scale": scale}
+                              "sweep": sweep_files, "views": V, "views_csv": views_path.as_posix(), "fov_scale": scale,
+                                 "kept": kept_files}
         return {"limits": {"dir": _rel(ctx, out_dir), "items": items}}
     return Stage("limits", guarded(fn, "limits"),
                  "the unlimited pass (clusters checked), the oracle and cutoff limits, the 183 share check per seed")
@@ -365,6 +390,7 @@ def count_stage():
         limits_dir = Path(ctx.root) / ctx.out["limits"]["dir"]
         out_dir = ctx.stage_dir
         res = int(ctx.p["res"])
+        shadow_res = int(ctx.p["shadow_res"])
         results: Dict[str, Any] = {}
         for key, it in lim_items.items():
             mesh, vs = key.split("|")
@@ -382,8 +408,18 @@ def count_stage():
                                "--res", res, "--bucket", CFG["bucket"], "--threads", CFG["threads"]]
             for spec in specs:
                 args += ["--tmax", spec]
+            shadow_csv = out_dir / f"{mesh}_{vs}_shadow.csv"
+            if SHADOW_ON:
+                args += ["--shadow-lights", SHADOW_LIGHTS, "--shadow-res", shadow_res, "--shadow-tiles", SHADOW_TILES,
+                         "--shadow-margin", SHADOW_MARGIN, "--shadow-eps", SHADOW_EPS, "--shadow-out", shadow_csv]
+                # Point lights at the recorded eyes: one --point-kept per model seed (its learned mask, FILE:LABEL).
+                args += ["--point-offsets", ",".join(str(int(o)) for o in ctx.p["point_offsets"])]
+                for seed_s, kept_path in it["kept"].items():
+                    args += ["--point-kept", f"{kept_path}:seed{seed_s}"]
             args += ["--out", rays_csv]
             _run_tool(args, out_dir / f"{mesh}_{vs}_limited.log")
+            if SHADOW_ON and not shadow_csv.is_file():
+                raise fc.StepFailed(f"{mesh} {vs}: the tool wrote no shadow rows ({shadow_csv.name})")
             base = C.per_view(C.read_count_csv(it["none_csv"]), "none", V)
             same = C.per_view(C.read_count_csv(rays_csv.as_posix()), "none", V)
             if not (np.array_equal(same["box"], base["box"]) and np.array_equal(same["tri"], base["tri"])):
@@ -401,7 +437,8 @@ def count_stage():
                         fh.write(f"{v},{vis},{lost}\n")
                 cells_files[seed_s] = cells.as_posix()
             results[key] = {"rays_csv": rays_csv.as_posix(), "cells": cells_files, "views": V, "fov_scale": scale,
-                            "sweep_tags": list(it["sweep"].keys()), "limits_dir": limits_dir.as_posix()}
+                            "sweep_tags": list(it["sweep"].keys()), "limits_dir": limits_dir.as_posix(),
+                            "shadow_csv": shadow_csv.as_posix() if SHADOW_ON else None}
         return {"count": {"dir": _rel(ctx, out_dir), "items": results}}
     return Stage("count", guarded(fn, "count"),
                  "one tool pass per mesh and view set: the unlimited arm, the oracle, the cutoff per seed, the sweep")
@@ -488,12 +525,15 @@ def summary_stage():
         else:
             verdict, reason = "NO GO", oracle_text
         control, split, readout = _control_and_split(items, meshes, viewsets, cutoff_tbl)
+        shadow = _shadow_block(items, meshes, viewsets) if SHADOW_ON else None
         md = _summary_md(ctx, table, meshes, viewsets, oracle_tbl, cutoff_tbl, verdict, reason, best,
                          _split_lines(split), _control_md(control, readout))
+        if shadow is not None:
+            md += "\n" + "\n".join(_shadow_md(shadow)) + "\n"
         (ctx.stage_dir / "summary.md").write_text(md, encoding="utf-8")
         (ctx.stage_dir / "summary.json").write_text(json.dumps(_clean({
             "verdict": verdict, "reason": reason, "view_set_for_gate": best, "table": table,
-            "control": control, "control_readout": readout, "split": split,
+            "control": control, "control_readout": readout, "split": split, "shadow": shadow,
             "oracle": oracle_tbl, "cutoff": cutoff_tbl,
             "seconds": {k: v for k, v in ctx.out.items() if str(k).startswith("seconds_")}}),
             indent=2, allow_nan=False), encoding="utf-8")
@@ -539,6 +579,109 @@ def _control_and_split(items: Dict[str, Any], meshes: List[str], viewsets: List[
                      "meshes": len(meshes)}
     diffs = {vs: {m: control[vs][m]["difference_points"] for m in meshes} for vs in viewsets}
     return control, split, C.control_readout(diffs)
+
+
+def _shadow_kind(rows_by_mesh: Dict[str, Any], meshes: List[str], vs: str, kind: str) -> Dict[str, Any]:
+    """One light kind of one view set. Per mesh: the saving of the best possible arm, of each learned arm (the mesh value is
+    the LOWEST of its seeds, the same rule as the primary read-out) and of the control, all against any_hit_no_limit
+    (median over views, lights of this kind pooled), with the false shadows beside each saving: as a share of the exact
+    shadow rays and of the lit rays. The directional kind has no learned arm (BLOCKED)."""
+    best_tbl: Dict[str, float] = {}
+    ctrl_tbl: Dict[str, float] = {}
+    learned_tbl: Dict[str, float] = {}
+    per_mesh: Dict[str, Any] = {}
+    for m in meshes:
+        rows, V = rows_by_mesh[m]
+        base = C.shadow_per_view(rows, C.SHADOW_BASE, V, kind=kind)
+        best = C.shadow_per_view(rows, C.SHADOW_BEST, V, kind=kind)
+        ctrl = C.shadow_per_view(rows, C.SHADOW_CONTROL, V, kind=kind)
+        best_tbl[m] = C.median_pct(C.saving_percent(base, best))
+        ctrl_tbl[m] = C.median_pct(C.saving_percent(base, ctrl))
+        learned_arms: Dict[str, Any] = {}
+        for arm in C.shadow_arm_names(rows, kind):
+            if not arm.startswith(C.SHADOW_LEARNED_PREFIX):
+                continue
+            d = C.shadow_per_view(rows, arm, V, kind=kind)
+            learned_arms[arm] = {"saving_pct": C.median_pct(C.saving_percent(base, d)),
+                                 "wrong": C.shadow_wrong_answers(d)}
+        entry: Dict[str, Any] = {
+            "best_saving_pct": best_tbl[m], "control_saving_pct": ctrl_tbl[m],
+            "best_wrong": C.shadow_wrong_answers(best), "control_wrong": C.shadow_wrong_answers(ctrl),
+            "backfacing_share_pct": C.shadow_backfacing_share_pct(base),
+            "learned_arms": learned_arms, "learned_saving_pct": None, "learned_wrong": None,
+        }
+        if kind == C.LIGHT_KIND_POINT and not learned_arms:
+            raise fc.StepFailed(f"{m} {vs}: point_at_eye rows carry no surface_from_light_* arm (no learned masks); "
+                                "refusing to report a silent BLOCKED")
+        if learned_arms:
+            # the lowest of the seeds; its false shares go beside it
+            worst = min(learned_arms, key=lambda a: (np.nan_to_num(learned_arms[a]["saving_pct"], nan=-1e9), a))
+            learned_tbl[m] = C.mesh_cutoff_saving([v["saving_pct"] for v in learned_arms.values()])
+            entry["learned_saving_pct"] = learned_tbl[m]
+            entry["learned_wrong"] = learned_arms[worst]["wrong"]
+        per_mesh[m] = entry
+    has_learned = kind == "point_at_eye"
+    learned_arg = learned_tbl if has_learned and len(learned_tbl) == len(meshes) else None
+    verdict, text = C.shadow_verdict(best_tbl, learned_arg)
+    lmc = C.shadow_learned_minus_control(learned_arg, ctrl_tbl)
+    if learned_arg is not None:
+        lmc_diffs = {m: learned_tbl[m] - ctrl_tbl[m] for m in meshes}
+    else:
+        lmc_diffs = None
+    return {"verdict": verdict, "reason": text, "best_saving_pct": best_tbl, "control_saving_pct": ctrl_tbl,
+            "learned_saving_pct": learned_arg, "learned_minus_control": lmc,
+            "learned_minus_control_points": lmc_diffs, "best_minus_control": C.shadow_savings_line(best_tbl, ctrl_tbl),
+            "meshes": per_mesh}
+
+
+def _shadow_block(items: Dict[str, Any], meshes: List[str], viewsets: List[str]) -> Dict[str, Any]:
+    """Shadow rays, per view set and per light kind (directional, point_at_eye). Each kind has its own shadow count rule
+    line; the primary verdict is not touched. The point kind uses the learned masks at the recorded eyes; the directional
+    kind keeps its learned arm BLOCKED."""
+    out: Dict[str, Any] = {}
+    for vs in viewsets:
+        rows_by_mesh: Dict[str, Any] = {}
+        for m in meshes:
+            it = items[f"{m}|{vs}"]
+            rows_by_mesh[m] = (C.read_shadow_csv(it["shadow_csv"]), int(it["views"]))
+        out[vs] = {kind: _shadow_kind(rows_by_mesh, meshes, vs, kind)
+                   for kind in (C.LIGHT_KIND_DIRECTIONAL, C.LIGHT_KIND_POINT)}
+    return out
+
+
+def _shadow_md(shadow: Dict[str, Any]) -> List[str]:
+    lines = ["## Shadow rays (added 2026-11-27 on the owner's word; the count rule is unchanged; separate verdicts per light "
+             "kind; the primary verdict above stays as it is)", "",
+             "Weighted tests = 1.0 x box + 1.2 x triangle tests per shadow ray; saving against any_hit_no_limit (median over "
+             "views, lights of the kind pooled; a learned mesh value is the lowest of its seeds). False shadows are shown as "
+             "a share of the lit rays and of the declared rays: a saving with false shadows is not free. Back-facing hit points "
+             "are not counted in any arm.", ""]
+    for vs, kinds in shadow.items():
+        for kind, s in kinds.items():
+            lines += [f"**Shadow verdict, view set {vs}, {kind} lights: {s['verdict']}.** {s['reason']}", "",
+                      s["learned_minus_control"], "", s["best_minus_control"], "",
+                      "| mesh | best possible saving | best: false shadows (% of lit / % of declared) | learned saving | "
+                      "learned: false shadows (% of lit / % of declared) | control saving | learned minus control (points) | "
+                      "back-facing share |",
+                      "|---|---:|---:|---:|---:|---:|---:|---:|"]
+            for m, r in s["meshes"].items():
+                bw = r["best_wrong"]
+                lw = r["learned_wrong"]
+                if lw is None:
+                    learned_cell = "BLOCKED | n/a"
+                else:
+                    learned_cell = (f"{_pct(r['learned_saving_pct'])} | {_pct(lw['false_of_lit_pct'])} / "
+                                    f"{_pct(lw['false_of_declared_pct'])}")
+                diff = "BLOCKED" if s["learned_minus_control_points"] is None else _pts(s["learned_minus_control_points"][m])
+                lines.append(f"| {m} | {_pct(r['best_saving_pct'])} | {_pct(bw['false_of_lit_pct'])} / "
+                             f"{_pct(bw['false_of_declared_pct'])} | {learned_cell} | {_pct(r['control_saving_pct'])} | "
+                             f"{diff} | {_pct(r['backfacing_share_pct'])} |")
+            lines.append("")
+    return lines
+
+
+def _pts(v: Any) -> str:
+    return "n/a" if v is None or (isinstance(v, float) and v != v) else f"{v:.1f}"
 
 
 def _split_lines(split: Dict[str, Any]) -> List[str]:
@@ -619,10 +762,12 @@ def _summary_md(ctx: Context, table: Dict[str, Any], meshes: List[str], viewsets
 PARAMS = Params(
     common=dict(config=CFG),
     full=dict(meshes=list(CFG["meshes"]), seeds=[int(s) for s in CFG["seeds"]], viewsets=list(VIEWSETS),
-              res=int(CFG["res"]), views=None, sweep=True),
+              res=int(CFG["res"]), views=None, sweep=True, shadow_res=int(SHADOW["light_res"]),
+              point_offsets=[int(o) for o in SHADOW["point_light_view_offsets"]]),
     quick=dict(meshes=list(CFG["quick"]["meshes"]), seeds=[int(s) for s in CFG["quick"]["seeds"]],
                viewsets=list(CFG["quick"]["viewsets"]), res=int(CFG["quick"]["res"]), views=int(CFG["quick"]["views"]),
-               sweep=False),
+               sweep=False, shadow_res=int(CFG["quick"]["shadow_light_res"]),
+               point_offsets=[int(o) for o in CFG["quick"]["shadow_point_offsets"]]),
 )
 
 STAGES = [source_stage(), tool_stage(), limits_stage(), count_stage(), summary_stage()]
