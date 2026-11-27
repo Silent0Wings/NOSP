@@ -211,7 +211,7 @@ package "culling" {
   rectangle "209 many copies shared cache timed\n<size:9>PASS</size>" as n209 #2E7D32
   rectangle "211 shared cache non blocking batch\n<size:9>PASS</size>" as n211 #2E7D32
   rectangle "212 batched cache mean frame\n<size:9>PASS</size>" as n212 #2E7D32
-  rectangle "213 batched cache mixed scenes\n<size:9>not run</size>" as n213 #FFFFFF
+  rectangle "213 batched cache mixed scenes\n<size:9>PASS</size>" as n213 #2E7D32
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828

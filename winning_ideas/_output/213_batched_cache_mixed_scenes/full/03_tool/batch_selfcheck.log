@@ -1,0 +1,8 @@
+BATCH_CHECK groups_by_mesh_in_rank_order PASS
+BATCH_CHECK groups_take_only_the_first_count PASS
+BATCH_CHECK set_hash_ignores_order PASS
+BATCH_CHECK set_hash_sees_members PASS
+BATCH_CHECK set_hash_sees_empty_list PASS
+BATCH_CHECK pose_words_eye_then_forward_per_slot PASS
+BATCH_CHECK ring_full_requests_nothing PASS
+BATCH_CHECK failures=0

@@ -1,0 +1,17 @@
+# Graduation record: 213_batched_cache_mixed_scenes
+
+- **Graduated:** 2026-11-27, from commit `59986d65ab62851ab4a999bc8a7f8dcfdb940c7a`
+- **Verdict:** PASS 2/2, full run finished 2026-11-27T08:52:59+00:00
+- **verdict.json sha256:** `48f37d2b57a3e9001360d2cc53fbad0958ed03d15d25d659bb4c441bea96866e`
+- **Integrity at graduation:** OK
+- **Not copied:** `02_scenes/`, `05_timing/` of the full run (1413 files); they stay in `playground/_output/213_batched_cache_mixed_scenes/full/` on the machine that ran it, their sha256 are in `SKIPPED.sha256`
+- **Evidence:** Run of 2026-11-27, mixed scenes of nine meshes at 160 and 640 objects, 27 new camera paths per scene, Turbo, alone, A/A control within 1.5 % on mean and median, batch parity 0 differences; gate fixed before the run (owner's choice 'Your variant rule'). Mean frame time of the batched shared cache, worst of 3 seeds, median over paths (upper end of the 95 % range): against live culling 0.50 (0.52) and 0.41 (0.47); against winner 168's tables 0.67 (0.70) and 0.56 (0.66); against the fixed shared arm 0.963 (0.989) and 0.926 (0.990), limit 1.015; worst path against live culling 0.91 and 0.59. Wrongly hidden pixels (reported only) 0.80 % and 0.81 %, equal to the shared arm.
+- **Runs with:** `playground/212_batched_cache_mean_frame/`, `playground/209_many_copies_shared_cache_timed/`, `playground/168_culling_recovery_gpu_table/`, `playground/166_culling_recovery_many_meshes/` (tools or outputs this idea reads; they stay in playground/)
+
+**Gate:** Owner's choice 2026-11-27 (multiple choice: 'Your variant rule'), fixed before the full run. Mixed scenes S160_mixed and S640_mixed (nine meshes). For every scene size: the MEAN frame time of arm shared_batch against each baseline, per camera path, median over the 27 paths and the 95 % bootstrap upper end, worst of the 3 model seeds: against shared (the fixed shared arm) below 1.015 (faster or equal, decision 322), against live (the faster live arm per size on pooled mean frame time) and tables_168 (winner 168's stored tables) below 1. Worst path: for every path and seed, the ratio against live; the largest per seed; the worst seed's largest below 1. The A/A control (draw_all_b against draw_all, on the mean and on the median) within 1.5 %, else INCOMPLETE. INCOMPLETE too unless batch parity has 0 hash differences on every scene, the tool's plans equal the corrected replay on 0 frames, and exactly 27 paths and all seeds per scene exist. The block GATE_MEAN in scripts/run_flow.py holds the criteria.
+
+**Detail:** every scene size must satisfy vs_shared_med < 1.015 and vs_shared_hi < 1.015 and vs_live_med < 1 and vs_live_hi < 1 and vs_tables_168_med < 1 and vs_tables_168_hi < 1 and worst_path_vs_live < 1: 2/2 pass; gate: shared_batch's mean frame time against shared, live and tables_168 at every scene size, and the worst path against live
+
+## This is a frozen record
+
+`winning_ideas/213_batched_cache_mixed_scenes/` and `winning_ideas/_output/213_batched_cache_mixed_scenes/full/` are byte copies of `playground/213_batched_cache_mixed_scenes/` and `playground/_output/213_batched_cache_mixed_scenes/full/` at graduation. Paths inside `state.json` and `verdict.json` still point at `playground/`, where the run happened. Nothing here is built or run: re-run the idea from `playground/213_batched_cache_mixed_scenes/run_all.bat`. `MANIFEST.sha256` lists the sha256 of every copied file, and `tests/lint/test_winning_ideas.py` fails if one changes.

@@ -1,0 +1,4 @@
+[x149] renderer: NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 (GL 4.3)
+[x149] scene: 160 objects, 38146919 triangles, 9 meshes
+SCENE_MS setup=5747.7 rounds=0.2 stats=3031.2
+[x149] wrote C:\Users\Gica\Github_Clones\NOSP-\playground\_output\213_batched_cache_mixed_scenes\full\04_parity\S160_mixed\S160_mixed_holes_timing.csv and C:\Users\Gica\Github_Clones\NOSP-\playground\_output\213_batched_cache_mixed_scenes\full\04_parity\S160_mixed\S160_mixed_holes_stats.csv

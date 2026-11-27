@@ -1,0 +1,345 @@
+{
+  "idea": "213_batched_cache_mixed_scenes",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "Owner's choice 2026-11-27 (multiple choice: 'Your variant rule'), fixed before the full run. Mixed scenes S160_mixed and S640_mixed (nine meshes). For every scene size: the MEAN frame time of arm shared_batch against each baseline, per camera path, median over the 27 paths and the 95 % bootstrap upper end, worst of the 3 model seeds: against shared (the fixed shared arm) below 1.015 (faster or equal, decision 322), against live (the faster live arm per size on pooled mean frame time) and tables_168 (winner 168's stored tables) below 1. Worst path: for every path and seed, the ratio against live; the largest per seed; the worst seed's largest below 1. The A/A control (draw_all_b against draw_all, on the mean and on the median) within 1.5 %, else INCOMPLETE. INCOMPLETE too unless batch parity has 0 hash differences on every scene, the tool's plans equal the corrected replay on 0 frames, and exactly 27 paths and all seeds per scene exist. The block GATE_MEAN in scripts/run_flow.py holds the criteria.",
+  "passed": 2,
+  "total": 2,
+  "key_metrics": {},
+  "mode": "full",
+  "dataset": null,
+  "report": "07_summary/summary.md",
+  "detail": "every scene size must satisfy vs_shared_med < 1.015 and vs_shared_hi < 1.015 and vs_live_med < 1 and vs_live_hi < 1 and vs_tables_168_med < 1 and vs_tables_168_hi < 1 and worst_path_vs_live < 1: 2/2 pass; gate: shared_batch's mean frame time against shared, live and tables_168 at every scene size, and the worst path against live",
+  "finished_utc": "2026-11-27T08:52:59+00:00",
+  "provenance": {
+    "flow_sha256": "422f824c2861431a7f7dfd1c02d6e2dfd3ce7f628fc0b1306e92f47dcf98c785",
+    "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "e2e2c6c4d83ea42b175d524a5de9fe5af2ce5eafd012f114c9e115cb8b347474",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "gpu_train.py",
+      "import_scan.py",
+      "pipeline.py",
+      "power_guard.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "59986d65ab62851ab4a999bc8a7f8dcfdb940c7a",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x213/bin/nosp_x213_many_copies.exe",
+        "sha256": "05bc15be6df10464556dec6264877418eaa35d1fb6e0c7b0a630d2f713952387",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x213/bin/nosp_x213_many_copies.exe",
+        "sha256": "05bc15be6df10464556dec6264877418eaa35d1fb6e0c7b0a630d2f713952387",
+        "stage": "parity"
+      },
+      {
+        "path": "build-variants/x213/bin/nosp_x213_many_copies.exe",
+        "sha256": "05bc15be6df10464556dec6264877418eaa35d1fb6e0c7b0a630d2f713952387",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "f9e03123ca88c0770cfc963f5b61afde154675ba7e1c24586097c3c1d052e61f",
+        "resume_sha256": "d3560cefd2565346d759749fa13e8dceb62500100161ac7c9021719330d9f020",
+        "finished_utc": "2026-11-27T07:38:15+00:00"
+      },
+      {
+        "name": "scenes",
+        "status": "ran",
+        "code_sha256": "f9e03123ca88c0770cfc963f5b61afde154675ba7e1c24586097c3c1d052e61f",
+        "resume_sha256": "d3560cefd2565346d759749fa13e8dceb62500100161ac7c9021719330d9f020",
+        "finished_utc": "2026-11-27T07:38:21+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "f9e03123ca88c0770cfc963f5b61afde154675ba7e1c24586097c3c1d052e61f",
+        "resume_sha256": "d3560cefd2565346d759749fa13e8dceb62500100161ac7c9021719330d9f020",
+        "finished_utc": "2026-11-27T07:38:21+00:00"
+      },
+      {
+        "name": "parity",
+        "status": "ran",
+        "code_sha256": "f9e03123ca88c0770cfc963f5b61afde154675ba7e1c24586097c3c1d052e61f",
+        "resume_sha256": "d3560cefd2565346d759749fa13e8dceb62500100161ac7c9021719330d9f020",
+        "finished_utc": "2026-11-27T07:38:57+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "f9e03123ca88c0770cfc963f5b61afde154675ba7e1c24586097c3c1d052e61f",
+        "resume_sha256": "d3560cefd2565346d759749fa13e8dceb62500100161ac7c9021719330d9f020",
+        "finished_utc": "2026-11-27T08:52:48+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "f9e03123ca88c0770cfc963f5b61afde154675ba7e1c24586097c3c1d052e61f",
+        "resume_sha256": "d3560cefd2565346d759749fa13e8dceb62500100161ac7c9021719330d9f020",
+        "finished_utc": "2026-11-27T08:52:49+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "f9e03123ca88c0770cfc963f5b61afde154675ba7e1c24586097c3c1d052e61f",
+        "resume_sha256": "d3560cefd2565346d759749fa13e8dceb62500100161ac7c9021719330d9f020",
+        "finished_utc": "2026-11-27T08:52:49+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "scene size",
+      "criteria": [
+        {
+          "metric": "vs_shared_med",
+          "op": "<",
+          "threshold": 1.015
+        },
+        {
+          "metric": "vs_shared_hi",
+          "op": "<",
+          "threshold": 1.015
+        },
+        {
+          "metric": "vs_live_med",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "vs_live_hi",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "vs_tables_168_med",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "vs_tables_168_hi",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "worst_path_vs_live",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "For every scene size",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 2,
+      "baseline": "shared (idea 209's cache with one dispatch per answer), live (the scene's live culling: the faster of the per-object frustum test and the frustum test plus the depth pyramid, per scene size) and winner 168's stored tables; the same run and the same camera paths",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 27,
+      "min_seeds_full": 3,
+      "notes": "PROPOSED, not yet confirmed by the owner. A size passes when shared_batch's MEAN frame time over each baseline has a median over paths and a 95 % bootstrap upper end below the baseline's limit (shared: 1.015, faster or equal; live and tables_168: 1), worst of the 3 model seeds; and the worst path against live (per seed, the largest of the paths) is below 1. The A/A control (draw_all_b against draw_all, mean and median) gates the run (INCOMPLETE). Holes, wins, the median-frame ratios and the 99th percentile are reported, never a criterion.",
+      "describe": "every scene size: vs_shared_med < 1.015 and vs_shared_hi < 1.015 and vs_live_med < 1 and vs_live_hi < 1 and vs_tables_168_med < 1 and vs_tables_168_hi < 1 and worst_path_vs_live < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 3
+    },
+    "predictions": [
+      {
+        "network": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\04_export\\T100k_1\\seed1337_all.x149net",
+        "mesh": "T100k_1",
+        "seed": 1337,
+        "model_sha256": "f3c16afc80e69357c79067351ae4126b33cdd4971383a5095afc43e3e66a42dd"
+      },
+      {
+        "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_2/seed1337_all.x149net",
+        "mesh": "T100k_2",
+        "seed": 1337,
+        "model_sha256": "2f14b41553c7104e6a9dbdb235cbf7ebbc38bed9557888dd9dbc68ef6380b07f"
+      },
+      {
+        "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_3/seed1337_all.x149net",
+        "mesh": "T100k_3",
+        "seed": 1337,
+        "model_sha256": "ea6e5ee71e44997465fd40b83ccd36905b0358510e0ce4139640a2b3eb713d4c"
+      },
+      {
+        "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_1/seed1337_all.x149net",
+        "mesh": "T250k_1",
+        "seed": 1337,
+        "model_sha256": "08b09b5c035ed3068f2ce07652f1ecc76ac2986f2b7766f5ee6286f47362f44e"
+      },
+      {
+        "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_2/seed1337_all.x149net",
+        "mesh": "T250k_2",
+        "seed": 1337,
+        "model_sha256": "9c11e7a41bb13ba6d9042de20c368767b98caff3640a0ecd3594a175332f482c"
+      },
+      {
+        "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_3/seed1337_all.x149net",
+        "mesh": "T250k_3",
+        "seed": 1337,
+        "model_sha256": "09ddf5cab9074ef4c1ebe28278d6e16fce052d04ea33d93d699f975e4b37f14d"
+      },
+      {
+        "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_1/seed1337_all.x149net",
+        "mesh": "T500k_1",
+        "seed": 1337,
+        "model_sha256": "e382d02f6968095580505fcb2908b603d1ae62ceea45473de694d9fe68c7d31f"
+      },
+      {
+        "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_2/seed1337_all.x149net",
+        "mesh": "T500k_2",
+        "seed": 1337,
+        "model_sha256": "df20cbc1ad1108cb785c093f610feca827c5aadc5f5150c9c881cb0b82df65f1"
+      },
+      {
+        "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_3/seed1337_all.x149net",
+        "mesh": "T500k_3",
+        "seed": 1337,
+        "model_sha256": "3f9c41a380cddbef2bef6774f0c5a6d1e7dd248d50b6f2872d3d92caed928862"
+      },
+      {
+        "network": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\04_export\\T100k_1\\seed2024_all.x149net",
+        "mesh": "T100k_1",
+        "seed": 2024,
+        "model_sha256": "67f8ea459e7710ba2cc7ba916d3d64e70632f112e98e59b2852c3ea5f85b92e9"
+      },
+      {
+        "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_2/seed2024_all.x149net",
+        "mesh": "T100k_2",
+        "seed": 2024,
+        "model_sha256": "50a66dfb535fbb0b91710c00377e7897c560f8a32df14d3c619dc554f6e9f0b3"
+      },
+      {
+        "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_3/seed2024_all.x149net",
+        "mesh": "T100k_3",
+        "seed": 2024,
+        "model_sha256": "49cc16691869b8738a2a7b8999fc86518848e19e1dcbb814fbed0901fb966d61"
+      },
+      {
+        "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_1/seed2024_all.x149net",
+        "mesh": "T250k_1",
+        "seed": 2024,
+        "model_sha256": "e207e614c2cacd2cfbbabfbe6f4a16910469d832266c41e2cf51025cf8ec4f9b"
+      },
+      {
+        "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_2/seed2024_all.x149net",
+        "mesh": "T250k_2",
+        "seed": 2024,
+        "model_sha256": "68668d7ebfae1956af7784fb439a49b7a853b177cc9ab139f3f6be51aee4a39d"
+      },
+      {
+        "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_3/seed2024_all.x149net",
+        "mesh": "T250k_3",
+        "seed": 2024,
+        "model_sha256": "8e0fbc406c1943dbdea9cf786e85dcbdbb1d0632d4578fdec26fd07ab0e5e24a"
+      },
+      {
+        "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_1/seed2024_all.x149net",
+        "mesh": "T500k_1",
+        "seed": 2024,
+        "model_sha256": "affcd2580d1d8b52a858c1f1fee438362f18b8493d527ac0f63d56d3a9094414"
+      },
+      {
+        "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_2/seed2024_all.x149net",
+        "mesh": "T500k_2",
+        "seed": 2024,
+        "model_sha256": "1274bf8f8be85f67cdb13f3a508dbcf6d36bd27d09582b387d1fd5be8b7a7601"
+      },
+      {
+        "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_3/seed2024_all.x149net",
+        "mesh": "T500k_3",
+        "seed": 2024,
+        "model_sha256": "0b10da8223e282b993e640c0a9ce4dfa209d50e2d397218c4a69caa962254217"
+      },
+      {
+        "network": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\04_export\\T100k_1\\seed7_all.x149net",
+        "mesh": "T100k_1",
+        "seed": 7,
+        "model_sha256": "acaea2f7b14edc18fcde7b3d0d49ef0a651f1a16290996285189eaf92db01d91"
+      },
+      {
+        "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_2/seed7_all.x149net",
+        "mesh": "T100k_2",
+        "seed": 7,
+        "model_sha256": "bd8fb4fe0e20732dd5a874ad24c1fbe90dddf838a3283491e1307393d937ec3b"
+      },
+      {
+        "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_3/seed7_all.x149net",
+        "mesh": "T100k_3",
+        "seed": 7,
+        "model_sha256": "472ed81e082424586f8e77d89d3b5975165ad0b849c13fed8a42192291cf5e62"
+      },
+      {
+        "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_1/seed7_all.x149net",
+        "mesh": "T250k_1",
+        "seed": 7,
+        "model_sha256": "5382f0c3319fa11c0f7563a8d64452fd7a655e25e715b92884aeee29b199c8a9"
+      },
+      {
+        "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_2/seed7_all.x149net",
+        "mesh": "T250k_2",
+        "seed": 7,
+        "model_sha256": "97c6767b38858e8dea2d01067f8d5585d7e0326bfd51e9e74f38b37bc0260162"
+      },
+      {
+        "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_3/seed7_all.x149net",
+        "mesh": "T250k_3",
+        "seed": 7,
+        "model_sha256": "8af344104a279beea8966eda94199a09da9f9f800db456daff321489c9a5c526"
+      },
+      {
+        "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_1/seed7_all.x149net",
+        "mesh": "T500k_1",
+        "seed": 7,
+        "model_sha256": "076b7085453d4405501a91da1844be053f201e3e280b4f78507a7b6ef0cc1ac1"
+      },
+      {
+        "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_2/seed7_all.x149net",
+        "mesh": "T500k_2",
+        "seed": 7,
+        "model_sha256": "67f121b9ebaf1923153be0d19c468c7fde1d36a91adf0e6570e273ae0aa74fae"
+      },
+      {
+        "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_3/seed7_all.x149net",
+        "mesh": "T500k_3",
+        "seed": 7,
+        "model_sha256": "b5703de5d8491d487df9431394a49a14e4259567127fe79bd12cc4eb97328255"
+      }
+    ]
+  }
+}
