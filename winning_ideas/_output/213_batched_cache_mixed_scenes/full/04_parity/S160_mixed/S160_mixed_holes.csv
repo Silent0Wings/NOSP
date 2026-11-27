@@ -1,0 +1,10 @@
+arm,band,copy_frames,visible_parts,hidden_parts,visible_px,hidden_px
+shared,near_lt4,352,271413,2310,3.30112e+06,2509
+shared,middle_4_to_9.5,967,318317,8981,1.28382e+06,9518
+shared,far_gt9.5,3518,438008,30853,1.03335e+06,32879
+shared_batch,near_lt4,352,271413,2310,3.30112e+06,2509
+shared_batch,middle_4_to_9.5,967,318317,8981,1.28382e+06,9518
+shared_batch,far_gt9.5,3518,438008,30853,1.03335e+06,32879
+tables_168,near_lt4,352,271413,10724,3.30112e+06,167589
+tables_168,middle_4_to_9.5,967,318317,10297,1.28382e+06,47709
+tables_168,far_gt9.5,3518,438008,15096,1.03335e+06,31326

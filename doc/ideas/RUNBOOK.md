@@ -11097,11 +11097,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\212_batched_cache_m
 
 **Winner 212's batched shared hide-mask cache timed on scenes with several different meshes (160 and 640 objects), with the two mixed-scene faults of decision 324 fixed.**
 
-- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
-- **Graduated:** no (not graduated)
-- **Folder:** `playground\213_batched_cache_mixed_scenes\`
-- **Last quick run:** not recorded
-- **Last full run:** not recorded
+- **Verdict:** PASS (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** `winning_ideas\213_batched_cache_mixed_scenes\` (frozen copy)
+- **Folder:** `playground\213_batched_cache_mixed_scenes\`; frozen copy `winning_ideas\213_batched_cache_mixed_scenes\` (never run or built there)
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T07:37:59+00:00
+- **Last full run:** PASS (exit 0), finished 2026-11-27T08:52:59+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):
@@ -11134,7 +11134,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\213_batched_cache_m
 **Stages, in flow order** (read from `scripts/run_flow.py`):
 
 1. `source` [source_stage]: the pins: every input of another idea is read by path and checked by sha256 (idea 209's run 2, read only)
-2. `scenes` [scenes_stage]: 27 new camera paths per scene, built by idea 209's path functions (loaded by path), checked against idea 209's seeds
+2. `scenes` [scenes_stage]: 27 new camera paths per scene, built by idea 209's path functions (loaded by path), checked against the path seeds of ideas 209, 211 and 212; the S640 mixed scene is written by this stage
 3. `tool` [tool_stage]: the tool at its pin, its batch and shared self-checks (failures=0)
 4. `parity` [parity_stage]: the batch parity rule (shared_batch against shared), the plans against timed_core, and the holes pass
 5. `timing` [timing_stage]: per run: the tool's scene mode, every arm in shuffled rounds (power guard before and after) (timed: use run_measured)
