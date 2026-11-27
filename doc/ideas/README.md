@@ -11,12 +11,12 @@ This index covers all 199 ideas. Project overview: [root README](../../README.md
 | Status | Ideas |
 |---|---|
 | PASS | 69 |
-| FAIL | 92 |
+| FAIL | 93 |
 | INCOMPLETE | 19 |
-| NOT RUN | 15 |
+| NOT RUN | 14 |
 | NOT IMPLEMENTED | 4 |
 
-**0 of the 180 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 181 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -266,7 +266,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 19 | [_growth_rule_small_meshes](../../playground/194_growth_rule_small_meshes/README.md) | On small moving meshes, rebuild only the subtrees whose box has grown (no network), against the engine rule that rebuilds the whole tree; a tree up to 2 % worse is accepted. | **FAIL** (0/1 units) | not checked | [folder](../../playground/194_growth_rule_small_meshes/) | [plan](../../.ignore/implementation/plan_194_growth_rule_small_meshes.md) |
 | 20 | [_growth_rule_five_percent](../../playground/205_growth_rule_five_percent/README.md) | Idea 194's no-network growth rule on small moving meshes with a 5 % tree-quality limit, its threshold calibrated on 32 paths, on freshly drawn meshes and new motion paths. | **PASS** (1/1 units), [graduated](../../winning_ideas/205_growth_rule_five_percent/GRADUATION.md) | not checked | [folder](../../playground/205_growth_rule_five_percent/) | [plan](../../.ignore/implementation/plan_194_growth_rule_small_meshes.md) |
 | 20 | [_many_copies_shared_cache_timed](../../playground/209_many_copies_shared_cache_timed/README.md) | The timed step of idea 200: hundreds of copies of one mesh, one shared cache of hide masks with a distance-aware zone, at most 16 network answers per frame, against drawing whole, live culling, a cache per copy and winner 168's tables. | **PASS** (2/2 units), [graduated](../../winning_ideas/209_many_copies_shared_cache_timed/GRADUATION.md) | not checked | [folder](../../playground/209_many_copies_shared_cache_timed/) | [plan](../../.ignore/implementation/plan_209_many_copies_shared_cache_timed.md) |
-| 21 | [_shared_cache_non_blocking_batch](../../playground/211_shared_cache_non_blocking_batch/README.md) | A variant of winner 209: a frame's cache misses answered by one batched network call instead of up to 16 separate ones, timed on idea 209's 27 paths. | Not run | not checked | [folder](../../playground/211_shared_cache_non_blocking_batch/) | [plan](../../.ignore/implementation/plan_211_non_blocking_batch.md) |
+| 21 | [_shared_cache_non_blocking_batch](../../playground/211_shared_cache_non_blocking_batch/README.md) | A variant of winner 209: a frame's cache misses answered by one batched network call instead of up to 16 separate ones, timed on idea 209's 27 paths. | **FAIL** (0/2 units) | not checked | [folder](../../playground/211_shared_cache_non_blocking_batch/) | [plan](../../.ignore/implementation/plan_211_non_blocking_batch.md) |
 | 19 | [_mip_residency_lookahead](../../playground/195_mip_residency_lookahead/README.md) | Idea 192's network with rules that cut its prefetch uploads: look-ahead voting on predicted views, hold, confident-only prefetch, averaged scores, level hysteresis, nearest level in place of a stall. A count first. | **PASS** (27/27 units) | not checked | [folder](../../playground/195_mip_residency_lookahead/) | [plan](../../.ignore/implementation/plan_195_mip_residency_lookahead_two_copies.md) |
 | 19 | [_mip_residency_fair_baseline](../../playground/196_mip_residency_fair_baseline/README.md) | Idea 192 re-timed against a previous-frame feedback baseline written for speed, with identical decisions. | **FAIL** (0/3 units) | not checked | [folder](../../playground/196_mip_residency_fair_baseline/) | [plan](../../.ignore/implementation/plan_196_mip_residency_fair_baseline.md) |
 | 19 | [_curved_statues_turbo_confirm](../../playground/190_curved_statues_turbo_confirm/README.md) | Winner 183 timed again with the laptop in Turbo: the same tool, meshes, views, trained fields and commands; only the power mode changes. | **PASS** (5/5 units), [graduated](../../winning_ideas/190_curved_statues_turbo_confirm/GRADUATION.md) | not checked | [folder](../../playground/190_curved_statues_turbo_confirm/) | [plan](../../.ignore/implementation/plan_190_curved_statues_turbo_confirm.md) |

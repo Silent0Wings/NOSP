@@ -10984,11 +10984,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\209_many_copies_sha
 
 **A variant of winner 209: a frame's cache misses answered by one batched network call instead of up to 16 separate ones, timed on idea 209's 27 paths.**
 
-- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Verdict:** FAIL (lineage.json, from the full run). Family: Occlusion and culling.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\211_shared_cache_non_blocking_batch\`
-- **Last quick run:** not recorded
-- **Last full run:** not recorded
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T02:22:50+00:00
+- **Last full run:** FAIL (exit 4), finished 2026-11-27T03:34:01+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):
@@ -11022,7 +11022,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\211_shared_cache_no
 
 1. `source` [source_stage]: the pins: every input of another idea is read by path and checked by sha256 (idea 209's run 2, read only)
 2. `tool` [tool_stage]: the tool at its pin, its batch and shared self-checks (failures=0)
-3. `parity` [parity_stage]: the batch parity rule (shared_async and shared_batch_sync against shared) and the plans against timed_core
+3. `parity` [parity_stage]: the batch parity rule (shared_async and shared_batch against shared) and the plans against timed_core
 4. `timing` [timing_stage]: per run: the tool's scene mode, every arm in shuffled rounds (power guard before and after) (timed: use run_measured)
 5. `score` [score_stage]: ratios per path, bootstrap over paths, worst of the seeds, the A/A control, wins
 6. `summary` [summary_stage]: summary.md and summary.json; the GateSpec decision (full run only)
@@ -11030,7 +11030,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\211_shared_cache_no
 **Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
 
 **Inputs:**
-- configs: `playground\211_shared_cache_non_blocking_batch\configs\many_copies_timed.json`
+- configs: `playground\211_shared_cache_non_blocking_batch\configs\many_copies_timed.json`, `playground\211_shared_cache_non_blocking_batch\configs\source_pins.json`
 - other ideas named in its code (may be a comment): `149_gpu_resident_visibility`, `166_real_scene_harness`, `168_scene_stored_tables`, `200_many_copies_shared_onion`, `209_many_copies_shared_cache_timed`
 
 **Outputs:** `playground\_output\211_shared_cache_non_blocking_batch\quick\` (smoke run) and `playground\_output\211_shared_cache_non_blocking_batch\full\` (the verdict); numbered stage folders: `01_source`, `02_tool`, `03_parity`, `04_timing`, `05_score`, `06_summary`; each mode also has `verdict.json` and `state.json`

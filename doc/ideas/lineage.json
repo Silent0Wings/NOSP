@@ -4501,7 +4501,7 @@
     "209_many_copies_shared_cache_timed"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "FAIL",
    "plans": [
     "plan_211_non_blocking_batch.md"
    ],
@@ -6019,7 +6019,7 @@
   }
  ],
  "fail_class_counts": {
-  "failed": 111,
+  "failed": 112,
   "by_class": {
    "idea": 14,
    "model": 5,
@@ -6028,6 +6028,6 @@
    "gate_rule": 1,
    "invalid": 0
   },
-  "unclassified": 85
+  "unclassified": 86
  }
 }

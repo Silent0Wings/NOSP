@@ -46,3 +46,7 @@ mixed scene stays a reported note.
 Copy of 209's tool as x211 (new target name, new file prefix), the new arms added beside the old ones; flow: source
 (pins on 209's scenes, paths, networks) -> tool self-check -> parity (async masks, once arrived, equal the sync masks
 for the same keys) -> timing -> score -> summary. Per-frame profile columns as 209 plus `inflight` and `arrived`.
+
+## 7. OWNER'S GATE (multiple choice, 2026-11-26)
+
+"Beat 209, live and tables": whole frame time of `shared_batch` below idea 209's `shared`, below live culling (the faster live arm per size) and below winner 168's tables, at 160 and 640 copies, ratio and upper end of the 95 % range below 1, worst of 3 model seeds. The gated arm is `shared_batch` (one batched call, no read-back), not `shared_async`: decisions 317 and 318. Mine: the stopwatch check within 1.5 %, Turbo, the run alone.
