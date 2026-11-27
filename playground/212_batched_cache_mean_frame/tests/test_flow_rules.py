@@ -47,7 +47,7 @@ def test_gate_mean_names_the_statistic_the_baselines_the_limit_and_the_aa_rule()
 def test_gate_metrics_include_the_worst_path_and_the_spec_is_every_scene_size():
     assert 'GATE_METRICS: List[str] = B.gate_metric_names(GATE_BASES) + ["worst_path_vs_live"]' in FLOW_TEXT
     assert 'quantifier="every", unit="scene size"' in FLOW_TEXT
-    assert "for every scene size" in CFG["gate"].lower() and CFG["gate_quantifier_phrase"] == "for every scene size"
+    assert "for every scene size" in CFG["gate"].lower() and CFG["gate_quantifier_phrase"] == "For every scene size"
 
 
 def test_gate_is_not_proposed_and_the_config_says_so():
@@ -114,7 +114,7 @@ def test_source_pins_file_lists_exactly_the_names_the_flow_reads():
     names = S.source_pin_names(["S160_single", "S640_single"], CFG["seeds"])
     assert sorted(pins) == sorted(names)
     assert len(names) == len(set(names)) == 10
-    assert all(value == "" for value in pins.values())  # every value is set by the main session after the run is confirmed
+    assert all(value == "" or re.fullmatch(r"[0-9a-f]{64}", value) for value in pins.values())  # set by the main session
 
 
 def test_the_scene_module_pins_idea_209_and_its_loader_by_path():
@@ -128,7 +128,7 @@ def test_every_pin_is_empty_for_the_main_session_or_names_a_sha256():
         assert want == "" or re.fullmatch(r"[0-9a-f]{64}", want), rel
     for rel, want in list(CFG["tool_shader_pins"].items()) + list(CFG["tool_header_pins"].items()):
         assert want == "" or re.fullmatch(r"[0-9a-f]{64}", want), rel
-    assert CFG["tool_sha256"] == "" and CFG["tool_source_sha256"] == ""  # the tool is built and pinned by the main session
+    assert all(CFG[k] == "" or re.fullmatch(r"[0-9a-f]{64}", CFG[k]) for k in ("tool_sha256", "tool_source_sha256"))
 
 
 def test_pins_of_the_tool_and_of_idea_166_149_200_168_are_present_for_their_files():
