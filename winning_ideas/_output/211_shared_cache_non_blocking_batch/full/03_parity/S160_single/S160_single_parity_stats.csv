@@ -1,0 +1,9 @@
+# tool=nosp_x211_many_copies mode=scene stats
+# frames_per_sample=60
+arm,frames,frustum_kept_per_frame,objects_drawn_per_frame,parts_per_frame,triangles_per_frame,network_runs_per_frame,hit_rate,reference_parts_per_frame,wrongly_hidden_parts_per_frame
+shared,60,78.0167,75.45,-1,-1,1.41667,0.944456,-1,-1
+# shared: batches_per_frame=0.45 misses_per_frame=4.33333 answered_per_frame=1.76667 whole_per_frame=2.56667 entries_end=85 bytes_end=2489140 (holes: not measured for this arm in this build)
+shared_batch,60,78.0167,75.45,-1,-1,1.41667,0.944456,-1,-1
+# shared_batch: batches_per_frame=0.45 misses_per_frame=4.33333 answers_per_frame=1.41667 served_per_frame=1.76667 whole_per_frame=2.56667 whole_while_waiting_per_frame=0 arrived_per_frame=0 inflight_mean=0 delay_frames_mean=0 delay_frames_max=0 entries_end=85 bytes_end=2489140 (holes: not measured for this arm in this build)
+shared_async,60,78.0167,71.6833,-1,-1,1.43333,0.918821,-1,-1
+# shared_async: batches_per_frame=0.383333 misses_per_frame=6.33333 answers_per_frame=1.43333 served_per_frame=0 whole_per_frame=6.33333 whole_while_waiting_per_frame=2.06667 arrived_per_frame=0.383333 inflight_mean=0.883333 delay_frames_mean=2.11628 delay_frames_max=8 entries_end=86 bytes_end=2518424 (holes: not measured for this arm in this build)

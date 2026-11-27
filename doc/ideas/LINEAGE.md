@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 199 ideas, 51 roots, 178 variant edges, 123 builds-on edges.
+Counts: 200 ideas, 51 roots, 181 variant edges, 123 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -252,7 +252,8 @@ graph LR
   n207["207 tree model picker"]:::fail
   n208["208 picker view density"]:::pass
   n209["209 many copies shared cache timed"]:::pass
-  n211["211 shared cache non blocking batch"]:::fail
+  n211["211 shared cache non blocking batch"]:::pass
+  n212["212 batched cache mean frame"]:::notrun
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -431,6 +432,9 @@ graph LR
   n200 --> n209
   n168 --> n209
   n209 --> n211
+  n211 --> n212
+  n209 --> n212
+  n168 --> n212
 ```
 
 ## Nodes
@@ -600,7 +604,7 @@ graph LR
 | 165 configurable onion cache | culling | PASS | 160 | 167, 172, 180 | Idea 160's onion cache made configurable: K anchors, zone size, an outer layer, linear or bucketed search, per-view or tour protocol, tuned on views apart from the held-out ones. The owner's idea: the onion as a configurable, tuned solution with spatial buckets, so a camera in one layer and quadrant searches only that area. |
 | 166 real scene harness | culling | PASS | 95 | 167, 168, 169, 171 | A real scene for the winners: 10, 40 and 160 instanced objects (2.3, 9.2 and 38 million triangles), seeded walk-through camera paths, per-object frustum and depth-pyramid baselines, and a control. Every winner so far was measured on one object with mostly smooth cameras. |
 | 167 scene visibility caches | culling | PASS | 166, 149, 160, 165 | 171, 200 | Idea 166's scene with idea 149's table (V3), idea 160's onion (V2) and idea 165's tuned onion (4 anchors, 4 degrees), one cache per object in its own frame; the network on a miss. The three visibility caches that won on one object are tested in the owner's real scene: 10, 40 and 160 instanced objects. |
-| 168 scene stored tables | culling | PASS | 145, 147, 166 | 175, 209 | The stored tables of winners 145 and 147 used per object inside idea 166's scene: one table per mesh, looked up with the camera in the object's own frame; no network. Second group of the owner's real scene test. |
+| 168 scene stored tables | culling | PASS | 145, 147, 166 | 175, 209, 212 | The stored tables of winners 145 and 147 used per object inside idea 166's scene: one table per mesh, looked up with the camera in the object's own frame; no network. Second group of the owner's real scene test. |
 | 169 scene shadow tables | culling | PASS | 166 | 175 | Shadow-caster tables per object in idea 166's scene under one far sun: each object draws into the sun's shadow map only the groups its table lists for the sun's direction in its own frame. Third group of the owner's real scene test. |
 | 171 scene visibility caches fixed | culling | PASS | 167, 149, 166 | 175 | Idea 167 rebuilt with its tool fault fixed: idea 149's three per-mesh caches (v3, v2, onion4) run per object of idea 166's scene and are judged apart against per-object frustum culling and draw-everything. Idea 167's pass was invalid: its cull pass read another mesh's part table for every object. |
 | 172 onscreen checks | culling | not run | 149, 160, 165 | - | An untimed check, in a copy, of what the cache winners 149, 160 and 165 and the scene harness's baselines really put on screen, against what their lists say. Idea 167 failed because its tool drew every object from another mesh's part table, which one-mesh self-checks could not see. |
@@ -634,8 +638,9 @@ graph LR
 | 206 mip residency on demand | predictors | PASS | 196 | - | A count: texture level prefetch with the network run only when the camera has moved, plus level hysteresis, against the fair feedback baseline on new camera paths (coarse and slow). Idea 196 showed the learned texture prefetch loses in time because the network runs every view; idea 195 counted a hysteresis rule below feedback on bytes. |
 | 207 tree model picker | gradient | FAIL | 188 | 208 | Random forest and boosted trees as the per-view tree picker, trained on the pick itself, against the stored-view table on fresh held-out views. Ideas 188 and 201 tried to replace the stored-view table of winners 75 and 81 with smooth networks trained to predict costs, and lost. |
 | 208 picker view density | gradient | PASS | 207 | - | A measurement: how the per-view tree picker improves when stored views are allowed closer to the test views (13, 9, 6.5, 4 and 2 degrees), for the stored-view table and a random forest. In idea 207 every picker, the table included, stayed about 12 points short of the perfect pick on the main mesh, with test views at least 13 degrees from any stored view. |
-| 209 many copies shared cache timed | culling | PASS | 200, 168 | 211 | The timed step of idea 200: hundreds of copies of one mesh, one shared cache of hide masks with a distance-aware zone, at most 16 network answers per frame, against drawing whole, live culling, a cache per copy and winner 168's tables. Idea 200 counted that a cache of hide masks leaves 1 to 3 % of the copies needing the network and that a distance-aware zone halves that. |
-| 211 shared cache non blocking batch | culling | FAIL | 209 | - | A variant of winner 209: a frame's cache misses answered by one batched network call instead of up to 16 separate ones, timed on idea 209's 27 paths. On 3 to 6 of idea 209's 27 camera paths the shared hide-mask cache loses to live culling, and on those paths the network step takes 1.4 to 6.2 ms per frame. |
+| 209 many copies shared cache timed | culling | PASS | 200, 168 | 211, 212 | The timed step of idea 200: hundreds of copies of one mesh, one shared cache of hide masks with a distance-aware zone, at most 16 network answers per frame, against drawing whole, live culling, a cache per copy and winner 168's tables. Idea 200 counted that a cache of hide masks leaves 1 to 3 % of the copies needing the network and that a distance-aware zone halves that. |
+| 211 shared cache non blocking batch | culling | PASS | 209 | 212 | A variant of winner 209: a frame's cache misses answered by one batched network call instead of up to 16 separate ones, timed on idea 209's 27 paths. On 3 to 6 of idea 209's 27 camera paths the shared hide-mask cache loses to live culling, and on those paths the network step takes 1.4 to 6.2 ms per frame. |
+| 212 batched cache mean frame | culling | not run | 211, 209, 168 | - | Idea 211's batched shared hide-mask cache re-timed on 27 fresh camera paths, judged on mean frame time and the worst path against idea 209's arm, live culling and winner 168's tables. Idea 211 tied idea 209 on the median frame but removed its slow frames. |
 
 ## Failures by class
 
@@ -647,6 +652,6 @@ graph LR
 | measurement | 3 |
 | gate_rule | 1 |
 | invalid | 0 |
-| unclassified | 86 |
+| unclassified | 85 |
 
-112 ideas are FAIL, INCOMPLETE or BLOCKED; the class is the catalog field `fail_class`.
+111 ideas are FAIL, INCOMPLETE or BLOCKED; the class is the catalog field `fail_class`.
