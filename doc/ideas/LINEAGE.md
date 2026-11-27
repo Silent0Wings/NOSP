@@ -252,7 +252,7 @@ graph LR
   n207["207 tree model picker"]:::fail
   n208["208 picker view density"]:::pass
   n209["209 many copies shared cache timed"]:::pass
-  n211["211 shared cache non blocking batch"]:::notrun
+  n211["211 shared cache non blocking batch"]:::fail
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -635,7 +635,7 @@ graph LR
 | 207 tree model picker | gradient | FAIL | 188 | 208 | Random forest and boosted trees as the per-view tree picker, trained on the pick itself, against the stored-view table on fresh held-out views. Ideas 188 and 201 tried to replace the stored-view table of winners 75 and 81 with smooth networks trained to predict costs, and lost. |
 | 208 picker view density | gradient | PASS | 207 | - | A measurement: how the per-view tree picker improves when stored views are allowed closer to the test views (13, 9, 6.5, 4 and 2 degrees), for the stored-view table and a random forest. In idea 207 every picker, the table included, stayed about 12 points short of the perfect pick on the main mesh, with test views at least 13 degrees from any stored view. |
 | 209 many copies shared cache timed | culling | PASS | 200, 168 | 211 | The timed step of idea 200: hundreds of copies of one mesh, one shared cache of hide masks with a distance-aware zone, at most 16 network answers per frame, against drawing whole, live culling, a cache per copy and winner 168's tables. Idea 200 counted that a cache of hide masks leaves 1 to 3 % of the copies needing the network and that a distance-aware zone halves that. |
-| 211 shared cache non blocking batch | culling | not run | 209 | - | A variant of winner 209: a frame's cache misses answered by one batched network call instead of up to 16 separate ones, timed on idea 209's 27 paths. On 3 to 6 of idea 209's 27 camera paths the shared hide-mask cache loses to live culling, and on those paths the network step takes 1.4 to 6.2 ms per frame. |
+| 211 shared cache non blocking batch | culling | FAIL | 209 | - | A variant of winner 209: a frame's cache misses answered by one batched network call instead of up to 16 separate ones, timed on idea 209's 27 paths. On 3 to 6 of idea 209's 27 camera paths the shared hide-mask cache loses to live culling, and on those paths the network step takes 1.4 to 6.2 ms per frame. |
 
 ## Failures by class
 
@@ -647,6 +647,6 @@ graph LR
 | measurement | 3 |
 | gate_rule | 1 |
 | invalid | 0 |
-| unclassified | 85 |
+| unclassified | 86 |
 
-111 ideas are FAIL, INCOMPLETE or BLOCKED; the class is the catalog field `fail_class`.
+112 ideas are FAIL, INCOMPLETE or BLOCKED; the class is the catalog field `fail_class`.
