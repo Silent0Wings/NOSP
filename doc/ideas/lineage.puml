@@ -48,6 +48,7 @@ package "predictors" {
   rectangle "130 view param grid classifier\n<size:9>FAIL</size>" as n130 #C62828
   rectangle "156 structure walk time check\n<size:9>FAIL</size>" as n156 #C62828
   rectangle "157 grid classifier offset bins\n<size:9>PASS</size>" as n157 #2E7D32
+  rectangle "206 mip residency on demand\n<size:9>PASS</size>" as n206 #2E7D32
 }
 package "gradient" {
   rectangle "10 partitioner gradient whole view\n<size:9>FAIL</size>" as n10 #C62828
@@ -208,6 +209,7 @@ package "culling" {
   rectangle "200 many copies shared onion\n<size:9>PASS</size>" as n200 #2E7D32
   rectangle "205 growth rule five percent\n<size:9>PASS</size>" as n205 #2E7D32
   rectangle "209 many copies shared cache timed\n<size:9>PASS</size>" as n209 #2E7D32
+  rectangle "211 shared cache non blocking batch\n<size:9>not run</size>" as n211 #FFFFFF
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828
@@ -511,6 +513,8 @@ n167 --> n200
 n171 ..> n200
 n188 --> n201
 n194 --> n205
+n196 --> n206
+n195 ..> n206
 n188 --> n207
 n201 ..> n207
 n75 ..> n207
@@ -518,4 +522,5 @@ n81 ..> n207
 n207 --> n208
 n200 --> n209
 n168 --> n209
+n209 --> n211
 @enduml

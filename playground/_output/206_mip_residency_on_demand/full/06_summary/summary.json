@@ -1,0 +1,2289 @@
+{
+ "P": 4,
+ "P_rule": {
+  "P": 4,
+  "rule": "the P of idea 195 below feedback on uploaded and stall bytes in every tier, lowest mean upload ratio",
+  "recorded": {
+   "P2_T100k": {
+    "upload_ratio": 1.1730415262905527,
+    "stall_ratio": 0.7401286616062812
+   },
+   "P2_T250k": {
+    "upload_ratio": 1.0073667789446488,
+    "stall_ratio": 0.48284389489953633
+   },
+   "P2_T500k": {
+    "upload_ratio": 0.9549296533737434,
+    "stall_ratio": 0.5416170956810151
+   },
+   "P4_T100k": {
+    "upload_ratio": 0.972490913893886,
+    "stall_ratio": 0.7587317734825365
+   },
+   "P4_T250k": {
+    "upload_ratio": 0.8382704249810404,
+    "stall_ratio": 0.6108127253992787
+   },
+   "P4_T500k": {
+    "upload_ratio": 0.8237055836812573,
+    "stall_ratio": 0.6684256855817531
+   }
+  }
+ },
+ "times": {
+  "T100k": {
+   "t_net_us": 6.532844164919637,
+   "t_plan_us": 21.317806603773583,
+   "t_plan_feedback_us": 11.859473270440253,
+   "learned_decide_us": 27.85065076869322,
+   "learned_plan_step_us": 14.988255590496156,
+   "feedback_fast_plan_step_us": 10.398991090146751
+  },
+  "T250k": {
+   "t_net_us": 14.653760482180292,
+   "t_plan_us": 68.95293937805731,
+   "t_plan_feedback_us": 24.420531970649893,
+   "learned_decide_us": 83.6066998602376,
+   "learned_plan_step_us": 62.03726851851853,
+   "feedback_fast_plan_step_us": 21.469706498951783
+  },
+  "T500k": {
+   "t_net_us": 30.587875611460518,
+   "t_plan_us": 165.2161032494759,
+   "t_plan_feedback_us": 49.96968029350104,
+   "learned_decide_us": 195.80397886093644,
+   "learned_plan_step_us": 173.41007599580712,
+   "feedback_fast_plan_step_us": 44.4211609014675
+  }
+ },
+ "metrics": {
+  "coarse": {
+   "feedback": {
+    "T100k": {
+     "run_fraction": 0.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 1.0,
+     "cost_plan_when_needed": 1.0,
+     "upload_ratio": 1.0,
+     "stall_ratio": 1.0,
+     "violations": 0.0
+    },
+    "T250k": {
+     "run_fraction": 0.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 1.0,
+     "cost_plan_when_needed": 1.0,
+     "upload_ratio": 1.0,
+     "stall_ratio": 1.0,
+     "violations": 0.0
+    },
+    "T500k": {
+     "run_fraction": 0.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 1.0,
+     "cost_plan_when_needed": 1.0,
+     "upload_ratio": 1.0,
+     "stall_ratio": 1.0,
+     "violations": 0.0
+    }
+   },
+   "learned_192": {
+    "T100k": {
+     "run_fraction": 1.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 2.3483885104839346,
+     "cost_plan_when_needed": 2.3483885104839346,
+     "upload_ratio": 2.544573433876363,
+     "stall_ratio": 0.3691440311522015,
+     "violations": 0.0
+    },
+    "T250k": {
+     "run_fraction": 1.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 3.423623202013834,
+     "cost_plan_when_needed": 3.423623202013834,
+     "upload_ratio": 3.534304494814098,
+     "stall_ratio": 0.08228315168029066,
+     "violations": 0.0
+    },
+    "T500k": {
+     "run_fraction": 1.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 3.9184557057572826,
+     "cost_plan_when_needed": 3.9184557057572826,
+     "upload_ratio": 2.785945465340875,
+     "stall_ratio": 0.2568820784444567,
+     "violations": 0.0
+    }
+   },
+   "every_view_P": {
+    "T100k": {
+     "run_fraction": 1.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 2.3483885104839346,
+     "cost_plan_when_needed": 2.3483885104839346,
+     "upload_ratio": 1.2413711601757071,
+     "stall_ratio": 1.165973864640818,
+     "violations": 0.0
+    },
+    "T250k": {
+     "run_fraction": 1.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 3.423623202013834,
+     "cost_plan_when_needed": 3.423623202013834,
+     "upload_ratio": 1.472021541405957,
+     "stall_ratio": 1.3680915077202545,
+     "violations": 0.0
+    },
+    "T500k": {
+     "run_fraction": 1.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 3.9184557057572826,
+     "cost_plan_when_needed": 3.9184557057572826,
+     "upload_ratio": 1.5617217074553145,
+     "stall_ratio": 1.6517109909358836,
+     "violations": 0.0
+    }
+   },
+   "on_demand": {
+    "T100k": {
+     "run_fraction": 0.26415094339622636,
+     "plan_needed_fraction": 0.8132861635220126,
+     "plan_changed_fraction": 0.19497863247863242,
+     "cost_plan_every_view": 1.9430427496669256,
+     "cost_plan_when_needed": 1.607418277523857,
+     "upload_ratio": 1.170318433754833,
+     "stall_ratio": 1.1972574595666403,
+     "violations": 0.0
+    },
+    "T250k": {
+     "run_fraction": 0.380503144654088,
+     "plan_needed_fraction": 0.9937106918238994,
+     "plan_changed_fraction": 0.3750705019740551,
+     "cost_plan_every_view": 3.0518885261020507,
+     "cost_plan_when_needed": 3.0341302608063647,
+     "upload_ratio": 1.5181741894007608,
+     "stall_ratio": 1.5098262942779288,
+     "violations": 0.0
+    },
+    "T500k": {
+     "run_fraction": 0.46933962264150925,
+     "plan_needed_fraction": 0.8372641509433961,
+     "plan_changed_fraction": 0.2533333333333332,
+     "cost_plan_every_view": 3.5936232569756705,
+     "cost_plan_when_needed": 3.055565325001593,
+     "upload_ratio": 1.5028930079349487,
+     "stall_ratio": 1.6185477256297616,
+     "violations": 0.0
+    }
+   },
+   "on_demand_no_P": {
+    "T100k": {
+     "run_fraction": 0.26415094339622636,
+     "plan_needed_fraction": 0.26415094339622636,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 1.9430427496669256,
+     "cost_plan_when_needed": 0.6203290405051901,
+     "upload_ratio": 2.1034073660592676,
+     "stall_ratio": 0.44535225399555667,
+     "violations": 0.0
+    },
+    "T250k": {
+     "run_fraction": 0.380503144654088,
+     "plan_needed_fraction": 0.380503144654088,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 3.0518885261020507,
+     "cost_plan_when_needed": 1.3026993944769623,
+     "upload_ratio": 2.989191306612568,
+     "stall_ratio": 0.1116428247048138,
+     "violations": 0.0
+    },
+    "T500k": {
+     "run_fraction": 0.46933962264150925,
+     "plan_needed_fraction": 0.46933962264150925,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 3.5936232569756705,
+     "cost_plan_when_needed": 1.8390865222775918,
+     "upload_ratio": 2.496677187275119,
+     "stall_ratio": 0.2709462872342397,
+     "violations": 0.0
+    }
+   },
+   "on_demand_P_runs": {
+    "T100k": {
+     "run_fraction": 0.26415094339622636,
+     "plan_needed_fraction": 0.7527515723270438,
+     "plan_changed_fraction": 0.0010683760683760678,
+     "cost_plan_every_view": 1.9430427496669256,
+     "cost_plan_when_needed": 1.4986052907658935,
+     "upload_ratio": 1.1006897037266126,
+     "stall_ratio": 1.3250555436106932,
+     "violations": 0.0
+    },
+    "T250k": {
+     "run_fraction": 0.380503144654088,
+     "plan_needed_fraction": 0.9811320754716978,
+     "plan_changed_fraction": 0.0011280315848843762,
+     "cost_plan_every_view": 3.0518885261020507,
+     "cost_plan_when_needed": 2.9986137302149913,
+     "upload_ratio": 1.58703011668543,
+     "stall_ratio": 1.9529518619436883,
+     "violations": 0.0
+    },
+    "T500k": {
+     "run_fraction": 0.46933962264150925,
+     "plan_needed_fraction": 0.8136792452830186,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 3.5936232569756705,
+     "cost_plan_when_needed": 2.9775859145705668,
+     "upload_ratio": 1.1828999263439002,
+     "stall_ratio": 1.2534552308661884,
+     "violations": 0.0
+    }
+   },
+   "ahead": {
+    "ok": false
+   }
+  },
+  "slow": {
+   "feedback": {
+    "T100k": {
+     "run_fraction": 0.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 1.0,
+     "cost_plan_when_needed": 1.0,
+     "upload_ratio": 1.0,
+     "stall_ratio": 1.0,
+     "violations": 0.0
+    },
+    "T250k": {
+     "run_fraction": 0.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 1.0,
+     "cost_plan_when_needed": 1.0,
+     "upload_ratio": 1.0,
+     "stall_ratio": 1.0,
+     "violations": 0.0
+    },
+    "T500k": {
+     "run_fraction": 0.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 1.0,
+     "cost_plan_when_needed": 1.0,
+     "upload_ratio": 1.0,
+     "stall_ratio": 1.0,
+     "violations": 0.0
+    }
+   },
+   "learned_192": {
+    "T100k": {
+     "run_fraction": 1.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 2.3483885104839346,
+     "cost_plan_when_needed": 2.3483885104839346,
+     "upload_ratio": 3.7941925608195417,
+     "stall_ratio": 2.0518967813646856,
+     "violations": 0.0
+    },
+    "T250k": {
+     "run_fraction": 1.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 3.423623202013834,
+     "cost_plan_when_needed": 3.423623202013834,
+     "upload_ratio": 3.9211257253470992,
+     "stall_ratio": 0.631340772228126,
+     "violations": 0.0
+    },
+    "T500k": {
+     "run_fraction": 1.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 3.9184557057572826,
+     "cost_plan_when_needed": 3.9184557057572826,
+     "upload_ratio": 3.1066461132412235,
+     "stall_ratio": 1.381921149861144,
+     "violations": 0.0
+    }
+   },
+   "every_view_P": {
+    "T100k": {
+     "run_fraction": 1.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 2.3483885104839346,
+     "cost_plan_when_needed": 2.3483885104839346,
+     "upload_ratio": 4.089951112060615,
+     "stall_ratio": 5.755416295359378,
+     "violations": 0.0
+    },
+    "T250k": {
+     "run_fraction": 1.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 3.423623202013834,
+     "cost_plan_when_needed": 3.423623202013834,
+     "upload_ratio": 4.088007297898659,
+     "stall_ratio": 5.71222104144527,
+     "violations": 0.0
+    },
+    "T500k": {
+     "run_fraction": 1.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 3.9184557057572826,
+     "cost_plan_when_needed": 3.9184557057572826,
+     "upload_ratio": 4.470651610649962,
+     "stall_ratio": 6.635213282166274,
+     "violations": 0.0
+    }
+   },
+   "on_demand": {
+    "T100k": {
+     "run_fraction": 0.197953216374269,
+     "plan_needed_fraction": 0.7714912280701754,
+     "plan_changed_fraction": 0.0861587070117876,
+     "cost_plan_every_view": 1.9065774341470332,
+     "cost_plan_when_needed": 1.495825143873945,
+     "upload_ratio": 3.8745302892968527,
+     "stall_ratio": 5.4537518804917555,
+     "violations": 0.0
+    },
+    "T250k": {
+     "run_fraction": 0.17192982456140352,
+     "plan_needed_fraction": 0.8853367987870913,
+     "plan_changed_fraction": 0.1385227034944549,
+     "cost_plan_every_view": 2.926732224049144,
+     "cost_plan_when_needed": 2.602973316109299,
+     "upload_ratio": 4.196760961392284,
+     "stall_ratio": 5.942897626638328,
+     "violations": 0.0
+    },
+    "T500k": {
+     "run_fraction": 0.18908382066276813,
+     "plan_needed_fraction": 0.7008880225254495,
+     "plan_changed_fraction": 0.13653846153846153,
+     "cost_plan_every_view": 3.4220706362671733,
+     "cost_plan_when_needed": 2.4331086284390495,
+     "upload_ratio": 4.410110252143328,
+     "stall_ratio": 6.575810575538257,
+     "violations": 0.0
+    }
+   },
+   "on_demand_no_P": {
+    "T100k": {
+     "run_fraction": 0.197953216374269,
+     "plan_needed_fraction": 0.197953216374269,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 1.9065774341470332,
+     "cost_plan_when_needed": 0.4648710589466735,
+     "upload_ratio": 3.2818184709434455,
+     "stall_ratio": 1.9101005164764613,
+     "violations": 0.0
+    },
+    "T250k": {
+     "run_fraction": 0.17192982456140352,
+     "plan_needed_fraction": 0.17192982456140352,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 2.926732224049144,
+     "cost_plan_when_needed": 0.5886229364865891,
+     "upload_ratio": 3.0720284413314882,
+     "stall_ratio": 0.6293703506907545,
+     "violations": 0.0
+    },
+    "T500k": {
+     "run_fraction": 0.18908382066276813,
+     "plan_needed_fraction": 0.18908382066276813,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 3.4220706362671733,
+     "cost_plan_when_needed": 0.7409165759424107,
+     "upload_ratio": 2.6536912392507497,
+     "stall_ratio": 1.350437760924653,
+     "violations": 0.0
+    }
+   },
+   "on_demand_P_runs": {
+    "T100k": {
+     "run_fraction": 0.197953216374269,
+     "plan_needed_fraction": 0.7236842105263155,
+     "plan_changed_fraction": 0.0009114108640174991,
+     "cost_plan_every_view": 1.9065774341470332,
+     "cost_plan_when_needed": 1.4098904036824536,
+     "upload_ratio": 4.248053919850329,
+     "stall_ratio": 6.3358438497139735,
+     "violations": 0.0
+    },
+    "T250k": {
+     "run_fraction": 0.17192982456140352,
+     "plan_needed_fraction": 0.7532596924409792,
+     "plan_changed_fraction": 0.00031387319522912746,
+     "cost_plan_every_view": 2.926732224049144,
+     "cost_plan_when_needed": 2.2300451293663497,
+     "upload_ratio": 4.826016678095463,
+     "stall_ratio": 7.447369819341127,
+     "violations": 0.0
+    },
+    "T500k": {
+     "run_fraction": 0.18908382066276813,
+     "plan_needed_fraction": 0.6101364522417153,
+     "plan_changed_fraction": 5.3418803418803426e-05,
+     "cost_plan_every_view": 3.4220706362671733,
+     "cost_plan_when_needed": 2.1330542611110372,
+     "upload_ratio": 4.992861720778951,
+     "stall_ratio": 7.766265442789517,
+     "violations": 0.0
+    }
+   },
+   "ahead": {
+    "ok": false
+   }
+  }
+ },
+ "motion_scoring": {
+  "coarse": {
+   "T100k": {
+    "median_turn_deg": 4.050159755393713,
+    "median_move_pct": 3.840151469856553
+   },
+   "T250k": {
+    "median_turn_deg": 9.32432892634978,
+    "median_move_pct": 4.697027516008759
+   },
+   "T500k": {
+    "median_turn_deg": 8.114629051303867,
+    "median_move_pct": 6.4792696899035604
+   }
+  },
+  "slow": {
+   "T100k": {
+    "median_turn_deg": 0.50630946312293,
+    "median_move_pct": 0.4800189337320691
+   },
+   "T250k": {
+    "median_turn_deg": 1.1651770347908155,
+    "median_move_pct": 0.5871284395010943
+   },
+   "T500k": {
+    "median_turn_deg": 1.013914795844002,
+    "median_move_pct": 0.8099087112379451
+   }
+  }
+ },
+ "chosen": {
+  "T100k": {
+   "coarse": {
+    "theta_deg": 20.0,
+    "d_fraction": 0.25,
+    "rule_met": false,
+    "run_fraction": 0.3038038038038038,
+    "cost_plan_every_view": 1.9648857060806553,
+    "cost_plan_when_needed": 1.639206370026947,
+    "upload_ratio": 1.4954142882494015,
+    "stall_ratio": 1.4835406035279464
+   },
+   "slow": {
+    "theta_deg": 4.0,
+    "d_fraction": 0.04,
+    "rule_met": false,
+    "run_fraction": 0.24868155003856335,
+    "cost_plan_every_view": 1.9345213647936748,
+    "cost_plan_when_needed": 1.577472574243266,
+    "upload_ratio": 4.184263965287828,
+    "stall_ratio": 5.036351808255224
+   }
+  },
+  "T250k": {
+   "coarse": {
+    "theta_deg": 20.0,
+    "d_fraction": 0.25,
+    "rule_met": false,
+    "run_fraction": 0.297630964297631,
+    "cost_plan_every_view": 3.002160326772114,
+    "cost_plan_when_needed": 2.500947065233408,
+    "upload_ratio": 1.4196653109064439,
+    "stall_ratio": 1.3117632542497388
+   },
+   "slow": {
+    "theta_deg": 8.0,
+    "d_fraction": 0.04,
+    "rule_met": false,
+    "run_fraction": 0.1914201738477894,
+    "cost_plan_every_view": 2.938427583941386,
+    "cost_plan_when_needed": 2.2326689675002394,
+    "upload_ratio": 4.310196916551902,
+    "stall_ratio": 5.504465311890756
+   }
+  },
+  "T500k": {
+   "coarse": {
+    "theta_deg": 20.0,
+    "d_fraction": 0.1,
+    "rule_met": false,
+    "run_fraction": 0.4686353019686353,
+    "cost_plan_every_view": 3.593192122075349,
+    "cost_plan_when_needed": 3.2451286688828507,
+    "upload_ratio": 1.3992932753490002,
+    "stall_ratio": 1.332980198406499
+   },
+   "slow": {
+    "theta_deg": 16.0,
+    "d_fraction": 0.04,
+    "rule_met": false,
+    "run_fraction": 0.20588664457090447,
+    "cost_plan_every_view": 3.4323561270808938,
+    "cost_plan_when_needed": 2.681190721586125,
+    "upload_ratio": 4.544781790988103,
+    "stall_ratio": 5.986500994109256
+   }
+  }
+ },
+ "tune_tables": {
+  "T100k": {
+   "coarse": [
+    {
+     "theta_deg": 0.0,
+     "d_fraction": 0.0,
+     "reference": true,
+     "run_fraction": 1.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 2.3483885104839346,
+     "cost_plan_when_needed": 2.3483885104839346,
+     "upload_ratio": 1.5958351263350934,
+     "stall_ratio": 1.499457548117491,
+     "feasible": false
+    },
+    {
+     "theta_deg": 20.0,
+     "d_fraction": 0.1,
+     "reference": false,
+     "run_fraction": 0.4721388054721388,
+     "plan_needed_fraction": 0.8805472138805472,
+     "plan_changed_fraction": 0.13229896563229895,
+     "cost_plan_every_view": 2.0576137984944842,
+     "cost_plan_when_needed": 1.8428933522564959,
+     "upload_ratio": 1.571475437132624,
+     "stall_ratio": 1.5432153333065455,
+     "feasible": false
+    },
+    {
+     "theta_deg": 20.0,
+     "d_fraction": 0.25,
+     "reference": false,
+     "run_fraction": 0.3038038038038038,
+     "plan_needed_fraction": 0.8188188188188188,
+     "plan_changed_fraction": 0.18251584918251584,
+     "cost_plan_every_view": 1.9648857060806553,
+     "cost_plan_when_needed": 1.639206370026947,
+     "upload_ratio": 1.4954142882494015,
+     "stall_ratio": 1.4835406035279464,
+     "feasible": false
+    },
+    {
+     "theta_deg": 20.0,
+     "d_fraction": 0.5,
+     "reference": false,
+     "run_fraction": 0.2729396062729396,
+     "plan_needed_fraction": 0.8069736403069736,
+     "plan_changed_fraction": 0.18752085418752085,
+     "cost_plan_every_view": 1.947884024121727,
+     "cost_plan_when_needed": 1.6009125767790562,
+     "upload_ratio": 1.554426030439747,
+     "stall_ratio": 1.5676658496403746,
+     "feasible": false
+    },
+    {
+     "theta_deg": 20.0,
+     "d_fraction": 1.0,
+     "reference": false,
+     "run_fraction": 0.2679346012679346,
+     "plan_needed_fraction": 0.795628962295629,
+     "plan_changed_fraction": 0.182349015682349,
+     "cost_plan_every_view": 1.9451269946148741,
+     "cost_plan_when_needed": 1.5777631026574221,
+     "upload_ratio": 1.5857119571852871,
+     "stall_ratio": 1.647938682846466,
+     "feasible": false
+    },
+    {
+     "theta_deg": 30.0,
+     "d_fraction": 0.1,
+     "reference": false,
+     "run_fraction": 0.46279612946279614,
+     "plan_needed_fraction": 0.861695028361695,
+     "plan_changed_fraction": 0.12112112112112113,
+     "cost_plan_every_view": 2.052467343415025,
+     "cost_plan_when_needed": 1.803859452449533,
+     "upload_ratio": 1.5437432174952626,
+     "stall_ratio": 1.509362317675895,
+     "feasible": false
+    },
+    {
+     "theta_deg": 30.0,
+     "d_fraction": 0.25,
+     "reference": false,
+     "run_fraction": 0.25442108775442107,
+     "plan_needed_fraction": 0.7560894227560894,
+     "plan_changed_fraction": 0.14497831164497832,
+     "cost_plan_every_view": 1.9376830149463704,
+     "cost_plan_when_needed": 1.499245455728579,
+     "upload_ratio": 1.5075498199698838,
+     "stall_ratio": 1.5489663278016634,
+     "feasible": false
+    },
+    {
+     "theta_deg": 30.0,
+     "d_fraction": 0.5,
+     "reference": false,
+     "run_fraction": 0.186353019686353,
+     "plan_needed_fraction": 0.6911911911911912,
+     "plan_changed_fraction": 0.10627293960627295,
+     "cost_plan_every_view": 1.9001874136531667,
+     "cost_plan_when_needed": 1.3450930756831725,
+     "upload_ratio": 1.5151375486279637,
+     "stall_ratio": 1.6187919395668422,
+     "feasible": false
+    },
+    {
+     "theta_deg": 30.0,
+     "d_fraction": 1.0,
+     "reference": false,
+     "run_fraction": 0.17667667667667666,
+     "plan_needed_fraction": 0.6664998331664999,
+     "plan_changed_fraction": 0.0985985985985986,
+     "cost_plan_every_view": 1.894857156606584,
+     "cost_plan_when_needed": 1.2953792627103016,
+     "upload_ratio": 1.661920815671018,
+     "stall_ratio": 1.8756328605295938,
+     "feasible": false
+    },
+    {
+     "theta_deg": 45.0,
+     "d_fraction": 0.1,
+     "reference": false,
+     "run_fraction": 0.46279612946279614,
+     "plan_needed_fraction": 0.861695028361695,
+     "plan_changed_fraction": 0.12112112112112113,
+     "cost_plan_every_view": 2.052467343415025,
+     "cost_plan_when_needed": 1.803859452449533,
+     "upload_ratio": 1.5437432174952626,
+     "stall_ratio": 1.509362317675895,
+     "feasible": false
+    },
+    {
+     "theta_deg": 45.0,
+     "d_fraction": 0.25,
+     "reference": false,
+     "run_fraction": 0.23690357023690356,
+     "plan_needed_fraction": 0.7257257257257257,
+     "plan_changed_fraction": 0.15015015015015015,
+     "cost_plan_every_view": 1.928033411672384,
+     "cost_plan_when_needed": 1.4350160742209142,
+     "upload_ratio": 1.5342873238924517,
+     "stall_ratio": 1.607636517057098,
+     "feasible": false
+    },
+    {
+     "theta_deg": 45.0,
+     "d_fraction": 0.5,
+     "reference": false,
+     "run_fraction": 0.1488154821488155,
+     "plan_needed_fraction": 0.620286953620287,
+     "plan_changed_fraction": 0.11394728061394728,
+     "cost_plan_every_view": 1.879509692351768,
+     "cost_plan_when_needed": 1.1969625755393922,
+     "upload_ratio": 1.5696717272871696,
+     "stall_ratio": 1.7244846707116166,
+     "feasible": false
+    },
+    {
+     "theta_deg": 45.0,
+     "d_fraction": 1.0,
+     "reference": false,
+     "run_fraction": 0.11561561561561562,
+     "plan_needed_fraction": 0.5719052385719052,
+     "plan_changed_fraction": 0.11461461461461461,
+     "cost_plan_every_view": 1.8612213966229751,
+     "cost_plan_when_needed": 1.0917065013063862,
+     "upload_ratio": 1.6560043746832764,
+     "stall_ratio": 1.8874512797846266,
+     "feasible": false
+    },
+    {
+     "theta_deg": 60.0,
+     "d_fraction": 0.1,
+     "reference": false,
+     "run_fraction": 0.46279612946279614,
+     "plan_needed_fraction": 0.861695028361695,
+     "plan_changed_fraction": 0.12112112112112113,
+     "cost_plan_every_view": 2.052467343415025,
+     "cost_plan_when_needed": 1.803859452449533,
+     "upload_ratio": 1.5437432174952626,
+     "stall_ratio": 1.509362317675895,
+     "feasible": false
+    },
+    {
+     "theta_deg": 60.0,
+     "d_fraction": 0.25,
+     "reference": false,
+     "run_fraction": 0.2265598932265599,
+     "plan_needed_fraction": 0.6986986986986987,
+     "plan_changed_fraction": 0.14364364364364365,
+     "cost_plan_every_view": 1.9223355506915543,
+     "cost_plan_when_needed": 1.3807362128342824,
+     "upload_ratio": 1.539877564233535,
+     "stall_ratio": 1.6278227588700929,
+     "feasible": false
+    },
+    {
+     "theta_deg": 60.0,
+     "d_fraction": 0.5,
+     "reference": false,
+     "run_fraction": 0.1284617951284618,
+     "plan_needed_fraction": 0.5612278945612279,
+     "plan_changed_fraction": 0.09926593259926593,
+     "cost_plan_every_view": 1.8682977723572316,
+     "cost_plan_when_needed": 1.079589987991437,
+     "upload_ratio": 1.566296924396854,
+     "stall_ratio": 1.7764143930566159,
+     "feasible": false
+    },
+    {
+     "theta_deg": 60.0,
+     "d_fraction": 1.0,
+     "reference": false,
+     "run_fraction": 0.08191524858191525,
+     "plan_needed_fraction": 0.4831498164831498,
+     "plan_changed_fraction": 0.09476142809476143,
+     "cost_plan_every_view": 1.8426573979434968,
+     "cost_plan_when_needed": 0.913601612405386,
+     "upload_ratio": 1.6975665514394043,
+     "stall_ratio": 2.0642202756459196,
+     "feasible": false
+    },
+    {
+     "theta_deg": 90.0,
+     "d_fraction": 0.1,
+     "reference": false,
+     "run_fraction": 0.46279612946279614,
+     "plan_needed_fraction": 0.861695028361695,
+     "plan_changed_fraction": 0.12112112112112113,
+     "cost_plan_every_view": 2.052467343415025,
+     "cost_plan_when_needed": 1.803859452449533,
+     "upload_ratio": 1.5437432174952626,
+     "stall_ratio": 1.509362317675895,
+     "feasible": false
+    },
+    {
+     "theta_deg": 90.0,
+     "d_fraction": 0.25,
+     "reference": false,
+     "run_fraction": 0.2265598932265599,
+     "plan_needed_fraction": 0.6986986986986987,
+     "plan_changed_fraction": 0.14364364364364365,
+     "cost_plan_every_view": 1.9223355506915543,
+     "cost_plan_when_needed": 1.3807362128342824,
+     "upload_ratio": 1.539877564233535,
+     "stall_ratio": 1.6278227588700929,
+     "feasible": false
+    },
+    {
+     "theta_deg": 90.0,
+     "d_fraction": 0.5,
+     "reference": false,
+     "run_fraction": 0.11728395061728394,
+     "plan_needed_fraction": 0.5156823490156823,
+     "plan_changed_fraction": 0.08792125458792126,
+     "cost_plan_every_view": 1.862140406458593,
+     "cost_plan_when_needed": 0.9915629547422804,
+     "upload_ratio": 1.576978291233342,
+     "stall_ratio": 1.834727970426327,
+     "feasible": false
+    },
+    {
+     "theta_deg": 90.0,
+     "d_fraction": 1.0,
+     "reference": false,
+     "run_fraction": 0.05622288955622289,
+     "plan_needed_fraction": 0.37287287287287285,
+     "plan_changed_fraction": 0.06856856856856856,
+     "cost_plan_every_view": 1.8285046464749837,
+     "cost_plan_when_needed": 0.701222303725546,
+     "upload_ratio": 1.8277823789261574,
+     "stall_ratio": 2.372187286535139,
+     "feasible": false
+    }
+   ],
+   "slow": [
+    {
+     "theta_deg": 0.0,
+     "d_fraction": 0.0,
+     "reference": true,
+     "run_fraction": 1.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 2.3483885104839346,
+     "cost_plan_when_needed": 2.3483885104839346,
+     "upload_ratio": 4.193099540131895,
+     "stall_ratio": 5.008410421571288,
+     "feasible": false
+    },
+    {
+     "theta_deg": 1.0,
+     "d_fraction": 0.005,
+     "reference": false,
+     "run_fraction": 0.7383945135805557,
+     "plan_needed_fraction": 0.9813228274237592,
+     "plan_changed_fraction": 0.019198299043211808,
+     "cost_plan_every_view": 2.204281952250359,
+     "cost_plan_when_needed": 2.170709099240267,
+     "upload_ratio": 4.214171413368996,
+     "stall_ratio": 5.039292392696382,
+     "feasible": false
+    },
+    {
+     "theta_deg": 1.0,
+     "d_fraction": 0.01,
+     "reference": false,
+     "run_fraction": 0.6572447001438309,
+     "plan_needed_fraction": 0.9668355116419652,
+     "plan_changed_fraction": 0.029037166739624372,
+     "cost_plan_every_view": 2.159580212712247,
+     "cost_plan_when_needed": 2.099965916798121,
+     "upload_ratio": 4.255170181071072,
+     "stall_ratio": 5.102952545151682,
+     "feasible": false
+    },
+    {
+     "theta_deg": 1.0,
+     "d_fraction": 0.02,
+     "reference": false,
+     "run_fraction": 0.6126362745711129,
+     "plan_needed_fraction": 0.955141433723136,
+     "plan_changed_fraction": 0.03574927563421091,
+     "cost_plan_every_view": 2.135007460949709,
+     "cost_plan_when_needed": 2.054372662202256,
+     "upload_ratio": 4.249733670201433,
+     "stall_ratio": 5.093436487168492,
+     "feasible": false
+    },
+    {
+     "theta_deg": 1.0,
+     "d_fraction": 0.04,
+     "reference": false,
+     "run_fraction": 0.6103224730577617,
+     "plan_needed_fraction": 0.9552248139578513,
+     "plan_changed_fraction": 0.03591603610364163,
+     "cost_plan_every_view": 2.1337328929844555,
+     "cost_plan_when_needed": 2.0532479730450834,
+     "upload_ratio": 4.247111797749438,
+     "stall_ratio": 5.091336069710522,
+     "feasible": false
+    },
+    {
+     "theta_deg": 2.0,
+     "d_fraction": 0.005,
+     "reference": false,
+     "run_fraction": 0.7242198736789444,
+     "plan_needed_fraction": 0.9764450836929106,
+     "plan_changed_fraction": 0.021199424676380463,
+     "cost_plan_every_view": 2.1964737881388983,
+     "cost_plan_when_needed": 2.1541330248560815,
+     "upload_ratio": 4.231238860903781,
+     "stall_ratio": 5.065261720767002,
+     "feasible": false
+    },
+    {
+     "theta_deg": 2.0,
+     "d_fraction": 0.01,
+     "reference": false,
+     "run_fraction": 0.5647343297271382,
+     "plan_needed_fraction": 0.9326079252913096,
+     "plan_changed_fraction": 0.04650532591249244,
+     "cost_plan_every_view": 2.1086204592906843,
+     "cost_plan_when_needed": 1.987480912659404,
+     "upload_ratio": 4.311294949416807,
+     "stall_ratio": 5.180067038323867,
+     "feasible": false
+    },
+    {
+     "theta_deg": 2.0,
+     "d_fraction": 0.02,
+     "reference": false,
+     "run_fraction": 0.44162341316990805,
+     "plan_needed_fraction": 0.8963166781314489,
+     "plan_changed_fraction": 0.07051883351051633,
+     "cost_plan_every_view": 2.040804257463792,
+     "cost_plan_when_needed": 1.8544299596153575,
+     "upload_ratio": 4.204735072541918,
+     "stall_ratio": 5.037477865392414,
+     "feasible": false
+    },
+    {
+     "theta_deg": 2.0,
+     "d_fraction": 0.04,
+     "reference": false,
+     "run_fraction": 0.3518437454401434,
+     "plan_needed_fraction": 0.8771183790882371,
+     "plan_changed_fraction": 0.09517853792758427,
+     "cost_plan_every_view": 1.991348723893114,
+     "cost_plan_when_needed": 1.7704648304840829,
+     "upload_ratio": 4.264496224021116,
+     "stall_ratio": 5.1359057612700525,
+     "feasible": false
+    },
+    {
+     "theta_deg": 4.0,
+     "d_fraction": 0.005,
+     "reference": false,
+     "run_fraction": 0.7242198736789444,
+     "plan_needed_fraction": 0.9764450836929106,
+     "plan_changed_fraction": 0.021199424676380463,
+     "cost_plan_every_view": 2.1964737881388983,
+     "cost_plan_when_needed": 2.1541330248560815,
+     "upload_ratio": 4.231238860903781,
+     "stall_ratio": 5.065261720767002,
+     "feasible": false
+    },
+    {
+     "theta_deg": 4.0,
+     "d_fraction": 0.01,
+     "reference": false,
+     "run_fraction": 0.5524565901653014,
+     "plan_needed_fraction": 0.9256248306338982,
+     "plan_changed_fraction": 0.04673462155795968,
+     "cost_plan_every_view": 2.1018572112588454,
+     "cost_plan_when_needed": 1.9681653144508007,
+     "upload_ratio": 4.2615093728301865,
+     "stall_ratio": 5.11502411104207,
+     "feasible": false
+    },
+    {
+     "theta_deg": 4.0,
+     "d_fraction": 0.02,
+     "reference": false,
+     "run_fraction": 0.38602964167344134,
+     "plan_needed_fraction": 0.851833322910804,
+     "plan_changed_fraction": 0.06730869447397494,
+     "cost_plan_every_view": 2.0101801785148723,
+     "cost_plan_when_needed": 1.7438455365553482,
+     "upload_ratio": 4.443005933744933,
+     "stall_ratio": 5.373276271992392,
+     "feasible": false
+    },
+    {
+     "theta_deg": 4.0,
+     "d_fraction": 0.04,
+     "reference": false,
+     "run_fraction": 0.24868155003856335,
+     "plan_needed_fraction": 0.8013674358493319,
+     "plan_changed_fraction": 0.08963375231901277,
+     "cost_plan_every_view": 1.9345213647936748,
+     "cost_plan_when_needed": 1.577472574243266,
+     "upload_ratio": 4.184263965287828,
+     "stall_ratio": 5.036351808255224,
+     "feasible": false
+    },
+    {
+     "theta_deg": 8.0,
+     "d_fraction": 0.005,
+     "reference": false,
+     "run_fraction": 0.7242198736789444,
+     "plan_needed_fraction": 0.9764450836929106,
+     "plan_changed_fraction": 0.021199424676380463,
+     "cost_plan_every_view": 2.1964737881388983,
+     "cost_plan_when_needed": 2.1541330248560815,
+     "upload_ratio": 4.231238860903781,
+     "stall_ratio": 5.065261720767002,
+     "feasible": false
+    },
+    {
+     "theta_deg": 8.0,
+     "d_fraction": 0.01,
+     "reference": false,
+     "run_fraction": 0.5524565901653014,
+     "plan_needed_fraction": 0.9256248306338982,
+     "plan_changed_fraction": 0.04673462155795968,
+     "cost_plan_every_view": 2.1018572112588454,
+     "cost_plan_when_needed": 1.9681653144508007,
+     "upload_ratio": 4.2615093728301865,
+     "stall_ratio": 5.11502411104207,
+     "feasible": false
+    },
+    {
+     "theta_deg": 8.0,
+     "d_fraction": 0.02,
+     "reference": false,
+     "run_fraction": 0.37919246242678173,
+     "plan_needed_fraction": 0.8420153002730703,
+     "plan_changed_fraction": 0.06591207554249265,
+     "cost_plan_every_view": 2.0064138875905204,
+     "cost_plan_when_needed": 1.722431015979486,
+     "upload_ratio": 4.235052946172466,
+     "stall_ratio": 5.094542123580395,
+     "feasible": false
+    },
+    {
+     "theta_deg": 8.0,
+     "d_fraction": 0.04,
+     "reference": false,
+     "run_fraction": 0.21564213203260169,
+     "plan_needed_fraction": 0.743313947428762,
+     "plan_changed_fraction": 0.09351093323327705,
+     "cost_plan_every_view": 1.9163214528574024,
+     "cost_plan_when_needed": 1.4549195421807593,
+     "upload_ratio": 4.2206104349195925,
+     "stall_ratio": 5.09822660587125,
+     "feasible": false
+    },
+    {
+     "theta_deg": 16.0,
+     "d_fraction": 0.005,
+     "reference": false,
+     "run_fraction": 0.7242198736789444,
+     "plan_needed_fraction": 0.9764450836929106,
+     "plan_changed_fraction": 0.021199424676380463,
+     "cost_plan_every_view": 2.1964737881388983,
+     "cost_plan_when_needed": 2.1541330248560815,
+     "upload_ratio": 4.231238860903781,
+     "stall_ratio": 5.065261720767002,
+     "feasible": false
+    },
+    {
+     "theta_deg": 16.0,
+     "d_fraction": 0.01,
+     "reference": false,
+     "run_fraction": 0.5524565901653014,
+     "plan_needed_fraction": 0.9256248306338982,
+     "plan_changed_fraction": 0.04673462155795968,
+     "cost_plan_every_view": 2.1018572112588454,
+     "cost_plan_when_needed": 1.9681653144508007,
+     "upload_ratio": 4.2615093728301865,
+     "stall_ratio": 5.11502411104207,
+     "feasible": false
+    },
+    {
+     "theta_deg": 16.0,
+     "d_fraction": 0.02,
+     "reference": false,
+     "run_fraction": 0.37919246242678173,
+     "plan_needed_fraction": 0.8420153002730703,
+     "plan_changed_fraction": 0.06591207554249265,
+     "cost_plan_every_view": 2.0064138875905204,
+     "cost_plan_when_needed": 1.722431015979486,
+     "upload_ratio": 4.235052946172466,
+     "stall_ratio": 5.094542123580395,
+     "feasible": false
+    },
+    {
+     "theta_deg": 16.0,
+     "d_fraction": 0.04,
+     "reference": false,
+     "run_fraction": 0.21186917641173159,
+     "plan_needed_fraction": 0.7327246576199112,
+     "plan_changed_fraction": 0.09136389218935652,
+     "cost_plan_every_view": 1.9142431032924399,
+     "cost_plan_when_needed": 1.4338065839895395,
+     "upload_ratio": 4.222363711589945,
+     "stall_ratio": 5.107141711081744,
+     "feasible": false
+    }
+   ]
+  },
+  "T250k": {
+   "coarse": [
+    {
+     "theta_deg": 0.0,
+     "d_fraction": 0.0,
+     "reference": true,
+     "run_fraction": 1.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 3.423623202013834,
+     "cost_plan_when_needed": 3.423623202013834,
+     "upload_ratio": 1.4530103430498544,
+     "stall_ratio": 1.2965060890924325,
+     "feasible": false
+    },
+    {
+     "theta_deg": 20.0,
+     "d_fraction": 0.1,
+     "reference": false,
+     "run_fraction": 0.43093093093093093,
+     "plan_needed_fraction": 0.8782115448782115,
+     "plan_changed_fraction": 0.172339005672339,
+     "cost_plan_every_view": 3.082148174116089,
+     "cost_plan_when_needed": 2.7382706544513753,
+     "upload_ratio": 1.4812416680846403,
+     "stall_ratio": 1.3685966966243128,
+     "feasible": false
+    },
+    {
+     "theta_deg": 20.0,
+     "d_fraction": 0.25,
+     "reference": false,
+     "run_fraction": 0.297630964297631,
+     "plan_needed_fraction": 0.8224891558224892,
+     "plan_changed_fraction": 0.19452786119452786,
+     "cost_plan_every_view": 3.002160326772114,
+     "cost_plan_when_needed": 2.500947065233408,
+     "upload_ratio": 1.4196653109064439,
+     "stall_ratio": 1.3117632542497388,
+     "feasible": false
+    },
+    {
+     "theta_deg": 20.0,
+     "d_fraction": 0.5,
+     "reference": false,
+     "run_fraction": 0.27260593927260596,
+     "plan_needed_fraction": 0.8018018018018018,
+     "plan_changed_fraction": 0.18501835168501835,
+     "cost_plan_every_view": 2.9871438347801287,
+     "cost_plan_when_needed": 2.4275185014079645,
+     "upload_ratio": 1.501740747437314,
+     "stall_ratio": 1.4384928491902254,
+     "feasible": false
+    },
+    {
+     "theta_deg": 20.0,
+     "d_fraction": 1.0,
+     "reference": false,
+     "run_fraction": 0.2677677677677678,
+     "plan_needed_fraction": 0.8026359693026359,
+     "plan_changed_fraction": 0.19002335669002335,
+     "cost_plan_every_view": 2.9842406463283453,
+     "cost_plan_when_needed": 2.4269706384333363,
+     "upload_ratio": 1.5578644785834432,
+     "stall_ratio": 1.5163942070406207,
+     "feasible": false
+    },
+    {
+     "theta_deg": 30.0,
+     "d_fraction": 0.1,
+     "reference": false,
+     "run_fraction": 0.41858525191858525,
+     "plan_needed_fraction": 0.8645311978645311,
+     "plan_changed_fraction": 0.16049382716049382,
+     "cost_plan_every_view": 3.0747400380667096,
+     "cost_plan_when_needed": 2.6922351805766445,
+     "upload_ratio": 1.4535631625433856,
+     "stall_ratio": 1.3387911343732424,
+     "feasible": false
+    },
+    {
+     "theta_deg": 30.0,
+     "d_fraction": 0.25,
+     "reference": false,
+     "run_fraction": 0.2325658992325659,
+     "plan_needed_fraction": 0.7420754087420754,
+     "plan_changed_fraction": 0.1364698031364698,
+     "cost_plan_every_view": 2.963117447592953,
+     "cost_plan_when_needed": 2.234850810056449,
+     "upload_ratio": 1.4436268661144727,
+     "stall_ratio": 1.3895412233279387,
+     "feasible": false
+    },
+    {
+     "theta_deg": 30.0,
+     "d_fraction": 0.5,
+     "reference": false,
+     "run_fraction": 0.1856856856856857,
+     "plan_needed_fraction": 0.6898565231898566,
+     "plan_changed_fraction": 0.10093426760093427,
+     "cost_plan_every_view": 2.9349865525946335,
+     "cost_plan_when_needed": 2.059276540188191,
+     "upload_ratio": 1.5024188388711224,
+     "stall_ratio": 1.5150713646224303,
+     "feasible": false
+    },
+    {
+     "theta_deg": 30.0,
+     "d_fraction": 1.0,
+     "reference": false,
+     "run_fraction": 0.17751084417751084,
+     "plan_needed_fraction": 0.6649983316649983,
+     "plan_changed_fraction": 0.09275942609275943,
+     "cost_plan_every_view": 2.9300811652105847,
+     "cost_plan_when_needed": 1.9841824535849062,
+     "upload_ratio": 1.5963523803316968,
+     "stall_ratio": 1.6781167143004718,
+     "feasible": false
+    },
+    {
+     "theta_deg": 45.0,
+     "d_fraction": 0.1,
+     "reference": false,
+     "run_fraction": 0.41858525191858525,
+     "plan_needed_fraction": 0.8645311978645311,
+     "plan_changed_fraction": 0.16049382716049382,
+     "cost_plan_every_view": 3.0747400380667096,
+     "cost_plan_when_needed": 2.6922351805766445,
+     "upload_ratio": 1.4535631625433856,
+     "stall_ratio": 1.3387911343732424,
+     "feasible": false
+    },
+    {
+     "theta_deg": 45.0,
+     "d_fraction": 0.25,
+     "reference": false,
+     "run_fraction": 0.2087087087087087,
+     "plan_needed_fraction": 0.7088755422088755,
+     "plan_changed_fraction": 0.14114114114114115,
+     "cost_plan_every_view": 2.9488017252272596,
+     "cost_plan_when_needed": 2.126793133699964,
+     "upload_ratio": 1.5286182986802577,
+     "stall_ratio": 1.5174552070061866,
+     "feasible": false
+    },
+    {
+     "theta_deg": 45.0,
+     "d_fraction": 0.5,
+     "reference": false,
+     "run_fraction": 0.13930597263930597,
+     "plan_needed_fraction": 0.6144477811144478,
+     "plan_changed_fraction": 0.11194527861194528,
+     "cost_plan_every_view": 2.907155987436154,
+     "cost_plan_when_needed": 1.8185245518948474,
+     "upload_ratio": 1.587284872703168,
+     "stall_ratio": 1.6542510301527724,
+     "feasible": false
+    },
+    {
+     "theta_deg": 45.0,
+     "d_fraction": 1.0,
+     "reference": false,
+     "run_fraction": 0.11361361361361362,
+     "plan_needed_fraction": 0.5615615615615616,
+     "plan_changed_fraction": 0.10894227560894228,
+     "cost_plan_every_view": 2.8917390556577156,
+     "cost_plan_when_needed": 1.6537799848647459,
+     "upload_ratio": 1.8151318360377957,
+     "stall_ratio": 1.9699318779197228,
+     "feasible": false
+    },
+    {
+     "theta_deg": 60.0,
+     "d_fraction": 0.1,
+     "reference": false,
+     "run_fraction": 0.41858525191858525,
+     "plan_needed_fraction": 0.8645311978645311,
+     "plan_changed_fraction": 0.16049382716049382,
+     "cost_plan_every_view": 3.0747400380667096,
+     "cost_plan_when_needed": 2.6922351805766445,
+     "upload_ratio": 1.4535631625433856,
+     "stall_ratio": 1.3387911343732424,
+     "feasible": false
+    },
+    {
+     "theta_deg": 60.0,
+     "d_fraction": 0.25,
+     "reference": false,
+     "run_fraction": 0.19452786119452786,
+     "plan_needed_fraction": 0.680347013680347,
+     "plan_changed_fraction": 0.13380046713380048,
+     "cost_plan_every_view": 2.9402923797651352,
+     "cost_plan_when_needed": 2.0377316569191186,
+     "upload_ratio": 1.5920491370310195,
+     "stall_ratio": 1.6279197226909083,
+     "feasible": false
+    },
+    {
+     "theta_deg": 60.0,
+     "d_fraction": 0.5,
+     "reference": false,
+     "run_fraction": 0.11244577911244578,
+     "plan_needed_fraction": 0.551051051051051,
+     "plan_changed_fraction": 0.0935935935935936,
+     "cost_plan_every_view": 2.8910382860314234,
+     "cost_plan_when_needed": 1.6234021142262929,
+     "upload_ratio": 1.6190523405946258,
+     "stall_ratio": 1.7690972820036042,
+     "feasible": false
+    },
+    {
+     "theta_deg": 60.0,
+     "d_fraction": 1.0,
+     "reference": false,
+     "run_fraction": 0.08124791458124792,
+     "plan_needed_fraction": 0.4838171504838171,
+     "plan_changed_fraction": 0.08308308308308308,
+     "cost_plan_every_view": 2.872317726014748,
+     "cost_plan_when_needed": 1.4148423207508787,
+     "upload_ratio": 2.108849777895893,
+     "stall_ratio": 2.499740309677123,
+     "feasible": false
+    },
+    {
+     "theta_deg": 90.0,
+     "d_fraction": 0.1,
+     "reference": false,
+     "run_fraction": 0.41858525191858525,
+     "plan_needed_fraction": 0.8645311978645311,
+     "plan_changed_fraction": 0.16049382716049382,
+     "cost_plan_every_view": 3.0747400380667096,
+     "cost_plan_when_needed": 2.6922351805766445,
+     "upload_ratio": 1.4535631625433856,
+     "stall_ratio": 1.3387911343732424,
+     "feasible": false
+    },
+    {
+     "theta_deg": 90.0,
+     "d_fraction": 0.25,
+     "reference": false,
+     "run_fraction": 0.19452786119452786,
+     "plan_needed_fraction": 0.680347013680347,
+     "plan_changed_fraction": 0.13380046713380048,
+     "cost_plan_every_view": 2.9402923797651352,
+     "cost_plan_when_needed": 2.0377316569191186,
+     "upload_ratio": 1.5920491370310195,
+     "stall_ratio": 1.6279197226909083,
+     "feasible": false
+    },
+    {
+     "theta_deg": 90.0,
+     "d_fraction": 0.5,
+     "reference": false,
+     "run_fraction": 0.09642976309642977,
+     "plan_needed_fraction": 0.48631965298631963,
+     "plan_changed_fraction": 0.07691024357691024,
+     "cost_plan_every_view": 2.8814277311565526,
+     "cost_plan_when_needed": 1.4310183023241498,
+     "upload_ratio": 1.812301932763456,
+     "stall_ratio": 2.076306629707425,
+     "feasible": false
+    },
+    {
+     "theta_deg": 90.0,
+     "d_fraction": 1.0,
+     "reference": false,
+     "run_fraction": 0.048381715048381714,
+     "plan_needed_fraction": 0.3381715048381715,
+     "plan_changed_fraction": 0.05205205205205205,
+     "cost_plan_every_view": 2.852596066531941,
+     "cost_plan_when_needed": 0.983880832956708,
+     "upload_ratio": 2.2782904741847245,
+     "stall_ratio": 2.8640384858188996,
+     "feasible": false
+    }
+   ],
+   "slow": [
+    {
+     "theta_deg": 0.0,
+     "d_fraction": 0.0,
+     "reference": true,
+     "run_fraction": 1.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 3.423623202013834,
+     "cost_plan_when_needed": 3.423623202013834,
+     "upload_ratio": 4.4293610135621675,
+     "stall_ratio": 5.638805646129353,
+     "feasible": false
+    },
+    {
+     "theta_deg": 1.0,
+     "d_fraction": 0.005,
+     "reference": false,
+     "run_fraction": 0.7295353636420486,
+     "plan_needed_fraction": 0.9802805744898172,
+     "plan_changed_fraction": 0.03145519354636983,
+     "cost_plan_every_view": 3.261328457376298,
+     "cost_plan_when_needed": 3.2056493938158512,
+     "upload_ratio": 4.408936803464338,
+     "stall_ratio": 5.603044840415117,
+     "feasible": false
+    },
+    {
+     "theta_deg": 1.0,
+     "d_fraction": 0.01,
+     "reference": false,
+     "run_fraction": 0.648489775498718,
+     "plan_needed_fraction": 0.9700456506785067,
+     "plan_changed_fraction": 0.04796448002001125,
+     "cost_plan_every_view": 3.2126963211797093,
+     "cost_plan_when_needed": 3.1281182933400022,
+     "upload_ratio": 4.389840561784206,
+     "stall_ratio": 5.574575816654038,
+     "feasible": false
+    },
+    {
+     "theta_deg": 1.0,
+     "d_fraction": 0.02,
+     "reference": false,
+     "run_fraction": 0.612490359160361,
+     "plan_needed_fraction": 0.9601859379234152,
+     "plan_changed_fraction": 0.05619827819815313,
+     "cost_plan_every_view": 3.1910945466911524,
+     "cost_plan_when_needed": 3.0786769870712214,
+     "upload_ratio": 4.437174147415836,
+     "stall_ratio": 5.649451732915606,
+     "feasible": false
+    },
+    {
+     "theta_deg": 1.0,
+     "d_fraction": 0.04,
+     "reference": false,
+     "run_fraction": 0.6092593750651408,
+     "plan_needed_fraction": 0.9605403039209556,
+     "plan_changed_fraction": 0.05771996748170846,
+     "cost_plan_every_view": 3.1891557655413405,
+     "cost_plan_when_needed": 3.077738781059388,
+     "upload_ratio": 4.393781021480077,
+     "stall_ratio": 5.587950468666196,
+     "feasible": false
+    },
+    {
+     "theta_deg": 2.0,
+     "d_fraction": 0.005,
+     "reference": false,
+     "run_fraction": 0.7109832614178809,
+     "plan_needed_fraction": 0.974318887707669,
+     "plan_changed_fraction": 0.03616617680778771,
+     "cost_plan_every_view": 3.2501961010967295,
+     "cost_plan_when_needed": 3.177683832273822,
+     "upload_ratio": 4.381567323776357,
+     "stall_ratio": 5.557912839155124,
+     "feasible": false
+    },
+    {
+     "theta_deg": 2.0,
+     "d_fraction": 0.01,
+     "reference": false,
+     "run_fraction": 0.5292977299731099,
+     "plan_needed_fraction": 0.9344214453963688,
+     "plan_changed_fraction": 0.07937798344902341,
+     "cost_plan_every_view": 3.1411740591498494,
+     "cost_plan_when_needed": 2.9560088012627803,
+     "upload_ratio": 4.360728636083437,
+     "stall_ratio": 5.534466759179643,
+     "feasible": false
+    },
+    {
+     "theta_deg": 2.0,
+     "d_fraction": 0.02,
+     "reference": false,
+     "run_fraction": 0.4086048402226252,
+     "plan_needed_fraction": 0.9027161111458529,
+     "plan_changed_fraction": 0.11364725991703667,
+     "cost_plan_every_view": 3.068751202005238,
+     "cost_plan_when_needed": 2.794063897949627,
+     "upload_ratio": 4.450421465525078,
+     "stall_ratio": 5.669901073547816,
+     "feasible": false
+    },
+    {
+     "theta_deg": 2.0,
+     "d_fraction": 0.04,
+     "reference": false,
+     "run_fraction": 0.351760365205428,
+     "plan_needed_fraction": 0.8871031621954015,
+     "plan_changed_fraction": 0.13336668542721947,
+     "cost_plan_every_view": 3.0346411620340197,
+     "cost_plan_when_needed": 2.7158696945462997,
+     "upload_ratio": 4.4662808387121204,
+     "stall_ratio": 5.700434612339415,
+     "feasible": false
+    },
+    {
+     "theta_deg": 4.0,
+     "d_fraction": 0.005,
+     "reference": false,
+     "run_fraction": 0.7109832614178809,
+     "plan_needed_fraction": 0.974318887707669,
+     "plan_changed_fraction": 0.03616617680778771,
+     "cost_plan_every_view": 3.2501961010967295,
+     "cost_plan_when_needed": 3.177683832273822,
+     "upload_ratio": 4.381567323776357,
+     "stall_ratio": 5.557912839155124,
+     "feasible": false
+    },
+    {
+     "theta_deg": 4.0,
+     "d_fraction": 0.01,
+     "reference": false,
+     "run_fraction": 0.5129552039688992,
+     "plan_needed_fraction": 0.9245200425239197,
+     "plan_changed_fraction": 0.08075375732182687,
+     "cost_plan_every_view": 3.1313675790114424,
+     "cost_plan_when_needed": 2.9182450746220345,
+     "upload_ratio": 4.4167987045197865,
+     "stall_ratio": 5.617862524582628,
+     "feasible": false
+    },
+    {
+     "theta_deg": 4.0,
+     "d_fraction": 0.02,
+     "reference": false,
+     "run_fraction": 0.3367310778979843,
+     "plan_needed_fraction": 0.8580451503970984,
+     "plan_changed_fraction": 0.10099430929898068,
+     "cost_plan_every_view": 3.0256227026210203,
+     "cost_plan_when_needed": 2.6248040738190688,
+     "upload_ratio": 4.411089277828406,
+     "stall_ratio": 5.619148057653178,
+     "feasible": false
+    },
+    {
+     "theta_deg": 4.0,
+     "d_fraction": 0.04,
+     "reference": false,
+     "run_fraction": 0.23461113543034623,
+     "plan_needed_fraction": 0.8111437683697079,
+     "plan_changed_fraction": 0.10683092572905593,
+     "cost_plan_every_view": 2.964344710021461,
+     "cost_plan_when_needed": 2.431097018840009,
+     "upload_ratio": 4.409045504597465,
+     "stall_ratio": 5.6310434952877975,
+     "feasible": false
+    },
+    {
+     "theta_deg": 8.0,
+     "d_fraction": 0.005,
+     "reference": false,
+     "run_fraction": 0.7109832614178809,
+     "plan_needed_fraction": 0.974318887707669,
+     "plan_changed_fraction": 0.03616617680778771,
+     "cost_plan_every_view": 3.2501961010967295,
+     "cost_plan_when_needed": 3.177683832273822,
+     "upload_ratio": 4.381567323776357,
+     "stall_ratio": 5.557912839155124,
+     "feasible": false
+    },
+    {
+     "theta_deg": 8.0,
+     "d_fraction": 0.01,
+     "reference": false,
+     "run_fraction": 0.5129552039688992,
+     "plan_needed_fraction": 0.9245200425239197,
+     "plan_changed_fraction": 0.08075375732182687,
+     "cost_plan_every_view": 3.1313675790114424,
+     "cost_plan_when_needed": 2.9182450746220345,
+     "upload_ratio": 4.4167987045197865,
+     "stall_ratio": 5.617862524582628,
+     "feasible": false
+    },
+    {
+     "theta_deg": 8.0,
+     "d_fraction": 0.02,
+     "reference": false,
+     "run_fraction": 0.32751756196193693,
+     "plan_needed_fraction": 0.8481854376420069,
+     "plan_changed_fraction": 0.10059825318408272,
+     "cost_plan_every_view": 3.020094049277684,
+     "cost_plan_when_needed": 2.591435888695508,
+     "upload_ratio": 4.4281543088483595,
+     "stall_ratio": 5.646948774486851,
+     "feasible": false
+    },
+    {
+     "theta_deg": 8.0,
+     "d_fraction": 0.04,
+     "reference": false,
+     "run_fraction": 0.1914201738477894,
+     "plan_needed_fraction": 0.7500469013820273,
+     "plan_changed_fraction": 0.10904050194901299,
+     "cost_plan_every_view": 2.938427583941386,
+     "cost_plan_when_needed": 2.2326689675002394,
+     "upload_ratio": 4.310196916551902,
+     "stall_ratio": 5.504465311890756,
+     "feasible": false
+    },
+    {
+     "theta_deg": 16.0,
+     "d_fraction": 0.005,
+     "reference": false,
+     "run_fraction": 0.7109832614178809,
+     "plan_needed_fraction": 0.974318887707669,
+     "plan_changed_fraction": 0.03616617680778771,
+     "cost_plan_every_view": 3.2501961010967295,
+     "cost_plan_when_needed": 3.177683832273822,
+     "upload_ratio": 4.381567323776357,
+     "stall_ratio": 5.557912839155124,
+     "feasible": false
+    },
+    {
+     "theta_deg": 16.0,
+     "d_fraction": 0.01,
+     "reference": false,
+     "run_fraction": 0.5129552039688992,
+     "plan_needed_fraction": 0.9245200425239197,
+     "plan_changed_fraction": 0.08075375732182687,
+     "cost_plan_every_view": 3.1313675790114424,
+     "cost_plan_when_needed": 2.9182450746220345,
+     "upload_ratio": 4.4167987045197865,
+     "stall_ratio": 5.617862524582628,
+     "feasible": false
+    },
+    {
+     "theta_deg": 16.0,
+     "d_fraction": 0.02,
+     "reference": false,
+     "run_fraction": 0.32751756196193693,
+     "plan_needed_fraction": 0.8481854376420069,
+     "plan_changed_fraction": 0.10059825318408272,
+     "cost_plan_every_view": 3.020094049277684,
+     "cost_plan_when_needed": 2.591435888695508,
+     "upload_ratio": 4.4281543088483595,
+     "stall_ratio": 5.646948774486851,
+     "feasible": false
+    },
+    {
+     "theta_deg": 16.0,
+     "d_fraction": 0.04,
+     "reference": false,
+     "run_fraction": 0.1862922894127947,
+     "plan_needed_fraction": 0.734579867842328,
+     "plan_changed_fraction": 0.10706022137452317,
+     "cost_plan_every_view": 2.9353505506326507,
+     "cost_plan_when_needed": 2.1859197722867982,
+     "upload_ratio": 4.456727003647159,
+     "stall_ratio": 5.734684278185951,
+     "feasible": false
+    }
+   ]
+  },
+  "T500k": {
+   "coarse": [
+    {
+     "theta_deg": 0.0,
+     "d_fraction": 0.0,
+     "reference": true,
+     "run_fraction": 1.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 3.9184557057572826,
+     "cost_plan_when_needed": 3.9184557057572826,
+     "upload_ratio": 1.4626416284848236,
+     "stall_ratio": 1.3909362306670832,
+     "feasible": false
+    },
+    {
+     "theta_deg": 20.0,
+     "d_fraction": 0.1,
+     "reference": false,
+     "run_fraction": 0.4686353019686353,
+     "plan_needed_fraction": 0.894728061394728,
+     "plan_changed_fraction": 0.17684351017684352,
+     "cost_plan_every_view": 3.593192122075349,
+     "cost_plan_when_needed": 3.2451286688828507,
+     "upload_ratio": 1.3992932753490002,
+     "stall_ratio": 1.332980198406499,
+     "feasible": false
+    },
+    {
+     "theta_deg": 20.0,
+     "d_fraction": 0.25,
+     "reference": false,
+     "run_fraction": 0.3039706373039706,
+     "plan_needed_fraction": 0.8261594928261595,
+     "plan_changed_fraction": 0.2072072072072072,
+     "cost_plan_every_view": 3.492396154384904,
+     "cost_plan_when_needed": 2.917622591426769,
+     "upload_ratio": 1.4187069259733587,
+     "stall_ratio": 1.392835347992501,
+     "feasible": false
+    },
+    {
+     "theta_deg": 20.0,
+     "d_fraction": 0.5,
+     "reference": false,
+     "run_fraction": 0.2769436102769436,
+     "plan_needed_fraction": 0.809642976309643,
+     "plan_changed_fraction": 0.20203536870203537,
+     "cost_plan_every_view": 3.475852135371882,
+     "cost_plan_when_needed": 2.84646956787166,
+     "upload_ratio": 1.515428248375279,
+     "stall_ratio": 1.5365909623496328,
+     "feasible": false
+    },
+    {
+     "theta_deg": 20.0,
+     "d_fraction": 1.0,
+     "reference": false,
+     "run_fraction": 0.2694361027694361,
+     "plan_needed_fraction": 0.8029696363029697,
+     "plan_changed_fraction": 0.20253586920253586,
+     "cost_plan_every_view": 3.471256574534932,
+     "cost_plan_when_needed": 2.8198097627752805,
+     "upload_ratio": 1.5667513789071934,
+     "stall_ratio": 1.6100111920988909,
+     "feasible": false
+    },
+    {
+     "theta_deg": 30.0,
+     "d_fraction": 0.1,
+     "reference": false,
+     "run_fraction": 0.45795795795795796,
+     "plan_needed_fraction": 0.8882215548882215,
+     "plan_changed_fraction": 0.16366366366366367,
+     "cost_plan_every_view": 3.586656213329464,
+     "cost_plan_when_needed": 3.2170801219840226,
+     "upload_ratio": 1.4010014961316086,
+     "stall_ratio": 1.3417251698953288,
+     "feasible": false
+    },
+    {
+     "theta_deg": 30.0,
+     "d_fraction": 0.25,
+     "reference": false,
+     "run_fraction": 0.2475809142475809,
+     "plan_needed_fraction": 0.7614280947614281,
+     "plan_changed_fraction": 0.13863863863863865,
+     "cost_plan_every_view": 3.4578783863206985,
+     "cost_plan_when_needed": 2.669081654046099,
+     "upload_ratio": 1.416407213948643,
+     "stall_ratio": 1.4257684346195907,
+     "feasible": false
+    },
+    {
+     "theta_deg": 30.0,
+     "d_fraction": 0.5,
+     "reference": false,
+     "run_fraction": 0.18702035368702036,
+     "plan_needed_fraction": 0.6925258591925259,
+     "plan_changed_fraction": 0.09876543209876543,
+     "cost_plan_every_view": 3.420807528902632,
+     "cost_plan_when_needed": 2.404197474649424,
+     "upload_ratio": 1.5831756146783482,
+     "stall_ratio": 1.7033727640212466,
+     "feasible": false
+    },
+    {
+     "theta_deg": 30.0,
+     "d_fraction": 1.0,
+     "reference": false,
+     "run_fraction": 0.177344010677344,
+     "plan_needed_fraction": 0.6695028361695028,
+     "plan_changed_fraction": 0.0920920920920921,
+     "cost_plan_every_view": 3.4148843616016737,
+     "cost_plan_when_needed": 2.322152664653434,
+     "upload_ratio": 1.6755002595714,
+     "stall_ratio": 1.8348841977815966,
+     "feasible": false
+    },
+    {
+     "theta_deg": 45.0,
+     "d_fraction": 0.1,
+     "reference": false,
+     "run_fraction": 0.45795795795795796,
+     "plan_needed_fraction": 0.8882215548882215,
+     "plan_changed_fraction": 0.16366366366366367,
+     "cost_plan_every_view": 3.586656213329464,
+     "cost_plan_when_needed": 3.2170801219840226,
+     "upload_ratio": 1.4010014961316086,
+     "stall_ratio": 1.3417251698953288,
+     "feasible": false
+    },
+    {
+     "theta_deg": 45.0,
+     "d_fraction": 0.25,
+     "reference": false,
+     "run_fraction": 0.2290623957290624,
+     "plan_needed_fraction": 0.7387387387387387,
+     "plan_changed_fraction": 0.1494828161494828,
+     "cost_plan_every_view": 3.446542669589554,
+     "cost_plan_when_needed": 2.5827275068328945,
+     "upload_ratio": 1.4526125392839224,
+     "stall_ratio": 1.4732744395406967,
+     "feasible": false
+    },
+    {
+     "theta_deg": 45.0,
+     "d_fraction": 0.5,
+     "reference": false,
+     "run_fraction": 0.14647981314647981,
+     "plan_needed_fraction": 0.6314647981314648,
+     "plan_changed_fraction": 0.11277944611277944,
+     "cost_plan_every_view": 3.3959915003830994,
+     "cost_plan_when_needed": 2.1774936111561134,
+     "upload_ratio": 1.6709326232628043,
+     "stall_ratio": 1.8161224808623653,
+     "feasible": false
+    },
+    {
+     "theta_deg": 45.0,
+     "d_fraction": 1.0,
+     "reference": false,
+     "run_fraction": 0.11411411411411411,
+     "plan_needed_fraction": 0.5603937270603937,
+     "plan_changed_fraction": 0.10527193860527194,
+     "cost_plan_every_view": 3.3761795269971357,
+     "cost_plan_when_needed": 1.9226974364072265,
+     "upload_ratio": 1.8806279753652984,
+     "stall_ratio": 2.0845497773785344,
+     "feasible": false
+    },
+    {
+     "theta_deg": 60.0,
+     "d_fraction": 0.1,
+     "reference": false,
+     "run_fraction": 0.45795795795795796,
+     "plan_needed_fraction": 0.8882215548882215,
+     "plan_changed_fraction": 0.16366366366366367,
+     "cost_plan_every_view": 3.586656213329464,
+     "cost_plan_when_needed": 3.2170801219840226,
+     "upload_ratio": 1.4010014961316086,
+     "stall_ratio": 1.3417251698953288,
+     "feasible": false
+    },
+    {
+     "theta_deg": 60.0,
+     "d_fraction": 0.25,
+     "reference": false,
+     "run_fraction": 0.21871871871871873,
+     "plan_needed_fraction": 0.7188855522188855,
+     "plan_changed_fraction": 0.1404738071404738,
+     "cost_plan_every_view": 3.440211007991978,
+     "cost_plan_when_needed": 2.510754718563516,
+     "upload_ratio": 1.514073851353118,
+     "stall_ratio": 1.566889267790189,
+     "feasible": false
+    },
+    {
+     "theta_deg": 60.0,
+     "d_fraction": 0.5,
+     "reference": false,
+     "run_fraction": 0.12479145812479146,
+     "plan_needed_fraction": 0.5884217550884218,
+     "plan_changed_fraction": 0.09726393059726393,
+     "cost_plan_every_view": 3.3827154357430205,
+     "cost_plan_when_needed": 2.021903171042715,
+     "upload_ratio": 1.7761252646628503,
+     "stall_ratio": 1.9882699602601157,
+     "feasible": false
+    },
+    {
+     "theta_deg": 60.0,
+     "d_fraction": 1.0,
+     "reference": false,
+     "run_fraction": 0.08158158158158157,
+     "plan_needed_fraction": 0.48782115448782115,
+     "plan_changed_fraction": 0.08341675008341674,
+     "cost_plan_every_view": 3.3562654300370176,
+     "cost_plan_when_needed": 1.6628346831258136,
+     "upload_ratio": 2.0676071128659057,
+     "stall_ratio": 2.4029106780190594,
+     "feasible": false
+    },
+    {
+     "theta_deg": 90.0,
+     "d_fraction": 0.1,
+     "reference": false,
+     "run_fraction": 0.45795795795795796,
+     "plan_needed_fraction": 0.8882215548882215,
+     "plan_changed_fraction": 0.16366366366366367,
+     "cost_plan_every_view": 3.586656213329464,
+     "cost_plan_when_needed": 3.2170801219840226,
+     "upload_ratio": 1.4010014961316086,
+     "stall_ratio": 1.3417251698953288,
+     "feasible": false
+    },
+    {
+     "theta_deg": 90.0,
+     "d_fraction": 0.25,
+     "reference": false,
+     "run_fraction": 0.21871871871871873,
+     "plan_needed_fraction": 0.7188855522188855,
+     "plan_changed_fraction": 0.1404738071404738,
+     "cost_plan_every_view": 3.440211007991978,
+     "cost_plan_when_needed": 2.510754718563516,
+     "upload_ratio": 1.514073851353118,
+     "stall_ratio": 1.566889267790189,
+     "feasible": false
+    },
+    {
+     "theta_deg": 90.0,
+     "d_fraction": 0.5,
+     "reference": false,
+     "run_fraction": 0.11277944611277944,
+     "plan_needed_fraction": 0.5407073740407073,
+     "plan_changed_fraction": 0.08558558558558559,
+     "cost_plan_every_view": 3.3753625384039,
+     "cost_plan_when_needed": 1.8567909272486744,
+     "upload_ratio": 1.8624036875602321,
+     "stall_ratio": 2.1321769181573194,
+     "feasible": false
+    },
+    {
+     "theta_deg": 90.0,
+     "d_fraction": 1.0,
+     "reference": false,
+     "run_fraction": 0.052552552552552555,
+     "plan_needed_fraction": 0.36236236236236236,
+     "plan_changed_fraction": 0.05472138805472139,
+     "cost_plan_every_view": 3.3384959281341424,
+     "cost_plan_when_needed": 1.230257389145667,
+     "upload_ratio": 2.2698766094466443,
+     "stall_ratio": 2.7612271886228714,
+     "feasible": false
+    }
+   ],
+   "slow": [
+    {
+     "theta_deg": 0.0,
+     "d_fraction": 0.0,
+     "reference": true,
+     "run_fraction": 1.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 3.9184557057572826,
+     "cost_plan_when_needed": 3.9184557057572826,
+     "upload_ratio": 4.836967126448981,
+     "stall_ratio": 6.4156309822095094,
+     "feasible": false
+    },
+    {
+     "theta_deg": 1.0,
+     "d_fraction": 0.005,
+     "reference": false,
+     "run_fraction": 0.7517978863110499,
+     "plan_needed_fraction": 0.988264231963813,
+     "plan_changed_fraction": 0.04135659641881892,
+     "cost_plan_every_view": 3.7665240677034255,
+     "cost_plan_when_needed": 3.7277217809529386,
+     "upload_ratio": 4.760336404402554,
+     "stall_ratio": 6.294196286687805,
+     "feasible": false
+    },
+    {
+     "theta_deg": 1.0,
+     "d_fraction": 0.01,
+     "reference": false,
+     "run_fraction": 0.661142726116774,
+     "plan_needed_fraction": 0.9728805786588289,
+     "plan_changed_fraction": 0.06397348508536052,
+     "cost_plan_every_view": 3.7110314420297685,
+     "cost_plan_when_needed": 3.6213657669633688,
+     "upload_ratio": 4.835597684120948,
+     "stall_ratio": 6.408950309319497,
+     "feasible": false
+    },
+    {
+     "theta_deg": 1.0,
+     "d_fraction": 0.02,
+     "reference": false,
+     "run_fraction": 0.6134909219769453,
+     "plan_needed_fraction": 0.964917766243512,
+     "plan_changed_fraction": 0.07804389969357764,
+     "cost_plan_every_view": 3.6818624049430873,
+     "cost_plan_when_needed": 3.5658690681738703,
+     "upload_ratio": 4.802703940714845,
+     "stall_ratio": 6.3612727924492045,
+     "feasible": false
+    },
+    {
+     "theta_deg": 1.0,
+     "d_fraction": 0.04,
+     "reference": false,
+     "run_fraction": 0.6100097971775791,
+     "plan_needed_fraction": 0.9648969211848332,
+     "plan_changed_fraction": 0.07948220874241761,
+     "cost_plan_every_view": 3.679731508532993,
+     "cost_plan_when_needed": 3.563669251183402,
+     "upload_ratio": 4.748511788503328,
+     "stall_ratio": 6.280481089750697,
+     "feasible": false
+    },
+    {
+     "theta_deg": 2.0,
+     "d_fraction": 0.005,
+     "reference": false,
+     "run_fraction": 0.7382902882871615,
+     "plan_needed_fraction": 0.9853667688074542,
+     "plan_changed_fraction": 0.045900819210806076,
+     "cost_plan_every_view": 3.758255679237909,
+     "cost_plan_when_needed": 3.709873431815455,
+     "upload_ratio": 4.694562021568305,
+     "stall_ratio": 6.198463380562762,
+     "feasible": false
+    },
+    {
+     "theta_deg": 2.0,
+     "d_fraction": 0.01,
+     "reference": false,
+     "run_fraction": 0.5664853146561608,
+     "plan_needed_fraction": 0.9502219998749296,
+     "plan_changed_fraction": 0.09795093073187001,
+     "cost_plan_every_view": 3.653088923477441,
+     "cost_plan_when_needed": 3.4885065775446478,
+     "upload_ratio": 4.819390247383563,
+     "stall_ratio": 6.38198832937907,
+     "feasible": false
+    },
+    {
+     "theta_deg": 2.0,
+     "d_fraction": 0.02,
+     "reference": false,
+     "run_fraction": 0.42542680257644927,
+     "plan_needed_fraction": 0.9132011756613095,
+     "plan_changed_fraction": 0.14822921226523253,
+     "cost_plan_every_view": 3.5667429593630167,
+     "cost_plan_when_needed": 3.2797576626862375,
+     "upload_ratio": 4.77408818632324,
+     "stall_ratio": 6.313824401132324,
+     "feasible": false
+    },
+    {
+     "theta_deg": 2.0,
+     "d_fraction": 0.04,
+     "reference": false,
+     "run_fraction": 0.354115856836137,
+     "plan_needed_fraction": 0.8986304796448003,
+     "plan_changed_fraction": 0.17495257749150564,
+     "cost_plan_every_view": 3.5230914826029385,
+     "cost_plan_when_needed": 3.1879307002448267,
+     "upload_ratio": 4.738339959718679,
+     "stall_ratio": 6.267319304936547,
+     "feasible": false
+    },
+    {
+     "theta_deg": 4.0,
+     "d_fraction": 0.005,
+     "reference": false,
+     "run_fraction": 0.7382902882871615,
+     "plan_needed_fraction": 0.9853667688074542,
+     "plan_changed_fraction": 0.045900819210806076,
+     "cost_plan_every_view": 3.758255679237909,
+     "cost_plan_when_needed": 3.709873431815455,
+     "upload_ratio": 4.694562021568305,
+     "stall_ratio": 6.198463380562762,
+     "feasible": false
+    },
+    {
+     "theta_deg": 4.0,
+     "d_fraction": 0.01,
+     "reference": false,
+     "run_fraction": 0.5552081379109082,
+     "plan_needed_fraction": 0.9454484814374753,
+     "plan_changed_fraction": 0.09763825485168741,
+     "cost_plan_every_view": 3.6461858398974343,
+     "cost_plan_when_needed": 3.4658206810590264,
+     "upload_ratio": 4.664199798114445,
+     "stall_ratio": 6.148854926568956,
+     "feasible": false
+    },
+    {
+     "theta_deg": 4.0,
+     "d_fraction": 0.02,
+     "reference": false,
+     "run_fraction": 0.3679778208575657,
+     "plan_needed_fraction": 0.8826423196381298,
+     "plan_changed_fraction": 0.12930189898484565,
+     "cost_plan_every_view": 3.531576788667087,
+     "cost_plan_when_needed": 3.1435539211622197,
+     "upload_ratio": 4.723826576131717,
+     "stall_ratio": 6.245028529826973,
+     "feasible": false
+    },
+    {
+     "theta_deg": 4.0,
+     "d_fraction": 0.04,
+     "reference": false,
+     "run_fraction": 0.24436662289204344,
+     "plan_needed_fraction": 0.8291747441269047,
+     "plan_changed_fraction": 0.13438809330248264,
+     "cost_plan_every_view": 3.4559108263206206,
+     "cost_plan_when_needed": 2.891106670156786,
+     "upload_ratio": 4.693117825260753,
+     "stall_ratio": 6.2070232525480975,
+     "feasible": false
+    },
+    {
+     "theta_deg": 8.0,
+     "d_fraction": 0.005,
+     "reference": false,
+     "run_fraction": 0.7382902882871615,
+     "plan_needed_fraction": 0.9853667688074542,
+     "plan_changed_fraction": 0.045900819210806076,
+     "cost_plan_every_view": 3.758255679237909,
+     "cost_plan_when_needed": 3.709873431815455,
+     "upload_ratio": 4.694562021568305,
+     "stall_ratio": 6.198463380562762,
+     "feasible": false
+    },
+    {
+     "theta_deg": 8.0,
+     "d_fraction": 0.01,
+     "reference": false,
+     "run_fraction": 0.5552081379109082,
+     "plan_needed_fraction": 0.9454484814374753,
+     "plan_changed_fraction": 0.09763825485168741,
+     "cost_plan_every_view": 3.6461858398974343,
+     "cost_plan_when_needed": 3.4658206810590264,
+     "upload_ratio": 4.664199798114445,
+     "stall_ratio": 6.148854926568956,
+     "feasible": false
+    },
+    {
+     "theta_deg": 8.0,
+     "d_fraction": 0.02,
+     "reference": false,
+     "run_fraction": 0.3611197965522273,
+     "plan_needed_fraction": 0.8768057032080545,
+     "plan_changed_fraction": 0.1300106309799262,
+     "cost_plan_every_view": 3.5273787951406135,
+     "cost_plan_when_needed": 3.1200581651310633,
+     "upload_ratio": 4.6762952295581295,
+     "stall_ratio": 6.1787447245689116,
+     "feasible": false
+    },
+    {
+     "theta_deg": 8.0,
+     "d_fraction": 0.04,
+     "reference": false,
+     "run_fraction": 0.20951368478102267,
+     "plan_needed_fraction": 0.7827944885664854,
+     "plan_changed_fraction": 0.13211598190648907,
+     "cost_plan_every_view": 3.4345763425021905,
+     "cost_plan_when_needed": 2.7164238950065034,
+     "upload_ratio": 4.624636014980682,
+     "stall_ratio": 6.1027397133713235,
+     "feasible": false
+    },
+    {
+     "theta_deg": 16.0,
+     "d_fraction": 0.005,
+     "reference": false,
+     "run_fraction": 0.7382902882871615,
+     "plan_needed_fraction": 0.9853667688074542,
+     "plan_changed_fraction": 0.045900819210806076,
+     "cost_plan_every_view": 3.758255679237909,
+     "cost_plan_when_needed": 3.709873431815455,
+     "upload_ratio": 4.694562021568305,
+     "stall_ratio": 6.198463380562762,
+     "feasible": false
+    },
+    {
+     "theta_deg": 16.0,
+     "d_fraction": 0.01,
+     "reference": false,
+     "run_fraction": 0.5552081379109082,
+     "plan_needed_fraction": 0.9454484814374753,
+     "plan_changed_fraction": 0.09763825485168741,
+     "cost_plan_every_view": 3.6461858398974343,
+     "cost_plan_when_needed": 3.4658206810590264,
+     "upload_ratio": 4.664199798114445,
+     "stall_ratio": 6.148854926568956,
+     "feasible": false
+    },
+    {
+     "theta_deg": 16.0,
+     "d_fraction": 0.02,
+     "reference": false,
+     "run_fraction": 0.3611197965522273,
+     "plan_needed_fraction": 0.8768057032080545,
+     "plan_changed_fraction": 0.1300106309799262,
+     "cost_plan_every_view": 3.5273787951406135,
+     "cost_plan_when_needed": 3.1200581651310633,
+     "upload_ratio": 4.6762952295581295,
+     "stall_ratio": 6.1787447245689116,
+     "feasible": false
+    },
+    {
+     "theta_deg": 16.0,
+     "d_fraction": 0.04,
+     "reference": false,
+     "run_fraction": 0.20588664457090447,
+     "plan_needed_fraction": 0.7728097054593208,
+     "plan_changed_fraction": 0.12946865945427635,
+     "cost_plan_every_view": 3.4323561270808938,
+     "cost_plan_when_needed": 2.681190721586125,
+     "upload_ratio": 4.544781790988103,
+     "stall_ratio": 5.986500994109256,
+     "feasible": false
+    }
+   ]
+  }
+ },
+ "tune_motion": {
+  "T100k": {
+   "coarse": {
+    "median_turn_deg": 6.3696626905096005,
+    "median_move_pct": 5.137398387525456
+   },
+   "slow": {
+    "median_turn_deg": 0.7961161459934389,
+    "median_move_pct": 0.6421747984406823
+   }
+  },
+  "T250k": {
+   "coarse": {
+    "median_turn_deg": 6.225250061591937,
+    "median_move_pct": 4.641760997182306
+   },
+   "slow": {
+    "median_turn_deg": 0.7785296745863864,
+    "median_move_pct": 0.5802201246477899
+   }
+  },
+  "T500k": {
+   "coarse": {
+    "median_turn_deg": 6.430389915733485,
+    "median_move_pct": 4.997690877138335
+   },
+   "slow": {
+    "median_turn_deg": 0.8041600793913243,
+    "median_move_pct": 0.6247113596422916
+   }
+  }
+ },
+ "gpu": {
+  "cpu_numpy_float32": {
+   "1": {
+    "per_call_us": 226.69999998470303,
+    "per_view_us": 226.69999998470303
+   },
+   "2": {
+    "per_call_us": 292.6499998920917,
+    "per_view_us": 146.32499994604586
+   },
+   "4": {
+    "per_call_us": 382.4499999609543,
+    "per_view_us": 95.61249999023858
+   },
+   "8": {
+    "per_call_us": 593.5000000363289,
+    "per_view_us": 74.1875000045411
+   }
+  },
+  "gpu_cuda": {
+   "status": "measured",
+   "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+   "torch": "2.8.0+cu126",
+   "batches": {
+    "1": {
+     "per_call_us": 303.4999999727006,
+     "per_view_us": 303.4999999727006
+    },
+    "2": {
+     "per_call_us": 304.3000000388929,
+     "per_view_us": 152.15000001944645
+    },
+    "4": {
+     "per_call_us": 310.44999991536315,
+     "per_view_us": 77.61249997884079
+    },
+    "8": {
+     "per_call_us": 322.60000011774537,
+     "per_view_us": 40.32500001471817
+    }
+   }
+  },
+  "power_plan": "Turbo",
+  "indicative": false,
+  "note": "inference only; one hidden layer; one network call per run of the on-demand arm"
+ }
+}

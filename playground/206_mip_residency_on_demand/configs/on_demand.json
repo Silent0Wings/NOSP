@@ -1,0 +1,176 @@
+{
+  "_comment": "Idea 206, the untimed count of plan_206 (texture level prefetch with the network run only when the camera has moved). Scoring views: NEW camera path seeds (score_path_seed_base + mesh index, split_camera_path of idea 113, the same function idea 192 and 195 use for their training path), on the same textures (count_seeds) and idea 192's stored networks; they are not the stored walk of idea 113 that 192, 195 and 196 read. Tuning views: idea 195's tuning path (train_path_seed_base + mesh index; the networks were trained on it, so the tuned setting is optimistic). The setting of each tier is chosen on the tuning views only, by the rule in tune_rule, then scored once on the scoring views. Per-part times: idea 196's recorded breakdown (06_score/breakdown.json, groups learned and feedback_fast, fields named *_ns that hold MICROSECONDS per view: idea 196 divides by 1000 before it writes them): t_net = feature_ns + forward_ns of the learned group; t_plan = decide_ns - t_net of the learned group (the decision part on every view); t_plan_feedback = decide_ns of feedback_fast. Hysteresis P: read from idea 195's recorded table (06_summary/breakdown.json): the P in hysteresis_P_choices that is below feedback on both total uploaded bytes and stall bytes in every tier, lowest mean upload ratio; none such ends BLOCKED. Pins are empty until the main session fills them: an empty pin ends the run INCOMPLETE (not set up); a changed pinned file ends it ERROR. The weight pins are in configs/weights_pins.json (one entry per stored network file, all empty until filled).",
+  "tune_rule": "per tier and per path kind, over that kind's grid on the tuning views: among the settings whose upload-byte ratio and stall-byte ratio to feedback are both below 1, the lowest cost_plan_every_view ratio (the decision-cost rule of the first version, kept unchanged); if none, the lowest stall-byte ratio (flagged rule_met false). Upload bytes = charged bytes (stall plus prefetch), as in idea 195. The verdict uses cost_plan_when_needed (my addition), but the setting is chosen by the unchanged rule.",
+  "core_113": "playground/113_mip_residency_prefetch/scripts/mip_residency_prefetch_core.py",
+  "config_113": "playground/113_mip_residency_prefetch/configs/mip_residency_prefetch.json",
+  "core_187": "playground/187_mip_residency_headroom/scripts/headroom_core.py",
+  "timed_core_192": "playground/192_mip_residency_timed_retry/scripts/timed_retry_core.py",
+  "train_gpu_192": "playground/192_mip_residency_timed_retry/scripts/train_gpu.py",
+  "models_index_192": "playground/_output/192_mip_residency_timed_retry/full_step1_count/03_train/models_index.json",
+  "core_195": "playground/195_mip_residency_lookahead/scripts/lookahead_core.py",
+  "breakdown_195": "playground/_output/195_mip_residency_lookahead/full/06_summary/breakdown.json",
+  "times_196": "playground/_output/196_mip_residency_fair_baseline/full/06_score/breakdown.json",
+  "weights_manifest": "configs/weights_pins.json",
+  "data_template": "playground/_output/113_mip_residency_prefetch/full/03_data/{mesh}/data.npz",
+  "meshes": [
+    "T100k_1",
+    "T100k_2",
+    "T100k_3",
+    "T250k_1",
+    "T250k_2",
+    "T250k_3",
+    "T500k_1",
+    "T500k_2",
+    "T500k_3"
+  ],
+  "tiers": [
+    "T100k",
+    "T250k",
+    "T500k"
+  ],
+  "quick_meshes": [
+    "T100k_1"
+  ],
+  "pins": {
+    "playground/113_mip_residency_prefetch/scripts/mip_residency_prefetch_core.py": "4c313a06c1cd1997d10712e23aa38e8b06d7aaedfa3881b30124aee5e812389c",
+    "playground/113_mip_residency_prefetch/configs/mip_residency_prefetch.json": "ffc006cd096c4d2d91182554b6dcc971a0265bbe0e95e7074c1432719f344e1f",
+    "playground/187_mip_residency_headroom/scripts/headroom_core.py": "1324912c84b05f8779d9d068d71e394d880cdd4459b2cca88eb00767bf9cea69",
+    "playground/192_mip_residency_timed_retry/scripts/timed_retry_core.py": "f6f3cf6fd5d7fcf603887ece6e8f57477d5c17af8fded071654359d67d0ed370",
+    "playground/192_mip_residency_timed_retry/scripts/train_gpu.py": "daee1b002f4795285274a3065812639f23b7ae44ef2865e8f8a049b19e1f6159",
+    "playground/_output/192_mip_residency_timed_retry/full_step1_count/03_train/models_index.json": "d04b5a9fa3a81f711fa7bc414ffd839e7545313dd63a5244f62512c36be9012e",
+    "playground/195_mip_residency_lookahead/scripts/lookahead_core.py": "bee78aeec812f36f7391c78adcfc37f4dd70433540fee43fa37851560afc0391",
+    "playground/_output/195_mip_residency_lookahead/full/06_summary/breakdown.json": "90e426b340fdcd1b8450b25e7d3a3dded90a50d98f87295fe40a178b384c2c76",
+    "playground/_output/196_mip_residency_fair_baseline/full/06_score/breakdown.json": "dc0ba90101c14f7419b4a9f1e4b9bdafa944c413cb93f8eb0e3c23bc98ce13f2",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T100k_1/data.npz": "c828b114cf52533df35992413d726984f27eb7f109f7d23d668e1d67078ecd8b",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T100k_2/data.npz": "56c4584217a29ec4ad322871d1949ce2d587da84c4701a3ac0ce93fb91c15a7d",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T100k_3/data.npz": "7cb2753d1821ee8afb2caf64a167dc292abb596a08c8cd6703575ce90d74b7de",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T250k_1/data.npz": "586dfe415978470d053a21b21b86659fd8ea11a77b788878bc89012b8451253c",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T250k_2/data.npz": "5970e70cfd96b2ae63d5f2c40e94c905e2d5bdadd0b18e2d5dced496a4e582fe",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T250k_3/data.npz": "9eae04eeb35577337a894d4895638dcf818edbf41c6dbdcb134a4d74872a5e68",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T500k_1/data.npz": "7002deb4457674708c22a94d9ec27e2515554ca817409eab956e4d70ff7f44d2",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T500k_2/data.npz": "e308621d66818e481778aeb4e64ca6f8581f3c25512379aad005072461045523",
+    "playground/_output/113_mip_residency_prefetch/full/03_data/T500k_3/data.npz": "2a2b30c2a2508b5077a60875ccf14c04ecc350a36135e2cd85f13e93e6351667"
+  },
+  "base_side": 512,
+  "mips": 8,
+  "height": 1024,
+  "patch_size_range": [
+    0.02,
+    0.08
+  ],
+  "first_scored_view": 2,
+  "budget_share": 0.01,
+  "count_seeds": [
+    20280100,
+    20280200,
+    20280300
+  ],
+  "tune_seed": 20280100,
+  "model_seeds": [
+    1337,
+    2024,
+    7
+  ],
+  "tune_model_seed": 1337,
+  "train_path_seed_base": 20280500,
+  "train_views": 2000,
+  "score_path_seed_base": 20280600,
+  "score_views": 108,
+  "path_seed_ranges_used_before": [
+    [
+      20261313,
+      20261321
+    ],
+    [
+      20270100,
+      20270508
+    ],
+    [
+      20280500,
+      20280508
+    ]
+  ],
+  "paths": {
+    "_comment": "Two path kinds, both built from the same new-seed walk (scoring) or the same tuning walk (tuning). coarse: the walk as split_camera_path builds it (about 13.6 degrees and 6 % of the radius per view). slow: each step subdivided into subdivide_k views (positions linearly interpolated, forwards interpolated and re-normalised; subdivide_path in on_demand_core.py). The network's inputs on the slow path are built as on any path, from the two previous poses. Slow steps are OUTSIDE what the networks were trained on: their training walk has the coarse steps. Every table in the summary is given per path kind; the median turn and move of each path are printed beside its grid.",
+    "kinds": [
+      "coarse",
+      "slow"
+    ]
+  },
+  "subdivide_k": 8,
+  "grid_coarse": {
+    "_comment": "Grid of the on_demand arm on the coarse path: theta in degrees (forward turn since the stored pose), d as a fraction of the scene radius (distance from the stored position). 5 x 4 = 20 settings per tier, tuned on the tuning views only.",
+    "theta_deg": [
+      20,
+      30,
+      45,
+      60,
+      90
+    ],
+    "d_fraction": [
+      0.10,
+      0.25,
+      0.50,
+      1.00
+    ]
+  },
+  "grid_slow": {
+    "_comment": "Grid of the on_demand arm on the slow path (fine steps): 5 x 4 = 20 settings per tier, tuned on the subdivided tuning walk only.",
+    "theta_deg": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "d_fraction": [
+      0.005,
+      0.01,
+      0.02,
+      0.04
+    ]
+  },
+  "cost_note": "Reference row (not a candidate) in every grid: theta 0, d 0, every view runs, with the same hysteresis P. Two plan costs per arm: cost_plan_every_view = run_fraction * t_net + t_plan (the plan step on every view); cost_plan_when_needed = run_fraction * t_net + plan_needed_fraction * t_plan (my addition: the plan step only on views the rule cannot skip). plan_needed: run views, plus non-run views not yet covered by the rule (with hysteresis P a non-run view is covered once the P non-run views before it all repeated the previous plan since the last run; without hysteresis every non-run view is covered). A covered view whose plan changes is a violation: the flow ends INCOMPLETE. The hysteresis arms' costs do not include the hysteresis step itself (t_plan comes from idea 196's learned arm, which has none): they are LOWER BOUNDS.",
+  "hysteresis_P_choices": [
+    2,
+    4
+  ],
+  "keep_boost": 2.0,
+  "gpu": {
+    "batch_sizes": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "reps": 200,
+    "warmup": 20
+  },
+  "stage_limits": {
+    "_comment": "Estimates, NOT measured. Source reads recorded files only. Tune: coarse walk (2000 views) and slow walk (about 16000 views, subdivide_k 8): 3 meshes per tier x 21 settings (incl. the reference) per kind, each view a plan call (0.12 / 0.23 / 0.45 ms at 744 / 1856 / 3720 entries) plus the hysteresis bookkeeping, about 2 plan calls per view; the slow walk dominates: about 1500 s in all. Labels: the slow walks (tuning and scoring) add about 8000 subdivided poses per mesh. Count: 9 combinations x 2 kinds x 3 model seeds, about 15 plan passes over 108 or 857 views: about 150 s in all. Timeouts are at least twice the estimates.",
+    "source": {
+      "estimate_s": 30,
+      "timeout_s": 300
+    },
+    "labels": {
+      "estimate_s": 900,
+      "timeout_s": 2400
+    },
+    "tune": {
+      "estimate_s": 1500,
+      "timeout_s": 3600
+    },
+    "count": {
+      "estimate_s": 150,
+      "timeout_s": 600
+    },
+    "gpu_infer": {
+      "estimate_s": 120,
+      "timeout_s": 600
+    },
+    "summary": {
+      "estimate_s": 10,
+      "timeout_s": 120
+    }
+  }
+}

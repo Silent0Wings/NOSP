@@ -60,6 +60,7 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [130_view_param_grid_classifier](#130_view_param_grid_classifier): Idea 16's view-conditioned predictor recast as a 21-way normal classifier.
 - [156_structure_walk_time_check](#156_structure_walk_time_check): Measures the real walk time per acceleration structure beside the counted operations, per view; a measurement for idea 55 and the structure-selection ideas, no model.
 - [157_grid_classifier_offset_bins](#157_grid_classifier_offset_bins): Idea 130's grid classifier with the offset as 21 x 25 bin logits, decoded to a measured grid offset, features and network timed natively.
+- [206_mip_residency_on_demand](#206_mip_residency_on_demand): A count: texture level prefetch with the network run only when the camera has moved, plus level hysteresis, against the fair feedback baseline on new camera paths (coarse and slow).
 
 **Model 1 on the high-depth-complexity mesh**
 
@@ -236,6 +237,7 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [200_many_copies_shared_onion](#200_many_copies_shared_onion): Many copies of one mesh in a scene share one onion cache of per-part hide masks and one network; a count of the shared cache's hit rate and network calls against the number of copies.
 - [205_growth_rule_five_percent](#205_growth_rule_five_percent): Idea 194's no-network growth rule on small moving meshes with a 5 % tree-quality limit, its threshold calibrated on 32 paths, on freshly drawn meshes and new motion paths.
 - [209_many_copies_shared_cache_timed](#209_many_copies_shared_cache_timed): The timed step of idea 200: hundreds of copies of one mesh, one shared cache of hide masks with a distance-aware zone, at most 16 network answers per frame, against drawing whole, live culling, a cache per copy and winner 168's tables.
+- [211_shared_cache_non_blocking_batch](#211_shared_cache_non_blocking_batch): A variant of winner 209: a frame's cache misses answered by one batched network call instead of up to 16 separate ones, timed on idea 209's 27 paths.
 
 ## Ideas
 
@@ -10762,6 +10764,59 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\205_growth_rule_fiv
 
 **Outputs:** `playground\_output\205_growth_rule_five_percent\quick\` (smoke run) and `playground\_output\205_growth_rule_five_percent\full\` (the verdict); numbered stage folders: `01_source`, `02_meshes`, `03_prepare`, `04_tree`, `05_motion`, `06_calibrate`, `07_timing`, `08_score`, `09_summary`; each mode also has `verdict.json` and `state.json`
 
+## 206_mip_residency_on_demand
+
+**A count: texture level prefetch with the network run only when the camera has moved, plus level hysteresis, against the fair feedback baseline on new camera paths (coarse and slow).**
+
+- **Verdict:** PASS (lineage.json, from the full run). Family: View-conditioned predictors.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\206_mip_residency_on_demand\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T01:47:18+00:00
+- **Last full run:** PASS (exit 0), finished 2026-11-27T02:08:56+00:00
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\206_mip_residency_on_demand\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\206_mip_residency_on_demand\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\206_mip_residency_on_demand\run_all.bat
+rem timed idea: the measured wrapper (hardware preflight, CPU load record)
+playground\run_measured.bat playground\206_mip_residency_on_demand --quick
+playground\run_measured.bat playground\206_mip_residency_on_demand
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\206_mip_residency_on_demand\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\206_mip_residency_on_demand -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [_stage]: pins; idea 192's stored networks and index; weight pins; idea 195's hysteresis P; idea 196's times
+2. `labels` [_stage]: scoring and tuning walks on the new seeds, coarse and slow (subdivided)
+3. `tune` [_stage]: each kind's grid on the tuning walks; one setting per kind and tier by the rule in the config
+4. `count` [_stage]: the arms on the scoring walks, both kinds; plan_changed and plan_needed; coverage check
+5. `gpu_infer` [_stage]: timed, reported only: one batch of K views on the CPU and on CUDA (timed: use run_measured)
+6. `summary` [_stage]: per kind: run fraction, two decision costs, ratios per arm, grids, motion, verdict
+
+**Gate, as declared:** idea 206, the untimed count of plan_206 (texture level prefetch with the network run only when the camera has moved): validity of the count. Scope: the scoring walks are new camera path seeds (score_path_seed_base plus the mesh index; never read by ideas 192, 195 or 196), each on two path kinds (coarse, and slow = each step cut into 8 views), with idea 192's textures seeds 20280100, 20280200 and 20280300 and idea 192's stored networks; the tuning walks are idea 195's tuning walk, on both kinds. This is a measurement, not a win claim. Validity, for every run (one per mesh, texture seed and path kind, scoring walk): every pinned file matches its pin, and no view the rule marks as not needed has a changed plan. PASS means only that the count is valid. It never means that any arm is ahead. The bytes, the run fractions, the costs and the ratios are reported in the detail and the key metrics, never in the verdict.
+
+**Inputs:**
+- configs: `playground\206_mip_residency_on_demand\configs\on_demand.json`, `playground\206_mip_residency_on_demand\configs\weights_pins.json`
+- other ideas named in its code (may be a comment): `113_mip_residency_prefetch`, `187_mip_residency_headroom`, `192_mip_residency_timed_retry`, `195_mip_residency_lookahead`, `196_mip_residency_fair_baseline`
+
+**Outputs:** `playground\_output\206_mip_residency_on_demand\quick\` (smoke run) and `playground\_output\206_mip_residency_on_demand\full\` (the verdict); numbered stage folders: `01_source`, `02_labels`, `03_tune`, `04_count`, `05_gpu_infer`, `06_summary`; each mode also has `verdict.json` and `state.json`
+
 ## 207_tree_model_picker
 
 **Random forest and boosted trees as the per-view tree picker, trained on the pick itself, against the stored-view table on fresh held-out views.**
@@ -10924,3 +10979,58 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\209_many_copies_sha
 - other ideas named in its code (may be a comment): `149_gpu_resident_visibility`, `166_real_scene_harness`, `168_scene_stored_tables`, `200_many_copies_shared_onion`
 
 **Outputs:** `playground\_output\209_many_copies_shared_cache_timed\quick\` (smoke run) and `playground\_output\209_many_copies_shared_cache_timed\full\` (the verdict); numbered stage folders: `01_source`, `02_scenes`, `03_retrain`, `04_export`, `05_tool`, `06_parity`, `07_timing`, `08_score`, `09_summary`; each mode also has `verdict.json` and `state.json`
+
+## 211_shared_cache_non_blocking_batch
+
+**A variant of winner 209: a frame's cache misses answered by one batched network call instead of up to 16 separate ones, timed on idea 209's 27 paths.**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\211_shared_cache_non_blocking_batch\`
+- **Last quick run:** not recorded
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem this idea's own C++ tool (builds into build-variants, not into build\bin)
+playground\211_shared_cache_non_blocking_batch\cpp\build_tool.bat
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\211_shared_cache_non_blocking_batch\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\211_shared_cache_non_blocking_batch\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\211_shared_cache_non_blocking_batch\run_all.bat
+rem timed idea: the measured wrapper (hardware preflight, CPU load record)
+playground\run_measured.bat playground\211_shared_cache_non_blocking_batch --quick
+playground\run_measured.bat playground\211_shared_cache_non_blocking_batch
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\211_shared_cache_non_blocking_batch\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\211_shared_cache_non_blocking_batch -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [source_stage]: the pins: every input of another idea is read by path and checked by sha256 (idea 209's run 2, read only)
+2. `tool` [tool_stage]: the tool at its pin, its batch and shared self-checks (failures=0)
+3. `parity` [parity_stage]: the batch parity rule (shared_async and shared_batch_sync against shared) and the plans against timed_core
+4. `timing` [timing_stage]: per run: the tool's scene mode, every arm in shuffled rounds (power guard before and after) (timed: use run_measured)
+5. `score` [score_stage]: ratios per path, bootstrap over paths, worst of the seeds, the A/A control, wins
+6. `summary` [summary_stage]: summary.md and summary.json; the GateSpec decision (full run only)
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
+
+**Inputs:**
+- configs: `playground\211_shared_cache_non_blocking_batch\configs\many_copies_timed.json`
+- other ideas named in its code (may be a comment): `149_gpu_resident_visibility`, `166_real_scene_harness`, `168_scene_stored_tables`, `200_many_copies_shared_onion`, `209_many_copies_shared_cache_timed`
+
+**Outputs:** `playground\_output\211_shared_cache_non_blocking_batch\quick\` (smoke run) and `playground\_output\211_shared_cache_non_blocking_batch\full\` (the verdict); numbered stage folders: `01_source`, `02_tool`, `03_parity`, `04_timing`, `05_score`, `06_summary`; each mode also has `verdict.json` and `state.json`
