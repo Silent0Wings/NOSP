@@ -22,6 +22,7 @@
 #include <fstream>
 #include <map>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -80,6 +81,86 @@ struct ArmCase {
     const char* recordName;
 };
 
+/// The k a widened mask's name carries (mask_wide_k<k>.x183m.bin). 0 when the name has none.
+std::uint32_t KFromMaskName(const std::string& rel) {
+    const std::size_t at = rel.rfind("_k");
+    if (at == std::string::npos) return 0;
+    return static_cast<std::uint32_t>(std::strtoul(rel.c_str() + at + 2, nullptr, 10));
+}
+
+/// The widening check of one recorded mesh: the plain recorded mask, widened by the port's own rule to the k of the
+/// widened mask's name, against the winner's baked widened mask, row by row. The first differing rows are printed with
+/// the k-th and the first excluded neighbour (the candidates at the cut). False with \p error when the check cannot run.
+std::size_t g_nearTieRows = 0; // rows whose only difference is a near-tie between two neighbours (reported, allowed)
+
+bool CheckWidening(const nosp::features::CurvedInputs183& in, std::size_t& rowsDiffer, std::size_t& bitsDiffer,
+                   std::string& error) {
+    try {
+        const std::string plainRel = "06_train/" + in.name + "/seed1337/mask.x179m.bin";
+        const std::string plainPath = nosp::render::ResolveAssetPath(nosp::features::dataroot::ResolveIdeaPath("183", plainRel));
+        const std::string bakedPath = nosp::render::ResolveAssetPath(nosp::features::dataroot::ResolveIdeaPath("183", in.maskRel));
+        if (plainPath.empty()) throw std::runtime_error("the plain recorded mask is missing (" + plainRel + ")");
+        if (bakedPath.empty()) throw std::runtime_error("the widened recorded mask is missing (" + in.maskRel + ")");
+        const std::uint32_t k = KFromMaskName(in.maskRel);
+        if (k == 0) throw std::runtime_error("no k in the name " + in.maskRel);
+        if (in.widenedK != 0 && static_cast<std::uint32_t>(in.widenedK) != k) {
+            throw std::runtime_error("the name's k " + std::to_string(k) + " is not the recorded k " + std::to_string(in.widenedK));
+        }
+
+        nosp::features::detail::MaskFile183 plain = nosp::features::detail::ReadMaskFile183(plainPath, plainRel);
+        const nosp::features::detail::MaskFile183 baked = nosp::features::detail::ReadMaskFile183(bakedPath, in.maskRel);
+        if (plain.k != baked.k || plain.units != baked.units || plain.words != baked.words) {
+            throw std::runtime_error("the plain and the widened recorded masks differ in size");
+        }
+        if (k > plain.k) throw std::runtime_error("k " + std::to_string(k) + " exceeds the " + std::to_string(plain.k) + " stored views");
+        nosp::features::detail::WidenMaskFile183(plain, k);
+
+        const std::uint32_t W = plain.words;
+        rowsDiffer = 0;
+        bitsDiffer = 0;
+        std::size_t shown = 0;
+        for (std::uint32_t r = 0; r < plain.k; ++r) {
+            std::size_t rowBits = 0;
+            for (std::uint32_t w = 0; w < W; ++w) {
+                std::uint32_t x = plain.bits[std::size_t{ r } * W + w] ^ baked.bits[std::size_t{ r } * W + w];
+                for (; x != 0; x &= x - 1) ++rowBits;
+            }
+            if (rowBits == 0) continue;
+            const auto ranked = nosp::features::detail::RankedNeighbours183(plain, r);
+            // A near-tie is not a difference of rule: the winner ranked the views in double precision from its rig values,
+            // the port ranks them from the float32 values the mask file stores, so two neighbours whose distances agree to
+            // within 1 part in 100,000 can swap places. Such rows are counted and printed, never hidden, and do not fail
+            // the check (my allowance, added 2026-11-27). Any other differing row fails it.
+            const bool nearTie = k < ranked.size() && ranked[k - 1].first > 0.0 &&
+                                 (ranked[k].first - ranked[k - 1].first) <= 1e-5 * ranked[k - 1].first;
+            if (nearTie) {
+                ++g_nearTieRows;
+                std::printf("  %s row %u: near-tie, %zu bit(s) differ (k-th neighbour at %.17g, next at %.17g): allowed\n",
+                            in.name.c_str(), r, rowBits, ranked[k - 1].first, ranked[k].first);
+                continue;
+            }
+            ++rowsDiffer;
+            bitsDiffer += rowBits;
+            if (shown < 5) {
+                ++shown;
+                std::printf("  %s row %u differs in %zu bit(s): k-th neighbour view %u at distance %.17g, first excluded ",
+                            in.name.c_str(), r, rowBits, ranked[k - 1].second, ranked[k - 1].first);
+                if (k < ranked.size()) {
+                    std::printf("view %u at distance %.17g\n", ranked[k].second, ranked[k].first);
+                } else {
+                    std::printf("none (k = all views)\n");
+                }
+            }
+        }
+        std::printf("183 %s widening (k = %u): %zu of %u rows differ, %zu bit(s)\n", in.name.c_str(), k, rowsDiffer,
+                    static_cast<unsigned>(plain.k), bitsDiffer);
+        return true;
+    } catch (const std::exception& e) {
+        error = in.name + ": " + e.what();
+        return false;
+    }
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
@@ -100,6 +181,7 @@ int main(int argc, char** argv) {
         { nosp::features::CurvedArm183::WidenedMask, "stored_mask_wide" },
     };
     std::size_t differing = 0, compared = 0;
+    std::size_t widenRows = 0, widenBits = 0, widenErrors = 0;
     for (const nosp::features::CurvedInputs183& in : nosp::features::CurvedRecordedInputs183()) {
         if (!only.empty()) {
             bool wanted = false;
@@ -172,17 +254,31 @@ int main(int argc, char** argv) {
             differing += armDiffering;
         }
         field.Unload();
+
+        std::size_t rowsDiffer = 0, bitsDiffer = 0;
+        std::string widenError;
+        if (CheckWidening(in, rowsDiffer, bitsDiffer, widenError)) {
+            widenRows += rowsDiffer;
+            widenBits += bitsDiffer;
+        } else {
+            ++widenErrors;
+            std::printf("  %s widening check did not run: %s\n", in.name.c_str(), widenError.c_str());
+        }
     }
 
     CloseWindow();
+    const bool widenFailed = widenErrors != 0 || widenRows != 0;
+    std::printf("183 widening equals the recorded widened mask: %s, %zu rows, %zu bits\n", widenFailed ? "FAIL" : "PASS", widenRows,
+                widenBits);
+    std::printf("183 widening: %zu row(s) differ only by a near-tie between two neighbours (allowed, see the rows above)\n", g_nearTieRows);
     if (compared == 0) {
         std::printf("FAIL: no view was compared\n");
         return 1;
     }
-    if (differing != 0) {
-        std::printf("FAIL: %zu view(s) differ from the winner's record\n", differing);
+    if (differing != 0 || widenFailed) {
+        std::printf("FAIL: %zu view(s) differ from the winner's record, widening: %s\n", differing, widenFailed ? "FAIL" : "PASS");
         return 1;
     }
-    std::printf("PASS: %zu view-arms equal the winner's record\n", compared);
+    std::printf("PASS: %zu view-arms equal the winner's record, widening equals the recorded widened mask\n", compared);
     return 0;
 }
