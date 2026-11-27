@@ -22,7 +22,7 @@ from __future__ import annotations
 import sys
 import time
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Sequence
+from typing import Any, Callable, Dict, List, Sequence, Tuple
 
 import numpy as np
 
@@ -137,6 +137,19 @@ def converged(best_epoch: int, max_epochs: int, patience: int) -> bool:
     """Under-training guard: the best validation epoch must lie before the last `patience` epochs of the budget.
     best_epoch > max_epochs - patience means the run was still improving at its end: not converged."""
     return int(best_epoch) <= int(max_epochs) - int(patience)
+
+
+def flat_at_end(val_losses: Sequence[float], patience: int, limit: float) -> Tuple[bool, float]:
+    """Measured under-training guard (the owner's pick, 2026-11-27, made after the full run's training: with a cosine
+    learning-rate decay the best epoch always lies near the end, so `converged` could never pass). Returns (ok, gain):
+    gain is the relative fall of the validation loss over the last `patience` epochs, (loss `patience` epochs before
+    the end minus the lowest loss) / the lowest loss; ok when gain <= limit. Too short a history is not ok."""
+    vals = [float(v) for v in val_losses]
+    if len(vals) <= int(patience) or min(vals) <= 0.0:
+        return False, float("inf")
+    best = min(vals)
+    gain = (vals[len(vals) - 1 - int(patience)] - best) / best
+    return bool(gain <= float(limit)), float(gain)
 
 
 def time_calls(call: Callable[[], Any], warmup: int, repeats: int) -> List[float]:

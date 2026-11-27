@@ -10964,11 +10964,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\203_graph_network_n
 
 **A count: a small sine-activated field (with a planar term) for the visible/hidden boundary of cells, against winner 183's field at equal wrongly hidden pixels.**
 
-- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Verdict:** PASS (lineage.json, from the full run). Family: Occlusion and culling.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\204_sine_field_curved_occlusion\`
 - **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T09:25:14+00:00
-- **Last full run:** not recorded
+- **Last full run:** PASS (exit 0), finished 2026-11-27T21:58:48+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):

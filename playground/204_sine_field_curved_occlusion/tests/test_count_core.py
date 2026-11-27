@@ -132,3 +132,13 @@ def test_per_camera_times_and_percentiles():
     assert np.allclose(CC.per_camera_us([0.001], cameras=16), [62.5])
     stat = CC.p50_p95(list(range(1, 101)))
     assert abs(stat["p50"] - 50.5) < 1e-9 and stat["n"] == 100
+
+
+def test_flat_at_end_measures_the_fall_over_the_last_epochs():
+    flat = [1.0] * 30 + [0.999] * 20                      # fell 0.1 % over the last 20 epochs
+    ok, gain = CC.flat_at_end(flat, patience=20, limit=0.005)
+    assert ok and abs(gain - 0.001 / 0.999) < 1e-9
+    falling = [2.0 - 0.01 * i for i in range(50)]         # still falling fast
+    ok, gain = CC.flat_at_end(falling, patience=20, limit=0.005)
+    assert not ok and gain > 0.1
+    assert CC.flat_at_end([1.0, 0.9], patience=20, limit=0.005) == (False, float("inf"))   # too short a history

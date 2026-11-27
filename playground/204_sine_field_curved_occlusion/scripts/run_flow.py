@@ -312,12 +312,24 @@ def train_stage() -> Stage:
             recs[mesh] = _train_mesh(ctx, mesh, dev)
             done.mark(mesh, recs[mesh])
             _log(f"[train] {mesh}: done, {recs[mesh]['fit_seconds']:.1f} s over all candidates and seeds")
-        bad = [f"{m} seed {s} (best epoch {v['best_epoch']} of {v['max_epochs']}, patience {v['patience']})"
-               for m, r in recs.items() for s, v in r["models"].items() if not v["converged"]]
+        # Measured guard (owner's pick 2026-11-27, after training): the validation loss of the kept run must have fallen
+        # by at most convergence_limit over its last `patience` epochs. Read from each run's meta.json history.
+        limit = float(CFG["convergence_limit"])
+        bad = []
+        for m, r in recs.items():
+            for s, v in r["models"].items():
+                hist = json.loads((ctx.stage_dir / m / f"seed{s}" / "meta.json").read_text(encoding="utf-8"))["history"]
+                ok, gain = CC.flat_at_end([h["val"] for h in hist], int(v["patience"]), limit)
+                v["flat_at_end"], v["end_gain"] = ok, gain
+                _log(f"[train] {m} seed {s}: loss fell {100.0 * gain:.3f} % over the last {v['patience']} epochs "
+                     f"(limit {100.0 * limit:.1f} %), best epoch {v['best_epoch']} of {v['max_epochs']}")
+                if not ok:
+                    bad.append(f"{m} seed {s} (loss still falling {100.0 * gain:.3f} % over the last {v['patience']} "
+                               f"epochs, limit {100.0 * limit:.1f} %)")
         if bad and ctx.mode == "quick":
             _log("[train] quick run: not converged (expected with a few epochs); the later stages still run, wiring only")
         elif bad:
-            raise Incomplete("INCOMPLETE: not converged: the best validation epoch lies in the last patience epochs for "
+            raise Incomplete("INCOMPLETE: not converged: the validation loss was still falling at the end for "
                              + "; ".join(bad) + ". Raise max_epochs; no verdict is given.")
         fit_total = float(sum(r["fit_seconds"] for r in recs.values()))
         return {"train": {"models": {m: r["models"] for m, r in recs.items()},
