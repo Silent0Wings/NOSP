@@ -247,6 +247,10 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [212_batched_cache_mean_frame](#212_batched_cache_mean_frame): Idea 211's batched shared hide-mask cache re-timed on 27 fresh camera paths, judged on mean frame time and the worst path against idea 209's arm, live culling and winner 168's tables.
 - [213_batched_cache_mixed_scenes](#213_batched_cache_mixed_scenes): Winner 212's batched shared hide-mask cache timed on scenes with several different meshes (160 and 640 objects), with the two mixed-scene faults of decision 324 fixed.
 - [214_growth_rule_longer_motion](#214_growth_rule_longer_motion): A measurement: winner 205's growth rule against the engine rule and never rebuilding on longer motion (400 frames; drift that never returns, and cycles of growing amplitude).
+- [215_constant_splat_cutoff_timed](#215_constant_splat_cutoff_timed): A timed run of the splat pass with a plain constant depth cutoff against the full sort, on the CPU reference renderer.
+- [216_shadow_ray_surface_timed](#216_shadow_ray_surface_timed): Any-hit shadow rays that use winner 183's learned surface from the light's side, timed on the GPU against plain shadow rays, with a shadow map as an extra arm.
+- [217_drift_node_picker](#217_drift_node_picker): A learned per-node rebuild picker for drifting motion, against winner 205's growth rule and a plain threshold retuned for drift.
+- [218_sine_field_timed](#218_sine_field_timed): Idea 204's sine field as a timed variant of winner 183's curved occlusion surface, with a fair wrong-pixel match on fresh views.
 
 ## Ideas
 
@@ -11502,3 +11506,226 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\214_growth_rule_lon
 - other ideas named in its code (may be a comment): `100_occlusion_node_pruning`, `118_refit_or_rebuild`, `184_refit_or_rebuild_reset`, `205_growth_rule_five_percent`
 
 **Outputs:** `playground\_output\214_growth_rule_longer_motion\quick\` (smoke run) and `playground\_output\214_growth_rule_longer_motion\full\` (the verdict); numbered stage folders: `01_source`, `02_motion`, `03_timing`, `04_score`, `05_summary`; each mode also has `verdict.json` and `state.json`
+
+## 215_constant_splat_cutoff_timed
+
+**A timed run of the splat pass with a plain constant depth cutoff against the full sort, on the CPU reference renderer.**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\215_constant_splat_cutoff_timed\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T22:38:59+00:00
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem this idea's own C++ tool (builds into build-variants, not into build\bin)
+playground\215_constant_splat_cutoff_timed\cpp\build_tool.bat
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\215_constant_splat_cutoff_timed\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\215_constant_splat_cutoff_timed\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\215_constant_splat_cutoff_timed\run_all.bat
+rem timed idea: the measured wrapper (hardware preflight, CPU load record)
+playground\run_measured.bat playground\215_constant_splat_cutoff_timed --quick
+playground\run_measured.bat playground\215_constant_splat_cutoff_timed
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\215_constant_splat_cutoff_timed\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\215_constant_splat_cutoff_timed -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [_stage]: the tool and the mesh pinned, shell medians equal to idea 185's (full), arm rules, power plan
+2. `views` [_stage]: fresh poses from the tool; angle to the nearest of idea 33's directions, with a floor
+3. `anchor` [_stage]: the 309 old test views, untimed: key sums and const_d05 quality against idea 202's record (full only)
+4. `quality` [_stage]: every fresh view and arm, untimed: PSNR, counters, engine parity, every render ok, screenshots
+5. `time` [_stage]: the timed frames: arms in a seeded shuffled order, every frame ok, sort keys equal to the quality pass, power plan before and after (timed: use run_measured)
+6. `summary` [_stage]: the deciding number, validity lines, ratios with 95 % ranges, per shell, parts, quality, gate (GateSpec)
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
+
+**Inputs:**
+- configs: `playground\215_constant_splat_cutoff_timed\configs\flow.json`
+- other ideas named in its code (may be a comment): `33_gaussian_splat_view_culling`, `185_splat_cutoff_matched_quality`
+
+**Outputs:** `playground\_output\215_constant_splat_cutoff_timed\quick\` (smoke run) and `playground\_output\215_constant_splat_cutoff_timed\full\` (the verdict); numbered stage folders: `01_source`, `02_views`, `03_anchor`, `04_quality`, `05_time`, `06_summary`; each mode also has `verdict.json` and `state.json`
+
+## 216_shadow_ray_surface_timed
+
+**Any-hit shadow rays that use winner 183's learned surface from the light's side, timed on the GPU against plain shadow rays, with a shadow map as an extra arm.**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\216_shadow_ray_surface_timed\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T23:00:15+00:00
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem this idea's own C++ tool (builds into build-variants, not into build\bin)
+playground\216_shadow_ray_surface_timed\cpp\build_tool.bat
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\216_shadow_ray_surface_timed\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\216_shadow_ray_surface_timed\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\216_shadow_ray_surface_timed\run_all.bat
+rem timed idea: the measured wrapper (hardware preflight, CPU load record)
+playground\run_measured.bat playground\216_shadow_ray_surface_timed --quick
+playground\run_measured.bat playground\216_shadow_ray_surface_timed
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\216_shadow_ray_surface_timed\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\216_shadow_ray_surface_timed -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [source_stage]: the pins (meshes, idea 183's views, units, fields and stored masks, idea 179, 182 and 197 sources), the fresh seeds against earlier ideas' seed lists and the retired seeds, the power plan
+2. `tool` [tool_stage]: the tool at its pin, and its self-check (failures=0)
+3. `views` [views_stage]: fresh seeded cameras and lights per statue (two camera loads; on_range, between, outside); idea 197's views and lights
+4. `truth` [truth_stage]: exact any-hit answers of every facing point and light (untimed, CPU walk); the frame must be filled
+5. `verify` [verify_stage]: the three checks before any timing: masks, per-ray answers of every arm, idea 197's shares
+6. `timing` [timing_stage]: TIMED: every arm per frame of 3 lights (filled frame; far camera on one seed), a fresh arm order every round, GPU queries, host clock and wall time; power plan before and after (timed: use run_measured)
+7. `profile` [profile_stage]: TIMED: time by part for one statue (host, scoring, shadow, shadow map passes), the scoring pass in its builds, scoring on the CPU beside the GPU (timed: use run_measured)
+8. `shots` [shots_stage]: screenshots: every arm on a few views per statue, with difference pictures
+9. `quality` [quality_stage]: wrong answers of every arm against the exact walk (lit points wrongly shadowed, shadowed points wrongly lit)
+10. `summary` [summary_stage]: summary.md and summary.json; the gate through ctx.decide_gate
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
+
+**Inputs:**
+- configs: `playground\216_shadow_ray_surface_timed\configs\gate.yaml`, `playground\216_shadow_ray_surface_timed\configs\source_pins.json`, `playground\216_shadow_ray_surface_timed\configs\timed.json`
+- other ideas named in its code (may be a comment): `179_curved_occlusion_large_meshes`, `182_gpu_tracer_remeasure`, `183_curved_occlusion_statues`, `190_curved_statues_turbo_confirm`, `197_curved_surface_traversal_cutoff`, `204_sine_field_curved_occlusion`
+
+**Outputs:** `playground\_output\216_shadow_ray_surface_timed\quick\` (smoke run) and `playground\_output\216_shadow_ray_surface_timed\full\` (the verdict); numbered stage folders: `01_source`, `02_tool`, `03_views`, `04_truth`, `05_verify`, `06_timing`, `07_profile`, `08_shots`, `09_quality`, `10_summary`; each mode also has `verdict.json` and `state.json`
+
+## 217_drift_node_picker
+
+**A learned per-node rebuild picker for drifting motion, against winner 205's growth rule and a plain threshold retuned for drift.**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\217_drift_node_picker\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T23:20:17+00:00
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem this idea's own C++ tool (builds into build-variants, not into build\bin)
+playground\217_drift_node_picker\cpp\build_tool.bat
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\217_drift_node_picker\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\217_drift_node_picker\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\217_drift_node_picker\run_all.bat
+rem timed idea: the measured wrapper (hardware preflight, CPU load record)
+playground\run_measured.bat playground\217_drift_node_picker --quick
+playground\run_measured.bat playground\217_drift_node_picker
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\217_drift_node_picker\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\217_drift_node_picker -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [_stage]: splits, seeds, pins, both tools at their pins, self-check, parity with the x184 tool
+2. `meshes` [_stage]: newly drawn held meshes: winner 205's draw, check and preparation; the tool's tree files
+3. `motion` [_stage]: idea 214's drift paths: ids 104 to 123 on the calibration meshes, 124 to 139 on the new ones
+4. `ceiling` [_stage]: R* and tau_drift on the training paths; the one-ratio ceiling on validation (timed: use run_measured)
+5. `dump` [_stage]: inputs and oracle labels from four trajectories, training and validation paths
+6. `train_trees` [_stage]: rf and gbt on the CPU; flat files checked against the libraries
+7. `train_networks` [_stage]: mlp and gnn on CUDA only, stopped on the validation paths
+8. `second_round` [_stage]: the first pickers' own states dumped and labelled; every setting fitted on the union
+9. `count` [_stage]: validation replays, native cost, predicted net saving, the gated arm, the go rule (timed: use run_measured)
+10. `inference` [_stage]: inference timed alone on the CPU and on the GPU (reported) (timed: use run_measured)
+11. `timing` [_stage]: the timed run on the held paths, inputs and inference inside the number (timed: use run_measured)
+12. `score` [_stage]: medians, ranges, A/A, tree costs, time by part into stats.json and scores.json
+13. `summary` [_stage]: gate C from stats.json (GateSpec, six legs)
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
+
+**Inputs:**
+- configs: `playground\217_drift_node_picker\configs\drift_picker.json`
+- other ideas named in its code (may be a comment): `100_occlusion_node_pruning`, `118_refit_or_rebuild`, `184_refit_or_rebuild_reset`, `194_growth_rule_small_meshes`, `203_graph_network_node_decisions`, `205_growth_rule_five_percent`, `214_growth_rule_longer_motion`
+
+**Outputs:** `playground\_output\217_drift_node_picker\quick\` (smoke run) and `playground\_output\217_drift_node_picker\full\` (the verdict); numbered stage folders: `01_source`, `02_meshes`, `03_motion`, `04_ceiling`, `05_dump`, `06_train_trees`, `07_train_networks`, `08_second_round`, `09_count`, `10_inference`, `11_timing`, `12_score`, `13_summary`; each mode also has `verdict.json` and `state.json`
+
+## 218_sine_field_timed
+
+**Idea 204's sine field as a timed variant of winner 183's curved occlusion surface, with a fair wrong-pixel match on fresh views.**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\218_sine_field_timed\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T22:50:43+00:00
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem this idea's own C++ tool (builds into build-variants, not into build\bin)
+playground\218_sine_field_timed\cpp\build_tool.bat
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\218_sine_field_timed\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\218_sine_field_timed\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\218_sine_field_timed\run_all.bat
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\218_sine_field_timed\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\218_sine_field_timed -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `? (name not resolved)`: RUN_STAGES
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
+
+**Inputs:**
+- configs: `playground\218_sine_field_timed\configs\gate.json`, `playground\218_sine_field_timed\configs\source_pins.json`, `playground\218_sine_field_timed\configs\source_pins_small.json`, `playground\218_sine_field_timed\configs\timed.json`
+- other ideas named in its code (may be a comment): `179_curved_occlusion_large_meshes`, `183_curved_occlusion_statues`, `190_curved_statues_turbo_confirm`, `204_sine_field_curved_occlusion`
+
+**Outputs:** `playground\_output\218_sine_field_timed\quick\` (smoke run) and `playground\_output\218_sine_field_timed\full\` (the verdict); numbered stage folders: `01_?`; each mode also has `verdict.json` and `state.json`

@@ -1,0 +1,19 @@
+{
+ "_about": "Idea 218, small network set only: sha256 of the training labels of winner 183 that stage train_small reads (the views files and the atlas files are already in source_pins.json). Checked only when the small set is selected. While any value is empty a small-set run stops INCOMPLETE.",
+ "_todo": "TODO (main session): fill every empty value below with the sha256 of the file.",
+ "playground/_output/183_curved_occlusion_statues/full/04_labels/armadillo/train_pixels.bin": "690202f859411bce636bd66fd8f05dc19b93bd303ade4770927e0d0c7524ff43",
+ "playground/_output/183_curved_occlusion_statues/full/04_labels/armadillo/train_flags.bin": "aa186aac401300fb57ead0b1c5ce5808472d24b2c0e4a102647739b6c255c743",
+ "playground/_output/183_curved_occlusion_statues/full/04_labels/armadillo/train_units.bin": "d607510c997de823a0f4c95f6c3ebe144e94d71230dc993a164a91779625bde6",
+ "playground/_output/183_curved_occlusion_statues/full/04_labels/happy_buddha/train_pixels.bin": "29fdfaaa94494b2049ad0e875ef6cde6f2ccacde141fcae8b6f3c27fe7c56c74",
+ "playground/_output/183_curved_occlusion_statues/full/04_labels/happy_buddha/train_flags.bin": "bbc441a31004863e8cf624c89eefc1ef4f187407a93d93e93fb07343389cddb9",
+ "playground/_output/183_curved_occlusion_statues/full/04_labels/happy_buddha/train_units.bin": "f02ab7f33e510102335e7ca4c8b9af585b83e44081b9bdabf74383413bcb533d",
+ "playground/_output/183_curved_occlusion_statues/full/04_labels/lucy_2m5/train_pixels.bin": "c5aa24e9bf8004a461d1d96f23caf754b9084b282e68fba5062245dbe50684ec",
+ "playground/_output/183_curved_occlusion_statues/full/04_labels/lucy_2m5/train_flags.bin": "cec25d55eb40b576bb3963e6191d1fb9366ee096f00b57be232f3e9ddb8662c0",
+ "playground/_output/183_curved_occlusion_statues/full/04_labels/lucy_2m5/train_units.bin": "bc6ddb2515139c0537a77cb6269610fe63923779fc8aefb61cf497a7cd62cb6d",
+ "playground/_output/183_curved_occlusion_statues/full/04_labels/thai_statue_2m5/train_pixels.bin": "875c387b4bcab21c0ced15f50c941e6f9f721911f24b8bf4e727bd6b26b16fa6",
+ "playground/_output/183_curved_occlusion_statues/full/04_labels/thai_statue_2m5/train_flags.bin": "4e8d49c41f7f791c43d5dd65071ecc7326f9b176ef30748f9ca80ca7acc7a93a",
+ "playground/_output/183_curved_occlusion_statues/full/04_labels/thai_statue_2m5/train_units.bin": "a63aa113763d5210768e8da575c7eecd6ab9bcd7056686f044a68c3621fe6928",
+ "playground/_output/183_curved_occlusion_statues/full/04_labels/dragon_res1/train_pixels.bin": "0586ba5441695713744d45386d73fb5e74e5e28ff23bd11d8b68b5702517ab3f",
+ "playground/_output/183_curved_occlusion_statues/full/04_labels/dragon_res1/train_flags.bin": "56e2b7b0466d8d30ee3fa474cdf4e36ac9cf376699a42847a95eb507d19a1e4f",
+ "playground/_output/183_curved_occlusion_statues/full/04_labels/dragon_res1/train_units.bin": "294d1536d15bfad1ce9e065b8700f4721bef34f13bbeec1634796c44d58e64a5"
+}

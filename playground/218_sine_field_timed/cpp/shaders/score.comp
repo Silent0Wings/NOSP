@@ -1,0 +1,95 @@
+#version 430
+// Idea 179: the scoring pass. One thread per unit (a cluster of 64 triangles). It scores the unit with the curved
+// field of this camera and writes ONE indirect draw command per unit: the unit's index count when it is drawn, 0 when
+// it is skipped. No atomics, no compaction, nothing read back. The command pattern is idea 174's (cull.comp, BINS_COMP).
+//
+//   f = (a omega) . x~ + b0 + sum_k [cos(A_k) alpha_k + sin(A_k) (-beta_k)]        drawn <=> f >= tau
+//
+// The table holds cos(A) and sin(A) of every unit and feature as two IEEE halfs in one uint (FP16); theta is the
+// 4 + 2 D floats of this camera, computed on the host in closed form (or, for the hyper arm, by misc.glsl COEF_COMP).
+// Variants (#define after the #version line):
+//   (none)       the field
+//   MASK_ROW     the nearest-view stored mask (reported arm stored_mask): one bit per unit of the chosen row
+//   OUT_SCORES   also write f per unit (the self-check against the CPU reference; never timed)
+//   VERTEX_PASS  the same pass as the vertex stage of a point draw (one vertex per unit, rasterizer off): the frame
+//                stays in the graphics pipeline, with no switch to a compute dispatch and back
+//   THETA_UNIFORM  theta arrives as a uniform array (one glUniform4fv, no buffer upload): D a multiple of 4 and at
+//                most 256. Two features per vec4: th[0] is the head, th[1 + j] = (coef[2 j], coef[2 j + 1]). The table
+//                is read four features at a time (one uvec4 load) into two running sums: a quarter of the loads.
+//                The gated arm's path since 2026-11-25 (measured with --mode profile: the buffer upload cost about
+//                21 microseconds of GPU time per rescoring, the uniform nothing)
+#ifndef VERTEX_PASS
+layout(local_size_x = 64) in;
+#endif
+
+struct Unit {
+    vec4 xn;      // normalised centroid x~ (xyz)
+    uint first;   // first index
+    uint count;   // index count
+    uint pad0;
+    uint pad1;
+};
+
+layout(std430, binding = 0) readonly buffer Units { Unit units[]; };
+layout(std430, binding = 1) writeonly buffer Commands { uint cmds[]; };  // 5 uint per command (DrawElementsIndirect)
+#ifdef MASK_ROW
+layout(std430, binding = 2) readonly buffer Mask { uint maskBits[]; };
+uniform uint rowBase;  // first word of the chosen row
+#else
+#ifdef THETA_UNIFORM
+layout(std430, binding = 2) readonly buffer Table { uvec4 tab4[]; };    // units x D / 4 (the same bytes as below)
+uniform vec4 th[129];
+#else
+layout(std430, binding = 2) readonly buffer Table { uint tab[]; };      // units x D
+layout(std430, binding = 3) readonly buffer Theta { vec4 head; vec2 coef[]; };
+#endif
+uniform uint featureCount;  // D
+uniform float tau;
+#endif
+#ifdef OUT_SCORES
+layout(std430, binding = 4) writeonly buffer Scores { float scoreOut[]; };
+#endif
+uniform uint unitCount;
+
+void main() {
+#ifdef VERTEX_PASS
+    uint i = uint(gl_VertexID);
+    gl_Position = vec4(0.0, 0.0, 0.0, 1.0);
+#else
+    uint i = gl_GlobalInvocationID.x;
+#endif
+    if (i >= unitCount) return;
+    Unit u = units[i];
+#ifdef MASK_ROW
+    bool keep = ((maskBits[rowBase + (i >> 5)] >> (i & 31u)) & 1u) != 0u;
+#else
+#ifdef THETA_UNIFORM
+    uint quads = featureCount >> 2;
+    uint base = i * quads;
+    float acc = dot(u.xn.xyz, th[0].xyz) + th[0].w;
+    float acc1 = 0.0;
+    for (uint q = 0u; q < quads; ++q) {
+        uvec4 t = tab4[base + q];
+        acc += dot(vec4(unpackHalf2x16(t.x), unpackHalf2x16(t.y)), th[1u + 2u * q]);
+        acc1 += dot(vec4(unpackHalf2x16(t.z), unpackHalf2x16(t.w)), th[2u + 2u * q]);
+    }
+    acc += acc1;
+#else
+    float acc = dot(u.xn.xyz, head.xyz) + head.w;
+    uint base = i * featureCount;
+    for (uint k = 0u; k < featureCount; ++k) {
+        acc += dot(unpackHalf2x16(tab[base + k]), coef[k]);
+    }
+#endif
+    bool keep = acc >= tau;
+#ifdef OUT_SCORES
+    scoreOut[i] = acc;
+#endif
+#endif
+    uint o = 5u * i;
+    cmds[o] = keep ? u.count : 0u;
+    cmds[o + 1u] = 1u;
+    cmds[o + 2u] = u.first;
+    cmds[o + 3u] = 0u;
+    cmds[o + 4u] = 0u;
+}

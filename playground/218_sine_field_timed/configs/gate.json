@@ -1,0 +1,32 @@
+{
+  "_about": "Idea 218 gate, fixed before the first timed run. Read by scripts/run_flow.py; the verdict goes through ctx.decide_gate (gate_spec.GateSpec). Option A of the owner's gate picks (multiple choice, decision 345, 2026-11-27).",
+  "gate_status": "OWNER PICK A (decision 345, 2026-11-27): faster or equal to winner 183, benefit measured, on at least 4 of 5 statues. Match reported, not deciding.",
+  "gate": "at least 4 of the 5 statues: the sine field of idea 204, timed in winner 183's frame (idea 218's tool, shuffled rounds, GPU timer), is faster or equal to winner 183's atlas field, with the sine / field frame-time ratio at most 1.015 (its 95 % bootstrap upper end too), is faster than the whole statue's draw, with the sine / whole ratio below 1 (its upper end too), and skips more triangles than the atlas on the fresh views (worst seed); the wrong-pixel match on the fresh views is reported and does not decide",
+  "gate_phrase": "at least 4 of the 5 statues",
+  "quantifier": "at_least",
+  "at_least": 4,
+  "of": 5,
+  "unit": "statue",
+  "criteria": [
+    {"metric": "ratio_median", "op": "<=", "threshold": 1.015},
+    {"metric": "ratio_upper", "op": "<=", "threshold": 1.015},
+    {"metric": "whole_ratio_median", "op": "<", "threshold": 1.0},
+    {"metric": "whole_ratio_upper", "op": "<", "threshold": 1.0},
+    {"metric": "extra_skip_pp", "op": ">", "threshold": 0.0}
+  ],
+  "parts_in_plain_words": {
+    "ratio_median": "the sine frame time over the atlas's, per fresh timed view (108); per seed the median over the views; the worst seed's median (the largest) must be at most 1.015: faster, or equal within the 1.5 % stopwatch tolerance",
+    "ratio_upper": "the same ratio's 95 % bootstrap upper end (2000 resamples), the largest over the seeds, must be at most 1.015 too: a guard against a median that passes by luck",
+    "whole_ratio_median": "the sine frame time over the whole statue's one draw (winner 183's own baseline), same views, the worst seed's median: must be below 1, as winner 183's gate asked of the atlas",
+    "whole_ratio_upper": "that ratio's 95 % bootstrap upper end, the largest over the seeds: must be below 1 too",
+    "extra_skip_pp": "the benefit the parent lacks: triangles skipped by the sine arm minus the atlas's, in points. Per seed: the median skipped share over the fresh views (the quality set and the timed set together, 620 views, each arm at its own threshold, counted from the exact labels at each view). The smallest difference over the seeds (worst seed) must be above 0",
+    "controls": "not criteria but conditions to read the gate at all: the A/A twins (whole_b against whole within 0.25 % of 1 with a half-width of at most 0.5 %; field_b against field within 1.5 %), the RTX 3080, the Turbo power plan, no fallback frame and no unusable model in the sine and field arms. A failed control ends the run INCOMPLETE and nothing is claimed"
+  },
+  "equal_meaning": "equal = within the 1.5 % stopwatch tolerance, on the median and on its upper end (the variant rule: a variant that adds a benefit its parent lacks is gated faster or equal)",
+  "shared_line_of_the_plan": "whole_ratio_median and whole_ratio_upper are the plan's line shared by every gate option (section 9): sine / whole below 1 with its upper end below 1. They are criteria here, so a statue where the sine arm is not faster than drawing everything cannot pass on a tie with the atlas.",
+  "not_gated": ["the match on the fresh views (median and 95th percentile against the atlas, per statue and seed)", "wrongly hidden cells and pixels", "the facing share skipped", "the exact arm and the widened stored mask", "the nocache arms and the tool's profile", "the PyTorch side table", "the CPU rows", "the skipped share in the timed frames (the tool's stats pass), printed beside the label count"],
+  "min_views_full": 108,
+  "min_seeds_full": 3,
+  "quick_rule": "a quick run never decides. It ends INCOMPLETE, with the projection printed from its own measured rates. If the projection shows the sine pass losing on most statues, the run stops there and the message asks for a smaller network first (new training on the GPU, 2 x 32), which this folder does not build (the owner's pick, decision 345).",
+  "tool_per_view_time": "The per-view frame time is the MEDIAN over the timed rounds (20 after 5 warm-up) of the frame time of each round. A round's frame time is max(GPU, submit) + decide, each the MEAN per frame over the path's 64 frames (the path total divided by 64). Answer to plan open question 4, read in idea 179's tool (cpp/src: RunTime, TimedPass) and 179's run_flow (_per_view_frame): a mean over the 64 frames within a round, so the rescoring frames (about 11 %) count in full; a median over the rounds."
+}

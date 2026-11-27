@@ -1,0 +1,190 @@
+{
+  "_about": "Idea 218 settings: the sine field of idea 204 timed inside winner 183's frame. Fixed before the first timed run; the gate itself is in gate.json. Plan: .ignore/implementation/plan_218_sine_field_timed.md (sections 4 to 12 and the owner's picks, decision 345).",
+  "status": "CODE WRITTEN, NOT RUN (2026-11-27). Nothing built, nothing run, no pin set.",
+  "meshes": ["armadillo", "happy_buddha", "lucy_2m5", "thai_statue_2m5", "dragon_res1"],
+  "seeds": [1337, 2024, 7],
+  "quick": {
+    "meshes": ["armadillo", "dragon_res1"], "seeds": [1337],
+    "match_views": 64, "quality_views": 64, "timed_views": 12, "warmup": 2, "repeats": 3, "shots_views": 2,
+    "parity_views": 2, "profile_views": 2, "profile_repeats": 3,
+    "side_table": {"rounds": 2, "passes_per_block": 20, "warmup_seconds": 0.5, "cpu_rounds": 1, "cpu_passes_per_block": 2, "cpu_warmup_seconds": 0.0},
+    "_note": "wiring and rates only; always ends INCOMPLETE. With the two statues named here the other three are projected by a straight-line model (scripts/gate_math.py, project_quick); naming all five statues makes the projection a measurement for every statue (about twice the quick run's time)."
+  },
+
+  "network_set": "204",
+  "_network_set_note": "Which networks a run times: \"204\" (idea 204's 2 x 64, the default) or \"small\" (the 2 x 32 networks trained by stage train_small). The flag --small on the command line selects the small set for one run and wins over this value. The gate is the same for both sets.",
+  "small_network": {
+    "_about": "The smaller-network path (off unless network_set is small or --small is given). The owner's pick for the case the quick run projects a loss on most statues (decision 345): train a smaller network first, then time that. Stage train_small trains through idea 204's own training function (its run_flow._train_mesh and sine_core.train_sine, loaded by path, never copied or edited), on the data, split and labels idea 204 trained on.",
+    "size": "2x32",
+    "hidden": [32, 32],
+    "w0": [10.0, 30.0],
+    "lr_by_w0": {"10": [0.0003], "30": [0.0003, 0.0001]},
+    "_candidates_note": "idea 204's candidates for this size: 3 (w0 10 with lr 3e-4; w0 30 with lr 3e-4 and 1e-4). Per statue the lowest best validation loss on the inner validation views of the seed 1337 run is chosen; seeds 2024 and 7 train the chosen one.",
+    "seeds": [1337, 2024, 7],
+    "selection_seed": 1337,
+    "validation_views": 256,
+    "max_epochs": 400,
+    "patience": 20,
+    "lr_schedule": "cosine decay from lr to 5 % of lr over max_epochs (idea 204's sine_core.cosine_lr)",
+    "batch_views": 64,
+    "chunk_views": 32,
+    "kappa": 1.0,
+    "convergence_limit": 0.005,
+    "_convergence_note": "idea 204's measured guard (count_core.flat_at_end): the validation loss may fall by at most 0.5 % over the last `patience` (20) epochs; else the run ends INCOMPLETE.",
+    "log_every_epochs": 10,
+    "estimate": {"units_a": 5406, "seconds_a": 90.0, "units_b": 38276, "seconds_b": 470.0},
+    "_estimate_note": "seconds of one 2 x 32 training, a line through idea 204's two measured statues (armadillo about 90 s, lucy_2m5 about 470 s). 5 trainings per statue (3 candidates on seed 1337, then 2 more seeds): about 23 minutes for the two quick statues, about 97 minutes for the other three, about 2 hours in all.",
+    "timeout_factor": 2.0,
+    "stage_timeout_minutes": 250,
+    "flow_204": "playground/204_sine_field_curved_occlusion/scripts/run_flow.py",
+    "code_files": ["playground/204_sine_field_curved_occlusion/scripts/run_flow.py", "playground/204_sine_field_curved_occlusion/scripts/sine_core.py", "playground/204_sine_field_curved_occlusion/configs/sine.json", "playground/179_curved_occlusion_large_meshes/scripts/field_core.py", "playground/_shared/gpu_train.py"],
+    "_code_files_note": "hashed when the stage runs; with the pinned data files they key the per-statue done record, so a statue is trained again when any of them changes.",
+    "networks_root": "playground/_output/218_sine_field_timed/small_networks",
+    "_networks_root_note": "shared by quick and full runs: a quick run trains all three seeds of its statues, and the full run finds them done. Layout as idea 204's: <mesh>/seed<seed>/sine.npz and meta.json; <mesh>/done.json is the done record.",
+    "pins": "configs/source_pins_small.json"
+  },
+
+  "parent_183": "playground/_output/183_curved_occlusion_statues/full",
+  "parent_204": "playground/_output/204_sine_field_curved_occlusion/full",
+  "summary_204": "playground/_output/204_sine_field_curved_occlusion/full/05_summary/summary.json",
+  "sine_networks_204": "playground/_output/204_sine_field_curved_occlusion/full/02_train/<mesh>/seed<seed>/sine.npz",
+  "mesh_files": {"armadillo": "external/3d/stanford/converted/armadillo.obj.txt", "happy_buddha": "external/3d/stanford/converted/happy_buddha.obj.txt", "lucy_2m5": "external/3d/stanford/converted/lucy_2m5.obj.txt", "thai_statue_2m5": "external/3d/stanford/converted/thai_statue_2m5.obj.txt", "dragon_res1": "external/3d/dragon_res1.obj.txt"},
+  "_mesh_files_note": "The same files winner 183 timed (idea 190's command record). Checked to exist on 2026-11-27. They are outside version control; a missing file ends the run INCOMPLETE.",
+  "tool": "build-variants/x218/bin/nosp_x218_sine_field.exe",
+  "tool_sha256": "0d12392de4f4350df9d03eb8372515d3e3eda736f5bafb71604a64c46e09e539",
+  "tool_sha256_todo": "TODO (main session): set the sha256 of the built tool after cpp\\build_tool.bat, before the first run. Empty = the flow stops INCOMPLETE.",
+  "renderer_required": "RTX 3080",
+  "power_plan_required": "Turbo",
+
+  "earlier_seed_sources": [
+    {"idea": 179, "file": "playground/179_curved_occlusion_large_meshes/configs/field.yaml"},
+    {"idea": 179, "file": "playground/179_curved_occlusion_large_meshes/configs/gate.yaml"},
+    {"idea": 183, "file": "playground/183_curved_occlusion_statues/configs/timed.json"},
+    {"idea": 183, "file": "playground/183_curved_occlusion_statues/configs/statues.yaml"},
+    {"idea": 190, "file": "playground/190_curved_statues_turbo_confirm/configs/retime.json"},
+    {"idea": 190, "file": "playground/190_curved_statues_turbo_confirm/configs/gate.yaml"},
+    {"idea": 204, "file": "playground/204_sine_field_curved_occlusion/configs/sine.json"}
+  ],
+  "_earlier_seed_note": "The source stage reads every number stored under a key with 'seed' in its name in these files, widens each to the numbers that idea could have fed a generator (statue step 100, three shells, idea 183's view offset, the model seeds), and stops if a seed of idea 218 is among them.",
+
+  "reproduction": {
+    "tolerance": 0.0005,
+    "gain_tolerance_pp": 0.1,
+    "atlas_reference": "winner 183's equal-quality record (09_equal/<mesh>_seed<seed>/equal_quality.json), the keys idea 204 reads: field_held.tri_share.median and field_held.hidden_px.median",
+    "sine_reference": {
+      "_about": "Idea 204's table A (summary.md section A: matched on validation views, read on 183's held views), from its summary.json: scores.<mesh>.<seed>.<path below>. The threshold is the recorded one; the 15 networks are scored again on 183's held views and must give these numbers back.",
+      "tau": ["sine_matched_validation", "tau"],
+      "sine_skipped_median": ["summary", "sine_matched_validation", "tri", "median"],
+      "sine_wrong_px_median": ["summary", "sine_matched_validation", "wrong_px", "median"],
+      "sine_wrong_px_p95": ["summary", "sine_matched_validation", "wrong_px", "p95"],
+      "atlas_skipped_median": ["summary", "atlas", "tri", "median"],
+      "gain_pp": ["delta_pp"],
+      "gain_held_matched_pp": ["delta_pp_held_reported"],
+      "views": ["views"]
+    }
+  },
+
+  "views": {
+    "shells_units": [3.0, 6.0, 12.0],
+    "fovy": 45.0,
+    "match_views": 512,
+    "quality_views": 512,
+    "timed_views": 108,
+    "seed_base": {"match": 202621810, "quality": 202621820, "timed": 202621830},
+    "_seed_note": "plus the statue index k (0 to 4) in the order of meshes; idea 179's generator adds the shell index (0 to 2) to each. Seeds no earlier idea read (checked in the source stage).",
+    "round_order_seed_base": 202621840,
+    "bootstrap_seed": 202621850,
+    "collision_deg": 0.05,
+    "collision_log_distance": 0.05,
+    "_collision_note": "a new view collides when it lies within 0.05 degrees of a view of winner 183's training (anchors and validation views are both in that file) or held set, or of another new set, at about the same distance (log distance within 0.05, idea 179's own rule). Any collision stops the run."
+  },
+
+  "match": {
+    "rule": "the largest sine threshold on the match views for which BOTH the median and the 95th percentile of the sine wrong-pixel shares are at most the atlas's (the atlas keeps its own threshold); the owner's pick, decision 345",
+    "candidates": 512,
+    "holds_median_tol_pts": 0.05,
+    "holds_p95_tol_pts": 0.25,
+    "_tol_note": "fresh-view check (reported, never deciding): the match holds when the sine median is at most the atlas's plus 0.05 points and the sine 95th percentile at most the atlas's plus 0.25 points (tolerances set by the plan, not measured)"
+  },
+
+  "parity": {
+    "views": 8,
+    "max_abs_score": 0.001,
+    "max_differing_cells_share": 0.001,
+    "_note": "Before any timing: the tool's --mode sine_scores writes the GPU's per-cell scores of the sine arm for `views` match views; the flow compares them with the numpy forward pass of the exported model file. The run stops as a setup fault when the largest difference is above max_abs_score (the tool's own FP32 tolerance, 0.001) or when more than max_differing_cells_share of the cells get another drawn / hidden answer (cells within the tolerance of the threshold are not counted). The plan's check (b)."
+  },
+
+  "tool_args": {
+    "cluster": 64,
+    "width": 1024,
+    "height": 1024,
+    "zone_deg": 2.0,
+    "shells_per_octave": 2.0,
+    "score_pass": "vertex",
+    "frames": 64,
+    "path_amp_deg": 4.0,
+    "warmup": 5,
+    "repeats": 20,
+    "stats_stride": 16,
+    "_note": "the values of winner 183's timed commands (idea 190's command record). No --rig or --unit: the frame is the mesh bounds, as in 183."
+  },
+
+  "arms": [
+    {"name": "whole", "kind": "whole", "file": null, "seeds": "all", "role": "baseline of winner 183: the whole statue, one draw"},
+    {"name": "whole_b", "kind": "whole", "file": null, "seeds": "all", "role": "A/A twin of whole"},
+    {"name": "field", "kind": "field", "file": "atlas", "seeds": "all", "role": "the parent: winner 183's atlas, its file and threshold unchanged"},
+    {"name": "field_b", "kind": "field", "file": "atlas", "seeds": "all", "role": "A/A twin of field"},
+    {"name": "sine", "kind": "sine", "file": "sine", "seeds": "all", "role": "gated: idea 204's network, threshold from the match views"},
+    {"name": "exact", "kind": "mask", "file": "exact_mask", "seeds": "all", "role": "ceiling, reported: every cell with no pixel at the path's centre view is skipped (a stored mask over the timed views)"},
+    {"name": "stored_mask_wide", "kind": "mask", "file": "wide_mask", "seeds": "all", "optional": true, "role": "reported: winner 183's widened stored mask, its own file"},
+    {"name": "field_nocache", "kind": "field_nocache", "file": "atlas", "seeds": "first", "role": "reported: the atlas rescored every frame (cost of one pass)"},
+    {"name": "sine_nocache", "kind": "sine_nocache", "file": "sine", "seeds": "first", "role": "reported: the sine field rescored every frame (cost of one pass)"}
+  ],
+  "gated_arms": ["sine", "field"],
+  "aa_pairs": [
+    {"twin": "whole_b", "base": "whole", "max_error": 0.0025, "max_halfwidth": 0.005, "note": "as winner 183: idea 179's flow_math.aa_check (the mean ratio over views and seeds)"},
+    {"twin": "field_b", "base": "field", "max_error": 0.015, "max_halfwidth": null, "note": "the parent arm's twin, within 1.5 %"}
+  ],
+  "shot_arms": ["whole", "field", "sine", "exact"],
+  "shots_views": 3,
+
+  "profile": {"views": 4, "frames": 64, "path_amp_deg": 4.0, "warmup": 3, "repeats": 15, "_note": "the tool's --mode profile takes an atlas model only (idea 179's code, unchanged): the atlas's cost by difference, reported. The sine pass's cost is read from the nocache arms."},
+
+  "side_table": {
+    "cameras": [1, 16],
+    "rounds": 9,
+    "passes_per_block": 200,
+    "warmup_seconds": 2.0,
+    "unsteady_above": 1.10,
+    "cpu_rounds": 3,
+    "cpu_passes_per_block": 5,
+    "cpu_warmup_seconds": 0.0,
+    "_note": "PyTorch side table, reported only (plan section 5): per camera count, 9 mirrored groups of blocks (atlas, sine, sine, atlas), 200 passes per block, a synchronise after each pass; the median of the block medians and the spread. The CPU rows use numpy with fewer passes (a pass on a large statue is slow) and are reported only."
+  },
+
+  "statistics": {
+    "bootstrap_resamples": 2000,
+    "upper_limit": 1.015
+  },
+
+  "command_timeouts_minutes": {"info": 10, "labels": 20, "sine_scores": 10, "time": 30, "shots": 10, "profile": 20},
+  "_command_timeout_note": "about 2 times the estimate of the slowest statue; idea 190 took 38 minutes for 15 time commands of 5 arms in Turbo (2.5 minutes each on average), this run has up to 9 arms.",
+  "stall_seconds": 900,
+  "stages": {
+    "source":   {"timeout_minutes": 15},
+    "views":    {"timeout_minutes": 20},
+    "labels":   {"timeout_minutes": 60},
+    "reproduce": {"timeout_minutes": 30},
+    "match":    {"timeout_minutes": 30},
+    "fresh":    {"timeout_minutes": 30},
+    "export":   {"timeout_minutes": 40},
+    "timing":   {"timeout_minutes": 150},
+    "profile":  {"timeout_minutes": 30},
+    "shots":    {"timeout_minutes": 30},
+    "side":     {"timeout_minutes": 30},
+    "gate":     {"timeout_minutes": 15}
+  },
+  "_timing_estimate_note": "about 60 minutes of timing for 15 commands (plan section 12); the stage limits are about 2 times the estimates; each command has its own timeout and a stall watch.",
+  "no_training": true,
+  "_no_training_note": "True for the default network set: the 15 networks of idea 204 are read by sha256 pin and reused. Only the small set (network_set small, or --small) trains, in stage train_small, on CUDA."
+}
