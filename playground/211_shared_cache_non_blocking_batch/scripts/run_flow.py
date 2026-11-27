@@ -3,10 +3,11 @@ Idea 211 (idea 209's shared hide-mask cache, with its network answers batched in
 
 Arms (the tool is cpp/src/nosp_x211_many_copies.cpp, built to build-variants/x211):
     shared             idea 209's cache: the frame's misses are answered one dispatch each (the baseline of this idea)
-    shared_batch_sync  the frame's ranked misses (at most 16) evaluated in one batched dispatch per mesh, read back in the
-                       same frame
-    shared_async       the same batch, not read back in its frame: fence and polling (never waiting); a key in flight is not
-                       requested again; a ring of 4 batches; copies drawn whole until the answer arrives
+    shared_batch  GATED. The frame's ranked misses (at most 16) evaluated in one batched dispatch per mesh, used by the
+                       same frame; no read-back on the timed path (the draw reads the GPU count buffers, as shared does)
+    shared_async  REPORTED. The same batch, its fence polled (never waited for); the masks are adopted when the fence
+                       signals; a key in flight is not requested again; a ring of 4 batches; copies drawn whole until then
+    shared_b4, shared_batch_b4  DIAGNOSTIC, reported. The same arms with a budget of 4 answers per frame
     live baselines     obj_frustum (live_frustum, CPU culling) and obj_frustum_pyr (live_hiz, GPU culling); the faster of the
                        two per scene size is the gated `live` baseline, as in idea 209
     whole, tables_168, per_copy and the A/A twin (draw_all_b) are timed in the same rounds, as in idea 209
@@ -20,7 +21,8 @@ Stages (the pipeline engine of playground/_shared):
     source     the pins (an empty pin is INCOMPLETE); idea 209's scenes, paths and networks, read only
     tool       the tool at its pin; its batch_selfcheck and shared_selfcheck must both print failures=0
     parity     per scene, one path: the tool's plans-only counts for shared against timed_core's replay (exact, every frame),
-               and the batch parity rule (batch_core.parity_verdict) for shared_batch_sync and shared_async
+               and the batch parity rule (batch_core.parity_verdict) for shared_batch and shared_async. The tool's
+               parity pass reads counts back; the timed arms never do.
     timing     per run (scene, path, model seed): the tool's scene mode, all arms in shuffled rounds; power guard before/after
     score      frame-time ratios per path, bootstrap over paths, worst of the seeds, the A/A control, wins from the raw rows
     summary    summary.md and summary.json; the GateSpec decision (full run only: a quick run is never a result)
@@ -65,7 +67,7 @@ import scenes_core as S  # noqa: E402
 CONFIG_NAME = "many_copies_timed.json"
 CFG: Dict[str, Any] = json.loads((IDEA / "configs" / CONFIG_NAME).read_text(encoding="utf-8"))
 TOOL = fc.REPO / CFG["tool"]
-GATED = CFG["gated_arm"]                                    # "shared_async"
+GATED = CFG["gated_arm"]                                    # "shared_batch"
 SIZES: List[str] = list(CFG["sizes"])                       # gated sizes: S160, S640 (single-mesh)
 MIXED = CFG["mixed_scene"]                                  # reported only
 SCENE_KEY = {"S160": "S160_single", "S640": "S640_single", MIXED: "S160_mixed"}
@@ -73,13 +75,13 @@ SCENE_SIZE = {"S160_single": "S160", "S640_single": "S640", "S160_mixed": "S160"
 SCENE_KEYS_209 = ["S160_single", "S640_single", "S160_mixed"]
 ARM_OF_TOOL = {"draw_all": "whole", "draw_all_b": "whole_b", "obj_frustum": "live_frustum", "obj_frustum_b": "live_frustum_b",
                "obj_frustum_pyr": "live_hiz", "shared": "shared", "per_copy": "per_copy", "tables_168": "tables_168",
-               "shared_batch_sync": "shared_batch_sync", "shared_async": "shared_async"}
+               "shared_batch": "shared_batch", "shared_async": "shared_async"}
 LIVE_ARMS = ("live_frustum", "live_hiz")                    # the two live baselines; the gated `live` is the faster per size
 WALK: List[str] = list(CFG["sets"][CFG["walk_set"]])
 MIN_PATHS = int(CFG["min_paths_per_size"])
 RIG = S.RIG_MESH
 PARITY_FRAMES = int(CFG.get("parity_frames", 60))
-PARITY_ARMS_TOOL = "shared,shared_batch_sync,shared_async"
+PARITY_ARMS_TOOL = "shared,shared_batch,shared_async"
 TIMED_ARMS = ",".join(CFG["timed_arms_built"])
 TABLES168_DIR = "playground/_output/168_scene_stored_tables/full/01_source/tables"
 SRC_RUN = "playground/_output/209_many_copies_shared_cache_timed/full"   # idea 209's run 2: read only, never written here
@@ -96,7 +98,7 @@ SRC_NETS = f"{SRC_RUN}/04_export/{RIG}"
 # reported, never gated. The mixed scene is reported only.
 # =====================================================================================================================
 PROPOSED_GATE: Dict[str, Any] = {
-    "gated_arm": "shared_async",
+    "gated_arm": "shared_batch",
     "baselines": ["shared", "live", "tables_168"],
     "limit": 1.0,
 }
@@ -110,7 +112,7 @@ GATE_SPEC = GateSpec(
              "per-object frustum test and the frustum test plus the depth pyramid, per scene size) and winner 168's stored "
              "tables; the same run and the same camera paths",
     min_views_full=len(WALK), min_seeds_full=3,
-    notes="a size passes when shared_async's frame time over each baseline has a median over paths below 1 and a 95 % "
+    notes="a size passes when shared_batch's frame time over each baseline has a median over paths below 1 and a 95 %"
           "bootstrap upper end below 1, worst of the 3 model seeds. The A/A control (draw_all_b against draw_all) gates the "
           "run (INCOMPLETE). Holes and wins are reported, never a criterion.")
 
@@ -186,11 +188,14 @@ def source_pin_names() -> List[str]:
 # PINS of idea 209's run-2 files (sha256). EMPTY on purpose: the owner fills them after the run is confirmed; until then the
 # flow stops INCOMPLETE. Names: source_pin_names() above (3 scene files and 2 matrices per scene, 27 paths and 27 eyes files
 # per scene, 3 networks).
-SRC_PINS: Dict[str, str] = {name: "" for name in source_pin_names()}
+_SRC_PIN_FILE = IDEA / "configs" / "source_pins.json"  # sha256 of every idea-209 input, filled by the main session
+_SRC_PIN_VALUES: Dict[str, str] = (json.loads(_SRC_PIN_FILE.read_text(encoding="utf-8")) if _SRC_PIN_FILE.exists() else {})
+SRC_PINS: Dict[str, str] = {name: str(_SRC_PIN_VALUES.get(name, "")) for name in source_pin_names()}
 
 
 def _unpinned() -> List[str]:
-    out = B.unpinned(CFG["pins"]) + B.unpinned(CFG["tool_shader_pins"]) + B.unpinned(SRC_PINS)
+    out = (B.unpinned(CFG["pins"]) + B.unpinned(CFG["tool_shader_pins"]) + B.unpinned(CFG["tool_header_pins"])
+           + B.unpinned(SRC_PINS))
     for key in ("tool_sha256", "tool_source_sha256"):
         if not CFG[key]:
             out.append(key)
@@ -289,6 +294,9 @@ def source_stage():
         for rel, want in CFG["tool_shader_pins"].items():
             if fc.sha256_file(fc.REPO / rel) != want:
                 raise fc.StepFailed(f"shader changed from its pin: {rel}")
+        for rel, want in CFG["tool_header_pins"].items():  # the batch and shared headers the tool includes
+            if fc.sha256_file(fc.REPO / rel) != want:
+                raise fc.StepFailed(f"header changed from its pin: {rel}")
         pl = S.pool()
         for name, pm in pl.items():
             if fc.sha256_file(fc.REPO / pm["path"]) != pm["sha256"]:
@@ -375,7 +383,7 @@ def parity_stage() -> Stage:
                     "--parity-out", str(parity_csv), "--parity-frames", str(PARITY_FRAMES)],
                    cwd=fc.REPO, log=folder / "parity.log")  # parity compares the rules from empty caches; no priming
             holes[key] = _rel(ctx, hole_csv)
-            # The batch parity rule (shared_async and shared_batch_sync against shared, every row)
+            # The batch parity rule (shared_batch against shared, and shared_async's rechecks, every row)
             verdict, problems = B.parity_verdict(B.read_parity(parity_csv.read_text(encoding="utf-8")))
             verdicts[key] = {"verdict": verdict, "problems": problems, "csv": _rel(ctx, parity_csv)}
             if verdict == "INCOMPLETE":
@@ -436,7 +444,7 @@ def parity_stage() -> Stage:
         return {"parity": {"per_scene": parity, "holes": holes, "verdicts": verdicts, "frames": PARITY_FRAMES,
                            "note": "counts only: the masks are on the GPU; the mask hash is recorded in the plans CSV"}}
     return Stage("parity", guarded(fn, "parity"),
-                 "the batch parity rule (shared_async and shared_batch_sync against shared) and the plans against timed_core")
+                 "the batch parity rule (shared_async and shared_batch against shared) and the plans against timed_core")
 
 
 def timing_stage() -> Stage:
@@ -500,6 +508,7 @@ def score_stage() -> Stage:
         stats: Dict[str, List[Dict[str, Dict[str, float]]]] = {}
         cold_runs: List[Dict[str, Any]] = []
         profile: Dict[str, List[Dict[str, float]]] = {}
+        frame_host: Dict[str, List[float]] = {}  # "size|arm" -> host ns of every timed frame of the profile rows
         for rec in runs.values():
             if rec.get("cold"):  # the cold pass (empty caches at the first frame): reported, not gated
                 cold_runs.append(rec)
@@ -510,12 +519,19 @@ def score_stage() -> Stage:
                 for pr in csv.DictReader(prof.read_text(encoding="utf-8").splitlines()):
                     if pr["phase"] != "timed":
                         continue
-                    d = per_arm.setdefault(pr["arm"], {"batch": [], "draw": []})
+                    d = per_arm.setdefault(pr["arm"], {"batch": [], "draw": [], "list": [], "answers": []})
                     d["batch"].append(float(pr["batch_ns"]))
                     d["draw"].append(float(pr["draw_ns"]))
+                    d["list"].append(float(pr["list_ns"]))
+                    d["answers"].append(float(pr["answers"]))
+                    # One value per timed frame: the host time of the frame (decide + batch + list + draw). The GPU time
+                    # is not per frame (one query spans the sample), so the 99th percentile below is of host time.
+                    frame_host.setdefault(f"{rec['size']}|{pr['arm']}", []).append(
+                        float(pr["decide_ns"]) + float(pr["batch_ns"]) + float(pr["list_ns"]) + float(pr["draw_ns"]))
                 for arm, d in per_arm.items():
                     profile.setdefault(f"{rec['size']}|{arm}", []).append(
-                        {"batch": _median(d["batch"]), "draw": _median(d["draw"])})
+                        {"batch": _median(d["batch"]), "draw": _median(d["draw"]), "list": _median(d["list"]),
+                         "answers": _median(d["answers"])})
             times: Dict[str, List[float]] = {}
             for r in _read_timing(ctx.root / rec["csv"]):
                 arm = ARM_OF_TOOL.get(r["arm"], r["arm"])
@@ -548,7 +564,7 @@ def score_stage() -> Stage:
             pooled = {a: [t[a] for by_path in by_seed.values() for t in by_path.values() if a in t] for a in LIVE_ARMS}
             live_pick[size] = B.faster_of(pooled, LIVE_ARMS)
         # Ratios: the gated arm over each base, per size, per model seed (bootstrap over paths), and the worst of the seeds.
-        bases = ["whole", "live", "live_frustum", "live_hiz", "shared", "per_copy", "tables_168", "shared_batch_sync"]
+        bases = ["whole", "live", "live_frustum", "live_hiz", "shared", "per_copy", "tables_168", "shared_async"]
         ratio: Dict[str, Dict[str, Dict[str, Any]]] = {}
         for size, by_seed in frame.items():
             ratio[size] = {}
@@ -566,14 +582,14 @@ def score_stage() -> Stage:
         rows = B.gate_rows(SIZES, ratio, GATE_BASES)
         # Wins and worst paths of the gated arm, counted from the raw timing rows (not from any summary line).
         wins: Dict[str, Dict[str, Dict[str, Any]]] = {}
-        for base in ("whole", "live_frustum", "live_hiz", "shared", "per_copy", "tables_168", "shared_batch_sync"):
+        for base in ("whole", "live_frustum", "live_hiz", "shared", "per_copy", "tables_168", "shared_async"):
             wins[base] = B.compare_paths(raw, GATED, {s: base for s in frame})
         wins["live"] = B.compare_paths(raw, GATED, dict(live_pick))
-        grouped: Dict[tuple, List[float]] = {}
-        for r in raw:
-            grouped.setdefault((r["size"], r["arm"]), []).append(r["frame_ns"])
+        # The 99th percentile: of the per-frame profile rows (host time per timed frame), per size and arm. Not of the
+        # sample means (each is the mean of 8 or so frames of one query).
         tails: Dict[str, Dict[str, float]] = {}
-        for (size, arm), vals in grouped.items():
+        for key, vals in frame_host.items():
+            size, arm = key.split("|", 1)
             tails.setdefault(size, {})[arm] = B.p99(vals)
         # Stats per (size, arm): medians over the runs (calls and hit rate per frame, whole share, delay, entries, bytes).
         stat_out: Dict[str, Dict[str, Dict[str, float]]] = {}
@@ -586,9 +602,11 @@ def score_stage() -> Stage:
         part_out: Dict[str, Dict[str, float]] = {}
         for k, lst in parts.items():
             part_out[k] = {f: _median([x[f] for x in lst]) for f in ("decide", "submit", "gpu")}
-        for k, lst in profile.items():  # the batch (answers) and draw split of submit, from the profile
+        for k, lst in profile.items():  # the batch, list (arrivals), draw and answers per frame, from the profile
             part_out.setdefault(k, {}).update({"batch": _median([x["batch"] for x in lst]),
-                                               "draw": _median([x["draw"] for x in lst])})
+                                               "list": _median([x["list"] for x in lst]),
+                                               "draw": _median([x["draw"] for x in lst]),
+                                               "answers": _median([x["answers"] for x in lst])})
         cold: Dict[str, List[float]] = {}
         for rec in cold_runs:
             for r in _read_timing(ctx.root / rec["csv"]):
@@ -602,6 +620,7 @@ def score_stage() -> Stage:
                           for a, lst in arms.items()} for s, arms in cold_acc.items()}
         return {"score": {"rows": rows, "ratio": ratio, "live_pick": live_pick, "aa": aa_out, "stats": stat_out,
                           "parts": part_out, "cold": cold_out, "cold_stats": cold_stats, "wins": wins, "tails": tails,
+                          "tails_basis": "per-frame host time of the profile rows (decide + batch + list + draw)",
                           "frame_ns": B.path_medians(raw)}}
     return Stage("score", guarded(fn, "score"), "ratios per path, bootstrap over paths, worst of the seeds, the A/A control, wins")
 
@@ -622,7 +641,8 @@ def _holes_table(ctx: Context) -> Dict[str, Dict[str, Dict[str, Dict[str, float]
 
 SUMMARY_ARMS = [("whole", "draw_all (whole)"), ("live_frustum", "live_frustum"), ("live_hiz", "live_hiz"),
                 ("tables_168", "tables_168"), ("per_copy", "per_copy"), ("shared", "shared"),
-                ("shared_batch_sync", "shared_batch_sync"), ("shared_async", "shared_async")]
+                ("shared_batch", "shared_batch (gated)"), ("shared_async", "shared_async (reported)"),
+                ("shared_b4", "shared_b4 (diagnostic, budget 4)"), ("shared_batch_b4", "shared_batch_b4 (diagnostic, budget 4)")]
 
 
 def summary_stage() -> Stage:
@@ -643,11 +663,11 @@ def summary_stage() -> Stage:
         ratio = sc["ratio"]
         stats = sc["stats"]
         wins = sc["wins"]
-        lines = ["# Idea 211: many copies of one mesh, batched shared cache (gate: shared_async against shared, live and "
-                 "tables_168 at every scene size)", ""]
+        lines = ["# Idea 211: many copies of one mesh, batched shared cache (gate: shared_batch against shared, live and "
+                 "tables_168 at every scene size; shared_async reported)", ""]
         lines.append(f"Gate verdict: {result.verdict} ({result.detail}).")
         lines.append("")
-        lines.append("## Gate baselines (shared_async frame time over the baseline; median over paths; 95 % bootstrap upper end)")
+        lines.append("## Gate baselines (shared_batch frame time over the baseline; median over paths; 95 % bootstrap upper end)")
         lines.append("")
         for base, label in (("shared", "shared (idea 209's cache, one dispatch per answer)"),
                             ("live", "live (the faster of live_frustum and live_hiz per scene size)"),
@@ -668,11 +688,11 @@ def summary_stage() -> Stage:
         lines.append("- The gated live baseline is the faster of live_frustum and live_hiz per scene size (pooled median frame "
                      "time of this run): " + ", ".join(f"{s}: {picks[s]}" for s in SIZES if s in picks) + ".")
         lines.append("")
-        lines.append("## Reported (never gated; same runs; shared_async frame time over the arm)")
+        lines.append("## Reported (never gated; same runs; shared_batch frame time over the arm, and shared_async over the arm)")
         lines.append("")
         for base, label in (("whole", "draw_all (every copy drawn whole)"), ("live_frustum", "live_frustum"),
                             ("live_hiz", "live_hiz"), ("per_copy", "per_copy (one cache per copy)"),
-                            ("shared_batch_sync", "shared_batch_sync (the same batch, read back in its frame)")):
+                            ("shared_async", "shared_async (fence and polling; copies drawn whole while an answer is in flight)")):
             txt = []
             for size in SIZES:
                 r = ratio.get(size, {}).get(base)
@@ -680,11 +700,11 @@ def summary_stage() -> Stage:
                     txt.append(f"{size}: ratio {r['median']:.3f}, CI upper {r['ci_hi']:.3f}")
             lines.append(f"- against {label}: " + ("; ".join(txt) if txt else "no data") + ".")
         lines.append("")
-        lines.append("## Per-path wins of shared_async (counted from the raw timing rows; paths compared, worst path ratio)")
+        lines.append("## Per-path wins of shared_batch (counted from the raw timing rows; paths compared, worst path ratio)")
         lines.append("")
         for base, label in (("shared", "shared"), ("live", "live (the faster of the two live arms per size)"),
                             ("tables_168", "tables_168"), ("whole", "draw_all (whole)"), ("per_copy", "per_copy"),
-                            ("shared_batch_sync", "shared_batch_sync")):
+                            ("shared_async", "shared_async (reported arm)")):
             w = wins.get(base, {})
             txt = []
             for size in SIZES:
@@ -693,7 +713,9 @@ def summary_stage() -> Stage:
                                f"{_n(w[size]['worst_ratio'])}")
             lines.append(f"- against {label}: " + ("; ".join(txt) if txt else "no data") + ".")
         lines.append("")
-        lines.append("## 99th percentile frame time per arm (microseconds; over the timed rounds' sample means, all paths and seeds)")
+        lines.append("## 99th percentile of the per-frame host time (microseconds; every timed frame of the profile rows, all paths "
+                     "and seeds: decide + batch + list + draw). GPU time is not per frame (one query per sample), so it has no 99th "
+                     "percentile here.")
         lines.append("")
         for size in SIZES:
             tl = sc.get("tails", {}).get(size, {})
@@ -702,7 +724,7 @@ def summary_stage() -> Stage:
         lines.append("## Batch arms per frame (medians over runs; shared_async copies drawn whole while an answer is in flight)")
         lines.append("")
         for size in SIZES:
-            for arm in ("shared_async", "shared_batch_sync"):
+            for arm in ("shared_batch", "shared_async"):
                 s = stats.get(size, {}).get(arm)
                 if not s:
                     lines.append(f"- {size} {arm}: no statistics.")
@@ -732,14 +754,15 @@ def summary_stage() -> Stage:
             tot = v["decide"] + v["submit"]
             if tot > 0:
                 lines.append(f"- {k}: decide {_pct(v['decide'] / tot, 1)}, answers (batch) {_pct(v.get('batch', 0.0) / tot, 1)}, "
-                             f"draw {_pct(v.get('draw', 0.0) / tot, 1)}; GPU per frame {v['gpu']:.0f} ns (the GPU timer spans "
-                             "the sample; there is no GPU split per answer).")
+                             f"list (arrivals) {_pct(v.get('list', 0.0) / tot, 1)}, draw {_pct(v.get('draw', 0.0) / tot, 1)}; "
+                             f"answers per frame (median) {_n(v.get('answers'))}; GPU per frame {v['gpu']:.0f} ns (the GPU timer "
+                             "spans the sample; there is no GPU split per answer).")
         for k, v in sorted(sc.get("cold", {}).items()):
             lines.append(f"- cold pass (empty caches at the first frame), {k}: frame {v:.0f} ns median.")
         lines.append("- Method: frame = max(GPU, decide + submit) for the cache and batch arms; the other arms keep "
                      "max(GPU, submit) + decide. The gated numbers use primed caches (--prime-frames 64): the frames before each "
                      "sample are replayed untimed. The cold pass is reported for shared and per_copy.")
-        lines.append("- Network: shared answers one dispatch each; shared_batch_sync and shared_async answer the frame's ranked "
+        lines.append("- Network: shared answers one dispatch each; shared_batch and shared_async answer the frame's ranked "
                      "misses (at most 16) in one batched dispatch per mesh, on the GPU. There is no CPU inference arm (owner rule).")
         lines.append("")
         lines.append("## Holes by distance band (wrongly hidden pixels over visible pixels, weighted by screen pixels; reported only)")
@@ -749,11 +772,11 @@ def summary_stage() -> Stage:
                 txt = ", ".join(f"{b} {_pct(v['hidden_px'] / v['visible_px'] if v['visible_px'] else None)}"
                                 for b, v in bands.items())
                 lines.append(f"- {key} {arm}: {txt}.")
-        lines.append("- shared_async and shared_batch_sync: holes not measured for the batch arms in this build (the holes pass "
-                     "covers shared only). tables_168: holes not measured.")
+        lines.append("- HOLES: hole counts for the batch arms (shared_batch, shared_async, shared_batch_b4) are NOT MEASURED in this "
+                     "build (the holes pass covers shared only). tables_168: hole counts not measured either.")
         lines.append("")
         for size in SIZES:
-            for arm in ("shared", "shared_async"):
+            for arm in ("shared", "shared_batch"):
                 tp = sc["parts"].get(f"{size}|{arm}")
                 if tp:
                     tot = tp["decide"] + tp["submit"]
@@ -816,7 +839,7 @@ def summary_stage() -> Stage:
         nets = ctx.out["source"]["networks"]
         ctx.out["prediction_provenance"] = [{"network": str(nets[s]), "model_sha256": str(v)}
                                             for s, v in sorted(ctx.out["source"]["network_sha256"].items(), key=lambda kv: str(kv[0]))]
-        return ctx.decide_gate(result, report=_rel(ctx, md), note="gate: shared_async against shared, live and tables_168 at every scene size")
+        return ctx.decide_gate(result, report=_rel(ctx, md), note="gate: shared_batch against shared, live and tables_168 at every scene size")
     return Stage("summary", guarded(fn, "summary"), "summary.md and summary.json; the GateSpec decision (full run only)")
 
 

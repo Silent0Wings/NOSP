@@ -37,8 +37,8 @@ def test_gate_baselines_are_shared_live_and_tables_168_in_flow_and_config():
     assert '"baselines": ["shared", "live", "tables_168"]' in FLOW_TEXT
     assert 'criteria=tuple(Criterion(m, "<", float(PROPOSED_GATE["limit"])) for m in B.gate_metric_names(GATE_BASES))' in FLOW_TEXT
     assert '"limit": 1.0' in FLOW_TEXT
-    assert CFG["gated_arm"] == "shared_async"
-    assert '"gated_arm": "shared_async"' in FLOW_TEXT
+    assert CFG["gated_arm"] == "shared_batch"
+    assert '"gated_arm": "shared_batch"' in FLOW_TEXT
 
 
 def test_gate_row_helper_is_used_and_no_decide_call_is_in_the_flow():
@@ -88,7 +88,7 @@ def test_stage_names_and_timeouts_are_at_least_twice_the_estimates():
 def test_source_stage_refuses_empty_pins_and_lists_them():
     body = FLOW_TEXT[FLOW_TEXT.index("def source_stage"):FLOW_TEXT.index("def tool_stage")]
     assert "_unpinned()" in body and "raise Incomplete" in body and "pin(s) empty" in body
-    assert 'SRC_PINS: Dict[str, str] = {name: "" for name in source_pin_names()}' in FLOW_TEXT
+    assert 'SRC_PINS: Dict[str, str] = {name: str(_SRC_PIN_VALUES.get(name, "")) for name in source_pin_names()}' in FLOW_TEXT
     assert "retrain" not in body and "export" not in body
 
 
@@ -114,7 +114,7 @@ def test_idea_209_outputs_are_pinned_empty_in_the_flow_and_read_only():
 
 def test_timed_arms_are_the_tool_names_and_the_batch_arms_are_timed():
     expect = {"draw_all", "draw_all_b", "obj_frustum", "obj_frustum_b", "obj_frustum_pyr", "shared", "per_copy",
-              "tables_168", "shared_batch_sync", "shared_async"}
+              "tables_168", "shared_batch", "shared_async", "shared_b4", "shared_batch_b4"}
     assert set(CFG["timed_arms_built"]) == expect
     assert "shared_fixed2" not in CFG["timed_arms_built"] and "shared_old_net" not in CFG["timed_arms_built"]
 
@@ -141,7 +141,7 @@ def test_parity_stage_runs_the_batch_rule_and_the_shared_replay():
     body = FLOW_TEXT[FLOW_TEXT.index("def parity_stage"):FLOW_TEXT.index("def timing_stage")]
     assert "--parity-out" in body and "--parity-frames" in body
     assert "B.parity_verdict(" in body and "TC.timed_replay(" in body
-    assert "shared,shared_batch_sync,shared_async" in FLOW_TEXT
+    assert "shared,shared_batch,shared_async" in FLOW_TEXT
 
 
 def test_wins_are_counted_from_the_raw_rows_not_the_old_summary_line():

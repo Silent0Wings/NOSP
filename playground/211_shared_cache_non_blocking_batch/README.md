@@ -42,7 +42,7 @@ Idea 209 found that a shared cache of hide masks beats drawing every copy whole,
 scenes of many copies of one mesh. In 209 each cache miss was answered by its own GPU dispatch. This idea sends the frame's
 misses in one batched dispatch per mesh, in two variants:
 
-- `shared_batch_sync`: the frame's ranked misses (at most 16) are evaluated in one batch and read back in the same frame.
+- `shared_batch`: the frame's ranked misses (at most 16) are evaluated in one batch and read back in the same frame.
 - `shared_async`: the same batch, not read back in its frame. A fence and polling pick up the answer later (never a wait).
   A key in flight is not requested again. A ring of 4 batches. Copies are drawn whole until their answer arrives.
 
@@ -64,7 +64,7 @@ owner confirms it by multiple choice before the full run. The pins of the tool a
 1. `source`: the pins (an empty pin stops the run INCOMPLETE); idea 209's run-2 scenes, paths and networks, read only.
 2. `tool`: the tool at its pin; `batch_selfcheck` and `shared_selfcheck` must print `failures=0`.
 3. `parity`: per scene, one path. The tool's counts for `shared` against the Python replay (every frame). The batch rule:
-   every rechecked `shared_async` answer agrees with its hash, and `shared_batch_sync` is the same sequence as `shared`.
+   every rechecked `shared_async` answer agrees with its hash, and `shared_batch` is the same sequence as `shared`.
 4. `timing`: per run (scene, camera path, model seed), all arms in shuffled rounds; the power plan must read Turbo before
    and after.
 5. `score`: frame-time ratios per path, a 95 % bootstrap over paths, the worst of the 3 model seeds, the A/A control,

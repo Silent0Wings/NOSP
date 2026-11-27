@@ -1,10 +1,10 @@
 #pragma once
-// ---- Idea 211: the shared cache's answers as ONE batched GPU call per frame (shared_batch_sync, shared_async).
+// ---- Idea 211: the shared cache's answers as ONE batched GPU call per frame (shared_batch, shared_async).
 // Included by nosp_x211_many_copies.cpp after x211_shared.hpp. The key, the validity ball, the held and table lookups and
 // the ranking are idea 209's (SharedKeyOf, SharedInside, SharedBindNet, the screen order); only the timing of the answers
 // is new.
 //
-//  * shared_batch_sync: the frame's ranked misses (at most kBatchMax, a batch per mesh present) are evaluated by one compute
+//  * shared_batch: the frame's ranked misses (at most kBatchMax, a batch per mesh present) are evaluated by one compute
 //    dispatch per mesh (cull.comp with BATCH: gl_WorkGroupID.y is the pose), and read back IN THE FRAME (glGetBufferSubData
 //    of the counts waits for the GPU). The answers are usable by this frame's copies, as in 209.
 //  * shared_async: the same dispatch, not read back in its frame. A fence (glFenceSync) follows it. At the start of each
@@ -26,7 +26,7 @@ constexpr std::size_t kBatchRing = 4;     // batches in flight (shared_async)
 /// GL buffers of one batch of one mesh: the lists (20 bytes per part and slot), the counts (one word per slot), the poses.
 struct BatchBufs {
     GLuint cmd = 0, counter = 0, pose = 0;
-    std::uint32_t mesh = 0;
+    std::uint32_t mesh = 0, cap = 0;  // cap: the slots the buffers hold (a power of two, at least the batch's entries)
 };
 
 /// One answer: its pose (object-frame eye and forward), its key and validity ball, and where its list is.
@@ -50,7 +50,7 @@ struct BatchPending {
 /// arrivals of the async arm, draw) and the frame's in-flight and arrived batch counts.
 struct BatchTimes {
     double decide = 0.0, batch = 0.0, list = 0.0, draw = 0.0;
-    std::uint32_t inflight = 0, arrived = 0;
+    std::uint32_t inflight = 0, arrived = 0, answers = 0;  // answers: the answers issued in this frame
 };
 
 /// Per frame: the kept copies, hits, misses, answers issued (pairs), copies served by an answer, copies drawn whole,
@@ -68,8 +68,9 @@ struct BatchParityRow {
 };
 
 struct BatchState {
-    bool async = false;        // shared_async (true) or shared_batch_sync (false)
-    bool recordParity = false; // the parity pass: every adopted answer is recorded
+    bool async = false;        // shared_async (true) or shared_batch (false)
+    bool recordParity = false; // the parity pass: every adopted answer is recorded, and counts are read back
+    std::uint32_t budget = kBatchMax;  // answers per frame (16; the shared_batch_b4 diagnostic arm uses 4)
     SharedZone zone;
     std::uint64_t frame = 0;   // frames since the last reset
     std::vector<std::map<std::uint64_t, BatchEntry*>> tables;  // table entry per key, one table per mesh
@@ -135,29 +136,32 @@ bool BatchMayIssue(std::size_t inflightNow) { return inflightNow < kBatchRing; }
 // ---- GL side ----------------------------------------------------------------------------------------------------
 
 /// A batch buffer of a mesh: a free one of that mesh, else a new one (lists of kBatchMax slices of the mesh's parts).
-BatchBufs* BatchAcquire(BatchState& st, std::uint32_t mesh, std::uint32_t parts) {
+BatchBufs* BatchAcquire(BatchState& st, std::uint32_t mesh, std::uint32_t parts, std::uint32_t slots) {
+    std::uint32_t cap = 1;  // the smallest power of two that holds the batch: a 1-pose batch gets 1-slot buffers
+    while (cap < slots) cap *= 2;
     for (std::size_t i = 0; i < st.freeBufs.size(); ++i) {
-        if (st.freeBufs[i]->mesh != mesh) continue;
+        if (st.freeBufs[i]->mesh != mesh || st.freeBufs[i]->cap != cap) continue;
         BatchBufs* b = st.freeBufs[i];
         st.freeBufs.erase(st.freeBufs.begin() + static_cast<std::ptrdiff_t>(i));
         return b;
     }
     auto up = std::make_unique<BatchBufs>();
     up->mesh = mesh;
-    up->cmd = MakeBuffer(kStorageBuffer, std::size_t{ 20 } * parts * kBatchMax, nullptr);
-    up->counter = MakeBuffer(kStorageBuffer, std::size_t{ 4 } * kBatchMax, nullptr);
-    up->pose = MakeBuffer(kStorageBuffer, std::size_t{ 32 } * kBatchMax, nullptr);
+    up->cap = cap;
+    up->cmd = MakeBuffer(kStorageBuffer, std::size_t{ 20 } * parts * cap, nullptr);
+    up->counter = MakeBuffer(kStorageBuffer, std::size_t{ 4 } * cap, nullptr);
+    up->pose = MakeBuffer(kStorageBuffer, std::size_t{ 32 } * cap, nullptr);
     st.allBufs.push_back(std::move(up));
     return st.allBufs.back().get();
 }
 
 /// One batched dispatch of the mesh's network cull over the poses of `entries` (slot i = entries[i]): the counts cleared,
 /// the poses uploaded, one dispatch with one work-group row per pose, and a barrier before any read or draw of the lists.
-void BatchSubmit(const MeshList& meshes, BatchBufs* b, const std::vector<BatchEntry>& entries) {
+void BatchSubmit(const MeshList& meshes, BatchBufs* b, const std::vector<BatchEntry>& entries, bool readBack) {
     const PartMesh& m = *meshes[b->mesh];
     const std::uint32_t parts = m.sc->partCount;
     const std::size_t n = entries.size();
-    if (n == 0 || n > kBatchMax) Fail("batch: between 1 and 16 poses");
+    if (n == 0 || n > b->cap) Fail("batch: more poses than the buffers hold");
     if (m.nets.empty()) Fail("shared_batch needs the mesh's network (the 10th token of the mesh line)");
     const std::vector<float> words = BatchPoseWords(entries);
     gl.BindBuffer(kStorageBuffer, b->pose);
@@ -172,7 +176,9 @@ void BatchSubmit(const MeshList& meshes, BatchBufs* b, const std::vector<BatchEn
     gl.BindBufferBase(kStorageBuffer, 2, b->counter);
     gl.BindBufferBase(kStorageBuffer, 9, b->pose);
     gl.DispatchCompute((parts + 63) / 64, static_cast<GLuint>(n), 1);
-    gl.MemoryBarrier(kStorageBarrier | kCommandBarrier);
+    // The buffer-update bit is added only where a read-back of the counts follows (the parity and recheck paths).
+    constexpr GLbitfield kBufferUpdateBarrier = 0x200;  // GL_BUFFER_UPDATE_BARRIER_BIT
+    gl.MemoryBarrier(kStorageBarrier | kCommandBarrier | (readBack ? kBufferUpdateBarrier : 0u));
 }
 
 /// The sorted part set of one list: its count word at cntOff of counter, its commands at cmdOff of cmd (20 bytes each,
@@ -195,19 +201,23 @@ std::uint64_t PartSetHash(GLuint cmd, std::size_t cmdOff, GLuint counter, std::s
 }
 
 /// Adopts a batch whose GL work is complete: reads its counts (one per slot) and makes one pool entry per pose. The caller
-/// puts them in the tables (shared_async: before the frame's lookups; shared_batch_sync: after them).
+/// puts them in the tables (shared_async: before the frame's lookups; shared_batch: after them).
+/// readCounts: the counts are read back (the parity pass only). The timed path never reads them: its draws use the GPU
+/// count buffers, as 209's shared arm does; `listed` stays 0 there.
 std::vector<BatchEntry*> BatchAdopt(BatchState& st, const std::vector<BatchEntry>& entries, BatchBufs* b, std::uint64_t issued,
-                                    std::uint64_t frame, const MeshList& meshes) {
+                                    std::uint64_t frame, const MeshList& meshes, bool readCounts) {
     const std::size_t n = entries.size();
     std::vector<std::uint32_t> lens(n, 0);
-    gl.BindBuffer(kStorageBuffer, b->counter);
-    gl.GetBufferSubData(kStorageBuffer, 0, static_cast<GLsizeiptr>(4 * n), lens.data());
+    if (readCounts) {
+        gl.BindBuffer(kStorageBuffer, b->counter);
+        gl.GetBufferSubData(kStorageBuffer, 0, static_cast<GLsizeiptr>(4 * n), lens.data());
+    }
     std::vector<BatchEntry*> out;
     out.reserve(n);
     for (std::size_t i = 0; i < n; ++i) {
         auto up = std::make_unique<BatchEntry>(entries[i]);
         up->buf = b;
-        up->listed = std::min(lens[i], meshes[entries[i].mesh]->sc->partCount);
+        up->listed = readCounts ? std::min(lens[i], meshes[entries[i].mesh]->sc->partCount) : 0u;
         BatchEntry* e = up.get();
         st.pool.push_back(std::move(up));
         out.push_back(e);
@@ -241,7 +251,7 @@ std::uint32_t BatchArrive(BatchState& st, const MeshList& meshes, std::uint64_t 
             ++i;
             continue;
         }
-        const std::vector<BatchEntry*> got = BatchAdopt(st, p.entries, p.buf, p.issued, frame, meshes);
+        const std::vector<BatchEntry*> got = BatchAdopt(st, p.entries, p.buf, p.issued, frame, meshes, st.recordParity);
         for (BatchEntry* e : got) {
             st.tables[e->mesh][e->key] = e;
             st.pendingKeys.erase(std::make_pair(e->mesh, e->key));
@@ -288,10 +298,11 @@ void BatchRelease(BatchState& st) {
     st.freeBufs.clear();
 }
 
-/// Bytes of the adopted lists (20 bytes per listed part and a count word), summed over the pool.
-std::uint64_t BatchBytes(const BatchState& st) {
+/// Bytes of the stored command slots of the adopted answers (20 bytes per part of the mesh and a count word each): the
+/// slots are reserved, not counted, on the timed path (no read-back), so this is the reserved size.
+std::uint64_t BatchBytes(const BatchState& st, const MeshList& meshes) {
     std::uint64_t bytes = 0;
-    for (const auto& e : st.pool) bytes += std::uint64_t{ 20 } * e->listed + 4;
+    for (const auto& e : st.pool) bytes += std::uint64_t{ 20 } * meshes[e->mesh]->sc->partCount + 4;
     return bytes;
 }
 
@@ -393,7 +404,7 @@ BatchCounts BatchFrame(BatchState& st, const SceneRig& rig, const MeshList& mesh
         if (pairs[a].screen != pairs[b].screen) return pairs[a].screen > pairs[b].screen;
         return pairs[a].copy < pairs[b].copy;
     });
-    const std::size_t nAns = std::min<std::size_t>(pairs.size(), static_cast<std::size_t>(kBatchMax));
+    const std::size_t nAns = std::min<std::size_t>(pairs.size(), static_cast<std::size_t>(st.budget));
     std::vector<std::uint32_t> meshOfRank(nAns);
     for (std::size_t j = 0; j < nAns; ++j) meshOfRank[j] = pairs[order[j]].mesh;
     const auto groups = BatchGroups(meshOfRank, nAns);
@@ -420,12 +431,13 @@ BatchCounts BatchFrame(BatchState& st, const SceneRig& rig, const MeshList& mesh
             entries.push_back(e);
             members.push_back(pi);
         }
-        BatchBufs* b = BatchAcquire(st, mesh, meshes[mesh]->sc->partCount);
-        BatchSubmit(meshes, b, entries);
+        BatchBufs* b = BatchAcquire(st, mesh, meshes[mesh]->sc->partCount, static_cast<std::uint32_t>(entries.size()));
+        BatchSubmit(meshes, b, entries, st.recordParity);
         c.batches++;
         if (st.async) {
             BatchPending pend;
             pend.fence = gl.FenceSync(kSyncGpuCommandsComplete, 0);
+            gl.Flush();  // the fence's commands reach the GPU now, not at some later point
             pend.buf = b;
             pend.issued = frame;
             pend.entries = entries;
@@ -434,7 +446,7 @@ BatchCounts BatchFrame(BatchState& st, const SceneRig& rig, const MeshList& mesh
             c.answered += entries.size();
         } else {
             // Read back in this frame: the counts (the wait for the GPU is here, inside the frame).
-            const std::vector<BatchEntry*> got = BatchAdopt(st, entries, b, frame, frame, meshes);
+            const std::vector<BatchEntry*> got = BatchAdopt(st, entries, b, frame, frame, meshes, st.recordParity);
             for (std::size_t i = 0; i < got.size(); ++i) pairs[members[i]].fresh = got[i];
             c.answered += got.size();
         }
@@ -484,6 +496,7 @@ BatchCounts BatchFrame(BatchState& st, const SceneRig& rig, const MeshList& mesh
     t.draw += sec(t0, Clock::now());
     t.inflight = static_cast<std::uint32_t>(c.inflight);
     t.arrived = static_cast<std::uint32_t>(c.arrived);
+    t.answers = static_cast<std::uint32_t>(c.answered);
     return c;
 }
 
@@ -497,8 +510,8 @@ std::uint64_t BatchRecheck(BatchState& st, const MeshList& meshes, std::uint32_t
     e.owner = mesh;
     e.slot = 0;
     const std::vector<BatchEntry> one{ e };
-    BatchBufs* b = BatchAcquire(st, mesh, meshes[mesh]->sc->partCount);
-    BatchSubmit(meshes, b, one);
+    BatchBufs* b = BatchAcquire(st, mesh, meshes[mesh]->sc->partCount, 1);
+    BatchSubmit(meshes, b, one, true);  // parity only: the counts are read back right below
     std::uint32_t listed = 0;
     const std::uint64_t h = PartSetHash(b->cmd, 0, b->counter, 0, meshes[mesh]->sc->partCount, listed);
     st.freeBufs.push_back(b);  // no entry uses it

@@ -2747,7 +2747,7 @@ std::uint32_t ReadDrawnList(const Arm& a, const Scene& sc, std::vector<std::uint
 }
 
 #include "x211_shared.hpp"  // the shared and per-copy caches (idea 209)
-#include "x211_batch.hpp"   // idea 211: the shared cache's answers as one batched call (shared_batch_sync, shared_async)
+#include "x211_batch.hpp"   // idea 211: the shared cache's answers as one batched call (shared_batch, shared_async)
 
 // ---- idea 209, arm tables_168: winner 168's stored tables, ported (winning_ideas/168_scene_stored_tables, nosp_x168_scene_stored_tables.cpp) ----
 //
@@ -2961,7 +2961,7 @@ int RunScene(const Args& a, const Window& win) {
     const auto tStart = std::chrono::steady_clock::now();
     static const std::set<std::string> known = { "draw_all", "draw_all_b", "obj_frustum", "obj_frustum_b", "obj_frustum_pyr", "v3",
                                                  "v2", "onion4", "shared", "per_copy", "shared_fixed2", "shared_old_net", "tables_168",
-                                                 "shared_batch_sync", "shared_async" };
+                                                 "shared_batch", "shared_async", "shared_b4", "shared_batch_b4" };
     const SceneDesc desc = ReadSceneFile(a.Str("scene"));
     const std::vector<std::array<float, 6>> path = ReadScenePath(a.Str("path"));
     const int frames = static_cast<int>(a.Need("frames"));
@@ -3004,9 +3004,9 @@ int RunScene(const Args& a, const Window& win) {
     const Settings base = ReadSettings(a);
     auto isCache = [](const std::string& name) { return name == "v3" || name == "v2" || name == "onion4"; };
     auto isShared = [](const std::string& name) {
-        return name == "shared" || name == "per_copy" || name == "shared_fixed2" || name == "shared_old_net";
+        return name == "shared" || name == "per_copy" || name == "shared_fixed2" || name == "shared_old_net" || name == "shared_b4";
     };
-    auto isBatch = [](const std::string& name) { return name == "shared_batch_sync" || name == "shared_async"; };
+    auto isBatch = [](const std::string& name) { return name == "shared_batch" || name == "shared_async" || name == "shared_batch_b4"; };
     MeshList meshes;
     std::vector<Settings> meshSettings;
     if (std::any_of(arms.begin(), arms.end(), [&](const std::string& n) {
@@ -3055,6 +3055,7 @@ int RunScene(const Args& a, const Window& win) {
         shs.perCopy = name == "per_copy";
         if (name == "shared_fixed2") { shs.zone.p = 0.0; shs.zone.zmax = 2.0; }
         if (name == "shared_old_net") shs.netIndex = 1;  // idea 149's original network (the mesh table's 10th token)
+        if (name == "shared_b4") shs.budget = 4;  // idea 211 diagnostic: 209's shared arm with a budget of 4 answers per frame
         shs.tables.resize(shs.perCopy ? rig.objects.size() : meshes.size());
         shs.held.assign(rig.objects.size(), nullptr);
         for (const SceneObject& o : rig.objects) shs.tfs.push_back(AffineFromModel(o.model));
@@ -3070,6 +3071,7 @@ int RunScene(const Args& a, const Window& win) {
         if (!isBatch(name)) continue;
         BatchState bs;
         bs.async = name == "shared_async";
+        bs.budget = name == "shared_batch_b4" ? 4u : kBatchMax;  // idea 211 diagnostic: 4 answers per frame
         bs.tables.resize(meshes.size());
         bs.held.assign(rig.objects.size(), nullptr);
         for (const SceneObject& o : rig.objects) bs.tfs.push_back(AffineFromModel(o.model));
@@ -3148,7 +3150,7 @@ int RunScene(const Args& a, const Window& win) {
                     profRows.push_back(std::to_string(round) + "," + (round < warmup ? "warm" : "timed") + "," + arm + "," +
                                        std::to_string(i) + "," + std::to_string(pt.decide * 1.0e9) + "," +
                                        std::to_string(pt.batch * 1.0e9) + "," + std::to_string(pt.list * 1.0e9) + "," +
-                                       std::to_string(pt.draw * 1.0e9) + ",0,0");
+                                       std::to_string(pt.draw * 1.0e9) + ",0,0," + std::to_string(pt.answers));
                 }
             } else if (isBatch(arm)) {
                 // Idea 211: the batched arms. Untimed: empty caches and the ring, the frames before the sample replayed. Timed:
@@ -3156,6 +3158,7 @@ int RunScene(const Args& a, const Window& win) {
                 BatchState& bs = batch[arm];
                 BatchReset(bs);
                 BatchPrime(bs, rig, meshes, path, start, primeFrames, width, height);
+                gl.Finish();  // untimed: the priming's GPU work is finished before the first timed frame
                 std::vector<BatchTimes> per(static_cast<std::size_t>(frames));
                 rig.BeginFrame();
                 gl.BeginQuery(kTimeElapsed, q);
@@ -3175,7 +3178,7 @@ int RunScene(const Args& a, const Window& win) {
                                        std::to_string(i) + "," + std::to_string(pt.decide * 1.0e9) + "," +
                                        std::to_string(pt.batch * 1.0e9) + "," + std::to_string(pt.list * 1.0e9) + "," +
                                        std::to_string(pt.draw * 1.0e9) + "," + std::to_string(pt.inflight) + "," +
-                                       std::to_string(pt.arrived));
+                                       std::to_string(pt.arrived) + "," + std::to_string(pt.answers));
                 }
             } else if (arm == "tables_168") {
                 // The same timing as the cache arms: decide before the GPU timer, then max(GPU, submit) + decide.
@@ -3276,7 +3279,7 @@ int RunScene(const Args& a, const Window& win) {
         std::ofstream prof(a.Str("out") + ".profile.csv");
         // Idea 211: list_ns is the arrivals of shared_async (0 for the other arms); inflight and arrived are its batch counts
         // (0 for the arms without batches).
-        prof << "round,phase,arm,frame,decide_ns,batch_ns,list_ns,draw_ns,inflight,arrived\n";
+        prof << "round,phase,arm,frame,decide_ns,batch_ns,list_ns,draw_ns,inflight,arrived,answers\n";
         for (const std::string& r : profRows) prof << r << "\n";
     }
 
@@ -3312,7 +3315,7 @@ int RunScene(const Args& a, const Window& win) {
                 tot.arrived += cc.arrived;
                 inflightSum += static_cast<double>(cc.inflight);
             }
-            const std::uint64_t bytesEnd = BatchBytes(bs);
+            const std::uint64_t bytesEnd = BatchBytes(bs, meshes);
             const std::size_t entriesEnd = bs.pool.size();
             BatchDrain(bs);
             const double nf = frames;
@@ -3541,7 +3544,7 @@ int RunScene(const Args& a, const Window& win) {
         if (!ho) Fail("write failed: " + a.Str("holes-out"));
     }
     // Idea 211, untimed parity pass (--parity-out): from empty caches over the first parity-frames frames, every answer of
-    // shared (209), shared_batch_sync and shared_async with its key, pose, listed parts and the hash of its sorted part set.
+    // shared (209), shared_batch and shared_async with its key, pose, listed parts and the hash of its sorted part set.
     // shared_async's answers also get a recheck: the same pose through the batch path, read back at once (up to 64 rows).
     if (a.Has("parity-out")) {
         std::ofstream pa(a.Str("parity-out"));

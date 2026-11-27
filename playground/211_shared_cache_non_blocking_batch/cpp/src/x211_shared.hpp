@@ -32,6 +32,7 @@ struct SharedEntry {
 /// not used by this arm (kept for the profile's columns) and stays 0.
 struct SharedTimes {
     double decide = 0.0, batch = 0.0, list = 0.0, draw = 0.0;
+    std::uint32_t answers = 0;  // idea 211: the answers issued in the frame (the profile's answers column)
 };
 
 struct SharedCounts {
@@ -266,6 +267,7 @@ SharedCounts SharedFrame(SharedState& st, const SceneRig& rig, const MeshList& m
         return pairs[a].copy < pairs[b].copy;
     });
     const std::size_t nAns = std::min<std::size_t>(pairs.size(), static_cast<std::size_t>(st.budget));
+    t.answers = static_cast<std::uint32_t>(nAns);
     t.decide += sec(t0, Clock::now());
 
     // The answers: one cull dispatch each, all before any read-back. Each answer is a new pool entry.

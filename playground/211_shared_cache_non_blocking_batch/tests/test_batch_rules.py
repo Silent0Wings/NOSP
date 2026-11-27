@@ -139,21 +139,21 @@ def _p(arm, frame, owner, key, eye, h, check="-1", listed=3):
 
 def test_parity_passes_when_batch_rows_match_shared_rows_and_a_recheck_agrees():
     text = _parity_text(_p("shared", 0, -1, 7, (1, 2, 3), 77), _p("shared", 1, -1, 8, (4, 5, 6), 88),
-                        _p("shared_batch_sync", 0, -1, 7, (1, 2, 3), 77), _p("shared_batch_sync", 1, -1, 8, (4, 5, 6), 88),
+                        _p("shared_batch", 0, -1, 7, (1, 2, 3), 77), _p("shared_batch", 1, -1, 8, (4, 5, 6), 88),
                         _p("shared_async", 0, -1, 7, (1, 2, 3), 77, check="77"),
                         _p("shared_async", 1, -1, 8, (4, 5, 6), 88, check="-1"))
     assert B.parity_verdict(B.read_parity(text)) == ("PASS", [])
 
 
 def test_parity_fails_when_a_recheck_disagrees_with_its_hash():
-    text = _parity_text(_p("shared", 0, -1, 7, (1, 2, 3), 77), _p("shared_batch_sync", 0, -1, 7, (1, 2, 3), 77),
+    text = _parity_text(_p("shared", 0, -1, 7, (1, 2, 3), 77), _p("shared_batch", 0, -1, 7, (1, 2, 3), 77),
                         _p("shared_async", 0, -1, 7, (1, 2, 3), 77, check="78"))
     verdict, problems = B.parity_verdict(B.read_parity(text))
     assert verdict == "FAIL" and "recheck 78" in problems[0]
 
 
 def test_parity_fails_when_a_batch_row_has_no_shared_row_with_the_same_eye_and_hash():
-    text = _parity_text(_p("shared", 0, -1, 7, (1, 2, 3), 77), _p("shared_batch_sync", 0, -1, 7, (1, 2, 3.5), 77),
+    text = _parity_text(_p("shared", 0, -1, 7, (1, 2, 3), 77), _p("shared_batch", 0, -1, 7, (1, 2, 3.5), 77),
                         _p("shared_async", 0, -1, 7, (1, 2, 3), 77, check="77"))
     verdict, problems = B.parity_verdict(B.read_parity(text))
     assert verdict == "FAIL" and "no matching shared row" in problems[0]
@@ -161,14 +161,14 @@ def test_parity_fails_when_a_batch_row_has_no_shared_row_with_the_same_eye_and_h
 
 def test_parity_fails_when_the_batch_and_shared_row_counts_differ():
     text = _parity_text(_p("shared", 0, -1, 7, (1, 2, 3), 77), _p("shared", 1, -1, 8, (4, 5, 6), 88),
-                        _p("shared_batch_sync", 0, -1, 7, (1, 2, 3), 77),
+                        _p("shared_batch", 0, -1, 7, (1, 2, 3), 77),
                         _p("shared_async", 0, -1, 7, (1, 2, 3), 77, check="77"))
     verdict, problems = B.parity_verdict(B.read_parity(text))
     assert verdict == "FAIL" and any("has 1 rows, shared has 2" in p for p in problems)
 
 
 def test_parity_is_incomplete_when_no_async_row_was_rechecked():
-    text = _parity_text(_p("shared", 0, -1, 7, (1, 2, 3), 77), _p("shared_batch_sync", 0, -1, 7, (1, 2, 3), 77),
+    text = _parity_text(_p("shared", 0, -1, 7, (1, 2, 3), 77), _p("shared_batch", 0, -1, 7, (1, 2, 3), 77),
                         _p("shared_async", 0, -1, 7, (1, 2, 3), 77, check="-1"))
     verdict, problems = B.parity_verdict(B.read_parity(text))
     assert verdict == "INCOMPLETE" and problems
