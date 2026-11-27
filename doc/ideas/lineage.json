@@ -8,10 +8,10 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 200,
+  "ideas": 201,
   "roots": 51,
-  "variant_edges": 181,
-  "builds_on_edges": 123
+  "variant_edges": 182,
+  "builds_on_edges": 126
  },
  "roots": [
   "01_axis_split_model1",
@@ -4534,6 +4534,32 @@
    "backlog": [
     "idea-212-batch-mean-frame-gate"
    ],
+   "children": [
+    "213_batched_cache_mixed_scenes"
+   ]
+  },
+  {
+   "id": "213_batched_cache_mixed_scenes",
+   "number": 213,
+   "family": "culling",
+   "summary": "Winner 212's batched shared hide-mask cache timed on scenes with several different meshes (160 and 640 objects), with the two mixed-scene faults of decision 324 fixed. Ideas 209, 211 and 212 were gated on scenes with copies of one mesh.",
+   "parent": "212_batched_cache_mean_frame",
+   "parent_source": "one_line",
+   "parents": [
+    "212_batched_cache_mean_frame"
+   ],
+   "builds_on": [
+    "209_many_copies_shared_cache_timed",
+    "211_shared_cache_non_blocking_batch",
+    "168_scene_stored_tables"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_212_batched_cache_mean_frame.md"
+   ],
+   "backlog": [
+    "idea-212-mixed-scene"
+   ],
    "children": []
   }
  ],
@@ -6057,6 +6083,26 @@
    "from": "168_scene_stored_tables",
    "to": "212_batched_cache_mean_frame",
    "kind": "variant"
+  },
+  {
+   "from": "212_batched_cache_mean_frame",
+   "to": "213_batched_cache_mixed_scenes",
+   "kind": "variant"
+  },
+  {
+   "from": "209_many_copies_shared_cache_timed",
+   "to": "213_batched_cache_mixed_scenes",
+   "kind": "builds_on"
+  },
+  {
+   "from": "211_shared_cache_non_blocking_batch",
+   "to": "213_batched_cache_mixed_scenes",
+   "kind": "builds_on"
+  },
+  {
+   "from": "168_scene_stored_tables",
+   "to": "213_batched_cache_mixed_scenes",
+   "kind": "builds_on"
   }
  ],
  "fail_class_counts": {

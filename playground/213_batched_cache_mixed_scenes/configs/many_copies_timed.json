@@ -1,0 +1,304 @@
+{
+  "_comment": "Idea 213 (idea 212's batched shared hide-mask cache, judged on MEAN frame time and the worst path, now on MIXED scenes: nine meshes in one scene, decision 324), with two faults fixed: fix A (the tool's shared arm reuses a freed GL buffer only for a mesh of the same part count) and fix B (the Python replay keeps one table per mesh). 27 NEW camera paths per scene. The gate is a PROPOSED block (scripts/run_flow.py, GATE_MEAN), confirmed by the owner before the full run. Every pin of an idea-209 or other-idea input and every pin of this idea's tool is an EMPTY string: the flow stops INCOMPLETE until the main session sets them (configs/source_pins.json and the pins below).",
+  "status": "CODE WRITTEN, NOT COMPILED, NOT RUN. Tool: playground/213_batched_cache_mixed_scenes/cpp/src/nosp_x213_many_copies.cpp (built by the user with cpp/build_tool.bat). Inputs: idea 209's S160_mixed scene (read only), a new S640_mixed built in the run from idea 166's layout functions with the layout seed layout_seed_640_mixed, and the networks: T100k_1 from idea 209's retrained export, the other eight meshes from idea 149's originals. Path seeds in path_seeds_213, checked against the seeds of ideas 209, 211 and 212 by the scenes stage. All pins empty.",
+  "gate": "PROPOSED - the owner confirms by multiple choice before the full run. Mixed scenes S160_mixed and S640_mixed (nine meshes). For every scene size: the MEAN frame time of arm shared_batch against each baseline, per camera path, median over the 27 paths and the 95 % bootstrap upper end, worst of the 3 model seeds: against shared (the fixed shared arm) below 1.015 (faster or equal, decision 322), against live (the faster live arm per size on pooled mean frame time) and tables_168 (winner 168's stored tables) below 1. Worst path: for every path and seed, the ratio against live; the largest per seed; the worst seed's largest below 1. The A/A control (draw_all_b against draw_all, on the mean and on the median) within 1.5 %, else INCOMPLETE. INCOMPLETE too unless batch parity has 0 hash differences on every scene, the tool's plans equal the corrected replay on 0 frames, and exactly 27 paths and all seeds per scene exist. The block GATE_MEAN in scripts/run_flow.py holds the criteria.",
+  "gate_quantifier_phrase": "For every scene size",
+  "gate_status": "PROPOSED",
+  "gated_arm": "shared_batch",
+  "baselines_gated": [
+    "shared",
+    "live",
+    "tables_168"
+  ],
+  "baseline_limits": {
+    "shared": 1.015,
+    "live": 1.0,
+    "tables_168": 1.0
+  },
+  "baselines_reported": [
+    "whole",
+    "live_frustum",
+    "live_hiz",
+    "per_copy"
+  ],
+  "reported_arms": [
+    "shared_batch",
+    "shared",
+    "tables_168"
+  ],
+  "sizes": [
+    "S160",
+    "S640"
+  ],
+  "scene_kind": "mixed (nine meshes of idea 166's pool; each object keeps its own mesh)",
+  "rig_mesh": "T100k_1",
+  "read_from_209": [
+    "S160"
+  ],
+  "layout_seed_640_mixed": 20261127,
+  "objects": {
+    "S160": 160,
+    "S640": 640
+  },
+  "budget": 16,
+  "zone": {
+    "z0": 2.0,
+    "d0": 2.0,
+    "p": 1.0,
+    "zmax": 32.0,
+    "spo": 2.0,
+    "scale": 1.0
+  },
+  "arms": [
+    "whole",
+    "whole_b",
+    "live_frustum",
+    "live_frustum_b",
+    "live_hiz",
+    "shared",
+    "per_copy",
+    "tables_168",
+    "shared_batch"
+  ],
+  "timed_arms_built": [
+    "draw_all",
+    "draw_all_b",
+    "obj_frustum",
+    "obj_frustum_b",
+    "obj_frustum_pyr",
+    "shared",
+    "per_copy",
+    "tables_168",
+    "shared_batch"
+  ],
+  "tool_arm_names": {
+    "draw_all": "whole",
+    "draw_all_b": "whole_b (A/A twin of whole)",
+    "obj_frustum": "live_frustum (per-object frustum)",
+    "obj_frustum_b": "live_frustum_b (A/A twin of live_frustum)",
+    "obj_frustum_pyr": "live_hiz (frustum test plus depth pyramid)",
+    "shared": "shared (idea 209's cache, fix A: buffers reused per part count)",
+    "per_copy": "per_copy",
+    "tables_168": "tables_168 (winner 168's stored tables)",
+    "shared_batch": "shared_batch (GATED: the frame's misses in one batched dispatch per mesh, used in the same frame, no read-back)"
+  },
+  "aa_arm": "whole_b",
+  "aa_base": "whole",
+  "walk_set": "walk_through",
+  "sets": {
+    "walk_through": [
+      "mix_1_o11090",
+      "mix_2_o11090",
+      "mix_3_o11090",
+      "mix_4_o11090",
+      "slow_5_o11090",
+      "slow_6_o11090",
+      "fast_7_o11090",
+      "fast_8_o11090",
+      "inplace_9_o11090",
+      "mix_1_o12090",
+      "mix_2_o12090",
+      "mix_3_o12090",
+      "mix_4_o12090",
+      "slow_5_o12090",
+      "slow_6_o12090",
+      "fast_7_o12090",
+      "fast_8_o12090",
+      "inplace_9_o12090",
+      "mix_1_o13090",
+      "mix_2_o13090",
+      "mix_3_o13090",
+      "mix_4_o13090",
+      "slow_5_o13090",
+      "slow_6_o13090",
+      "fast_7_o13090",
+      "fast_8_o13090",
+      "inplace_9_o13090"
+    ]
+  },
+  "paths_source": "playground/166_real_scene_harness (camera_paths.build_paths, the nine kinds of idea 166 at the offsets in path_seeds_213, built by idea 209's path functions loaded by path; the offset is added to idea 166's seed; a seed equal to a path seed of ideas 209, 211 or 212 refuses the run)",
+  "seeds": [
+    1337,
+    2024,
+    7
+  ],
+  "quick": {
+    "sizes": [
+      "S160"
+    ],
+    "sets": {
+      "walk_through": [
+        "mix_1_o11090",
+        "mix_2_o11090"
+      ]
+    },
+    "seeds": [
+      1337
+    ]
+  },
+  "frames_per_sample": {
+    "S160": 8,
+    "S640": 8
+  },
+  "warmup": 5,
+  "rounds_total": 20,
+  "aa_ratio_max": 0.015,
+  "bootstrap_resamples": 10000,
+  "bootstrap_seed": 213,
+  "renderer_required": "RTX 3080",
+  "allow_battery": false,
+  "tool": "build-variants/x213/bin/nosp_x213_many_copies.exe",
+  "tool_sha256": "",
+  "tool_source": "playground/213_batched_cache_mixed_scenes/cpp/src/nosp_x213_many_copies.cpp",
+  "tool_source_sha256": "",
+  "tool_shader_pins": {
+    "playground/213_batched_cache_mixed_scenes/cpp/shaders/cull.comp": "",
+    "playground/213_batched_cache_mixed_scenes/cpp/shaders/misc.glsl": ""
+  },
+  "tool_header_pins": {
+    "playground/213_batched_cache_mixed_scenes/cpp/src/x213_batch.hpp": "",
+    "playground/213_batched_cache_mixed_scenes/cpp/src/x213_shared.hpp": ""
+  },
+  "scene_dir": "playground/_output/166_real_scene_harness/scene_build",
+  "source_run_209": "playground/_output/209_many_copies_shared_cache_timed/full (read only: S160_mixed in 02_scenes, the retrained T100k_1 network in 04_export/T100k_1; their sha256 pins are in configs/source_pins.json, EMPTY; idea 209's scenes_core.py is pinned there too)",
+  "networks": "one network per mesh and model seed, no training in idea 213: T100k_1 takes idea 209's retrained network (04_export/T100k_1); the other eight meshes take idea 149's originals (05_export of each mesh, pinned here), as idea 209's mixed scene did",
+  "mesh_table": "one line per mesh of the scene (9): index, OBJ path, max group 64, rig centre, unit radius, network, original network, winner 168's stored table or '-'",
+  "pins": {
+    "playground/166_real_scene_harness/scripts/scene_layout.py": "",
+    "playground/166_real_scene_harness/scripts/camera_paths.py": "",
+    "playground/166_real_scene_harness/scripts/seeded.py": "",
+    "playground/_output/166_real_scene_harness/scene_build/S10.json": "",
+    "playground/_output/166_real_scene_harness/scene_build/S160.json": "",
+    "playground/149_gpu_resident_visibility/scripts/visibility_core.py": "",
+    "playground/149_gpu_resident_visibility/scripts/cpu_network_rule.py": "",
+    "playground/149_gpu_resident_visibility/configs/gpu_resident_visibility.json": "",
+    "playground/200_many_copies_shared_onion/scripts/lod_core.py": "",
+    "playground/200_many_copies_shared_onion/scripts/copies_core.py": "",
+    "playground/200_many_copies_shared_onion/configs/many_copies.json": "",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_1/seed1337_all.x149net": "",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_1/seed2024_all.x149net": "",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_1/seed7_all.x149net": "",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_2/seed1337_all.x149net": "",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_2/seed2024_all.x149net": "",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_2/seed7_all.x149net": "",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_3/seed1337_all.x149net": "",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_3/seed2024_all.x149net": "",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_3/seed7_all.x149net": "",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_1/seed1337_all.x149net": "",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_1/seed2024_all.x149net": "",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_1/seed7_all.x149net": "",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_2/seed1337_all.x149net": "",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_2/seed2024_all.x149net": "",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_2/seed7_all.x149net": "",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_3/seed1337_all.x149net": "",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_3/seed2024_all.x149net": "",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_3/seed7_all.x149net": "",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_1/seed1337_all.x149net": "",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_1/seed2024_all.x149net": "",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_1/seed7_all.x149net": "",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_2/seed1337_all.x149net": "",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_2/seed2024_all.x149net": "",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_2/seed7_all.x149net": "",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_3/seed1337_all.x149net": "",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_3/seed2024_all.x149net": "",
+    "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_3/seed7_all.x149net": "",
+    "playground/_output/168_scene_stored_tables/full/01_source/tables/T100k_1_seed1337.tbl": "",
+    "playground/_output/168_scene_stored_tables/full/01_source/tables/T100k_1_seed2024.tbl": "",
+    "playground/_output/168_scene_stored_tables/full/01_source/tables/T100k_1_seed7.tbl": "",
+    "playground/_output/168_scene_stored_tables/full/01_source/tables/T100k_2_seed1337.tbl": "",
+    "playground/_output/168_scene_stored_tables/full/01_source/tables/T100k_2_seed2024.tbl": "",
+    "playground/_output/168_scene_stored_tables/full/01_source/tables/T100k_2_seed7.tbl": "",
+    "playground/_output/168_scene_stored_tables/full/01_source/tables/T100k_3_seed1337.tbl": "",
+    "playground/_output/168_scene_stored_tables/full/01_source/tables/T100k_3_seed2024.tbl": "",
+    "playground/_output/168_scene_stored_tables/full/01_source/tables/T100k_3_seed7.tbl": "",
+    "playground/_output/168_scene_stored_tables/full/01_source/tables/T250k_1_seed1337.tbl": "",
+    "playground/_output/168_scene_stored_tables/full/01_source/tables/T250k_1_seed2024.tbl": "",
+    "playground/_output/168_scene_stored_tables/full/01_source/tables/T250k_1_seed7.tbl": "",
+    "playground/_output/168_scene_stored_tables/full/01_source/tables/T250k_2_seed1337.tbl": "",
+    "playground/_output/168_scene_stored_tables/full/01_source/tables/T250k_2_seed2024.tbl": "",
+    "playground/_output/168_scene_stored_tables/full/01_source/tables/T250k_2_seed7.tbl": "",
+    "playground/_output/168_scene_stored_tables/full/01_source/tables/T250k_3_seed1337.tbl": "",
+    "playground/_output/168_scene_stored_tables/full/01_source/tables/T250k_3_seed2024.tbl": "",
+    "playground/_output/168_scene_stored_tables/full/01_source/tables/T250k_3_seed7.tbl": "",
+    "playground/_output/168_scene_stored_tables/full/01_source/tables/T500k_1_seed1337.tbl": "",
+    "playground/_output/168_scene_stored_tables/full/01_source/tables/T500k_1_seed2024.tbl": "",
+    "playground/_output/168_scene_stored_tables/full/01_source/tables/T500k_1_seed7.tbl": "",
+    "playground/_output/168_scene_stored_tables/full/01_source/tables/T500k_2_seed1337.tbl": "",
+    "playground/_output/168_scene_stored_tables/full/01_source/tables/T500k_2_seed2024.tbl": "",
+    "playground/_output/168_scene_stored_tables/full/01_source/tables/T500k_2_seed7.tbl": "",
+    "playground/_output/168_scene_stored_tables/full/01_source/tables/T500k_3_seed1337.tbl": "",
+    "playground/_output/168_scene_stored_tables/full/01_source/tables/T500k_3_seed2024.tbl": "",
+    "playground/_output/168_scene_stored_tables/full/01_source/tables/T500k_3_seed7.tbl": ""
+  },
+  "path_seed_offset_train": 4090,
+  "path_seed_offsets_209_used": [
+    2090,
+    4090,
+    5090,
+    6090,
+    7090
+  ],
+  "path_seed_offsets_211_212_used": [
+    8090,
+    9090,
+    10090
+  ],
+  "timed_sizes": [
+    "S160",
+    "S640"
+  ],
+  "parity_frames": 60,
+  "timing": {
+    "prime_frames": 64,
+    "cold_pass": true,
+    "note": "prime_frames: untimed replay of the frames before each sample's first frame (steady state, the gated numbers); cold_pass: the same samples with empty caches, reported for shared and per_copy"
+  },
+  "stages": {
+    "source": {
+      "estimate_minutes": 1,
+      "timeout_seconds": 120
+    },
+    "scenes": {
+      "estimate_minutes": 15,
+      "timeout_seconds": 1800
+    },
+    "tool": {
+      "estimate_minutes": 2,
+      "timeout_seconds": 240
+    },
+    "parity": {
+      "estimate_minutes": 25,
+      "timeout_seconds": 3000
+    },
+    "timing": {
+      "estimate_minutes": 120,
+      "timeout_seconds": 14400
+    },
+    "score": {
+      "estimate_minutes": 2,
+      "timeout_seconds": 240
+    },
+    "summary": {
+      "estimate_minutes": 1,
+      "timeout_seconds": 120
+    }
+  },
+  "estimate_basis": "NOT MEASURED. timing about 120 min (240 min limit): 27 new paths, 2 mixed scenes, 9 timed arms, 3 model seeds, 20 rounds, plus the cold pass; the 9-mesh scenes cost more per frame than the single-mesh ones of idea 212. scenes 15 min (30 min limit): the S640 mixed layout and 27 paths per scene. parity 25 min (50 min limit). Replace with the measured quick run.",
+  "path_names_166": [
+    "mix_1",
+    "mix_2",
+    "mix_3",
+    "mix_4",
+    "slow_5",
+    "slow_6",
+    "fast_7",
+    "fast_8",
+    "inplace_9"
+  ],
+  "path_seeds_213": [
+    11090,
+    12090,
+    13090
+  ],
+  "min_paths_per_size": 27
+}

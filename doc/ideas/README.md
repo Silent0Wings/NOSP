@@ -4,7 +4,7 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 200 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 201 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
@@ -13,7 +13,7 @@ This index covers all 200 ideas. Project overview: [root README](../../README.md
 | PASS | 71 |
 | FAIL | 92 |
 | INCOMPLETE | 19 |
-| NOT RUN | 14 |
+| NOT RUN | 15 |
 | NOT IMPLEMENTED | 4 |
 
 **0 of the 182 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
@@ -268,6 +268,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 20 | [_many_copies_shared_cache_timed](../../playground/209_many_copies_shared_cache_timed/README.md) | The timed step of idea 200: hundreds of copies of one mesh, one shared cache of hide masks with a distance-aware zone, at most 16 network answers per frame, against drawing whole, live culling, a cache per copy and winner 168's tables. | **PASS** (2/2 units), [graduated](../../winning_ideas/209_many_copies_shared_cache_timed/GRADUATION.md) | not checked | [folder](../../playground/209_many_copies_shared_cache_timed/) | [plan](../../.ignore/implementation/plan_209_many_copies_shared_cache_timed.md) |
 | 21 | [_shared_cache_non_blocking_batch](../../playground/211_shared_cache_non_blocking_batch/README.md) | A variant of winner 209: a frame's cache misses answered by one batched network call instead of up to 16 separate ones, timed on idea 209's 27 paths. | **PASS** (2/2 units), [graduated](../../winning_ideas/211_shared_cache_non_blocking_batch/GRADUATION.md) | not checked | [folder](../../playground/211_shared_cache_non_blocking_batch/) | [plan](../../.ignore/implementation/plan_211_non_blocking_batch.md) |
 | 21 | [_batched_cache_mean_frame](../../playground/212_batched_cache_mean_frame/README.md) | Idea 211's batched shared hide-mask cache re-timed on 27 fresh camera paths, judged on mean frame time and the worst path against idea 209's arm, live culling and winner 168's tables. | **PASS** (2/2 units), [graduated](../../winning_ideas/212_batched_cache_mean_frame/GRADUATION.md) | not checked | [folder](../../playground/212_batched_cache_mean_frame/) | [plan](../../.ignore/implementation/plan_212_batched_cache_mean_frame.md) |
+| 21 | [_batched_cache_mixed_scenes](../../playground/213_batched_cache_mixed_scenes/README.md) | Winner 212's batched shared hide-mask cache timed on scenes with several different meshes (160 and 640 objects), with the two mixed-scene faults of decision 324 fixed. | Not run | not checked | [folder](../../playground/213_batched_cache_mixed_scenes/) | [plan](../../.ignore/implementation/plan_212_batched_cache_mean_frame.md) |
 | 19 | [_mip_residency_lookahead](../../playground/195_mip_residency_lookahead/README.md) | Idea 192's network with rules that cut its prefetch uploads: look-ahead voting on predicted views, hold, confident-only prefetch, averaged scores, level hysteresis, nearest level in place of a stall. A count first. | **PASS** (27/27 units) | not checked | [folder](../../playground/195_mip_residency_lookahead/) | [plan](../../.ignore/implementation/plan_195_mip_residency_lookahead_two_copies.md) |
 | 19 | [_mip_residency_fair_baseline](../../playground/196_mip_residency_fair_baseline/README.md) | Idea 192 re-timed against a previous-frame feedback baseline written for speed, with identical decisions. | **FAIL** (0/3 units) | not checked | [folder](../../playground/196_mip_residency_fair_baseline/) | [plan](../../.ignore/implementation/plan_196_mip_residency_fair_baseline.md) |
 | 19 | [_curved_statues_turbo_confirm](../../playground/190_curved_statues_turbo_confirm/README.md) | Winner 183 timed again with the laptop in Turbo: the same tool, meshes, views, trained fields and commands; only the power mode changes. | **PASS** (5/5 units), [graduated](../../winning_ideas/190_curved_statues_turbo_confirm/GRADUATION.md) | not checked | [folder](../../playground/190_curved_statues_turbo_confirm/) | [plan](../../.ignore/implementation/plan_190_curved_statues_turbo_confirm.md) |
