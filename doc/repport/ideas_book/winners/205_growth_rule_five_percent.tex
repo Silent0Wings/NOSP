@@ -1,0 +1,138 @@
+\ideaheader{\detokenize{205_growth_rule_five_percent}}{Idea 205: Growth rule on small moving meshes, 5 \% quality limit}{\verdictWin}{Culling}{build rule}{CPU}{speed}{Idea \idearef{194}'s rule updates the tree of a small moving mesh without a network. It rebuilds only the parts that have grown. On fresh meshes and fresh motion it updates faster than the engine rule, with a tree 2.6 \% worse at the median (limit 5 \%).}
+
+\paragraph{Limits first.} The speed comes with a quality loss of 2.6 \% at the median. Four of the twelve test meshes are above 5 \% on their own. Most of the gain is speed, but never rebuilding at all is faster still, with a tree 4.1 \% worse. The claim holds for small meshes only. On larger meshes the same threshold is faster, but its trees are 5.0 \% and 9.5 \% worse.
+
+\starsummary{Idea \idearef{194}'s rule was 68 \% faster than the engine rule on small meshes, but its tree was 4.9 \% worse. Its limit was 2 \%, so it failed.}{Repeat the test with a 5 \% limit, a threshold calibrated on more paths, and meshes and motion paths that no earlier run had read.}{I chose one threshold (tau 2.5) on 8 separate calibration meshes, before the test. Then I timed the engine rule and the growth rule on 12 new test meshes and 32 new motion paths, 60 timed rounds each, on the CPU, in Turbo.}{PASS. The growth rule's update time was 60 \% lower than the engine rule's at the median. The 95 \% range ends at 43 \% of the engine rule's time. The tree's SAH sum was 2.6 \% worse at the median (limit 5 \%).}
+
+\begin{winnercard}
+  \cardrow{Objective}{Time to update the tree of a small moving mesh per frame, with the tree quality (SAH sum, lower is better) held within a limit. Lower time is better.}
+  \cardrow{Task}{Input: a small mesh and a motion path of 32 frames. Output: an updated bounding-box tree for each frame.}
+  \cardrow{Success criterion}{On small meshes (about 80,000 to 130,000 triangles): the median over the test meshes of the growth rule's pooled update time is lower than the engine rule's; its 95 \% bootstrap upper end is lower too; and the median pooled SAH sum is at most 1.05 times the engine rule's.}
+  \cardrow{Intended use}{Small meshes that move, updated on the CPU by a single thread, when a loss of up to 5 \% tree quality is acceptable.}
+  \cardrow{Out of scope}{Larger meshes (reported only); longer motion than 32 frames (not measured); any mesh that must keep its tree at the 2 \% limit of idea \idearef{194}.}
+  \cardrow{Baseline}{The engine rule: refit every box, and rebuild the whole tree when its SAH sum has grown past 1.2 times its value after the last rebuild. Timed in the same rounds on the same paths.}
+  \cardrow{Comparison protocol}{12 test meshes; 32 test paths (ids 64 to 95); 60 timed rounds per mesh; 8 calibration meshes and paths 0 to 31 for the threshold; bootstrap of 10000 resamples; A/A control on every test mesh. Hardware: AMD Ryzen 9 5900HS; power plan Turbo (verdict.json).}
+  \cardrow{Trained where}{No model is trained.}
+  \cardrow{Inferred where}{No inference. The rule uses no network, so none is timed on the CPU or on the GPU.}
+  \cardrow{Train--run mismatch}{Not applicable: no model is trained.}
+  \cardrow{Ablation evidence}{Never rebuilding (reported) and a fixed interval of 8 frames (reported). See the results table.}
+  \cardrow{Reproduce}{\texttt{playground\textbackslash 205\_growth\_rule\_five\_percent\textbackslash run\_all.bat} (full run; the quick run is a wiring check only).}
+\end{winnercard}
+
+\subsection*{Mechanism}
+Each frame the tree must follow the mesh as it moves. The engine rule refits every box. When the tree's quality score has grown too much, it rebuilds the whole tree. The growth rule also refits every box. It rebuilds only the subtrees of the top five levels whose box area has grown past tau times its area at their last rebuild. Both run on one CPU thread.
+\Cref{fig:w205-1} shows the steps of the growth rule.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data, text width=2.3cm] (in) {small mesh, moving frame by frame};
+  \node[nosp/cpu, text width=2.2cm, right=of in] (refit) {refit every box};
+  \node[nosp/gate, text width=2.6cm, right=of refit] (g) {subtree area past tau times its last rebuild?};
+  \node[nosp/cpu, text width=2.4cm, above right=3mm and 7mm of g] (rb) {rebuild that subtree};
+  \node[nosp/cpu, text width=2.2cm, below right=3mm and 7mm of g] (keep) {keep the subtree};
+  \node[nosp/cpu, text width=2.2cm, right=of rb] (sec) {second refit};
+  \node[nosp/data, text width=2.0cm, below=5mm of sec] (out) {tree for this frame};
+  \draw[nosp/arrow] (in) -- (refit); \draw[nosp/arrow] (refit) -- (g);
+  \draw[nosp/arrow] (g) -- node[above, font=\scriptsize] {yes} (rb);
+  \draw[nosp/arrow] (g) -- node[below, font=\scriptsize] {no} (keep);
+  \draw[nosp/arrow] (rb) -- (sec); \draw[nosp/arrow] (keep.east) -| (sec.south);
+  \draw[nosp/arrow] (sec) -- (out);
+\end{tikzpicture}
+\caption{205 at run time, per frame. Only the grown subtrees are rebuilt. The whole tree is never rebuilt by this rule.}\label{fig:w205-1}
+\end{figure}
+
+\subsection*{Visual}
+Schematic: a tree of boxes. Only the top five levels are considered. A subtree whose box has grown past tau times its last rebuild is rebuilt (orange). The others keep their structure and are only refitted (grey). No picture from the repository was used for this idea.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/box, minimum width=2.2cm] (r) {top box};
+  \node[nosp/model, minimum width=2.2cm, below left=of r] (a) {subtree A: grown, rebuilt};
+  \node[nosp/box, minimum width=2.2cm, below right=of r] (b) {subtree B: kept};
+  \node[nosp/model, minimum width=1.8cm, below=of a] (a1) {leaves};
+  \node[nosp/box, minimum width=1.8cm, below=of b] (b1) {leaves};
+  \draw[nosp/arrow] (r) -- (a); \draw[nosp/arrow] (r) -- (b);
+  \draw[nosp/arrow] (a) -- (a1); \draw[nosp/arrow] (b) -- (b1);
+\end{tikzpicture}
+\caption{Schematic: one frame. Subtree A is rebuilt; subtree B is refitted only.}\label{fig:w205-2}
+\end{figure}
+
+\subsection*{Model}
+No model is trained. The rule has one fixed setting, the threshold tau, which is 2.5. It was chosen before the test. The calibration used 8 fresh meshes and path ids 0 to 31. The choice was the lowest median time among the values whose median tree quality was at most 4 \% worse. That cap is the 5 \% limit less a margin of 1 point, added by me (verdict.json; gate summary).
+
+\subsection*{Test gate}
+\Cref{fig:w205-3} shows the gate.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=3.0cm] (arms) {arms: the growth rule, the engine rule (baseline); never rebuilding and a fixed interval (reported)};
+  \node[nosp/cpu, text width=3.0cm, right=of arms] (runs) {12 test meshes, 32 paths, 60 timed rounds, Turbo, one CPU thread};
+  \node[nosp/gate, text width=3.0cm, right=of runs] (crit) {time lower on the median and in the 95 \% range, tree at most 5 \% worse};
+  \node[nosp/pass, text width=1.8cm, above right=3mm and 6mm of crit] (pass) {PASS};
+  \node[nosp/fail, text width=1.8cm, below right=3mm and 6mm of crit] (fail) {FAIL};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (pass); \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{205 gate. The A/A control (the engine rule timed twice) must be within 1.5 \% of 1 on every test mesh.}\label{fig:w205-3}
+\end{figure}
+The gate, as recorded: on small meshes (about 80,000 to 130,000 triangles), the median over the test meshes of the growth rule's pooled update time, against the engine rule's, is below 1. The upper end of its 95 \% bootstrap range is below 1. The median of its pooled tree SAH sum, against the engine rule's, is at most 1.05. The owner chose the 5 \% limit (decision 303) and accepted up to 5 \% quality loss (decision 304), both on 2026-11-26.
+
+\subsection*{Results against the baselines}
+\Cref{tab:w205-1} gives the results. The test set is 12 meshes. The time shares are from the profile pass.
+\begin{table}[H]\centering\small
+\caption{205 against its baselines. ``Less time'' is 100 minus the median time of the arm, as recorded. Training and inference are none in every row: the rule uses no network.}\label{tab:w205-1}
+\begin{tabularx}{\linewidth}{Q}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Engine rule (baseline) & 12 test meshes & none & none & reference (100 \%) \\
+Growth rule, tau 2.5 (this idea) & 12 test meshes & none & none & 60 \% less time (95 \% range ends at 43 \% of the baseline's time); tree 2.6 \% worse; PASS \\
+Never rebuilding (reported) & 12 test meshes & none & none & 73 \% less time; tree 4.1 \% worse (reported only) \\
+Fixed interval of 8 frames (reported) & 12 test meshes & none & none & 93 \% more time; tree 0.9 \% better (reported only) \\
+Growth rule on T250k, idea \idearef{184}'s meshes (reported) & \notrecorded & none & none & 70 \% less time; tree 5.0 \% worse (reported only) \\
+Growth rule on T500k, idea \idearef{184}'s meshes (reported) & \notrecorded & none & none & 71 \% less time; tree 9.5 \% worse (reported only) \\
+\bottomrule\end{tabularx}
+\end{table}
+Per mesh, the growth rule's time is 26 to 75 \% lower. Its tree is from 0.9 \% better to 8.6 \% worse. Four of the twelve meshes are above 5 \% on their own (\Cref{tab:w205-2}).
+
+\begin{table}[H]\centering\small
+\caption{205, the time per frame by part, engine rule against growth rule, on the test meshes (microseconds, profile pass). The rebuilds decide the gain.}\label{tab:w205-2}
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
+Part of the frame & Engine rule & Growth rule \\\midrule
+Refit every box & 16.0 & 12.2 \\
+Subtree rebuilds & 21.9 & 2.4 \\
+SAH sum terms & 3.2 & 0.1 \\
+Second refit & 0.6 & 1.3 \\
+Total per frame & 41.7 & 16.1 \\
+\bottomrule\end{tabularx}
+\end{table}
+The rebuilds were 52 \% of the engine rule's frame and 15 \% of the growth rule's frame. The growth rule rebuilt 0.15 subtrees per frame at the median; the engine rule rebuilt 0.05.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item Small meshes only. On the larger meshes T250k and T500k the same threshold is faster, but the trees are 5.0 \% and 9.5 \% worse. These results are reported, not gated.
+  \item The quality loss is stated beside the gain. The gate is the median. Four of the twelve meshes are above 5 \% on their own.
+  \item Never rebuilding is 73 \% faster with a tree 4.1 \% worse on these 32-frame paths. So the rule's gain over never rebuilding is quality, not speed. Longer motion would change this; it was not measured.
+  \item The motion is synthetic (idea 118's construction). The 32 frames are the only motion tested.
+  \item The test meshes are new groupings of idea 89's closed meshes, from the same pool as idea \idearef{184}'s meshes. They are not new source models. The calibration and test meshes may share members.
+  \item Some timed blocks of the fast arm lasted 2.1 to 5 ms, under my own 5 ms precision floor. The floor is not part of the gate. The owner accepted this on his word (decision 305).
+  \item Integrity at graduation was REVIEW: some stages were resumed across a code change that touched only the score stage. The owner accepted this (decision 305; GRADUATION.md).
+  \item Idea \idearef{194}, the same rule under a 2 \% limit, stays a fail. Its run was 68 \% faster, with a tree 4.9 \% worse. The owner said: ``Note it, 205 is the winner'' (decision 306).
+  \item Calibration predicted a tree 3.8 \% worse; the test read 2.6 \%.
+  \item Wrongly hidden parts: not applicable. The rule hides nothing.
+\end{itemize}
+
+\subsection*{Cost}
+\begin{itemize}[nosep]
+  \item Full run, Turbo, alone: finished 2026-11-26. Stage seconds in state.json: timing 3,157 s (about 53 min); calibration 735 s (about 12 min); meshes 51 s; motion 47 s; prepare 12 s; tree 2 s; score under 1 s. Total about 67 min.
+  \item Estimate written in the README before the run: timing 70 min, calibration 20 min, prepare 38 min, the whole run about 154 min. The prepare stage shows 12 s in state.json, far below its estimate. The integrity note says some stages were resumed, so the state times may not be whole-run times.
+  \item Training: none. Inference: none.
+  \item Quick run: a wiring check only; time \notrecorded.
+\end{itemize}
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 205: family culling; abstract; gate note (PASS, 60 \% faster, tree 2.6 \% worse, CI upper 0.43, per mesh 26 to 75 \%, rebuilds decide, A/A 0.81 \%, never rebuilding 73 \%, larger meshes 70 and 71 \%); mesh size quoted as 81 to 114 thousand}
+  \src{.ignore/owner_decisions.md}{items 302 (idea 194 run 1: 68 \% faster, tree 4.9 \% worse), 303 (idea 205 set up, 5 \% limit, fresh data), 304 (5 \% accepted), 305 (calibration design, verdict, floor waived), 306 (owner: note it, 205 is the winner)}
+  \src{playground/205_growth_rule_five_percent/README.md}{the gate in words; calibration rule; stage estimates; test and calibration design; limits}
+  \src{playground/_output/205_growth_rule_five_percent/full/verdict.json}{verdict PASS 1/1; gate text; power plan Turbo; CPU Ryzen 9 5900HS; GPU listed by the host, not used; finished 2026-11-26}
+  \src{playground/_output/205_growth_rule_five_percent/full/09_summary/gate_summary.md}{median time 0.4022 and CI upper 0.4333; median tree 1.0264; per-mesh table; calibration table and tau 2.5; reported arms and tiers; rebuilds per frame; time by part; 4 meshes above 5 \%; 8 calibration meshes (one dropped, 137,556 triangles); mesh sizes 80,773 to 113,526 triangles}
+  \src{playground/_output/205_growth_rule_five_percent/full/state.json}{stage seconds}
+  \src{winning_ideas/205_growth_rule_five_percent/GRADUATION.md}{graduated 2026-11-26; integrity REVIEW and its reason; evidence summary}
+  \src{playground/205_growth_rule_five_percent/GRADUATED.md}{verdict PASS 1/1; integrity REVIEW}
+\end{itemize}

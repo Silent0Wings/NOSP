@@ -1,0 +1,184 @@
+\ideaheader{207\string_tree\string_model\string_picker}{Idea 207: Random forest and boosted trees as the per-view picker}{\verdictFail}{gradient}{inference}{CPU}{none}{Tree models, trained on the pick itself, tie the stored-view table on fresh views and do not beat it. Idea 208 then tests why.}
+
+\subsection*{Mechanism}
+Winners 75 and 81 pick a root split for each view from a table of stored views. Ideas 188 and 201 tried smooth networks in that place, and both lost. The input is four numbers and the best plane jumps from one view to the next, which is the kind of problem tree models are built for. So I tested a random forest and boosted trees.
+Each view has eight features. A tree model then gives one plane. The model runs on the CPU, where its answer is used.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {view direction\\(x, y, z, distance, angle)};
+  \node[nosp/cpu, right=of in] (feat) {8 view features};
+  \node[nosp/model, right=of feat] (tree) {random forest or\\boosted trees};
+  \node[nosp/cpu, right=of tree] (pick) {one plane\\(the pick)};
+  \draw[nosp/arrow] (in) -- (feat); \draw[nosp/arrow] (feat) -- (tree); \draw[nosp/arrow] (tree) -- (pick);
+\end{tikzpicture}
+\caption{207 at run time: the tree model replaces the stored-view table as the picker. All steps run on the CPU.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} no picture of this idea exists in the repository. The figure above is the sketch.
+
+\subsection*{Model}
+Four tree arms, each with eight view features and three seeds. The settings are chosen on inner validation views only, never on the fresh views.
+\begin{itemize}[nosep]
+  \item \texttt{rf\_pick}: random forest classifier on the cheapest plane of each training view (grid of 12 settings).
+  \item \texttt{rf\_cost}: random forest regressor on the cost of every kept plane (grid of 4 settings); the pick is the lowest.
+  \item \texttt{gbt\_pick}: LightGBM multiclass on the cheapest plane (grid of 8 settings).
+  \item \texttt{gbt\_rerank}: a boosted regressor scores the candidates of the 8 nearest stored views plus the best fixed plane (grid of 8 settings). This is the gated arm.
+\end{itemize}
+Training views: the training views of the nine meshes. The fits ran on the CPU in a separate tree-model environment (scikit-learn 1.6.1, LightGBM 4.6.0). The run made 972 grid fits and refits in all. No GPU was used.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (d) {training views\\(9 meshes)};
+  \node[nosp/model, right=of d] (l) {labels: cheapest plane\\or cost per plane};
+  \node[nosp/cpu, right=of l] (f) {fit on the CPU\\(tabular environment)};
+  \node[nosp/model, right=of f] (e) {export to flat arrays};
+  \node[nosp/cpu, right=of e] (r) {runtime pick\\(native CPU)};
+  \draw[nosp/arrow] (d) -- (l); \draw[nosp/arrow] (l) -- (f); \draw[nosp/arrow] (f) -- (e); \draw[nosp/arrow] (e) -- (r);
+\end{tikzpicture}
+\caption{207 training: the forests and boosted trees are fitted on the CPU, exported and timed in native code.}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {four tree arms\\and the reference tables};
+  \node[nosp/data, right=of a] (b) {216 fresh held-out views\\per mesh, never read before};
+  \node[nosp/cpu, right=of b] (c) {counted cost against\\default SAH};
+  \node[nosp/gate, right=of c] (g) {gate};
+  \node[nosp/pass, above right=4mm and 6mm of g] (p) {PASS};
+  \node[nosp/fail, below right=4mm and 6mm of g] (q) {FAIL: 4 of 9 meshes};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
+  \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
+\end{tikzpicture}
+\caption{207 gate: the gated arm, chosen before scoring, must pass on all nine meshes.}
+\end{figure}
+
+The gate, as recorded: the gated arm has to beat the best nearest-view table on the claim mesh and close 30 \% of the gap to the oracle, and it can be at most 0.2 points worse on the other eight meshes.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{207 against the stored-view tables and the oracle. Cost on the claim mesh (high\_depth\_complexity) against default SAH; lower is better.}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Best stored-view table (idea 75 kNN, frozen) & claim mesh & none & 6.7 to 11.7 \textmu s, CPU, native & 0.932 \\
+Table refitted on the same views & claim mesh & none & 6.7 \textmu s on the claim mesh, CPU & 0.950 \\
+Oracle (perfect pick, a reference) & claim mesh & none & none & 0.808 \\
+Random forest on the pick & claim mesh & CPU, whole run about 10 min & 1.3 to 5.6 \textmu s, CPU & 0.946 \\
+Boosted trees on the pick & claim mesh & \notrecorded per arm & 0.7 to 58 \textmu s, CPU & 0.946 \\
+Boosted re-rank of the table's candidates (gated arm) & claim mesh; passes on 4 of 9 & \notrecorded per arm & 6.7 to 12.3 \textmu s, CPU, not counting the table lookup (about 7 \textmu s more) & 0.949; 1.7 points behind the table's best \\
+Random forest on costs & claim mesh & \notrecorded per arm & 1.4 to 3.9 \textmu s, CPU & 1.012 \\
+Idea 201 radial basis network & claim mesh & \notrecorded here & \notrecorded here & 0.970 \\
+Idea 188 smooth network & claim mesh & \notrecorded here & \notrecorded here & 1.000 \\
+\bottomrule\end{tabularx}
+\end{table}
+
+The gated arm passes on bunny, dragon\_res4, dragon\_res3 and crytek\_sponza. It misses on the claim mesh, curved\_torus, ellipsoid\_cluster, suzane\_lvl\_1 and elongated\_diagonal. Verdict: FAIL, 4 of 9 meshes. This is a loser under this gate.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item The claim is about one small synthetic mesh (192 triangles). The other eight meshes are a no-harm guard.
+  \item The search grids were cut to fit the time limit, so a wider search might gain a little.
+  \item Views 13 degrees or more from every stored view. This is the case idea 208 later measured.
+  \item Pick time is measured in native CPU code. Real frame time was not measured.
+  \item No GPU inference was tested: the tree models are a CPU method. GPU inference timing is \notrecorded.
+  \item Hidden parts: \notrecorded. The idea does not claim any pixel result.
+\end{itemize}
+
+\subsection*{Cost}
+The full run took about 12 minutes. Stage stamps in the verdict file give the split. Fresh views: 22 seconds. Small-set step: 34 seconds. Fitting on the CPU: about 10 minutes, which is most of the run. Native pick timing: about 1 minute. Scoring and summary: no separate time (they finished with the timing stage).
+Part that decided the result: the quality of the pick, not its time. On the claim mesh the pick takes about 1 to 7 microseconds; the table's lookup takes about 7. The gap to the table is in the quality.
+Inference on the CPU is recorded (times above). Inference on the GPU is \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 207: gate note, FAIL 4 of 9, arm numbers, pick times, sizes; entry 188 and 201 for the earlier losses}
+  \src{playground/207_tree_model_picker/README.md}{arms, the two environments, the gate declaration}
+  \src{playground/207_tree_model_picker/configs/trees.json}{grid sizes (12, 4, 8, 8), seeds, 972 fits, stage limits}
+  \src{playground/_output/207_tree_model_picker/full/verdict.json}{verdict FAIL, 4 of 9 passed; stage finish times (cost split)}
+  \src{playground/_output/207_tree_model_picker/full/08_summary/gate_summary.md}{gated arm gbt\_rerank chosen on inner-cap rows; inner ratios; pick times and sizes per mesh}
+  \src{playground/_output/207_tree_model_picker/full/08_summary/breakdown.json}{time share per arm; the part that decided, per mesh}
+  \src{.ignore/owner_decisions.md}{items 287, 300 (earlier network losses), 307 (tree models first), 308 (the result)}
+\end{itemize}
+
+\ideaheader{208\string_picker\string_view\string_density}{Idea 208: How view density limits the tree picker}{\verdictMeasurement}{gradient}{measurement}{CPU}{none}{A measurement, not a win: stored views closer to the test views close most of the picker's gap to the perfect pick, for the table and for the forest alike.}
+
+\subsection*{Mechanism}
+Idea 207 left every picker about 12 points short of the perfect pick on the claim mesh. The test views there were at least 13 degrees from any stored view. Here I ask one question: is the gap a limit of the views or a limit of the model? I add stored views at four closer distances and score the table and the forest at each one. The table and forest run on the CPU, as in 207.
+
+\subsection*{Visual}
+\textbf{Schematic:} no picture of this idea exists in the repository. The sketch shows the test view at the centre and the extra stored views on rings closer in.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[scale=0.9]
+  \draw[gray!60] (0,0) circle (2.6);
+  \draw[gray!45, dashed] (0,0) circle (1.9);
+  \draw[gray!35, dashed] (0,0) circle (1.25);
+  \draw[gray!25, dashed] (0,0) circle (0.6);
+  \fill[nospFail] (0,0) circle (2.2pt);
+  \foreach \a in {0,60,...,300} { \fill[nospData] (\a:2.6) circle (2pt); }
+  \foreach \a in {30,90,...,330} { \fill[nospCpu] (\a:1.9) circle (2pt); }
+  \foreach \a in {15,105,...,345} { \fill[nospGpu] (\a:1.25) circle (2pt); }
+  \node[font=\scriptsize, right] at (2.7,0) {13 deg: stored views};
+  \node[font=\scriptsize, right] at (1.95,-0.6) {9 deg};
+  \node[font=\scriptsize, right] at (1.3,-0.9) {6.5 deg};
+  \node[font=\scriptsize, below] at (0,-2.8) {red: held-out test view; dots: stored views at each level};
+\end{tikzpicture}
+\caption{Schematic: extra stored views at closer distances to a held-out test view. Not to scale.}
+\end{figure}
+
+\subsection*{Model}
+The same four-number stored-view table (idea 75's frozen kNN, refitted) and the same random forest as 207 (grid of 12 settings, three seeds, 39 fits per level). The forest was fitted in the tree-model environment on the CPU. No network, no GPU. Test views: 216 new held-out views per mesh. Extra stored views are added in nested levels: 720, 1440, 2160 and 2880 per mesh.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {test views (216 per mesh)};
+  \node[nosp/model, right=of a] (b) {extra views at gaps\\9, 6.5, 4, 2 degrees};
+  \node[nosp/cpu, right=of b] (c) {table and forest\\refitted at each level};
+  \node[nosp/gate, right=of c] (g) {valid?};
+  \node[nosp/pass, right=of g] (p) {PASS = valid\\not a win};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g); \draw[nosp/arrow] (g) -- (p);
+\end{tikzpicture}
+\caption{208 gate: the measurement is valid when every mesh and level finished on all test views.}
+\end{figure}
+
+The gate, as recorded: a measurement only. PASS means the measurement is valid; it never means one method is better.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{208: pooled over the nine meshes. Ratio is cost against default SAH (lower is better). Gap closed is the share of the gap to the oracle that a picker closes.}
+\begin{tabularx}{\linewidth}{@{}lXXXX@{}}\toprule
+Gap to nearest stored view & Extra views & Table ratio (gap closed) & Forest ratio (gap closed) & Oracle \\\midrule
+13 degrees (baseline, idea 207) & 0 & 0.951 (0 \%) & 0.961 (0 \%) & 0.929 \\
+9 degrees & 720 per mesh & 0.932 (84 \%) & 0.931 (92 \%) & 0.929 \\
+6.5 degrees & 1440 per mesh & 0.930 (95 \%) & 0.930 (96 \%) & 0.929 \\
+4 degrees & 2160 per mesh & 0.930 (96 \%) & 0.930 (97 \%) & 0.929 \\
+2 degrees & 2880 per mesh & 0.929 (98 \%) & 0.929 (98 \%) & 0.929 \\
+\bottomrule\end{tabularx}
+\end{table}
+
+Claim mesh (high\_depth\_complexity): with no extra views the table is 0.931 and the forest 0.946. With views about 10 degrees away (median nearest 9.99 degrees) the table is 0.816 and the forest 0.804, the same as the oracle. Every mesh reads as mainly a view-density limit.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item A measurement. Nothing here is graduated or called a win.
+  \item Pick time and table size at each density were \notrecorded here. The table grows with the views it stores; a forest does not have to.
+  \item Real frame time was not measured.
+  \item Test views were a median of 24 degrees from the nearest stored view at the baseline, never closer than 13.
+  \item Hidden parts: \notrecorded.
+\end{itemize}
+
+\subsection*{Cost}
+The full measurement took about 30 minutes. Counting all 2880 extra views for the nine meshes took 220 seconds. Part that decided: the view density, not the model family. Inference on the CPU is the place where the picks were timed in idea 207; this idea does not time them again. Inference on the GPU is \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 208: gate note, measurement numbers, 220 seconds, the 13-degree baseline}
+  \src{playground/208_picker_view_density/README.md}{what is measured, the four extra-view levels, what is not here}
+  \src{playground/208_picker_view_density/configs/density.json}{gap levels 9, 6.5, 4 and 2 degrees; 120 directions per level; fit limits}
+  \src{playground/_output/208_picker_view_density/full/verdict.json}{verdict PASS, 9 of 9 valid measurements}
+  \src{playground/_output/208_picker_view_density/full/07_summary/density_summary.md}{pooled table, forest and oracle ratios and gap closed per level; per-mesh rows}
+  \src{.ignore/owner_decisions.md}{item 309 (the reason: picker test before the timed idea 200), item 311 (the measurement and its numbers)}
+\end{itemize}

@@ -1,0 +1,113 @@
+\ideaheader{\detokenize{188_root_bvh_network_picker}}{Idea 188: A small network as the root picker over idea 75's trees}{\verdictFail}{gradient}{inference}{CPU+GPU}{none}{I replaced idea \idearef{75}'s nearest-view lookup with a small network. It lost on its claim mesh in two runs, and on most of the other meshes too.}
+
+\subsection*{Mechanism}
+Idea \idearef{75} builds 153 trees for each mesh, one for each possible root split. For each view it picks one root split with a nearest-view lookup. I replaced that lookup with a small network. The network reads the view direction and the log of its distance, and it gives one score per root split. The best-scoring split is the pick. The network is trained on the GPU. Its picks are timed in native code on the CPU, one view per call.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data, text width=2.4cm] (v) {view direction and distance};
+  \node[nosp/cpu, text width=2.8cm, right=of v] (net) {network: one score per root split (153)};
+  \node[nosp/cpu, text width=2.4cm, right=of net] (pick) {pick the best split};
+  \node[nosp/cpu, text width=2.4cm, right=of pick] (trav) {walk the tree for this view};
+  \node[nosp/data, text width=1.8cm, right=of trav] (out) {cost count};
+  \node[nosp/gpu, text width=2.8cm, below=of net] (tr) {training on the GPU (CUDA only)};
+  \draw[nosp/arrow] (v) -- (net); \draw[nosp/arrow] (net) -- (pick);
+  \draw[nosp/arrow] (pick) -- (trav); \draw[nosp/arrow] (trav) -- (out);
+  \draw[nosp/arrow] (tr) -- (net);
+\end{tikzpicture}
+\caption{188 at run time. The network and the pick run on the CPU. Only the training runs on the GPU.}\label{fig:o188-1}
+\end{figure}
+
+\subsection*{Visual}
+\Cref{fig:o188-2} shows idea \idearef{75}, the parent of this idea. The picture is the parent's, not a picture of the network. I did not find a picture made for idea 188 itself.
+\begin{figure}[H]\centering
+  \includegraphics[width=.8\linewidth]{doc/repport/diagrams/75_root_split_bvh_index.png}
+\caption{Idea \idearef{75}'s picture (the parent of idea 188). It shows the lookup that the network was meant to replace.}\label{fig:o188-2}
+\end{figure}
+
+\subsection*{Model}
+The model is a small network: two hidden layers of 64 units with ReLU, one output score per root split (153 for each mesh). The inputs are four numbers: the direction and the log distance. The training grid has six configs: two learning rates, and three input sets. Each config is run with three seeds (1337, 2024 and 7). The config is chosen on inner validation views only. The plan gives 1224 training views (204 directions) and 216 held-out cap views for each mesh. Denser training views were added, as the gate allows.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data, text width=2.6cm] (d) {training views and dense views};
+  \node[nosp/cpu, text width=2.6cm, right=of d] (c) {counted cost of 153 splits per view};
+  \node[nosp/gpu, text width=2.6cm, right=of c] (t) {train the network (CUDA only)};
+  \node[nosp/model, text width=2.4cm, right=of t] (e) {export the weights};
+  \node[nosp/cpu, text width=2.6cm, right=of e] (r) {native picker (CPU)};
+  \draw[nosp/arrow] (d) -- (c); \draw[nosp/arrow] (c) -- (t);
+  \draw[nosp/arrow] (t) -- (e); \draw[nosp/arrow] (e) -- (r);
+\end{tikzpicture}
+\caption{188 training: the network learns from counted costs on the GPU. The exported picker runs on the CPU.}\label{fig:o188-3}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=3.0cm] (arms) {arms: the network, the reference table (lowest of three kNN lookups), the oracle (reported)};
+  \node[nosp/gpu, text width=3.0cm, right=of arms] (runs) {9 meshes, held-out cap views, 3 seeds};
+  \node[nosp/gate, text width=3.0cm, right=of runs] (crit) {claim mesh: all 3 seeds below the reference, upper end below 0, 30 \% of the gap closed; other 8: at most 0.2 points above};
+  \node[nosp/pass, text width=1.8cm, above right=3mm and 6mm of crit] (pass) {PASS};
+  \node[nosp/fail, text width=1.8cm, below right=3mm and 6mm of crit] (fail) {FAIL};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (pass); \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{188 gate, option A. The reference is the lowest cap ratio of idea \idearef{75}'s frozen kNN, the kNN refitted on the same views, and the kNN fitted on all rows plus dense views.}\label{fig:o188-4}
+\end{figure}
+
+The gate, as recorded: on \texttt{high\_depth\_complexity} (the claim mesh), with held-out directions, every one of the three seeds must have a cost below the reference, with the 95 \% paired upper end below 0 and at least 30 \% of the reference-to-oracle gap closed. On each of the other eight meshes, no seed may be more than 0.2 points above the reference. The owner confirmed this gate on 2026-11-25, before the runs. Costs are counted, not timed. Inference is timed and reported, not gated.
+
+\subsection*{Results against the baselines}
+Costs are shown as a share of the default SAH tree, so lower is better. The table shows the worst of the three seeds for the network. The reference is the best of the three kNN lookups.
+
+\begin{table}[H]\centering\small
+\caption{188 against the nearest-view reference, per mesh. Run 1 was the first run, with training that stopped too early. Run 2 was the one declared re-run. Both runs failed.}\label{tab:o188-1}
+\begin{tabularx}{\linewidth}{@{}Xrrrl@{}}\toprule
+Mesh & Reference (kNN) & Network, run 1 & Network, run 2 & Run 2 unit \\\midrule
+\texttt{high\_depth\_complexity} (claim) & 0.944 & 1.031 & 1.024 & fail \\
+\texttt{elongated\_diagonal} & 0.985 & 0.994 & 0.988 & fail \\
+\texttt{ellipsoid\_cluster} & 0.981 & 1.012 & 0.979 & pass \\
+\texttt{curved\_torus} & 0.953 & 1.002 & 0.982 & fail \\
+\texttt{suzane\_lvl\_1} & 0.944 & 0.966 & 0.945 & pass \\
+\texttt{bunny} & 0.974 & 0.991 & 0.982 & fail \\
+\texttt{dragon\_res4} & 0.966 & 0.980 & 0.972 & fail \\
+\texttt{dragon\_res3} & 0.975 & 0.986 & 0.978 & fail \\
+\texttt{crytek\_sponza} & 0.842 & 0.942 & 0.890 & fail \\
+\bottomrule\end{tabularx}
+\end{table}
+
+The oracle, the best possible pick, reads 0.846 on the claim mesh. The network is behind the reference on the claim mesh in both runs. Run 2 passes 2 of 9 meshes, and the gate needs all 9. So the verdict is FAIL.
+
+Run 1 had 0 of 9 meshes passing. Its training stopped at the 4000-step cap in almost every fit, so the networks were under-trained. The owner allowed one declared re-run with the training repaired. In run 2 the step cap was 40000, and only 2 of 162 fits reached it.
+
+Timing, native CPU, one pick per call, median (p50) at batch 1, run 2: the network took 4.0 to 5.9 microseconds, and the reference kNN took 6.8 to 10.8 microseconds. On the GPU, one view per call took 381 to 396 microseconds, and batched it took 1.7 to 2.1 microseconds per view. A pick is only 1 to 2 \% of the estimated traversal time. So the quality of the pick decides this result, not the time of the pick.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item The claim rests on one small synthetic mesh of 192 triangles. Idea \idearef{75}'s kNN is within 1.5 points of the oracle on the other eight meshes.
+  \item The network lost on the claim mesh in both runs. Its worst seed was 2.4 \% worse than default SAH in run 2 (1.031 in run 1).
+  \item The held-out views of run 2 were read a second time, as the record says. The sine and cosine input variant was picked on the validation views.
+  \item Trees were not tested in this idea. The boosted-tree arm never ran, because scikit-learn was not installed, and the run only logged this. The owner corrected the conclusion on 2026-11-26: the numbers stand, but the claim that a learned picker cannot beat the table is not supported. The tree models were tested in idea \idearef{207}. There, forests and boosted trees on the pick reached 0.946 on the claim mesh, against 0.932 for the best table. That run used other held-out views, so its numbers are not comparable with these.
+  \item Both verdict files record the Turbo power plan. The timings here are from Turbo.
+  \item Idea \idearef{75} and idea \idearef{81} keep the nearest-view lookup as their picker. Nothing in them was changed.
+\end{itemize}
+
+\subsection*{Cost}
+\begin{itemize}[nosep]
+  \item Run 1: about 11 minutes in all (stage times in its verdict file). Training took about 7 minutes (423 seconds).
+  \item Run 2: about 47 minutes in all. Training took about 43 minutes (2,574 seconds), within the configured estimate of 3,000 seconds. The dense-view stage took about 3.5 minutes.
+  \item Training runs on the GPU. The time of each pick is reported under Results, and it was not the deciding part.
+\end{itemize}
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 188: family, one-line abstract, gate note with run 1 and run 2 numbers, the owner's note on trees}
+  \src{.ignore/owner_decisions.md}{items 271 (gate choice), 283 (run 1), 285 (re-run allowed), 287 (run 2), 292 and 296 (idea 201 queued and gated on 188), 307 and 308 (tree models; idea 207 result)}
+  \src{playground/188_root_bvh_network_picker/README.md}{gate text, run 1 and run 2 results, stage list with estimates, the owner's correction}
+  \src{playground/188_root_bvh_network_picker/configs/picker.json}{knn grid, two hidden layers of 64, six configs, three seeds, step cap 40000, patience 1000, training estimate 3000 s}
+  \src{playground/_output/188_root_bvh_network_picker/full/verdict.json}{run 2 FAIL, 2 of 9 pass, stage times (training 07:03:57 to 07:46:51 UTC; total 47 minutes), power plan Turbo}
+  \src{playground/_output/188_root_bvh_network_picker/full/11_summary/gate_summary.md}{per-mesh p50 inference on CPU and GPU at batch 1 and batched; the gate decision}
+  \src{playground/_output/188_root_bvh_network_picker/full_run1/verdict.json}{run 1 FAIL, 0 of 9 pass, stage times (total about 11 minutes), power plan Turbo}
+  \src{.ignore/implementation/plan_188_root_bvh_network_picker.md}{1224 training views and 216 cap views per mesh (plan figures; not checked against the run)}
+  \src{doc/repport/diagrams/75_root_split_bvh_index.png}{picture of the parent idea 75}
+\end{itemize}

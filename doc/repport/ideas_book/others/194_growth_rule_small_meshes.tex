@@ -1,0 +1,114 @@
+\ideaheader{\detokenize{194_growth_rule_small_meshes}}{Idea 194: Growth rule on small moving meshes}{\verdictFail}{Culling}{build rule}{CPU}{speed}{On small moving meshes, the tree rebuilds only the parts whose box has grown. It is 68 \% faster than the engine rule, but its tree is 4.9 \% worse, past the 2 \% limit.}
+
+\subsection*{Mechanism}
+Idea \idearef{184} lost, but its rule without a network was about 47 \% faster on small meshes, with a tree about 1 \% worse (item 284 of the decisions file). I tested that rule on its own.
+Each frame, every box of the tree is refitted to the moving mesh. Then the rule checks the top five levels. A subtree is rebuilt only when its box area has grown past tau times its area at its last rebuild. The engine rule is the baseline. It rebuilds the whole tree when the tree's total cost (its SAH sum) has grown past 1.2 times its value after the last rebuild.
+Everything runs on the CPU. There is no network.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 8mm]
+  \node[nosp/data, text width=2.4cm] (in) {moving mesh, one frame};
+  \node[nosp/cpu, text width=2.4cm, right=of in] (ref) {refit every box};
+  \node[nosp/gate, text width=2.6cm, right=of ref] (chk) {box grew past tau times its last area?};
+  \node[nosp/cpu, text width=2.4cm, right=of chk] (reb) {rebuild that subtree};
+  \node[nosp/cpu, text width=2.4cm, right=of reb] (out) {tree for this frame};
+  \draw[nosp/arrow] (in) -- (ref); \draw[nosp/arrow] (ref) -- (chk);
+  \draw[nosp/arrow] (chk) -- node[above, font=\scriptsize]{yes} (reb);
+  \draw[nosp/arrow] (reb) -- (out);
+  \draw[nosp/arrow] (chk.south) -- ++(0,-8mm) -| node[pos=.75, below, font=\scriptsize]{no} (out.south);
+\end{tikzpicture}
+\caption{194 at run time. Every step is on the CPU.}\label{fig:o194-1}
+\end{figure}
+
+\subsection*{Visual}
+No picture of this idea exists in the repository, so the figure below is a schematic. It shows the top levels of a tree. The purple subtree is the one that grew past tau and is rebuilt. The other subtrees are only refitted.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[level distance=9mm, level 1/.style={sibling distance=28mm}, level 2/.style={sibling distance=13mm},
+  every node/.style={font=\scriptsize}]
+  \node[nosp/data, inner sep=2pt] {root}
+    child {node[nosp/box, inner sep=2pt] {box A}
+      child {node[nosp/box, inner sep=2pt] {A1}}
+      child {node[nosp/box, inner sep=2pt] {A2}}}
+    child {node[nosp/model, inner sep=2pt] {box B grew}
+      child {node[nosp/model, inner sep=2pt] {B1}}
+      child {node[nosp/model, inner sep=2pt] {B2}}};
+\end{tikzpicture}
+\caption{Schematic: the top levels of one tree. Only the purple subtree is rebuilt.}\label{fig:o194-2}
+\end{figure}
+
+\subsection*{Model}
+No model is trained. No network is used, so no inference is timed.
+The only fixed setting is tau. It was chosen once on calibration data, before the test: paths 12 to 15 of idea \idearef{184}'s three T100k meshes. The largest tau whose tree stayed within the limit was tau = 3, the loosest value of the grid.
+
+\subsection*{Test gate}
+The owner chose a speed gate with a 2 \% quality limit on 2026-11-25 (item 285 of the decisions file). I added the 2 \% limit and the fresh meshes, as that item says.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=3.0cm] (arms) {arms: engine rule (baseline), growth rule (gated), always refit and rebuild every 8 frames (reported)};
+  \node[nosp/cpu, text width=3.0cm, right=of arms] (runs) {8 fresh meshes, paths 32 to 63, 60 timed rounds, power plan Turbo};
+  \node[nosp/gate, text width=3.0cm, right=of runs] (crit) {median time below 1, its upper end below 1, median tree at most 1.02};
+  \node[nosp/fail, text width=2.6cm, right=of crit] (fail) {FAIL: tree 4.9 \% worse, limit 2 \%};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{194 gate, as recorded. The A/A control (the engine rule timed twice) must be within 1.5 \% of 1.}\label{fig:o194-3}
+\end{figure}
+The gate, as recorded: faster than the engine rule on fresh small meshes, with the tree's SAH sum at most 1.02 times the engine rule's. It has one unit, the test set, and every criterion must hold. The growth rule was faster, but its tree missed the quality limit.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{194 against its baselines, median over the 8 test meshes. Time is the pooled update time; the tree is the pooled SAH sum. Both are against the engine rule.}\label{tab:o194-1}
+\begin{tabularx}{\linewidth}{Q}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Engine rule (baseline) & 8 fresh, 89,702 to 121,230 triangles & none & none, no network & reference \\
+Growth rule (gated) & 8 fresh, same meshes & none & none, no network & 68 \% faster (upper end 65 \% faster); tree 4.9 \% worse; limit 2 \%: FAIL \\
+Always refit (reported) & 8 fresh, same meshes & none & none & 76 \% faster; tree 7.1 \% worse; not gated \\
+Rebuild every 8 frames (reported) & 8 fresh, same meshes & none & none & 78 \% slower; tree 0.7 \% better; not gated \\
+\bottomrule\end{tabularx}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{194 per test mesh, growth rule against the engine rule. The 95 \% bound is the worst end of the mesh's own bootstrap interval, as recorded in the gate summary.}\label{tab:o194-2}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}\toprule
+Mesh & Triangles & Time: faster by & Time: 95 \% bound & Tree: worse by \\\midrule
+\texttt{F1\_T100k\_1} & 114,114 & 58 \% & 50 \% & 2.2 \% \\
+\texttt{F1\_T100k\_2} & 120,906 & 63 \% & 58 \% & 4.0 \% \\
+\texttt{F1\_T100k\_3} & 121,230 & 72 \% & 67 \% & 5.8 \% \\
+\texttt{F2\_T100k\_1} & 101,776 & 76 \% & 72 \% & 7.2 \% \\
+\texttt{F2\_T100k\_2} & 99,516 & 72 \% & 69 \% & 7.5 \% \\
+\texttt{F3\_T100k\_1} & 118,858 & 62 \% & 54 \% & 1.4 \% \\
+\texttt{F3\_T100k\_2} & 89,702 & 60 \% & 51 \% & equal \\
+\texttt{F3\_T100k\_3} & 112,446 & 77 \% & 75 \% & 10.2 \% \\
+\bottomrule\end{tabularx}
+\end{table}
+
+The median over the 8 meshes is 68 \% faster, with the tree 4.9 \% worse. Every mesh is faster. Six of the eight trees are above the 2 \% limit.
+The part that decided the time is the subtree rebuilds. Per frame, the engine rule spends 28.5 microseconds on them, which is 65 \% of its 44.0 microseconds. The growth rule spends 1.7 microseconds, which is 13 \% of its 13.5 microseconds.
+Inference was not timed. There is no network, so both CPU and GPU inference are \notrecorded.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item The gate failed on quality. The tree is 4.9 \% worse at the median, against the 2 \% limit. The speed passed by a wide margin.
+  \item The threshold was too loose. It was chosen on only 4 calibration paths, where the loss read 0.7 \%. On the fresh meshes and paths the same threshold lost 4.9 \%.
+  \item Small meshes only, about 80,000 to 130,000 triangles. On the larger meshes of idea \idearef{184} (reported, not gated), the same tau was 78 \% faster at 250,000 triangles and 82 \% faster at 500,000 triangles, with trees 7.6 \% and 13.4 \% worse.
+  \item The motion is synthetic, and the group boxes are cubes. The fresh meshes are new groupings from the same pool of members as idea \idearef{184}'s meshes, not new source models.
+  \item Seven of the growth rule's 256 timed blocks were between 3.0 and 5.0 ms, under my own 5 ms floor. The floor is not in the gate, and a block above half of it is recorded as a note.
+  \item No re-run was made. The owner chose a 5 \% limit instead (item 303), and that variant is idea \idearef{205}. Idea 194 stays a fail at its 2 \% limit (item 306).
+\end{itemize}
+
+\subsection*{Cost}
+\begin{itemize}[nosep]
+  \item Timing, the full run: about 35 minutes (item 302). The state file records 3,209.9 seconds, about 53 minutes, for the timing stage. The two files disagree; I use the decisions file here.
+  \item Estimate before the run: 65 minutes for the timing stage (README stage table). The 35 minutes in the decisions file are less than that estimate.
+  \item Training: none. Inference: none timed.
+\end{itemize}
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 194: one line, abstract, gate note (FAIL 2026-11-26, 68 \% faster, tree 4.9 \% worse); entry 205 for the winner}
+  \src{.ignore/owner_decisions.md}{item 284 (idea 184: 47 \% faster at 1.0 \% loss on the small meshes, the source of the growth rule); item 285 (gate and the 2 \% limit); item 302 (run 1 figures, the calibration tau, timing about 35 minutes); item 303 and item 306 (5 \% variant, 194 stays a fail)}
+  \src{playground/194_growth_rule_small_meshes/README.md}{idea card, gate text, the tau calibration on paths 12 to 15, the 65-minute timing estimate, the 2 \% limit}
+  \src{playground/_output/194_growth_rule_small_meshes/full/verdict.json}{verdict FAIL, 0 of 1 units; power plan Turbo; CPU AMD Ryzen 9 5900HS; cosmetic override (score stage only; no gated number changed)}
+  \src{playground/_output/194_growth_rule_small_meshes/full/09_summary/gate_summary.md}{per-mesh time and tree ratios, medians (time 0.3241, tree 1.0491), the tau table (tau 3 chosen), the reported T250k and T500k tiers, the always-refit and every-8-frames arms, time by part per frame}
+  \src{playground/_output/194_growth_rule_small_meshes/full/state.json}{timing stage 3,209.9 seconds}
+\end{itemize}
