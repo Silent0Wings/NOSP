@@ -6,7 +6,7 @@ in a function named split_bootstrap_medians).
   unpinned            names whose sha256 pin is empty (the run is INCOMPLETE while any pin is empty)
   selfcheck_passed    the tool's self-check line reads failures=0
   read_parity         the tool's parity CSV (comment lines skipped)
-  parity_verdict      the parity rule: shared_async rechecks agree, shared_batch_sync is the same sequence as shared
+  parity_verdict      the parity rule: shared_async rechecks agree, shared_batch is the same sequence as shared
   path_medians        per scene size, camera path and arm: the median frame time (median over rounds, then over model seeds)
   compare_paths       per scene size: the paths where an arm is faster than its base, and the worst path ratio
   p99                 99th percentile of a list of frame times
@@ -23,10 +23,11 @@ from typing import Any, Dict, Iterable, List, Mapping, Sequence, Tuple
 
 import numpy as np
 
-GATED_ARM = "shared_async"
-BATCH_SYNC_ARM = "shared_batch_sync"
+GATED_ARM = "shared_batch"   # the gated arm (the batch arm, same frame, no read-back)
+ASYNC_ARM = "shared_async"   # reported: fence and polling
+BATCH_ARM = "shared_batch"
 CACHE_ARM = "shared"
-PARITY_ARMS = (CACHE_ARM, BATCH_SYNC_ARM, GATED_ARM)
+PARITY_ARMS = (CACHE_ARM, BATCH_ARM, ASYNC_ARM)
 PARITY_HEADER = ("arm", "frame", "owner", "key", "eye_x", "eye_y", "eye_z", "fwd_x", "fwd_y", "fwd_z", "listed", "hash",
                  "check_hash")
 
@@ -73,15 +74,15 @@ def parity_verdict(rows: Sequence[Mapping[str, str]]) -> Tuple[str, List[str]]:
     """The parity rule of idea 211 (the tool's --parity-out rows). Returns (verdict, problems).
 
     (a) every shared_async row that was rechecked (check_hash other than -1) has check_hash equal to its hash;
-    (b) every shared_batch_sync row matches a shared row with the same owner, key, eye and hash, one for one, and the two
+    (b) every shared_batch row matches a shared row with the same owner, key, eye and hash, one for one, and the two
         arms have the same number of rows (they are the same sequence by construction);
     (c) at least one shared_async row was rechecked; otherwise the verdict is INCOMPLETE, not PASS.
     FAIL when (a) or (b) is broken. Any other verdict is PASS.
     """
     problems: List[str] = []
     shared = [r for r in rows if r["arm"] == CACHE_ARM]
-    sync = [r for r in rows if r["arm"] == BATCH_SYNC_ARM]
-    async_rows = [r for r in rows if r["arm"] == GATED_ARM]
+    sync = [r for r in rows if r["arm"] == BATCH_ARM]
+    async_rows = [r for r in rows if r["arm"] == ASYNC_ARM]
     checked = 0
     for r in async_rows:
         c = int(r["check_hash"])
@@ -92,14 +93,14 @@ def parity_verdict(rows: Sequence[Mapping[str, str]]) -> Tuple[str, List[str]]:
             problems.append(f"shared_async frame {r['frame']} owner {r['owner']} key {r['key']}: "
                             f"recheck {c} differs from hash {r['hash']}")
     if len(sync) != len(shared):
-        problems.append(f"shared_batch_sync has {len(sync)} rows, shared has {len(shared)}")
+        problems.append(f"shared_batch has {len(sync)} rows, shared has {len(shared)}")
     left = Counter(_match_key(r) for r in shared)
     for r in sync:
         k = _match_key(r)
         if left[k] > 0:
             left[k] -= 1
         else:
-            problems.append(f"shared_batch_sync frame {r['frame']} owner {r['owner']} key {r['key']} has no matching shared row")
+            problems.append(f"shared_batch frame {r['frame']} owner {r['owner']} key {r['key']} has no matching shared row")
     if problems:
         return "FAIL", problems[:12]
     if checked == 0:

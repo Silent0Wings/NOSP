@@ -24,6 +24,7 @@ using GLsync = struct __GLsync*;  // idea 211: fences (glFenceSync)
 // X(return type, name without the gl prefix, argument list)
 #define X149_GL_FUNCTIONS(X) \
     X(void, Finish, (void)) \
+    X(void, Flush, (void)) \
     X(const unsigned char*, GetString, (GLenum)) \
     X(void, GetIntegerv, (GLenum, GLint*)) \
     X(void, Viewport, (GLint, GLint, GLsizei, GLsizei)) \

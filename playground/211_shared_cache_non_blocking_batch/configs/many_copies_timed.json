@@ -1,9 +1,9 @@
 {
-  "_comment": "Idea 211 (idea 209's shared hide-mask cache, with the network answers batched into one GPU dispatch per frame: shared_batch_sync and shared_async). Plan: .ignore/implementation/plan_211_non_blocking_batch.md. Every pin of an idea-209 input or of the tool is an empty string for the main session; the flow stops INCOMPLETE until the pins are set. The pins of the source files of other ideas (166, 149, 200, 168) keep their values. Estimates and timeouts: see estimate_basis.",
+  "_comment": "Idea 211 (idea 209's shared hide-mask cache, with the network answers batched into one GPU dispatch per frame: shared_batch and shared_async). Plan: .ignore/implementation/plan_211_non_blocking_batch.md. Every pin of an idea-209 input or of the tool is an empty string for the main session; the flow stops INCOMPLETE until the pins are set. The pins of the source files of other ideas (166, 149, 200, 168) keep their values. Estimates and timeouts: see estimate_basis.",
   "status": "CODE WRITTEN, NOT COMPILED, NOT RUN. Tool: playground/211_shared_cache_non_blocking_batch/cpp/src/nosp_x211_many_copies.cpp (built by the user with cpp/build_tool.bat). Inputs: idea 209's run 2 outputs (read only). Pins for the tool and for the 209 inputs are empty. The gate is a PROPOSED gate (see PROPOSED_GATE in scripts/run_flow.py): the owner confirms it by multiple choice before the full run.",
-  "gate": "PROPOSED, owner to confirm (idea 211): for every scene size (single-mesh S160 and S640 of T100k_1), the frame time of arm shared_async is below each gated baseline, separately: shared (idea 209's cache, one dispatch per answer), live (the scene's live culling: the faster of the per-object frustum test and the frustum test plus the depth pyramid, per scene size) and tables_168 (winner 168's stored tables). Each: the median over camera paths of the per-path ratio below 1, and the 95 % bootstrap upper end below 1, worst of the 3 model seeds. Primed caches (timing.prime_frames = 64); the cold figure is reported. Wins per path, worst path, 99th percentile, hidden pixels and the batch facts are reported only.",
+  "gate": "PROPOSED, owner to confirm (idea 211): for every scene size (single-mesh S160 and S640 of T100k_1), the frame time of arm shared_batch is below each gated baseline, separately: shared (idea 209's cache, one dispatch per answer), live (the scene's live culling: the faster of the per-object frustum test and the frustum test plus the depth pyramid, per scene size) and tables_168 (winner 168's stored tables). Each: the median over camera paths of the per-path ratio below 1, and the 95 % bootstrap upper end below 1, worst of the 3 model seeds. Primed caches (timing.prime_frames = 64); the cold figure is reported. Wins per path, worst path, 99th percentile, hidden pixels and the batch facts are reported only.",
   "gate_quantifier_phrase": "for every scene size",
-  "gated_arm": "shared_async",
+  "gated_arm": "shared_batch",
   "baselines_gated": [
     "shared",
     "live",
@@ -14,10 +14,12 @@
     "live_frustum",
     "live_hiz",
     "per_copy",
-    "shared_batch_sync"
+    "shared_async"
   ],
   "reported_arms": [
-    "shared_batch_sync"
+    "shared_async",
+    "shared_b4",
+    "shared_batch_b4"
   ],
   "sizes": [
     "S160",
@@ -47,8 +49,10 @@
     "shared",
     "per_copy",
     "tables_168",
-    "shared_batch_sync",
-    "shared_async"
+    "shared_batch",
+    "shared_async",
+    "shared_b4",
+    "shared_batch_b4"
   ],
   "timed_arms_built": [
     "draw_all",
@@ -59,8 +63,10 @@
     "shared",
     "per_copy",
     "tables_168",
-    "shared_batch_sync",
-    "shared_async"
+    "shared_batch",
+    "shared_async",
+    "shared_b4",
+    "shared_batch_b4"
   ],
   "tool_arm_names": {
     "draw_all": "whole",
@@ -71,8 +77,10 @@
     "shared": "shared (idea 209's cache)",
     "per_copy": "per_copy",
     "tables_168": "tables_168 (winner 168's stored tables)",
-    "shared_batch_sync": "shared_batch_sync (the frame's misses in one batched dispatch, read back in the frame)",
-    "shared_async": "shared_async (the same batch, read back later; fence and polling; copies drawn whole while waiting)"
+    "shared_batch": "shared_batch (GATED: the frame's misses in one batched dispatch, used in the same frame, no read-back)",
+    "shared_async": "shared_async (reported: the same batch, adopted when its fence signals; copies drawn whole while waiting)",
+    "shared_b4": "shared_b4 (diagnostic: idea 209's shared arm with a budget of 4 answers per frame)",
+    "shared_batch_b4": "shared_batch_b4 (diagnostic: shared_batch with a budget of 4 answers per frame)"
   },
   "aa_arm": "whole_b",
   "aa_base": "whole",
@@ -142,12 +150,16 @@
   "renderer_required": "RTX 3080",
   "allow_battery": false,
   "tool": "build-variants/x211/bin/nosp_x211_many_copies.exe",
-  "tool_sha256": "",
+  "tool_sha256": "95f4879bd3ba86d909490bdd81df031a466241f9532e3f4b4b594668a98399dd",
   "tool_source": "playground/211_shared_cache_non_blocking_batch/cpp/src/nosp_x211_many_copies.cpp",
-  "tool_source_sha256": "",
+  "tool_source_sha256": "50af50ccb476d3785d861fefe109023cbf4f9cd9e2dcf808456f61c33776987f",
   "tool_shader_pins": {
-    "playground/211_shared_cache_non_blocking_batch/cpp/shaders/cull.comp": "",
-    "playground/211_shared_cache_non_blocking_batch/cpp/shaders/misc.glsl": ""
+    "playground/211_shared_cache_non_blocking_batch/cpp/shaders/cull.comp": "9ab6084c9ee251fa0d36e405988b562a00e9002b22b012b3530bd426cc3af0be",
+    "playground/211_shared_cache_non_blocking_batch/cpp/shaders/misc.glsl": "0e0316f6d384ee14e3b5d9001a056171904e6e394921ae9f254b1dc5ab4f889f"
+  },
+  "tool_header_pins": {
+    "playground/211_shared_cache_non_blocking_batch/cpp/src/x211_batch.hpp": "4b52889c7691974a34bba7f03e7e6dcff668091bf79b43372d6b9c6a0c698b38",
+    "playground/211_shared_cache_non_blocking_batch/cpp/src/x211_shared.hpp": "2d28ebdbe958148e73ecb4b927831394fcb04514df131d2647c46b9bca1f2f72"
   },
   "scene_dir": "playground/_output/166_real_scene_harness/scene_build",
   "source_run_209": "playground/_output/209_many_copies_shared_cache_timed/full (read only: scenes 02_scenes, networks 04_export/T100k_1; their sha256 pins are in scripts/run_flow.py, SRC_PINS, EMPTY)",
