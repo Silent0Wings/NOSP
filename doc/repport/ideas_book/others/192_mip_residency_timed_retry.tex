@@ -1,0 +1,266 @@
+\ideaheader{192\string_mip\string_residency\string_timed\string_retry}{Idea 192: Texture mip residency, timed retry of loser 113}{\verdictFail}{culling}{inference}{CPU+GPU}{none}{A small network picks which texture levels stay in memory. Its timed win did not stand against a fair baseline (idea 196), so it is a loser.}
+
+\subsection*{Mechanism}
+I wanted to know whether a learned rule can keep the texture levels a camera view needs. Idea 113 had a budget that held every level it needed, so it never timed anything. Idea 187 then showed that at a 1 \% byte budget the previous-frame plan misses 13 to 20 \% of the bytes it needs. This idea timed that gap.
+The learned rule reads the two previous camera poses, builds 16 features, runs a small network that scores each mip, and then makes a plan within the budget. The timed part is the decision (features, network and plan) plus the stall, the wait for uploads the plan did not make in time. Uploads done early (prefetch) are counted and reported, but they do not decide the gate.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data] (pose) {two previous\\camera poses};
+  \node[nosp/cpu, right=of pose] (feat) {16 features};
+  \node[nosp/model, right=of feat] (net) {network scores\\per mip};
+  \node[nosp/cpu, right=of net] (plan) {plan within\\1 \% budget};
+  \node[nosp/data, right=of plan] (out) {resident mips,\\stall uploads};
+  \draw[nosp/arrow] (pose) -- (feat); \draw[nosp/arrow] (feat) -- (net);
+  \draw[nosp/arrow] (net) -- (plan); \draw[nosp/arrow] (plan) -- (out);
+\end{tikzpicture}
+\caption{\texttt{192} at run time: the decision (CPU) and its stall. The network forward is the only model step.}
+\end{figure}
+
+\subsection*{Visual}
+Schematic: the run has no picture of its own in the repository, so the diagram above is a sketch of the steps. No camera image is shown.
+
+\subsection*{Model}
+A small MLP (configuration value \texttt{hidden}: 64), with Adam, learning rate 0.01, at most 3000 steps and a patience of 200 steps. Inputs are the 16 features of the two previous poses. The output is the need flag of each texture level and mip. Three model seeds are trained together on the GPU, on a held split of the last 20 \% of the training path. Training data size and output size: \notrecorded.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[nosp/data] (data) {training path,\\need masks};
+  \node[nosp/data, right=of data] (lab) {16 features,\\labels};
+  \node[nosp/gpu, right=of lab] (tr) {train on GPU\\Adam, lr 0.01};
+  \node[nosp/model, right=of tr] (exp) {export weights};
+  \node[nosp/cpu, right=of exp] (run) {run: CPU, one view};
+  \draw[nosp/arrow] (data) -- (lab); \draw[nosp/arrow] (lab) -- (tr);
+  \draw[nosp/arrow] (tr) -- (exp); \draw[nosp/arrow] (exp) -- (run);
+\end{tikzpicture}
+\caption{\texttt{192} training: GPU only. Training on the CPU is refused by the flow.}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[node distance=4mm and 6mm]
+  \node[nosp/data] (arms) {learned arm, feedback,\\oracle (reported)};
+  \node[nosp/cpu, right=of arms] (runs) {coarse path, 9 meshes\\3 model seeds, 3 texture seeds};
+  \node[nosp/cpu, right=of runs] (ctl) {A/A control\\within 1.5 \%};
+  \node[nosp/gate, right=of ctl] (gate) {every tier:\\ratio and top of range below 1};
+  \node[nosp/pass, right=of gate] (pass) {PASS};
+  \node[nosp/fail, below=of pass] (fail) {FAIL / INCOMPLETE};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (ctl);
+  \draw[nosp/arrow] (ctl) -- (gate); \draw[nosp/arrow] (gate) -- (pass);
+  \draw[nosp/arrow] (gate) -- (fail);
+\end{tikzpicture}}
+\caption{\texttt{192} step 2 gate, as the owner set it on 2026-11-25 and 2026-11-26.}
+\end{figure}
+
+The gate, in one sentence, as recorded: on the coarse path, the learned decision plus its stall must take less time than previous-frame feedback in every tier, with the ratio and the top of its 95 \% range both below 1. The owner removed the upload cap for the timed step (decision 279).
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{\texttt{192} step 2, third timed pass (the complete pass): learned against feedback, decision plus stall.}
+\begin{tabularx}{\linewidth}{@{}lXXX@{}}\toprule
+Tier & Learned against feedback & Top of the 95 \% range & Gate \\\midrule
+T100k & 11 \% less time (ratio 0.889) & 0.916 & pass \\
+T250k & 13 \% less time (ratio 0.868) & 0.880 & pass \\
+T500k & 19 \% less time (ratio 0.808) & 0.815 & pass \\
+\bottomrule\end{tabularx}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{\texttt{192} third timed pass: time per view by part, in microseconds (total is the sum of the three parts; prefetch is reported only).}
+\begin{tabularx}{\linewidth}{@{}lXXXX@{}}\toprule
+Tier and arm & Decision & Stall & Prefetch (reported) & Total \\\midrule
+T100k feedback & 31.45 & 3.11 & 4.37 & 38.94 \\
+T100k learned & 27.86 & 1.72 & 23.05 & 52.62 \\
+T250k feedback & 92.70 & 6.58 & 7.71 & 106.99 \\
+T250k learned & 83.27 & 2.41 & 66.79 & 152.47 \\
+T500k feedback & 234.07 & 16.24 & 15.03 & 265.34 \\
+T500k learned & 194.66 & 4.58 & 136.50 & 335.74 \\
+\bottomrule\end{tabularx}
+\end{table}
+
+Part that decides: the decision. Against feedback, the learned decision is 3.59 microseconds cheaper at T100k, 9.43 at T250k and 39.41 at T500k. The stall is smaller too. The prefetch is not part of the gate, but it is 41 to 44 \% of the learned arm's total time, and with prefetch added the learned arm is 35 \%, 42 \% and 26 \% slower.
+
+Passes 1 and 2 (20 rounds each) read the same numbers but were incomplete under the first control limits (0.25 \% and 0.5 \%). The owner set both limits to 1.5 \%, and the third pass ran under them (worst control 0.78 \% over the three passes).
+
+Withdrawn: the owner removed the graduation on 2026-11-26 (decision 290). The fair re-time in idea 196 then failed, and the record now calls \texttt{192} a loser (decision 294).
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item The timed number is decision plus stall on one laptop (RTX 3080 laptop, Turbo power plan). It is not a frame time.
+  \item The feedback baseline it beat had a slow plan step: 64-bit scores with many ties. Against a fair baseline the learned arm is slower (idea 196).
+  \item Synthetic textures and a centre-only visibility test, as in idea 113.
+  \item Uploads: the learned arm uploads 4 to 5 times the bytes of feedback. Upload totals are reported, not gated.
+  \item The run's verdict file reads PASS (3 of 3). The owner's record (decisions 290 and 294) makes it a loser. The file was not changed.
+  \item Fine path: skipped by the flow, because its estimate was above its limit. In the count the fine path was worse than feedback (room of minus 19 \%, minus 21 \% and minus 31 \%).
+\end{itemize}
+
+\subsection*{Cost}
+Count (step 1, GPU training): room on the coarse path of 9.2 \%, 11.3 \% and 13.3 \% of the needed bytes. Charged upload bytes were 4.8 to 5.3 times feedback's (about 380 \% to 430 \% more). Run times: \notrecorded.
+Decision time per view, Turbo: network on the CPU 33 to 49 microseconds; on the GPU one view per call about 300 microseconds (6 to 9 times slower, transfer dominated); on the GPU batched 4 to 17 microseconds per view. Network forward on the CPU in the timed run: 6.4, 14.3 and 30.2 microseconds (T100k, T250k, T500k). Training time: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/192_mip_residency_timed_retry/README.md}{abstract, gate, the timed parts, training settings (Adam, 16 features, held split), step 1 and step 2 results}
+  \src{playground/192_mip_residency_timed_retry/configs/mip_residency_timed_retry.json}{train: hidden 64, learning rate 0.01, max steps 3000, patience 200}
+  \src{playground/_output/192_mip_residency_timed_retry/full/verdict.json}{verdict PASS 3 of 3; ratios 0.889, 0.868, 0.808; tops of range 0.916, 0.880, 0.815; power plan Turbo}
+  \src{playground/_output/192_mip_residency_timed_retry/full/11_summary/gate_summary.md}{per-tier table, time by part and by arm, uploads, the decision cost table}
+  \src{playground/_output/192_mip_residency_timed_retry/full_step1_count/verdict.json}{step 1 count: valid, room 9.2, 11.3, 13.3 \%; charged bytes; fine path}
+  \src{doc/ideas/catalog.json}{entry 192: the gate note, passes 1 and 2 incomplete, the withdrawn graduation, the loser status}
+  \src{.ignore/owner_decisions.md}{items 275, 278, 279, 286, 289, 290, 294 (the gate, the count, the cap removed, the pass, the withdrawal, the loser record)}
+\end{itemize}
+
+\clearpage
+\ideaheader{196\string_mip\string_residency\string_fair\string_baseline}{Idea 196: Texture mip residency re-timed against a fair baseline}{\verdictFail}{culling}{measurement}{CPU}{none}{The same tool as idea 192, with a previous-frame baseline written for speed. Against it, idea 192's learned rule is slower.}
+
+\subsection*{Mechanism}
+Idea 192's baseline had a slow plan step (64-bit scores and a comparison sort with many ties). Idea 196 copies the tool and adds a feedback arm with float32 scores and a counting pass instead of the sort. Its plans are checked byte for byte against 192's feedback plans, so the decisions are the same and only the speed differs. Then the gate of 192 is run again with this baseline.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 6mm]
+  \node[nosp/data] (in) {camera poses\\(same input)};
+  \node[nosp/fail, right=of in] (old) {192 feedback:\\64-bit scores, sort};
+  \node[nosp/pass, right=of old] (new) {196 feedback fast:\\float32, counting pass};
+  \node[nosp/model, right=of new] (lrn) {learned: network\\plus same sort};
+  \draw[nosp/arrow] (in) -- (old); \draw[nosp/arrow] (in) -- (new); \draw[nosp/arrow] (in) -- (lrn);
+\end{tikzpicture}
+\caption{\texttt{196} arms on the same poses. The fast baseline's plans equal 192's feedback plans on every view.}
+\end{figure}
+
+\subsection*{Visual}
+Schematic: no picture of this run exists in the repository. The sketch above shows the three arms.
+
+\subsection*{Model}
+No model is trained here. The learned arm is idea 192's stored network, not edited. The fast baseline has no model.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[node distance=4mm and 6mm]
+  \node[nosp/data] (arms) {learned (192), feedback fast,\\feedback, oracle, 7 arms};
+  \node[nosp/cpu, right=of arms] (runs) {coarse path, 9 meshes, 27 runs\\60 timed rounds, Turbo};
+  \node[nosp/cpu, right=of runs] (ctl) {A/A control of the fast\\baseline within 1.5 \%};
+  \node[nosp/gate, right=of ctl] (gate) {every tier: ratio and\\top of range below 1};
+  \node[nosp/fail, right=of gate] (fail) {FAIL, 0 of 3 tiers};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (ctl);
+  \draw[nosp/arrow] (ctl) -- (gate); \draw[nosp/arrow] (gate) -- (fail);
+\end{tikzpicture}}
+\caption{\texttt{196} gate: 192's gate with the fast feedback arm as the baseline (owner's choice, 2026-11-26).}
+\end{figure}
+
+The gate, as recorded: 192's gate with the baseline replaced by the fast feedback arm. PASS needs the ratio below 1 and the top of the 95 \% range below 1 in every tier.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{\texttt{196}: learned arm against the fast baseline, and the baseline against 192's original feedback.}
+\begin{tabularx}{\linewidth}{@{}lXXX@{}}\toprule
+Tier & Learned against fast baseline (gated) & Top of the 95 \% range & Fast baseline against 192's feedback \\\midrule
+T100k & 103 \% more time (ratio 2.030) & 2.246 & 57 \% less time \\
+T250k & 199 \% more time (ratio 2.987) & 3.102 & 69 \% less time \\
+T500k & 232 \% more time (ratio 3.318) & 3.439 & 75 \% less time \\
+\bottomrule\end{tabularx}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{\texttt{196}: time per view by part, in microseconds, fast baseline against learned.}
+\begin{tabularx}{\linewidth}{@{}lXXXX@{}}\toprule
+Tier & Decision (fast / learned) & Plan step inside it & Network forward & Stall (fast / learned) \\\midrule
+T100k & 11.86 / 27.85 & 10.40 / 14.99 & 0 / 6.44 & 3.02 / 1.68 \\
+T250k & 24.42 / 83.61 & 21.47 / 62.04 & 0 / 14.52 & 8.78 / 3.82 \\
+T500k & 49.97 / 195.80 & 44.42 / 173.41 & 0 / 30.44 & 12.11 / 4.26 \\
+\bottomrule\end{tabularx}
+\end{table}
+
+Part that decides: the decision. The network forward alone (6.4, 14.5 and 30.4 microseconds) costs more than all the stall time the learned arm saves (1.3, 5.0 and 7.9). Prefetch is reported only: 22.8, 86.0 and 119.1 microseconds for the learned arm, against 4.4, 7.4 and 14.8 for the fast baseline.
+The same rounds show the learned arm against 192's original feedback at 0.891, 0.893 and 0.806. This repeats 192's record (0.889, 0.868 and 0.808). The difference in the result came from the baseline's code.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item Implementation check: the learned arm keeps 192's comparison sort. A bucket step would need rounded scores, which is an approximation (counted in idea 195). Even at the fast baseline's plan cost, the learned arm stays about a third slower.
+  \item The metric counts only the upload time of a stall. A stall is also a frame with a missing texture level, and that is not counted.
+  \item A check of idea 192, not a method of its own. Not graduated.
+  \item Inference was native float32 on the CPU. On the GPU, one view per call took about 300 microseconds (192's count), which is worse.
+\end{itemize}
+
+\subsection*{Cost}
+Run time: \notrecorded. Controls passed in every run (tier A/A within 0.14 \%, half-width at most 0.18 \%). Inference: CPU about 6 to 30 microseconds per view (the forward); GPU about 300 microseconds per call.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/196_mip_residency_fair_baseline/README.md}{abstract, gate, result and the fair re-time reading}
+  \src{playground/_output/196_mip_residency_fair_baseline/full/verdict.json}{verdict FAIL 0 of 3; ratios 2.030, 2.987, 3.318; tops 2.246, 3.102, 3.439; feedback over fast baseline 2.310, 3.205, 4.062; power plan Turbo}
+  \src{playground/_output/196_mip_residency_fair_baseline/full/07_summary/gate_summary.md}{A/A controls, the learned arm against 192's feedback (0.891, 0.893, 0.806), the part times}
+  \src{doc/ideas/catalog.json}{entry 196: the gate note and the implementation check}
+  \src{.ignore/owner_decisions.md}{items 289 (the choice of the fair re-time), 294 (the result)}
+\end{itemize}
+
+\clearpage
+\ideaheader{195\string_mip\string_residency\string_lookahead}{Idea 195: Count of cheaper upload rules on idea 192's network}{\verdictMeasurement}{culling}{measurement}{CPU+GPU}{none}{Rules that cut the uploads of idea 192's network, counted with no timing. Level hysteresis is the one rule below feedback on both bytes and stalls.}
+
+\subsection*{Mechanism}
+Idea 192 has fewer stalls than feedback, but it uploads 4 to 5 times the bytes. This count asks which simple rule on the same stored network would cut the bytes and keep the stalls down. Each rule changes what is loaded, not the network. The rules are: hold a level for a few views, average the scores, keep a texture at its loaded level until the wanted one is two or more levels away (hysteresis), take the nearest loaded level instead of a stall, and look ahead to predicted views.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 6mm]
+  \node[nosp/model] (net) {192's stored\\network scores};
+  \node[nosp/gate, right=of net] (rule) {rule: hold, average,\\hysteresis, nearest};
+  \node[nosp/cpu, right=of rule] (plan) {plan within\\1 \% budget};
+  \node[nosp/data, right=of plan] (cnt) {count bytes and\\stalls, no timing};
+  \draw[nosp/arrow] (net) -- (rule); \draw[nosp/arrow] (rule) -- (plan); \draw[nosp/arrow] (plan) -- (cnt);
+\end{tikzpicture}
+\caption{\texttt{195} count: each arm is a rule on the same scores.}
+\end{figure}
+
+\subsection*{Visual}
+Schematic: there is no picture of this count in the repository. The sketch above shows the flow of one arm.
+
+\subsection*{Model}
+No model is trained. The stored networks of idea 192 are used. The parity arms and the arms score with the CUDA copy of the network. The look-ahead votes use a numpy copy. Idea 192's networks were trained on the tuning path, so the tuned settings are optimistic.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 6mm]
+  \node[nosp/data] (arms) {feedback, 192's network,\\9 rule arms};
+  \node[nosp/cpu, right=of arms] (runs) {9 meshes, 3 texture seeds,\\3 model seeds, coarse path};
+  \node[nosp/gate, right=of runs] (par) {parity: pins match\\(27 of 27)};
+  \node[nosp/pass, right=of par] (pass) {count valid};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (par); \draw[nosp/arrow] (par) -- (pass);
+\end{tikzpicture}
+\caption{\texttt{195} gate: a measurement. PASS means the count is valid, never that an arm wins.}
+\end{figure}
+
+The stop rule of each arm: go only if its total charged bytes are below 192's network in every tier and its stall bytes are at most feedback's in every tier.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{\texttt{195} count, coarse path, against previous-frame feedback. Bytes and stalls are counted, not timed.}
+\begin{tabularx}{\linewidth}{@{}lXXXX@{}}\toprule
+Arm & Upload bytes (T100k / T250k / T500k) & Stalls (T100k / T250k / T500k) & Texture served one level off (MB) \\\midrule
+Feedback (baseline) & 0 \% change & 0 \% change & 0 \\
+192's network & 325 \% / 379 \% / 367 \% more & 62 \% / 73 \% / 77 \% fewer & 0 \\
+Level hysteresis P 4 & 3 \% / 16 \% / 18 \% less & 24 \% / 39 \% / 33 \% fewer & 0 \\
+Level hysteresis P 2 & 17 \% more / 1 \% more / 5 \% less & 26 \% / 52 \% / 46 \% fewer & 0 \\
+Averaged scores (alpha 0.3) & 14 \% / 37 \% / 33 \% more & 62 \% / 79 \% / 76 \% fewer & 0 \\
+Nearest loaded level & 321 \% / 379 \% / 366 \% more & 74 \% / 82 \% / 85 \% fewer & 5.8 / 8.8 / 16.6 \\
+\bottomrule\end{tabularx}
+\end{table}
+
+Level hysteresis with P 4 is the only arm below feedback on both bytes and stalls in every tier. Its rule: a texture keeps its loaded level unless the wanted one is two or more levels away, or wanted for 4 views in a row. Its count is valid, but that is not a win. The averaged scores and the nearest-level rule keep most of the stall cut, but the nearest-level rule serves one level off. Confident-only prefetch has 82 to 191 \% more stalls than feedback, so it is worse. The look-ahead vote equals 192 exactly, because at a 1 \% budget the base plan fills all the room.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item Scope: idea 192's own texture seeds, whose test views 192 already read. Settings were tuned on the path that 192's networks were trained on.
+  \item Not timed. Idea 196 shows that each arm still runs the network on every view (6 to 30 microseconds on the CPU), so a time metric would decide differently.
+  \item The look-ahead guess of the next views is off by 61 degrees at the median (95th percentile 138). This walk is too jumpy for look-ahead, so the test is the wrong one for it. That is no evidence against look-ahead.
+  \item Quality: the rules that accept a texture one level off are reported with the MB served one level off. No quality gate applies.
+\end{itemize}
+
+\subsection*{Cost}
+Count run: about 5 minutes. Training: none. Time per part: \notrecorded (counted, not timed). Network inference: CPU 6 to 30 microseconds per view; GPU about 300 to 317 microseconds per call, 79 microseconds per view at batch 4.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/195_mip_residency_lookahead/README.md}{abstract, the arms, scope and the look-ahead guess}
+  \src{playground/_output/195_mip_residency_lookahead/full/verdict.json}{count valid, 27 of 27 pins match; stop and go per arm}
+  \src{playground/_output/195_mip_residency_lookahead/full/06_summary/gate_summary.md}{the count table: bytes, stalls, MB served one level off, per arm and tier}
+  \src{doc/ideas/catalog.json}{entry 195: the gate note, the GPU batch numbers, the 61 degree look-ahead error}
+  \src{.ignore/owner_decisions.md}{items 288 (the two-copy idea), 295 (the count), 306 (the owner's choice of a count first)}
+\end{itemize}

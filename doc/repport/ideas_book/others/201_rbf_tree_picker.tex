@@ -1,0 +1,91 @@
+\ideaheader{201\string_rbf\string_tree\string_picker}{Idea 201: Radial basis network as the per-view tree picker}{\verdictFail}{gradient}{inference}{CPU+GPU}{memory (smaller store), not gated}{A small radial basis network picks the tree for each view. Its worst seed is behind the nearest-view table on 8 of 9 meshes.}
+
+\subsection*{Mechanism}
+The picker is a radial basis network, a compact learned nearest-neighbour. For each view, the picker takes the view direction and the log radius. It blends the stored costs of 256 centres by distance, and picks the plane with the lowest blended cost. The table of idea 75 stores one entry per view and looks up the nearest one. The pick runs on the CPU. Training runs on the GPU.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data] (in) {view direction\\and log radius};
+  \node[nosp/cpu, right=of in] (blend) {blend 256 centres\\by distance};
+  \node[nosp/cpu, right=of blend] (argmin) {lowest blended cost};
+  \node[nosp/data, right=of argmin] (out) {picked plane};
+  \draw[nosp/arrow] (in) -- (blend); \draw[nosp/arrow] (blend) -- (argmin); \draw[nosp/arrow] (argmin) -- (out);
+\end{tikzpicture}
+\caption{Idea 201 at run time: the pick on the CPU.}
+\end{figure}
+
+\subsection*{Visual}
+No picture of this idea exists in the repository. The schematic below is the test gate, drawn for this page.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/model] (arms) {radial basis network, 3 seeds\\kNN tables (3, lowest taken)\\oracle (reported)};
+  \node[nosp/data, right=of arms] (fresh) {216 fresh views\\per mesh, 9 meshes};
+  \node[nosp/gate, right=of fresh] (gate) {gate A\\per seed};
+  \node[nosp/fail, right=of gate] (res) {FAIL\\1 of 9 meshes};
+  \draw[nosp/arrow] (arms) -- (fresh); \draw[nosp/arrow] (fresh) -- (gate); \draw[nosp/arrow] (gate) -- (res);
+\end{tikzpicture}
+\caption{Schematic: the test gate of idea 201.}
+\end{figure}
+
+\subsection*{Model}
+Radial basis network with 4 inputs (the unit direction x, y, z and the log radius). Each centre has a direction, a log radius, two widths and a cost vector over the kept planes (153 trees per view in idea 75's table). The number of centres K was chosen on the inner cap rows: 32, 64, 128 or 256. The largest, 256, was chosen. No fit reached the step cap. The training views are idea 188's dense views; their count is \notrecorded{} in the files I read. Training runs on the GPU, 108 fits in all (4 values of K, 3 seeds, 9 meshes).
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data] (d) {dense views\\(inner cap picks K)};
+  \node[nosp/model, right=of d] (k) {k-means start points};
+  \node[nosp/gpu, right=of k] (t) {train on CUDA};
+  \node[nosp/model, right=of t] (e) {export model};
+  \node[nosp/cpu, right=of e] (p) {CPU pick};
+  \draw[nosp/arrow] (d) -- (k); \draw[nosp/arrow] (k) -- (t); \draw[nosp/arrow] (t) -- (e); \draw[nosp/arrow] (e) -- (p);
+\end{tikzpicture}
+\caption{Idea 201 training: data, start points, GPU training, export, CPU pick.}
+\end{figure}
+
+\subsection*{Test gate}
+The gate is idea 188's gate A, applied to fresh held-out views. On the claim mesh every seed must be below the lowest of three kNN tables. The 95 \% paired bootstrap upper end must be below 0, and at least 30 \% of the gap to the oracle must close. On the other eight meshes every seed must be at most 0.2 points above that table. This must hold on every mesh.
+
+\subsection*{Results against the baselines}
+Costs are counted cost against the default SAH. Lower is better. The claim mesh is \texttt{high\_depth\_complexity}.
+\begin{table}[H]\centering\small
+\caption{Idea 201 against its baselines, claim mesh, 216 fresh views.}\label{tab:o201-1}
+\begin{tabularx}{\linewidth}{@{}lXXXX@{}}\toprule
+Arm & Meshes & Training & Inference (CPU, one pick) & Result \\\midrule
+Nearest-view table (idea 75) & 216 views & none & 6.85 microseconds & cost 0.934 \\
+Radial basis, seed 1337 & 216 views & GPU & 10.47 microseconds (top 8: 4.74) & cost 0.965 \\
+Radial basis, seed 2024 & 216 views & GPU & 10.47 microseconds (top 8: 4.74) & cost 0.996 \\
+Radial basis, seed 7 & 216 views & GPU & 10.47 microseconds (top 8: 4.74) & cost 0.969 \\
+Idea 188's network & 216 views & \notrecorded & \notrecorded & cost 0.999 \\
+Oracle (reported) & 216 views & none & none & cost 0.824 \\
+\bottomrule\end{tabularx}
+\end{table}
+
+On the claim mesh the network closes none of the gap to the oracle. Its worst seed is 6.3 points behind the table (0.996 against 0.934). On the other eight meshes, the worst seed is behind the table on seven of them. Ellipsoid\_cluster is the one mesh that passes (0.975 against 0.980). Only 1 of 9 meshes passes, so the gate fails.
+
+Stored size is smaller: the decisions record gives 125 to 159 KB (item 300), against 1.57 MB for the table, and the run's gate summary shows 88 KB for crytek\_sponza. The two files disagree, so I give the record's range. On the claim mesh it is 159 KB, about 90 \% less.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item One synthetic claim mesh, one network design, and one set of fresh views.
+  \item The owner's correction (items 300 and 307): the run does not show that a learned picker cannot beat the table. Its input has four numbers, and tree models were not tested here. Idea 207 tests trees on new held-out views, so its numbers are not directly comparable.
+  \item Not a hiding idea, so no hidden parts are reported.
+  \item Inference on the GPU is slower: 835 microseconds per view at batch 1, and 4.7 microseconds per view batched. The pick stays on the CPU.
+\end{itemize}
+
+\subsection*{Cost}
+The run took 1954.8 seconds in total, about 33 minutes. The README and the decisions file say about 27 minutes; the state file gives the sum used here. Training on the GPU was 1872.4 seconds, 96 \% of the run. Inference timing was 31.8 seconds (2 \%), the small arms 29.7 seconds (2 \%), and the fresh views 19.1 seconds (1 \%). The run used the Turbo power mode.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 201: gate note, result, family, abstract}
+  \src{playground/201_rbf_tree_picker/README.md}{idea card, gate, pick times and sizes (the table time and size ranges differ from the summary; see the summary)}
+  \src{playground/_output/201_rbf_tree_picker/full/verdict.json}{verdict FAIL, 1 of 9 units; Turbo power mode}
+  \src{playground/_output/201_rbf_tree_picker/full/09_summary/gate_summary.md}{gate decision; pick times and model bytes per mesh}
+  \src{playground/_output/201_rbf_tree_picker/full/09_summary/breakdown.json}{pick times, share of traversal, stored bytes per arm and mesh}
+  \src{playground/_output/201_rbf_tree_picker/full/08_score/scores.json}{ratios per seed, references, worst seed per mesh}
+  \src{playground/_output/201_rbf_tree_picker/full/07_gpu_infer/gpu_infer.json}{GPU time per view, batch 1 and batched}
+  \src{playground/_output/201_rbf_tree_picker/full/03_train/selection.json}{108 fits, K chosen 256, per-fit seconds}
+  \src{playground/_output/201_rbf_tree_picker/full/state.json}{stage seconds: total 1954.8 s, train 1872.4 s}
+  \src{.ignore/implementation/plan_201_radial_basis_tree_picker.md}{plan}
+  \src{.ignore/owner_decisions.md}{items 292, 293, 296, 300, 306, 307 and 308}
+\end{itemize}

@@ -1,0 +1,151 @@
+\ideaheader{184\string_refit\string_or\string_rebuild\string_reset}{Idea 184: Refit or rebuild with features that reset on rebuild}{\verdictFail}{culling}{build rule}{CPU+GPU}{none}{A retry of idea \idearef{118}: its learned rebuild rule, with the features reset on every rebuild. In no size tier does it beat both of its references.}
+
+\subsection*{Mechanism}
+Idea \idearef{118} measured box growth against frame 0. A node it had rebuilt kept that old reference, so it was rebuilt far too often.
+This retry resets the reference area, the diagonal and the frame count under every rebuilt root.
+Each frame, every box is refitted. A small network then scores the candidate nodes on the top five levels, and the subtrees whose score is above a calibrated threshold are rebuilt.
+The network runs on the CPU inside the timed frame. Training runs on the GPU.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=7mm and 6mm]
+  \node[nosp/data, text width=3.3cm] (in) {frame $t$: box tree};
+  \node[nosp/cpu, text width=3.3cm, right=of in] (refit) {refit every box};
+  \node[nosp/cpu, text width=3.3cm, right=of refit] (feat) {seven features from the live tree};
+  \node[nosp/model, text width=3.3cm, right=of feat] (net) {small network scores each candidate};
+  \node[nosp/cpu, text width=3.3cm, below=of net] (reb) {rebuild subtrees above the threshold};
+  \node[nosp/cpu, text width=3.3cm, left=of reb] (reset) {reset area, diagonal and frame count};
+  \node[nosp/data, text width=3.3cm, left=of reset] (out) {frame $t+1$};
+  \draw[nosp/arrow] (in) -- (refit);
+  \draw[nosp/arrow] (refit) -- (feat);
+  \draw[nosp/arrow] (feat) -- (net);
+  \draw[nosp/arrow] (net) -- (reb);
+  \draw[nosp/arrow] (reb) -- (reset);
+  \draw[nosp/arrow] (reset) -- (out);
+\end{tikzpicture}
+\caption{\texttt{184\string_refit\string_or\string_rebuild\string_reset} at run time, one frame. Teal steps run on the CPU; the purple step is the network.}
+\end{figure}
+
+\subsection*{Visual}
+No picture of idea 184 exists in the diagrams folder or the artifact pages I checked, so the sketch below is a schematic.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/box, text width=4cm] (a) {before: reference is the area at the last rebuild};
+  \node[nosp/cpu, text width=4cm, right=of a] (b) {rebuilt root: area, diagonal and frame count set again};
+  \node[nosp/box, text width=4cm, right=of b] (c) {after: growth is counted from the new reference};
+  \draw[nosp/arrow] (a) -- (b);
+  \draw[nosp/arrow] (b) -- (c);
+\end{tikzpicture}
+\caption{Schematic: the reset of idea 184. The reference is set again under every rebuilt root.}
+\end{figure}
+
+\subsection*{Model}
+One small network per mesh and seed: 7 inputs, one hidden layer of 8 units, 1 output, mean squared error loss, fp32 precision.
+Learning rate 0.01, at most 20,000 steps, and early stop after 300 steps without gain. Training ran on the GPU (NVIDIA GeForce RTX 3080 Laptop GPU).
+There are 27 networks in all: 9 meshes times 3 seeds (1337, 2024, 7). The training stage took 290.3 seconds.
+The training dump holds 47,616 rows per mesh: 16 paths, 3 thresholds, 32 frames and 31 candidates. The rows used for fitting are not recorded in the files I read: \notrecorded.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 5mm]
+  \node[nosp/data, text width=2.9cm] (dump) {dump: 16 paths, 3 thresholds};
+  \node[nosp/cpu, text width=2.9cm, right=of dump] (lab) {labels from live trees};
+  \node[nosp/gpu, text width=2.9cm, right=of lab] (train) {train on GPU, 7-8-1 network, MSE};
+  \node[nosp/model, text width=2.9cm, right=of train] (wts) {weights file per mesh and seed};
+  \node[nosp/cpu, text width=2.9cm, right=of wts] (run) {scalar C++ inside the timed frame};
+  \draw[nosp/arrow] (dump) -- (lab);
+  \draw[nosp/arrow] (lab) -- (train);
+  \draw[nosp/arrow] (train) -- (wts);
+  \draw[nosp/arrow] (wts) -- (run);
+\end{tikzpicture}
+\caption{Idea 184: training and runtime of the network.}
+\end{figure}
+
+\subsection*{Test gate}
+Three arms are timed in the same rounds on the same paths: the engine rule (refit every frame, rebuild the whole tree once its SAH sum passes 1.2 times its value after the last rebuild), the growth rule (no network, threshold chosen on the calibration paths), and the learned update with three seeds.
+Each mesh has 16 held-out paths of 32 frames. The timed run used 150 rounds after 5 warm-up rounds, in the Turbo power plan.
+The gate, as recorded and confirmed by the owner on 2026-11-25 (decisions, item 271): ``per tier, the learned arm faster than the no-network growth rule and than the engine rule (CI upper end below 1), tree quality (SAH) at most both; A/A within 0.25 \%; power plan Turbo.''
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=3.3cm] (arms) {three arms, same rounds: engine, growth, learned};
+  \node[nosp/cpu, text width=3.3cm, right=of arms] (runs) {9 meshes, 16 held-out paths, 150 rounds};
+  \node[nosp/box, text width=3.3cm, right=of runs] (crit) {per tier: ratio, CI upper end, SAH against both};
+  \node[nosp/fail, text width=3.3cm, right=of crit] (fail) {FAIL: 0 of 3 tiers pass};
+  \draw[nosp/arrow] (arms) -- (runs);
+  \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{Idea 184: the gate, from arms to verdict.}
+\end{figure}
+
+\subsection*{Results against the baselines}
+The learned arm passes no tier: 0 of 3. Ratios are below 1 when the learned arm is faster.
+\begin{table}[H]\centering\small
+\caption{Idea 184 against its baselines (gate summary and verdict file; decisions, item 281).}\label{tab:o184-1}
+\begin{tabularx}{\linewidth}{Q}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Learned update, T100k & 3 & GPU, 9 networks & CPU, 0.46 microseconds per frame (31 rows) & Ratio to growth 1.31, upper end 1.47: fail. Ratio to engine: upper end 0.88 (pass). SAH against growth 0.9994 (pass); against engine 1.0096 (fail). \\
+Learned update, T250k & 3 & GPU, 9 networks & CPU, 0.46 microseconds per frame (31 rows) & Ratio to growth 1.008, upper end 1.08: fail. Ratio to engine: upper end 1.55 (fail). SAH against growth 1.0008 (fail); against engine 1.0078 (fail). \\
+Learned update, T500k & 3 & GPU, 9 networks & CPU, 0.46 microseconds per frame (31 rows) & Ratio to growth 0.755, upper end 0.84 (pass). Ratio to engine: upper end 1.58 (fail). SAH against growth 1.0050 (fail); against engine 1.0052 (fail). \\
+Growth rule, no network (reported only) & 3 per tier & none & none & Time against the engine rule: 0.53 (T100k), 1.17 (T250k), 1.13 (T500k); upper ends 0.75, 1.34, 1.35. Quality against engine 1.0102, 0.9967, 1.0002. \\
+Engine rule (baseline) & 3 per tier & none & none & The reference. \\
+\bottomrule\end{tabularx}
+\end{table}
+
+Per mesh, the learned arm's time against the growth rule runs from 0.30 to 1.56 over the 27 mesh and seed pairs. The lowest value is T250k\_3 at seed 1337 (0.30); the highest is T100k\_3 at seed 2024 (1.56).
+On the 3 tiers the time against the growth rule is 31 \% slower (T100k), about the same (T250k) and 24 \% faster (T500k).
+Against the engine rule the learned arm is faster on T100k only (upper end 0.88, about 35 to 40 \% faster).
+
+Time by part, learned arm, as a share of one frame (seed 1337 on T100k and T250k, seed 2024 on T500k):
+\begin{table}[H]\centering\small
+\caption{Idea 184: the part that decided the time is the subtree rebuilds.}\label{tab:o184-2}
+\begin{tabularx}{\linewidth}{@{}lXXX@{}}\toprule
+Part of the frame & T100k & T250k & T500k \\\midrule
+Subtree rebuilds & 36 \% & 76 \% & 81 \% \\
+Refit & 44 \% & 15 \% & 12 \% \\
+Feature build plus network & 7 \% & 1.1 \% & 0.5 \% \\
+\bottomrule\end{tabularx}
+\end{table}
+
+Which subtrees get marked, and how often, decides the time. Inference is not the cost. One frame of 31 rows costs 0.46 microseconds on the CPU inside the tool. The same network on the GPU took 210.6 microseconds per call (95th percentile 236.1), with the input and the answer moved inside each call. The CPU is the right place.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item The learned arm does not win in any tier. The network is not the best of the three at any mesh size. On small meshes (T100k) the growth rule with no network is about 47 \% faster than the engine rule, at a tree about 1 \% worse. The network is about 35 to 40 \% faster than the engine rule there, but that win belongs to the simpler rule (decisions, item 284).
+  \item On large meshes (T500k) the network is 24 \% faster than the growth rule, but both lose to the engine rule, by about 10 \% and 13 \% (decisions, item 284; the point ratio of the growth rule is 1.13 in the reported arms).
+  \item The threshold is tuned on 4 calibration paths. It is noisy: per mesh and seed the time ratio swings from 0.30 to 1.56. On mesh T250k\_1 the seeds give 0.645 to 1.008 in the file; the decisions file writes 0.64 to 1.01. I use the file's numbers. More calibration paths might steady it, but nothing was measured to show it would then win (decisions, item 284).
+  \item The fault of idea \idearef{118} is fixed: the features reset and no node stays marked. The arm is not degenerate (decisions, item 281).
+  \item Two checks that are not in the gate text were turned into notes after the run, so a verdict could be written: the phase timers are 5 to 11 \% above the gated time on T250k\_1, and the always-refit blocks are under 5 ms. No gated number changed (\texttt{scores.json}, decisions, item 281).
+  \item The motion is synthetic (idea 118's), and the box groups are cubes around idea 79's centroids (gate summary, ``What this does not say'').
+  \item Dates: the decisions file dates the result 2026-11-25 and the catalog card says 2026-11-26. The verdict file was finished at 02:59 UTC on 2026-11-26. I use the decisions file, which is the record.
+  \item Follow-ups recorded by the owner: a growth-rule candidate for small meshes, to be its own idea with its own gate (item 285); and a graph network for this problem, idea 203, held until idea 194 is read (item 292).
+\end{itemize}
+
+\subsection*{Cost}
+Full run, recorded stage times (\texttt{state.json}), against the plan's estimates:
+\begin{itemize}[nosep]
+  \item Timing: 6,461.9 seconds (about 108 minutes) against an estimate of 18 minutes. This is the largest part.
+  \item Calibration: 679.0 seconds against 4 minutes. Dump: 93.6 seconds against 3 minutes. Training on the GPU: 290.3 seconds against 2 minutes. Headroom: 41.0 seconds against 2 minutes.
+  \item Tree, motion, GPU inference test and score: 1.2, 7.6, 3.1 and 0.3 seconds. The recorded stages add up to about 7,578 seconds, about 126 minutes. The tool build is not recorded in the state file: \notrecorded.
+  \item The decisions file says the full run was ``about 2 hours of timing'' in its third attempt (item 281). Times of the earlier attempts are \notrecorded.
+  \item Quick run (one mesh pair, one seed, 3 rounds; never a verdict): the recorded stages add up to 52.5 seconds, against an estimate of about 2 minutes.
+  \item Inference on the CPU: 0.46 microseconds per frame. On the GPU: 210.6 microseconds per call (95th percentile 236.1), over 500 calls.
+\end{itemize}
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 184\_refit\_or\_rebuild\_reset: family culling, one line, abstract (reset of the features, live-tree labels, CPU inference), gate note with the full result and findings}
+  \src{.ignore/owner_decisions.md}{items 264 (timed runs in Turbo), 271 (gate confirmed, option A, two references), 281 (result: loser, 0 of 3 tiers, time by part, CPU and GPU inference, two checks turned into notes), 284 (findings: no size where the network is best), 285 (growth-rule candidate), 292 (idea 203 queued for 184)}
+  \src{playground/184\_refit\_or\_rebuild\_reset/README.md}{card, formal declaration of the gate, status FAIL 0 of 3, plan and backlog links}
+  \src{playground/184\_refit\_or\_rebuild\_reset/configs/refit\_reset.json}{fit: one hidden layer of 8 units, learning rate 0.01, 20,000 steps, patience 300, MSE, fp32; splits 12 train, 4 calibration, 32 paths; seeds 1337, 2024, 7; 150 timed rounds after 5 warm-up; GPU inference 500 timed calls}
+  \src{.ignore/implementation/plan\_184\_refit\_or\_rebuild\_reset.md}{the reset on rebuild, the live-tree labels, the 7 inputs, the stage table with time estimates, the RTX 3080 and Turbo requirements}
+  \src{playground/\_output/184\_refit\_or\_rebuild\_reset/full/verdict.json}{verdict FAIL, 0 of 3 passed; key metrics per tier; finished 2026-11-26 02:59 UTC; provenance of the cosmetic override}
+  \src{playground/\_output/184\_refit\_or\_rebuild\_reset/full/12\_summary/gate\_summary.md}{per tier: ratio to growth, CI upper ends, SAH ratios; time breakdown per frame; reported arms; GPU and CPU inference}
+  \src{playground/\_output/184\_refit\_or\_rebuild\_reset/full/10\_score/scores.json}{per mesh and seed ratios to growth (range 0.30 to 1.56, 27 pairs); T250k\_1 seeds; phase-timer and short-block notes}
+  \src{playground/\_output/184\_refit\_or\_rebuild\_reset/full/10\_score/breakdown.json}{per frame microseconds and shares by part, per tier}
+  \src{playground/\_output/184\_refit\_or\_rebuild\_reset/full/10\_score/reported\_arms.json}{always-refit, interval and growth rule against the engine rule, reported only}
+  \src{playground/\_output/184\_refit\_or\_rebuild\_reset/full/11\_gpu\_infer/gpu\_infer.json}{GPU device, 500 calls, 210.6 and 236.1 microseconds, CPU 0.46 microseconds per frame}
+  \src{playground/\_output/184\_refit\_or\_rebuild\_reset/full/state.json}{stage seconds of the full run}
+  \src{playground/\_output/184\_refit\_or\_rebuild\_reset/full/05\_dump/T100k\_1/dump\_rows.csv}{row count 47,616 (the same count in each of the 9 meshes); 16 paths, 3 thresholds, 32 frames, 31 candidates}
+  \src{playground/\_output/184\_refit\_or\_rebuild\_reset/quick/state.json}{stage seconds of the quick run, 52.5 in total}
+\end{itemize}

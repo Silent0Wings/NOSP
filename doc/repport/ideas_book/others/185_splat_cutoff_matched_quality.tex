@@ -79,3 +79,75 @@ Each full run took about 5 minutes, with GPU training.
   \src{playground/185_splat_cutoff_matched_quality/scripts/features.py}{the feature build (\texttt{pose\_features})}
   \src{.ignore/owner_decisions.md}{items 274 (loser result, one declared re-run), 276 (idea 193 variant)}
 \end{itemize}
+
+\subsection*{Dated update, 2026-11-25: idea \idearef{193}, the trade-off curve \verdictMeasurement}
+Idea \idearef{185} lost on its quality bar, not on its method. The owner then chose a trade-off curve instead of a bar. Idea \idearef{193} is that measurement. It reuses idea 185's trained network and its 309 test views. Nothing is trained. It is a measurement: it shows a curve, and it never says that a method wins. Idea 185 stays a loser.
+
+\paragraph{What I measured.} Four arms (the scalar network, the grid network, the pose table and a constant cutoff) each get eight safety margins. Every cutoff is scored with the real evaluator on the 309 test views. The result is a curve: sort keys removed against the share of views at 40, 35 and 30 dB. PSNR, the picture-quality score in dB, is the measure behind those shares; a higher value means closer to the full picture. Each part of the cutoff was also timed per pose.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data, text width=2.6cm] (in) {185's 309 test views and its stored cutoffs};
+  \node[nosp/model, text width=2.6cm, right=of in] (arm) {4 arms: 2 networks, pose table, constant};
+  \node[nosp/box, text width=2.4cm, right=of arm] (mg) {8 margins added, clipped to 1};
+  \node[nosp/box, text width=2.8cm, right=of mg] (ev) {evaluator: count sort keys, score every view};
+  \node[nosp/box, text width=2.4cm, right=of ev] (out) {curve: keys removed against quality shares};
+  \draw[nosp/arrow] (in) -- (arm); \draw[nosp/arrow] (arm) -- (mg);
+  \draw[nosp/arrow] (mg) -- (ev); \draw[nosp/arrow] (ev) -- (out);
+\end{tikzpicture}
+\caption{193 at run time: 4 arms, 8 margins each, 32 evaluator runs. Nothing is trained.}\label{fig:o193-1}
+\end{figure}
+
+\paragraph{Validity gate (32 of 32 PASS).} Every evaluator run must match the pins, score all 309 views, and reproduce idea 185's record: 28,727,335 keys with no cutoff and 20,359,953 with the oracle cutoff. All 32 runs pass. The gate says only that the curve is valid.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{\texttt{193\_splat\_cutoff\_tradeoff\_curve}: the largest share of sort keys removed at each quality level (keys removed, in \%; the margin is the best one for that arm).}\label{tab:o193-1}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}\toprule
+Quality level (share of views) & Scalar network & Grid network & Pose table & Constant \\\midrule
+All 309 views at 40 dB or more & 17.1 & 18.0 & 14.7 & 0.0 \\
+At least 99 \% of views at 40 dB & 18.4 & 18.0 & 17.4 & 0.0 \\
+At least 95 \% of views at 35 dB & 19.7 & 19.3 & 21.8 & 16.3 \\
+At least 90 \% of views at 30 dB & 19.7 & 19.3 & 21.8 & 27.9 \\
+\bottomrule\end{tabularx}
+\end{table}
+At the strictest level (every view at 40 dB), the scalar network leads the pose table by 2.4 points (17.1 against 14.7); the 1.0 point lead is at the 99 \% level (18.4 against 17.4). Once quality may drop, the pose table removes more than the network, and at 90 \% at 30 dB a constant cutoff removes the most. With no margin added, the scalar network removes 19.7 \% and its worst view is 38.4 dB.
+
+\subsection*{Inference time}
+Measured per pose, in microseconds (mean over 309 views, 5 timing passes). The feature build decided the time of idea 185: it was 98.4 \% of its CPU path. The network on the CPU is small.
+\begin{table}[H]\centering\small
+\caption{\texttt{193} per part, per pose. The splat pass (sort and raster) is not timed, because the evaluator writes no time column.}\label{tab:o193-2}
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
+Part & Mean (\textmu s) & Share of its path \\\midrule
+Feature build of idea 185 (CPU, one pose) & 1118.8 & 98.4 \% of 185's CPU path \\
+Feature build, fast Python rewrite (CPU) & 10.8 & 37.7 \% of the fast CPU path \\
+Network, ONNX, CPU, one pose at a time & 17.9 & 1.6 \% of 185's CPU path; 62.3 \% of the fast path \\
+Network, GPU, one pose at a time (transfers included) & 378.6 & 25.3 \% of the GPU path \\
+Network, GPU, batched (per view, p50) & 1.3 & batch use only \\
+Pose table lookup (CPU, one pose) & 20.2 & the table's whole path \\
+\bottomrule\end{tabularx}
+\end{table}
+The fast rewrite gives the same 30 features as idea 185, with a largest difference of 3.0e-8. It is 103 times faster per pose. With it, the learned decision costs about 29 \textmu s against the table's 20 \textmu s. The rewrite is plain Python; a C++ version was not measured. On the GPU, one pose at a time is 21 times slower than on the CPU, because of the transfers. The GPU is fast only when many views are batched (1.3 \textmu s per view). The cutoff runs one pose per call on the CPU, so the CPU figure is the one that counts for this use.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item One mesh (bunny-derived splats, 256 by 256 pixels). No claim about real captures.
+  \item The same 309 test views that idea 185 read twice. This is a description of those views, not fresh evidence.
+  \item Counted sort keys, not time. The time of the splat pass is not measured, so no speed-up in frame time is claimed.
+  \item The network pays only where quality must stay near lossless. Once quality may drop, a table or a constant is better and needs no network (my reading, item 282).
+  \item Quality shares carry sampling noise: with 309 views, a few single views move a share by a visible step.
+  \item Dates disagree: the decisions file dates the curve 2026-11-25; the README and the verdict file say the full run is 2026-11-26. I used the decisions file for the date.
+\end{itemize}
+
+\subsection*{Cost}
+Total time of the full run: \notrecorded. The README estimates about 25 minutes for the evaluator stage and about 2 minutes for the timing stage; the measured stage times are not in the files I read.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry \texttt{193\_splat\_cutoff\_tradeoff\_curve}: gate note (curve, 32 runs, timings, 103 times faster, GPU 21 times slower, 29 against 20 \textmu s)}
+  \src{playground/193_splat_cutoff_tradeoff_curve/README.md}{question, verdict rule (validity only), stage estimates, what the run does not say}
+  \src{playground/_output/193_splat_cutoff_tradeoff_curve/full/verdict.json}{PASS 32 of 32; per-part means; fast-feature ratio 103.2 and difference 3.0e-8; shares; GPU device}
+  \src{playground/_output/193_splat_cutoff_tradeoff_curve/full/reports/summary.md}{curve per arm and margin; matched-quality read; validity rows; record sums; splat pass note}
+  \src{playground/_output/193_splat_cutoff_tradeoff_curve/full/reports/breakdown.json}{per-part times, p50, p95 and mean}
+  \src{.ignore/owner_decisions.md}{item 276 (quality may drop; idea 193 as a new variant); item 282 (curve result, 2026-11-25)}
+\end{itemize}

@@ -1,0 +1,110 @@
+\ideaheader{186\string_directional\string_buckets\string_clean\string_gate0}{Idea 186: Directional buckets, clean Gate 0 retry}{\verdictFail}{path}{build rule}{CPU}{none}{A clean retry of idea 34's test. Separate camera rays now build, choose and score the trees, and the builder no longer leaves fat leaves. The gated result is 3.15 \% below static SAH, against a bar of 5 \%.}
+
+\subsection*{Mechanism}
+Idea 34 chose each direction's tree on the same rays it was built with. Its builder also left leaves of up to 16 triangles wherever the build rays missed.
+This retry fixes both faults. It uses three sets of camera rays: one builds the candidate trees, one chooses the settings, and one scores them.
+Cold regions are split down to the leaf size. Every step runs on the CPU. Nothing is trained.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data] (sel) {select poses\\(P\_S)};
+  \node[nosp/data, left=of sel] (pb) {build poses\\(P\_B)};
+  \node[nosp/cpu, right=of pb] (build) {build candidate\\trees};
+  \node[nosp/cpu, right=of build] (choose) {choose on P\_S};
+  \node[nosp/cpu, right=of choose] (score) {score on P\_E};
+  \node[nosp/gate, right=of score] (gain) {gain $\ge$ 5 \%?};
+  \draw[nosp/arrow] (pb) -- (build);
+  \draw[nosp/arrow] (build) -- (choose);
+  \draw[nosp/arrow] (sel) -- (choose);
+  \draw[nosp/arrow] (choose) -- (score);
+  \draw[nosp/arrow] (score) -- (gain);
+\end{tikzpicture}
+\caption{186 at run time. Every step is on the CPU (the tool is C++ and uses seven threads).}
+\end{figure}
+
+\subsection*{Visual}
+Schematic: the three ray sets. Each set has its own camera positions, and no camera position is shared between two sets.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 6mm]
+  \node[nosp/data, minimum width=3.6cm] (b) {P\_B: seed 1001\\builds the trees};
+  \node[nosp/data, minimum width=3.6cm, right=of b] (s) {P\_S: seed 3003,\\azimuth offset 17.5 degrees\\chooses the settings};
+  \node[nosp/data, minimum width=3.6cm, right=of s] (e) {P\_E: seed 2002\\scores the trees};
+  \node[nosp/box, below=of s, minimum width=6cm] (st) {static SAH tree stays a candidate on every set};
+  \draw[nosp/arrow] (b) -- (s); \draw[nosp/arrow] (s) -- (e);
+  \draw[nosp/arrow, dashed] (st) -- (s);
+\end{tikzpicture}
+\caption{Schematic: the three ray sets of idea 186. The static SAH tree is kept as one of the candidates.}
+\end{figure}
+
+\subsection*{Model}
+No model is trained.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data] (arms) {arms G, R1, R2, C\_LEAF, C\_ALL\\baseline: static SAH};
+  \node[nosp/cpu, right=of arms] (runs) {7 scenes S01 to S07,\\6 faces each: 42 rows};
+  \node[nosp/gate, right=of runs] (crit) {pooled gain\\$\ge$ 5 \%?};
+  \node[nosp/fail, right=of crit] (fail) {FAIL\\(arm G: 3.15 \%)};
+  \node[nosp/pass, below=of fail] (pass) {PASS\\(not reached)};
+  \draw[nosp/arrow] (arms) -- (runs);
+  \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (fail);
+  \draw[nosp/arrow, dashed] (crit) -- (pass);
+\end{tikzpicture}
+\caption{Gate of idea 186. Only arm G is gated.}
+\end{figure}
+The gate, as recorded: arm G must improve the pooled mean ray composite on the P\_E workloads of S01 to S07 over static SAH by at least 5 \%.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{Q}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+G, gated: kMin 64, cold leaves split, separate rays for choosing & 7 scenes, 42 rows & none & none (no network) & 3.15 \% below static SAH; FAIL against 5 \% \\
+R2, reported: kMin 16 & 7 scenes, 42 rows & none & none (no network) & 3.31 \% \\
+R1, reported: idea 34's builder with the separate choosing rays & 7 scenes, 42 rows & none & none (no network) & 2.17 \% \\
+C\_ALL, control: one path-weighted tree per scene & 7 scenes, 42 rows & none & none (no network) & 0.63 \% \\
+C\_LEAF, control: one tree per scene, leaf 2, 4 or 8 & 7 scenes, 42 rows & none & none (no network) & 0.04 \% \\
+\bottomrule\end{tabularx}
+\caption{186 against its baselines. Idea 34's own recorded value is 1.05 \%, read from its output and not run again.}
+\end{table}
+
+\begin{nospchart}[nosp gain]{Gain over static SAH on the P\_E rays (\%)}{Arm G,Arm R2,Arm R1,Control all,Control leaf}{Pooled gain of each arm. Only arm G is gated. The bar is 5 \%, which is not drawn.}
+  \addplot[nosp better] coordinates {(3.149,Arm G)};
+  \addplot[nosp reported] coordinates {(3.305,Arm R2)};
+  \addplot[nosp reported] coordinates {(2.169,Arm R1)};
+  \addplot[nosp reported] coordinates {(0.629,Control all)};
+  \addplot[nosp reported] coordinates {(0.042,Control leaf)};
+\end{nospchart}
+
+Per scene, arm G reads 2.4 \% to 4.4 \% (S01 2.6 \%, S02 3.9 \%, S03 3.2 \%, S04 2.4 \%, S05 2.6 \%, S06 4.4 \%, S07 3.7 \%). None reaches 5 \%.
+The shares of the gain: the builder fix adds 0.98 points and the separate choosing rays add 1.12 points, on top of idea 34's recorded 1.05 \%.
+The overfit gap is gone: arm G reads 3.46 \% on the build rays and 3.15 \% on the held-out rays.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item The result is a FAIL. The owner's decision (item 280) records it as a loser.
+  \item The gain is counted rays and tests, not time. Memory is not measured.
+  \item The gain depends on direction. One best leaf size per scene gives 0.04 \%. One tree for all six faces gives 0.63 \%.
+  \item The integrity check on the card is \emph{not checked}.
+  \item The catalog lists the limit "seven trees against one in memory". The files do not explain it, so I do not interpret it here.
+  \item The README status line still says "not run". The verdict file and the decisions file say the full run was done, so I used them.
+  \item Ideas 34 and 35 stay closed, as recorded.
+\end{itemize}
+
+\subsection*{Cost}
+Stage wall times from the full run: build 2.3 s, self-check 575.9 s, gate arm 788.3 s, reported arms 1966.8 s. The catalog gives about 56 minutes in total. The README estimated about 65 minutes.
+Time by part, arm G: candidate tree builds 65.8 \% of its time; scoring the candidates on P\_S 27.2 \%; static scoring 3.0 \%; final scoring on P\_E 1.9 \%.
+Training: none. Inference on the CPU and on the GPU: \notrecorded. The flow has no network.
+The run used the Turbo power plan, as recorded in the verdict file.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 186\_directional\_buckets\_clean\_gate0: family, one-line text, abstract, gate note with FAIL 3.15 \%, the two shares, the 66 \% and 27 \% time shares, the LOSER label}
+  \src{.ignore/owner_decisions.md}{item 271 (gates for ideas 184 to 191: kMin 64 gated, 16 and 1 reported) and item 280 (result: loser)}
+  \src{playground/186_directional_buckets_clean_gate0/README.md}{arms, seeds, the candidate count, the stage estimates (65 min), the gate text; status line is stale}
+  \src{.ignore/implementation/plan_186_directional_buckets_clean_gate0.md}{seeds 1001, 3003 and 2002; the three ray sets; the static tree as candidate}
+  \src{playground/_output/186_directional_buckets_clean_gate0/full/verdict.json}{verdict FAIL, 0 of 1 passed, pooled G 3.149 \%, R1 2.169 \%, R2 3.305 \%, C\_LEAF 0.042 \%, C\_ALL 0.629 \%; stage times; Turbo power plan}
+  \src{playground/_output/186_directional_buckets_clean_gate0/full/06_gate0_summary/summary.md}{per-arm table with overfit gaps, rows 42, R0 1.050 \%, builder share 0.980 \%, selection share 1.119 \%, time by part, stage wall times}
+  \src{playground/_output/186_directional_buckets_clean_gate0/full/06_gate0_summary/gate0.json}{per-scene gains S01 to S07, pooled 0.03149, threshold 0.05, verdict NOTHING TO LEARN}
+\end{itemize}

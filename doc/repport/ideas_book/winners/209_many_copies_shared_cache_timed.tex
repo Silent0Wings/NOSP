@@ -1,0 +1,140 @@
+\ideaheader{\detokenize{209_many_copies_shared_cache_timed}}{Idea 209: Many copies of one mesh, one shared cache, timed}{\verdictWin}{Culling}{caching}{CPU+GPU}{speed}{Idea \idearef{200}'s shared cache of hide masks, timed in scenes of 160 and 640 copies of one mesh. It draws faster than drawing every copy whole, than live culling and than winner \idearef{168}'s tables. It is not faster than one cache per copy.}
+
+\paragraph{Limits first.} The win is in the median frame. It is not on every camera path: on the worst paths the shared cache is slower, by up to 140 \% more frame time at 160 copies and up to 400 \% more at 640 copies. Sharing one cache between the copies adds nothing over a cache per copy. The gain comes from the cache itself. The first run failed its gate at 160 copies, so I ran it again with 27 camera paths, and the re-run passed (\Cref{tab:w209-1}).
+
+\starsummary{Idea \idearef{200} counted that a cache of hide masks needs the network for only 1 to 3 \% of the copies. It did not time the frame.}{Time the whole frame at 160 and 640 copies of one mesh, against four baselines. Each baseline is judged by the same rule: the shared cache is faster at both sizes, with the 95 \% upper end below 1.}{I built the shared cache in the tool. I retrained the network on the GPU for the scene's distances, with three seeds. Run 1 used four camera paths and failed at 160 copies. Run 2 kept the same gate and used 27 paths.}{Run 2 PASS, 2 of 2 sizes. Against drawing every copy whole, the shared cache takes 81 \% and 87 \% less frame time at 160 and 640 copies. It also takes 52 \% and 65 \% less than live culling, and 38 \% and 55 \% less than winner \idearef{168}'s tables. It is 0.3 \% and 1.0 \% slower than one cache per copy.}
+
+\begin{winnercard}
+  \cardrow{Objective}{Whole frame time of the shared cache, against each baseline. Lower is better.}
+  \cardrow{Task}{Input: a camera view of many copies of one mesh (160 or 640 copies, moved and rotated). Output: the picture, with hidden copies and hidden parts not drawn.}
+  \cardrow{Success criterion}{For each scene size, the shared cache's frame time is below each gated baseline (whole, and live culling): the median over the camera paths is below 1, and the 95 \% bootstrap upper end is below 1, for the worst of 3 model seeds. The A/A control must be within 1.5 \%.}
+  \cardrow{Intended use}{One mesh drawn many times in one scene, on one GPU (NVIDIA GeForce RTX 3080 Laptop GPU), with copies that move and rotate.}
+  \cardrow{Out of scope}{Stretched (non-uniform) copies and deformed meshes; a copy hidden behind another object is left to the scene's depth test; many different meshes (only the mixed scene was run, and it was not gated).}
+  \cardrow{Baseline}{Drawing every copy whole, live culling (the faster of the per-object frustum test and the frustum test with the depth pyramid, per size), winner \idearef{168}'s stored tables, and one cache per copy. All are timed in the same run, on the same camera paths.}
+  \cardrow{Comparison protocol}{Scenes of 160 and 640 copies of \texttt{T100k\_1}, 27 camera paths (run 2), 3 model seeds, 5 warm-up rounds and 20 timed rounds, primed caches (64 frames replayed untimed). Hardware: AMD Ryzen 9 5900HS, NVIDIA GeForce RTX 3080 Laptop GPU, power plan Turbo, run alone (verdict.json).}
+  \cardrow{Trained where}{The network is trained on the GPU only (the configuration refuses any other device). The retrain stage is recorded as 10.5 s in \texttt{state.json}.}
+  \cardrow{Inferred where}{The network answers on the GPU, one dispatch per answer, inside the timed frame. No CPU inference was timed (\notrecorded{} on the CPU).}
+  \cardrow{Train--run mismatch}{\notrecorded{}}
+  \cardrow{Ablation evidence}{A fixed 2 degree zone, and the old network of idea \idearef{149}, timed beside the shared cache (reported, not gated). The distance-aware zone is 17 \% faster than the fixed zone at 160 copies.}
+  \cardrow{Reproduce}{\texttt{playground\textbackslash 209\_many\_copies\_shared\_cache\_timed\textbackslash run\_all.bat} (full run, about 46 minutes for the timing stage in run 2).}
+\end{winnercard}
+
+\subsection*{Mechanism}
+Each copy of the mesh is kept or dropped by a test on the camera. A kept copy first tries its own held entry, then the table entry for its key. If one of them covers the eye, the copy uses that entry's list of hidden parts. A copy with no entry is a miss. At most 16 misses per frame are answered by the network, and each answer becomes a new entry in the shared cache. A copy still waiting for its answer is drawn whole. \Cref{fig:w209-1} shows the steps.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=2.2cm] (in) {copy in view};
+  \node[nosp/cpu, text width=2.9cm, right=of in] (look) {held entry, then table lookup};
+  \node[nosp/gate, text width=2.0cm, right=of look] (hit) {entry covers the eye?};
+  \node[nosp/cpu, text width=2.6cm, right=of hit] (draw) {draw the entry's list};
+  \node[nosp/gpu, text width=2.9cm, below=of hit] (net) {network answer on the GPU (at most 16 per frame)};
+  \node[nosp/model, text width=2.6cm, below=of draw] (cache) {new entry in the shared cache};
+  \node[nosp/data, text width=2.0cm, right=of draw] (out) {picture};
+  \draw[nosp/arrow] (in) -- (look); \draw[nosp/arrow] (look) -- (hit);
+  \draw[nosp/arrow] (hit) -- node[above, font=\scriptsize] {yes} (draw);
+  \draw[nosp/arrow] (hit) -- node[right, font=\scriptsize] {no} (net);
+  \draw[nosp/arrow] (net) -- (cache); \draw[nosp/arrow] (cache) -- (draw);
+  \draw[nosp/arrow] (draw) -- (out);
+\end{tikzpicture}
+\caption{209 at run time. The lookup and the draw list are built on the CPU. The network and the draw run on the GPU. The timed frame includes all of them.}\label{fig:w209-1}
+\end{figure}
+
+\subsection*{Visual}
+There is no picture of this idea in the repository's diagram folder, and its frozen winner folder holds no picture file. So the figure above is a schematic. It shows the steps, not measured values. The measured frame times are in \Cref{tab:w209-2}.
+
+\subsection*{Model}
+The model is idea \idearef{149}'s visibility network, retrained for each seed on the GPU. Its configuration is a small network with hidden layers of 24 and 16 units and an embedding of 8, trained for 12 epochs with a learning rate of 0.003 and 32 poses per step (idea \idearef{149}'s configuration). This idea trains it on 1024 poses, for distances from 1.6 to 16 units. Idea \idearef{149} trained for 1.6 to 9.5 units, so the range was extended. Three model seeds are used: 1337, 2024 and 7. No model is trained at run time. The network is trained once per seed, before the timed run.
+
+\subsection*{Test gate}
+\Cref{fig:w209-2} shows the test gate.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=3.0cm] (arms) {arms: the shared cache, and the four baselines (whole, live, one cache per copy, tables of idea \idearef{168})};
+  \node[nosp/gpu, text width=3.0cm, right=of arms] (runs) {scenes of 160 and 640 copies, 27 paths, 3 seeds, primed, timed rounds};
+  \node[nosp/gate, text width=3.0cm, right=of runs] (crit) {shared below each gated baseline at both sizes (median and upper end below 1)};
+  \node[nosp/pass, text width=1.8cm, above right=3mm and 6mm of crit] (pass) {PASS};
+  \node[nosp/fail, text width=1.8cm, below right=3mm and 6mm of crit] (fail) {FAIL};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (pass); \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{209 gate. The A/A control must be within 1.5 \% of 1. Holes are reported only.}\label{fig:w209-2}
+\end{figure}
+The gate, as recorded: for every scene size (single-mesh 160 and 640 copies of \texttt{T100k\_1}), the whole frame time of the shared cache must be below each gated baseline, separately: drawing every copy whole, and live culling (the faster of its two live arms at that size), over the camera paths, with the 95 \% bootstrap upper end below 1, for the worst of the 3 model seeds (declared by the owner, plan 209 section 8, 2026-11-26). Wrongly hidden parts are reported only.
+
+\subsection*{Results against the baselines}
+\Cref{tab:w209-1} gives run 2 against each baseline. A ratio below 1 means the shared cache is faster. The upper end is the 95 \% bootstrap upper end, in brackets.
+\begin{table}[H]\centering\small
+\caption{209, run 2 (27 paths, Turbo, primed), shared cache against each arm. Frame time saved in percent, median over the paths, with the ratio of frame times beside it. Summary of the four baselines and the reported arms.}\label{tab:w209-1}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Draw every copy whole (gated) & \texttt{T100k\_1}, 160 and 640 copies & none & none & 81 \% less at 160 (ratio 0.19, upper end 0.24); 87 \% less at 640 (ratio 0.13, upper end 0.16): beaten at both sizes \\
+Live culling, per-object frustum test, CPU (gated: the faster live arm at both sizes) & same & none & CPU, per frame & 52 \% less at 160 (ratio 0.48, upper end 0.62); 65 \% less at 640 (ratio 0.35, upper end 0.46): beaten at both sizes \\
+Live culling, frustum test plus depth pyramid, GPU (reported) & same & none & GPU, per frame & 67 \% less at 160 (ratio 0.33, upper end 0.55); 68 \% less at 640 (ratio 0.32, upper end 0.45): beaten at both sizes \\
+Winner \idearef{168}'s stored tables (reported) & same & stored tables & table lookup, one multi-draw per row & 38 \% less at 160 (ratio 0.62, upper end 0.84); 55 \% less at 640 (ratio 0.45, upper end 0.60): beaten at both sizes \\
+One cache per copy (reported) & same & one cache per copy & GPU & 0.3 \% slower at 160 (ratio 1.003, upper end 1.014); 1.0 \% slower at 640 (ratio 1.010, upper end 1.013): NOT beaten \\
+Fixed 2 degree zone (reported) & same & none & GPU & 17 \% less at 160 (ratio 0.828, upper end 0.978); 17 \% less at 640 (ratio 0.831, upper end 0.905): shared faster at both sizes \\
+Idea \idearef{149}'s original network (reported) & same & original network & GPU & 8.6 \% slower at 160 (ratio 1.086, upper end 1.101); 3.1 \% slower at 640 (ratio 1.031, upper end 1.055): shared slower at both sizes \\
+\bottomrule\end{tabularx}
+\end{table}
+Sources of this table: the ratios and upper ends are from \texttt{full/09\_summary/summary.md}. The gate counts the first two arm rows (whole, and the faster live arm); the other rows are reported, as \texttt{winning\_ideas/209\_many\_copies\_shared\_cache\_timed/GRADUATION.md} says.
+
+\Cref{tab:w209-2} gives the median frame time in microseconds, run 2, at each size.
+\begin{table}[H]\centering\small
+\caption{209, run 2, median frame time in microseconds (lower is better). Times are the primed medians in the decisions file (item 313). The cold pass is reported separately.}\label{tab:w209-2}
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
+Arm & 160 copies & 640 copies \\\midrule
+Draw every copy whole & 1233 & 4743 \\
+Live frustum culling & 497 & 1634 \\
+Winner \idearef{168}'s tables & 377 & 1306 \\
+One cache per copy & 289 & 637 \\
+Shared cache (this idea) & 255 & 582 \\
+\midrule
+Shared cache, cold pass (no priming, \texttt{full/09\_summary/summary.md}) & 340 & 1092 \\
+\bottomrule\end{tabularx}
+\end{table}
+
+\paragraph{Time by part (which part decides).} The draw decides the frame. At 160 copies the GPU draw takes 205 microseconds, about 91 \% of the frame. The host decision takes 15 microseconds and the submit 5 microseconds. At 640 copies the GPU draw takes 490 microseconds, about 89 \%, the host decision 48 and the submit 12 (item 313). Measured on the host, the decision is the larger part of the host time: 76 \% at 160 and 79 \% at 640 (\texttt{summary.md}). The network is on the GPU only. The answers per frame are 3.6 at 160 copies and 8.6 at 640, with a warm hit rate of 87 \% and 82 \%. The share of copies drawn whole while they wait is 4.3 \% and 11.7 \%.
+
+\paragraph{Hit rates.} The run 1 hit-rate figures came from a statistics pass that started with an empty cache. Run 2 reports both warm and cold figures. The cold hit rate at 640 copies is 45 \%, the warm one 82 \% (\texttt{summary.md}).
+
+\paragraph{Run 1 (failed, kept).} Run 1 used 4 camera paths. At 160 copies the shared cache against live culling was 0.59 (1.19). The range crossed 1, so the gate failed at 160 copies, while 640 copies passed (item 312). The cause was the number of paths, and the statistics pass was not primed like the timed pass. Run 2 fixed both and kept the gate.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item \textbf{The median is the win, not every path.} Against live frustum culling, the shared cache is faster on 24 of 27 paths at 160 copies and on 21 of 27 at 640. Against winner \idearef{168}'s tables, it is faster on 21 and 20 of 27 (item 313, recounted from the raw timing files). On the worst paths it is slower by up to 140 \% (160 copies) and 400 \% (640 copies) more frame time. The losing paths are against live culling (six paths at 640 copies). From decision item 315 the cause is the network call stalling the frame (about 10 to 13 ms per such frame at 640 copies), not cache misses. On fast camera paths, sharing the cache does help against a cache per copy.
+  \item \textbf{Sharing adds nothing over one cache per copy.} The ratios are 1.003 and 1.010. The gain is the cache, not the sharing (item 314).
+  \item \textbf{One mesh, one scene type.} The gated scenes are single-mesh scenes of \texttt{T100k\_1}. The mixed scene (\texttt{S160\_mixed}) was run but is not gated. In it, the tool's frame count differs from the Python replay on 173 frames (catalog note).
+  \item \textbf{Cold start is slower.} At 640 copies the cold pass is 1092 microseconds against 582 when primed. Priming with 64 frames is my addition to the plan's method. The cold figure is reported.
+  \item \textbf{Wrongly hidden parts are reported, not judged.} Weighted by screen pixels: 0.50 \% at 160 copies and 0.83 \% at 640 (\texttt{summary.md}). By distance at 160 copies (single mesh): 0.40 \% near, 0.32 \% middle and 0.86 \% far. The mixed scene is 0.47 \%. None of these is a pass criterion.
+  \item \textbf{Power mode and load.} Turbo, run alone, for the recorded runs. Turbo is the mode the decisions file records for run 1 as well.
+  \item \textbf{Not verified.} The answers are one GPU dispatch each, issued together. A true single batch was not built. There is no hole count for the tables arm. The share of in-view copies beyond the retrained distance range was not computed. The CPU inference of the network was not timed. The GPU time of a single answer is not split out (the GPU timer covers the whole sample).
+  \item \textbf{Files disagree on the build status.} The configuration status line and the README still say ``not compiled, not run''. The summary's per-path table labels the depth-pyramid arm ``not built'', yet its aggregate numbers include it. The run's own verdict is PASS, and the timed numbers come from the run. I used the summary's numbers and the verdict.
+  \item \textbf{The summary's per-path count is wrong.} The line in \texttt{summary.md} prints ``live\_frustum 0 of 27''. I used the counts recomputed from the raw files (item 313 and the catalog note).
+  \item \textbf{Provenance.} The integrity check of run 2 marked the summary stage as a cosmetic change (a hash recorded under another key). The owner decides whether that may pass. No timed or gated number changed (\texttt{verdict.json}, \texttt{GRADUATION.md}).
+  \item \textbf{Standing.} The owner's choice (item 314) is that the idea stands against drawing whole, live culling and winner \idearef{168}'s tables. It does not stand against one cache per copy.
+\end{itemize}
+
+\subsection*{Cost}
+\begin{itemize}[nosep]
+  \item Run 1, Turbo: the timing stage took 389.3 s (about 6.5 minutes; the README says about 7 minutes). The run failed.
+  \item Run 2, Turbo: the timing stage took 2748.3 s (about 46 minutes). The parity stage took 21.7 s, and the score stage 1.1 s (\texttt{state.json}).
+  \item Written estimate (\texttt{many\_copies\_timed.json}): timing 60 minutes, parity 20 minutes. The file says the estimate was guessed, not measured. The timing stage took about 24 \% less than that estimate.
+  \item Training: the retrain stage is recorded as 10.5 s (run 2) and 9.1 s (run 1) in \texttt{state.json}.
+  \item Time to train the network on the CPU: \notrecorded{} (training runs on the GPU only).
+  \item Inference cost on the CPU: \notrecorded{} (no CPU arm was timed). On the GPU, the frame time is in \Cref{tab:w209-2}.
+\end{itemize}
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{gate note (run 1 and run 2 numbers, per-path counts, the graduation); abstract and one-line summary}
+  \src{.ignore/owner_decisions.md}{items 309 (gate and baselines), 310 (per-baseline rule), 312 (run 1 FAIL), 313 (run 2 PASS, time by part, holes, per-path counts), 314 (standing), 315 (cause of the losing paths)}
+  \src{.ignore/implementation/plan_209_many_copies_shared_cache_timed.md}{section 8: owner's gate, the four baselines, the pass rule for each baseline}
+  \src{playground/209_many_copies_shared_cache_timed/README.md}{arms of the tool; priming (64 frames); the run 2 path set (27 paths, seed offsets 5090, 6090, 7090); the stated limits}
+  \src{playground/209_many_copies_shared_cache_timed/configs/many_copies_timed.json}{sizes (160 and 640 of \texttt{T100k\_1}); budget 16 answers per frame; zone settings; seeds 1337, 2024, 7; retrain range 1.6 to 16 units; A/A limit 1.5 \%; estimates (timing 60 minutes, parity 20 minutes, both guessed); status line}
+  \src{playground/149_gpu_resident_visibility/configs/gpu_resident_visibility.json}{network: hidden layers 24 and 16, embedding 8, 12 epochs, 32 poses per step, learning rate 0.003}
+  \src{playground/_output/209_many_copies_shared_cache_timed/full/verdict.json}{PASS 2 of 2; gate text; hardware (Ryzen 9 5900HS, RTX 3080 Laptop GPU); power plan Turbo; integrity provenance (cosmetic override of the summary stage)}
+  \src{playground/_output/209_many_copies_shared_cache_timed/full/09\_summary/summary.md}{ratios and upper ends for each arm and size; reported arms; warm and cold statistics; time by part; holes by distance band; wrongly hidden pixels; 27 paths used, none skipped; the per-path count line (wrong)}
+  \src{playground/_output/209_many_copies_shared_cache_timed/full/state.json}{stage times: timing 2748.3 s, retrain 10.5 s, parity 21.7 s, score 1.1 s}
+  \src{playground/_output/209_many_copies_shared_cache_timed/full_run1/verdict.json}{run 1: FAIL, 1 of 2 sizes; timing stage 389.3 s; retrain 9.1 s}
+  \src{winning_ideas/209_many_copies_shared_cache_timed/GRADUATION.md}{graduated 2026-11-26; declared gate; evidence line; integrity review note; frozen record}
+\end{itemize}
