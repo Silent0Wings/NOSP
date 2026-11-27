@@ -1,0 +1,405 @@
+{
+  "_comment": "Fixed before any run (idea 217, built 2026-11-27, NOT RUN). A learned per-node rebuild picker for drifting motion, a follow-up of winner 205 (the growth rule for refit-or-rebuild, tau 2.5) and idea 203's count. Gate C, the owner's pick (decision 345): faster than the growth rule with the tree at most 1 % worse (no mesh more than 3 % worse), AND faster than the drift-tuned plain threshold (tau_drift) at a tree no worse than its; the gated arm is the best arm on validation (trees and networks), the rest are reported; the held meshes are NEWLY DRAWN meshes that no idea has read; the count's go rule (3 % predicted net saving) and the inference limit (1.5 microseconds per frame) are accepted. Change nothing in this file after the first full run.",
+  "gate_status": "BUILT, NOT RUN. Gate C chosen by the owner (decision 345, 2026-11-27).",
+  "gate_option": "C",
+  "gate_text": "Idea 217 gate C (owner's pick, decision 345). On the held paths of the newly drawn meshes, timed with features and inference inside the number, worst of 3 seeds: for every run, every leg must hold. Legs: (1) faster_than_growth: the picker's time over the growth rule's (growth:2.5) has median below 1 over meshes and its 95 % range upper end below 1; (2) below_engine_time: median over meshes below 1 against the engine rule; (3) tree_within_tolerance: the tree cost (SAH sum over the 400 frames) of the picker against the growth rule has median over meshes at most 1.0 % worse and no mesh more than 3.0 % worse; (4) faster_than_tau_drift: the picker's time over the drift-tuned plain threshold has median and range upper end below 1; (5) tree_no_worse_than_tau: the picker's tree cost against tau_drift has median at most 0.0 % worse; (6) aa_control_ok: the engine rule timed twice has ratio within 1.5 % of 1 and half-width at most 1.5 %. A failed A/A control ends the run INCOMPLETE.",
+  "gate_criteria": [
+    "faster_than_growth",
+    "below_engine_time",
+    "tree_within_tolerance",
+    "faster_than_tau_drift",
+    "tree_no_worse_than_tau",
+    "aa_control_ok"
+  ],
+  "gate_quantifier_phrase": "for every run",
+  "tool": "build-variants/x217/bin/nosp_x217_drift_picker.exe",
+  "tool_sha256": "538ef859dc17b0060139c0ea92a40bae6dbe7bc7dfbbd82bd277c32de123d38a",
+  "tool_sha256_todo": "TODO (main session): build playground/217_drift_node_picker/cpp with build_tool.bat, then pin the sha256 of the .exe here. Left empty on purpose: the run stops INCOMPLETE until it is set.",
+  "tool_184": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+  "tool_184_sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+  "tool_184_note": "Idea 184's tool, used only by the source stage's parity check. The value is the pin ideas 205 and 214 hold for the same exe (copied from idea 214's config, not computed here).",
+  "tabular_python": "tools/tabular/.venv/Scripts/python.exe",
+  "tabular_note": "The tree arms are fitted by scripts/fit_trees.py under this interpreter (scikit-learn, LightGBM), as ideas 207 and 208 do; the flow itself runs under the standard interpreter. A missing interpreter or library fails the stage; no arm is dropped.",
+  "tool_source_184": "playground/184_refit_or_rebuild_reset/cpp/src/x184_tree.cpp",
+  "tool_source_184_sha256": "291057770e5d9bbb86914ed13495a53d7d4c568fd6051239689cbcb430e7001d",
+  "tool_source_184_todo": "TODO (main session): pin x184_tree.cpp (read only, compiled by path) with its sha256.",
+  "idea184_flow": "playground/184_refit_or_rebuild_reset/scripts/run_flow.py",
+  "idea205_flow": "playground/205_growth_rule_five_percent/scripts/run_flow.py",
+  "idea205_state": "playground/_output/205_growth_rule_five_percent/full/state.json",
+  "idea214_motion": "playground/214_growth_rule_longer_motion/scripts/long_motion.py",
+  "idea214_config": "playground/214_growth_rule_longer_motion/configs/longer_motion.json",
+  "idea194_config": "playground/194_growth_rule_small_meshes/configs/growth_rule.json",
+  "idea203_count": "playground/203_graph_network_node_decisions/scripts/oracle_count.py",
+  "sources_note": "Read only, by path. Idea 205's flow gives the mesh draw with its fresh-mesh check (_draw_meshes, growth_core.fresh_mesh_problems), the preparation (body_prepare, idea 79's prepare mode with its self-check) and the threshold chooser (growth_core.choose_tau_205); its config gives the growth grid and the warm-up and rounds of a threshold replay. Idea 214 gives the drift motion. Idea 203 gives the oracle's ratio grid (RATIOS). Idea 184 gives the group table reader, the tree file writer, the CSV reader, the tau quantiles, the model seeds and the networks' fit settings (learning rate, patience, step cap).",
+  "pins": {
+    "playground/184_refit_or_rebuild_reset/scripts/run_flow.py": "f75bb0e018ac8efe11b81154d7c03eba0d00750ef0b8425160dfdb0e4165358d",
+    "playground/184_refit_or_rebuild_reset/scripts/reset_core.py": "fa4955832c4a3692c9f77798db7005e769b34cbf6e8646a19a697ee38978ba9f",
+    "playground/118_refit_or_rebuild/scripts/refit_or_rebuild_core.py": "3680472ec5f289e5a2b7428d213bbeaaa7dbf583b992d65a4088659bed5a0bb9",
+    "playground/100_occlusion_node_pruning/scripts/node_core.py": "3d4302f454f872363e9b6228b53ac12cf174216667e7b59b40b6e6099a417e34",
+    "playground/214_growth_rule_longer_motion/scripts/long_motion.py": "3e080b9509e12ce731a8822fc6718cd9088799289e011d63f55abf41b46575a6",
+    "playground/214_growth_rule_longer_motion/configs/longer_motion.json": "e7ccdd39a0cd8283d8d531bdfb17ed0e3653b9fd23440835b2cac362ccbbd503",
+    "playground/184_refit_or_rebuild_reset/cpp/src/x184_tree.cpp": "291057770e5d9bbb86914ed13495a53d7d4c568fd6051239689cbcb430e7001d",
+    "playground/184_refit_or_rebuild_reset/cpp/src/x184_tree.hpp": "ff81ce6b7743ae6b5407fc2cade5f1d8a9d6735c233627ac1ac9c2537cf40871",
+    "playground/184_refit_or_rebuild_reset/configs/refit_reset.json": "2b1716fe0ed882a19f7e7ed283ea2dc35d903f36a28fd5a50f80c85f706abb3b",
+    "playground/194_growth_rule_small_meshes/configs/growth_rule.json": "0622f5f0fb68d92da518ee36622cfd955849277f14aa213e39c8f6ce26eee77e",
+    "playground/203_graph_network_node_decisions/scripts/oracle_count.py": "59287cb8ccb83a0550adebfeafadc4cc0342a6de161274ecf5e38b1d504e7a25",
+    "playground/205_growth_rule_five_percent/scripts/run_flow.py": "30dfd6324dae959af71138cdfd6208fedfe99c8c02dfa5f1967dd4aabe5bd4b1",
+    "playground/205_growth_rule_five_percent/scripts/growth_core.py": "ef5db8c0cfe7bbf3ba81a4d357d76386ed8d58dfa8a8fb2f460de213bfd50b2b",
+    "playground/205_growth_rule_five_percent/configs/growth_rule.json": "c1ba54d23824c95b0c75152628f6557c747ee057a2dca4c8bdf85bd3b0284529",
+    "playground/_output/205_growth_rule_five_percent/full/state.json": "4d66b2c49e935ac51b1b4b034d6842eab732c5827ab45275010c0b0f3221195c"
+  },
+  "pins_todo": "TODO (main session): the empty pins are sha256'd by the main session before the first full run; the 184, 118 and 100 pins are copied from idea 214's config. The pins of idea 205's own config (the files its draw and its preparation read) are checked too, at the source stage.",
+  "calibration_meshes": {
+    "C1_T100k_1": {
+      "tree": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/C1_T100k_1/tree.bin",
+      "tree_sha256": "4296eecae1fd6fe523f67493935c49c4d4048600d10c40ef19791a86ac545c7d",
+      "groups": "playground/_output/205_growth_rule_five_percent/full/03_prepare/C1_T100k_1/groups.csv",
+      "groups_sha256": "2fd0710756c37dccdf9d92eeaadec3eed95985145a4fc38ffb9a69b092e7a590"
+    },
+    "C1_T100k_2": {
+      "tree": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/C1_T100k_2/tree.bin",
+      "tree_sha256": "d1cf9ead7d65827cd2789268212c0d415f7302c8aeb12b73d68883ba7aaaeb7c",
+      "groups": "playground/_output/205_growth_rule_five_percent/full/03_prepare/C1_T100k_2/groups.csv",
+      "groups_sha256": "89b534d93a23ab7b156635323992e7d328d345d515996a4579459178300018e3"
+    },
+    "C1_T100k_3": {
+      "tree": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/C1_T100k_3/tree.bin",
+      "tree_sha256": "18f6ddf937db80c4a172d2ae2ad36c8a9c8982f3af07f4e132867e380fe6ab18",
+      "groups": "playground/_output/205_growth_rule_five_percent/full/03_prepare/C1_T100k_3/groups.csv",
+      "groups_sha256": "69b033590920d4fb254f69381d5906cffaf6e03982b3ab9ced8970ee4c1837f8"
+    },
+    "C2_T100k_2": {
+      "tree": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/C2_T100k_2/tree.bin",
+      "tree_sha256": "b8d21279cb56b2ab3f40d33e9a9ecd4efca1ca06b923d39ac49f86104e64a64f",
+      "groups": "playground/_output/205_growth_rule_five_percent/full/03_prepare/C2_T100k_2/groups.csv",
+      "groups_sha256": "d97d387d62a94cd273984b32e6e3c3f998317fc01d43e252fd589b28b7ffa923"
+    },
+    "C2_T100k_3": {
+      "tree": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/C2_T100k_3/tree.bin",
+      "tree_sha256": "990ecf139c1a8197c5e1cf68ba99c09996f24f97f64d3c72f0ff378043789995",
+      "groups": "playground/_output/205_growth_rule_five_percent/full/03_prepare/C2_T100k_3/groups.csv",
+      "groups_sha256": "2d9eaa1bcc45ce103e78636d788c40192be56bb0fec36b3c4adc3cd13b6b64d6"
+    },
+    "C3_T100k_1": {
+      "tree": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/C3_T100k_1/tree.bin",
+      "tree_sha256": "7e9bfd5e20de99740f49cf2b91a62ffd100c286c7211ac7e95e40952290d5aa2",
+      "groups": "playground/_output/205_growth_rule_five_percent/full/03_prepare/C3_T100k_1/groups.csv",
+      "groups_sha256": "377e70327e264aee72a1eb0af6cc235c3312f223e94a040d9f67f6955f21366d"
+    },
+    "C3_T100k_2": {
+      "tree": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/C3_T100k_2/tree.bin",
+      "tree_sha256": "c61ba681f2270cba0bbdeb2dabf279b7f64c3323be48c64c36239349973d2bdc",
+      "groups": "playground/_output/205_growth_rule_five_percent/full/03_prepare/C3_T100k_2/groups.csv",
+      "groups_sha256": "81b36d05cbcec862e6f20d48d7d315e3497de90d6d7cb0b85bba58ea272fe548"
+    },
+    "C3_T100k_3": {
+      "tree": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/C3_T100k_3/tree.bin",
+      "tree_sha256": "868a2065fd875f52a809630c981a23753cdfbdbc659584a108ad4e21073022bf",
+      "groups": "playground/_output/205_growth_rule_five_percent/full/03_prepare/C3_T100k_3/groups.csv",
+      "groups_sha256": "ee68163b534ca3bbb34e1b6e6570aab847a3adc9b93e01374c8abdeebe31f0c6"
+    }
+  },
+  "calibration_meshes_note": "Idea 205's 8 kept calibration meshes (its state file lists them: C2_T100k_1 was dropped there). Trees from winner 205's frozen output, groups tables from idea 205's output, as idea 214 reads the test meshes. The groups pins are the values idea 205's state records for its prepare stage. TODO (main session): fill tree_sha256 for each mesh; empty ends the run INCOMPLETE.",
+  "mesh_sources": {
+    "calibration_count": 8,
+    "retired_mesh_seeds": [
+      20261931
+    ],
+    "retired_note": "Seed 20261931 was the first held seed until 2026-11-27. An earlier quick run drew its first two meshes (H1_T100k_1, H1_T100k_2) and replayed path ids 124 and 125 on them, so the seed is retired: it is never drawn again and the source stage refuses any held, spare or quick seed equal to it. 20261937 replaces it.",
+    "held_fresh_merge_seeds": [
+      20261937,
+      20261932,
+      20261933,
+      20261934
+    ],
+    "held_spare_merge_seeds": [
+      20261935,
+      20261936
+    ],
+    "held_meshes_per_seed": 3,
+    "held_mesh_count": 12,
+    "held_top_note": "A held mesh whose tree does not have 31 inner nodes in its top five levels (picker_core.top_all_inner) is dropped like a mesh that fails the fresh-mesh check, and the next candidate (then a spare seed) takes its place: the graph network has no layout for it.",
+    "held_note": "Four new seeds (20261937, 20261932, 20261933, 20261934), three T100k groups each, drawn and merged by idea 205's own function (its _draw_meshes: idea 95's draw_groups and merge_obj at idea 205's merge gap) and kept by idea 205's own check (growth_core.fresh_mesh_problems: 80000 to 130000 triangles, member list not identical to a banned list). Banned lists: idea 184's three T100k lists, idea 194's kept test lists, idea 205's calibration and test lists (all read from idea 205's state file), and the held meshes kept before. The spare seeds are drawn only when fewer than 12 meshes are kept from the first four (idea 205 itself lost one of nine calibration meshes to the check); the summary names the seeds used.",
+    "min_held_meshes": 12,
+    "tri_lo": 80000,
+    "tri_hi": 130000,
+    "prepare_tool": "build-variants/x79/bin/nosp_x79_buckets.exe",
+    "prepare_tool_sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+    "prepare_note": "Idea 205's prepare stage is called as it is (body_prepare): idea 79's prepare mode through the pinned x79 tool, with its self-check on idea 95's T100k_1 first (that groups.csv must equal the one idea 184 pinned)."
+  },
+  "splits": {
+    "train": {
+      "path_ids": [
+        104,
+        115
+      ],
+      "meshes": "calibration meshes (8)",
+      "paths_per_mesh": 12
+    },
+    "validation": {
+      "path_ids": [
+        116,
+        123
+      ],
+      "meshes": "calibration meshes (8), folds by mesh (4 folds of 2)",
+      "paths_per_mesh": 8
+    },
+    "held": {
+      "path_ids": [
+        124,
+        139
+      ],
+      "meshes": "newly drawn meshes (12)",
+      "paths_per_mesh": 16
+    }
+  },
+  "fold_seed": 20261327,
+  "folds": 4,
+  "folds_note": "Folds by mesh. Every setting is scored on validation paths of meshes its model did not see: for a mesh, the replay uses the model fitted without that mesh's fold. The models that are timed are fitted on all 8 meshes.",
+  "frames": 400,
+  "paths_note": "Path ids are the seeds' keys: path p of a mesh is seeded motion_seed + p (the id itself), so ids 104 to 139 do not reuse the seeds of ids 0 to 103. One motion file per mesh and split; the tool's path index i is the id first_id + i.",
+  "motion_seed": 20261118,
+  "motion": {
+    "drift": {
+      "slab_share": 0.25,
+      "shift": 0.1,
+      "reference_frames": 32
+    }
+  },
+  "motion_kinds": [
+    "drift"
+  ],
+  "disk_margin": 1.2,
+  "tau": 2.5,
+  "tau_drift_note": "The best plain threshold for drift. Chosen on the TRAINING paths of the calibration meshes over winner 205's grid, with winner 205's chooser (growth_core.choose_tau_205) and its replay settings: the lowest median time over the growth rule at 2.5 among the thresholds whose tree cost over the growth rule's has a median of at most 1 + tree_tolerance_median_pct and no mesh above 1 + tree_tolerance_mesh_pct. Its validation numbers are reported in the count. Frozen before any held path is read.",
+  "safety_area_ratio": 6.0,
+  "max_root_depth": 4,
+  "frame_bins": [
+    [
+      1,
+      32
+    ],
+    [
+      33,
+      100
+    ],
+    [
+      101,
+      200
+    ],
+    [
+      201,
+      400
+    ]
+  ],
+  "tree_tolerance_median_pct": 1.0,
+  "tree_tolerance_mesh_pct": 3.0,
+  "aa_ratio_max": 0.015,
+  "aa_half_width_max": 0.015,
+  "go_rule": {
+    "min_predicted_net_saving": 0.03,
+    "note": "accepted by the owner (decision 345)"
+  },
+  "cost": {
+    "rebuild_us": 6.16,
+    "frame_us": 20.4,
+    "infer_limit_us": 1.5,
+    "bench_paths": 2,
+    "bench_reps": 20,
+    "note": "rebuild_us and frame_us are idea 214's drift times (the growth rule's rebuild and frame); infer_limit_us accepted by the owner (decision 345). The cost of a model is its input build (area terms, the 12 inputs, the end-of-frame bookkeeping) plus the model alone (p50), measured by the tool's --infer-bench on bench_paths validation paths per mesh; the median over meshes and paths is used."
+  },
+  "parity": {
+    "paths": 2,
+    "frames": 64,
+    "oracle_ratio": 1.2,
+    "score_frames": 1000,
+    "note": "Source stage: x217 against the pinned x184 tool on the first calibration mesh, a short drift file made from two training path seeds, arms baseline, growth:2.5, oracle at oracle_ratio and always_refit: rebuilt roots, rebuilt nodes and SAH sum must be equal on every path and frame. Count stage: C++ scores against the Python scores of the same flat file on at least score_frames frames, within 0.0001."
+  },
+  "arms": {
+    "tau_drift": {
+      "role": "plain threshold, drift-tuned (no model)"
+    },
+    "one_input": {
+      "role": "one threshold on input 8 or 9 of the plan (no model)",
+      "inputs_zero_based": [
+        7,
+        8
+      ]
+    },
+    "rf": {
+      "role": "random forest (scikit-learn), up to 8 trees, depth up to 6",
+      "trees": [
+        2,
+        4,
+        8
+      ],
+      "depths": [
+        3,
+        4,
+        6
+      ],
+      "targets": [
+        "choice",
+        "ratio"
+      ],
+      "device": "cpu (tree model, not a network)"
+    },
+    "gbt": {
+      "role": "boosted trees (LightGBM), up to 32 trees, up to 8 leaves",
+      "trees": [
+        8,
+        16,
+        32
+      ],
+      "leaves": [
+        4,
+        8
+      ],
+      "rates": [
+        0.1,
+        0.3
+      ],
+      "targets": [
+        "choice",
+        "ratio"
+      ],
+      "device": "cpu (tree model, not a network)"
+    },
+    "mlp": {
+      "role": "per-node network 12-8-1 (a network file with zero rounds), reported only",
+      "hidden": [
+        8
+      ],
+      "targets": [
+        "choice",
+        "ratio"
+      ],
+      "device": "cuda"
+    },
+    "gnn": {
+      "role": "graph network over the fixed 31-node top: 12 inputs, H hidden units, K rounds",
+      "hidden_options": [
+        8,
+        16
+      ],
+      "rounds_options": [
+        1,
+        2
+      ],
+      "targets": [
+        "choice",
+        "ratio"
+      ],
+      "device": "cuda only"
+    }
+  },
+  "arms_note": "The size limits are the plan's (up to 8 trees of depth 6; up to 32 trees of 8 leaves; H in 8 or 16, K in 1 or 2). The smaller sizes and the two learning rates of the boosted trees are the grid from which validation picks under the cost limit; the grid values below the limits are the build's choice.",
+  "training": {
+    "train_states_max": 120000,
+    "validation_states_max": 60000,
+    "tree_rows_max": 500000,
+    "network_train_states_max": 48000,
+    "network_validation_states_max": 24000,
+    "parity_rows": 20000,
+    "subsample_seed": 20261327,
+    "note": "Caps on what is held in memory and fitted: a state is one frame of one trajectory (31 node rows). Seeded subsamples (picker_core.split_subsample). The networks get smaller caps because every step of a fit reads all its states on the GPU. These caps are the build's choice (memory and time), not measured."
+  },
+  "fit_source_note": "The networks' learning rate, patience, step cap and sync interval are read from idea 184's config (its fit section), not set here. The networks stop on the validation paths: the weights with the lowest validation loss are kept. A fit that reaches the step cap, or never improves, is flagged and is not a candidate.",
+  "gpu_infer": {
+    "warmup_calls": 50,
+    "timed_calls": 500,
+    "batch_frames": 4096,
+    "states": 4096
+  },
+  "gated_families": [
+    "rf",
+    "gbt",
+    "gnn"
+  ],
+  "gated_arm_rule": "the best on validation among rf, gbt and gnn that fits the cost limit and the tree tolerance (picker_core.choose_gated_arm); none, or a predicted net saving under the go rule, stops the run at the count",
+  "quality_bins_note": "Tree cost is also reported per bin of frames (1 to 32, 33 to 100, 101 to 200, 201 to 400) and against the engine rule.",
+  "timing": {
+    "warmup": 3,
+    "repeats": 20,
+    "order_seed": 20261327,
+    "block_min_ns": 5000000,
+    "ci_level": 0.95,
+    "ci_resamples": 10000,
+    "ci_seed": 20261127,
+    "allow_battery": false
+  },
+  "quick": {
+    "frames": 64,
+    "paths": 2,
+    "meshes": 2,
+    "repeats": 3,
+    "mesh_seed": 20261941,
+    "path_ids": {
+      "train": [140, 141],
+      "validation": [142, 143],
+      "held": [144, 145]
+    },
+    "note": "A quick run is wiring only and reads nothing of the full run's held data: its own mesh seed (never a held or spare seed) and its own path ids, above 104 to 139. The source stage checks both with the same overlap check as the full run's seeds."
+  },
+  "rerun_rule": "Declared before any full run (2026-11-27): if the A/A control fails (the score stage ends INCOMPLETE), the timing stage may be repeated ONCE with the same config, the same tool and the same models (run_flow.py --from timing). Both runs are reported side by side; the second one is judged. A second failed A/A control ends the idea's timed run INCOMPLETE for the owner. Nothing else may be repeated on the held paths.",
+  "tabular_versions": {
+    "scikit-learn": "1.6.1",
+    "lightgbm": "4.6.0"
+  },
+  "tabular_versions_note": "The versions the plan names. Another installed version fails the train_trees and second_round stages loudly (picker_core.version_problems); no tree is fitted with it.",
+  "stage_limits": {
+    "source": {
+      "estimate_min": 3,
+      "timeout_s": 600
+    },
+    "meshes": {
+      "estimate_min": 40,
+      "timeout_s": 4800
+    },
+    "motion": {
+      "estimate_min": 10,
+      "timeout_s": 1500
+    },
+    "ceiling": {
+      "estimate_min": 25,
+      "timeout_s": 3000
+    },
+    "dump": {
+      "estimate_min": 15,
+      "timeout_s": 2400
+    },
+    "train_trees": {
+      "estimate_min": 15,
+      "timeout_s": 2400
+    },
+    "train_networks": {
+      "estimate_min": 20,
+      "timeout_s": 2700
+    },
+    "second_round": {
+      "estimate_min": 45,
+      "timeout_s": 5400
+    },
+    "count": {
+      "estimate_min": 20,
+      "timeout_s": 2700
+    },
+    "inference": {
+      "estimate_min": 5,
+      "timeout_s": 720
+    },
+    "timing": {
+      "estimate_min": 135,
+      "timeout_s": 16200
+    },
+    "score": {
+      "estimate_min": 3,
+      "timeout_s": 480
+    },
+    "summary": {
+      "estimate_min": 1,
+      "timeout_s": 120
+    }
+  },
+  "estimate_note": "Estimates, not measured; each timeout is about twice its estimate. Each stage reports its real time. Meshes: the plan's 40 minutes for 12 new meshes (idea 205 estimates 120 s per mesh for the preparation). Ceiling: the recount's 1156 s for the same number of mesh-paths and ratios, plus the threshold replay. Train networks and second round are above the plan's table because every setting is fitted once per fold and once per seed. Timing: idea 214's 70 min for 5 arms, scaled to about 11 timed arms, plus the oracle's roots."
+}

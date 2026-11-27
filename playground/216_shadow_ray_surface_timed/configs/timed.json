@@ -1,0 +1,166 @@
+{
+  "_comment": "Idea 216: shadow rays with the learned surface from the light's side, TIMED. Plan: .ignore/implementation/plan_216_shadow_ray_surface_timed.md. Every number here is fixed before the first full run; the gate text and numbers are in configs/gate.yaml and must match. Pins are in configs/source_pins.json and tool_sha256 / tool_source_sha256 below. Nothing is trained.",
+  "status": "Round 2 (2026-11-27): the first version was built, its self-check and 66 tests passed and a QUICK run went through all 10 stages (never a result). Then the owner's decision 347 changed the load and the timed unit (see decision_347). The tool source changed with it: the main session rebuilds and re-pins. NO FULL RUN YET. Owner's pick, decision 345: gate A (faster than plain any-hit shadow rays on at least 4 of 5 statues); wrongly shadowed lit points reported only.",
+  "decision_347": "Decision 347: owner's picks, 2026-11-27, CHANGED AFTER QUICK NUMBERS WERE SEEN (a quick run on 6 of the 36 old gated views of 2 statues, 1 seed). (A) Fill the frame: the view is fitted to the statue's bounding sphere so each light has a few hundred thousand shadow rays at 1920 x 1080; the gated views and lights are drawn anew with new seeds, and the old far camera (6 radii, 45 degrees) is kept as a second, reported-only load. (B) One scoring pass per frame: the gated surface arm scores the 3 lights of a frame in one pass over the table (the vertex-stage pass of winner 183's gated arm, one value per cell, no packing inside a work group); the timed unit is one FRAME of 3 lights for every arm and the ratios are per frame; scoring once per light stays as the reported arm surface_per_light. The gate (option A of decision 345) and its limits are unchanged.",
+  "tool": "build-variants/x216/bin/nosp_x216_shadow_timed.exe",
+  "tool_source": "playground/216_shadow_ray_surface_timed/cpp/src/nosp_x216_shadow_timed.cpp",
+  "tool_sha256": "b2bb518e0055653a4aa13ada584b567a85b9e9aeca3d12b898f65ea465631e56",
+  "tool_source_sha256": "068c93afa19559626c9c1ffe37eb56dfa684607fa1827fd63139d14d7e1406f8",
+  "tool_pin_todo": "TODO for the main session after round 2: rebuild with cpp/build_tool.bat, then write the sha256 of the exe into tool_sha256 and of cpp/src/nosp_x216_shadow_timed.cpp into tool_source_sha256 (the two values above are the first version's and no longer match the source). Also pin the 5 training view files in configs/source_pins.json.",
+  "renderer_must_contain": "RTX 3080",
+  "gate_file": "configs/gate.yaml",
+  "gate_line": "Faster than plain any-hit shadow rays on at least 4 of 5 statues (owner's option A, decision 345; the frame of 3 lights as the timed unit and the filled frame by decision 347); wrongly shadowed lit points reported only.",
+  "gate_quantifier_phrase": "at least 4 of 5 statues",
+  "gate_numbers": {
+    "_comment": "the same numbers as configs/gate.yaml; the flow reads them from here and checks they agree with the gate file",
+    "statues_needed": 4,
+    "statues_total": 5,
+    "median_ratio_max": 1.0,
+    "upper_ratio_max": 1.0,
+    "aa_ratio_max": 0.0025,
+    "aa_half_width_max": 0.005
+  },
+  "meshes": ["armadillo", "happy_buddha", "lucy_2m5", "thai_statue_2m5", "dragon_res1"],
+  "mesh_paths": {
+    "armadillo": "external/3d/stanford/converted/armadillo.obj.txt",
+    "happy_buddha": "external/3d/stanford/converted/happy_buddha.obj.txt",
+    "lucy_2m5": "external/3d/stanford/converted/lucy_2m5.obj.txt",
+    "thai_statue_2m5": "external/3d/stanford/converted/thai_statue_2m5.obj.txt",
+    "dragon_res1": "external/3d/dragon_res1.obj.txt"
+  },
+  "seeds": [1337, 2024, 7],
+  "source_183": "playground/_output/183_curved_occlusion_statues/full",
+  "field_py": "playground/179_curved_occlusion_large_meshes/scripts/field_core.py",
+  "threads": 16,
+  "fresh_views": {
+    "_comment": "NEW camera positions per mesh, drawn anew for decision 347. Each camera is at camera_distance_radii bounding radii from the field's centre, in a random direction; a candidate closer than min_angle_deg to a held view of idea 183 is redrawn. Mesh number m uses seed + m. A QUICK run uses seed + quick_seed_offset + m, so it never draws a gated view (and light_directions_seed + quick_seed_offset for its lights).",
+    "seed": 216501,
+    "quick_seed_offset": 50000,
+    "per_mesh": 36,
+    "camera_distance_radii": 6.0,
+    "min_angle_deg": 5.0,
+    "up": [0.0, 1.0, 0.0],
+    "note": "camera distance 6 radii is the first version's choice, kept; the field of view is the load's (see loads)"
+  },
+  "loads": {
+    "_comment": "two camera loads on the same eyes and lights. fill is the gated one (decision 347 A): the vertical field of view fits the bounding sphere, zoomed in by `fill` (the sphere is `fill` frame heights tall), so the statue fills the frame. far is the first version's camera, reported only, timed on the first model seed only.",
+    "fill": {"gated": true, "fill": 1.4, "min_median_rays_per_light": 200000,
+             "note": "fill 1.4 is my guess for 'a few hundred thousand shadow rays per light'. The truth stage (untimed, before any timing) reads the median facing rays per gated light and stops INCOMPLETE when it is under min_median_rays_per_light on a full run; raise fill then. No timing is seen before that check."},
+    "far": {"gated": false, "fovy_deg": 45.0, "seeds": "first"}
+  },
+  "light_sets": {
+    "_comment": "three light sets, never averaged. Each camera gets one light per distance in a set: the 3 lights of a set of a view are one FRAME. Every light has its own random direction (not three distances on one ray). Distances are in bounding radii from the field's centre.",
+    "on_range": {"distances_radii": [3.0, 6.0, 12.0], "gated": true},
+    "between": {"distances_radii": [4.2, 8.5, 10.4], "gated": false, "note": "about 4.2 and 8.5 as the plan says; 10.4 is my choice"},
+    "outside": {"distances_radii": [1.5, 2.5, 15.0], "gated": false, "note": "closer than 3 radii and farther than 12; the values are my choice"}
+  },
+  "light_directions_seed": 216600,
+  "light_directions_seed_note": "light set number s of mesh number m uses light_directions_seed + 100 s + m and draws views x 3 directions from it, so no camera seed and no light seed are equal",
+  "retired_seeds": {
+    "_comment": "the first version's view and light seeds. A quick run read 6 of the 36 views they give (armadillo and dragon_res1), so they are never used again; the source stage treats them as used.",
+    "values": [216101, 216102, 216103, 216104, 216105, 216200, 216201, 216202, 216203, 216204, 216300, 216301, 216302, 216303, 216304, 216400, 216401, 216402, 216403, 216404]
+  },
+  "seed_check": {
+    "_comment": "the seed lists the source stage reads (every whole number on a line that names a seed). A fresh view or light seed (gated or quick) found in one of them, or among retired_seeds, stops the flow. A listed file that is missing also stops it: the check cannot be skipped.",
+    "files": [
+      "playground/179_curved_occlusion_large_meshes/configs/field.yaml",
+      "playground/183_curved_occlusion_statues/configs/statues.yaml",
+      "playground/183_curved_occlusion_statues/configs/timed.json",
+      "playground/183_curved_occlusion_statues/configs/gate.yaml",
+      "playground/190_curved_statues_turbo_confirm/configs/retime.json",
+      "playground/190_curved_statues_turbo_confirm/configs/gate.yaml",
+      "playground/190_curved_statues_turbo_confirm/configs/commands_from_183.json",
+      "playground/197_curved_surface_traversal_cutoff/configs/count.json",
+      "playground/204_sine_field_curved_occlusion/configs/sine.json"
+    ]
+  },
+  "shell_angles": {
+    "_comment": "reported per statue: the smallest angle from each gated light to idea 183's training eyes and to its held eyes on the same distance shell (an eye within relative_distance_tolerance of the light's distance in radii).",
+    "relative_distance_tolerance": 0.05
+  },
+  "trained_range_radii": [3.0, 12.0],
+  "mask_check": {
+    "score_tolerance": 0.001,
+    "note": "check 3: a GPU mask bit may differ from the CPU reference only where the cell's score is within score_tolerance of the threshold (idea 179's tolerance of GPU scores against the CPU reference; the GPU reads a half-float table). The count of such cells is reported; any other difference stops the flow."
+  },
+  "check_197": {
+    "_comment": "check 2: the tool's counting build on idea 197's own views (idea 183's held views, 256 x 256, field of view as recorded) and lights (the eyes of the views 27, 54 and 81 places further), against idea 197's recorded skipped-test shares (held view set, point lights, the lowest of the three seeds). Weighted tests = 1.0 x box + 1.2 x triangle, the median over views, by idea 197's own functions (called by path).",
+    "record": "playground/_output/197_curved_surface_traversal_cutoff/full/05_summary/summary.json",
+    "record_keys": ["shadow", "held", "point_at_eye", "learned_saving_pct"],
+    "core_py": "playground/197_curved_surface_traversal_cutoff/scripts/cutoff_core.py",
+    "res": 256,
+    "fov_scale": 1.0,
+    "point_light_view_offsets": [27, 54, 81],
+    "tolerance_points": 1.0,
+    "quick": {"views": 6, "res": 64, "point_light_view_offsets": [1], "note": "a quick run has no record to compare with: its shares are reported only"}
+  },
+  "shadow": {
+    "epsilon_rel": 0.0001,
+    "_comment": "shadow ray origin = hit point pushed off the surface along the camera-facing normal by epsilon_rel x half diagonal; the ray ends at the light",
+    "facing_only": true,
+    "shadow_map": {
+      "main_res": 2048,
+      "reported_res": [1024, 4096],
+      "fitted_frustum": true,
+      "bias": 0.002,
+      "bias_note": "fixed normalised depth bias; my choice",
+      "filtering": "none",
+      "note": "2048 x 2048, one frustum fitted to the mesh's sphere, fixed bias, no filtering: the owner's pick says these stay my choice, reported"
+    }
+  },
+  "timed": {
+    "_comment": "the timed unit is one FRAME: 1920 x 1080, the 3 point lights of one set of one view (decision 347 B)",
+    "size": [1920, 1080],
+    "lights_per_frame": 3,
+    "warmup": 5,
+    "repeats": 20,
+    "quick_repeats": 5,
+    "order_seed": 216,
+    "order_rule": "a fresh seeded shuffle of the arms every round (one random stream per view and model seed)",
+    "score_pass": "vertex",
+    "score_pass_note": "the surface arm's one scoring pass per frame: the vertex stage of a point draw with the rasterizer off (the pass winner 183's gated arm used); the tool falls back to the compute pass, and says so, when the driver cannot write storage buffers from a vertex shader",
+    "statistic": "per frame: the median over rounds of host step + GPU passes, the ratio per frame, the median over the frames of a statue and seed, and a 95 % bootstrap range that resamples whole views (cameras); the wall time ratio (finish to finish) is reported beside it",
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 216,
+    "scoring_counted_per_frame": true
+  },
+  "shots": {"size": [960, 540], "sets": ["on_range"], "views_full": 3, "views_quick": 1},
+  "arms": {
+    "any_hit": "plain any-hit walk through the triangle tree, stop at the first hit (baseline, gated denominator)",
+    "any_hit_b": "a second copy of any_hit (A/A control)",
+    "surface": "the learned surface scored once per frame for its 3 lights (one pass over the table), then the walk for cells that are kept (the idea, gated)",
+    "surface_per_light": "the learned surface scored once per light, 3 passes per frame (the first version's arm; reported)",
+    "surface_static": "the mask scored once, not per frame (reported)",
+    "best_possible": "exact per-cell mask built offline (reported, ceiling)",
+    "stored_mask": "idea 179's nearest-view stored mask in place of the field (reported)",
+    "shadow_map_2048": "depth-only draw from the light, one compare per pixel (the owner's extra arm; reported beside the gate)",
+    "shadow_map_1024": "reported",
+    "shadow_map_4096": "reported"
+  },
+  "views_limit": {
+    "quick": {"meshes": ["armadillo", "dragon_res1"], "seeds": [1337], "views": 6, "repeats": 5},
+    "full": {"meshes": ["armadillo", "happy_buddha", "lucy_2m5", "thai_statue_2m5", "dragon_res1"], "seeds": [1337, 2024, 7], "views": 36}
+  },
+  "estimate": {
+    "full_minutes_planned": 130,
+    "timed_stage_minutes": 85,
+    "limit_minutes": 195,
+    "stop_factor": 1.5,
+    "note": "rough, plus or minus 40 %, NOT measured: about 85 minutes for the timing stage (fill load: 36 views x 3 seeds x 25 rounds x 10 arms x 3 frames per statue; far load on one seed), about 45 minutes for the untimed stages. The full run is over the 2 hour line of heavy work: stop for the cooldown after the verify stage or between statues (stages resume). A quick run's projection replaces this guess."
+  },
+  "cooldown": {"heavy_s": 7200, "idle_s": 3000, "skip_below_c": 47, "poll_s": 60},
+  "stages": {
+    "_comment": "timeout_seconds is the limit of ONE tool command of the stage (one statue and load), about twice its estimate",
+    "source": {"timeout_seconds": 900},
+    "tool": {"timeout_seconds": 240, "estimate_seconds": 120},
+    "views": {"timeout_seconds": 600},
+    "truth": {"timeout_seconds": 1800, "estimate_seconds": 900},
+    "verify": {"timeout_seconds": 1800, "estimate_seconds": 900},
+    "timing": {"timeout_seconds": 3000, "estimate_seconds": 1500},
+    "profile": {"timeout_seconds": 600, "estimate_seconds": 300},
+    "shots": {"timeout_seconds": 600, "estimate_seconds": 300},
+    "quality": {"timeout_seconds": 600},
+    "summary": {"timeout_seconds": 600}
+  },
+  "stall_seconds": {"quick": 300, "full": 600}
+}

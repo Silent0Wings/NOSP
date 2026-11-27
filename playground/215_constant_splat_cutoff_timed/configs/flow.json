@@ -1,0 +1,182 @@
+{
+  "_comment": "Idea 215 settings (plan_215_constant_splat_cutoff_timed.md). The splat pass TIMED with a plain constant depth cutoff, CPU tile renderer only, one thread. FIXED BEFORE ANY RUN: the eight arms and their cut amounts (idea 202's; full_lean is a reported arm, the full sort without the per-splat near-depth call), the three shell medians (idea 185's; the source stage recomputes them from the pinned arrays with 185's own function), the fresh-view seed and count, the arm-order seed, the gate text, the gate numbers and the validity lines. The owner's picks (decision 345): renderer (a) the CPU tile renderer only; quality level (a) const_d05 at 90 % of views at 30 dB; gate (B) faster than the full sort with the 95 % range below equal AND the quality level holds on the fresh views. The pins hold sha256 values; the tool pin must be set again after every rebuild of the tool. An empty pin ends the run INCOMPLETE (not set up); a changed pinned file ends it ERROR. Times are seconds; estimates are the plan's, timeouts are hard limits (about twice the estimate).",
+  "gate_status": "GATED (owner's picks, decision 345: renderer (a), quality level const_d05 at 90 % of views at 30 dB, gate (B))",
+  "tool": "build-variants/x215/bin/nosp_x215_splat_timed.exe",
+  "tool_sha256": "a684fd9406044ffbce6edaedd6c06dc0594efd46c4fcab929bf48e078f19a9ba",
+  "_tool_sha256_todo": "After every rebuild (cpp/build_tool.bat): check the exe, then put its sha256 here and in pins.tool. Empty ends the run INCOMPLETE; a stale value ends it ERROR.",
+  "mesh": "external/3d/bunny.obj.txt",
+  "mesh_sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+  "_mesh_sha256_todo": "The canonical bunny SHA-256 (the engine's kBunnyAssetSha256, include/nosp/render/MeshAsset.hpp).",
+  "source_dirs": {
+    "full": "playground/_output/185_splat_cutoff_matched_quality/full",
+    "quick": "playground/_output/185_splat_cutoff_matched_quality/quick"
+  },
+  "source_files": {
+    "arrays": "02_features_split/arrays.npz",
+    "split": "02_features_split/split.json"
+  },
+  "dataset": {
+    "full": "playground/_output/33_gaussian_splat_view_culling/full/01_dataset/splat_dataset.csv"
+  },
+  "pins": {
+    "tool": "a684fd9406044ffbce6edaedd6c06dc0594efd46c4fcab929bf48e078f19a9ba",
+    "mesh": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+    "arrays": "63a7ed273f55560db767c962b188cebed01b03f3086a768850c36d84047e90a0",
+    "split": "a9a3780064dca326aa9cf26aeb43d0fcfb07526a012270b7f50f493d80b5d6bf",
+    "dataset": "90ac60c3d9e6fc62ede22e3afed189728f5656c381cba188d2a2d981884800f3"
+  },
+  "_pins_todo": "sha256 of the pinned files. Keys: tool (above), mesh (above), arrays and split (idea 185's full output, 02_features_split), dataset (idea 33's full dataset). Quick runs need only tool and mesh.",
+  "shell_median": [0.6332484185, 0.611566156, 0.5749803485],
+  "shell_median_tolerance": 1e-9,
+  "_shell_median_todo": "The three median oracle cutoffs of idea 185's training views per distance shell (185's baselines.shell_median, in order: shell 0 = 1.5, shell 1 = 2.5, shell 2 = 4). In full mode the source stage recomputes them from the pinned arrays.npz with 185's own function (loaded by path) and requires equality to shell_median_tolerance; a difference ends the run ERROR. If the values above are rounded too far for 1e-9, copy the recomputed ones from the error text. Empty ends the run INCOMPLETE.",
+  "shell_scales": [
+    1.5,
+    2.5,
+    4.0
+  ],
+  "record_202": {
+    "full_keys": 28727335,
+    "removal_pct": {
+      "const_m00": 27.92,
+      "const_d05": 37.47,
+      "const_d10": 47.38,
+      "const_d15": 57.17
+    },
+    "quality_const_d05": {
+      "arm": "const_d05",
+      "psnr_db": 30.0,
+      "share": 0.9061,
+      "worst_db": 25.13,
+      "share_tolerance": 0.0001,
+      "worst_db_tolerance": 0.01,
+      "_note": "Idea 202's record for the constant arm lowered by 0.05 on the 309 old views (its reports/summary.md): 0.9061 of the views at 30 dB or more, worst view 25.13 dB. Tolerances: one unit of the last printed digit (one view of 309 is 0.0032 of the share, so the count must match exactly)."
+    }
+  },
+  "splats": 50000,
+  "res": 256,
+  "fovy_deg": 45.0,
+  "fresh_views": {
+    "directions_per_shell": 300,
+    "seed": 21501,
+    "min_angle_deg": 0.5
+  },
+  "arms": [
+    {
+      "name": "full",
+      "spec": "none",
+      "role": "baseline: no cutoff, full sort"
+    },
+    {
+      "name": "full_lean",
+      "spec": "lean",
+      "role": "reported: the full sort without the per-splat near-depth call that only a cutoff needs (same image); the gate arm's ratio against it is printed beside the ratio against full"
+    },
+    {
+      "name": "full_twin",
+      "spec": "none",
+      "role": "control: noise floor, must be within 1.5 % of full"
+    },
+    {
+      "name": "const_inf",
+      "spec": "inf",
+      "role": "control: the cutoff code path, nothing removed"
+    },
+    {
+      "name": "const_m00",
+      "spec": "cut:0.0",
+      "role": "reported, mild end (shell median)"
+    },
+    {
+      "name": "const_d05",
+      "spec": "cut:0.05",
+      "role": "candidate: 90 % of views at 30 dB in 202 (the gate arm)"
+    },
+    {
+      "name": "const_d10",
+      "spec": "cut:0.10",
+      "role": "candidate: 75 % of views at 30 dB in 202"
+    },
+    {
+      "name": "const_d15",
+      "spec": "cut:0.15",
+      "role": "candidate: 90 % of views at 25 dB in 202"
+    }
+  ],
+  "gate_arm": "const_d05",
+  "gate_level": {
+    "name": "q30_90",
+    "psnr_db": 30.0,
+    "share": 0.9
+  },
+  "twin_arm": "full_twin",
+  "lean_arm": "full_lean",
+  "twin_tolerance": 0.015,
+  "anchor_views": {
+    "source": "test views of idea 185 (idx_test, view_id), read from idea 33's dataset (pose columns)",
+    "arms": [
+      "full",
+      "const_m00",
+      "const_d05",
+      "const_d10",
+      "const_d15"
+    ]
+  },
+  "timing": {
+    "repeats": 7,
+    "warm_repeats": 1,
+    "order_seed": 21502,
+    "_order_note": "The arms of each (view, repeat) run in a seeded shuffled order inside the tool (SplitMix64 from order_seed, the view index and the repeat). A rerun gives the same order.",
+    "bootstrap_resamples": 2000,
+    "bootstrap_seed": 21501,
+    "bootstrap_alpha": 0.05
+  },
+  "screenshot_arms": [
+    "const_d05",
+    "const_d10",
+    "const_d15"
+  ],
+  "quick": {
+    "directions_per_shell": 16,
+    "splats": 5000,
+    "res": 128,
+    "repeats": 2
+  },
+  "gate_text": "Idea 215 validity and gate (owner's picks, decision 345). Validity lines first (a broken line is INCOMPLETE or ERROR, never a FAIL of the idea): the pins match and the shell medians equal idea 185's recomputed ones; the timed copy equals the engine's Render exactly on every fresh view and arm, and every render succeeded; the old views' key sums and the const_d05 quality on them equal idea 202's record; every fresh view is rendered for every arm, with the gate arm's and the twin's view counts and the quality rows per arm all equal to the fresh-view count and a finite range; every timed frame succeeded and its sort keys equal the parity-checked quality pass; the fresh directions are at least 0.5 degrees from idea 33's; full_twin is within 1.5 % of full (median per-view ratio); the power plan reads Turbo before and after the timed stage. Gate (B), deciding: every gated timed arm (here one, const_d05) is faster than the full sort, with the upper end of the 95 % range of the median per-view ratio below 1, AND the quality level holds on the fresh views: at least 90 % of the fresh views at 30 dB or more. A PASS is a winner and graduates at once, unchanged.",
+  "gate_quantifier_phrase": "every gated timed arm",
+  "gate_baseline": "the full sort with no cutoff (idea 202's b0_frustum), timed on the same fresh views",
+  "gate_notes": "gate (B) of decision 345; the quality share is over all fresh views (all three shells together), not per shell; per-shell figures are reported only; the gate arm's ratio against full_lean is reported only",
+  "declared": "GATED: a PASS is a winner. Only the gate arm is judged; the other arms are reported.",
+  "stages": {
+    "source": {
+      "estimate_seconds": 5,
+      "timeout_seconds": 60,
+      "device": "CPU"
+    },
+    "views": {
+      "estimate_seconds": 10,
+      "timeout_seconds": 120,
+      "device": "CPU"
+    },
+    "anchor": {
+      "estimate_seconds": 60,
+      "timeout_seconds": 300,
+      "device": "CPU"
+    },
+    "quality": {
+      "estimate_seconds": 240,
+      "timeout_seconds": 900,
+      "device": "CPU (untimed: PSNR, counters, engine parity)"
+    },
+    "time": {
+      "estimate_seconds": 1010,
+      "timeout_seconds": 2400,
+      "device": "CPU, one thread, Turbo"
+    },
+    "summary": {
+      "estimate_seconds": 20,
+      "timeout_seconds": 120,
+      "device": "CPU"
+    }
+  },
+  "_stage_note": "The time stage estimate: 900 views x 8 arms x 7 repeats, about 20 ms per frame (a guess from idea 202's rough wall time, measured by the quick run before the full run)."
+}

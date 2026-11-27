@@ -1,0 +1,103 @@
+#version 430
+// Idea 218: the sine field of idea 204, scored in the vertex stage of a point draw (one vertex per unit, rasterizer
+// off), as winner 183's field is scored by score.comp's VERTEX_PASS. Per unit it evaluates the network of idea 204
+// and writes ONE indirect draw command: the unit's index count when it is drawn, 0 when it is skipped. Nothing is read
+// back. Only the vertex-stage form exists: the sine arms need a driver that lets a vertex shader write storage buffers.
+//
+// The arithmetic is idea 204's (scripts/sine_core.py: torch_features, forward_torch, and f in view_loss), in FP32:
+//   inputs    [x~ (3), omega (3), rho - ln 6 (1)]            x~ = (centroid - centre) / radius, the unit record's xn
+//   layer 1   h1_j = sin(w0 (W0_j . inputs + b0_j))
+//                  = sin(w0 (Wx_j . x~ + c_j)),   c_j = W0_j[3:7] . [omega, rho - ln 6] + b0_j   (c: the host, per rescoring)
+//   layer 2   h2_j = sin(w0 (sum_k W1_jk h1_k + b1_j))       w0 multiplies the whole pre-activation, in both layers
+//   output    o    = sum_j W2_j h2_j + b2                    (linear, no w0)
+//   field     f    = a (omega . x~) + b0p - o                drawn <=> f >= tau        (a, b0p: the planar scalars)
+//
+// Buffers and uniforms (set in nosp_x218_sine_field.cpp; the offsets below must match SineLayoutOf there):
+//   binding 0  Unit records (score.comp's layout: xn, first index, index count)
+//   binding 1  the command list, 5 uints per unit (DrawElementsIndirect)
+//   binding 2  the network as vec4, uploaded once per model (four numbers per load, a quarter of the loads), H = HIDDEN:
+//                Wx  H vec4              xyz = W0_j[0:3]
+//                W1  H rows x H / 4 vec4 (row j = output unit j, its H weights in order)
+//                b1  H / 4 vec4,  W2  H / 4 vec4,  b2  x of one vec4
+//   binding 4  OUT_SCORES only: f per unit (the checks; never a timed pass)
+//   cv[H / 4]  c_j for j = 0..H - 1, four per vec4 (per rescoring)
+//   om4        xyz: omega (camera direction from the frame centre), w: the planar scalar a
+//   pb (the planar scalar b0p), w0, tau, unitCount
+// Variants (#define after the #version line):
+//   HIDDEN 32 or 64   the width of the two hidden layers. The tool builds one program per width, so every loop count
+//                     is a constant. Offsets in vec4:  H = 64: W1 64, b1 1088, W2 1104, b2 1120 (1121 vec4)
+//                                                      H = 32: W1 32, b1 288,  W2 296,  b2 304  (305 vec4)
+//   OUT_SCORES        also writes f per unit
+#ifndef HIDDEN
+#define HIDDEN 64
+#endif
+
+struct Unit {
+    vec4 xn;      // normalised centroid x~ (xyz)
+    uint first;   // first index
+    uint count;   // index count
+    uint pad0;
+    uint pad1;
+};
+
+layout(std430, binding = 0) readonly buffer Units { Unit units[]; };
+layout(std430, binding = 1) writeonly buffer Commands { uint cmds[]; };
+layout(std430, binding = 2) readonly buffer Net { vec4 net[]; };
+#ifdef OUT_SCORES
+layout(std430, binding = 4) writeonly buffer Scores { float scoreOut[]; };
+#endif
+
+uniform vec4 cv[HIDDEN / 4];
+uniform vec4 om4;
+uniform float pb;
+uniform float w0;
+uniform float tau;
+uniform uint unitCount;
+
+const uint QUADS = uint(HIDDEN / 4);               // hidden units, four at a time
+const uint OFF_WX = 0u;
+const uint OFF_W1 = uint(HIDDEN);                  // H rows of QUADS vec4
+const uint OFF_B1 = OFF_W1 + uint(HIDDEN) * QUADS;
+const uint OFF_W2 = OFF_B1 + QUADS;
+const uint OFF_B2 = OFF_W2 + QUADS;
+
+void main() {
+    uint i = uint(gl_VertexID);
+    gl_Position = vec4(0.0, 0.0, 0.0, 1.0);
+    if (i >= unitCount) return;
+    Unit u = units[i];
+    vec3 x = u.xn.xyz;
+
+    // Layer 1, four hidden units per step.
+    vec4 h1[HIDDEN / 4];
+    for (uint q = 0u; q < QUADS; ++q) {
+        uint j = OFF_WX + 4u * q;
+        vec4 z = vec4(dot(net[j].xyz, x), dot(net[j + 1u].xyz, x), dot(net[j + 2u].xyz, x), dot(net[j + 3u].xyz, x)) + cv[q];
+        h1[q] = sin(w0 * z);
+    }
+
+    // Layer 2 and the output, four hidden units per step (one vector sine per four units).
+    float o = net[OFF_B2].x;
+    for (uint q = 0u; q < QUADS; ++q) {
+        vec4 z = net[OFF_B1 + q];
+        uint row = OFF_W1 + 4u * QUADS * q;          // rows 4 q .. 4 q + 3, QUADS vec4 each
+        for (uint k = 0u; k < QUADS; ++k) {
+            vec4 h = h1[k];
+            z += vec4(dot(net[row + k], h), dot(net[row + QUADS + k], h), dot(net[row + 2u * QUADS + k], h),
+                      dot(net[row + 3u * QUADS + k], h));
+        }
+        o += dot(net[OFF_W2 + q], sin(w0 * z));
+    }
+
+    float f = om4.w * dot(om4.xyz, x) + pb - o;
+    bool keep = f >= tau;
+#ifdef OUT_SCORES
+    scoreOut[i] = f;
+#endif
+    uint oo = 5u * i;
+    cmds[oo] = keep ? u.count : 0u;
+    cmds[oo + 1u] = 1u;
+    cmds[oo + 2u] = u.first;
+    cmds[oo + 3u] = 0u;
+    cmds[oo + 4u] = 0u;
+}
