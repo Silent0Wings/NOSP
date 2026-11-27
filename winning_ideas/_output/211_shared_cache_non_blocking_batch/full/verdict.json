@@ -1,0 +1,210 @@
+{
+  "idea": "211_shared_cache_non_blocking_batch",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "PROPOSED, owner to confirm (idea 211): for every scene size (single-mesh S160 and S640 of T100k_1), the frame time of arm shared_batch is below each gated baseline, separately: shared (idea 209's cache, one dispatch per answer), live (the scene's live culling: the faster of the per-object frustum test and the frustum test plus the depth pyramid, per scene size) and tables_168 (winner 168's stored tables). Each: the median over camera paths of the per-path ratio below 1, and the 95 % bootstrap upper end below 1, worst of the 3 model seeds. Primed caches (timing.prime_frames = 64); the cold figure is reported. Wins per path, worst path, 99th percentile, hidden pixels and the batch facts are reported only.",
+  "passed": 2,
+  "total": 2,
+  "key_metrics": {},
+  "mode": "full",
+  "dataset": null,
+  "report": "06_summary/summary.md",
+  "detail": "every scene size must satisfy vs_shared_med < 1.015 and vs_shared_hi < 1.015 and vs_live_med < 1 and vs_live_hi < 1 and vs_tables_168_med < 1 and vs_tables_168_hi < 1: 2/2 pass; gate: shared_batch against shared, live and tables_168 at every scene size",
+  "finished_utc": "2026-11-27T03:55:16+00:00",
+  "provenance": {
+    "cosmetic_override": {
+      "reason": "owner's decision after the run (2026-11-26, decision 321): the leg against idea 209's shared arm is faster or equal (limit 1.015, the stopwatch tolerance); score and summary only, no timed number changes",
+      "utc": "2026-11-27T03:55:04+00:00",
+      "env": "NOSP_COSMETIC_CHANGE",
+      "code_sha256": "b8721360ac7363770c359e706d2c68bc382eff8b282fecc973df9d8c903fa083",
+      "resume_sha256": "38b289dd67537de75587938f7f062d76fdf684a7654fa370e0aedcda50151204",
+      "stages": [
+        "source",
+        "tool",
+        "parity",
+        "timing"
+      ],
+      "from_code_sha256": {
+        "source": "4a0cfe7cba587626c2c96bb58f2a726fde62e37f954226fb75dae7a606f21073",
+        "tool": "4a0cfe7cba587626c2c96bb58f2a726fde62e37f954226fb75dae7a606f21073",
+        "parity": "4a0cfe7cba587626c2c96bb58f2a726fde62e37f954226fb75dae7a606f21073",
+        "timing": "4a0cfe7cba587626c2c96bb58f2a726fde62e37f954226fb75dae7a606f21073"
+      }
+    },
+    "flow_sha256": "616f59f59212ce6c68f7da5668b982f70ef3aff96e2261bd6323bcb71590894f",
+    "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "e2e2c6c4d83ea42b175d524a5de9fe5af2ce5eafd012f114c9e115cb8b347474",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "gpu_train.py",
+      "import_scan.py",
+      "pipeline.py",
+      "power_guard.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "359be06f44fb73bc2d7cf19f66861c081a38e711",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x211/bin/nosp_x211_many_copies.exe",
+        "sha256": "95f4879bd3ba86d909490bdd81df031a466241f9532e3f4b4b594668a98399dd",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x211/bin/nosp_x211_many_copies.exe",
+        "sha256": "95f4879bd3ba86d909490bdd81df031a466241f9532e3f4b4b594668a98399dd",
+        "stage": "parity"
+      },
+      {
+        "path": "build-variants/x211/bin/nosp_x211_many_copies.exe",
+        "sha256": "95f4879bd3ba86d909490bdd81df031a466241f9532e3f4b4b594668a98399dd",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "resumed",
+        "code_sha256": "4a0cfe7cba587626c2c96bb58f2a726fde62e37f954226fb75dae7a606f21073",
+        "finished_utc": "2026-11-27T02:34:51+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "ccacd530aaa6e23749b70030a1b3bb4126595a56413dff9c183a92e899e03ddc",
+        "cosmetic_reason": "owner's decision after the run (2026-11-26, decision 321): the leg against idea 209's shared arm is faster or equal (limit 1.015, the stopwatch tolerance); score and summary only, no timed number changes"
+      },
+      {
+        "name": "tool",
+        "status": "resumed",
+        "code_sha256": "4a0cfe7cba587626c2c96bb58f2a726fde62e37f954226fb75dae7a606f21073",
+        "finished_utc": "2026-11-27T02:34:51+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "ccacd530aaa6e23749b70030a1b3bb4126595a56413dff9c183a92e899e03ddc",
+        "cosmetic_reason": "owner's decision after the run (2026-11-26, decision 321): the leg against idea 209's shared arm is faster or equal (limit 1.015, the stopwatch tolerance); score and summary only, no timed number changes"
+      },
+      {
+        "name": "parity",
+        "status": "resumed",
+        "code_sha256": "4a0cfe7cba587626c2c96bb58f2a726fde62e37f954226fb75dae7a606f21073",
+        "finished_utc": "2026-11-27T02:35:05+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "ccacd530aaa6e23749b70030a1b3bb4126595a56413dff9c183a92e899e03ddc",
+        "cosmetic_reason": "owner's decision after the run (2026-11-26, decision 321): the leg against idea 209's shared arm is faster or equal (limit 1.015, the stopwatch tolerance); score and summary only, no timed number changes"
+      },
+      {
+        "name": "timing",
+        "status": "resumed",
+        "code_sha256": "4a0cfe7cba587626c2c96bb58f2a726fde62e37f954226fb75dae7a606f21073",
+        "finished_utc": "2026-11-27T03:33:49+00:00",
+        "resume_basis": "cosmetic",
+        "resume_sha256": "ccacd530aaa6e23749b70030a1b3bb4126595a56413dff9c183a92e899e03ddc",
+        "cosmetic_reason": "owner's decision after the run (2026-11-26, decision 321): the leg against idea 209's shared arm is faster or equal (limit 1.015, the stopwatch tolerance); score and summary only, no timed number changes"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "b8721360ac7363770c359e706d2c68bc382eff8b282fecc973df9d8c903fa083",
+        "resume_sha256": "38b289dd67537de75587938f7f062d76fdf684a7654fa370e0aedcda50151204",
+        "finished_utc": "2026-11-27T03:55:06+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "b8721360ac7363770c359e706d2c68bc382eff8b282fecc973df9d8c903fa083",
+        "resume_sha256": "38b289dd67537de75587938f7f062d76fdf684a7654fa370e0aedcda50151204",
+        "finished_utc": "2026-11-27T03:55:06+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "scene size",
+      "criteria": [
+        {
+          "metric": "vs_shared_med",
+          "op": "<",
+          "threshold": 1.015
+        },
+        {
+          "metric": "vs_shared_hi",
+          "op": "<",
+          "threshold": 1.015
+        },
+        {
+          "metric": "vs_live_med",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "vs_live_hi",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "vs_tables_168_med",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "vs_tables_168_hi",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every scene size",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 2,
+      "baseline": "shared (idea 209's cache with one dispatch per answer), live (the scene's live culling: the faster of the per-object frustum test and the frustum test plus the depth pyramid, per scene size) and winner 168's stored tables; the same run and the same camera paths",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 27,
+      "min_seeds_full": 3,
+      "notes": "a size passes when shared_batch's frame time over each baseline has a median over paths below 1 and a 95 %bootstrap upper end below 1, worst of the 3 model seeds. The A/A control (draw_all_b against draw_all) gates the run (INCOMPLETE). Holes and wins are reported, never a criterion.",
+      "describe": "every scene size: vs_shared_med < 1.015 and vs_shared_hi < 1.015 and vs_live_med < 1 and vs_live_hi < 1 and vs_tables_168_med < 1 and vs_tables_168_hi < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 3
+    },
+    "predictions": [
+      {
+        "network": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\04_export\\T100k_1\\seed1337_all.x149net",
+        "model_sha256": "f3c16afc80e69357c79067351ae4126b33cdd4971383a5095afc43e3e66a42dd"
+      },
+      {
+        "network": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\04_export\\T100k_1\\seed2024_all.x149net",
+        "model_sha256": "67f8ea459e7710ba2cc7ba916d3d64e70632f112e98e59b2852c3ea5f85b92e9"
+      },
+      {
+        "network": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\04_export\\T100k_1\\seed7_all.x149net",
+        "model_sha256": "acaea2f7b14edc18fcde7b3d0d49ef0a651f1a16290996285189eaf92db01d91"
+      }
+    ]
+  }
+}

@@ -8,9 +8,9 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 199,
+  "ideas": 200,
   "roots": 51,
-  "variant_edges": 178,
+  "variant_edges": 181,
   "builds_on_edges": 123
  },
  "roots": [
@@ -3715,7 +3715,8 @@
    ],
    "children": [
     "175_scene_combined",
-    "209_many_copies_shared_cache_timed"
+    "209_many_copies_shared_cache_timed",
+    "212_batched_cache_mean_frame"
    ]
   },
   {
@@ -4487,7 +4488,8 @@
     "idea-209-many-copies-timed"
    ],
    "children": [
-    "211_shared_cache_non_blocking_batch"
+    "211_shared_cache_non_blocking_batch",
+    "212_batched_cache_mean_frame"
    ]
   },
   {
@@ -4501,12 +4503,36 @@
     "209_many_copies_shared_cache_timed"
    ],
    "builds_on": [],
-   "status": "FAIL",
+   "status": "PASS",
    "plans": [
     "plan_211_non_blocking_batch.md"
    ],
    "backlog": [
     "idea-211-non-blocking-batch"
+   ],
+   "children": [
+    "212_batched_cache_mean_frame"
+   ]
+  },
+  {
+   "id": "212_batched_cache_mean_frame",
+   "number": 212,
+   "family": "culling",
+   "summary": "Idea 211's batched shared hide-mask cache re-timed on 27 fresh camera paths, judged on mean frame time and the worst path against idea 209's arm, live culling and winner 168's tables. Idea 211 tied idea 209 on the median frame but removed its slow frames.",
+   "parent": "211_shared_cache_non_blocking_batch",
+   "parent_source": "one_line",
+   "parents": [
+    "211_shared_cache_non_blocking_batch",
+    "209_many_copies_shared_cache_timed",
+    "168_scene_stored_tables"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_212_batched_cache_mean_frame.md"
+   ],
+   "backlog": [
+    "idea-212-batch-mean-frame-gate"
    ],
    "children": []
   }
@@ -6016,10 +6042,25 @@
    "from": "209_many_copies_shared_cache_timed",
    "to": "211_shared_cache_non_blocking_batch",
    "kind": "variant"
+  },
+  {
+   "from": "211_shared_cache_non_blocking_batch",
+   "to": "212_batched_cache_mean_frame",
+   "kind": "variant"
+  },
+  {
+   "from": "209_many_copies_shared_cache_timed",
+   "to": "212_batched_cache_mean_frame",
+   "kind": "variant"
+  },
+  {
+   "from": "168_scene_stored_tables",
+   "to": "212_batched_cache_mean_frame",
+   "kind": "variant"
   }
  ],
  "fail_class_counts": {
-  "failed": 112,
+  "failed": 111,
   "by_class": {
    "idea": 14,
    "model": 5,
@@ -6028,6 +6069,6 @@
    "gate_rule": 1,
    "invalid": 0
   },
-  "unclassified": 86
+  "unclassified": 85
  }
 }

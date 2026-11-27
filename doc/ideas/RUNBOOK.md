@@ -238,6 +238,7 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [205_growth_rule_five_percent](#205_growth_rule_five_percent): Idea 194's no-network growth rule on small moving meshes with a 5 % tree-quality limit, its threshold calibrated on 32 paths, on freshly drawn meshes and new motion paths.
 - [209_many_copies_shared_cache_timed](#209_many_copies_shared_cache_timed): The timed step of idea 200: hundreds of copies of one mesh, one shared cache of hide masks with a distance-aware zone, at most 16 network answers per frame, against drawing whole, live culling, a cache per copy and winner 168's tables.
 - [211_shared_cache_non_blocking_batch](#211_shared_cache_non_blocking_batch): A variant of winner 209: a frame's cache misses answered by one batched network call instead of up to 16 separate ones, timed on idea 209's 27 paths.
+- [212_batched_cache_mean_frame](#212_batched_cache_mean_frame): Idea 211's batched shared hide-mask cache re-timed on 27 fresh camera paths, judged on mean frame time and the worst path against idea 209's arm, live culling and winner 168's tables.
 
 ## Ideas
 
@@ -10984,11 +10985,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\209_many_copies_sha
 
 **A variant of winner 209: a frame's cache misses answered by one batched network call instead of up to 16 separate ones, timed on idea 209's 27 paths.**
 
-- **Verdict:** FAIL (lineage.json, from the full run). Family: Occlusion and culling.
-- **Graduated:** no (not graduated)
-- **Folder:** `playground\211_shared_cache_non_blocking_batch\`
+- **Verdict:** PASS (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** `winning_ideas\211_shared_cache_non_blocking_batch\` (frozen copy)
+- **Folder:** `playground\211_shared_cache_non_blocking_batch\`; frozen copy `winning_ideas\211_shared_cache_non_blocking_batch\` (never run or built there)
 - **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T02:22:50+00:00
-- **Last full run:** FAIL (exit 4), finished 2026-11-27T03:34:01+00:00
+- **Last full run:** PASS (exit 0), finished 2026-11-27T03:55:16+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):
@@ -11034,3 +11035,59 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\211_shared_cache_no
 - other ideas named in its code (may be a comment): `149_gpu_resident_visibility`, `166_real_scene_harness`, `168_scene_stored_tables`, `200_many_copies_shared_onion`, `209_many_copies_shared_cache_timed`
 
 **Outputs:** `playground\_output\211_shared_cache_non_blocking_batch\quick\` (smoke run) and `playground\_output\211_shared_cache_non_blocking_batch\full\` (the verdict); numbered stage folders: `01_source`, `02_tool`, `03_parity`, `04_timing`, `05_score`, `06_summary`; each mode also has `verdict.json` and `state.json`
+
+## 212_batched_cache_mean_frame
+
+**Idea 211's batched shared hide-mask cache re-timed on 27 fresh camera paths, judged on mean frame time and the worst path against idea 209's arm, live culling and winner 168's tables.**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\212_batched_cache_mean_frame\`
+- **Last quick run:** not recorded
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem this idea's own C++ tool (builds into build-variants, not into build\bin)
+playground\212_batched_cache_mean_frame\cpp\build_tool.bat
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\212_batched_cache_mean_frame\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\212_batched_cache_mean_frame\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\212_batched_cache_mean_frame\run_all.bat
+rem timed idea: the measured wrapper (hardware preflight, CPU load record)
+playground\run_measured.bat playground\212_batched_cache_mean_frame --quick
+playground\run_measured.bat playground\212_batched_cache_mean_frame
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\212_batched_cache_mean_frame\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\212_batched_cache_mean_frame -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [source_stage]: the pins: every input of another idea is read by path and checked by sha256 (idea 209's run 2, read only)
+2. `scenes` [scenes_stage]: 27 new camera paths per scene, built by idea 209's path functions (loaded by path), checked against idea 209's seeds
+3. `tool` [tool_stage]: the tool at its pin, its batch and shared self-checks (failures=0)
+4. `parity` [parity_stage]: the batch parity rule (shared_batch against shared), the plans against timed_core, and the holes pass
+5. `timing` [timing_stage]: per run: the tool's scene mode, every arm in shuffled rounds (power guard before and after) (timed: use run_measured)
+6. `score` [score_stage]: mean frame-time ratios per path, bootstrap over paths, worst of the seeds, the worst path, the A/A control, wins
+7. `summary` [summary_stage]: summary.md and summary.json; the GATE_MEAN decision (full run only)
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
+
+**Inputs:**
+- configs: `playground\212_batched_cache_mean_frame\configs\many_copies_timed.json`, `playground\212_batched_cache_mean_frame\configs\source_pins.json`
+- other ideas named in its code (may be a comment): `149_gpu_resident_visibility`, `166_real_scene_harness`, `168_scene_stored_tables`, `200_many_copies_shared_onion`, `209_many_copies_shared_cache_timed`
+
+**Outputs:** `playground\_output\212_batched_cache_mean_frame\quick\` (smoke run) and `playground\_output\212_batched_cache_mean_frame\full\` (the verdict); numbered stage folders: `01_source`, `02_scenes`, `03_tool`, `04_parity`, `05_timing`, `06_score`, `07_summary`; each mode also has `verdict.json` and `state.json`

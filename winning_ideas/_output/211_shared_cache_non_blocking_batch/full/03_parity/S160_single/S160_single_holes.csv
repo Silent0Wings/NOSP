@@ -1,0 +1,4 @@
+arm,band,copy_frames,visible_parts,hidden_parts,visible_px,hidden_px
+shared,near_lt4,120,34402,732,1.45947e+06,5790
+shared,middle_4_to_9.5,449,79612,1311,908586,2937
+shared,far_gt9.5,4112,311958,6524,850982,7282
