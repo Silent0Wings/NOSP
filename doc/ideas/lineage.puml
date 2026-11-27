@@ -212,7 +212,7 @@ package "culling" {
   rectangle "197 curved surface traversal cutoff\n<size:9>PASS</size>" as n197 #2E7D32
   rectangle "199 shaped velocity aware onion\n<size:9>PASS</size>" as n199 #2E7D32
   rectangle "200 many copies shared onion\n<size:9>PASS</size>" as n200 #2E7D32
-  rectangle "204 sine field curved occlusion\n<size:9>not run</size>" as n204 #FFFFFF
+  rectangle "204 sine field curved occlusion\n<size:9>PASS</size>" as n204 #2E7D32
   rectangle "205 growth rule five percent\n<size:9>PASS</size>" as n205 #2E7D32
   rectangle "209 many copies shared cache timed\n<size:9>PASS</size>" as n209 #2E7D32
   rectangle "211 shared cache non blocking batch\n<size:9>PASS</size>" as n211 #2E7D32

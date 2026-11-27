@@ -252,7 +252,7 @@ graph LR
   n201["201 rbf tree picker"]:::fail
   n202["202 convolutional splat cutoff"]:::pass
   n203["203 graph network node decisions"]:::notrun
-  n204["204 sine field curved occlusion"]:::notrun
+  n204["204 sine field curved occlusion"]:::pass
   n205["205 growth rule five percent"]:::pass
   n206["206 mip residency on demand"]:::pass
   n207["207 tree model picker"]:::fail
@@ -656,7 +656,7 @@ graph LR
 | 201 rbf tree picker | gradient | FAIL | 188 | - | Idea 188's per-view tree picker with a radial basis network in place of the smooth network, on fresh held-out views. Idea 188's network lost to a nearest-view table on 7 of 9 meshes because the best plane changes sharply from view to view. |
 | 202 convolutional splat cutoff | predictors | PASS | 193, 185 | - | A small convolutional decoder with a learned per-tile margin for the splat depth cutoff, measured on idea 193's trade-off curve against idea 185's networks, the pose table and a constant. Idea 185's grid head predicted each screen tile's cutoff on its own and used one safety margin for all views. |
 | 203 graph network node decisions | predictors | not run | 194 | - | A count that decides whether a graph network for per-node rebuild decisions is built: the best possible picker against winner 205's growth rule. Plan 203 builds a small graph network over the 31-node top of the tree only if a best-possible arm is clearly ahead of the growth rule at the same tree quality. |
-| 204 sine field curved occlusion | culling | not run | 183 | - | A count: a small sine-activated field (with a planar term) for the visible/hidden boundary of cells, against winner 183's field at equal wrongly hidden pixels. One sine-activated network per mesh maps a cell centre and the camera to one value; cells above a margin are hidden. |
+| 204 sine field curved occlusion | culling | PASS | 183 | - | A count: a small sine-activated field (with a planar term) for the visible/hidden boundary of cells, against winner 183's field at equal wrongly hidden pixels. One sine-activated network per mesh maps a cell centre and the camera to one value; cells above a margin are hidden. |
 | 205 growth rule five percent | culling | PASS | 194 | 214 | Idea 194's no-network growth rule on small moving meshes with a 5 % tree-quality limit, its threshold calibrated on 32 paths, on freshly drawn meshes and new motion paths. Idea 194 was 68 % faster than the engine rule on small meshes but its tree was 4.9 % worse, against a 2 % limit; its threshold had been calibrated on only 4 motion paths. |
 | 206 mip residency on demand | predictors | PASS | 196 | - | A count: texture level prefetch with the network run only when the camera has moved, plus level hysteresis, against the fair feedback baseline on new camera paths (coarse and slow). Idea 196 showed the learned texture prefetch loses in time because the network runs every view; idea 195 counted a hysteresis rule below feedback on bytes. |
 | 207 tree model picker | gradient | FAIL | 188 | 208 | Random forest and boosted trees as the per-view tree picker, trained on the pick itself, against the stored-view table on fresh held-out views. Ideas 188 and 201 tried to replace the stored-view table of winners 75 and 81 with smooth networks trained to predict costs, and lost. |

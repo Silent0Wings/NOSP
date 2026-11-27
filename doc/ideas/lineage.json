@@ -4510,7 +4510,7 @@
     "183_curved_occlusion_statues"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_204_sine_field_curved_occlusion.md"
    ],

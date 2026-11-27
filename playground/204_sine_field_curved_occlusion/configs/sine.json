@@ -29,8 +29,10 @@
   "max_epochs": 400,
   "patience": 20,
   "batch_views": 64,
-  "chunk_views": 8,
-  "chunk_views_note": "added 2026-11-27 (my choice): lucy_2m5 at width 64 filled the 8 GB card and ran about 13 times slower, so a batch of 64 views is passed in pieces of 8 and the gradients are summed before the one step. Same batch mean as before up to float rounding; armadillo and happy_buddha were trained before this change and are resumed from the done list.",
+  "chunk_views": 32,
+  "convergence_limit": 0.005,
+  "convergence_note": "owner's pick by multiple choice, 2026-11-27, AFTER the full run's training: the first guard (best epoch before the last 20 epochs) cannot pass under a cosine learning-rate decay; the measured guard is that the validation loss fell by at most 0.5 % over the last 20 epochs. Measured on the 45 logged runs: median 0.04 %, largest 0.12 %. The go rule is unchanged.",
+  "chunk_views_note": "added 2026-11-27 (my choice): lucy_2m5 at width 64 filled the 8 GB card and ran about 13 times slower, so a batch of 64 views is passed in pieces of 32 and the gradients are summed before the one step. Same batch mean as before up to float rounding; The first try with pieces of 8 doubled the time on the small statues, so 32; the stopped run did not resume, every statue is trained again with this setting.",
   "kappa": 1.0,
   "lr_schedule": "cosine decay from lr to 5 % of lr over max_epochs (idea 179's field_train_gpu._lr_at)",
 
