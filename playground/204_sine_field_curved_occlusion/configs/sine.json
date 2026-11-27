@@ -1,0 +1,52 @@
+{
+  "_about": "Idea 204 step 1 (the count): a small sine-activated field per mesh, with idea 179's planar term, against winner 183's atlas. Matched on the inner validation views (the go rule), read on the held views. Settings fixed before any run. Plan: .ignore/implementation/plan_204_sine_field_curved_occlusion.md.",
+  "status": "CODE WRITTEN, NOT RUN. Being built 2026-11-27, NOT RUN.",
+  "gate_status": "COUNT RULE decided by a stand-in reader in the owner's absence, 2026-11-27",
+  "gate": "at least 4 of the 5 statues: at equal wrongly hidden pixels, matched on the INNER VALIDATION views (no held label chooses the threshold; read on the held views), the sine field skips at least 5 percentage points more triangles than the atlas (median over held views, worst of the 3 seeds), and its GPU device pass (all cells, one camera, batch 1; host preparation not counted) is at most 2 times the atlas's in this run. A count, not a winner: a PASS here must not be graduated.",
+  "gate_phrase": "at least 4 of the 5 statues",
+  "gate_min_pp": 5.0,
+  "gate_max_cost_ratio": 2.0,
+  "gate_at_least": 4,
+  "gate_of": 5,
+  "reported_not_gated": ["T500k_1 (the stated limit: 179's recorded skip share, read from its record)", "the held-matched description row", "the widened stored mask (183's record, printed beside)", "wrongly hidden cells and pixels, facing skipped share"],
+
+  "parent_183": "playground/_output/183_curved_occlusion_statues/full",
+  "tier_limit_179": "playground/_output/179_curved_occlusion_large_meshes/skip_share/T500k_1/07_share/skip_share.json",
+  "meshes": ["armadillo", "happy_buddha", "lucy_2m5", "thai_statue_2m5", "dragon_res1"],
+  "seeds": [1337, 2024, 7],
+  "selection_seed": 1337,
+  "validation_views": 256,
+  "reproduction_tolerance": 0.0005,
+
+  "sizes": {"2x32": [32, 32], "2x64": [64, 64], "3x32": [32, 32, 32]},
+  "planned_size": "2x32",
+  "w0": [10.0, 30.0],
+  "_w0_note": "w0 (the first-layer frequency scale) is an addition of this idea, named as such in the README.",
+  "lr_by_w0": {"10": [0.0003], "30": [0.0003, 0.0001]},
+  "_lr_note": "the learning rate 1e-4 is a candidate for w0 = 30 only, beside 3e-4 (an addition of this idea, declared in the summary).",
+  "selection": "per mesh, on the seed 1337 run of each size x w0 x lr (9 candidates): the lowest best validation loss on the inner validation views. Seeds 2024 and 7 train the chosen candidate. Held views are never used for a choice.",
+
+  "max_epochs": 400,
+  "patience": 20,
+  "batch_views": 64,
+  "kappa": 1.0,
+  "lr_schedule": "cosine decay from lr to 5 % of lr over max_epochs (idea 179's field_train_gpu._lr_at)",
+
+  "budget_B": 0.0025,
+  "p95_cap": 0.02,
+  "p99_cap": 0.05,
+
+  "inference": {"cameras": [1, 16], "warmup": 10, "repeats": 60, "mesh_seed": 1337},
+  "_inference_note": "Gated: the GPU device pass with torch.cuda.synchronize only. Host preparation (blend, phases, input build, upload) is reported in its own column. CPU rows are whole calls (reported). The times come from the training library and are NOT frame times.",
+
+  "quick": {"meshes": ["armadillo"], "seeds": [1337], "sizes": ["2x32"], "w0": [10.0, 30.0], "max_epochs": 3, "patience": 2, "warmup": 2, "repeats": 5},
+
+  "stages": {
+    "source": {"timeout_seconds": 600},
+    "train": {"timeout_seconds": 18000},
+    "score": {"timeout_seconds": 1800},
+    "inference": {"timeout_seconds": 1800},
+    "summary": {"timeout_seconds": 300}
+  },
+  "train_estimate_hours": 2
+}

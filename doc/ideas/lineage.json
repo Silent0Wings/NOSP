@@ -8,10 +8,10 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 201,
+  "ideas": 208,
   "roots": 51,
-  "variant_edges": 182,
-  "builds_on_edges": 126
+  "variant_edges": 190,
+  "builds_on_edges": 131
  },
  "roots": [
   "01_axis_split_model1",
@@ -3980,7 +3980,9 @@
     "idea-180-build",
     "idea-180-run"
    ],
-   "children": []
+   "children": [
+    "199_shaped_velocity_aware_onion"
+   ]
   },
   {
    "id": "181_orientation_trees",
@@ -4046,7 +4048,9 @@
     "idea-183-step2"
    ],
    "children": [
-    "190_curved_statues_turbo_confirm"
+    "190_curved_statues_turbo_confirm",
+    "197_curved_surface_traversal_cutoff",
+    "204_sine_field_curved_occlusion"
    ]
   },
   {
@@ -4092,7 +4096,8 @@
     "idea-185-build-run"
    ],
    "children": [
-    "193_splat_cutoff_tradeoff_curve"
+    "193_splat_cutoff_tradeoff_curve",
+    "202_convolutional_splat_cutoff"
    ]
   },
   {
@@ -4270,7 +4275,9 @@
    "backlog": [
     "idea-193-build-run"
    ],
-   "children": []
+   "children": [
+    "202_convolutional_splat_cutoff"
+   ]
   },
   {
    "id": "194_growth_rule_small_meshes",
@@ -4291,6 +4298,7 @@
     "idea-growth-rule-small-meshes"
    ],
    "children": [
+    "203_graph_network_node_decisions",
     "205_growth_rule_five_percent"
    ]
   },
@@ -4333,8 +4341,76 @@
     "idea-196-fair-baseline"
    ],
    "children": [
+    "198_motion_aware_prefetch",
     "206_mip_residency_on_demand"
    ]
+  },
+  {
+   "id": "197_curved_surface_traversal_cutoff",
+   "number": 197,
+   "family": "culling",
+   "summary": "A count: a depth limit per screen tile for ray traversal, taken from winner 183's curved occlusion surface, against the unlimited closest-hit walk and against the same tile limit without the learned surface. The owner's idea: use the curved occlusion surface of ideas 27, 179 and 183 to cut ray traversal short behind the visible front.",
+   "parent": "183_curved_occlusion_statues",
+   "parent_source": "one_line",
+   "parents": [
+    "183_curved_occlusion_statues"
+   ],
+   "builds_on": [
+    "27_svm_curved_occlusion_split",
+    "179_curved_occlusion_large_meshes"
+   ],
+   "status": "PASS",
+   "plans": [
+    "plan_197_curved_surface_traversal_cutoff.md"
+   ],
+   "backlog": [
+    "idea-197-curved-cutoff-count"
+   ],
+   "children": []
+  },
+  {
+   "id": "198_motion_aware_prefetch",
+   "number": 198,
+   "family": "predictors",
+   "summary": "A count: a plain velocity guess and its gate for texture level prefetch, against feedback and the best possible, on new camera paths at five speeds; decides whether a motion-aware model has room. The owner's idea: prefetch that knows the camera's motion.",
+   "parent": "196_mip_residency_fair_baseline",
+   "parent_source": "abstract",
+   "parents": [
+    "196_mip_residency_fair_baseline"
+   ],
+   "builds_on": [
+    "187_mip_residency_headroom"
+   ],
+   "status": "PASS",
+   "plans": [
+    "plan_198_motion_aware_prefetch.md"
+   ],
+   "backlog": [
+    "idea-198-motion-aware-prefetch"
+   ],
+   "children": []
+  },
+  {
+   "id": "199_shaped_velocity_aware_onion",
+   "number": 199,
+   "family": "culling",
+   "summary": "A count: winner 180's cached visibility answers with a shaped validity region (6 measured reaches per cached point, leave hysteresis, a momentum lead), against the 2 degree zone, evenly widened zones and winner 180's own rule. The owner's idea: a cached point's validity is not one radius but 6 reaches (toward, away, left, right, up, down in the view frame), tested with a plane form, with hysteresis and a momentum lead.",
+   "parent": "180_two_layer_prefetch_onion",
+   "parent_source": "one_line",
+   "parents": [
+    "180_two_layer_prefetch_onion"
+   ],
+   "builds_on": [
+    "149_gpu_resident_visibility"
+   ],
+   "status": "PASS",
+   "plans": [
+    "plan_199_shaped_velocity_aware_onion.md"
+   ],
+   "backlog": [
+    "idea-199-shaped-onion-count"
+   ],
+   "children": []
   },
   {
    "id": "200_many_copies_shared_onion",
@@ -4381,6 +4457,69 @@
    "children": []
   },
   {
+   "id": "202_convolutional_splat_cutoff",
+   "number": 202,
+   "family": "predictors",
+   "summary": "A small convolutional decoder with a learned per-tile margin for the splat depth cutoff, measured on idea 193's trade-off curve against idea 185's networks, the pose table and a constant. Idea 185's grid head predicted each screen tile's cutoff on its own and used one safety margin for all views.",
+   "parent": "193_splat_cutoff_tradeoff_curve",
+   "parent_source": "one_line",
+   "parents": [
+    "193_splat_cutoff_tradeoff_curve",
+    "185_splat_cutoff_matched_quality"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_202_convolutional_splat_cutoff.md"
+   ],
+   "backlog": [
+    "idea-202-conv-splat-cutoff"
+   ],
+   "children": []
+  },
+  {
+   "id": "203_graph_network_node_decisions",
+   "number": 203,
+   "family": "predictors",
+   "summary": "A count that decides whether a graph network for per-node rebuild decisions is built: the best possible picker against winner 205's growth rule. Plan 203 builds a small graph network over the 31-node top of the tree only if a best-possible arm is clearly ahead of the growth rule at the same tree quality.",
+   "parent": "194_growth_rule_small_meshes",
+   "parent_source": "abstract",
+   "parents": [
+    "194_growth_rule_small_meshes"
+   ],
+   "builds_on": [
+    "184_refit_or_rebuild_reset"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_203_graph_network_node_decisions.md"
+   ],
+   "backlog": [
+    "idea-203-graph-node-decisions"
+   ],
+   "children": []
+  },
+  {
+   "id": "204_sine_field_curved_occlusion",
+   "number": 204,
+   "family": "culling",
+   "summary": "A count: a small sine-activated field (with a planar term) for the visible/hidden boundary of cells, against winner 183's field at equal wrongly hidden pixels. One sine-activated network per mesh maps a cell centre and the camera to one value; cells above a margin are hidden.",
+   "parent": "183_curved_occlusion_statues",
+   "parent_source": "one_line",
+   "parents": [
+    "183_curved_occlusion_statues"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_204_sine_field_curved_occlusion.md"
+   ],
+   "backlog": [
+    "idea-204-sine-occlusion-field"
+   ],
+   "children": []
+  },
+  {
    "id": "205_growth_rule_five_percent",
    "number": 205,
    "family": "culling",
@@ -4398,7 +4537,9 @@
    "backlog": [
     "idea-205-growth-rule-five-percent"
    ],
-   "children": []
+   "children": [
+    "214_growth_rule_longer_motion"
+   ]
   },
   {
    "id": "206_mip_residency_on_demand",
@@ -4559,6 +4700,26 @@
    ],
    "backlog": [
     "idea-212-mixed-scene"
+   ],
+   "children": []
+  },
+  {
+   "id": "214_growth_rule_longer_motion",
+   "number": 214,
+   "family": "culling",
+   "summary": "A measurement: winner 205's growth rule against the engine rule and never rebuilding on longer motion (400 frames; drift that never returns, and cycles of growing amplitude). Winner 205 was timed on 32-frame motion that returns to its start.",
+   "parent": "205_growth_rule_five_percent",
+   "parent_source": "one_line",
+   "parents": [
+    "205_growth_rule_five_percent"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_214_growth_rule_longer_motion.md"
+   ],
+   "backlog": [
+    "idea-205-longer-motion"
    ],
    "children": []
   }
@@ -6000,6 +6161,41 @@
    "kind": "variant"
   },
   {
+   "from": "183_curved_occlusion_statues",
+   "to": "197_curved_surface_traversal_cutoff",
+   "kind": "variant"
+  },
+  {
+   "from": "27_svm_curved_occlusion_split",
+   "to": "197_curved_surface_traversal_cutoff",
+   "kind": "builds_on"
+  },
+  {
+   "from": "179_curved_occlusion_large_meshes",
+   "to": "197_curved_surface_traversal_cutoff",
+   "kind": "builds_on"
+  },
+  {
+   "from": "196_mip_residency_fair_baseline",
+   "to": "198_motion_aware_prefetch",
+   "kind": "variant"
+  },
+  {
+   "from": "187_mip_residency_headroom",
+   "to": "198_motion_aware_prefetch",
+   "kind": "builds_on"
+  },
+  {
+   "from": "180_two_layer_prefetch_onion",
+   "to": "199_shaped_velocity_aware_onion",
+   "kind": "variant"
+  },
+  {
+   "from": "149_gpu_resident_visibility",
+   "to": "199_shaped_velocity_aware_onion",
+   "kind": "builds_on"
+  },
+  {
    "from": "167_scene_visibility_caches",
    "to": "200_many_copies_shared_onion",
    "kind": "variant"
@@ -6012,6 +6208,31 @@
   {
    "from": "188_root_bvh_network_picker",
    "to": "201_rbf_tree_picker",
+   "kind": "variant"
+  },
+  {
+   "from": "193_splat_cutoff_tradeoff_curve",
+   "to": "202_convolutional_splat_cutoff",
+   "kind": "variant"
+  },
+  {
+   "from": "185_splat_cutoff_matched_quality",
+   "to": "202_convolutional_splat_cutoff",
+   "kind": "variant"
+  },
+  {
+   "from": "194_growth_rule_small_meshes",
+   "to": "203_graph_network_node_decisions",
+   "kind": "variant"
+  },
+  {
+   "from": "184_refit_or_rebuild_reset",
+   "to": "203_graph_network_node_decisions",
+   "kind": "builds_on"
+  },
+  {
+   "from": "183_curved_occlusion_statues",
+   "to": "204_sine_field_curved_occlusion",
    "kind": "variant"
   },
   {
@@ -6103,6 +6324,11 @@
    "from": "168_scene_stored_tables",
    "to": "213_batched_cache_mixed_scenes",
    "kind": "builds_on"
+  },
+  {
+   "from": "205_growth_rule_five_percent",
+   "to": "214_growth_rule_longer_motion",
+   "kind": "variant"
   }
  ],
  "fail_class_counts": {

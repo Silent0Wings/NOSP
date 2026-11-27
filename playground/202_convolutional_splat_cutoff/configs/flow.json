@@ -1,0 +1,189 @@
+{
+  "_comment": "Idea 202 settings (plan_202_convolutional_splat_cutoff.md). A measurement on idea 185's full output (its test views, read twice already). The convolutional head is trained on idea 185's training and selection views, on the CUDA GPU only. The pins are empty strings: the main session fills them with sha256 values after checking the files. An empty pin ends the run INCOMPLETE (not set up); a changed pinned file ends it ERROR. Times are seconds; estimates are the plan's, timeouts are hard limits. FIXED BEFORE ANY RUN: the quantiles (cutoff_tau 0.9 on the cutoff channel, margin_tau 0.995 on the cutoff-plus-margin channel) and the own_k rule (the smallest k on a fine grid for which at least 99.5 % of the CALIBRATION views have every cell covered) are fixed here and were not chosen on any result. Calibration views are idx_calibration in idea 185's arrays (the split.json key is 'calibration'); they are never the test views or the selection views.",
+  "gate_status": "MEASUREMENT ONLY (decided by a stand-in reader in the owner's absence, 2026-11-27, as idea 193)",
+  "source_dirs": {
+    "full": "playground/_output/185_splat_cutoff_matched_quality/full",
+    "quick": "playground/_output/185_splat_cutoff_matched_quality/quick"
+  },
+  "source_files": {
+    "arrays": "02_features_split/arrays.npz",
+    "split": "02_features_split/split.json",
+    "calibrate": "05_calibrate_export/calibrate.json",
+    "raw_graph": "05_calibrate_export/calib_raw_graph.onnx",
+    "deployed_csv": "05_calibrate_export/pred_model.csv",
+    "base_const_csv": "03_baselines/pred_base_const.csv",
+    "base_table_csv": "03_baselines/pred_base_table.csv",
+    "record_eval": "07_eval/model/eval.csv"
+  },
+  "source_modules": {
+    "calibrate": "playground/185_splat_cutoff_matched_quality/scripts/calibrate.py",
+    "baselines": "playground/185_splat_cutoff_matched_quality/scripts/baselines.py",
+    "features": "playground/185_splat_cutoff_matched_quality/scripts/features.py"
+  },
+  "reused_helpers": {
+    "curve_core": "playground/193_splat_cutoff_tradeoff_curve/scripts/curve_core.py",
+    "fast_features": "playground/193_splat_cutoff_tradeoff_curve/scripts/fast_features.py"
+  },
+  "dataset": {
+    "full": "playground/_output/33_gaussian_splat_view_culling/full/01_dataset/splat_dataset.csv",
+    "quick": "playground/_output/33_gaussian_splat_view_culling/quick/01_dataset/splat_dataset.csv"
+  },
+  "pins": {
+    "full": {
+      "arrays": "63a7ed273f55560db767c962b188cebed01b03f3086a768850c36d84047e90a0",
+      "split": "a9a3780064dca326aa9cf26aeb43d0fcfb07526a012270b7f50f493d80b5d6bf",
+      "calibrate": "0d089599b231893295095710151da317bd4f3ca1bb278b26ad386906f1f867f3",
+      "raw_graph": "44569a5d12a6d14fa07081f66a2246ee8dc9966d4074ad76fe15cf0ae8f5d89e",
+      "deployed_csv": "38fc7b00e3c724d44862f40f7e2bd71bddfea769f876f61e52231a7d1ba3cbe8",
+      "base_const_csv": "59d311249f2303739b0acafd66b19ba8eeebb5a971e1dd571e04a5be4bda381f",
+      "base_table_csv": "41870a1c82e5545246136bb6bacbd8b7ee238aef703d641032e266c11ffe4592",
+      "record_eval": "88a1eb6675dc2020b0245b93452ae43c870f86a83b1ffe613b00a7f376aa0bcb",
+      "module_calibrate": "a2f99bacb4b774c76c56fc4428f9ea459b189af54e214bb5193a418cc0a5ed3b",
+      "module_baselines": "cde49e915b34d30401fe22836640a3721ccf96c5bb334482d54a64d659cd1af6",
+      "module_features": "09b557c0870007d3b5dd642a397effde761b04e76dfa2d6e281c658e2b9d8674",
+      "module_curve_core": "207dc93df676bbbf8c230c8cabbffd291babb25e538716f3d430ef9c99ba9302",
+      "module_fast_features": "4ace491f9805a7f918441ee6e49479ebbba338e1bcf208deec5a4f84351c7720",
+      "dataset": "90ac60c3d9e6fc62ede22e3afed189728f5656c381cba188d2a2d981884800f3"
+    },
+    "quick": {
+      "arrays": "ab1e4b8700f6f535d25a59a2a90db75163581cb042ad0f223690f3da1b88250c",
+      "split": "2cea66bfe2bf867c909643e814fac57f97667a573b492fd802ba5f433d2906c4",
+      "calibrate": "eebcf9b3c1ddc43266cc9d942517df0add0e5e0b660d7e79059ba70ca4db3014",
+      "raw_graph": "34e8a803cdda543eace7435e11e795245f52aeba8d596eff8ed689b6549c887b",
+      "deployed_csv": "6900b0ce2cc7a706a878bdfddcd162f74ba3ccc4914b6bf138f7ecf365c628b8",
+      "base_const_csv": "9444a43392e24bdaa0a3902dfb89cbd9ecbbb71b50b94a6cba82eaeb85a494a8",
+      "base_table_csv": "9444a43392e24bdaa0a3902dfb89cbd9ecbbb71b50b94a6cba82eaeb85a494a8",
+      "record_eval": "cfff94ce25ad3ac687a61e4d55710b094d666d06e347a234dc725f403dd04c9e",
+      "module_calibrate": "a2f99bacb4b774c76c56fc4428f9ea459b189af54e214bb5193a418cc0a5ed3b",
+      "module_baselines": "cde49e915b34d30401fe22836640a3721ccf96c5bb334482d54a64d659cd1af6",
+      "module_features": "09b557c0870007d3b5dd642a397effde761b04e76dfa2d6e281c658e2b9d8674",
+      "module_curve_core": "207dc93df676bbbf8c230c8cabbffd291babb25e538716f3d430ef9c99ba9302",
+      "module_fast_features": "4ace491f9805a7f918441ee6e49479ebbba338e1bcf208deec5a4f84351c7720",
+      "dataset": "b0993d8dc0c1de91219b826f73c27f204d70617a97524c86ae752412ba30b41a"
+    }
+  },
+  "test_views": 309,
+  "splats": 50000,
+  "res": 256,
+  "calibration_level": 0.995,
+  "seeds": [
+    1337,
+    2024,
+    7
+  ],
+  "quick_seeds": [
+    7
+  ],
+  "conv": {
+    "stem_hidden": 64,
+    "base_channels": 16,
+    "mid_channels": 16,
+    "last_channels": 8,
+    "cutoff_tau": 0.9,
+    "margin_tau": 0.995,
+    "lr": 0.001,
+    "epochs": 3000,
+    "quick_epochs": 3,
+    "patience": 300
+  },
+  "k_multipliers": [
+    0,
+    0.25,
+    0.5,
+    1,
+    1.5,
+    2,
+    3,
+    4
+  ],
+  "quick_k_multipliers": [
+    0,
+    1
+  ],
+  "own_k": {
+    "_rule": "FIXED BEFORE ANY RUN. own k = the smallest k on the grid lo..hi (step) for which at least 'share' of the calibration views have every one of the 64 cells covered, i.e. cutoff + k * margin >= target for all cells. Calibration views only (idx_calibration of idea 185's arrays). If no k on the grid reaches the share, the run stops INCOMPLETE.",
+    "lo": 0.0,
+    "hi": 6.0,
+    "step": 0.05,
+    "share": 0.995,
+    "split_key": "idx_calibration",
+    "split_name": "calibration"
+  },
+  "margins": [
+    0.0,
+    0.01,
+    0.02,
+    0.03,
+    0.05,
+    0.07,
+    0.1
+  ],
+  "quick_margins": [
+    0.0,
+    0.05
+  ],
+  "arms": [
+    "network_conv",
+    "network_scalar",
+    "network_grid",
+    "pose_table",
+    "constant"
+  ],
+  "quick_arms": [
+    "network_conv",
+    "pose_table"
+  ],
+  "quality_levels": [
+    {
+      "name": "q40_99",
+      "psnr_db": 40.0,
+      "share": 0.99
+    },
+    {
+      "name": "q35_95",
+      "psnr_db": 35.0,
+      "share": 0.95
+    },
+    {
+      "name": "q30_90",
+      "psnr_db": 30.0,
+      "share": 0.9
+    }
+  ],
+  "eval_run_timeout_s": 240,
+  "warmup": 50,
+  "timing_passes": 5,
+  "parity_tolerance": 1e-05,
+  "stages": {
+    "source": {
+      "estimate_seconds": 5,
+      "timeout_seconds": 60,
+      "device": "CPU"
+    },
+    "train": {
+      "estimate_seconds": 300,
+      "timeout_seconds": 1200,
+      "device": "GPU (CUDA only; refuses the CPU)"
+    },
+    "export": {
+      "estimate_seconds": 60,
+      "timeout_seconds": 300,
+      "device": "CPU (ONNX Runtime batch 1; torch parity check)"
+    },
+    "eval": {
+      "estimate_seconds": 2000,
+      "timeout_seconds": 3600,
+      "device": "CPU (nosp_splat_datagen --eval, about 40 runs)"
+    },
+    "breakdown": {
+      "estimate_seconds": 300,
+      "timeout_seconds": 900,
+      "device": "CPU (feature build, ONNX Runtime batch 1 and batched); GPU rows: torch on CUDA with synchronize around each timed call (ONNX Runtime CUDA provider timed too only if installed)"
+    },
+    "summary": {
+      "estimate_seconds": 5,
+      "timeout_seconds": 60,
+      "device": "CPU"
+    }
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "_comment": "Fixed before any run (idea 214, built 2026-11-27, NOT RUN). A MEASUREMENT follow-up to winner 205 (the growth rule for refit-or-rebuild of a tree of moving group boxes, tau 2.5). Question: does the growth rule keep its update-time and tree-quality position when the motion is LONGER (400 frames, not 32), against never rebuilding (the always_refit arm) and the engine rule (the baseline arm, refit each frame and rebuild the whole tree past 1.2 times its SAH sum). Two motion kinds, reported side by side: 'drift' (group boxes move away and never return) and 'growing' (idea 205's sine motion repeated in 32-frame cycles (as idea 205), amplitude growing linearly per cycle from 1x to 3x). The threshold tau stays the frozen value of idea 205 (2.5); it is not tuned here. The meshes are idea 205's 12 test meshes (F1 to F4, three T100k each) with their trees and groups tables, read from idea 205's frozen output and pinned below; nothing is drawn or rebuilt here. The ray traversal cost is NOT measured. gate_status: MEASUREMENT ONLY, the owner was absent; a stand-in reader decided this (2026-11-27). Change nothing in this file after the first full run.",
+  "gate_status": "MEASUREMENT ONLY (decided by a stand-in reader in the owner's absence, 2026-11-27)",
+  "idea_205_folder": "playground/205_growth_rule_five_percent",
+  "idea184_flow": "playground/184_refit_or_rebuild_reset/scripts/run_flow.py",
+  "tool": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+  "tool_sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+  "tree_source": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree (tree.bin per mesh, read-only)",
+  "groups_source": "playground/_output/205_growth_rule_five_percent/full/03_prepare (groups.csv per mesh, read-only)",
+  "meshes": {
+    "F1_T100k_1": {"tree": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/F1_T100k_1/tree.bin", "tree_sha256": "d20be61b60e85a00b0b19ba954e57b135f696b434e43bab2a25ccf4a2c33fd4e", "groups": "playground/_output/205_growth_rule_five_percent/full/03_prepare/F1_T100k_1/groups.csv", "groups_sha256": "0d3446e92fe0acf1a8e1f379b563e36782f9f8993e4c31d42c956d68302a8b7b"},
+    "F1_T100k_2": {"tree": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/F1_T100k_2/tree.bin", "tree_sha256": "8ae1cdf51173eed8c82b6cbc39075e4d9c32218938dcc74bbf746e566c982331", "groups": "playground/_output/205_growth_rule_five_percent/full/03_prepare/F1_T100k_2/groups.csv", "groups_sha256": "f48c4b1cde4f8355afc0ff15908592d689aa2565e04402f2819249a3618926ab"},
+    "F1_T100k_3": {"tree": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/F1_T100k_3/tree.bin", "tree_sha256": "362765fd3508e734d705b419bbd29d2fe31c95aeb2a351cc4429fe6543aec1c3", "groups": "playground/_output/205_growth_rule_five_percent/full/03_prepare/F1_T100k_3/groups.csv", "groups_sha256": "8c071a6b46c2c73b8e9f09cda88733c48ea6128040e451f979bd405de2711ff5"},
+    "F2_T100k_1": {"tree": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/F2_T100k_1/tree.bin", "tree_sha256": "90bc17afd9ac2d60464c1bbb643efb8aae584e3c81ce2363c96fca34581b60d3", "groups": "playground/_output/205_growth_rule_five_percent/full/03_prepare/F2_T100k_1/groups.csv", "groups_sha256": "4427b639621f7b487e92996166c155aedf3064bd2f3c56001eeaddfeed3ee8aa"},
+    "F2_T100k_2": {"tree": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/F2_T100k_2/tree.bin", "tree_sha256": "d9363fbe9cefdd4560b8bb3a5d5b62869cf105e59ff3ae80c4e84d3bcd430dbe", "groups": "playground/_output/205_growth_rule_five_percent/full/03_prepare/F2_T100k_2/groups.csv", "groups_sha256": "e10e55c413c195b5e0fe39ad520d9446c6e4997c2dc097ad65171aae23175629"},
+    "F2_T100k_3": {"tree": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/F2_T100k_3/tree.bin", "tree_sha256": "4c1579477a44254130ac410875cfc3ca7a651af6c619f8e96c11a4cc93435783", "groups": "playground/_output/205_growth_rule_five_percent/full/03_prepare/F2_T100k_3/groups.csv", "groups_sha256": "90e5b3630febf2272154b65ec404a25ce881c3ad9418437c137a71a653480458"},
+    "F3_T100k_1": {"tree": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/F3_T100k_1/tree.bin", "tree_sha256": "6dce847e13b5d98929eb06f9b209579c17ce46f2ad7efc1650e8df774142858d", "groups": "playground/_output/205_growth_rule_five_percent/full/03_prepare/F3_T100k_1/groups.csv", "groups_sha256": "1221729a11acdf8a2a2a47305423bf21c743f85bbfd69d906605c0c4cc4ec376"},
+    "F3_T100k_2": {"tree": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/F3_T100k_2/tree.bin", "tree_sha256": "080663b36af537a59c54ffeeb9622989a0cf16e52bbeb2865de8bade2ad358b2", "groups": "playground/_output/205_growth_rule_five_percent/full/03_prepare/F3_T100k_2/groups.csv", "groups_sha256": "822b2bfcbe53c76c792c4019b76c1ae891f7bba53ce65077aa9421c688b5c1ef"},
+    "F3_T100k_3": {"tree": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/F3_T100k_3/tree.bin", "tree_sha256": "5ede328e8344606c09321c6ae89bbdc2e84688e6428da767f6e3f7b8b8f2be54", "groups": "playground/_output/205_growth_rule_five_percent/full/03_prepare/F3_T100k_3/groups.csv", "groups_sha256": "b0b65235b14eb0e679ead9f6f6fd6ed1c0f2b679414f156318562a0b5d9a3279"},
+    "F4_T100k_1": {"tree": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/F4_T100k_1/tree.bin", "tree_sha256": "540f9f819ae5e104b7d17e80596e7cbc40d6ffc7dab9e8f3241fe3e8759fea1c", "groups": "playground/_output/205_growth_rule_five_percent/full/03_prepare/F4_T100k_1/groups.csv", "groups_sha256": "389c078a87166e0ee35a595ca9228359464acb38809406b982738445fd81b49a"},
+    "F4_T100k_2": {"tree": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/F4_T100k_2/tree.bin", "tree_sha256": "bba2ea71bd29b64fb8b58debffe8735cb1fd8e2791e2f298361d594d2aa9d7ca", "groups": "playground/_output/205_growth_rule_five_percent/full/03_prepare/F4_T100k_2/groups.csv", "groups_sha256": "0d4f21e478205ea21f4b5d542c9c70261719e90be17e30fdf3875e19db4d766e"},
+    "F4_T100k_3": {"tree": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/F4_T100k_3/tree.bin", "tree_sha256": "d04e64d8fe814bf00fdaa80a0b5bfe099d77f0f86e5094891da4bd91f3d58746", "groups": "playground/_output/205_growth_rule_five_percent/full/03_prepare/F4_T100k_3/groups.csv", "groups_sha256": "a56fd4c7cec7796466920c552354f1ec0b80fa7bc16ec125f830ec1e611e5f85"}
+  },
+  "frames": 400,
+  "paths": 8,
+  "motion_seed": 20261118,
+  "path_id_offset": 96,
+  "path_seed_note": "Path p of this run is seeded motion_seed + path_id_offset + p, so ids 96 to 103. Winner 205's generator used ids 0 to 95 (seeds motion_seed + 0 to motion_seed + 95), so no seed used by an earlier idea is read here.",
+  "motion_kinds": ["drift", "growing"],
+  "motion": {
+    "drift": {
+      "_comment": "Translation only. The slab of idea 118's construction moves along its own direction at a constant speed: the first frame step is winner 205's (shift * extent * 2 pi / reference_frames), the same for every frame count, so quick and full runs drift at the same speed per frame. Over 400 frames the slab travels about 7.9 scene sizes. Frame 0 is the input boxes; the displacement grows linearly with the frame index and never returns.",
+      "slab_share": 0.25,
+      "shift": 0.1,
+      "reference_frames": 32
+    },
+    "growing": {
+      "_comment": "Idea 205's sine motion (idea 118's split_motion_paths: turn and shift, both sine-shaped, zero at the start) in cycles of cycle_frames = 32 frames, as idea 205's cycle. With 400 frames: 12 full cycles and a last partial one (16 frames). Full cycle c (0 based) has amplitude 1 + (amplitude_last - 1) * c / (full - 1): 1x in the first cycle, 3x in the last full cycle; the partial cycle keeps 3x. Every cycle starts and ends at the input boxes. At 3x the turn reaches about 1.8 radians (0.6 times 3).",
+      "slab_share": 0.25,
+      "turn": 0.6,
+      "shift": 0.1,
+      "cycle_frames": 32,
+      "amplitude_last": 3.0
+    }
+  },
+  "frame_bins": [[1, 32], [33, 100], [101, 200], [201, 400]],
+  "frame_bins_note": "1-based frame numbers, inclusive. The tool's frame column is 0-based; bin [lo, hi] holds the 0-based frames lo-1 to hi-1.",
+  "tau": 2.5,
+  "tau_source": "idea 205's frozen threshold (chosen by its calibration on fresh meshes, tau 2.5 inside its grid; see idea 205's README); copied, not tuned here",
+  "quality_limit": 1.05,
+  "max_root_depth": 4,
+  "interval_frames": 8,
+  "arms": {
+    "baseline": "baseline (the engine rule: refit each frame, rebuild the whole tree past 1.2 times the SAH sum)",
+    "baseline_b": "baseline (the A/A twin)",
+    "growth": "growth:2.5 (the growth rule, tau 2.5)",
+    "always_refit": "always_refit (never rebuilding: refit each frame only)",
+    "interval_8": "interval:8 (rebuild the whole tree after every 8th frame; reported only)"
+  },
+  "warmup": 3,
+  "repeats": 20,
+  "order_seed": 20261318,
+  "block_min_ns": 5000000,
+  "aa_ratio_max": 0.015,
+  "aa_half_width_max": 0.015,
+  "allow_battery": false,
+  "ci_level": 0.95,
+  "ci_resamples": 10000,
+  "ci_seed": 20261127,
+  "quick": {
+    "frames": 64,
+    "paths": 2,
+    "meshes": 2,
+    "repeats": 3
+  },
+  "stage_limits": {
+    "source": {"estimate_min": 1, "timeout_s": 300},
+    "motion": {"estimate_min": 5, "estimate_s_per_mesh_kind": 12, "timeout_s": 1200},
+    "timing": {"estimate_min": 70, "timeout_s": 9000},
+    "score": {"estimate_min": 2, "timeout_s": 300},
+    "summary": {"estimate_min": 1, "timeout_s": 120}
+  },
+  "estimate_total_min": 79,
+  "estimate_note": "A main-session scaling, not measured. Timing: idea 194's run 1 timed 14 meshes on 32 paths of 32 frames with 65 rounds in about 35 min; this run has 24 mesh and kind pairs on 8 paths of 400 frames with 23 rounds (3 warm-up and 20 timed): about 1.9 times that work, so about 66 min, rounded to 70. Motion writing: 24 files of about 115 MB, estimated at 5 min. Total about 79 min with the other stages; the timeouts are at least twice the estimates.",
+  "pins": {
+    "playground/184_refit_or_rebuild_reset/scripts/run_flow.py": "f75bb0e018ac8efe11b81154d7c03eba0d00750ef0b8425160dfdb0e4165358d",
+    "playground/184_refit_or_rebuild_reset/scripts/reset_core.py": "fa4955832c4a3692c9f77798db7005e769b34cbf6e8646a19a697ee38978ba9f",
+    "playground/118_refit_or_rebuild/scripts/refit_or_rebuild_core.py": "3680472ec5f289e5a2b7428d213bbeaaa7dbf583b992d65a4088659bed5a0bb9",
+    "playground/100_occlusion_node_pruning/scripts/node_core.py": "3d4302f454f872363e9b6228b53ac12cf174216667e7b59b40b6e6099a417e34"
+  }
+}
