@@ -16,7 +16,7 @@ import match_core as MC  # noqa: E402
 def test_view_seeds_are_the_planned_ones():
     assert MC.view_seed("match", 0) == 202621810
     assert MC.view_seed("quality", 4) == 202621824
-    assert MC.view_seed("timed", 2) == 202621832
+    assert MC.view_seed("timed", 2) == 202621862
     assert MC.round_order_seed(0) == 202621840
     assert MC.round_order_seed(2) == 202621842
     assert MC.BOOTSTRAP_SEED == 202621850
@@ -33,7 +33,7 @@ def test_view_seed_rejects_unknown_kind():
 def test_used_seeds_cover_the_shell_index_and_do_not_overlap():
     used = MC.used_view_seeds(5, 3, 3)
     assert used["match"] == list(range(202621810, 202621817))       # statue 0 to 4, plus shell 0 to 2
-    assert used["timed"][-1] == 202621836
+    assert used["timed"][-1] == 202621866
     assert used["round_order"] == [202621840, 202621841, 202621842]
     assert MC.own_seed_overlaps(used) == []
     assert MC.own_seed_overlaps({"a": [1, 2], "b": [2, 3]}) == [("a", "b", 2)]
