@@ -269,7 +269,7 @@ graph LR
   n219["219 constant splat cutoff real scenes"]:::fail
   n220["220 opacity stop real scenes"]:::pass
   n221["221 drift picker cautious"]:::fail
-  n222["222 sine field small file"]:::notrun
+  n222["222 sine field small file"]:::pass
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -690,7 +690,7 @@ graph LR
 | 219 constant splat cutoff real scenes | culling | FAIL | 215 | 220 | Idea 215's constant splat cutoff timed on four real captured scenes (0.9 to 3.1 million splats), with a reader for their .ksplat files. Idea 215 passed on one small object, and its worst views lost a visible far part. |
 | 220 opacity stop real scenes | culling | PASS | 219 | - | The opacity stop timed on four real captured scenes: a pixel stops blending once it is 97 % opaque, no depth cut. Idea 219's depth cut failed on real scenes, but its reported guard arm, which only stops a pixel once it is 97 % opaque, was 26 to 32 % faster at 37 dB or more. |
 | 221 drift picker cautious | culling | FAIL | 217 | - | Cautious variant of the drift node picker: the threshold is picked on the timed models with half the tree tolerance, with a vote of the three seed models as an arm. Idea 217 was 11.1 % faster than the growth rule under drift but its tree was outside the tolerance on new meshes. |
-| 222 sine field small file | culling | not run | 183 | - | The 2 x 32 sine field as a small-file variant of winner 183: same frame time, a model file 345 times smaller Idea 218 timed a small sine network (2 x 32) in place of winner 183's atlas field. |
+| 222 sine field small file | culling | PASS | 183 | - | The 2 x 32 sine field as a small-file variant of winner 183: same frame time, a model file 345 times smaller Idea 218 timed a small sine network (2 x 32) in place of winner 183's atlas field. |
 
 ## Failures by class
 

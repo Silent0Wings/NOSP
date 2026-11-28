@@ -1,0 +1,10 @@
+[x218] renderer=NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 gl=4.3 units=38276 triangles=2449662
+SHOT arm=whole view=0 pick=0 covered_px=106408 differing_px=0 triangles=2449662 fallback=0 file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\222_sine_field_small_file\full\06_shots\shots\lucy_2m5_seed1337_whole_v0.png
+SHOT arm=field view=0 pick=0 covered_px=106408 differing_px=7 triangles=1929982 fallback=0 file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\222_sine_field_small_file\full\06_shots\shots\lucy_2m5_seed1337_field_v0.png
+SHOT arm=sine view=0 pick=0 covered_px=106408 differing_px=4 triangles=1959422 fallback=0 file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\222_sine_field_small_file\full\06_shots\shots\lucy_2m5_seed1337_sine_v0.png
+SHOT arm=whole view=54 pick=1 covered_px=25893 differing_px=0 triangles=2449662 fallback=0 file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\222_sine_field_small_file\full\06_shots\shots\lucy_2m5_seed1337_whole_v1.png
+SHOT arm=field view=54 pick=1 covered_px=25893 differing_px=5 triangles=1934464 fallback=0 file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\222_sine_field_small_file\full\06_shots\shots\lucy_2m5_seed1337_field_v1.png
+SHOT arm=sine view=54 pick=1 covered_px=25893 differing_px=5 triangles=1932160 fallback=0 file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\222_sine_field_small_file\full\06_shots\shots\lucy_2m5_seed1337_sine_v1.png
+SHOT arm=whole view=107 pick=2 covered_px=4346 differing_px=0 triangles=2449662 fallback=0 file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\222_sine_field_small_file\full\06_shots\shots\lucy_2m5_seed1337_whole_v2.png
+SHOT arm=field view=107 pick=2 covered_px=4346 differing_px=9 triangles=1443902 fallback=0 file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\222_sine_field_small_file\full\06_shots\shots\lucy_2m5_seed1337_field_v2.png
+SHOT arm=sine view=107 pick=2 covered_px=4346 differing_px=15 triangles=1517310 fallback=0 file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\222_sine_field_small_file\full\06_shots\shots\lucy_2m5_seed1337_sine_v2.png

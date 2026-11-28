@@ -11898,11 +11898,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\221_drift_picker_ca
 
 **The 2 x 32 sine field as a small-file variant of winner 183: same frame time, a model file 345 times smaller**
 
-- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
-- **Graduated:** no (not graduated)
-- **Folder:** `playground\222_sine_field_small_file\`
-- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-28T18:46:39+00:00
-- **Last full run:** not recorded
+- **Verdict:** PASS (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** `winning_ideas\222_sine_field_small_file\` (frozen copy)
+- **Folder:** `playground\222_sine_field_small_file\`; frozen copy `winning_ideas\222_sine_field_small_file\` (never run or built there)
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-28T21:03:46+00:00
+- **Last full run:** PASS (exit 0), finished 2026-11-28T21:47:28+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):
