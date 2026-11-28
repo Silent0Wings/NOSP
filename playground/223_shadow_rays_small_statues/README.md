@@ -164,3 +164,5 @@ exist: `train_new` hashes them.
 - The 1m statues are decimated copies, not the original scans.
 - The far-camera load, the between and outside light sets, and directional or area lights.
 - Nothing was run or compiled by the writer of this folder; the tests were written but not run.
+
+Note (2026-11-28): the first full attempt stopped untimed in the truth stage: Happy Buddha reached a median of 197513 shadow rays per gated light at the zoom cap of 2.0, 1.2 % under the floor of 200000. The cap was raised to 2.5 before anything was timed; the floor and the target are unchanged.
