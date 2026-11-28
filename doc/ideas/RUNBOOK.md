@@ -11511,11 +11511,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\214_growth_rule_lon
 
 **A timed run of the splat pass with a plain constant depth cutoff against the full sort, on the CPU reference renderer.**
 
-- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Verdict:** PASS (lineage.json, from the full run). Family: Occlusion and culling.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\215_constant_splat_cutoff_timed\`
-- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T22:38:59+00:00
-- **Last full run:** not recorded
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T23:50:56+00:00
+- **Last full run:** PASS (exit 0), finished 2026-11-28T00:18:23+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):
@@ -11569,7 +11569,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\215_constant_splat_
 - **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\216_shadow_ray_surface_timed\`
-- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T23:00:15+00:00
+- **Last quick run:** ERROR (exit 1), finished 2026-11-27T23:48:04+00:00
 - **Last full run:** not recorded
 - **Time (from run_all.bat's header):** not recorded
 
@@ -11690,7 +11690,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\217_drift_node_pick
 - **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\218_sine_field_timed\`
-- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T22:50:43+00:00
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T23:44:54+00:00
 - **Last full run:** not recorded
 - **Time (from run_all.bat's header):** not recorded
 

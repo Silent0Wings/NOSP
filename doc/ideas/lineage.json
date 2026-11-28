@@ -4741,7 +4741,7 @@
     "202_convolutional_splat_cutoff"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_215_constant_splat_cutoff_timed.md"
    ],

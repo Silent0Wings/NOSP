@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 197's recount found the learned surface skips 12.7 to 19.2 % of shadow-ray tests with point lights (a count). This idea times a full-HD shadow pass with 3 point lights per frame, the surface's scoring per light counted inside. Nothing is trained.
 
-**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
+**Current status:** No full run. Quick smoke run only: ERROR (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** not checked
 
