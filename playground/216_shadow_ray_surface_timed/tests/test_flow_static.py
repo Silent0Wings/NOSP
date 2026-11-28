@@ -186,9 +186,18 @@ def test_every_light_has_its_own_direction_and_the_gated_load_fills_the_frame():
     assert "S.fitted_fovy_deg(" in body and "S.shell_angles(" in body and "train_views_csv(mesh)" in body
     loads = CFG["loads"]
     assert loads["fill"]["gated"] is True and loads["far"]["gated"] is False and loads["far"]["fovy_deg"] == 45.0
-    assert loads["fill"]["fill"] >= 1.0 and loads["fill"]["min_median_rays_per_light"] >= 200000
+    fill = loads["fill"]
+    assert fill["min_median_rays_per_light"] >= 200000
+    # Round 3: the zoom is fitted per statue from an untimed ray count, with a target safely above the floor.
+    assert fill["pilot_fill"] == 1.0 and fill["min_fill"] >= 1.0 and fill["max_fill"] <= 2.0 and fill["fit_passes"] >= 2
+    assert 5 * fill["target_median_rays_per_light"] >= 6 * fill["min_median_rays_per_light"], "the target is 20 % above the floor"
+    assert "fill" not in fill, "no single zoom for every statue"
+    assert "S.fitted_fill(" in body and "def count_at(" in body and '"--sets", GATED_SET' in body
+    assert body.index("pilot_rays, pilot_hits = count_at(pilot_fill") < body.index("S.fitted_fill(")
+    assert "--warmup" not in body and "--repeats" not in body and '"--mode", "time"' not in body, "the fit reads ray counts only"
     truth = FLOW_TEXT[FLOW_TEXT.index("def truth_stage"):FLOW_TEXT.index("def _read_lights")]
     assert "the frame is not filled" in truth and "raise Incomplete" in truth and "nothing was timed" in truth
+    assert "S.crop_share_pct(" in truth and "picture_cut_off_pct" in truth, "the crop of each statue is reported"
     timing = FLOW_TEXT[FLOW_TEXT.index("def timing_stage"):FLOW_TEXT.index("def profile_stage")]
     assert '(FAR_LOAD, v["views_far_csv"], seeds[:1])' in timing, "the far camera is a second, reported-only load"
 
@@ -222,6 +231,24 @@ def test_the_three_checks_run_before_timing_and_check_two_reports_its_difference
     assert "share_check_built" not in CFG, "check 2 is built: no flag turns it off"
     check = FLOW_TEXT[FLOW_TEXT.index("def _check_197"):FLOW_TEXT.index("def verify_stage")]
     assert "cutoff_core()" in check and "C.saving_percent(" in check and "C.mesh_cutoff_saving(" in check
+
+
+def test_check_three_scores_the_half_float_table_on_both_sides_with_one_band():
+    """Round 3: the Python reference reads the table the run time reads (idea 179's own check compares the GPU with
+    the mirror on that table), the band of 0.001 is applied to that score, the cells inside it are reported, and a
+    difference outside it stays a failure. The exact table is scored beside it and only reported."""
+    ref = FLOW_TEXT[FLOW_TEXT.index("def _mask_reference"):FLOW_TEXT.index("def _check_197")]
+    assert "S.half_table(cos_a, sin_a)" in ref and "model.scores_for(batch, xn, cos_h, sin_h)" in ref
+    assert ref.index("model.scores_for(batch, xn, cos_h, sin_h)") < ref.index("S.mask_reference_check(f, tau, kept, outside, tol)")
+    assert 'units["centroid"].astype(np.float32)' in ref and "np.float32(model.radius)" in ref
+    assert "half_vs_exact_max" in ref and "S.mask_offenders(" in ref and "light_distance_radii" in ref
+    assert "S.mask_reference_check(f_exact" not in ref, "the exact table is never the gated quantity"
+    assert CFG["mask_check"]["score_tolerance"] == 0.001, "idea 179's tolerance, not widened"
+    body = FLOW_TEXT[FLOW_TEXT.index("def verify_stage"):FLOW_TEXT.index("def _timed_power")]
+    assert 'if int(m.group(4)) != 0 or ref["hard"] != 0:' in body, "outside the band: exactly 0 on both sides"
+    assert "cells_inside_the_band" in body and "offender: light row" in body and "mask_offenders_seed" in body
+    tool = CPP_TEXT[CPP_TEXT.index("int RunMask("):CPP_TEXT.index("// -- mode verify")]
+    assert "ScoreCpuScalar(" in tool and "std::fabs(scores[c] - m.info.tau) > tol" in tool, "the tool bands the same score"
 
 
 def test_other_ideas_are_loaded_by_path_and_never_written():

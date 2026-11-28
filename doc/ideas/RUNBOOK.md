@@ -251,6 +251,7 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [216_shadow_ray_surface_timed](#216_shadow_ray_surface_timed): Any-hit shadow rays that use winner 183's learned surface from the light's side, timed on the GPU against plain shadow rays, with a shadow map as an extra arm.
 - [217_drift_node_picker](#217_drift_node_picker): A learned per-node rebuild picker for drifting motion, against winner 205's growth rule and a plain threshold retuned for drift.
 - [218_sine_field_timed](#218_sine_field_timed): Idea 204's sine field as a timed variant of winner 183's curved occlusion surface, with a fair wrong-pixel match on fresh views.
+- [219_constant_splat_cutoff_real_scenes](#219_constant_splat_cutoff_real_scenes): Idea 215's constant splat cutoff timed on four real captured scenes (0.9 to 3.1 million splats), with a reader for their .ksplat files.
 
 ## Ideas
 
@@ -11569,7 +11570,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\215_constant_splat_
 - **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\216_shadow_ray_surface_timed\`
-- **Last quick run:** ERROR (exit 1), finished 2026-11-27T23:48:04+00:00
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-28T00:31:32+00:00
 - **Last full run:** not recorded
 - **Time (from run_all.bat's header):** not recorded
 
@@ -11729,3 +11730,58 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\218_sine_field_time
 - other ideas named in its code (may be a comment): `179_curved_occlusion_large_meshes`, `183_curved_occlusion_statues`, `190_curved_statues_turbo_confirm`, `204_sine_field_curved_occlusion`
 
 **Outputs:** `playground\_output\218_sine_field_timed\quick\` (smoke run) and `playground\_output\218_sine_field_timed\full\` (the verdict); numbered stage folders: `01_?`; each mode also has `verdict.json` and `state.json`
+
+## 219_constant_splat_cutoff_real_scenes
+
+**Idea 215's constant splat cutoff timed on four real captured scenes (0.9 to 3.1 million splats), with a reader for their .ksplat files.**
+
+- **Verdict:** INCOMPLETE (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\219_constant_splat_cutoff_real_scenes\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-28T01:03:51+00:00
+- **Last full run:** INCOMPLETE (exit 3), finished 2026-11-28T01:07:16+00:00
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem this idea's own C++ tool (builds into build-variants, not into build\bin)
+playground\219_constant_splat_cutoff_real_scenes\cpp\build_tool.bat
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\219_constant_splat_cutoff_real_scenes\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\219_constant_splat_cutoff_real_scenes\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\219_constant_splat_cutoff_real_scenes\run_all.bat
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\219_constant_splat_cutoff_real_scenes\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\219_constant_splat_cutoff_real_scenes -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [_stage]: the tool and the scene files pinned, header checks, arm rules, the image size choice, power plan
+2. `decode` [_stage]: each scene decoded by the tool: round numbers, value sanity, the robust radius
+3. `look` [_stage]: six pictures per scene and reading as contact sheets (read by eye, then confirmed in the config)
+4. `views` [_stage]: refuses unconfirmed decode pictures; three fixed, hashed view lists per scene with the clutter guard
+5. `tune` [_stage]: the oracle sweep on the tuning views, the four constants, their quality on the tuning views
+6. `freeze` [_stage]: the gated arm per scene and the constants file, hashed
+7. `quality` [_stage]: every judged view and arm, untimed: PSNR, lost parts, counters, engine parity, screenshots
+8. `? (name not resolved)`: stages built in a loop: see the flow
+9. `summary` [_stage]: the deciding numbers per scene, validity lines, parts, quality, lost regions, gate (GateSpec)
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
+
+**Inputs:**
+- configs: `playground\219_constant_splat_cutoff_real_scenes\configs\flow.json`
+- other ideas named in its code (may be a comment): none
+
+**Outputs:** `playground\_output\219_constant_splat_cutoff_real_scenes\quick\` (smoke run) and `playground\_output\219_constant_splat_cutoff_real_scenes\full\` (the verdict); numbered stage folders: `01_source`, `02_decode`, `03_look`, `04_views`, `05_tune`, `06_freeze`, `07_quality`, `08_?`, `09_summary`; each mode also has `verdict.json` and `state.json`

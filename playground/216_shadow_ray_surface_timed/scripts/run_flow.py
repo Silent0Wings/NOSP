@@ -416,7 +416,7 @@ def views_stage() -> Stage:
         up = np.asarray(fv["up"], np.float64)
         off = _seed_offset(ctx)
         cam_dist = float(fv["camera_distance_radii"])
-        fovy = {GATED_LOAD: S.fitted_fovy_deg(cam_dist, float(LOADS[GATED_LOAD]["fill"])), FAR_LOAD: float(LOADS[FAR_LOAD]["fovy_deg"])}
+        gl_ = LOADS[GATED_LOAD]
         items: Dict[str, Any] = {}
         for mesh in ctx.p["meshes"]:
             mi = MESHES.index(mesh)  # the seed of a statue does not depend on which statues a run holds
@@ -430,10 +430,10 @@ def views_stage() -> Stage:
             eyes = centre[None, :] + radius * cam_dist * cam_dirs
             targets = np.repeat(centre[None, :], n_views, axis=0)
             view_files: Dict[str, str] = {}
-            for load, deg in fovy.items():
-                path = out_dir / f"views_{load}_{mesh}.csv"
-                path.write_text(S.view_csv_text(eyes, targets, up, deg), encoding="utf-8")
-                view_files[load] = _rel(ctx, path)
+            fovy: Dict[str, float] = {FAR_LOAD: float(LOADS[FAR_LOAD]["fovy_deg"])}
+            far_csv = out_dir / f"views_{FAR_LOAD}_{mesh}.csv"
+            far_csv.write_text(S.view_csv_text(eyes, targets, up, fovy[FAR_LOAD]), encoding="utf-8")
+            view_files[FAR_LOAD] = _rel(ctx, far_csv)
             # Lights: every light has its own direction; one light per distance of the set and view (view-major rows).
             light_rows: List[Tuple[int, str, int, np.ndarray, float, str]] = []
             for si, set_name in enumerate(SET_ORDER):
@@ -455,6 +455,48 @@ def views_stage() -> Stage:
                 fh.write("view,set,light,px,py,pz,distance_radii,range_class\n")
                 for view, set_name, li, p, dist_r, cls in light_rows:
                     fh.write(f"{view},{set_name},{li},{p[0]:.9g},{p[1]:.9g},{p[2]:.9g},{dist_r:g},{cls}\n")
+            # The gated load's zoom, fitted per statue from a pilot count (untimed, CPU, ray counts only): the sphere
+            # fitted to the frame first, then the zoom that brings the median rays per gated light to the target.
+            # A zoom above 1 crops the picture, so the count is taken again at the fitted zoom and the zoom is fitted
+            # once more from it (fit_passes counts at most).
+            def count_at(fill_value: float, tag: str) -> Tuple[float, float]:
+                csv_path = out_dir / f"views_{tag}_{mesh}.csv"
+                csv_path.write_text(S.view_csv_text(eyes, targets, up, S.fitted_fovy_deg(cam_dist, fill_value)), encoding="utf-8")
+                count_dir = out_dir / f"{tag}_{mesh}"
+                run_tool(["--mode", "truth", *_scene_args(ctx, mesh), "--views", csv_path, "--lights", lights_csv,
+                          "--sets", GATED_SET, "--size", _size(), "--out", count_dir],
+                         count_dir / "truth.log", limit("truth"), _stall(ctx))
+                rows = _rows(count_dir / "truth.csv")
+                if not rows:
+                    raise fc.StepFailed(f"{mesh}: the ray count at zoom {fill_value:.3f} wrote no row")
+                rays = float(np.median([float(r["rays"]) for r in rows]))
+                pixels = float(np.median([float(h) for h in {r["view"]: r["hit_pixels"] for r in rows}.values()]))
+                return rays, pixels
+
+            pilot_fill = float(gl_["pilot_fill"])
+            target = float(gl_["target_median_rays_per_light"])
+            pilot_rays, pilot_hits = count_at(pilot_fill, "pilot")
+            if not pilot_rays > 0.0:
+                raise fc.StepFailed(f"{mesh}: the pilot count found no facing ray (see pilot_{mesh}/truth.log)")
+            fill, fill_rays = pilot_fill, pilot_rays
+            fits: List[Dict[str, float]] = [{"fill": fill, "median_rays_per_gated_light": fill_rays}]
+            for n_fit in range(1, int(gl_["fit_passes"])):
+                if fill_rays >= target or fill >= float(gl_["max_fill"]):
+                    break
+                nxt = S.fitted_fill(fill_rays, fill, target, max(fill, float(gl_["min_fill"])), float(gl_["max_fill"]))
+                if nxt <= fill * 1.005:
+                    break
+                fill = nxt
+                fill_rays, _pixels = count_at(fill, f"fit{n_fit}")
+                fits.append({"fill": fill, "median_rays_per_gated_light": fill_rays})
+            fill = max(fill, float(gl_["min_fill"]))
+            fovy[GATED_LOAD] = S.fitted_fovy_deg(cam_dist, fill)
+            fill_csv = out_dir / f"views_{GATED_LOAD}_{mesh}.csv"
+            fill_csv.write_text(S.view_csv_text(eyes, targets, up, fovy[GATED_LOAD]), encoding="utf-8")
+            view_files[GATED_LOAD] = _rel(ctx, fill_csv)
+            zoom = {"fill": fill, "pilot_fill": pilot_fill, "pilot_median_rays_per_gated_light": pilot_rays,
+                    "pilot_median_hit_pixels": pilot_hits, "counted_median_rays_per_gated_light": fill_rays, "fits": fits,
+                    "frame_height_share_of_sphere_pct": 100.0 / fill, "at_max_fill": bool(fill >= float(gl_["max_fill"]))}
             # Reported: how near each gated light is to an eye idea 183 trained or held on the same distance shell.
             gated = np.asarray([r[3] for r in light_rows if r[1] == GATED_SET], np.float64)
             tol = float(CFG["shell_angles"]["relative_distance_tolerance"])
@@ -470,13 +512,15 @@ def views_stage() -> Stage:
             lights197.write_text("view,set,light,px,py,pz,distance_radii,range_class\n" + "\n".join(at_eye) + "\n", encoding="utf-8")
             counts = {s: sum(1 for r in light_rows if r[1] == s) for s in SET_ORDER}
             items[mesh] = {"views_csv": view_files[GATED_LOAD], "views_far_csv": view_files[FAR_LOAD],
-                           "fovy_deg": fovy, "lights_csv": _rel(ctx, lights_csv), "views": n_views,
+                           "fovy_deg": fovy, "zoom": zoom, "lights_csv": _rel(ctx, lights_csv), "views": n_views,
                            "lights_per_view": len(light_rows) // n_views, "frames_per_view": len(SET_ORDER),
                            "lights_by_set": counts, "seed_offset": off,
                            "views197_csv": _rel(ctx, views197), "lights197_csv": _rel(ctx, lights197), "views197": n197,
                            "centre": centre.tolist(), "radius": radius, "gated_light_angles": angles,
                            "closest_held_angle_deg": float(np.min(S.min_angle_deg(cam_dirs, held_dirs)))}
-            print(f"  {mesh}: {n_views} fresh views (fill load {fovy[GATED_LOAD]:.2f} deg, far load {fovy[FAR_LOAD]:.0f} deg), "
+            print(f"  {mesh}: {n_views} fresh views (fill load: zoom {fill:.3f}, counted median {fill_rays:.0f} rays per gated "
+                  f"light after {len(fits)} count(s), pilot {pilot_rays:.0f}; "
+                  f"{fovy[GATED_LOAD]:.2f} deg; far load {fovy[FAR_LOAD]:.0f} deg), "
                   f"{len(light_rows)} lights; nearest training eye on a gated light's shell "
                   f"{angles['training_eyes']['smallest_deg']} deg; check 2 on {n197} held views", flush=True)
         return {"views": {"items": items}}
@@ -498,18 +542,26 @@ def truth_stage() -> Stage:
             m = re.search(r"truth: points=(\d+) facing=(\d+) lights=(\d+) cells=(\d+)", text)
             if m is None or int(m.group(2)) == 0:
                 raise fc.StepFailed(f"{mesh}: the truth pass found no facing point (see truth.log)")
-            gated_rays = [float(r["rays"]) for r in _rows(d / "truth.csv") if r["set"] == GATED_SET]
+            truth_rows = _rows(d / "truth.csv")
+            gated_rays = [float(r["rays"]) for r in truth_rows if r["set"] == GATED_SET]
             median_rays = float(np.median(gated_rays)) if gated_rays else 0.0
+            hits = [float(h) for h in {r["view"]: r["hit_pixels"] for r in truth_rows}.values()]
+            zoom = v["zoom"]
+            # How much of the statue's picture the zoom cut off (median view), from the pilot's uncropped picture.
+            crop = S.crop_share_pct(float(zoom["pilot_median_hit_pixels"]), float(zoom["pilot_fill"]),
+                                    float(np.median(hits)) if hits else 0.0, float(zoom["fill"]))
             items[mesh] = {"truth_csv": _rel(ctx, d / "truth.csv"), "truth_counts": _rel(ctx, d / "truth_counts.i32"),
                            "points": int(m.group(1)), "facing": int(m.group(2)), "cells": int(m.group(4)),
-                           "median_rays_per_gated_light": median_rays, "frame_filled": median_rays >= need}
-            print(f"  {mesh}: {m.group(1)} visible points, {m.group(2)} facing rays over {m.group(3)} lights; "
-                  f"median {median_rays:.0f} rays per gated light (the load asks for {need:.0f})", flush=True)
+                           "median_rays_per_gated_light": median_rays, "frame_filled": median_rays >= need,
+                           "zoom": float(zoom["fill"]), "picture_cut_off_pct": crop}
+            print(f"  {mesh}: {m.group(1)} visible points, {m.group(2)} facing rays over {m.group(3)} lights; zoom "
+                  f"{float(zoom['fill']):.3f}, median {median_rays:.0f} rays per gated light (the floor is {need:.0f}), "
+                  f"{'n/a' if crop is None else format(crop, '.1f')} % of the statue's picture cut off", flush=True)
             # Decision 347 A: the frame must be filled. Checked here, untimed, before anything is timed.
             if ctx.mode == "full" and median_rays < need:
                 raise Incomplete(f"INCOMPLETE: {mesh}: the frame is not filled: a gated light has a median of {median_rays:.0f} "
-                                 f"shadow rays, the load asks for {need:.0f}; raise loads.fill in configs/{CONFIG_NAME} "
-                                 "(nothing was timed)")
+                                 f"shadow rays at zoom {float(zoom['fill']):.3f}, the floor is {need:.0f}; raise "
+                                 f"loads.fill.target_median_rays_per_light or max_fill in configs/{CONFIG_NAME} (nothing was timed)")
         return {"truth": {"items": items}}
     return Stage("truth", guarded(fn, "truth"),
                  "exact any-hit answers of every facing point and light (untimed, CPU walk); the frame must be filled")
@@ -521,16 +573,25 @@ def _read_lights(path: Path) -> Tuple[np.ndarray, List[str]]:
     return pos, [r["set"] for r in rows]
 
 
-def _mask_reference(mesh: str, seed: int, lights_csv: Path, masks_file: Path) -> Dict[str, int]:
-    """Check 3 against idea 179's CPU reference in Python (FieldModel.scores_for, tau, the shell rule), in batches."""
+def _mask_reference(mesh: str, seed: int, lights_csv: Path, masks_file: Path) -> Dict[str, Any]:
+    """Check 3 against idea 179's Python formulas (FieldModel.scores_for, tau, the shell rule), in batches.
+
+    The reference scores the table the RUN TIME reads: the normalised centroids in float32 and the cosines and sines
+    rounded to half floats, as the tool's table and its scalar CPU mirror (idea 179's own model check compares the GPU
+    with that mirror, and applies its 0.001 band to that score). The band is applied to this score, on both sides the
+    same quantity. The exact table (float64 cosines) is scored beside it and only reported: how far the two scores
+    lie apart at most, and how many cells they decide differently. The offenders of a failed check are named."""
     FC = field_core()
     model = FC.read_field(fc.REPO / model_file(mesh, seed))
     units = np.fromfile(fc.REPO / units_file(mesh), FC.UNIT_DTYPE)
     centroids = units["centroid"].astype(np.float64)
     if model.units != len(units) or FC.units_hash(centroids) != model.units_crc:
         raise fc.StepFailed(f"{mesh} seed {seed}: the field was not trained on idea 183's held units")
-    xn = FC.normalized_points(centroids, model.centre, model.radius)
+    # x~ as the tool makes it: float32 centroids, centre and radius, float32 arithmetic.
+    xn = ((units["centroid"].astype(np.float32) - np.asarray(model.centre, np.float32)[None, :])
+          / np.float32(model.radius)).astype(np.float64)
     cos_a, sin_a = FC.unit_table(xn, model.rff)
+    cos_h, sin_h = S.half_table(cos_a, sin_a)
     pos, _sets = _read_lights(lights_csv)
     cells = len(units)
     words = (cells + S.WORD_BITS - 1) // S.WORD_BITS
@@ -538,17 +599,31 @@ def _mask_reference(mesh: str, seed: int, lights_csv: Path, masks_file: Path) ->
     if gpu.size != len(pos) * words:
         raise fc.StepFailed(f"{mesh} seed {seed}: masks.u32 holds {gpu.size} words, expected {len(pos) * words}")
     gpu = gpu.reshape(len(pos), words)
-    total = {"differ": 0, "hard": 0}
+    total: Dict[str, Any] = {"differ": 0, "hard": 0, "in_band": 0, "half_vs_exact_max": 0.0,
+                             "cells_the_exact_table_decides_otherwise": 0, "offenders": []}
     tol = float(CFG["mask_check"]["score_tolerance"])
+    tau = float(model.tau)
     for lo in range(0, len(pos), 32):
         batch = pos[lo:lo + 32]
-        f = np.asarray(model.scores_for(batch, xn, cos_a, sin_a), np.float64)
+        f = np.asarray(model.scores_for(batch, xn, cos_h, sin_h), np.float64)        # the run time's table
+        f_exact = np.asarray(model.scores_for(batch, xn, cos_a, sin_a), np.float64)  # reported only
         _omega, rho = FC.view_terms(batch, model.centre, model.radius)
         outside = np.asarray([not FC.inside_shells(float(r), model.rho_min, model.rho_max) for r in rho])
         kept = np.stack([S.unpack_mask_bits(gpu[lo + i], cells) for i in range(len(batch))])
-        part = S.mask_reference_check(f, float(model.tau), kept, outside, tol)
-        total["differ"] += part["differ"]
-        total["hard"] += part["hard"]
+        part = S.mask_reference_check(f, tau, kept, outside, tol)
+        for key in ("differ", "hard", "in_band"):
+            total[key] += part[key]
+        inside = ~outside
+        if np.any(inside):
+            total["half_vs_exact_max"] = max(total["half_vs_exact_max"], float(np.max(np.abs(f[inside] - f_exact[inside]))))
+            total["cells_the_exact_table_decides_otherwise"] += int(np.count_nonzero((f[inside] >= tau) != (f_exact[inside] >= tau)))
+        for o in S.mask_offenders(f, tau, kept, outside, tol):
+            li = lo + o["light"]
+            o.update({"light": li, "threshold": tau, "score_exact_table": float(f_exact[li - lo, o["cell"]]),
+                      "light_rho": float(rho[li - lo]), "light_distance_radii": float(np.exp(rho[li - lo])),
+                      "shell_rho_min": float(model.rho_min), "shell_rho_max": float(model.rho_max)})
+            total["offenders"].append(o)
+    total["offenders"] = total["offenders"][:8]
     return total
 
 
@@ -600,10 +675,26 @@ def verify_stage() -> Stage:
                                         "tool_hard": int(m.group(4)), "outside_lights": int(m.group(5)),
                                         "vertex_pass_differs_from_compute_pass_cells": int(m.group(6)),
                                         "reference_differ_near_threshold": ref["differ"] - ref["hard"],
-                                        "reference_hard": ref["hard"]}
+                                        "reference_hard": ref["hard"],
+                                        "cells_inside_the_band": ref["in_band"],
+                                        "band": float(CFG["mask_check"]["score_tolerance"]),
+                                        "half_vs_exact_max": ref["half_vs_exact_max"],
+                                        "cells_the_exact_table_decides_otherwise": ref["cells_the_exact_table_decides_otherwise"]}
+                print(f"  {mesh} seed {seed}: mask check on the half-float table: {ref['in_band']} cells inside the band of "
+                      f"{CFG['mask_check']['score_tolerance']:g}, {ref['differ'] - ref['hard']} of them decided otherwise by the GPU, "
+                      f"{ref['hard']} outside the band (must be 0); the exact table differs by at most "
+                      f"{ref['half_vs_exact_max']:.2e} and decides {ref['cells_the_exact_table_decides_otherwise']} cells otherwise "
+                      "(reported only)", flush=True)
                 if int(m.group(4)) != 0 or ref["hard"] != 0:
-                    raise fc.StepFailed(f"{mesh} seed {seed}: the GPU cell mask differs from the CPU reference away from "
-                                        f"the threshold (tool {m.group(4)} cells, Python reference {ref['hard']} cells)")
+                    (d / f"mask_offenders_seed{seed}.json").write_text(json.dumps(ref["offenders"], indent=1), encoding="utf-8")
+                    for o in ref["offenders"]:
+                        print(f"    offender: light row {o['light']} ({o['light_distance_radii']:.4f} radii, rho {o['light_rho']:.5f}, "
+                              f"shells {o['shell_rho_min']:.5f} to {o['shell_rho_max']:.5f}, outside {o['outside_shells']}), cell "
+                              f"{o['cell']}: score on the half table {o['score']:.7f}, on the exact table {o['score_exact_table']:.7f}, "
+                              f"threshold {o['threshold']:.7f}, tool kept {o['tool_kept']}", flush=True)
+                    raise fc.StepFailed(f"{mesh} seed {seed}: the GPU cell mask differs from the CPU reference outside the "
+                                        f"band (tool {m.group(4)} cells, Python reference on the half table {ref['hard']} cells; "
+                                        f"see mask_offenders_seed{seed}.json)")
             # Check 1: the GPU answers of every arm, read back per ray, against the tool's CPU walk.
             text = run_tool(["--mode", "verify", *_scene_args(ctx, mesh), "--views", views, "--lights", lights,
                              *_model_args(ctx, mesh, stored=True), "--size", _size(), "--score-pass", CFG["timed"]["score_pass"],
@@ -886,6 +977,12 @@ def _summary_md(ctx: Context, worst: Dict[str, Any], table: Dict[str, Any], far:
         lines.append(f"| {m} | {w['seeds']} | {_fmt(w['median'])} (seed {w['median_seed']}) | {_fmt(w['upper'])} (seed "
                      f"{w['upper_seed']}) | {_pct(qq.get('wrong_shadow_of_lit_pct'))} | {_pct(qq.get('wrong_shadow_of_declared_pct'))} | "
                      f"{_pct(qq.get('saved_walk_pct'))} | {_fmt(ctx.out['truth']['items'][m]['median_rays_per_gated_light'], 0)} |")
+    lines += ["", "The filled frame, per statue (the zoom is fitted from a ray count, untimed; the frame is 1 / zoom of the "
+              "bounding sphere's height):", ""]
+    for m in ctx.p["meshes"]:
+        t = ctx.out["truth"]["items"][m]
+        lines.append(f"- {m}: zoom {_fmt(t['zoom'], 3)}, median {_fmt(t['median_rays_per_gated_light'], 0)} rays per gated light, "
+                     f"{_pct(t['picture_cut_off_pct'], 1)} of the statue's picture cut off (median view)")
     lines += ["", "## Every arm against any_hit, per frame (reported; time ratio first, wrong answers beside it)", ""]
     for set_name in SET_ORDER:
         lines += [f"Light set {set_name}:", "",

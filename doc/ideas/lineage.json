@@ -8,9 +8,9 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 212,
+  "ideas": 213,
   "roots": 51,
-  "variant_edges": 195,
+  "variant_edges": 196,
   "builds_on_edges": 133
  },
  "roots": [
@@ -4748,7 +4748,9 @@
    "backlog": [
     "idea-202-constant-timed"
    ],
-   "children": []
+   "children": [
+    "219_constant_splat_cutoff_real_scenes"
+   ]
   },
   {
    "id": "216_shadow_ray_surface_timed",
@@ -4812,6 +4814,26 @@
    ],
    "backlog": [
     "idea-204-sine-timed"
+   ],
+   "children": []
+  },
+  {
+   "id": "219_constant_splat_cutoff_real_scenes",
+   "number": 219,
+   "family": "culling",
+   "summary": "Idea 215's constant splat cutoff timed on four real captured scenes (0.9 to 3.1 million splats), with a reader for their .ksplat files. Idea 215 passed on one small object, and its worst views lost a visible far part.",
+   "parent": "215_constant_splat_cutoff_timed",
+   "parent_source": "one_line",
+   "parents": [
+    "215_constant_splat_cutoff_timed"
+   ],
+   "builds_on": [],
+   "status": "INCOMPLETE",
+   "plans": [
+    "plan_219_constant_splat_cutoff_real_scenes.md"
+   ],
+   "backlog": [
+    "idea-215-large-scene"
    ],
    "children": []
   }
@@ -6456,10 +6478,15 @@
    "from": "183_curved_occlusion_statues",
    "to": "218_sine_field_timed",
    "kind": "variant"
+  },
+  {
+   "from": "215_constant_splat_cutoff_timed",
+   "to": "219_constant_splat_cutoff_real_scenes",
+   "kind": "variant"
   }
  ],
  "fail_class_counts": {
-  "failed": 111,
+  "failed": 112,
   "by_class": {
    "idea": 14,
    "model": 5,
@@ -6468,6 +6495,6 @@
    "gate_rule": 1,
    "invalid": 0
   },
-  "unclassified": 85
+  "unclassified": 86
  }
 }

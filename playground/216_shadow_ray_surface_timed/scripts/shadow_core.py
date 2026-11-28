@@ -501,7 +501,55 @@ def mask_reference_check(scores: np.ndarray, tau: float, gpu_kept: np.ndarray, o
     diff = ref != np.asarray(gpu_kept, bool)
     near = np.abs(f - float(tau)) <= float(tolerance)
     near[out] = False
-    return {"differ": int(np.count_nonzero(diff)), "hard": int(np.count_nonzero(diff & ~near))}
+    return {"differ": int(np.count_nonzero(diff)), "hard": int(np.count_nonzero(diff & ~near)),
+            "in_band": int(np.count_nonzero(near))}
+
+
+def mask_offenders(scores: np.ndarray, tau: float, gpu_kept: np.ndarray, outside: np.ndarray, tolerance: float,
+                   limit: int = 8) -> List[Dict[str, Any]]:
+    """The cells mask_reference_check counts as `hard`, named: the light (row of the batch), the cell, the reference
+    score, its distance to the threshold and the bit the tool wrote. At most `limit` of them, the farthest from the
+    threshold first. For the message of a failed check, so one run names the cause."""
+    f = np.asarray(scores, np.float64)
+    out = np.asarray(outside, bool)
+    ref = f >= float(tau)
+    ref[out] = True
+    kept = np.asarray(gpu_kept, bool)
+    near = np.abs(f - float(tau)) <= float(tolerance)
+    near[out] = False
+    lights, cells = np.nonzero((ref != kept) & ~near)
+    order = np.argsort(-np.abs(f[lights, cells] - float(tau)), kind="stable")[: int(limit)]
+    return [{"light": int(lights[i]), "cell": int(cells[i]), "score": float(f[lights[i], cells[i]]),
+             "score_minus_threshold": float(f[lights[i], cells[i]] - float(tau)),
+             "tool_kept": bool(kept[lights[i], cells[i]]), "outside_shells": bool(out[lights[i]])} for i in order]
+
+
+def half_table(cos_a: np.ndarray, sin_a: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    """The cosines and sines as the run time reads them: rounded to float32, then to IEEE half (the two steps of idea
+    179's BuildHalfTable), and widened again. The scoring pass and its CPU mirror read this table, never the exact
+    values, so a reference that is compared with them bit for bit must read it too."""
+    c = np.asarray(cos_a, np.float32).astype(np.float16).astype(np.float64)
+    s = np.asarray(sin_a, np.float32).astype(np.float16).astype(np.float64)
+    return c, s
+
+
+def fitted_fill(pilot_median_rays: float, pilot_fill: float, target_rays: float, min_fill: float, max_fill: float) -> float:
+    """The zoom of the gated load for one statue, from a pilot count: with the same eyes, the picture grows with the
+    fill, so the rays of a light grow with its square (until the statue leaves the frame). The fill that brings the
+    pilot's median rays per gated light to the target, kept inside [min_fill, max_fill]."""
+    r, f0 = float(pilot_median_rays), float(pilot_fill)
+    if not (r > 0.0 and f0 > 0.0 and float(target_rays) > 0.0 and 0.0 < float(min_fill) <= float(max_fill)):
+        raise ValueError("the pilot count, the fills and the target must be positive, and min_fill <= max_fill")
+    fill = f0 * float(np.sqrt(float(target_rays) / r))
+    return float(min(max(fill, float(min_fill)), float(max_fill)))
+
+
+def crop_share_pct(pilot_hit_pixels: float, pilot_fill: float, hit_pixels: float, fill: float) -> Optional[float]:
+    """How much of the statue's picture the zoom cut off, in percent: the pilot's hit pixels scaled by the square of
+    the zoom ratio are what an uncropped picture would hold; the share of them that is not in the zoomed picture is
+    the crop. 0 when nothing is cut (small negative values are pixel rounding). None without pilot pixels."""
+    want = float(pilot_hit_pixels) * (float(fill) / float(pilot_fill)) ** 2
+    return float(100.0 * (1.0 - float(hit_pixels) / want)) if want > 0 else None
 
 
 def truth_disagreements(truth_rows: Sequence[Dict[str, Any]], verify_rows: Sequence[Dict[str, Any]],

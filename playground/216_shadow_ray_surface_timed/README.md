@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 197's recount found the learned surface skips 12.7 to 19.2 % of shadow-ray tests with point lights (a count). This idea times a full-HD shadow pass with 3 point lights per frame, the surface's scoring per light counted inside. Nothing is trained.
 
-**Current status:** No full run. Quick smoke run only: ERROR (wiring check, never a verdict).
+**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -91,10 +91,19 @@ limits, another GPU, another power plan, battery power, a frame that is not fill
 ## Loads, lights and views
 
 - Two camera loads on the same eyes and lights. `fill` (gated): the camera is 6 bounding radii away and its vertical
-  field of view fits the bounding sphere, zoomed in by `loads.fill` (1.4: about 13.8 degrees). `far` (reported, first
-  model seed only): the same eyes at 45 degrees, the first version's camera.
-- The truth stage, untimed and before any timing, reads the median facing rays per gated light and stops INCOMPLETE on
-  a full run when it is under 200 000 (`loads.fill.min_median_rays_per_light`); `loads.fill` is raised then.
+  field of view fits the bounding sphere, zoomed in by a zoom fitted PER STATUE. `far` (reported, first model seed
+  only): the same eyes at 45 degrees, the first version's camera.
+- The zoom (round 3). One zoom of 1.4 gave a median of 171 782 rays per gated light on the armadillo and 453 370 on
+  dragon_res1 (second quick run), so one zoom does not fit both. The views stage, untimed, counts the facing rays of
+  the gated lights on the run's own views with the sphere fitted to the frame (zoom 1, nothing cropped). Rays grow
+  with the square of the zoom, so the statue's zoom is sqrt(target / pilot median), with a target of 240 000 (20 %
+  above the floor), kept between 1 and 2. The count is taken again at that zoom; when cropping left it under the
+  target the zoom is fitted once more (3 counts at most). Only ray counts are read, never a time.
+- Cropping. At zoom z the frame is 1 / z of the bounding sphere's height (at 2, half of it; the width of the frame is
+  16 / 9 of that). The truth stage reports per statue the share of the statue's picture that the zoom cut off (the
+  pilot's hit pixels times z squared against the hit pixels at z, median view), and the summary prints it.
+- The truth stage, before any timing, stops a full run INCOMPLETE when a statue's median is still under 200 000
+  (`loads.fill.min_median_rays_per_light`).
 - Point lights only. Three sets, never averaged: `on_range` (3, 6, 12 bounding radii; gated), `between` (4.2, 8.5,
   10.4 radii), `outside` (1.5, 2.5, 15 radii; the field keeps every cell there). The 3 lights of a set of a view are
   one frame, and every light has its own random direction (not three distances on one ray).
@@ -204,9 +213,20 @@ light l, so the table is read once for the 3 lights.
    go to `check_197.json` and the summary. Bit-for-bit reproduction is not expected: idea 197 took its masks from the
    Python reference, this tool from its own GPU pass (half-float table). A quick run reports its share and compares
    nothing.
-3. The GPU cell mask against the CPU reference, twice: the tool's scalar scorer on the same half-float table, and
-   idea 179's Python reference. A bit may differ only where the cell's score is within 0.001 of the threshold; the
-   count is reported, any other difference stops the flow.
+3. The GPU cell mask against the CPU reference, twice, on ONE quantity: the score on the half-float table the run
+   time reads. The tool's scalar scorer reads that table; the flow scores it with idea 179's Python formulas after
+   rounding the centroids to float32 and the cosines and sines to float32 and then to half floats, as the tool builds
+   its table. A bit may differ only where that score is within 0.001 of the threshold (the band of idea 179's own
+   model check, which is also taken on the half-float mirror). The cells inside the band are counted and printed; a
+   difference outside the band must be exactly 0, and a failed check names the light, the cell, the score on both
+   tables, the threshold and the light's distance terms.
+   Round 3: the second quick run stopped here on one dragon_res1 cell (of about 13 616 cells x 54 lights). The cause,
+   by reading: the Python side scored the EXACT cosines (float64), which is another quantity than the table's score.
+   Idea 179 reports that gap as `half_vs_exact` and never gates on it. One table entry moves by up to 0.00024 when it
+   becomes a half float and a score sums two of them per feature, so the two scores can lie more than 0.001 apart; that cell's
+   exact score was just outside the band on the other side of the threshold. The tool itself counted 0 cells outside
+   the band against its own mirror. The band was not widened. The gap is still printed (`half_vs_exact_max`, and the
+   cells the exact table would decide otherwise), reported only.
 
 ## Quality (reported only)
 
@@ -220,7 +240,8 @@ point drawn as shadowed; cyan: a shadowed point drawn as lit); they must be read
 
 About 85 minutes for the timing stage: per large statue about 21 minutes (36 views x 3 seeds x 25 rounds x 10 arms x
 3 frames on the filled frame, the CPU primary picture per view, and the far load on one seed), about 10 minutes for
-the armadillo and the dragon. About 45 minutes for the untimed stages. That is over the 2 hour line of heavy work:
+the armadillo and the dragon. About 55 minutes for the untimed stages (the zoom fit adds up to 3 ray counts per
+statue, CPU only). That is over the 2 hour line of heavy work:
 the run stops for the cooldown after the verify stage or between statues (stages resume). A quick run's projection
 replaces this guess.
 
@@ -236,8 +257,10 @@ replaces this guess.
 
 ## Choices that are mine (each is a guess until the owner or a run says otherwise)
 
-1. `loads.fill` = 1.4 (the bounding sphere is 1.4 frame heights tall, so tall statues are cropped a little at some
-   views) and the floor of 200 000 median rays per gated light stand for "a few hundred thousand shadow rays".
+1. The floor of 200 000 median rays per gated light, the target of 240 000 and the largest zoom of 2 stand for "a few
+   hundred thousand shadow rays". From the quick numbers the armadillo should land near zoom 1.65 (the frame about
+   60 % of the sphere's height) and dragon_res1 near 1.0; the other three statues were not counted yet. A statue that
+   needs more than zoom 2 stops the full run INCOMPLETE rather than being cropped further.
 2. The camera stays at 6 radii and the field of view shrinks; moving the camera in was the other way to fill the frame.
 3. The vertex-stage scoring pass is the owner's pick. Here the next pass is a compute dispatch, not a draw, so the
    reason it was cheaper in winner 183 (the frame stayed in the graphics pipeline) may not hold; the profile times

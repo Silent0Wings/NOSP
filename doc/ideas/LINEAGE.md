@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 212 ideas, 51 roots, 195 variant edges, 133 builds-on edges.
+Counts: 213 ideas, 51 roots, 196 variant edges, 133 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -266,6 +266,7 @@ graph LR
   n216["216 shadow ray surface timed"]:::notrun
   n217["217 drift node picker"]:::notrun
   n218["218 sine field timed"]:::notrun
+  n219["219 constant splat cutoff real scenes"]:::blocked
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -461,6 +462,7 @@ graph LR
   n205 --> n217
   n204 --> n218
   n183 --> n218
+  n215 --> n219
 ```
 
 ## Nodes
@@ -675,10 +677,11 @@ graph LR
 | 212 batched cache mean frame | culling | PASS | 211, 209, 168 | 213 | Idea 211's batched shared hide-mask cache re-timed on 27 fresh camera paths, judged on mean frame time and the worst path against idea 209's arm, live culling and winner 168's tables. Idea 211 tied idea 209 on the median frame but removed its slow frames. |
 | 213 batched cache mixed scenes | culling | PASS | 212 | - | Winner 212's batched shared hide-mask cache timed on scenes with several different meshes (160 and 640 objects), with the two mixed-scene faults of decision 324 fixed. Ideas 209, 211 and 212 were gated on scenes with copies of one mesh. |
 | 214 growth rule longer motion | culling | PASS | 205 | - | A measurement: winner 205's growth rule against the engine rule and never rebuilding on longer motion (400 frames; drift that never returns, and cycles of growing amplitude). Winner 205 was timed on 32-frame motion that returns to its start. |
-| 215 constant splat cutoff timed | culling | PASS | 202 | - | A timed run of the splat pass with a plain constant depth cutoff against the full sort, on the CPU reference renderer. Idea 202's rerun showed that at loose quality levels a constant cutoff removes more sort keys than any learned arm (37.5 % at 90 % of views at 30 dB). |
+| 215 constant splat cutoff timed | culling | PASS | 202 | 219 | A timed run of the splat pass with a plain constant depth cutoff against the full sort, on the CPU reference renderer. Idea 202's rerun showed that at loose quality levels a constant cutoff removes more sort keys than any learned arm (37.5 % at 90 % of views at 30 dB). |
 | 216 shadow ray surface timed | culling | not run | 183 | - | Any-hit shadow rays that use winner 183's learned surface from the light's side, timed on the GPU against plain shadow rays, with a shadow map as an extra arm. Idea 197's recount found the learned surface skips 12.7 to 19.2 % of shadow-ray tests with point lights (a count). |
 | 217 drift node picker | culling | not run | 205 | - | A learned per-node rebuild picker for drifting motion, against winner 205's growth rule and a plain threshold retuned for drift. Idea 203's recount found room for a perfect picker on long drifting motion. |
 | 218 sine field timed | culling | not run | 204, 183 | - | Idea 204's sine field as a timed variant of winner 183's curved occlusion surface, with a fair wrong-pixel match on fresh views. Idea 204's count read GO but its match slipped on held views and its GPU times were erratic. |
+| 219 constant splat cutoff real scenes | culling | INCOMPLETE | 215 | - | Idea 215's constant splat cutoff timed on four real captured scenes (0.9 to 3.1 million splats), with a reader for their .ksplat files. Idea 215 passed on one small object, and its worst views lost a visible far part. |
 
 ## Failures by class
 
@@ -690,6 +693,6 @@ graph LR
 | measurement | 3 |
 | gate_rule | 1 |
 | invalid | 0 |
-| unclassified | 85 |
+| unclassified | 86 |
 
-111 ideas are FAIL, INCOMPLETE or BLOCKED; the class is the catalog field `fail_class`.
+112 ideas are FAIL, INCOMPLETE or BLOCKED; the class is the catalog field `fail_class`.

@@ -1,0 +1,368 @@
+{
+  "_comment": "Idea 219 settings (plan_219_constant_splat_cutoff_real_scenes.md, owner's picks of decision 351). The constant splat cutoff of idea 215 on four real captured scenes, CPU tile renderer only, one thread. FIXED BEFORE ANY RUN: the scenes and their cameras, the nine arms, the view seeds and counts, the tuning rule, the quality level, the gate text and the validity lines. LEFT EMPTY ON PURPOSE (the main session fills them): the sha256 pins of the tool and of the scene files, the confirmed decode pictures (decode_confirmed), and the pilot's seconds per frame (res_switch). An empty pin ends the run INCOMPLETE (not set up); a changed pinned file ends it ERROR. Times are seconds; estimates are the plan's, timeouts are hard limits.",
+  "gate_status": "GATED (owner's picks, decision 351: idea 215's gate in every scene; at least 90 % of the judged views at 30 dB and no view under 25 dB; the gated arm is the best passing constant)",
+  "tool": "build-variants/x219/bin/nosp_x219_splat_scenes.exe",
+  "tool_sha256": "627b14c063eec0cf93a2dc9a1a6483b373bb2d2f7820a57ea7bd932a6b14b074",
+  "_tool_sha256_todo": "After every build (cpp/build_tool.bat): check the exe, then put its sha256 here. Empty ends the run INCOMPLETE; a stale value ends it ERROR.",
+  "scenes": [
+    {
+      "name": "bonsai",
+      "file": "external/splat_scenes/markkellogg/bonsai/bonsai.ksplat",
+      "sha256": "50398710b49871c9435c1c096f02b5ac9fa7ae2fae6ded1023538d066d850345",
+      "splats": 866002,
+      "up": [
+        0.01933,
+        -0.7583,
+        -0.65161
+      ],
+      "position": [
+        1.54163,
+        2.68515,
+        -6.37228
+      ],
+      "look_at": [
+        0.45622,
+        1.95338,
+        1.51278
+      ]
+    },
+    {
+      "name": "truck",
+      "file": "external/splat_scenes/markkellogg/truck/truck.ksplat",
+      "sha256": "e8ed0a5cc03fe7d91c5cea7a53c72e0f3a8bdd805157bee24def1ab059b23654",
+      "splats": 1214167,
+      "up": [
+        0.0,
+        -1.0,
+        -0.17
+      ],
+      "position": [
+        -5.0,
+        -1.0,
+        -1.0
+      ],
+      "look_at": [
+        -1.72477,
+        0.05395,
+        -0.00147
+      ]
+    },
+    {
+      "name": "garden",
+      "file": "external/splat_scenes/markkellogg/garden/garden.ksplat",
+      "sha256": "657430e0ce7d3662b2dcc333ba729b9aa8613ddb5522efe6f995311e2275b55f",
+      "splats": 3135539,
+      "up": [
+        0.0,
+        -1.0,
+        -0.54
+      ],
+      "position": [
+        -3.15634,
+        -0.16946,
+        -0.51552
+      ],
+      "look_at": [
+        1.52976,
+        2.27776,
+        1.65898
+      ]
+    },
+    {
+      "name": "stump",
+      "file": "external/splat_scenes/markkellogg/stump/stump.ksplat",
+      "sha256": "60a9ed81c97ae7cedcac81e5cab05eae31b9081b1366ff4ef3b24579e85b739d",
+      "splats": 3060987,
+      "up": [
+        0.0,
+        -1.0,
+        -1.0
+      ],
+      "position": [
+        -3.3816,
+        1.96931,
+        -1.7189
+      ],
+      "look_at": [
+        -0.04979,
+        1.37519,
+        1.13443
+      ]
+    }
+  ],
+  "_scenes_todo": "sha256 of each scene file (the main session fills them). The cameras are the start cameras of the viewer's demo pages (plan section 5), frozen here. The splats figure is the plan's count read from the file header; the source stage checks it.",
+  "quick_scene": {
+    "name": "bonsai_trimmed",
+    "file": "external/splat_scenes/markkellogg/bonsai/bonsai_trimmed.ksplat",
+    "sha256": "161922dd7b5667ad1881ca3105e183d4da3b2f2fc4595c9e129fd772542cae43",
+    "splats": 175745,
+    "up": [
+      0.01933,
+      -0.7583,
+      -0.65161
+    ],
+    "position": [
+      1.54163,
+      2.68515,
+      -6.37228
+    ],
+    "look_at": [
+      0.45622,
+      1.95338,
+      1.51278
+    ]
+  },
+  "_quick_scene_todo": "sha256 of bonsai_trimmed.ksplat (14 sections: the multi-section path). The camera is bonsai's demo camera (a guess: the trimmed file is taken to be the same scene, cropped).",
+  "decode_reading": {
+    "rot_order": "wxyz",
+    "colour_bytes": "display"
+  },
+  "_decode_reading_todo": "The two facts the plan could not confirm. rot_order: wxyz (the first stored rotation value is w, the plan's best reading) or xyzw. colour_bytes: display (bytes are display values, used as they are, the plan's best reading) or linear (bytes are linear light; pictures and quality measures use the display-encoded picture). The look stage writes one contact sheet per scene for each of the four readings; pick by eye, then set this.",
+  "decode_confirmed": {
+    "bonsai": "123676ca3d6dc31253622cc7288b276258167f24afbda760bf929777bfb52451",
+    "truck": "e7bc9cef3891d8510fc009f1dd94c27d66ed80ae006bae5f84a4347947375ec2",
+    "garden": "ff6f675483ed7e59f15a8c7b73ec34348de6db8e1a57eb2fbfc7c7c917a766a5",
+    "stump": "9e62211088aec66ce3e6673f43656c63f858eded8d982c26dffb98ab0b1140f2",
+    "bonsai_trimmed": "eb12871741804bb9a68563979288296fc68a419dcf73a3a33e585ac29ebb5a05"
+  },
+  "_decode_confirmed_todo": "Per scene: the sha256 of the contact sheet of the chosen reading (look stage, printed and written to look_sheets.json), set after the picture was read by eye. Empty stops the run at the views stage (INCOMPLETE); a value that does not match the sheet on disk ends it ERROR. Changing only this key does not re-run finished stages.",
+  "res": 512,
+  "res_switch": {
+    "threshold_s": 3.5,
+    "fallback_res": 384,
+    "use_fallback": false,
+    "pilot_frame_s": 1.43,
+    "pilot_scene": "garden"
+  },
+  "_res_switch_todo": "Decision 351: if full frames measure above about 3.5 s at 512 x 512, the flow uses 384 x 384. Run scripts/pilot_frame_time.py (garden, 512, full arm only), put its median seconds per frame into pilot_frame_s, and set use_fallback to true when it is above threshold_s. Decided before the full run; the summary states it. A full run with pilot_frame_s null, or with a figure that disagrees with use_fallback, ends INCOMPLETE.",
+  "fovy_deg": 45.0,
+  "near_frac": 0.02,
+  "_near_frac_note": "Near distance = 2 % of the scene's robust radius (the plan's proposal; the decode pictures must show no torn foreground).",
+  "max_tile_keys_default": 40000000,
+  "key_reserve_margin": 0.5,
+  "_key_note": "Tile key reserve: the default (24 bytes per key and renderer) until the tuning views are counted; then the largest count of the tuning views plus 50 %. A key overflow in any frame ends the run ERROR, never a resize.",
+  "views": {
+    "bands": [
+      0.7,
+      1.0,
+      1.4
+    ],
+    "elev_band_deg": 10.0,
+    "elev_min_deg": 8.0,
+    "min_angle_deg": 2.0,
+    "tuning": {
+      "count": 32,
+      "seed": 21901,
+      "id_base": 0
+    },
+    "timed": {
+      "count": 32,
+      "seed": 21902,
+      "id_base": 1000
+    },
+    "quality_only": {
+      "count": 64,
+      "seed": 21903,
+      "id_base": 2000
+    },
+    "guard": {
+      "res": 128,
+      "fog_share": 0.05,
+      "fog_depth_frac": 0.15,
+      "min_filled_share": 0.7,
+      "max_boxes": 3
+    }
+  },
+  "tune": {
+    "stations": 24,
+    "floor_db": 30.0,
+    "report_levels_db": [
+      30.0,
+      35.0,
+      40.0
+    ],
+    "percentiles": {
+      "const_p90": 0.9,
+      "const_p75": 0.75,
+      "const_p50": 0.5,
+      "const_p25": 0.25
+    },
+    "t_pad": 1e-06,
+    "oracle_low_removal_pct": 10.0
+  },
+  "arms": [
+    {
+      "name": "full",
+      "spec": "none",
+      "role": "baseline: no cutoff, full sort"
+    },
+    {
+      "name": "full_lean",
+      "spec": "lean",
+      "role": "reported: the full sort without the per-splat near-depth call that only a cutoff needs (same image)"
+    },
+    {
+      "name": "full_twin",
+      "spec": "none",
+      "role": "control: noise floor, must be within 1.5 % of full"
+    },
+    {
+      "name": "const_inf",
+      "spec": "inf",
+      "role": "control: the cutoff code path, nothing removed; picture equal to full"
+    },
+    {
+      "name": "const_p90",
+      "spec": "const",
+      "role": "tuned constant, cautious (90 % of the tuning views allow it); a gate candidate, else reported"
+    },
+    {
+      "name": "const_p75",
+      "spec": "const",
+      "role": "tuned constant, deeper; a gate candidate, else reported"
+    },
+    {
+      "name": "const_p50",
+      "spec": "const",
+      "role": "tuned constant, the median (idea 215's style); a gate candidate, else reported"
+    },
+    {
+      "name": "const_p25",
+      "spec": "const",
+      "role": "tuned constant, deep; a gate candidate, else reported"
+    },
+    {
+      "name": "stop_t03",
+      "spec": "stop:0.03",
+      "role": "reported guard: no depth cut; a pixel stops when 97 % opaque"
+    }
+  ],
+  "cautious_arm": "const_p90",
+  "twin_arm": "full_twin",
+  "lean_arm": "full_lean",
+  "inf_arm": "const_inf",
+  "stop_arm": "stop_t03",
+  "stop_guard_floor_db": 30.45,
+  "_stop_guard_note": "A pixel stop level of 0.03 bounds every pixel error by 0.03, so every view is at -20 log10(0.03) = 30.457 dB or more. The plan rounds this to 30.5; the check uses 30.45 so that the guarantee itself is what is tested.",
+  "gate_level": {
+    "name": "q30_90_floor25",
+    "psnr_db": 30.0,
+    "share": 0.9,
+    "floor_db": 25.0
+  },
+  "twin_tolerance": 0.015,
+  "quality": {
+    "bad_level": 0.1,
+    "part_lost_region_share": 0.005,
+    "db_levels": [
+      40.0,
+      35.0,
+      30.0,
+      25.0
+    ],
+    "bunny_215": "Idea 215 on the bunny (50 000 splats, 256 x 256): const_d05 25.75 % faster, 819 of 894 fresh views at 30 dB or more (91.61 %), worst view 25.2 dB."
+  },
+  "timing": {
+    "repeats": 4,
+    "warm_repeats": 1,
+    "order_seed": 21904,
+    "_order_note": "The arms of each (view, repeat) run in a seeded shuffled order inside the tool (SplitMix64 from order_seed plus the scene's index, the view index and the repeat). A rerun gives the same order.",
+    "bootstrap_resamples": 2000,
+    "bootstrap_seed": 21905,
+    "bootstrap_alpha": 0.05
+  },
+  "screenshot_arms": [
+    "const_p90",
+    "const_p75",
+    "const_p50",
+    "const_p25",
+    "stop_t03"
+  ],
+  "sanity": {
+    "min_rot_length_in_range_share": 0.999,
+    "max_median_scale_frac_of_radius": 0.1
+  },
+  "quick": {
+    "res": 256,
+    "tuning": 4,
+    "timed": 3,
+    "quality_only": 3,
+    "repeats": 2,
+    "guard": {
+      "res": 128,
+      "fog_share": 0.05,
+      "fog_depth_frac": 0.15,
+      "min_filled_share": 0.05,
+      "max_boxes": 3
+    },
+    "_guard_note": "The trimmed file may show the bonsai without its room, so the quick guard asks for 5 % of the picture filled, not 70 % (a guess; quick is wiring only)."
+  },
+  "gate_text": "Idea 219 validity and gate (owner's picks, decision 351). Validity lines first (a broken line is INCOMPLETE or ERROR, never a FAIL of the idea): the scene files and the tool match their pins and the reader's round-number and value checks pass; the decode pictures are confirmed; the view lists and the frozen constants are unchanged since they were written, and the tuning views are never among the judged or timed views (every judged view at least 2 degrees from every tuning view); the timed copy equals the engine's Render exactly on every judged view for every arm the engine can draw; the const_inf, full_lean and full_twin pictures equal the full sort's; every render succeeded with no key overflow; every judged view is rendered for every arm, with the view counts complete and a finite range; every timed frame succeeded and its tile keys equal the quality pass of the same view and arm; full_twin is within 1.5 % of full; the power plan reads Turbo before and after each timed stage; stop_t03 is at 30.45 dB or more on every view. Gate, deciding, idea 215's gate in every scene (bonsai, truck, garden, stump): the gated arm is faster than the full sort (the median per-view frame time ratio and the upper end of its 95 % range below 1) AND at least 90 % of the judged views are at 30 dB or more AND no judged view is under 25 dB. The gated arm of a scene is its best passing constant: the deepest tuned constant that holds the quality level on the tuning views, fixed before the timed views are read. 512 x 512 (384 x 384 when the pilot frames measure above about 3.5 s), 32 timed views per scene. A PASS is a winner.",
+  "gate_quantifier_phrase": "in every scene",
+  "gate_baseline": "the full sort with no cutoff, timed on the same views of the same scene",
+  "gate_notes": "decision 351; one constant per scene; the judged views of a scene are its 32 timed plus 64 quality-only views; the opacity guard stop_t03 and the cautious constant const_p90 are reported arms (const_p90 is gated only when it is the scene's best passing constant); no tile-guarded arm; the gate arm's ratio against full_lean is reported only",
+  "declared": "GATED: a PASS is a winner. Per scene only the best passing constant is judged; the other arms are reported.",
+  "stages": {
+    "source": {
+      "estimate_seconds": 20,
+      "timeout_seconds": 120,
+      "device": "CPU"
+    },
+    "decode": {
+      "estimate_seconds": 60,
+      "timeout_seconds": 300,
+      "device": "CPU"
+    },
+    "look": {
+      "estimate_seconds": 240,
+      "timeout_seconds": 900,
+      "device": "CPU (untimed pictures, four readings per scene)"
+    },
+    "views": {
+      "estimate_seconds": 600,
+      "timeout_seconds": 1800,
+      "device": "CPU (untimed guard renders at 128 x 128)"
+    },
+    "tune": {
+      "estimate_seconds": 2700,
+      "timeout_seconds": 5400,
+      "device": "CPU (untimed: the engine's oracle sweep, then the constants on the tuning views)"
+    },
+    "freeze": {
+      "estimate_seconds": 5,
+      "timeout_seconds": 60,
+      "device": "CPU"
+    },
+    "quality": {
+      "estimate_seconds": 3600,
+      "timeout_seconds": 9000,
+      "device": "CPU (untimed: PSNR, lost parts, counters, engine parity, screenshots)"
+    },
+    "time_bonsai": {
+      "estimate_seconds": 1700,
+      "timeout_seconds": 3600,
+      "device": "CPU, one thread, Turbo"
+    },
+    "time_truck": {
+      "estimate_seconds": 1700,
+      "timeout_seconds": 3600,
+      "device": "CPU, one thread, Turbo"
+    },
+    "time_garden": {
+      "estimate_seconds": 1900,
+      "timeout_seconds": 3600,
+      "device": "CPU, one thread, Turbo"
+    },
+    "time_stump": {
+      "estimate_seconds": 1900,
+      "timeout_seconds": 3600,
+      "device": "CPU, one thread, Turbo"
+    },
+    "summary": {
+      "estimate_seconds": 60,
+      "timeout_seconds": 300,
+      "device": "CPU"
+    }
+  },
+  "_stage_note": "Estimates are the plan's (section 12), guesses until the quick run and the pilot measure the seconds per frame. Each timed stage: 32 views x 9 arms x 4 repeats. No network exists in this idea: nothing is trained and nothing is inferred."
+}
