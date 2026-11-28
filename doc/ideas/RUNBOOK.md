@@ -11735,11 +11735,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\218_sine_field_time
 
 **Idea 215's constant splat cutoff timed on four real captured scenes (0.9 to 3.1 million splats), with a reader for their .ksplat files.**
 
-- **Verdict:** INCOMPLETE (lineage.json, from the full run). Family: Occlusion and culling.
+- **Verdict:** FAIL (lineage.json, from the full run). Family: Occlusion and culling.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\219_constant_splat_cutoff_real_scenes\`
 - **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-28T04:14:36+00:00
-- **Last full run:** INCOMPLETE (exit 3), finished 2026-11-28T04:13:10+00:00
+- **Last full run:** FAIL (exit 4), finished 2026-11-28T08:01:21+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):

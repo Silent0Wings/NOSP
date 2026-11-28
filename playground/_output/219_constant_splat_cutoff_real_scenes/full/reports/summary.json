@@ -1,0 +1,3005 @@
+{
+  "validity": {
+    "pins_match": true,
+    "reader_checks_pass": true,
+    "decode_pictures_confirmed": true,
+    "view_lists_unchanged": true,
+    "constants_unchanged": true,
+    "tuning_views_apart_from_judged": true,
+    "parity_exact": true,
+    "controls_equal_full": true,
+    "every_render_ok": true,
+    "view_counts_complete_and_range_finite": true,
+    "timed_frames_ok_and_keys_equal_quality": true,
+    "full_twin_within_tolerance": true,
+    "turbo_before_and_after": true,
+    "stop_guard_holds": true
+  },
+  "scenes": {
+    "bonsai": {
+      "gate_arm": null,
+      "gate_reason": "no_cut_possible",
+      "row": {
+        "unit": "bonsai",
+        "faster_ci_upper_below_1": 0.0,
+        "quality_level_holds": 0.0,
+        "no_view_under_floor": 0.0
+      },
+      "vs_lean": {
+        "ratio_median": NaN,
+        "ci_lo": NaN,
+        "ci_hi": NaN,
+        "views": 0,
+        "faster": false
+      },
+      "time": {
+        "full_lean": {
+          "ratio_median": 0.9937553772430465,
+          "ci_lo": 0.9912942211321079,
+          "ci_hi": 0.9978713772367446,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 0.9941830675856749,
+            "1": 0.9951136153782039,
+            "2": 0.9905263432188813
+          }
+        },
+        "full_twin": {
+          "ratio_median": 1.0001689694941887,
+          "ci_lo": 0.9989947850919284,
+          "ci_hi": 1.0020041654521057,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 1.0001067512356148,
+            "1": 1.0002088611247777,
+            "2": 1.001298451132248
+          }
+        },
+        "const_inf": {
+          "ratio_median": 1.0000419594347996,
+          "ci_lo": 0.9975929292441986,
+          "ci_hi": 1.0030513868574138,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 0.9988520670326899,
+            "1": 1.0030513868574138,
+            "2": 0.9995894620884082
+          }
+        },
+        "const_floor": {
+          "ratio_median": 0.999653247644408,
+          "ci_lo": 0.9976856664262224,
+          "ci_hi": 1.0011599664049,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 0.9994968379524289,
+            "1": 0.9975765972329456,
+            "2": 0.9998166597514396
+          }
+        },
+        "const_p90": {
+          "ratio_median": 0.999799321581256,
+          "ci_lo": 0.9985200920136488,
+          "ci_hi": 1.0019449234173028,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 0.9995760061889143,
+            "1": 1.0013345537867964,
+            "2": 1.0000760781334066
+          }
+        },
+        "const_p75": {
+          "ratio_median": 1.0011716419660626,
+          "ci_lo": 0.9987678486206636,
+          "ci_hi": 1.0027390988913714,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 1.0024342300550182,
+            "1": 0.9994028411720514,
+            "2": 1.001158523964639
+          }
+        },
+        "const_p50": {
+          "ratio_median": 1.0023186654268628,
+          "ci_lo": 1.0001364093231249,
+          "ci_hi": 1.004800537810214,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 1.0008785859589087,
+            "1": 1.003864270542479,
+            "2": 1.00167418621459
+          }
+        },
+        "const_p25": {
+          "ratio_median": 1.0007393973022525,
+          "ci_lo": 0.9983759002385638,
+          "ci_hi": 1.005872708219856,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 1.0009020892851195,
+            "1": 1.0032172816809881,
+            "2": 0.9994562729913334
+          }
+        },
+        "stop_t03": {
+          "ratio_median": 0.7418192632543077,
+          "ci_lo": 0.7342971346567051,
+          "ci_hi": 0.7515715578446293,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 0.7250272072017199,
+            "1": 0.7392639481935107,
+            "2": 0.7580450978730346
+          }
+        }
+      },
+      "quality": {
+        "full": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "full_lean": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "full_twin": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "const_inf": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "const_floor": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "const_p90": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "const_p75": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "const_p50": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "const_p25": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "stop_t03": {
+          "levels": {
+            "40": {
+              "hits": 89,
+              "views": 96,
+              "share": 0.9270833333333334,
+              "lo": 0.8570696833485983,
+              "hi": 0.9642324186896375
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 38.983316
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 39.7158318
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 40.8790817
+            }
+          },
+          "worst_db": 38.983316,
+          "median_db": 43.6482033,
+          "mean_db": 43.22922997916667,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 34.2895871312639,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        }
+      }
+    },
+    "truck": {
+      "gate_arm": null,
+      "gate_reason": "no_cut_possible",
+      "row": {
+        "unit": "truck",
+        "faster_ci_upper_below_1": 0.0,
+        "quality_level_holds": 0.0,
+        "no_view_under_floor": 0.0
+      },
+      "vs_lean": {
+        "ratio_median": NaN,
+        "ci_lo": NaN,
+        "ci_hi": NaN,
+        "views": 0,
+        "faster": false
+      },
+      "time": {
+        "full_lean": {
+          "ratio_median": 0.9952653460604999,
+          "ci_lo": 0.993134051662161,
+          "ci_hi": 0.9980246123905728,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 0.9982744803791026,
+            "1": 0.994877680507969,
+            "2": 0.9944133973095559
+          }
+        },
+        "full_twin": {
+          "ratio_median": 1.0014240890907236,
+          "ci_lo": 0.9993998298072446,
+          "ci_hi": 1.0038981984687125,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 1.0005579314464976,
+            "1": 1.0018477286514549,
+            "2": 1.003261374468521
+          }
+        },
+        "const_inf": {
+          "ratio_median": 1.000444572340602,
+          "ci_lo": 0.9977799814113792,
+          "ci_hi": 1.0023804610535147,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 1.0013418993515915,
+            "1": 1.0009792471119163,
+            "2": 0.9978318483341367
+          }
+        },
+        "const_floor": {
+          "ratio_median": 0.9995709061544542,
+          "ci_lo": 0.9967355587391995,
+          "ci_hi": 1.0010937781754714,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 1.000416521100469,
+            "1": 0.9972522876670044,
+            "2": 0.9992561615957584
+          }
+        },
+        "const_p90": {
+          "ratio_median": 0.9991929019009484,
+          "ci_lo": 0.9970506528866334,
+          "ci_hi": 1.002451732617756,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 0.9991543603137334,
+            "1": 1.000095342517996,
+            "2": 0.9983645349357204
+          }
+        },
+        "const_p75": {
+          "ratio_median": 0.9998785330382333,
+          "ci_lo": 0.9964212251682485,
+          "ci_hi": 1.00230738398457,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 0.9973011227682463,
+            "1": 1.0013424078734021,
+            "2": 0.9998785330382333
+          }
+        },
+        "const_p50": {
+          "ratio_median": 0.9998936277855779,
+          "ci_lo": 0.9974695831221452,
+          "ci_hi": 1.0023443724785832,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 1.0012730930592884,
+            "1": 0.9997382618961183,
+            "2": 0.9985302718373651
+          }
+        },
+        "const_p25": {
+          "ratio_median": 0.9998368358437715,
+          "ci_lo": 0.9973423561022585,
+          "ci_hi": 1.0012996070893145,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 0.9985379965248592,
+            "1": 1.0010725547874444,
+            "2": 1.0003737569683566
+          }
+        },
+        "stop_t03": {
+          "ratio_median": 0.6808791808673628,
+          "ci_lo": 0.6738787258063577,
+          "ci_hi": 0.6943555744182712,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 0.673470012823312,
+            "1": 0.6789479034928356,
+            "2": 0.7029825486271191
+          }
+        }
+      },
+      "quality": {
+        "full": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "full_lean": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "full_twin": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "const_inf": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "const_floor": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "const_p90": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "const_p75": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "const_p50": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "const_p25": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "stop_t03": {
+          "levels": {
+            "40": {
+              "hits": 28,
+              "views": 96,
+              "share": 0.2916666666666667,
+              "lo": 0.21016592525216696,
+              "hi": 0.38919890302186466
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 36.9750149
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 37.2628837
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 37.8565634
+            }
+          },
+          "worst_db": 36.9750149,
+          "median_db": 38.9564991,
+          "mean_db": 39.22899706874999,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 41.71799918275262,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        }
+      }
+    },
+    "garden": {
+      "gate_arm": null,
+      "gate_reason": "no_cut_possible",
+      "row": {
+        "unit": "garden",
+        "faster_ci_upper_below_1": 0.0,
+        "quality_level_holds": 0.0,
+        "no_view_under_floor": 0.0
+      },
+      "vs_lean": {
+        "ratio_median": NaN,
+        "ci_lo": NaN,
+        "ci_hi": NaN,
+        "views": 0,
+        "faster": false
+      },
+      "time": {
+        "full_lean": {
+          "ratio_median": 0.9918337626972911,
+          "ci_lo": 0.9877686130281118,
+          "ci_hi": 0.9953379558313542,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 0.9954635885450409,
+            "1": 0.9871081893763027,
+            "2": 0.9913274163518698
+          }
+        },
+        "full_twin": {
+          "ratio_median": 0.9985281186159727,
+          "ci_lo": 0.997466556407077,
+          "ci_hi": 0.9999785405720547,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 0.99879576826596,
+            "1": 0.9983339791798018,
+            "2": 0.998941373955581
+          }
+        },
+        "const_inf": {
+          "ratio_median": 0.9994975960278022,
+          "ci_lo": 0.9967544060784032,
+          "ci_hi": 1.0037798968390939,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 1.003194314556309,
+            "1": 0.9957060842404347,
+            "2": 0.999684959383702
+          }
+        },
+        "const_floor": {
+          "ratio_median": 0.9960593698086126,
+          "ci_lo": 0.9905989097475894,
+          "ci_hi": 0.9982306890542966,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 0.9990977201496907,
+            "1": 0.995680622636591,
+            "2": 0.9938495379714363
+          }
+        },
+        "const_p90": {
+          "ratio_median": 1.0004975542615884,
+          "ci_lo": 0.9973132233056766,
+          "ci_hi": 1.003035497631698,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 1.0005194229277024,
+            "1": 1.0004756855954742,
+            "2": 1.000028593927024
+          }
+        },
+        "const_p75": {
+          "ratio_median": 0.9996124880370492,
+          "ci_lo": 0.9980892370574875,
+          "ci_hi": 1.0016812887142117,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 1.002202717365851,
+            "1": 0.9980070681385981,
+            "2": 0.9998255677410635
+          }
+        },
+        "const_p50": {
+          "ratio_median": 0.997919072128126,
+          "ci_lo": 0.9955574668460184,
+          "ci_hi": 1.000387245239422,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 1.00033866475867,
+            "1": 0.9981929704342767,
+            "2": 0.9966722750373244
+          }
+        },
+        "const_p25": {
+          "ratio_median": 0.9994129322730889,
+          "ci_lo": 0.99778398156012,
+          "ci_hi": 1.004189134746729,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 1.0035243456055276,
+            "1": 0.9972817574347681,
+            "2": 1.0005864391893309
+          }
+        },
+        "stop_t03": {
+          "ratio_median": 0.6977501498343875,
+          "ci_lo": 0.691069361458837,
+          "ci_hi": 0.7053487052047189,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 0.7057093766547878,
+            "1": 0.692399099482119,
+            "2": 0.6915616624200587
+          }
+        }
+      },
+      "quality": {
+        "full": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "full_lean": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "full_twin": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "const_inf": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "const_floor": {
+          "levels": {
+            "40": {
+              "hits": 59,
+              "views": 96,
+              "share": 0.6145833333333334,
+              "lo": 0.5146070303586875,
+              "hi": 0.7057423140905955
+            },
+            "35": {
+              "hits": 66,
+              "views": 96,
+              "share": 0.6875,
+              "lo": 0.5890812009308731,
+              "hi": 0.7714904536224986
+            },
+            "30": {
+              "hits": 76,
+              "views": 96,
+              "share": 0.7916666666666666,
+              "lo": 0.6999975294751408,
+              "hi": 0.8608917109412153
+            },
+            "25": {
+              "hits": 87,
+              "views": 96,
+              "share": 0.90625,
+              "lo": 0.8313466930777846,
+              "hi": 0.949891891787854
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 28,
+              "views": 33,
+              "worst_db": 20.807058
+            },
+            "1": {
+              "hits": 24,
+              "views": 32,
+              "worst_db": 20.4527426
+            },
+            "2": {
+              "hits": 24,
+              "views": 31,
+              "worst_db": 18.954021
+            }
+          },
+          "worst_db": 18.954021,
+          "median_db": 69.4907721,
+          "mean_db": 100.72183592291667,
+          "keys_removed_pct": 0.9945056021535392,
+          "splats_removed_pct": 1.1437817662639849,
+          "blends_removed_pct": 0.9658971802282035,
+          "part_lost_views": [
+            1001,
+            1005,
+            1008,
+            1011,
+            1014,
+            1016,
+            1017,
+            1020,
+            1023,
+            1025,
+            1030,
+            1031,
+            2004,
+            2006,
+            2007,
+            2009,
+            2015,
+            2017,
+            2020,
+            2026,
+            2028,
+            2031,
+            2034,
+            2045,
+            2047,
+            2054
+          ],
+          "part_lost_share": 0.2708333333333333,
+          "worst_region_share": 0.0854110718,
+          "worst_region_view": 1031,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.110630035
+        },
+        "const_p90": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "const_p75": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "const_p50": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "const_p25": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "stop_t03": {
+          "levels": {
+            "40": {
+              "hits": 84,
+              "views": 96,
+              "share": 0.875,
+              "lo": 0.794115318705986,
+              "hi": 0.9270279904007575
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 39.298331
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 39.9633701
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 39.9677101
+            }
+          },
+          "worst_db": 39.298331,
+          "median_db": 40.818821299999996,
+          "mean_db": 40.841443219791664,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 41.892709460405854,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        }
+      }
+    },
+    "stump": {
+      "gate_arm": null,
+      "gate_reason": "no_cut_possible",
+      "row": {
+        "unit": "stump",
+        "faster_ci_upper_below_1": 0.0,
+        "quality_level_holds": 0.0,
+        "no_view_under_floor": 0.0
+      },
+      "vs_lean": {
+        "ratio_median": NaN,
+        "ci_lo": NaN,
+        "ci_hi": NaN,
+        "views": 0,
+        "faster": false
+      },
+      "time": {
+        "full_lean": {
+          "ratio_median": 0.9920757654240044,
+          "ci_lo": 0.9902561317076823,
+          "ci_hi": 0.9942972481887222,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 0.9955782075210555,
+            "1": 0.9931805210160295,
+            "2": 0.9910076538293128
+          }
+        },
+        "full_twin": {
+          "ratio_median": 0.999450347279148,
+          "ci_lo": 0.9963617828351585,
+          "ci_hi": 1.0029747442491264,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 0.9978405491651342,
+            "1": 1.0029776402316377,
+            "2": 0.9943693143572141
+          }
+        },
+        "const_inf": {
+          "ratio_median": 0.9991890205946421,
+          "ci_lo": 0.9948958465553098,
+          "ci_hi": 1.0031507285640437,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 0.9996546127115382,
+            "1": 1.0035620880603044,
+            "2": 0.9949913194543178
+          }
+        },
+        "const_floor": {
+          "ratio_median": 0.9870852468291884,
+          "ci_lo": 0.9782008976191038,
+          "ci_hi": 0.9940742817721351,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 0.9856453197971139,
+            "1": 0.9872828863047363,
+            "2": 0.9882871867369019
+          }
+        },
+        "const_p90": {
+          "ratio_median": 0.9986453178733019,
+          "ci_lo": 0.9970497231120647,
+          "ci_hi": 1.0019735165272072,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 0.9983410617446662,
+            "1": 0.999990598671961,
+            "2": 0.9986453178733019
+          }
+        },
+        "const_p75": {
+          "ratio_median": 1.0000650833961575,
+          "ci_lo": 0.9969105574388701,
+          "ci_hi": 1.002749148909877,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 0.9981921178448532,
+            "1": 1.0036897362593642,
+            "2": 0.9954288254390598
+          }
+        },
+        "const_p50": {
+          "ratio_median": 0.999497517457492,
+          "ci_lo": 0.996092653202074,
+          "ci_hi": 1.0027290017710269,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 0.9990977355343059,
+            "1": 1.0053788774285122,
+            "2": 0.9971814446036178
+          }
+        },
+        "const_p25": {
+          "ratio_median": 0.9997397468064767,
+          "ci_lo": 0.99647976558442,
+          "ci_hi": 1.001465069140513,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 0.9955927066663143,
+            "1": 1.0013632131960668,
+            "2": 0.9997545218178708
+          }
+        },
+        "stop_t03": {
+          "ratio_median": 0.7164325001321866,
+          "ci_lo": 0.7094002791528049,
+          "ci_hi": 0.720885194572876,
+          "views": 32,
+          "band_ratio_median": {
+            "0": 0.7065008167840477,
+            "1": 0.7167217673708179,
+            "2": 0.738591498690374
+          }
+        }
+      },
+      "quality": {
+        "full": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "full_lean": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "full_twin": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "const_inf": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "const_floor": {
+          "levels": {
+            "40": {
+              "hits": 43,
+              "views": 96,
+              "share": 0.4479166666666667,
+              "lo": 0.3523575930459819,
+              "hi": 0.5474836140225261
+            },
+            "35": {
+              "hits": 53,
+              "views": 96,
+              "share": 0.5520833333333334,
+              "lo": 0.4525163859774741,
+              "hi": 0.6476424069540183
+            },
+            "30": {
+              "hits": 66,
+              "views": 96,
+              "share": 0.6875,
+              "lo": 0.5890812009308731,
+              "hi": 0.7714904536224986
+            },
+            "25": {
+              "hits": 81,
+              "views": 96,
+              "share": 0.84375,
+              "lo": 0.7580851332547138,
+              "hi": 0.9029629000931343
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 24,
+              "views": 33,
+              "worst_db": 18.4574435
+            },
+            "1": {
+              "hits": 23,
+              "views": 32,
+              "worst_db": 22.1188513
+            },
+            "2": {
+              "hits": 19,
+              "views": 31,
+              "worst_db": 20.0091698
+            }
+          },
+          "worst_db": 18.4574435,
+          "median_db": 37.47201885,
+          "mean_db": 53.61200567812498,
+          "keys_removed_pct": 1.3779749334978941,
+          "splats_removed_pct": 1.5879823618019318,
+          "blends_removed_pct": 1.7387119351882974,
+          "part_lost_views": [
+            1001,
+            1003,
+            1004,
+            1005,
+            1006,
+            1008,
+            1010,
+            1011,
+            1013,
+            1014,
+            1015,
+            1019,
+            1020,
+            1025,
+            1026,
+            1027,
+            1029,
+            1030,
+            1031,
+            2006,
+            2007,
+            2010,
+            2011,
+            2016,
+            2018,
+            2019,
+            2021,
+            2022,
+            2025,
+            2032,
+            2036,
+            2038,
+            2041,
+            2050,
+            2056,
+            2062,
+            2063
+          ],
+          "part_lost_share": 0.3854166666666667,
+          "worst_region_share": 0.0908432007,
+          "worst_region_view": 2010,
+          "median_bad_pixel_share": 0.005739212035,
+          "worst_lost_coverage_share": 0.14017868
+        },
+        "const_p90": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "const_p75": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "const_p50": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "const_p25": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 200.0
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 200.0
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 200.0
+            }
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "mean_db": 200.0,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 0.0,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        },
+        "stop_t03": {
+          "levels": {
+            "40": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "35": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "30": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            },
+            "25": {
+              "hits": 96,
+              "views": 96,
+              "share": 1.0,
+              "lo": 0.9615244121423243,
+              "hi": 1.0
+            }
+          },
+          "band_level": {
+            "0": {
+              "hits": 33,
+              "views": 33,
+              "worst_db": 44.9549211
+            },
+            "1": {
+              "hits": 32,
+              "views": 32,
+              "worst_db": 44.749884
+            },
+            "2": {
+              "hits": 31,
+              "views": 31,
+              "worst_db": 44.1612442
+            }
+          },
+          "worst_db": 44.1612442,
+          "median_db": 46.17090495,
+          "mean_db": 46.17584085208333,
+          "keys_removed_pct": 0.0,
+          "splats_removed_pct": 0.0,
+          "blends_removed_pct": 36.780532734242065,
+          "part_lost_views": [],
+          "part_lost_share": 0.0,
+          "worst_region_share": 0.0,
+          "worst_region_view": 2063,
+          "median_bad_pixel_share": 0.0,
+          "worst_lost_coverage_share": 0.0
+        }
+      }
+    }
+  }
+}
