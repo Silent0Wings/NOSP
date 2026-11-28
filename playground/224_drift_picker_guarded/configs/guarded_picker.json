@@ -1,0 +1,355 @@
+{
+  "_comment": "Idea 224, the drift picker with a safety net (variant of ideas 217 and 221; plan .ignore/implementation/plan_224_drift_picker_guarded.md, owner pick decision 366). Fixed before any run. NOT RUN: the flow stops INCOMPLETE until the x224 tool is built and pinned (tool_sha256) and every empty pin below is filled by the main session. Change nothing here after the first full run.",
+  "_todo": "MAIN SESSION: after building build-variants/x224 (cpp/build_tool.bat) and running its --self-check, fill tool_sha256, and every empty string in pins (the x224 tool source and the guard files, see pins_note). Nothing else is empty.",
+  "gate_status": "BUILT, NOT RUN. Gate C with four legs (decision 358) on fresh held meshes; the safety net is the change (decision 366).",
+  "gate_text": "Idea 224 gate C with four legs (decision 358), unchanged from idea 221. On the held paths of the fresh held meshes, timed with features, inference and the safety net inside the number, worst of the three timed seed models: for every run, every leg must hold. Legs: (1) faster_than_growth: the picker's time over the growth rule's (growth:2.5) has median below 1 over meshes and its 95 % range upper end below 1; (2) below_engine_time: median over meshes below 1 against the engine rule; (3) tree_within_tolerance: the tree cost (SAH sum over the 400 frames) of the picker against the growth rule has median over meshes at most 1.0 % worse and no mesh more than 3.0 % worse; (4) aa_control_ok: the engine rule timed twice has ratio within 1.5 % of 1 and half-width at most 1.5 %. A failed A/A control ends the run INCOMPLETE.",
+  "gate_criteria": [
+    "faster_than_growth",
+    "below_engine_time",
+    "tree_within_tolerance",
+    "aa_control_ok"
+  ],
+  "gate_quantifier_phrase": "for every run",
+  "gate_option": "A (decision 358, as idea 221)",
+  "tool": "build-variants/x224/bin/nosp_x224_drift_picker.exe",
+  "tool_sha256": "961a4fd0c0df7acd91d0bd6b3bb431be64ceb1c23ba7898f83936b05b81b7bf1",
+  "tool_sha256_todo": "TODO (main session): pin the sha256 of the built x224 tool. Empty on purpose: the run stops INCOMPLETE until it is set.",
+  "idea217_picker_core": "playground/217_drift_node_picker/scripts/picker_core.py",
+  "idea217_config": "playground/217_drift_node_picker/configs/drift_picker.json",
+  "idea217_state": "playground/_output/217_drift_node_picker/full/state.json",
+  "idea217_count": "playground/_output/217_drift_node_picker/full/09_count/count.json",
+  "idea217_inference": "playground/_output/217_drift_node_picker/full/10_inference/inference.json",
+  "idea217_validation_motion": "playground/_output/217_drift_node_picker/full/03_motion/{mesh}/validation.bin",
+  "idea217_validation_motion_note": "Idea 217 validation paths (ids 116 to 123, 400 frames), read by path, not redrawn. Path i of the file is path id 116 + i.",
+  "idea217_models_root": "playground/_output/217_drift_node_picker/full/08_second_round/round2",
+  "r_star": 1.5,
+  "r_star_note": "Read from idea 217 record (count.json r_star). The calibration ceiling replay (idea 217 stage ceiling) is NOT redone.",
+  "tau": 2.5,
+  "tau_drift": 2.5,
+  "tau_drift_note": "Idea 217 record (count.json tau_drift). Only used for reporting.",
+  "safety_area_ratio": 6.0,
+  "max_root_depth": 4,
+  "frames": 400,
+  "frame_bins": [
+    [
+      1,
+      32
+    ],
+    [
+      33,
+      100
+    ],
+    [
+      101,
+      200
+    ],
+    [
+      201,
+      400
+    ]
+  ],
+  "aa_ratio_max": 0.015,
+  "aa_half_width_max": 0.015,
+  "reported_single_seed": "2024",
+  "tree_tolerance_median_pct": 1.0,
+  "tree_tolerance_mesh_pct": 3.0,
+  "pick_tolerance_median_pct": 0.5,
+  "pick_tolerance_mesh_pct": 1.5,
+  "motion_seed": 20261118,
+  "motion": {
+    "drift": {
+      "slab_share": 0.25,
+      "shift": 0.1,
+      "reference_frames": 32
+    }
+  },
+  "disk_margin": 1.2,
+  "calibration_meshes": {
+    "C1_T100k_1": {
+      "tree": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/C1_T100k_1/tree.bin",
+      "tree_sha256": "4296eecae1fd6fe523f67493935c49c4d4048600d10c40ef19791a86ac545c7d",
+      "groups": "playground/_output/205_growth_rule_five_percent/full/03_prepare/C1_T100k_1/groups.csv",
+      "groups_sha256": "2fd0710756c37dccdf9d92eeaadec3eed95985145a4fc38ffb9a69b092e7a590"
+    },
+    "C1_T100k_2": {
+      "tree": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/C1_T100k_2/tree.bin",
+      "tree_sha256": "d1cf9ead7d65827cd2789268212c0d415f7302c8aeb12b73d68883ba7aaaeb7c",
+      "groups": "playground/_output/205_growth_rule_five_percent/full/03_prepare/C1_T100k_2/groups.csv",
+      "groups_sha256": "89b534d93a23ab7b156635323992e7d328d345d515996a4579459178300018e3"
+    },
+    "C1_T100k_3": {
+      "tree": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/C1_T100k_3/tree.bin",
+      "tree_sha256": "18f6ddf937db80c4a172d2ae2ad36c8a9c8982f3af07f4e132867e380fe6ab18",
+      "groups": "playground/_output/205_growth_rule_five_percent/full/03_prepare/C1_T100k_3/groups.csv",
+      "groups_sha256": "69b033590920d4fb254f69381d5906cffaf6e03982b3ab9ced8970ee4c1837f8"
+    },
+    "C2_T100k_2": {
+      "tree": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/C2_T100k_2/tree.bin",
+      "tree_sha256": "b8d21279cb56b2ab3f40d33e9a9ecd4efca1ca06b923d39ac49f86104e64a64f",
+      "groups": "playground/_output/205_growth_rule_five_percent/full/03_prepare/C2_T100k_2/groups.csv",
+      "groups_sha256": "d97d387d62a94cd273984b32e6e3c3f998317fc01d43e252fd589b28b7ffa923"
+    },
+    "C2_T100k_3": {
+      "tree": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/C2_T100k_3/tree.bin",
+      "tree_sha256": "990ecf139c1a8197c5e1cf68ba99c09996f24f97f64d3c72f0ff378043789995",
+      "groups": "playground/_output/205_growth_rule_five_percent/full/03_prepare/C2_T100k_3/groups.csv",
+      "groups_sha256": "2d9eaa1bcc45ce103e78636d788c40192be56bb0fec36b3c4adc3cd13b6b64d6"
+    },
+    "C3_T100k_1": {
+      "tree": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/C3_T100k_1/tree.bin",
+      "tree_sha256": "7e9bfd5e20de99740f49cf2b91a62ffd100c286c7211ac7e95e40952290d5aa2",
+      "groups": "playground/_output/205_growth_rule_five_percent/full/03_prepare/C3_T100k_1/groups.csv",
+      "groups_sha256": "377e70327e264aee72a1eb0af6cc235c3312f223e94a040d9f67f6955f21366d"
+    },
+    "C3_T100k_2": {
+      "tree": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/C3_T100k_2/tree.bin",
+      "tree_sha256": "c61ba681f2270cba0bbdeb2dabf279b7f64c3323be48c64c36239349973d2bdc",
+      "groups": "playground/_output/205_growth_rule_five_percent/full/03_prepare/C3_T100k_2/groups.csv",
+      "groups_sha256": "81b36d05cbcec862e6f20d48d7d315e3497de90d6d7cb0b85bba58ea272fe548"
+    },
+    "C3_T100k_3": {
+      "tree": "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/C3_T100k_3/tree.bin",
+      "tree_sha256": "868a2065fd875f52a809630c981a23753cdfbdbc659584a108ad4e21073022bf",
+      "groups": "playground/_output/205_growth_rule_five_percent/full/03_prepare/C3_T100k_3/groups.csv",
+      "groups_sha256": "ee68163b534ca3bbb34e1b6e6570aab847a3adc9b93e01374c8abdeebe31f0c6"
+    }
+  },
+  "timing": {
+    "warmup": 3,
+    "repeats": 20,
+    "order_seed": 20261327,
+    "block_min_ns": 5000000,
+    "ci_level": 0.95,
+    "ci_resamples": 10000,
+    "ci_seed": 20261127,
+    "allow_battery": false
+  },
+  "idea217_reported_arm": {
+    "name": "idea217_rf_ratio_t2_d4",
+    "setting": "rf_ratio_t2_d4",
+    "tau": 0.6405165469845182
+  },
+  "pick_tolerance_note": "Idea 221's half tolerance on validation: tree at most 0.5 % worse at the median and 1.5 % on the worst mesh, on every one of the three timed seed models.",
+  "pick_path_max_pct": 10.0,
+  "pick_path_note": "The main session's guard, not the owner's gate: the worst single validation PATH of the picker must be at most 10 % worse than the growth rule's on that path (the failures on record are single paths; a per-mesh sum can hide them).",
+  "cost": {
+    "rebuild_us": 6.16,
+    "frame_us": 20.4,
+    "bench_paths": 2,
+    "bench_reps": 20,
+    "note": "rebuild_us and frame_us are idea 214 drift times, as in idea 217. A model's cost is its input build plus the model alone, from the tool's --infer-bench, for single-seed and vote arms alike."
+  },
+  "net": {
+    "margins": [
+      0.1,
+      0.25,
+      0.5
+    ],
+    "gaps": [
+      4,
+      16,
+      32
+    ],
+    "retries": 3,
+    "note": "The grid of the net, fixed before the run: M (poor when the cost after a rebuild is above (1 + M) times the cost before), K (frames to the retry), R = 3 retries at most. 9 settings. The pick is guard_core.pick_setting."
+  },
+  "gated_picker": {
+    "setting": "mlp_ratio_h8_k0",
+    "family": "mlp",
+    "tau": 0.4054651081081644,
+    "note": "Idea 221's cautious pick, fixed, no new pick of the picker (plan section 'Design of the net')."
+  },
+  "splits": {
+    "validation": {
+      "path_ids": [
+        116,
+        123
+      ],
+      "meshes": "calibration meshes (8)",
+      "paths_per_mesh": 8,
+      "note": "Idea 217 validation paths, read again for the threshold pick. The timed models were fitted on all calibration meshes, so these meshes were seen by them; that is why the pick uses the tolerance at half size."
+    },
+    "held": {
+      "path_ids": [
+        162,
+        177
+      ],
+      "meshes": "fresh held meshes (4 seeds x 3 groups = 12)",
+      "paths_per_mesh": 16,
+      "note": "New ids. Idea 217 used 104 to 145, idea 221 used 146 to 161 (its quick run 172 and 173)."
+    }
+  },
+  "mesh_sources": {
+    "calibration_count": 8,
+    "retired_mesh_seeds": [
+      20261931
+    ],
+    "idea217_held_and_spare_seeds": [
+      20261937,
+      20261932,
+      20261933,
+      20261934,
+      20261935,
+      20261936
+    ],
+    "held_fresh_merge_seeds": [
+      20262401,
+      20262402,
+      20262403,
+      20262404
+    ],
+    "held_spare_merge_seeds": [
+      20262405,
+      20262406
+    ],
+    "held_meshes_per_seed": 3,
+    "held_mesh_count": 12,
+    "held_note": "Fresh seeds, drawn with idea 205's own function as ideas 217 and 221 do; the source stage refuses any seed that appears in the configs of ideas 184, 194, 205, 214, 217 or 221, and the meshes stage refuses a mesh that is a member of idea 217's or 221's held meshes.",
+    "tri_lo": 80000,
+    "tri_hi": 130000,
+    "prepare_tool": "build-variants/x79/bin/nosp_x79_buckets.exe",
+    "prepare_tool_sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+    "idea221_held_and_spare_seeds": [
+      20262101,
+      20262102,
+      20262103,
+      20262104,
+      20262105,
+      20262106,
+      20262111
+    ]
+  },
+  "quick": {
+    "frames": 64,
+    "paths": 2,
+    "meshes": 2,
+    "repeats": 3,
+    "mesh_seed": 20262411,
+    "path_ids": {
+      "held": [
+        178,
+        179
+      ]
+    },
+    "settings": 1,
+    "note": "Wiring only: its own mesh seed and its own held path ids (178, 179, above 177). The count side reads idea 217's record (2 calibration meshes, first 2 validation paths, one (M, K) setting). Always INCOMPLETE by design."
+  },
+  "candidates": {
+    "settings": {
+      "mlp_ratio_h8_k0": {
+        "family": "mlp",
+        "target": "ratio",
+        "size": {
+          "hidden": 8,
+          "rounds": 0
+        },
+        "taus": [
+          0.0019255131483078003,
+          0.0031838715076446533,
+          0.004855808615684508,
+          0.007762712240219131,
+          0.024398010969161978,
+          0.20113568007946014,
+          0.4054651081081644,
+          0.6388971424102786,
+          0.8220109397172932
+        ],
+        "seed_files": {
+          "1337": "playground/_output/217_drift_node_picker/full/08_second_round/round2/mlp/mlp_ratio_h8_k0/seed1337.bin",
+          "2024": "playground/_output/217_drift_node_picker/full/08_second_round/round2/mlp/mlp_ratio_h8_k0/seed2024.bin",
+          "7": "playground/_output/217_drift_node_picker/full/08_second_round/round2/mlp/mlp_ratio_h8_k0/seed7.bin"
+        },
+        "seed_sha256": {
+          "1337": "97ead854ce2c3f4f903a12d8f789d5c661360c22eab396bd094a1300f7f881b7",
+          "2024": "45a945fc01e496a4267b2e2eac9906d7c021c6a694e5f9d46965a37e508f0d9f",
+          "7": "f5a10f61a15bbeb3d07149b1a8332275663159ba3daf6bdafbf0f151aa3aa87b"
+        }
+      },
+      "rf_ratio_t2_d4": {
+        "family": "rf",
+        "target": "ratio",
+        "size": {
+          "trees": 2,
+          "depth": 4
+        },
+        "taus": [
+          0.00015910282801365013,
+          0.0002424772197523898,
+          0.014937989447550861,
+          0.15078385990946575,
+          0.4054651081081644,
+          0.6405165469845182,
+          0.8380770964261983
+        ],
+        "seed_files": {
+          "1337": "playground/_output/217_drift_node_picker/full/08_second_round/round2/rf/rf_ratio_t2_d4/seed1337.bin",
+          "2024": "playground/_output/217_drift_node_picker/full/08_second_round/round2/rf/rf_ratio_t2_d4/seed2024.bin",
+          "7": "playground/_output/217_drift_node_picker/full/08_second_round/round2/rf/rf_ratio_t2_d4/seed7.bin"
+        },
+        "seed_sha256": {
+          "1337": "d22c1b41ce3ea0ed663a0fde2428c8596f75c6d5a10d1af589b019c672712247",
+          "2024": "21ff23c73996d392c57082d03500ff00639615b664a7c72459d781f080f03a78",
+          "7": "3538e69b7c7849fa0b51e52f19bc7cc364c3f60d6786fb0e58924ac346c269f6"
+        }
+      }
+    },
+    "note": "Only the gated mlp setting and idea 217's own rf setting are read. The graph network stays dropped."
+  },
+  "gate_arms_note": "Timed arms: baseline, baseline_twin, growth, picker_s<seed> (the gated arm: three seed models of mlp_ratio_h8_k0 with the picked net); reported only: nonet_s<seed> (the same models without the net), ref217_net (idea 217's rf_ratio_t2_d4 at 0.6405 with the picked net), growth_net (the growth rule with the picked net), perfect.",
+  "pins": {
+    "playground/_output/217_drift_node_picker/full/08_second_round/round2/rf/rf_ratio_t2_d4/seed1337.bin": "d22c1b41ce3ea0ed663a0fde2428c8596f75c6d5a10d1af589b019c672712247",
+    "playground/_output/217_drift_node_picker/full/08_second_round/round2/rf/rf_ratio_t2_d4/seed2024.bin": "21ff23c73996d392c57082d03500ff00639615b664a7c72459d781f080f03a78",
+    "playground/_output/217_drift_node_picker/full/08_second_round/round2/rf/rf_ratio_t2_d4/seed7.bin": "3538e69b7c7849fa0b51e52f19bc7cc364c3f60d6786fb0e58924ac346c269f6",
+    "playground/_output/217_drift_node_picker/full/08_second_round/round2/mlp/mlp_ratio_h8_k0/seed1337.bin": "97ead854ce2c3f4f903a12d8f789d5c661360c22eab396bd094a1300f7f881b7",
+    "playground/_output/217_drift_node_picker/full/08_second_round/round2/mlp/mlp_ratio_h8_k0/seed2024.bin": "45a945fc01e496a4267b2e2eac9906d7c021c6a694e5f9d46965a37e508f0d9f",
+    "playground/_output/217_drift_node_picker/full/08_second_round/round2/mlp/mlp_ratio_h8_k0/seed7.bin": "f5a10f61a15bbeb3d07149b1a8332275663159ba3daf6bdafbf0f151aa3aa87b",
+    "playground/217_drift_node_picker/scripts/picker_core.py": "42ea62e892a5ea9218371baa53a180eefa289d3085225d6859f7160074e0db02",
+    "playground/217_drift_node_picker/configs/drift_picker.json": "23403e7a4eba8c3d31e1b30ef5012246beffecb28193168d1648fb7c04c33db1",
+    "playground/_output/217_drift_node_picker/full/state.json": "2c1807016bf4717035ec0f0a3a511eb3695563d5404610758849dd8ec63b9349",
+    "playground/_output/217_drift_node_picker/full/09_count/count.json": "965d8b980e648bc7daf07362eb029d20de56423c41ba72978d39c2200845dd5d",
+    "playground/_output/217_drift_node_picker/full/10_inference/inference.json": "aea7026568d1772c73838142ce8ba00b7d8a49f7573d2a839e91439e62b2bd3e",
+    "playground/205_growth_rule_five_percent/scripts/run_flow.py": "30dfd6324dae959af71138cdfd6208fedfe99c8c02dfa5f1967dd4aabe5bd4b1",
+    "playground/205_growth_rule_five_percent/scripts/growth_core.py": "ef5db8c0cfe7bbf3ba81a4d357d76386ed8d58dfa8a8fb2f460de213bfd50b2b",
+    "playground/205_growth_rule_five_percent/configs/growth_rule.json": "c1ba54d23824c95b0c75152628f6557c747ee057a2dca4c8bdf85bd3b0284529",
+    "playground/221_drift_picker_cautious/scripts/run_flow.py": "83426b1b070f8a8ff719312bf9a91770339ae5df717c6748b599b214c57f7569",
+    "playground/221_drift_picker_cautious/scripts/cautious_core.py": "7ebc7c92b7f1f24f8949ace0857f72249873d1661dd4eee18e1a859b3e72fb98",
+    "playground/221_drift_picker_cautious/configs/cautious_picker.json": "9f98a025e5693932e1c8481eb616fcb917134c229db94997f2a49b74527e6cef",
+    "playground/224_drift_picker_guarded/cpp/src/nosp_x224_drift_picker.cpp": "bd87cf745a2530ef5e3468e8e78f918052326fb6dcd2ef3d0b1ad3f634f7b44c"
+  },
+  "pins_note": "sha256 of each file read by path. The model pins and the 217 and 205 pins are copied from idea 221's config. EMPTY (main session fills them): idea 221's flow, core and config (read by path) and the x224 tool source. tool_sha256 is the built exe. An empty pin stops the run INCOMPLETE.",
+  "estimate_note": "Minutes. Idea 221 measured: meshes 46 s, motion 5 s, count 1140 s for about 60 arm-threshold pairs, timing 713 s for 9 arms. Here the count is 9 settings x 3 models on 8 meshes (about 31 replayed arms per mesh), timing is about 12 arms. Count 12 min, timing 18 min. Each timeout is twice its estimate.",
+  "stage_limits": {
+    "source": {
+      "estimate_min": 1,
+      "timeout_s": 120
+    },
+    "meshes": {
+      "estimate_min": 2,
+      "timeout_s": 240
+    },
+    "motion": {
+      "estimate_min": 2,
+      "timeout_s": 240
+    },
+    "count": {
+      "estimate_min": 12,
+      "timeout_s": 1440
+    },
+    "inference": {
+      "estimate_min": 1,
+      "timeout_s": 120
+    },
+    "timing": {
+      "estimate_min": 18,
+      "timeout_s": 2160
+    },
+    "score": {
+      "estimate_min": 1,
+      "timeout_s": 120
+    },
+    "summary": {
+      "estimate_min": 1,
+      "timeout_s": 120
+    }
+  }
+}

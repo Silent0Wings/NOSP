@@ -255,6 +255,8 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [220_opacity_stop_real_scenes](#220_opacity_stop_real_scenes): The opacity stop timed on four real captured scenes: a pixel stops blending once it is 97 % opaque, no depth cut.
 - [221_drift_picker_cautious](#221_drift_picker_cautious): Cautious variant of the drift node picker: the threshold is picked on the timed models with half the tree tolerance, with a vote of the three seed models as an arm.
 - [222_sine_field_small_file](#222_sine_field_small_file): The 2 x 32 sine field as a small-file variant of winner 183: same frame time, a model file 345 times smaller
+- [223_shadow_rays_small_statues](#223_shadow_rays_small_statues): Shadow rays with the learned surface on statues up to about 1.1 million triangles, the size limit stated before the run.
+- [224_drift_picker_guarded](#224_drift_picker_guarded): The drift node picker with a safety net: every subtree rebuild is checked and a poor one is rebuilt again a few frames later.
 
 ## Ideas
 
@@ -11947,3 +11949,118 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\222_sine_field_smal
 - other ideas named in its code (may be a comment): `179_curved_occlusion_large_meshes`, `183_curved_occlusion_statues`, `190_curved_statues_turbo_confirm`, `204_sine_field_curved_occlusion`, `218_sine_field_timed`
 
 **Outputs:** `playground\_output\222_sine_field_small_file\quick\` (smoke run) and `playground\_output\222_sine_field_small_file\full\` (the verdict); numbered stage folders: `01_source`, `02_views`, `03_fresh`, `04_parity`, `05_timing`, `06_shots`, `07_gate`; each mode also has `verdict.json` and `state.json`
+
+## 223_shadow_rays_small_statues
+
+**Shadow rays with the learned surface on statues up to about 1.1 million triangles, the size limit stated before the run.**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\223_shadow_rays_small_statues\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-28T22:13:01+00:00
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\223_shadow_rays_small_statues\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\223_shadow_rays_small_statues\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\223_shadow_rays_small_statues\run_all.bat
+rem timed idea: the measured wrapper (hardware preflight, CPU load record)
+playground\run_measured.bat playground\223_shadow_rays_small_statues --quick
+playground\run_measured.bat playground\223_shadow_rays_small_statues
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\223_shadow_rays_small_statues\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\223_shadow_rays_small_statues -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [source_stage]: pins (reused files, idea 216's tool), the size limit, the fresh seeds against the used ones (216's too), the power plan, the renderer
+2. `train_new` [train_new_stage]: idea 179's six stages for lucy_1m and thai_statue_1m (GPU only, 3 seeds), then the sha256 of every file read later
+3. `tool` [_reused]: {?}
+4. `views` [_reused]: {?}
+5. `truth` [_reused]: {?}
+6. `verify` [_reused]: {?}
+7. `timing` [timing_stage]: TIMED: every arm per frame of 3 lights (on_range only, no far load), a fresh arm order every round; power plan before and after (timed: use run_measured)
+8. `profile` [_reused]: {?} (timed: use run_measured)
+9. `shots` [_reused]: {?}
+10. `quality` [_reused]: {?}
+11. `summary` [summary_stage]: summary.md and summary.json; the gate through ctx.decide_gate
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
+
+**Inputs:**
+- configs: `playground\223_shadow_rays_small_statues\configs\gate.yaml`, `playground\223_shadow_rays_small_statues\configs\small_statues.json`, `playground\223_shadow_rays_small_statues\configs\source_pins.json`
+- other ideas named in its code (may be a comment): `179_curved_occlusion_large_meshes`, `182_gpu_tracer_remeasure`, `183_curved_occlusion_statues`, `190_curved_statues_turbo_confirm`, `197_curved_surface_traversal_cutoff`, `204_sine_field_curved_occlusion`, `216_shadow_ray_surface_timed`
+
+**Outputs:** `playground\_output\223_shadow_rays_small_statues\quick\` (smoke run) and `playground\_output\223_shadow_rays_small_statues\full\` (the verdict); numbered stage folders: `01_source`, `02_train_new`, `03_tool`, `04_views`, `05_truth`, `06_verify`, `07_timing`, `08_profile`, `09_shots`, `10_quality`, `11_summary`; each mode also has `verdict.json` and `state.json`
+
+## 224_drift_picker_guarded
+
+**The drift node picker with a safety net: every subtree rebuild is checked and a poor one is rebuilt again a few frames later.**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\224_drift_picker_guarded\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-28T22:07:51+00:00
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem this idea's own C++ tool (builds into build-variants, not into build\bin)
+playground\224_drift_picker_guarded\cpp\build_tool.bat
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\224_drift_picker_guarded\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\224_drift_picker_guarded\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\224_drift_picker_guarded\run_all.bat
+rem timed idea: the measured wrapper (hardware preflight, CPU load record)
+playground\run_measured.bat playground\224_drift_picker_guarded --quick
+playground\run_measured.bat playground\224_drift_picker_guarded
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\224_drift_picker_guarded\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\224_drift_picker_guarded -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [_stage]: pins, the tool, the seeds and path ids (none used by ideas 217 or 221), the stage limits
+2. `meshes` [_stage]: fresh held meshes through idea 205's draw, check and preparation
+3. `motion` [_stage]: idea 214 drift paths for the fresh meshes (held ids 162 to 177)
+4. `count` [_stage]: the 9 (M, K) settings replayed on idea 217's validation meshes and paths; the pick rule (timed: use run_measured)
+5. `inference` [_stage]: CPU inference per call; GPU quoted from idea 217 (timed: use run_measured)
+6. `timing` [_stage]: the timed run on the held paths of the fresh meshes (timed: use run_measured)
+7. `score` [_stage]: medians, ranges, A/A, tree costs, worst paths, net counters, time by part into stats.json
+8. `summary` [_stage]: gate C with four legs (GateSpec), summary.md
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
+
+**Inputs:**
+- configs: `playground\224_drift_picker_guarded\configs\guarded_picker.json`
+- other ideas named in its code (may be a comment): `184_refit_or_rebuild_reset`, `194_growth_rule_small_meshes`, `205_growth_rule_five_percent`, `214_growth_rule_longer_motion`, `217_drift_node_picker`, `221_drift_picker_cautious`
+
+**Outputs:** `playground\_output\224_drift_picker_guarded\quick\` (smoke run) and `playground\_output\224_drift_picker_guarded\full\` (the verdict); numbered stage folders: `01_source`, `02_meshes`, `03_motion`, `04_count`, `05_inference`, `06_timing`, `07_score`, `08_summary`; each mode also has `verdict.json` and `state.json`
