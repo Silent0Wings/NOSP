@@ -277,9 +277,31 @@ def body_views(ctx: Context) -> Dict[str, Any]:
     dataset = fc.REPO / CFG["dataset"]["full"]
     if dataset.is_file():
         old = _dataset_directions(dataset)
-        smallest, med = CC.nearest_angles(fresh_dirs, old)  # every fresh view against every old view's direction
+        # Guard of the main session (2026-11-27, before any view was rendered): a fresh view whose direction is closer
+        # than the floor to one of idea 33's directions is DROPPED here (all its shells go, since they share the
+        # direction), the file is rewritten with new ids, and the count is reported. The floor itself is unchanged.
+        fd = np.asarray(fresh_dirs, np.float64); fd /= np.linalg.norm(fd, axis=1, keepdims=True)
+        od = np.asarray(old, np.float64); od /= np.linalg.norm(od, axis=1, keepdims=True)
+        near_deg = np.degrees(np.arccos(np.clip((fd @ od.T).max(axis=1), -1.0, 1.0)))
+        keep = near_deg >= floor
+        dropped = int((~keep).sum())
+        if dropped:
+            header = fresh.read_text(encoding="utf-8").splitlines()[0]
+            cols = header.split(",")
+            kept_rows = [r for r, k in zip(rows, keep) if k]
+            (ctx.stage_dir / "fresh_views_before_drop.csv").write_text(fresh.read_text(encoding="utf-8"), encoding="utf-8")
+            lines = [header]
+            for new_id, r in enumerate(kept_rows):
+                lines.append(",".join(str(new_id) if c == "view_id" else r[c] for c in cols))
+            fresh.write_text(chr(10).join(lines) + chr(10), encoding="utf-8")
+            rows = _read_rows(fresh)
+            fresh_dirs = [d for d, k in zip(fresh_dirs, keep) if k]
+            print(f"  views: {dropped} fresh views closer than {floor} degrees to an old direction were dropped; "
+                  f"{len(rows)} remain", flush=True)
+        smallest, med = CC.nearest_angles(fresh_dirs, old)  # every kept fresh view against every old view's direction
         nearest = {"smallest_deg": smallest, "median_deg": med, "old_directions": len(old), "floor_deg": floor,
                    "floor_ok": CC.angle_floor_ok(smallest, floor),
+                   "dropped_under_floor": dropped, "emitted": n_expected,
                    "note": "dataset pinned" if ctx.mode == "full" else "dataset read, not pinned in quick"}
         if ctx.mode == "full" and not nearest["floor_ok"]:
             raise fc.StepFailed(f"a fresh direction is {smallest:.4f} degrees from one of idea 33's directions; "
@@ -656,7 +678,9 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
         angle_line = (f"Fresh views against idea 33's directions ({nearest.get('old_directions')} old views; "
                       f"{nearest.get('note', '')}): smallest angle to the nearest old direction "
                       f"{_fmt(nearest['smallest_deg'], 3)} degrees, median {_fmt(nearest['median_deg'], 3)} degrees "
-                      f"(floor {float(CFG['fresh_views']['min_angle_deg']):g} degrees).")
+                      f"(floor {float(CFG['fresh_views']['min_angle_deg']):g} degrees). "
+                      f"{nearest.get('dropped_under_floor', 0)} of {nearest.get('emitted', '?')} emitted views were under "
+                      f"the floor and were dropped before any rendering (a guard of the main session).")
     aq = ctx.out.get("anchor_quality")
     if aq:
         rec_q = CFG["record_202"]["quality_const_d05"]

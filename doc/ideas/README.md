@@ -10,13 +10,13 @@ This index covers all 212 ideas. Project overview: [root README](../../README.md
 
 | Status | Ideas |
 |---|---|
-| PASS | 78 |
+| PASS | 79 |
 | FAIL | 92 |
 | INCOMPLETE | 19 |
-| NOT RUN | 18 |
+| NOT RUN | 17 |
 | NOT IMPLEMENTED | 5 |
 
-**0 of the 189 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 190 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -274,8 +274,8 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 21 | [_batched_cache_mixed_scenes](../../playground/213_batched_cache_mixed_scenes/README.md) | Winner 212's batched shared hide-mask cache timed on scenes with several different meshes (160 and 640 objects), with the two mixed-scene faults of decision 324 fixed. | **PASS** (2/2 units), [graduated](../../winning_ideas/213_batched_cache_mixed_scenes/GRADUATION.md) | not checked | [folder](../../playground/213_batched_cache_mixed_scenes/) | [plan](../../.ignore/implementation/plan_212_batched_cache_mean_frame.md) |
 | 20 | [_sine_field_curved_occlusion](../../playground/204_sine_field_curved_occlusion/README.md) | A count: a small sine-activated field (with a planar term) for the visible/hidden boundary of cells, against winner 183's field at equal wrongly hidden pixels. | **PASS** (4/5 units) | not checked | [folder](../../playground/204_sine_field_curved_occlusion/) | [plan](../../.ignore/implementation/plan_204_sine_field_curved_occlusion.md) |
 | 21 | [_growth_rule_longer_motion](../../playground/214_growth_rule_longer_motion/README.md) | A measurement: winner 205's growth rule against the engine rule and never rebuilding on longer motion (400 frames; drift that never returns, and cycles of growing amplitude). | **PASS** (1/1 units) | not checked | [folder](../../playground/214_growth_rule_longer_motion/) | [plan](../../.ignore/implementation/plan_214_growth_rule_longer_motion.md) |
-| 21 | [_constant_splat_cutoff_timed](../../playground/215_constant_splat_cutoff_timed/README.md) | A timed run of the splat pass with a plain constant depth cutoff against the full sort, on the CPU reference renderer. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/215_constant_splat_cutoff_timed/) | [plan](../../.ignore/implementation/plan_215_constant_splat_cutoff_timed.md) |
-| 21 | [_shadow_ray_surface_timed](../../playground/216_shadow_ray_surface_timed/README.md) | Any-hit shadow rays that use winner 183's learned surface from the light's side, timed on the GPU against plain shadow rays, with a shadow map as an extra arm. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/216_shadow_ray_surface_timed/) | [plan](../../.ignore/implementation/plan_216_shadow_ray_surface_timed.md) |
+| 21 | [_constant_splat_cutoff_timed](../../playground/215_constant_splat_cutoff_timed/README.md) | A timed run of the splat pass with a plain constant depth cutoff against the full sort, on the CPU reference renderer. | **PASS** (1/1 units) | not checked | [folder](../../playground/215_constant_splat_cutoff_timed/) | [plan](../../.ignore/implementation/plan_215_constant_splat_cutoff_timed.md) |
+| 21 | [_shadow_ray_surface_timed](../../playground/216_shadow_ray_surface_timed/README.md) | Any-hit shadow rays that use winner 183's learned surface from the light's side, timed on the GPU against plain shadow rays, with a shadow map as an extra arm. | Not run (smoke: ERROR) | not checked | [folder](../../playground/216_shadow_ray_surface_timed/) | [plan](../../.ignore/implementation/plan_216_shadow_ray_surface_timed.md) |
 | 21 | [_drift_node_picker](../../playground/217_drift_node_picker/README.md) | A learned per-node rebuild picker for drifting motion, against winner 205's growth rule and a plain threshold retuned for drift. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/217_drift_node_picker/) | [plan](../../.ignore/implementation/plan_217_drift_node_picker.md) |
 | 21 | [_sine_field_timed](../../playground/218_sine_field_timed/README.md) | Idea 204's sine field as a timed variant of winner 183's curved occlusion surface, with a fair wrong-pixel match on fresh views. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/218_sine_field_timed/) | [plan](../../.ignore/implementation/plan_218_sine_field_timed.md) |
 | 19 | [_shaped_velocity_aware_onion](../../playground/199_shaped_velocity_aware_onion/README.md) | A count: winner 180's cached visibility answers with a shaped validity region (6 measured reaches per cached point, leave hysteresis, a momentum lead), against the 2 degree zone, evenly widened zones and winner 180's own rule. | **PASS** (27/27 units) | not checked | [folder](../../playground/199_shaped_velocity_aware_onion/) | [plan](../../.ignore/implementation/plan_199_shaped_velocity_aware_onion.md) |
