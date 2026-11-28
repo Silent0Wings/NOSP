@@ -10,13 +10,13 @@ This index covers all 216 ideas. Project overview: [root README](../../README.md
 
 | Status | Ideas |
 |---|---|
-| PASS | 79 |
+| PASS | 80 |
 | FAIL | 96 |
 | INCOMPLETE | 19 |
-| NOT RUN | 17 |
+| NOT RUN | 16 |
 | NOT IMPLEMENTED | 5 |
 
-**0 of the 194 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 195 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -276,7 +276,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 21 | [_growth_rule_longer_motion](../../playground/214_growth_rule_longer_motion/README.md) | A measurement: winner 205's growth rule against the engine rule and never rebuilding on longer motion (400 frames; drift that never returns, and cycles of growing amplitude). | **PASS** (1/1 units) | not checked | [folder](../../playground/214_growth_rule_longer_motion/) | [plan](../../.ignore/implementation/plan_214_growth_rule_longer_motion.md) |
 | 21 | [_constant_splat_cutoff_timed](../../playground/215_constant_splat_cutoff_timed/README.md) | A timed run of the splat pass with a plain constant depth cutoff against the full sort, on the CPU reference renderer. | **PASS** (1/1 units) | not checked | [folder](../../playground/215_constant_splat_cutoff_timed/) | [plan](../../.ignore/implementation/plan_215_constant_splat_cutoff_timed.md) |
 | 21 | [_constant_splat_cutoff_real_scenes](../../playground/219_constant_splat_cutoff_real_scenes/README.md) | Idea 215's constant splat cutoff timed on four real captured scenes (0.9 to 3.1 million splats), with a reader for their .ksplat files. | **FAIL** (0/4 units) | not checked | [folder](../../playground/219_constant_splat_cutoff_real_scenes/) | [plan](../../.ignore/implementation/plan_219_constant_splat_cutoff_real_scenes.md) |
-| 22 | [_opacity_stop_real_scenes](../../playground/220_opacity_stop_real_scenes/README.md) | The opacity stop timed on four real captured scenes: a pixel stops blending once it is 97 % opaque, no depth cut. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/220_opacity_stop_real_scenes/) | [plan](../../.ignore/implementation/plan_220_opacity_stop_real_scenes.md) |
+| 22 | [_opacity_stop_real_scenes](../../playground/220_opacity_stop_real_scenes/README.md) | The opacity stop timed on four real captured scenes: a pixel stops blending once it is 97 % opaque, no depth cut. | **PASS** (4/4 units), [graduated](../../winning_ideas/220_opacity_stop_real_scenes/GRADUATION.md) | not checked | [folder](../../playground/220_opacity_stop_real_scenes/) | [plan](../../.ignore/implementation/plan_220_opacity_stop_real_scenes.md) |
 | 22 | [_drift_picker_cautious](../../playground/221_drift_picker_cautious/README.md) | Cautious variant of the drift node picker: the threshold is picked on the timed models with half the tree tolerance, with a vote of the three seed models as an arm. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/221_drift_picker_cautious/) | [plan](../../.ignore/implementation/plan_221_drift_picker_cautious.md) |
 | 22 | [_sine_field_small_file](../../playground/222_sine_field_small_file/README.md) | The 2 x 32 sine field as a small-file variant of winner 183: same frame time, a model file 345 times smaller | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/222_sine_field_small_file/) | [plan](../../.ignore/implementation/plan_222_sine_field_small_file.md) |
 | 21 | [_shadow_ray_surface_timed](../../playground/216_shadow_ray_surface_timed/README.md) | Any-hit shadow rays that use winner 183's learned surface from the light's side, timed on the GPU against plain shadow rays, with a shadow map as an extra arm. | **FAIL** (3/5 units) | not checked | [folder](../../playground/216_shadow_ray_surface_timed/) | [plan](../../.ignore/implementation/plan_216_shadow_ray_surface_timed.md) |

@@ -4853,7 +4853,7 @@
     "219_constant_splat_cutoff_real_scenes"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_220_opacity_stop_real_scenes.md"
    ],

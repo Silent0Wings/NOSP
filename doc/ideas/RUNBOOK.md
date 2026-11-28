@@ -11793,11 +11793,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\219_constant_splat_
 
 **The opacity stop timed on four real captured scenes: a pixel stops blending once it is 97 % opaque, no depth cut.**
 
-- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
-- **Graduated:** no (not graduated)
-- **Folder:** `playground\220_opacity_stop_real_scenes\`
+- **Verdict:** PASS (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** `winning_ideas\220_opacity_stop_real_scenes\` (frozen copy)
+- **Folder:** `playground\220_opacity_stop_real_scenes\`; frozen copy `winning_ideas\220_opacity_stop_real_scenes\` (never run or built there)
 - **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-28T15:12:03+00:00
-- **Last full run:** not recorded
+- **Last full run:** PASS (exit 0), finished 2026-11-28T20:07:21+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):
@@ -11901,7 +11901,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\221_drift_picker_ca
 - **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\222_sine_field_small_file\`
-- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-28T18:01:49+00:00
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-28T18:46:39+00:00
 - **Last full run:** not recorded
 - **Time (from run_all.bat's header):** not recorded
 

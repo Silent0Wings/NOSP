@@ -1,0 +1,17 @@
+# Graduation record: 220_opacity_stop_real_scenes
+
+- **Graduated:** 2026-11-28, from commit `5210b7085989d6b40364a0daff712f90451e12e6`
+- **Verdict:** PASS 4/4, full run finished 2026-11-28T20:07:21+00:00
+- **verdict.json sha256:** `0fe266c7247df598ba5d6309b951616ea59b3886121b370f53ae885099420219`
+- **Integrity at graduation:** REVIEW: stage-dirs-match-flow: 2 stage folder(s) match no stage of the current flow (full/reports, quick/reports); stale output of an older flow, delete by hand
+- **Not copied:** `02_views/`, `03_quality_bonsai/`, `04_quality_truck/`, `05_quality_garden/`, `06_quality_stump/` of the full run (936 files); they stay in `playground/_output/220_opacity_stop_real_scenes/full/` on the machine that ran it, their sha256 are in `SKIPPED.sha256`
+- **Evidence:** Full run 2026-11-28, PASS 4 of 4 real scenes on the owner's gate (decision 358): the opacity stop at 0.03 is 25.46 / 32.25 / 30.40 / 28.61 % faster than the full sort on bonsai, truck, garden, stump (95 % range ends 0.7486 / 0.6898 / 0.7061 / 0.7220), with 96 of 96 fresh judged views per scene at 35 dB or more (worst 37.00 dB); controls 0.9987 to 1.0017. A known renderer knob, measured and gated here; CPU reference renderer only. After the run the launcher got its missing-flow branch (exit 3 through the shared stub), which the integrity check requires; the flow, config and result are unchanged.
+- **Runs with:** `playground/219_constant_splat_cutoff_real_scenes/` (tools or outputs this idea reads; they stay in playground/)
+
+**Gate:** Idea 220 validity and gate (owner's picks, decision 358). Validity lines first (a broken line is INCOMPLETE or ERROR, never a FAIL of the idea): the scene files and the tool match their pins; the decode hashes equal idea 219's confirmed ones; the new view lists are the ones this run wrote, and every new view is at least 2 degrees from every view idea 219 used; every render succeeded with no tile key overflow; the engine's own Render matches the timed copy on every judged view for every arm the engine can draw; full_twin's picture equals full's exactly; every stop arm is at its guaranteed floor or above on every judged view; every judged view is rendered for every arm, with the view counts complete; every timed frame succeeded and its tile keys equal the quality pass of the same view and arm; the power plan reads Turbo before and after each timed stage; full_twin's time is within 1.5 % of full's. Gate, deciding: the gated arm stop_t03 is faster than the full sort in every scene (the median per-view frame time ratio below 1 AND the upper end of its 95 % bootstrap range over views below 1) AND every one of the 96 judged views of every scene is at 35 dB or more. 512 x 512, 32 timed and 64 quality-only views per scene. A PASS is a winner.
+
+**Detail:** every scene must satisfy median_ratio_below_1 == 1 and ci_upper_below_1 == 1 and all_views_at_level == 1: 4/4 pass; gated arm stop_t03; see summary.md
+
+## This is a frozen record
+
+`winning_ideas/220_opacity_stop_real_scenes/` and `winning_ideas/_output/220_opacity_stop_real_scenes/full/` are byte copies of `playground/220_opacity_stop_real_scenes/` and `playground/_output/220_opacity_stop_real_scenes/full/` at graduation. Paths inside `state.json` and `verdict.json` still point at `playground/`, where the run happened. Nothing here is built or run: re-run the idea from `playground/220_opacity_stop_real_scenes/run_all.bat`. `MANIFEST.sha256` lists the sha256 of every copied file, and `tests/lint/test_winning_ideas.py` fails if one changes.

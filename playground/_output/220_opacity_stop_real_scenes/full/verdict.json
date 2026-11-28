@@ -1,0 +1,228 @@
+{
+  "idea": "220_opacity_stop_real_scenes",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "Idea 220 validity and gate (owner's picks, decision 358). Validity lines first (a broken line is INCOMPLETE or ERROR, never a FAIL of the idea): the scene files and the tool match their pins; the decode hashes equal idea 219's confirmed ones; the new view lists are the ones this run wrote, and every new view is at least 2 degrees from every view idea 219 used; every render succeeded with no tile key overflow; the engine's own Render matches the timed copy on every judged view for every arm the engine can draw; full_twin's picture equals full's exactly; every stop arm is at its guaranteed floor or above on every judged view; every judged view is rendered for every arm, with the view counts complete; every timed frame succeeded and its tile keys equal the quality pass of the same view and arm; the power plan reads Turbo before and after each timed stage; full_twin's time is within 1.5 % of full's. Gate, deciding: the gated arm stop_t03 is faster than the full sort in every scene (the median per-view frame time ratio below 1 AND the upper end of its 95 % bootstrap range over views below 1) AND every one of the 96 judged views of every scene is at 35 dB or more. 512 x 512, 32 timed and 64 quality-only views per scene. A PASS is a winner.",
+  "passed": 4,
+  "total": 4,
+  "key_metrics": {
+    "quality_rows_bonsai": 672.0,
+    "quality_rows_truck": 672.0,
+    "quality_rows_garden": 672.0,
+    "quality_rows_stump": 672.0,
+    "median_ratio_bonsai": 0.7453903665928298,
+    "median_ratio_truck": 0.6775392650176559,
+    "median_ratio_garden": 0.6960246028691176,
+    "median_ratio_stump": 0.7138555807672899
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\220_opacity_stop_real_scenes\\full\\reports\\summary.md",
+  "detail": "every scene must satisfy median_ratio_below_1 == 1 and ci_upper_below_1 == 1 and all_views_at_level == 1: 4/4 pass; gated arm stop_t03; see summary.md",
+  "finished_utc": "2026-11-28T20:07:21+00:00",
+  "provenance": {
+    "flow_sha256": "9cd659051c33d12bbb468ac592d3038cfe42cd32e04d851533bd18386922a221",
+    "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "5a1cdf4315d74f16e01ea8e66a2b41f7bdf8f3461722e134c1ea020a6c16de30",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "power_guard.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "5210b7085989d6b40364a0daff712f90451e12e6",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x219/bin/nosp_x219_splat_scenes.exe",
+        "sha256": "f68d86375572e1b132c3e03f46d5d886fcf542d2ad74c6269537316660166958",
+        "stage": "views"
+      },
+      {
+        "path": "build-variants/x219/bin/nosp_x219_splat_scenes.exe",
+        "sha256": "f68d86375572e1b132c3e03f46d5d886fcf542d2ad74c6269537316660166958",
+        "stage": "quality_bonsai"
+      },
+      {
+        "path": "build-variants/x219/bin/nosp_x219_splat_scenes.exe",
+        "sha256": "f68d86375572e1b132c3e03f46d5d886fcf542d2ad74c6269537316660166958",
+        "stage": "quality_truck"
+      },
+      {
+        "path": "build-variants/x219/bin/nosp_x219_splat_scenes.exe",
+        "sha256": "f68d86375572e1b132c3e03f46d5d886fcf542d2ad74c6269537316660166958",
+        "stage": "quality_garden"
+      },
+      {
+        "path": "build-variants/x219/bin/nosp_x219_splat_scenes.exe",
+        "sha256": "f68d86375572e1b132c3e03f46d5d886fcf542d2ad74c6269537316660166958",
+        "stage": "quality_stump"
+      },
+      {
+        "path": "build-variants/x219/bin/nosp_x219_splat_scenes.exe",
+        "sha256": "f68d86375572e1b132c3e03f46d5d886fcf542d2ad74c6269537316660166958",
+        "stage": "time_bonsai"
+      },
+      {
+        "path": "build-variants/x219/bin/nosp_x219_splat_scenes.exe",
+        "sha256": "f68d86375572e1b132c3e03f46d5d886fcf542d2ad74c6269537316660166958",
+        "stage": "time_truck"
+      },
+      {
+        "path": "build-variants/x219/bin/nosp_x219_splat_scenes.exe",
+        "sha256": "f68d86375572e1b132c3e03f46d5d886fcf542d2ad74c6269537316660166958",
+        "stage": "time_garden"
+      },
+      {
+        "path": "build-variants/x219/bin/nosp_x219_splat_scenes.exe",
+        "sha256": "f68d86375572e1b132c3e03f46d5d886fcf542d2ad74c6269537316660166958",
+        "stage": "time_stump"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "df63100ede370a3d618d7da9416c5ab7bdf595cff2f7f728bd7d4cbd1cfdfec2",
+        "resume_sha256": "4f6f01c42b3371b3d17cbbd4f02ad5ce1414b4ca3eff60be7d878929f70ab0db",
+        "finished_utc": "2026-11-28T18:31:37+00:00"
+      },
+      {
+        "name": "views",
+        "status": "ran",
+        "code_sha256": "df63100ede370a3d618d7da9416c5ab7bdf595cff2f7f728bd7d4cbd1cfdfec2",
+        "resume_sha256": "4f6f01c42b3371b3d17cbbd4f02ad5ce1414b4ca3eff60be7d878929f70ab0db",
+        "finished_utc": "2026-11-28T18:34:33+00:00"
+      },
+      {
+        "name": "quality_bonsai",
+        "status": "ran",
+        "code_sha256": "df63100ede370a3d618d7da9416c5ab7bdf595cff2f7f728bd7d4cbd1cfdfec2",
+        "resume_sha256": "4f6f01c42b3371b3d17cbbd4f02ad5ce1414b4ca3eff60be7d878929f70ab0db",
+        "finished_utc": "2026-11-28T18:43:48+00:00"
+      },
+      {
+        "name": "quality_truck",
+        "status": "ran",
+        "code_sha256": "df63100ede370a3d618d7da9416c5ab7bdf595cff2f7f728bd7d4cbd1cfdfec2",
+        "resume_sha256": "4f6f01c42b3371b3d17cbbd4f02ad5ce1414b4ca3eff60be7d878929f70ab0db",
+        "finished_utc": "2026-11-28T18:52:59+00:00"
+      },
+      {
+        "name": "quality_garden",
+        "status": "ran",
+        "code_sha256": "df63100ede370a3d618d7da9416c5ab7bdf595cff2f7f728bd7d4cbd1cfdfec2",
+        "resume_sha256": "4f6f01c42b3371b3d17cbbd4f02ad5ce1414b4ca3eff60be7d878929f70ab0db",
+        "finished_utc": "2026-11-28T19:10:51+00:00"
+      },
+      {
+        "name": "quality_stump",
+        "status": "ran",
+        "code_sha256": "df63100ede370a3d618d7da9416c5ab7bdf595cff2f7f728bd7d4cbd1cfdfec2",
+        "resume_sha256": "4f6f01c42b3371b3d17cbbd4f02ad5ce1414b4ca3eff60be7d878929f70ab0db",
+        "finished_utc": "2026-11-28T19:23:34+00:00"
+      },
+      {
+        "name": "time_bonsai",
+        "status": "ran",
+        "code_sha256": "df63100ede370a3d618d7da9416c5ab7bdf595cff2f7f728bd7d4cbd1cfdfec2",
+        "resume_sha256": "4f6f01c42b3371b3d17cbbd4f02ad5ce1414b4ca3eff60be7d878929f70ab0db",
+        "finished_utc": "2026-11-28T19:31:47+00:00"
+      },
+      {
+        "name": "time_truck",
+        "status": "ran",
+        "code_sha256": "df63100ede370a3d618d7da9416c5ab7bdf595cff2f7f728bd7d4cbd1cfdfec2",
+        "resume_sha256": "4f6f01c42b3371b3d17cbbd4f02ad5ce1414b4ca3eff60be7d878929f70ab0db",
+        "finished_utc": "2026-11-28T19:40:01+00:00"
+      },
+      {
+        "name": "time_garden",
+        "status": "ran",
+        "code_sha256": "df63100ede370a3d618d7da9416c5ab7bdf595cff2f7f728bd7d4cbd1cfdfec2",
+        "resume_sha256": "4f6f01c42b3371b3d17cbbd4f02ad5ce1414b4ca3eff60be7d878929f70ab0db",
+        "finished_utc": "2026-11-28T19:56:04+00:00"
+      },
+      {
+        "name": "time_stump",
+        "status": "ran",
+        "code_sha256": "df63100ede370a3d618d7da9416c5ab7bdf595cff2f7f728bd7d4cbd1cfdfec2",
+        "resume_sha256": "4f6f01c42b3371b3d17cbbd4f02ad5ce1414b4ca3eff60be7d878929f70ab0db",
+        "finished_utc": "2026-11-28T20:07:11+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "df63100ede370a3d618d7da9416c5ab7bdf595cff2f7f728bd7d4cbd1cfdfec2",
+        "resume_sha256": "4f6f01c42b3371b3d17cbbd4f02ad5ce1414b4ca3eff60be7d878929f70ab0db",
+        "finished_utc": "2026-11-28T20:07:11+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "scene",
+      "criteria": [
+        {
+          "metric": "median_ratio_below_1",
+          "op": "==",
+          "threshold": 1
+        },
+        {
+          "metric": "ci_upper_below_1",
+          "op": "==",
+          "threshold": 1
+        },
+        {
+          "metric": "all_views_at_level",
+          "op": "==",
+          "threshold": 1
+        }
+      ],
+      "quantifier_phrase": "in every scene",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 4,
+      "baseline": "the full sort at the engine's own stop level (0.0001), timed on the same views of the same scene",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "decision 358; one fixed stop level (0.03) for all four scenes, not tuned per scene; the quality level is 35 dB on every one of the 96 judged views (32 timed plus 64 quality-only, all new); the time leg is the median and the 95 % bootstrap range of the per-view ratio stop_t03 / full; the other four stop arms (0.01, 0.02, 0.05, 0.10) are reported only; lost parts are reported only; no tuning stage, no fallback, no per-scene choice.",
+      "describe": "every scene: median_ratio_below_1 == 1 and ci_upper_below_1 == 1 and all_views_at_level == 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}
