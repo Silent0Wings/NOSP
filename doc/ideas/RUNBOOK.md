@@ -11842,11 +11842,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\220_opacity_stop_re
 
 **Cautious variant of the drift node picker: the threshold is picked on the timed models with half the tree tolerance, with a vote of the three seed models as an arm.**
 
-- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Verdict:** FAIL (lineage.json, from the full run). Family: Occlusion and culling.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\221_drift_picker_cautious\`
 - **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-28T15:28:00+00:00
-- **Last full run:** not recorded
+- **Last full run:** FAIL (exit 4), finished 2026-11-28T20:47:11+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):

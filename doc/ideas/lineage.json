@@ -4873,7 +4873,7 @@
     "217_drift_node_picker"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "FAIL",
    "plans": [
     "plan_221_drift_picker_cautious.md"
    ],
@@ -6573,7 +6573,7 @@
   }
  ],
  "fail_class_counts": {
-  "failed": 115,
+  "failed": 116,
   "by_class": {
    "idea": 14,
    "model": 5,
@@ -6582,6 +6582,6 @@
    "gate_rule": 1,
    "invalid": 0
   },
-  "unclassified": 89
+  "unclassified": 90
  }
 }
