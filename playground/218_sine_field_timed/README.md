@@ -72,7 +72,7 @@ plan are conditions: if one fails the run is INCOMPLETE and nothing is claimed.
   are at most the atlas's (`scripts/match_core.py`, found by bisection).
 - Fresh-view check on Q and T together: the median at most the atlas's plus 0.05 points, the 95th percentile at most
   plus 0.25 points. Reported, not deciding.
-- Seeds: M `202621810 + k`, Q `202621820 + k`, T `202621860 + k` (changed 2026-11-28 before any label was read: one armadillo view of the first seed lay on a view of winner 183); round order `202621840 + seed index`; bootstrap
+- Seeds: M `202621870 + k` (changed 2026-11-28 before any full-run label was read: one happy_buddha view lay on a view of winner 183), Q `202621820 + k`, T `202621860 + k` (changed 2026-11-28 before any label was read: one armadillo view of the first seed lay on a view of winner 183); round order `202621840 + seed index`; bootstrap
   `202621850`. The source stage checks them against every seed in the configs of ideas 179, 183, 190 and 204. The views
   stage stops if a new view lies within 0.05 degrees of a view of winner 183 or of another new set.
 
