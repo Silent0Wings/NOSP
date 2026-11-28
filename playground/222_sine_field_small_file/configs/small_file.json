@@ -1,0 +1,119 @@
+{
+  "_about": "Idea 222 settings: the small sine field (idea 218's 2 x 32 networks) as a small-file variant of winner 183, timed in winner 183's frame. Fixed before the first run. Plan: .ignore/implementation/plan_222_sine_field_small_file.md; owner's pick decision 360 (2026-11-28). Nothing is trained here.",
+  "status": "Built 2026-11-28, NOT RUN. No pin set, tool not pinned.",
+  "meshes": ["armadillo", "happy_buddha", "lucy_2m5", "thai_statue_2m5", "dragon_res1"],
+  "seeds": [1337, 2024, 7],
+  "quick": {
+    "meshes": ["armadillo", "dragon_res1"], "seeds": [1337],
+    "quality_views": 32, "timed_views": 12, "warmup": 2, "repeats": 3, "shots_views": 2, "parity_views": 2,
+    "_note": "wiring only; always ends INCOMPLETE, never a result"
+  },
+
+  "idea218": {
+    "flow": "playground/218_sine_field_timed/scripts/run_flow.py",
+    "config": "playground/218_sine_field_timed/configs/timed.json",
+    "views_dir": "playground/_output/218_sine_field_timed/full/02_views_small/views",
+    "match_dir": "playground/_output/218_sine_field_timed/full/06_match_small",
+    "models_dir": "playground/_output/218_sine_field_timed/full/08_export_small/models",
+    "networks_root": "playground/_output/218_sine_field_timed/small_networks",
+    "_note": "All read only and pinned in configs/pins.json. The thresholds are idea 218's, set on its match views. The model files are idea 218's exports (threshold inside the file); they are not exported again."
+  },
+  "parent_183": "playground/_output/183_curved_occlusion_statues/full",
+  "pins": "configs/pins.json",
+  "hidden": 32,
+  "mesh_files": {"armadillo": "external/3d/stanford/converted/armadillo.obj.txt", "happy_buddha": "external/3d/stanford/converted/happy_buddha.obj.txt", "lucy_2m5": "external/3d/stanford/converted/lucy_2m5.obj.txt", "thai_statue_2m5": "external/3d/stanford/converted/thai_statue_2m5.obj.txt", "dragon_res1": "external/3d/dragon_res1.obj.txt"},
+  "tool": "build-variants/x218/bin/nosp_x218_sine_field.exe",
+  "tool_sha256": "0d12392de4f4350df9d03eb8372515d3e3eda736f5bafb71604a64c46e09e539",
+  "_todo": "TODO (main session): (1) set tool_sha256 to the sha256 of idea 218's built tool (build-variants/x218/bin/nosp_x218_sine_field.exe, read only, called by path); (2) fill every empty value in configs/pins.json (idea 218 views 15, match files 15, model files 15, sine.npz 15, meta.json 15); (3) scan the new view seeds (views.seed_base, round_order_seed_base, bootstrap_seed) offline for collisions with every earlier idea and replace them here if one collides. The flow stops INCOMPLETE while a pin is empty.",
+  "renderer_required": "RTX 3080",
+  "power_plan_required": "Turbo",
+
+  "earlier_seed_sources": [
+    {"idea": 179, "file": "playground/179_curved_occlusion_large_meshes/configs/field.yaml"},
+    {"idea": 179, "file": "playground/179_curved_occlusion_large_meshes/configs/gate.yaml"},
+    {"idea": 183, "file": "playground/183_curved_occlusion_statues/configs/timed.json"},
+    {"idea": 183, "file": "playground/183_curved_occlusion_statues/configs/statues.yaml"},
+    {"idea": 190, "file": "playground/190_curved_statues_turbo_confirm/configs/retime.json"},
+    {"idea": 190, "file": "playground/190_curved_statues_turbo_confirm/configs/gate.yaml"},
+    {"idea": 204, "file": "playground/204_sine_field_curved_occlusion/configs/sine.json"}
+  ],
+  "_earlier_seed_note": "Checked as idea 218 checks them (a wide superset of the numbers those ideas could have fed a generator). Idea 218's own seeds are checked exactly (its used_view_seeds, all three view sets, its round-order and bootstrap seeds).",
+
+  "views": {
+    "shells_units": [3.0, 6.0, 12.0],
+    "fovy": 45.0,
+    "quality_views": 256,
+    "timed_views": 108,
+    "seed_base": {"quality": 202622220, "timed": 202622260},
+    "_seed_note": "plus the statue index k (0 to 4); idea 179's generator adds the shell index (0 to 2). First candidates: the main session scans them offline for collisions before the full run.",
+    "round_order_seed_base": 202622240,
+    "bootstrap_seed": 202622250,
+    "collision_deg": 0.05,
+    "collision_log_distance": 0.05
+  },
+
+  "match": {"holds_median_tol_pts": 0.05, "holds_p95_tol_pts": 0.25, "_note": "idea 218's fresh-view check, reported only; the thresholds come from idea 218's match files"},
+  "parity": {"views": 8, "max_abs_score": 0.001, "max_differing_cells_share": 0.001, "tau_tolerance": 1.0e-5},
+
+  "tool_args": {
+    "cluster": 64, "width": 1024, "height": 1024, "zone_deg": 2.0, "shells_per_octave": 2.0, "score_pass": "vertex",
+    "frames": 64, "path_amp_deg": 4.0, "warmup": 5, "repeats": 20, "stats_stride": 16
+  },
+
+  "arms": [
+    {"name": "whole", "kind": "whole", "file": null, "seeds": "all", "role": "baseline of winner 183: the whole statue, one draw"},
+    {"name": "whole_b", "kind": "whole", "file": null, "seeds": "all", "role": "A/A twin of whole"},
+    {"name": "field", "kind": "field", "file": "atlas", "seeds": "all", "role": "the parent: winner 183's atlas, its file and threshold unchanged"},
+    {"name": "field_b", "kind": "field", "file": "atlas", "seeds": "all", "role": "A/A twin of field"},
+    {"name": "sine", "kind": "sine", "file": "sine", "seeds": "all", "role": "gated: idea 218's 2 x 32 network file"}
+  ],
+  "gated_arms": ["sine", "field"],
+  "aa_pairs": [
+    {"twin": "whole_b", "base": "whole", "max_error": 0.0025, "max_halfwidth": 0.005, "note": "as winner 183 and idea 218: idea 179's aa_check"},
+    {"twin": "field_b", "base": "field", "max_error": 0.015, "max_halfwidth": null, "note": "the parent arm's twin, within 1.5 %"}
+  ],
+  "dropped_arms": ["exact", "stored_mask_wide", "field_nocache", "sine_nocache"],
+  "shot_arms": ["whole", "field", "sine"],
+  "shots_views": 3,
+  "statistics": {"bootstrap_resamples": 2000, "upper_limit": 1.015},
+
+  "gate": {
+    "text": "at least 4 of the 5 statues: on the fresh views, worst seed, the small sine field (idea 218's 2 x 32 network file), timed in winner 183's frame (idea 218's tool, shuffled rounds, GPU timer, the network scored on the GPU inside the frame), is faster or equal to winner 183's atlas field, with the sine / field frame-time ratio at most 1.015 (its 95 % bootstrap upper end too), is faster than the whole statue's draw, with the sine / whole ratio below 1 (its upper end too), and its model file is smaller in bytes than the atlas file; skipped triangles, the wrong-pixel match and wrongly hidden cells are reported and never decide",
+    "phrase": "at least 4 of the 5 statues",
+    "quantifier": "at_least",
+    "at_least": 4,
+    "of": 5,
+    "unit": "statue",
+    "criteria": [
+      {"metric": "ratio_median", "op": "<=", "threshold": 1.015},
+      {"metric": "ratio_upper", "op": "<=", "threshold": 1.015},
+      {"metric": "whole_ratio_median", "op": "<", "threshold": 1.0},
+      {"metric": "whole_ratio_upper", "op": "<", "threshold": 1.0},
+      {"metric": "file_ratio", "op": "<", "threshold": 1.0}
+    ],
+    "min_views_full": 108,
+    "min_seeds_full": 3,
+    "gate_status": "OWNER PICK (decision 360, 2026-11-28): the faster-or-equal gate of a variant that adds a benefit its parent lacks (the small file)",
+    "file_ratio_meaning": "sine model file bytes over atlas file bytes, per seed; the worst seed is the largest. Below 1 means smaller."
+  },
+
+  "stage_limits": {
+    "source": {"estimate_seconds": 60, "timeout_seconds": 120},
+    "views": {"estimate_seconds": 120, "timeout_seconds": 240},
+    "fresh": {"estimate_seconds": 60, "timeout_seconds": 120},
+    "parity": {"estimate_seconds": 60, "timeout_seconds": 120},
+    "timing": {"estimate_seconds": 2100, "timeout_seconds": 4200},
+    "shots": {"estimate_seconds": 60, "timeout_seconds": 120},
+    "gate": {"estimate_seconds": 60, "timeout_seconds": 120}
+  },
+  "command_limits": {
+    "info": {"estimate_seconds": 30, "timeout_seconds": 60},
+    "labels": {"estimate_seconds": 60, "timeout_seconds": 120},
+    "sine_scores": {"estimate_seconds": 60, "timeout_seconds": 120},
+    "time": {"estimate_seconds": 200, "timeout_seconds": 400},
+    "shots": {"estimate_seconds": 60, "timeout_seconds": 120}
+  },
+  "_limits_note": "Stage estimates are the plan's table. Idea 218's timing stage took 3486 s for 9 arms (its slowest command, lucy, about 340 s); 5 arms scale by 5/9, so about 190 s for the slowest command (estimate 200 s) and about 1940 s for the stage (plan: 2100 s). Every timeout is twice its estimate. The limits stay out of the resume key (the flow leaves stage_limits and command_limits out of its fingerprint), so raising one keeps finished stages.",
+  "stall_seconds": 400,
+  "_stall_note": "no new output for 400 s ends a tool command; the time command prints at its end, so this is the largest command timeout, never below it"
+}
