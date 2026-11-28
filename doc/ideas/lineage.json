@@ -8,10 +8,10 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 215,
+  "ideas": 216,
   "roots": 51,
-  "variant_edges": 198,
-  "builds_on_edges": 133
+  "variant_edges": 199,
+  "builds_on_edges": 134
  },
  "roots": [
   "01_axis_split_model1",
@@ -4052,7 +4052,8 @@
     "197_curved_surface_traversal_cutoff",
     "204_sine_field_curved_occlusion",
     "216_shadow_ray_surface_timed",
-    "218_sine_field_timed"
+    "218_sine_field_timed",
+    "222_sine_field_small_file"
    ]
   },
   {
@@ -4765,7 +4766,7 @@
    "builds_on": [
     "197_curved_surface_traversal_cutoff"
    ],
-   "status": "not run",
+   "status": "FAIL",
    "plans": [
     "plan_216_shadow_ray_surface_timed.md"
    ],
@@ -4878,6 +4879,28 @@
    ],
    "backlog": [
     "idea-217-cautious-variant"
+   ],
+   "children": []
+  },
+  {
+   "id": "222_sine_field_small_file",
+   "number": 222,
+   "family": "culling",
+   "summary": "The 2 x 32 sine field as a small-file variant of winner 183: same frame time, a model file 345 times smaller Idea 218 timed a small sine network (2 x 32) in place of winner 183's atlas field.",
+   "parent": "183_curved_occlusion_statues",
+   "parent_source": "one_line",
+   "parents": [
+    "183_curved_occlusion_statues"
+   ],
+   "builds_on": [
+    "218_sine_field_timed"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_222_sine_field_small_file.md"
+   ],
+   "backlog": [
+    "idea-218-small-file-variant"
    ],
    "children": []
   }
@@ -6537,10 +6560,20 @@
    "from": "217_drift_node_picker",
    "to": "221_drift_picker_cautious",
    "kind": "variant"
+  },
+  {
+   "from": "183_curved_occlusion_statues",
+   "to": "222_sine_field_small_file",
+   "kind": "variant"
+  },
+  {
+   "from": "218_sine_field_timed",
+   "to": "222_sine_field_small_file",
+   "kind": "builds_on"
   }
  ],
  "fail_class_counts": {
-  "failed": 114,
+  "failed": 115,
   "by_class": {
    "idea": 14,
    "model": 5,
@@ -6549,6 +6582,6 @@
    "gate_rule": 1,
    "invalid": 0
   },
-  "unclassified": 88
+  "unclassified": 89
  }
 }

@@ -220,12 +220,13 @@ package "culling" {
   rectangle "213 batched cache mixed scenes\n<size:9>PASS</size>" as n213 #2E7D32
   rectangle "214 growth rule longer motion\n<size:9>PASS</size>" as n214 #2E7D32
   rectangle "215 constant splat cutoff timed\n<size:9>PASS</size>" as n215 #2E7D32
-  rectangle "216 shadow ray surface timed\n<size:9>not run</size>" as n216 #FFFFFF
+  rectangle "216 shadow ray surface timed\n<size:9>FAIL</size>" as n216 #C62828
   rectangle "217 drift node picker\n<size:9>FAIL</size>" as n217 #C62828
   rectangle "218 sine field timed\n<size:9>FAIL</size>" as n218 #C62828
   rectangle "219 constant splat cutoff real scenes\n<size:9>FAIL</size>" as n219 #C62828
   rectangle "220 opacity stop real scenes\n<size:9>not run</size>" as n220 #FFFFFF
   rectangle "221 drift picker cautious\n<size:9>not run</size>" as n221 #FFFFFF
+  rectangle "222 sine field small file\n<size:9>not run</size>" as n222 #FFFFFF
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828
@@ -569,4 +570,6 @@ n183 --> n218
 n215 --> n219
 n219 --> n220
 n217 --> n221
+n183 --> n222
+n218 ..> n222
 @enduml

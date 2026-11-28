@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 215 ideas, 51 roots, 198 variant edges, 133 builds-on edges.
+Counts: 216 ideas, 51 roots, 199 variant edges, 134 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -263,12 +263,13 @@ graph LR
   n213["213 batched cache mixed scenes"]:::pass
   n214["214 growth rule longer motion"]:::pass
   n215["215 constant splat cutoff timed"]:::pass
-  n216["216 shadow ray surface timed"]:::notrun
+  n216["216 shadow ray surface timed"]:::fail
   n217["217 drift node picker"]:::fail
   n218["218 sine field timed"]:::fail
   n219["219 constant splat cutoff real scenes"]:::fail
   n220["220 opacity stop real scenes"]:::notrun
   n221["221 drift picker cautious"]:::notrun
+  n222["222 sine field small file"]:::notrun
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -467,6 +468,7 @@ graph LR
   n215 --> n219
   n219 --> n220
   n217 --> n221
+  n183 --> n222
 ```
 
 ## Nodes
@@ -650,7 +652,7 @@ graph LR
 | 180 two layer prefetch onion | culling | PASS | 160, 165 | 199 | Two-layer inference on a copy of the onion cache of winners 160 and 165: layer 1 answers now as the winners do, layer 2 runs the network ahead of time for the zone the camera is about to enter. The winners keep the list of visible parts computed for one camera position and reuse it while the camera stays inside a small zone; the frame that leaves the zone pays for a network run. |
 | 181 orientation trees | gradient | not run | 75 | - | One tree per camera-facing region of the same mesh: n regions of view directions, each tree holding only the triangles seen from its region, with direction-aware splits and real triangle cutting, picked by the nearest region. Winner 75 keeps many whole-mesh trees that differ only in the root plane and picks one per view. |
 | 182 gpu tracer remeasure | gradient | PASS | 81 | - | Idea 81's timing of the root-split trees moved to the GPU: a compute-shader tracer for our own trees, checked against the CPU tracer, on which each ray-tracing tree winner's trees are timed again. Every ray-tracing tree winner (09, 14, 47, 56, 59, 61, 62, 75, 81) was measured on the CPU. |
-| 183 curved occlusion statues | culling | PASS | 179 | 190, 197, 204, 216, 218 | Idea 179's curved occlusion field tried on four large statues with complex, self-hiding features (Lucy, Happy Buddha, Armadillo, Thai Statue): does the dragon pattern hold? Idea 179 rests on its 12-mesh gate and is conditionally good: its field skips 30.5 % of the triangles on dragon_res1, a mesh that hides much of itself, and 3.0 % on T500k_1. |
+| 183 curved occlusion statues | culling | PASS | 179 | 190, 197, 204, 216, 218, 222 | Idea 179's curved occlusion field tried on four large statues with complex, self-hiding features (Lucy, Happy Buddha, Armadillo, Thai Statue): does the dragon pattern hold? Idea 179 rests on its 12-mesh gate and is conditionally good: its field skips 30.5 % of the triangles on dragon_res1, a mesh that hides much of itself, and 3.0 % on T500k_1. |
 | 184 refit or rebuild reset | culling | FAIL | 118 | 194 | Idea 118 rebuilt so the learned features reset when a subtree is rebuilt, with the tuned no-network rule as a gated-against arm. Idea 118's learned arm measured box growth against frame 0, so a node it rebuilt stayed marked and it rebuilt far too often. |
 | 185 splat cutoff matched quality | culling | FAIL | 33 | 193, 202 | Idea 33 rebuilt so the depth cutoff is learned with twin-safe splits and compared with a pose table, a constant and a teleport at the same quality. Idea 33 lost on a test that even a perfect answer fails: its teleport comparison counted sort keys without matching quality. |
 | 186 directional buckets clean gate0 | path | FAIL | 34 | - | Idea 34's Gate 0 measured again with separate rays for building, choosing and scoring, and a builder that no longer leaves fat leaves where no build ray passed. Idea 34 chose each direction's tree on the same rays it was built with, and its builder left leaves of up to 16 triangles wherever the sparse build rays missed. |
@@ -682,12 +684,13 @@ graph LR
 | 213 batched cache mixed scenes | culling | PASS | 212 | - | Winner 212's batched shared hide-mask cache timed on scenes with several different meshes (160 and 640 objects), with the two mixed-scene faults of decision 324 fixed. Ideas 209, 211 and 212 were gated on scenes with copies of one mesh. |
 | 214 growth rule longer motion | culling | PASS | 205 | - | A measurement: winner 205's growth rule against the engine rule and never rebuilding on longer motion (400 frames; drift that never returns, and cycles of growing amplitude). Winner 205 was timed on 32-frame motion that returns to its start. |
 | 215 constant splat cutoff timed | culling | PASS | 202 | 219 | A timed run of the splat pass with a plain constant depth cutoff against the full sort, on the CPU reference renderer. Idea 202's rerun showed that at loose quality levels a constant cutoff removes more sort keys than any learned arm (37.5 % at 90 % of views at 30 dB). |
-| 216 shadow ray surface timed | culling | not run | 183 | - | Any-hit shadow rays that use winner 183's learned surface from the light's side, timed on the GPU against plain shadow rays, with a shadow map as an extra arm. Idea 197's recount found the learned surface skips 12.7 to 19.2 % of shadow-ray tests with point lights (a count). |
+| 216 shadow ray surface timed | culling | FAIL | 183 | - | Any-hit shadow rays that use winner 183's learned surface from the light's side, timed on the GPU against plain shadow rays, with a shadow map as an extra arm. Idea 197's recount found the learned surface skips 12.7 to 19.2 % of shadow-ray tests with point lights (a count). |
 | 217 drift node picker | culling | FAIL | 205 | 221 | A learned per-node rebuild picker for drifting motion, against winner 205's growth rule and a plain threshold retuned for drift. Idea 203's recount found room for a perfect picker on long drifting motion. |
 | 218 sine field timed | culling | FAIL | 204, 183 | - | Idea 204's sine field as a timed variant of winner 183's curved occlusion surface, with a fair wrong-pixel match on fresh views. Idea 204's count read GO but its match slipped on held views and its GPU times were erratic. |
 | 219 constant splat cutoff real scenes | culling | FAIL | 215 | 220 | Idea 215's constant splat cutoff timed on four real captured scenes (0.9 to 3.1 million splats), with a reader for their .ksplat files. Idea 215 passed on one small object, and its worst views lost a visible far part. |
 | 220 opacity stop real scenes | culling | not run | 219 | - | The opacity stop timed on four real captured scenes: a pixel stops blending once it is 97 % opaque, no depth cut. Idea 219's depth cut failed on real scenes, but its reported guard arm, which only stops a pixel once it is 97 % opaque, was 26 to 32 % faster at 37 dB or more. |
 | 221 drift picker cautious | culling | not run | 217 | - | Cautious variant of the drift node picker: the threshold is picked on the timed models with half the tree tolerance, with a vote of the three seed models as an arm. Idea 217 was 11.1 % faster than the growth rule under drift but its tree was outside the tolerance on new meshes. |
+| 222 sine field small file | culling | not run | 183 | - | The 2 x 32 sine field as a small-file variant of winner 183: same frame time, a model file 345 times smaller Idea 218 timed a small sine network (2 x 32) in place of winner 183's atlas field. |
 
 ## Failures by class
 
@@ -699,6 +702,6 @@ graph LR
 | measurement | 3 |
 | gate_rule | 1 |
 | invalid | 0 |
-| unclassified | 88 |
+| unclassified | 89 |
 
-114 ideas are FAIL, INCOMPLETE or BLOCKED; the class is the catalog field `fail_class`.
+115 ideas are FAIL, INCOMPLETE or BLOCKED; the class is the catalog field `fail_class`.

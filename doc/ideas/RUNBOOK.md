@@ -254,6 +254,7 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [219_constant_splat_cutoff_real_scenes](#219_constant_splat_cutoff_real_scenes): Idea 215's constant splat cutoff timed on four real captured scenes (0.9 to 3.1 million splats), with a reader for their .ksplat files.
 - [220_opacity_stop_real_scenes](#220_opacity_stop_real_scenes): The opacity stop timed on four real captured scenes: a pixel stops blending once it is 97 % opaque, no depth cut.
 - [221_drift_picker_cautious](#221_drift_picker_cautious): Cautious variant of the drift node picker: the threshold is picked on the timed models with half the tree tolerance, with a vote of the three seed models as an arm.
+- [222_sine_field_small_file](#222_sine_field_small_file): The 2 x 32 sine field as a small-file variant of winner 183: same frame time, a model file 345 times smaller
 
 ## Ideas
 
@@ -11569,11 +11570,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\215_constant_splat_
 
 **Any-hit shadow rays that use winner 183's learned surface from the light's side, timed on the GPU against plain shadow rays, with a shadow map as an extra arm.**
 
-- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Verdict:** FAIL (lineage.json, from the full run). Family: Occlusion and culling.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\216_shadow_ray_surface_timed\`
-- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-28T00:31:32+00:00
-- **Last full run:** not recorded
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-28T17:57:01+00:00
+- **Last full run:** FAIL (exit 4), finished 2026-11-28T18:27:25+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):
@@ -11892,3 +11893,57 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\221_drift_picker_ca
 - other ideas named in its code (may be a comment): `184_refit_or_rebuild_reset`, `194_growth_rule_small_meshes`, `205_growth_rule_five_percent`, `214_growth_rule_longer_motion`, `217_drift_node_picker`
 
 **Outputs:** `playground\_output\221_drift_picker_cautious\quick\` (smoke run) and `playground\_output\221_drift_picker_cautious\full\` (the verdict); numbered stage folders: `01_source`, `02_meshes`, `03_motion`, `04_merge`, `05_count`, `06_inference`, `07_timing`, `08_score`, `09_summary`; each mode also has `verdict.json` and `state.json`
+
+## 222_sine_field_small_file
+
+**The 2 x 32 sine field as a small-file variant of winner 183: same frame time, a model file 345 times smaller**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\222_sine_field_small_file\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-28T18:01:49+00:00
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\222_sine_field_small_file\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\222_sine_field_small_file\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\222_sine_field_small_file\run_all.bat
+rem timed idea: the measured wrapper (hardware preflight, CPU load record)
+playground\run_measured.bat playground\222_sine_field_small_file --quick
+playground\run_measured.bat playground\222_sine_field_small_file
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\222_sine_field_small_file\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\222_sine_field_small_file -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [_stage]: pins, the tool's pin, the arm list, the stage limits, the seed check, Turbo (full run)
+2. `views` [_stage]: fresh quality and timed views per statue, apart from winner 183 and idea 218; the tool's labels
+3. `fresh` [_stage]: skipped triangles and wrong pixels of the atlas and the sine file on the fresh views (reported)
+4. `parity` [_stage]: the tool's sine arm against the numpy forward pass of idea 218's model file
+5. `timing` [_stage]: tool --mode time: whole, whole_b, field, field_b, sine; shuffled rounds, GPU timer, Turbo before and after (timed: use run_measured)
+6. `shots` [_stage]: the tool's screenshots of whole, field and sine at a few timed views
+7. `gate` [_stage]: summary.md; quick: INCOMPLETE; full: the gate through GateSpec and ctx.decide_gate
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
+
+**Inputs:**
+- configs: `playground\222_sine_field_small_file\configs\pins.json`, `playground\222_sine_field_small_file\configs\small_file.json`
+- other ideas named in its code (may be a comment): `179_curved_occlusion_large_meshes`, `183_curved_occlusion_statues`, `190_curved_statues_turbo_confirm`, `204_sine_field_curved_occlusion`, `218_sine_field_timed`
+
+**Outputs:** `playground\_output\222_sine_field_small_file\quick\` (smoke run) and `playground\_output\222_sine_field_small_file\full\` (the verdict); numbered stage folders: `01_source`, `02_views`, `03_fresh`, `04_parity`, `05_timing`, `06_shots`, `07_gate`; each mode also has `verdict.json` and `state.json`
