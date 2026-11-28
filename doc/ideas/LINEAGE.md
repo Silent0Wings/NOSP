@@ -264,7 +264,7 @@ graph LR
   n214["214 growth rule longer motion"]:::pass
   n215["215 constant splat cutoff timed"]:::pass
   n216["216 shadow ray surface timed"]:::notrun
-  n217["217 drift node picker"]:::notrun
+  n217["217 drift node picker"]:::fail
   n218["218 sine field timed"]:::notrun
   n219["219 constant splat cutoff real scenes"]:::fail
   n1 --> n18
@@ -679,7 +679,7 @@ graph LR
 | 214 growth rule longer motion | culling | PASS | 205 | - | A measurement: winner 205's growth rule against the engine rule and never rebuilding on longer motion (400 frames; drift that never returns, and cycles of growing amplitude). Winner 205 was timed on 32-frame motion that returns to its start. |
 | 215 constant splat cutoff timed | culling | PASS | 202 | 219 | A timed run of the splat pass with a plain constant depth cutoff against the full sort, on the CPU reference renderer. Idea 202's rerun showed that at loose quality levels a constant cutoff removes more sort keys than any learned arm (37.5 % at 90 % of views at 30 dB). |
 | 216 shadow ray surface timed | culling | not run | 183 | - | Any-hit shadow rays that use winner 183's learned surface from the light's side, timed on the GPU against plain shadow rays, with a shadow map as an extra arm. Idea 197's recount found the learned surface skips 12.7 to 19.2 % of shadow-ray tests with point lights (a count). |
-| 217 drift node picker | culling | not run | 205 | - | A learned per-node rebuild picker for drifting motion, against winner 205's growth rule and a plain threshold retuned for drift. Idea 203's recount found room for a perfect picker on long drifting motion. |
+| 217 drift node picker | culling | FAIL | 205 | - | A learned per-node rebuild picker for drifting motion, against winner 205's growth rule and a plain threshold retuned for drift. Idea 203's recount found room for a perfect picker on long drifting motion. |
 | 218 sine field timed | culling | not run | 204, 183 | - | Idea 204's sine field as a timed variant of winner 183's curved occlusion surface, with a fair wrong-pixel match on fresh views. Idea 204's count read GO but its match slipped on held views and its GPU times were erratic. |
 | 219 constant splat cutoff real scenes | culling | FAIL | 215 | - | Idea 215's constant splat cutoff timed on four real captured scenes (0.9 to 3.1 million splats), with a reader for their .ksplat files. Idea 215 passed on one small object, and its worst views lost a visible far part. |
 
@@ -693,6 +693,6 @@ graph LR
 | measurement | 3 |
 | gate_rule | 1 |
 | invalid | 0 |
-| unclassified | 86 |
+| unclassified | 87 |
 
-112 ideas are FAIL, INCOMPLETE or BLOCKED; the class is the catalog field `fail_class`.
+113 ideas are FAIL, INCOMPLETE or BLOCKED; the class is the catalog field `fail_class`.

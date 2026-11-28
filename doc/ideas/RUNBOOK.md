@@ -11626,11 +11626,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\216_shadow_ray_surf
 
 **A learned per-node rebuild picker for drifting motion, against winner 205's growth rule and a plain threshold retuned for drift.**
 
-- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Verdict:** FAIL (lineage.json, from the full run). Family: Occlusion and culling.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\217_drift_node_picker\`
 - **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T23:20:17+00:00
-- **Last full run:** not recorded
+- **Last full run:** FAIL (exit 4), finished 2026-11-28T14:37:28+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):
