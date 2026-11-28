@@ -228,6 +228,19 @@ def test_extra_thresholds_without_a_value_below_start_at_zero():
     assert len(out) == 4 and all(0.0 < v < 0.4 for v in out)
 
 
+def test_extra_thresholds_cover_the_widest_gap_when_the_anchor_gap_is_small():
+    taus = [0.074, 0.354, 0.4054651, 0.64]
+    out = CC.extra_thresholds(taus, anchor=0.4054651, count=4, direction="lower")
+    assert len(out) == 4 and out == sorted(out)
+    assert all(0.074 < v < 0.354 for v in out)
+    assert np.allclose(np.diff([0.074] + out + [0.354]), (0.354 - 0.074) / 5)
+
+
+def test_nearest_value_picks_the_closest_recorded_threshold():
+    assert CC.nearest_value([0.074, 0.354, 0.64], 0.4054651) == 0.354
+    assert CC.nearest_value([0.25, 0.75], 0.5) == 0.25        # a tie takes the lower one
+
+
 def test_extra_thresholds_rejects_a_bad_direction():
     try:
         CC.extra_thresholds([0.4], 0.4, 4, "sideways")

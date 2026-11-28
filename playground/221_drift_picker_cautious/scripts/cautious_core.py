@@ -185,7 +185,9 @@ def extra_thresholds(taus: Sequence[float], anchor: float, count: int = 4, direc
     tree closer to the growth rule: direction "lower" is the cautious one. The extras are `count` values evenly spaced
     strictly between two recorded thresholds: for "lower", the recorded one just below the anchor (0.0 when none) and the
     smallest recorded one at or above the anchor; for "higher", the mirror image (recorded one at or below the anchor and
-    the next one above it, or twice it when none). The recorded values are never repeated."""
+    the next one above it, or twice it when none). For "lower", when the widest gap between adjacent recorded values at
+    or below the anchor is wider than that gap, the extras are spread over the widest gap instead. The recorded values
+    are never repeated."""
     vals = sorted({float(t) for t in taus if math.isfinite(float(t))})
     if not vals or int(count) < 1:
         return []
@@ -195,6 +197,13 @@ def extra_thresholds(taus: Sequence[float], anchor: float, count: int = 4, direc
         hi = min(above) if above else max(vals)
         below = [v for v in vals if v < hi - eps]
         lo = max(below) if below else 0.0
+        # When a wider gap lies between two adjacent recorded values at or below the anchor, spread the extras over the
+        # widest one instead (the gap just below the anchor may be tiny and leave the rest of the range uncovered).
+        pts = [v for v in vals if v <= float(anchor) + eps]
+        if len(pts) >= 2:
+            widest = max(range(len(pts) - 1), key=lambda i: (pts[i + 1] - pts[i], -i))
+            if pts[widest + 1] - pts[widest] > (hi - lo) + eps:
+                lo, hi = pts[widest], pts[widest + 1]
     elif direction == "higher":
         below = [v for v in vals if v <= float(anchor) + eps]
         lo = max(below) if below else min(vals)
@@ -210,6 +219,14 @@ def candidate_thresholds(taus: Sequence[float], anchor: float, count: int = 4, d
     """The recorded thresholds plus the extras, ascending, distinct."""
     base = [float(t) for t in taus if math.isfinite(float(t))]
     return sorted(set(base) | set(extra_thresholds(base, anchor, count, direction)))
+
+
+def nearest_value(values: Sequence[float], target: float) -> float:
+    """The value of the list nearest to target (ties: the lower one). Used to bench a model at the anchor threshold."""
+    vals = sorted(float(v) for v in values if math.isfinite(float(v)))
+    if not vals:
+        raise ValueError("no value to pick from")
+    return min(vals, key=lambda v: (abs(v - float(target)), v))
 
 
 def quick_pair(values: Sequence[float]) -> List[float]:

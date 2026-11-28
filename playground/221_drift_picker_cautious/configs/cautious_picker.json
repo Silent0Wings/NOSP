@@ -196,9 +196,9 @@
       "count": 4,
       "direction": "lower",
       "anchor": 0.4054651081081644,
-      "note": "A ratio-target model rebuilds a candidate when its score is above the threshold (x217_picker.cpp NodeDecision: score > tau), so a LOWER threshold rebuilds more nodes and keeps the tree closer to the growth rule. 4 extra values per setting, evenly spaced between the recorded threshold just below the anchor (log 1.5, the oracle ratio) and the anchor itself, end points excluded (cautious_core.extra_thresholds)."
+      "note": "A ratio-target model rebuilds a candidate when its score is above the threshold (x217_picker.cpp NodeDecision: score > tau), so a LOWER threshold rebuilds more nodes and keeps the tree closer to the growth rule. 4 extra values per setting, evenly spaced between the recorded threshold just below the anchor (log 1.5, the oracle ratio) and the anchor itself, end points excluded; when a wider gap lies between two adjacent recorded thresholds at or below the anchor, the extras are spread over that widest gap instead (cautious_core.extra_thresholds)."
     },
-    "note": "Settings and seven thresholds read from idea 217 round-2 state (the models block). Ratio target only. Seven thresholds per setting (idea 217 has seven, not nine). Gnn is left out.",
+    "note": "Settings and their recorded thresholds read from idea 217 round-2 state (the models block). Ratio target only. Settings have 7, 8 or 9 recorded thresholds. Gnn is left out.",
     "settings": {
       "rf_ratio_t2_d3": {
         "family": "rf",
