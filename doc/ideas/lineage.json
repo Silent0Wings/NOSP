@@ -4787,7 +4787,7 @@
    "builds_on": [
     "203_graph_network_node_decisions"
    ],
-   "status": "not run",
+   "status": "FAIL",
    "plans": [
     "plan_217_drift_node_picker.md"
    ],
@@ -6486,7 +6486,7 @@
   }
  ],
  "fail_class_counts": {
-  "failed": 112,
+  "failed": 113,
   "by_class": {
    "idea": 14,
    "model": 5,
@@ -6495,6 +6495,6 @@
    "gate_rule": 1,
    "invalid": 0
   },
-  "unclassified": 86
+  "unclassified": 87
  }
 }
