@@ -11690,11 +11690,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\217_drift_node_pick
 
 **Idea 204's sine field as a timed variant of winner 183's curved occlusion surface, with a fair wrong-pixel match on fresh views.**
 
-- **Verdict:** ERROR (lineage.json, from the full run). Family: Occlusion and culling.
+- **Verdict:** FAIL (lineage.json, from the full run). Family: Occlusion and culling.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\218_sine_field_timed\`
 - **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-28T14:59:25+00:00
-- **Last full run:** ERROR (exit 1), finished 2026-11-28T14:57:11+00:00
+- **Last full run:** FAIL (exit 4), finished 2026-11-28T17:44:53+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):
@@ -11844,7 +11844,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\220_opacity_stop_re
 - **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\221_drift_picker_cautious\`
-- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-28T15:21:03+00:00
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-28T15:28:00+00:00
 - **Last full run:** not recorded
 - **Time (from run_all.bat's header):** not recorded
 

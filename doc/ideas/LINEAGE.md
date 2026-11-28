@@ -684,7 +684,7 @@ graph LR
 | 215 constant splat cutoff timed | culling | PASS | 202 | 219 | A timed run of the splat pass with a plain constant depth cutoff against the full sort, on the CPU reference renderer. Idea 202's rerun showed that at loose quality levels a constant cutoff removes more sort keys than any learned arm (37.5 % at 90 % of views at 30 dB). |
 | 216 shadow ray surface timed | culling | not run | 183 | - | Any-hit shadow rays that use winner 183's learned surface from the light's side, timed on the GPU against plain shadow rays, with a shadow map as an extra arm. Idea 197's recount found the learned surface skips 12.7 to 19.2 % of shadow-ray tests with point lights (a count). |
 | 217 drift node picker | culling | FAIL | 205 | 221 | A learned per-node rebuild picker for drifting motion, against winner 205's growth rule and a plain threshold retuned for drift. Idea 203's recount found room for a perfect picker on long drifting motion. |
-| 218 sine field timed | culling | ERROR | 204, 183 | - | Idea 204's sine field as a timed variant of winner 183's curved occlusion surface, with a fair wrong-pixel match on fresh views. Idea 204's count read GO but its match slipped on held views and its GPU times were erratic. |
+| 218 sine field timed | culling | FAIL | 204, 183 | - | Idea 204's sine field as a timed variant of winner 183's curved occlusion surface, with a fair wrong-pixel match on fresh views. Idea 204's count read GO but its match slipped on held views and its GPU times were erratic. |
 | 219 constant splat cutoff real scenes | culling | FAIL | 215 | 220 | Idea 215's constant splat cutoff timed on four real captured scenes (0.9 to 3.1 million splats), with a reader for their .ksplat files. Idea 215 passed on one small object, and its worst views lost a visible far part. |
 | 220 opacity stop real scenes | culling | not run | 219 | - | The opacity stop timed on four real captured scenes: a pixel stops blending once it is 97 % opaque, no depth cut. Idea 219's depth cut failed on real scenes, but its reported guard arm, which only stops a pixel once it is 97 % opaque, was 26 to 32 % faster at 37 dB or more. |
 | 221 drift picker cautious | culling | not run | 217 | - | Cautious variant of the drift node picker: the threshold is picked on the timed models with half the tree tolerance, with a vote of the three seed models as an arm. Idea 217 was 11.1 % faster than the growth rule under drift but its tree was outside the tolerance on new meshes. |
@@ -699,6 +699,6 @@ graph LR
 | measurement | 3 |
 | gate_rule | 1 |
 | invalid | 0 |
-| unclassified | 87 |
+| unclassified | 88 |
 
-113 ideas are FAIL, INCOMPLETE or BLOCKED; the class is the catalog field `fail_class`.
+114 ideas are FAIL, INCOMPLETE or BLOCKED; the class is the catalog field `fail_class`.
