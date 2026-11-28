@@ -226,7 +226,7 @@ package "culling" {
   rectangle "219 constant splat cutoff real scenes\n<size:9>FAIL</size>" as n219 #C62828
   rectangle "220 opacity stop real scenes\n<size:9>PASS</size>" as n220 #2E7D32
   rectangle "221 drift picker cautious\n<size:9>FAIL</size>" as n221 #C62828
-  rectangle "222 sine field small file\n<size:9>not run</size>" as n222 #FFFFFF
+  rectangle "222 sine field small file\n<size:9>PASS</size>" as n222 #2E7D32
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828

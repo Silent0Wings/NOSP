@@ -4895,7 +4895,7 @@
    "builds_on": [
     "218_sine_field_timed"
    ],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_222_sine_field_small_file.md"
    ],
