@@ -43,9 +43,11 @@
     "note": "camera distance 6 radii is the first version's choice, kept; the field of view is the load's (see loads)"
   },
   "loads": {
-    "_comment": "two camera loads on the same eyes and lights. fill is the gated one (decision 347 A): the vertical field of view fits the bounding sphere, zoomed in by `fill` (the sphere is `fill` frame heights tall), so the statue fills the frame. far is the first version's camera, reported only, timed on the first model seed only.",
-    "fill": {"gated": true, "fill": 1.4, "min_median_rays_per_light": 200000,
-             "note": "fill 1.4 is my guess for 'a few hundred thousand shadow rays per light'. The truth stage (untimed, before any timing) reads the median facing rays per gated light and stops INCOMPLETE when it is under min_median_rays_per_light on a full run; raise fill then. No timing is seen before that check."},
+    "_comment": "two camera loads on the same eyes and lights. fill is the gated one (decision 347 A): the vertical field of view fits the bounding sphere, zoomed in by the statue's fitted zoom (the sphere is that many frame heights tall), so the statue fills the frame. far is the first version's camera, reported only, timed on the first model seed only.",
+    "fill": {"gated": true, "pilot_fill": 1.0, "target_median_rays_per_light": 240000, "min_fill": 1.0, "max_fill": 2.0,
+             "fit_passes": 3, "min_median_rays_per_light": 200000,
+             "fit_note": "at most fit_passes counts per statue: the pilot, then a count at the fitted zoom; when cropping left that count under the target, the zoom is fitted once more from it and counted again. The zoom never goes down between counts.",
+             "note": "the zoom is fitted PER STATUE (round 3; a second quick run counted a median of 171782 rays per gated light on the armadillo and 453370 on dragon_res1 at one zoom of 1.4, so one zoom does not fit both). The views stage, untimed, first counts the facing rays of the gated lights on the run's own views with the sphere fitted to the frame (pilot_fill 1.0: nothing is cropped). Rays grow with the square of the zoom, so the statue's zoom is pilot_fill x sqrt(target / pilot median), kept between min_fill and max_fill. The target is 20 % above the floor. A zoom above 1 crops the picture: the frame is 1 / zoom of the bounding sphere's height (at the largest zoom 2.0, half of it). The truth stage reports, per statue, the share of the statue's picture that the zoom cut off, and stops a full run INCOMPLETE when the median is still under min_median_rays_per_light. Only ray counts are read here, never a time."},
     "far": {"gated": false, "fovy_deg": 45.0, "seeds": "first"}
   },
   "light_sets": {
@@ -81,7 +83,7 @@
   "trained_range_radii": [3.0, 12.0],
   "mask_check": {
     "score_tolerance": 0.001,
-    "note": "check 3: a GPU mask bit may differ from the CPU reference only where the cell's score is within score_tolerance of the threshold (idea 179's tolerance of GPU scores against the CPU reference; the GPU reads a half-float table). The count of such cells is reported; any other difference stops the flow."
+    "note": "check 3: a GPU mask bit may differ from the CPU reference only where the cell's score is within score_tolerance of the threshold. Both references score the HALF-FLOAT table the run time reads (the tool's scalar mirror, and idea 179's Python formulas on the table rounded the same way), and both apply the band to that score: this is the quantity and the tolerance of idea 179's own model check. The cells inside the band are counted and reported; a difference outside the band must be exactly 0. Round 3: the Python side used the exact cosines before, another quantity (idea 179 reports that gap as half_vs_exact and does not gate it); one dragon cell crossed the threshold between the two. The gap is still reported (half_vs_exact_max, and the cells the exact table would decide otherwise), never gated."
   },
   "check_197": {
     "_comment": "check 2: the tool's counting build on idea 197's own views (idea 183's held views, 256 x 256, field of view as recorded) and lights (the eyes of the views 27, 54 and 81 places further), against idea 197's recorded skipped-test shares (held view set, point lights, the lowest of the three seeds). Weighted tests = 1.0 x box + 1.2 x triangle, the median over views, by idea 197's own functions (called by path).",

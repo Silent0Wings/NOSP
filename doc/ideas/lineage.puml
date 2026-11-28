@@ -223,6 +223,7 @@ package "culling" {
   rectangle "216 shadow ray surface timed\n<size:9>not run</size>" as n216 #FFFFFF
   rectangle "217 drift node picker\n<size:9>not run</size>" as n217 #FFFFFF
   rectangle "218 sine field timed\n<size:9>not run</size>" as n218 #FFFFFF
+  rectangle "219 constant splat cutoff real scenes\n<size:9>INCOMPLETE</size>" as n219 #9E9E9E
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828
@@ -563,4 +564,5 @@ n205 --> n217
 n203 ..> n217
 n204 --> n218
 n183 --> n218
+n215 --> n219
 @enduml

@@ -331,20 +331,66 @@ def test_mask_reference_check_allows_a_flip_only_near_the_threshold():
     scores = np.array([[0.5, 0.1004, -0.3, 0.0996], [9.0, 9.0, -9.0, -9.0]])
     tau = 0.1
     ref = scores >= tau
-    assert S.mask_reference_check(scores, tau, ref, np.array([False, False]), 1e-3) == {"differ": 0, "hard": 0}
+    inside = np.array([False, False])
+    assert S.mask_reference_check(scores, tau, ref, inside, 1e-3) == {"differ": 0, "hard": 0, "in_band": 2}
     gpu = ref.copy()
     gpu[0, 1] = not gpu[0, 1]          # 0.1004: within 0.001 of the threshold
-    assert S.mask_reference_check(scores, tau, gpu, np.array([False, False]), 1e-3) == {"differ": 1, "hard": 0}
+    assert S.mask_reference_check(scores, tau, gpu, inside, 1e-3) == {"differ": 1, "hard": 0, "in_band": 2}
+    assert S.mask_offenders(scores, tau, gpu, inside, 1e-3) == []
     gpu[0, 2] = not gpu[0, 2]          # -0.3: far from the threshold
-    assert S.mask_reference_check(scores, tau, gpu, np.array([False, False]), 1e-3) == {"differ": 2, "hard": 1}
+    assert S.mask_reference_check(scores, tau, gpu, inside, 1e-3) == {"differ": 2, "hard": 1, "in_band": 2}
+    bad = S.mask_offenders(scores, tau, gpu, inside, 1e-3)
+    assert len(bad) == 1 and bad[0]["light"] == 0 and bad[0]["cell"] == 2 and bad[0]["tool_kept"] is True
+    assert bad[0]["score"] == pytest.approx(-0.3) and bad[0]["score_minus_threshold"] == pytest.approx(-0.4)
+
+
+def test_mask_offenders_come_farthest_first_and_stop_at_the_limit():
+    scores = np.array([[0.5, 0.9, -0.2, 0.2]])
+    wrong = ~(scores >= 0.1)
+    bad = S.mask_offenders(scores, 0.1, wrong, np.array([False]), 1e-3, limit=3)
+    assert [b["cell"] for b in bad] == [1, 0, 2]
 
 
 def test_mask_reference_check_keeps_every_cell_of_an_outside_light():
     scores = np.array([[9.0, -9.0, 0.1]])
     all_kept = np.array([[True, True, True]])
-    assert S.mask_reference_check(scores, 0.1, all_kept, np.array([True]), 1e-3) == {"differ": 0, "hard": 0}
+    assert S.mask_reference_check(scores, 0.1, all_kept, np.array([True]), 1e-3) == {"differ": 0, "hard": 0, "in_band": 0}
     one_hidden = np.array([[True, False, True]])
-    assert S.mask_reference_check(scores, 0.1, one_hidden, np.array([True]), 1e-3) == {"differ": 1, "hard": 1}
+    assert S.mask_reference_check(scores, 0.1, one_hidden, np.array([True]), 1e-3) == {"differ": 1, "hard": 1, "in_band": 0}
+    assert S.mask_offenders(scores, 0.1, one_hidden, np.array([True]), 1e-3)[0]["outside_shells"] is True
+
+
+def test_half_table_is_the_run_times_rounding_and_can_move_a_score_past_the_band():
+    """The cause of the round 3 stop: a score on the exact cosines and a score on the half-float table are two
+    quantities. One table entry moves by up to half a step of a half float (about 0.00024 near 1), and a few hundred
+    entries add up to more than the 0.001 band."""
+    a = np.linspace(0.0, 6.0, 512).reshape(2, 256)
+    c, s = S.half_table(np.cos(a), np.sin(a))
+    assert c.dtype == np.float64 and c.shape == (2, 256)
+    assert np.array_equal(c, np.cos(a).astype(np.float32).astype(np.float16).astype(np.float64))
+    gap = np.abs(c - np.cos(a))
+    assert 0.0 < gap.max() <= 2.5e-4
+    worst_case = float(np.sum(gap[0]) + np.sum(np.abs(s[0] - np.sin(a[0]))))   # unit weights, every error on one side
+    assert worst_case > 1.0e-3, "the table's rounding alone can exceed the band: the band must be applied to the table's score"
+    assert np.array_equal(S.half_table(c, s)[0], c), "a table that is already half floats does not move again"
+
+
+def test_fitted_fill_follows_the_square_root_of_the_ray_shortfall():
+    assert S.fitted_fill(60000.0, 1.0, 240000.0, 1.0, 2.5) == pytest.approx(2.0)
+    assert S.fitted_fill(171782.0, 1.4, 240000.0, 1.0, 3.0) == pytest.approx(1.4 * np.sqrt(240000.0 / 171782.0))
+    assert S.fitted_fill(10000.0, 1.0, 240000.0, 1.0, 2.0) == 2.0, "kept under the largest zoom"
+    assert S.fitted_fill(453370.0, 1.4, 240000.0, 1.0, 2.0) == pytest.approx(1.4 * np.sqrt(240000.0 / 453370.0))
+    assert S.fitted_fill(900000.0, 1.0, 240000.0, 1.0, 2.0) == 1.0, "never zoomed out past the fitted sphere"
+    for bad in ((0.0, 1.0, 1.0, 1.0, 2.0), (1.0, 0.0, 1.0, 1.0, 2.0), (1.0, 1.0, 1.0, 2.0, 1.0)):
+        with pytest.raises(ValueError):
+            S.fitted_fill(*bad)
+
+
+def test_crop_share_is_what_the_zoom_cut_off_the_pilots_picture():
+    assert S.crop_share_pct(100000.0, 1.0, 400000.0, 2.0) == pytest.approx(0.0)      # 4 times the pixels: nothing cut
+    assert S.crop_share_pct(100000.0, 1.0, 300000.0, 2.0) == pytest.approx(25.0)
+    assert S.crop_share_pct(100000.0, 1.0, 100000.0, 1.0) == pytest.approx(0.0)
+    assert S.crop_share_pct(0.0, 1.0, 5.0, 2.0) is None
 
 
 def _verify_row(view, light, set_name, arm, rays, shadow, declared=0, wrong_shadow=0, wrong_lit=0, mismatch=0):
