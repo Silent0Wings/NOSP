@@ -4942,7 +4942,7 @@
    "builds_on": [
     "221_drift_picker_cautious"
    ],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_224_drift_picker_guarded.md"
    ],

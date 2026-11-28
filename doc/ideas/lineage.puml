@@ -228,7 +228,7 @@ package "culling" {
   rectangle "221 drift picker cautious\n<size:9>FAIL</size>" as n221 #C62828
   rectangle "222 sine field small file\n<size:9>PASS</size>" as n222 #2E7D32
   rectangle "223 shadow rays small statues\n<size:9>not run</size>" as n223 #FFFFFF
-  rectangle "224 drift picker guarded\n<size:9>not run</size>" as n224 #FFFFFF
+  rectangle "224 drift picker guarded\n<size:9>PASS</size>" as n224 #2E7D32
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828
