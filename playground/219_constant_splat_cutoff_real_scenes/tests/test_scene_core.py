@@ -83,13 +83,67 @@ def test_pick_gate_arm_takes_the_deepest_constant_that_holds_on_the_tuning_views
     constants = {"const_p90": 0.9, "const_p75": 0.7, "const_p50": 0.5, "const_p25": 0.3}
     psnr = {"const_p90": [40.0] * 10, "const_p75": [36.0] * 10, "const_p50": [33.0] * 9 + [26.0],
             "const_p25": [31.0] * 6 + [27.0] * 4}
-    assert SC.pick_gate_arm(constants, psnr, LEVEL, "const_p90") == ("const_p50", True)
+    assert SC.pick_gate_arm(constants, psnr, LEVEL) == ("const_p50", SC.GATE_HOLDS)
     psnr["const_p50"] = [33.0] * 9 + [24.0]  # now it breaks the floor
-    assert SC.pick_gate_arm(constants, psnr, LEVEL, "const_p90") == ("const_p75", True)
-    none_hold = {k: [20.0] * 10 for k in constants}
-    assert SC.pick_gate_arm(constants, none_hold, LEVEL, "const_p90") == ("const_p90", False)
+    assert SC.pick_gate_arm(constants, psnr, LEVEL) == ("const_p75", SC.GATE_HOLDS)
     with pytest.raises(ValueError):
-        SC.pick_gate_arm(constants, none_hold, LEVEL, "not_an_arm")
+        SC.pick_gate_arm({}, {}, LEVEL)
+
+
+def test_pick_gate_arm_has_no_fallback_when_no_constant_holds():
+    # decision 352: not even the most cautious candidate holds -> nothing is gated, the scene is a FAIL there
+    constants = {"const_floor": 1.1, "const_p90": 0.9, "const_p75": 0.7, "const_p50": 0.5, "const_p25": 0.3}
+    none_hold = {k: [35.0] * 8 + [29.0, 24.0] for k in constants}
+    assert SC.pick_gate_arm(constants, none_hold, LEVEL) == (None, SC.GATE_NO_CONSTANT)
+    # only the floor candidate holds: it is gated, as the deepest (and only) candidate that holds
+    only_floor = dict(none_hold, const_floor=[35.0] * 9 + [26.0])
+    assert SC.pick_gate_arm(constants, only_floor, LEVEL) == ("const_floor", SC.GATE_HOLDS)
+    # a candidate with no tuning rows at all never holds
+    assert SC.pick_gate_arm({"const_floor": 1.0}, {}, LEVEL) == (None, SC.GATE_NO_CONSTANT)
+
+
+def test_pick_gate_arm_never_gates_an_infinite_constant():
+    # an infinite constant removes nothing: its picture is the full picture, so it would "hold" for free
+    perfect = [200.0] * 10
+    all_inf = {"const_floor": INF, "const_p90": INF}
+    assert SC.pick_gate_arm(all_inf, {k: perfect for k in all_inf}, LEVEL) == (None, SC.GATE_NO_CUT)
+    mixed = {"const_floor": INF, "const_p90": INF, "const_p50": 0.5}
+    psnr = {"const_floor": perfect, "const_p90": perfect, "const_p50": [20.0] * 10}
+    assert SC.pick_gate_arm(mixed, psnr, LEVEL) == (None, SC.GATE_NO_CUT)
+    psnr["const_p50"] = [35.0] * 10  # the finite one holds: it is gated, the infinite ones are passed over
+    assert SC.pick_gate_arm(mixed, psnr, LEVEL) == ("const_p50", SC.GATE_HOLDS)
+    assert set(SC.GATE_REASON_WORDS) == {SC.GATE_HOLDS, SC.GATE_NO_CONSTANT, SC.GATE_NO_CUT}
+    assert "no cut possible" in SC.GATE_REASON_WORDS[SC.GATE_NO_CUT]
+    assert "no constant holds here" in SC.GATE_REASON_WORDS[SC.GATE_NO_CONSTANT]
+
+
+def test_floor_constant_is_the_deepest_cut_that_keeps_every_view_at_the_floor_and_the_share_at_the_level():
+    # five tuning views: oracle t at 25 dB (deeper) and at 30 dB (more cautious)
+    t25 = [0.30, 0.42, 0.35, 0.60, 0.38]
+    t30 = [0.40, 0.50, 0.45, 0.80, 0.48]
+    # every view at 25 dB needs t >= 0.60; 90 % of 5 views at 30 dB needs all five, so t >= 0.80
+    assert SC.floor_constant(t25, t30, 0.9) == pytest.approx(0.80)
+    assert SC.floor_constant(t25, t30, 0.9, pad=1e-6) == pytest.approx(0.80 + 1e-6)
+    # with a share of 0.8 (four of five) the 30 dB part is 0.50, so the 25 dB floor decides: 0.60
+    assert SC.floor_constant(t25, t30, 0.8) == pytest.approx(0.60)
+    # never deeper than the 90 % percentile constant at 30 dB
+    ts = [0.05 * k for k in range(1, 33)]
+    assert SC.floor_constant([t - 0.02 for t in ts], ts, 0.9) >= SC.percentile_constant(ts, 0.9)
+
+
+def test_floor_constant_uses_the_largest_finite_oracle_value():
+    # a view where the sweep found no cut at all is left out: the largest FINITE oracle t is used
+    assert SC.floor_constant([0.3, INF, 0.5], [0.4, INF, 0.7], 0.9) == pytest.approx(0.7)
+    assert SC.floor_constant([0.3, 0.5, INF], [INF, INF, INF], 0.9) == pytest.approx(0.5)
+    assert SC.floor_constant([INF, INF], [INF, INF], 0.9) == INF  # no cut possible on these views
+    assert SC.floor_constant([], [], 0.9) == INF
+
+
+def test_near_share_of_closest_band():
+    assert SC.near_share_of_closest_band(0.02, [0.7, 1.0, 1.4]) == pytest.approx(0.02 / 0.7)
+    assert SC.near_share_of_closest_band(0.02, [1.0]) == 0.02
+    with pytest.raises(ValueError):
+        SC.near_share_of_closest_band(0.02, [0.0, 1.0])
 
 
 # -- arms ------------------------------------------------------------------------------------------------------------
@@ -296,12 +350,49 @@ def test_res_choice_and_key_reserve():
     assert SC.res_choice(3.6, 3.5, 512, 384) == 384
     assert SC.res_choice(None, 3.5, 512, 384) is None
     assert SC.res_choice(float("nan"), 3.5, 512, 384) is None
-    assert SC.key_reserve(1000, 0.5) == 1500
+    assert SC.key_reserve(1000, 3.0) == 3000
+    assert SC.key_reserve(1000, 3.0, 10000) == 10000          # never under the floor
+    assert SC.key_reserve(5000000, 3.0, 10000000) == 15000000  # three times the largest tuning view
+    assert SC.key_reserve(7, 1.5) == 11                        # rounded up
     with pytest.raises(ValueError):
-        SC.key_reserve(0, 0.5)
+        SC.key_reserve(0, 3.0)
+    with pytest.raises(ValueError):
+        SC.key_reserve(1000, 0.5)  # a reserve under the largest count seen makes no sense
 
 
 # -- the gate --------------------------------------------------------------------------------------------------------
+
+def test_faster_than_needs_the_median_and_the_upper_end_below_1():
+    assert SC.faster_than(0.8, 0.85) is True
+    assert SC.faster_than(0.98, 1.0) is False    # the upper end must be below 1, not at it
+    assert SC.faster_than(1.01, 0.99) is False
+    assert SC.faster_than(float("nan"), 0.9) is False
+    assert SC.faster_than(0.9, float("nan")) is False
+    assert SC.faster_than(None, 0.9) is False
+
+
+def test_no_gate_row_fails_every_leg_and_the_scene_fails_the_gate():
+    row = SC.no_gate_row("stump")
+    assert row == {"unit": "stump", "faster_ci_upper_below_1": 0.0, "quality_level_holds": 0.0,
+                   "no_view_under_floor": 0.0}
+    sys.path.insert(0, str(IDEA.parent / "_shared"))
+    from gate_spec import Criterion, GateSpec
+    spec = GateSpec(quantifier="every", unit="scene",
+                    criteria=(Criterion("faster_ci_upper_below_1", "==", 1), Criterion("quality_level_holds", "==", 1),
+                              Criterion("no_view_under_floor", "==", 1)),
+                    quantifier_phrase="in every scene", min_units=4)
+    good = [35.0] * 96
+    rows = [SC.scene_gate_row(s, 0.8, 0.85, good, LEVEL) for s in ("bonsai", "truck", "garden")]
+    result = spec.evaluate(rows + [row], expected=4)
+    assert result.verdict == "FAIL" and result.failing_units == ("stump",) and result.passed == 3
+    assert spec.evaluate(rows + [SC.scene_gate_row("stump", 0.8, 0.85, good, LEVEL)], expected=4).verdict == "PASS"
+
+
+def test_count_problems_without_a_gated_arm_checks_no_range():
+    full = {"full": 96, "twin": 96}
+    assert SC.count_problems("stump", 32, 96, {"twin": 32}, full, ["full", "twin"], ["twin"], None) == []
+    assert SC.count_problems("stump", 32, 96, {"twin": 30}, full, ["full", "twin"], ["twin"], None) != []
+
 
 def test_scene_gate_row_needs_all_three_legs():
     good = [35.0] * 90 + [27.0] * 6

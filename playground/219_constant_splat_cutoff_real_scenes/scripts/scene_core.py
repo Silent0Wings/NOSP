@@ -6,9 +6,12 @@ helpers are copied from idea 215's const_core.py (that file is not edited).
   cut_depth, t_of_depth      the constant t and the view depth: depth = (d - R) + t x 2R
   oracle_cut                 the oracle depth at a dB level from the recorded stations (far to near)
   percentile_constant        the t that a share of the tuning views allow
-  scene_constants            the four tuned constants of one scene
+  scene_constants            the four percentile constants of one scene
+  floor_constant             the fifth, most cautious constant (decision 352): tuned at the 25 dB floor
   holds_level                the quality level: a share of views at a dB level AND no view under the floor
-  pick_gate_arm              the deepest tuned constant that holds the level on the tuning views
+  pick_gate_arm              the deepest finite constant that holds the level on the tuning views, or none
+  faster_than, no_gate_row   the time leg of the gate; the row of a scene where no constant holds
+  near_share_of_closest_band the near distance as a share of the closest camera band's distance
   resolve_arms, arm_args     the tool's --arm arguments for one scene, with the argument rules
   band_counts                how many views of a set go to each distance band
   largest_region             the largest 4-connected group of bad pixels (the "largest lost region")
@@ -88,6 +91,40 @@ def scene_constants(ts: Sequence[float], percentiles: Dict[str, float], pad: flo
     return {name: (percentile_constant(ts, q) + float(pad)) for name, q in percentiles.items()}
 
 
+def floor_constant(t_floor: Sequence[float], t_share: Sequence[float], share: float, pad: float = 0.0) -> float:
+    """The most cautious tuned constant (decision 352): the deepest t at which every tuning view stays at the floor
+    level (25 dB) and at least `share` of them stay at the share level (30 dB).
+
+    t_floor: per tuning view, the oracle t at the floor level. t_share: per tuning view, the oracle t at the share
+    level. The constant is the larger of (a) the largest finite t_floor and (b) the t that `share` of the views allow
+    at the share level (when that is infinite, the largest finite t_share). A view where the sweep found no cut at
+    all is left out of (a): the largest FINITE oracle t is used. inf when no view has a finite oracle t (no cut
+    possible on these views)."""
+    finite_floor = [float(v) for v in t_floor if math.isfinite(v)]
+    finite_share = [float(v) for v in t_share if math.isfinite(v)]
+    parts: List[float] = []
+    if finite_floor:
+        parts.append(max(finite_floor))
+    if t_share:
+        p = percentile_constant(t_share, share)
+        if math.isfinite(p):
+            parts.append(p)
+        elif finite_share:
+            parts.append(max(finite_share))
+    if not parts:
+        return INF
+    return max(parts) + float(pad)
+
+
+def near_share_of_closest_band(near_frac: float, bands: Sequence[float]) -> float:
+    """The near distance (near_frac x the demo camera distance) as a share of the closest camera band's distance
+    to the look-at point (the smallest band x the demo distance)."""
+    closest = min(float(b) for b in bands)
+    if not (closest > 0.0):
+        raise ValueError("a camera band must be above 0")
+    return float(near_frac) / closest
+
+
 def t_text(t: float) -> str:
     """The constant as the tool reads it (nine significant digits, or "inf")."""
     return "inf" if math.isinf(t) else f"{float(t):.9g}"
@@ -127,18 +164,33 @@ def holds_level(psnrs: Sequence[float], level: Dict[str, Any]) -> Tuple[bool, bo
     return share_ok, floor_ok
 
 
+GATE_HOLDS = "holds"
+GATE_NO_CONSTANT = "no_constant_holds"
+GATE_NO_CUT = "no_cut_possible"
+GATE_REASON_WORDS = {GATE_HOLDS: "a constant holds the level on the tuning views",
+                     GATE_NO_CONSTANT: "no constant holds here",
+                     GATE_NO_CUT: "no cut possible on this scene's tuning views"}
+
+
 def pick_gate_arm(constants: Dict[str, float], tuning_psnr: Dict[str, Sequence[float]],
-                  level: Dict[str, Any], cautious_arm: str) -> Tuple[str, bool]:
-    """The gated arm of one scene: the deepest tuned constant (smallest t) that holds the quality level on the
-    tuning views. Returns (arm, held). When no constant holds, the cautious arm is returned with held False (the
-    summary says so; the judged views still decide)."""
-    for name in sorted(constants, key=lambda a: (constants[a], a)):
+                  level: Dict[str, Any]) -> Tuple[Optional[str], str]:
+    """The gated arm of one scene: the deepest candidate (smallest finite t) that holds the quality level on the
+    tuning views. Returns (arm, reason).
+
+    No fallback (decision 352): when no finite candidate holds, the arm is None and nothing is gated for the scene,
+    which then counts as a FAIL of the idea in that scene. An infinite constant removes nothing, so it is never a
+    gated arm: reason is GATE_NO_CUT when the most cautious candidate is infinite (the sweep found no cut on these
+    views), else GATE_NO_CONSTANT."""
+    if not constants:
+        raise ValueError("no candidate constant")
+    finite = [a for a in constants if math.isfinite(constants[a])]
+    for name in sorted(finite, key=lambda a: (constants[a], a)):
         share_ok, floor_ok = holds_level(list(tuning_psnr.get(name, [])), level)
         if share_ok and floor_ok:
-            return name, True
-    if cautious_arm not in constants:
-        raise ValueError(f"the cautious arm {cautious_arm} is not a tuned constant")
-    return cautious_arm, False
+            return name, GATE_HOLDS
+    if math.isinf(max(constants.values())):  # the most cautious candidate removes nothing
+        return None, GATE_NO_CUT
+    return None, GATE_NO_CONSTANT
 
 
 # -- arms ------------------------------------------------------------------------------------------------------------
@@ -468,10 +520,11 @@ def timing_problems(timing_rows: Sequence[Dict[str, str]], quality_rows: Sequenc
 
 def count_problems(scene: str, timed_views: int, judged_views: int, ratio_views: Dict[str, int],
                    quality_rows_per_arm: Dict[str, int], arm_names: Sequence[str], needed_arms: Sequence[str],
-                   gate_range: Tuple[float, float]) -> List[str]:
+                   gate_range: Optional[Tuple[float, float]]) -> List[str]:
     """Counts that must be complete before any verdict, per scene: the ratio list of each needed arm (the gate arm
     and the twin) equals the timed-view count; the quality rows of every arm equal the judged-view count; the gate
-    arm's range is finite. A short list is a validity failure, never a FAIL of the idea."""
+    arm's range is finite. A short list is a validity failure, never a FAIL of the idea. gate_range is None for a
+    scene with no gated arm (no constant holds there): there is no range to check."""
     problems: List[str] = []
     if int(timed_views) <= 0 or int(judged_views) <= 0:
         problems.append(f"{scene}: no timed or no judged views")
@@ -483,9 +536,11 @@ def count_problems(scene: str, timed_views: int, judged_views: int, ratio_views:
         got = int(quality_rows_per_arm.get(arm, 0))
         if got != int(judged_views):
             problems.append(f"{scene} {arm}: {got} quality rows, expected {int(judged_views)}")
-    lo, hi = gate_range
-    if not (isinstance(lo, (int, float)) and isinstance(hi, (int, float)) and math.isfinite(lo) and math.isfinite(hi)):
-        problems.append(f"{scene}: the gate arm's 95 % range is not finite")
+    if gate_range is not None:
+        lo, hi = gate_range
+        if not (isinstance(lo, (int, float)) and isinstance(hi, (int, float)) and math.isfinite(lo)
+                and math.isfinite(hi)):
+            problems.append(f"{scene}: the gate arm's 95 % range is not finite")
     return problems
 
 
@@ -549,21 +604,36 @@ def res_choice(pilot_frame_s: Optional[float], threshold_s: float, res: int, fal
     return int(fallback_res) if v > float(threshold_s) else int(res)
 
 
-def key_reserve(largest_keys: int, margin: float) -> int:
-    """The tile key reserve: the largest count of the tuning views plus a margin (0.5 = plus 50 %)."""
+def key_reserve(largest_keys: int, factor: float, floor_keys: int = 0) -> int:
+    """The tile key reserve for the judged and timed views: `factor` times the largest count of the tuning views,
+    and never under `floor_keys`."""
     if largest_keys <= 0:
         raise ValueError("the largest key count must be above 0")
-    return int(math.ceil(float(largest_keys) * (1.0 + float(margin))))
+    if not (float(factor) >= 1.0):
+        raise ValueError("the reserve factor must be at least 1")
+    return max(int(floor_keys), int(math.ceil(float(largest_keys) * float(factor))))
 
 
 # -- the gate --------------------------------------------------------------------------------------------------------
+
+def faster_than(ratio_median: Any, ci_hi: Any) -> bool:
+    """The time leg: the median per-view time ratio AND the upper end of its 95 % range are below 1. Anything that
+    is not a finite number is not faster."""
+    return (isinstance(ratio_median, (int, float)) and isinstance(ci_hi, (int, float))
+            and math.isfinite(ratio_median) and math.isfinite(ci_hi) and ratio_median < 1.0 and ci_hi < 1.0)
+
+
+def no_gate_row(scene: str) -> Dict[str, Any]:
+    """The gate row of a scene where no constant holds the level on the tuning views (decision 352): nothing is
+    gated there, and the scene counts as a FAIL of the idea in that scene. Every leg is 0."""
+    return {"unit": scene, "faster_ci_upper_below_1": 0.0, "quality_level_holds": 0.0, "no_view_under_floor": 0.0}
+
 
 def scene_gate_row(scene: str, ratio_median: float, ci_hi: float, psnrs: Sequence[float],
                    level: Dict[str, Any]) -> Dict[str, Any]:
     """One scene's row for the gate spec: faster (median ratio and the upper end of its range below 1), the share
     at the level, no view under the floor."""
-    faster = (isinstance(ratio_median, (int, float)) and isinstance(ci_hi, (int, float))
-              and math.isfinite(ratio_median) and math.isfinite(ci_hi) and ratio_median < 1.0 and ci_hi < 1.0)
+    faster = faster_than(ratio_median, ci_hi)
     share_ok, floor_ok = holds_level(psnrs, level)
     return {"unit": scene, "faster_ci_upper_below_1": 1.0 if faster else 0.0,
             "quality_level_holds": 1.0 if share_ok else 0.0, "no_view_under_floor": 1.0 if floor_ok else 0.0}

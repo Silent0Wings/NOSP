@@ -11738,8 +11738,8 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\218_sine_field_time
 - **Verdict:** INCOMPLETE (lineage.json, from the full run). Family: Occlusion and culling.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\219_constant_splat_cutoff_real_scenes\`
-- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-28T01:03:51+00:00
-- **Last full run:** INCOMPLETE (exit 3), finished 2026-11-28T01:07:16+00:00
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-28T04:14:36+00:00
+- **Last full run:** INCOMPLETE (exit 3), finished 2026-11-28T04:13:10+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):
@@ -11770,11 +11770,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\219_constant_splat_
 
 1. `source` [_stage]: the tool and the scene files pinned, header checks, arm rules, the image size choice, power plan
 2. `decode` [_stage]: each scene decoded by the tool: round numbers, value sanity, the robust radius
-3. `look` [_stage]: six pictures per scene and reading as contact sheets (read by eye, then confirmed in the config)
+3. `look` [_stage]: twelve pictures per scene and reading as contact sheets, demo distance and closest band (read by eye, then confirmed in the config)
 4. `views` [_stage]: refuses unconfirmed decode pictures; three fixed, hashed view lists per scene with the clutter guard
-5. `tune` [_stage]: the oracle sweep on the tuning views, the four constants, their quality on the tuning views
-6. `freeze` [_stage]: the gated arm per scene and the constants file, hashed
-7. `quality` [_stage]: every judged view and arm, untimed: PSNR, lost parts, counters, engine parity, screenshots
+5. `? (name not resolved)`: stages built in a loop: see the flow
+6. `freeze` [_stage]: the gated arm per scene (or none: no fallback) and the constants file, hashed
+7. `? (name not resolved)`: stages built in a loop: see the flow
 8. `? (name not resolved)`: stages built in a loop: see the flow
 9. `summary` [_stage]: the deciding numbers per scene, validity lines, parts, quality, lost regions, gate (GateSpec)
 
@@ -11784,4 +11784,4 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\219_constant_splat_
 - configs: `playground\219_constant_splat_cutoff_real_scenes\configs\flow.json`
 - other ideas named in its code (may be a comment): none
 
-**Outputs:** `playground\_output\219_constant_splat_cutoff_real_scenes\quick\` (smoke run) and `playground\_output\219_constant_splat_cutoff_real_scenes\full\` (the verdict); numbered stage folders: `01_source`, `02_decode`, `03_look`, `04_views`, `05_tune`, `06_freeze`, `07_quality`, `08_?`, `09_summary`; each mode also has `verdict.json` and `state.json`
+**Outputs:** `playground\_output\219_constant_splat_cutoff_real_scenes\quick\` (smoke run) and `playground\_output\219_constant_splat_cutoff_real_scenes\full\` (the verdict); numbered stage folders: `01_source`, `02_decode`, `03_look`, `04_views`, `05_?`, `06_freeze`, `07_?`, `08_?`, `09_summary`; each mode also has `verdict.json` and `state.json`

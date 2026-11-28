@@ -1,6 +1,7 @@
-"""Tests of idea 219's config: the keys, the four scenes and their demo cameras, the nine arms, the owner's picks
-(decision 351), the empty pins with their notes, the view sets, the gate text and its quantifier phrase, the stage
-list. Also the flow's refusal to go on while the decode pictures are not confirmed. No run, no tool, no bytecode."""
+"""Tests of idea 219's config: the keys, the four scenes and their demo cameras, the ten arms, the owner's picks
+(decisions 351 and 352), the filled pins, the view sets, the near distance, the key reserve, the gate text and its
+quantifier phrase, the per-scene stage list. Also the flow's refusal to go on while the decode pictures are not
+confirmed. No run, no tool, no bytecode."""
 from __future__ import annotations
 
 import json
@@ -22,11 +23,17 @@ import scene_core as SC  # noqa: E402
 
 CFG = json.loads((IDEA / "configs" / "flow.json").read_text(encoding="utf-8"))
 REQUIRED_TOP = ["gate_status", "tool", "tool_sha256", "scenes", "quick_scene", "decode_reading", "decode_confirmed",
-                "res", "res_switch", "fovy_deg", "near_frac", "max_tile_keys_default", "key_reserve_margin", "views",
-                "tune", "arms", "cautious_arm", "twin_arm", "lean_arm", "inf_arm", "stop_arm", "stop_guard_floor_db",
+                "res", "res_switch", "fovy_deg", "near_frac_of_demo_distance", "look_near_scale",
+                "max_tile_keys_default", "key_reserve_factor", "key_reserve_floor", "views",
+                "tune", "arms", "floor_arm", "no_gate_rule", "twin_arm", "lean_arm", "inf_arm", "stop_arm",
+                "stop_guard_floor_db",
                 "gate_level", "twin_tolerance", "quality", "timing", "screenshot_arms", "sanity", "quick",
                 "gate_text", "gate_quantifier_phrase", "gate_baseline", "gate_notes", "declared", "stages"]
-CONSTS = ["const_p90", "const_p75", "const_p50", "const_p25"]
+PERCENTILE_CONSTS = ["const_p90", "const_p75", "const_p50", "const_p25"]
+CONSTS = ["const_floor", *PERCENTILE_CONSTS]  # the five candidates, most cautious first (decision 352)
+SCENES = ["bonsai", "truck", "garden", "stump"]
+STAGES = ["source", "decode", "look", "views", *[f"tune_{s}" for s in SCENES], "freeze",
+          *[f"quality_{s}" for s in SCENES], *[f"time_{s}" for s in SCENES], "summary"]
 
 
 def test_config_has_the_required_keys():
@@ -69,9 +76,10 @@ def test_the_two_unconfirmed_facts_default_to_the_plans_best_reading():
     assert CFG["decode_reading"] == {"rot_order": "wxyz", "colour_bytes": "display"}
 
 
-def test_the_nine_arms_are_the_planned_ones_in_order():
+def test_the_ten_arms_are_the_planned_ones_in_order():
     names = [a["name"] for a in CFG["arms"]]
     assert names == ["full", "full_lean", "full_twin", "const_inf", *CONSTS, "stop_t03"]
+    assert len(names) == 10
     spec = {a["name"]: a["spec"] for a in CFG["arms"]}
     assert spec["full"] == "none" and spec["full_lean"] == "lean" and spec["full_twin"] == "none"
     assert spec["const_inf"] == "inf" and spec["stop_t03"] == "stop:0.03"
@@ -81,21 +89,47 @@ def test_the_nine_arms_are_the_planned_ones_in_order():
 
 def test_the_arm_list_passes_the_tools_argument_rules():
     pairs = SC.resolve_arms(CFG["arms"], {c: 0.5 for c in CONSTS})
-    assert SC.arm_args(pairs).count("--arm") == 9
+    assert SC.arm_args(pairs).count("--arm") == 10
 
 
 def test_the_named_arms_are_in_the_arm_list():
     names = [a["name"] for a in CFG["arms"]]
-    for key in ("cautious_arm", "twin_arm", "lean_arm", "inf_arm", "stop_arm"):
+    for key in ("floor_arm", "twin_arm", "lean_arm", "inf_arm", "stop_arm"):
         assert CFG[key] in names, key
-    assert CFG["cautious_arm"] == "const_p90" and CFG["stop_arm"] == "stop_t03"
+    assert CFG["floor_arm"] == "const_floor" and CFG["stop_arm"] == "stop_t03"
     assert set(CFG["screenshot_arms"]) == {*CONSTS, "stop_t03"}
     assert CFG["tune"]["percentiles"] == {"const_p90": 0.9, "const_p75": 0.75, "const_p50": 0.5, "const_p25": 0.25}
+    assert sorted([*CFG["tune"]["percentiles"], CFG["floor_arm"]]) == sorted(CONSTS)
+
+
+def test_the_fifth_candidate_is_tuned_at_the_25_db_floor():
+    # decision 352: every tuning view at 25 dB or more and at least 90 % at 30 dB
+    t = CFG["tune"]
+    assert t["floor_constant"] == {"name": "const_floor", "floor_db": 25.0, "share_db": 30.0, "share": 0.9}
+    assert t["floor_constant"]["floor_db"] == CFG["gate_level"]["floor_db"]
+    assert t["floor_constant"]["share_db"] == CFG["gate_level"]["psnr_db"]
+    assert t["floor_constant"]["share"] == CFG["gate_level"]["share"]
+    assert t["sweep_floor_db"] == 25.0  # the oracle sweep must go down to the floor to read the cut there
+    assert t["report_levels_db"] == [25.0, 30.0, 35.0, 40.0]
+    assert min(t["report_levels_db"]) >= t["sweep_floor_db"]
+
+
+def test_there_is_no_fallback_arm_in_the_config():
+    assert "cautious_arm" not in CFG
+    assert "No fallback" in CFG["no_gate_rule"] and "FAIL" in CFG["no_gate_rule"]
+    notes = CFG["gate_notes"]
+    for piece in ("352", "const_floor", "NO FALLBACK", "no constant holds here", "FAIL of the idea in that scene",
+                  "still timed", "deepest candidate that holds the quality level"):
+        assert piece in notes, piece
+    assert "FAIL in that scene" in CFG["declared"]
+    # the fixed gate sentence (with the quantifier phrase) does not carry the new rule: the notes do
+    assert "const_floor" not in CFG["gate_text"] and "fallback" in CFG["gate_text"]
 
 
 def test_the_owners_picks_are_in_the_config():
     assert CFG["gate_level"] == {"name": "q30_90_floor25", "psnr_db": 30.0, "share": 0.9, "floor_db": 25.0}
-    assert "decision 351" in CFG["gate_status"] and "decision 351" in CFG["gate_text"]
+    for key in ("gate_status", "gate_text", "gate_notes"):
+        assert "351" in CFG[key] and "352" in CFG[key], key
     assert CFG["res"] == 512 and CFG["views"]["timed"]["count"] == 32
     sw = CFG["res_switch"]
     assert (sw["threshold_s"], sw["fallback_res"], sw["use_fallback"]) == (3.5, 384, False)
@@ -156,16 +190,39 @@ def test_quality_and_timing_settings_match_the_plan():
     assert CFG["timing"]["bootstrap_resamples"] == 2000
     assert CFG["tune"]["stations"] == 24 and CFG["tune"]["floor_db"] == 30.0
     assert CFG["tune"]["floor_db"] in CFG["tune"]["report_levels_db"]
-    assert CFG["near_frac"] == 0.02 and CFG["fovy_deg"] == 45.0
+    assert CFG["fovy_deg"] == 45.0
 
 
-def test_stages_are_the_planned_ones_with_limits_above_the_estimates():
-    assert list(CFG["stages"]) == ["source", "decode", "look", "views", "tune", "freeze", "quality", "time_bonsai",
-                                   "time_truck", "time_garden", "time_stump", "summary"]
+def test_the_near_distance_is_tied_to_the_demo_camera_distance():
+    assert "near_frac" not in CFG  # the old key was a share of the robust radius
+    assert CFG["near_frac_of_demo_distance"] == 0.02
+    closest_share = SC.near_share_of_closest_band(CFG["near_frac_of_demo_distance"], CFG["views"]["bands"])
+    assert closest_share == pytest.approx(0.02 / 0.7) and closest_share < 0.03
+    # the fog guard looks at splats nearer than 15 % of the demo distance: the near plane must leave them in
+    assert CFG["near_frac_of_demo_distance"] < CFG["views"]["guard"]["fog_depth_frac"]
+    assert CFG["near_frac_of_demo_distance"] < CFG["quick"]["guard"]["fog_depth_frac"]
+    assert CFG["look_near_scale"] == min(CFG["views"]["bands"])  # the look sheets show the closest camera band
+
+
+def test_the_key_reserve_is_three_times_the_tuning_views_with_a_floor():
+    assert "key_reserve_margin" not in CFG
+    assert CFG["key_reserve_factor"] == 3.0 and CFG["key_reserve_floor"] == 10000000
+    assert SC.key_reserve(2000000, CFG["key_reserve_factor"], CFG["key_reserve_floor"]) == 10000000
+    assert SC.key_reserve(9000000, CFG["key_reserve_factor"], CFG["key_reserve_floor"]) == 27000000
+
+
+def test_stages_are_per_scene_with_limits_about_twice_the_estimates():
+    assert list(CFG["stages"]) == STAGES and len(STAGES) == 18
     for name, rec in CFG["stages"].items():
         assert rec["timeout_seconds"] >= rec["estimate_seconds"], name
-    for scene in CFG["scenes"]:
-        assert CFG["stages"][f"time_{scene['name']}"]["timeout_seconds"] == 3600
+    for kind in ("tune", "quality", "time"):
+        for scene in SCENES:
+            rec = CFG["stages"][f"{kind}_{scene}"]
+            assert 2.0 * rec["estimate_seconds"] <= rec["timeout_seconds"] <= 2.6 * rec["estimate_seconds"], \
+                f"{kind}_{scene}"
+    assert CFG["stages"]["views"]["estimate_seconds"] == 1200
+    # no single stage is longer than about 45 minutes by its estimate, so a cooldown can sit between stages
+    assert max(rec["estimate_seconds"] for rec in CFG["stages"].values()) <= 2700
 
 
 # -- the flow: wiring facts and the refusal while the decode pictures are unconfirmed ----------------------------
@@ -179,8 +236,8 @@ def flow():
 
 def test_the_flow_declares_the_gate_per_scene_and_times_four_stages(flow):
     desc = flow.PIPE.describe_gate()
-    assert desc["stages"] == list(CFG["stages"])
-    assert desc["timed_stages"] == ["time_bonsai", "time_truck", "time_garden", "time_stump"]
+    assert desc["stages"] == list(CFG["stages"]) == STAGES
+    assert desc["timed_stages"] == ["time_bonsai", "time_truck", "time_garden", "time_stump"]  # tune and quality are not timed
     spec = desc["gate_spec"]
     assert spec["quantifier"] == "every" and spec["unit"] == "scene" and spec["min_units"] == 4
     assert [c["metric"] for c in spec["criteria"]] == ["faster_ci_upper_below_1", "quality_level_holds",

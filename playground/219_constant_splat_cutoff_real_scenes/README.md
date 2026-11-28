@@ -12,7 +12,7 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 **Formal declaration**
 
-> Idea 219 validity and gate (owner's picks, decision 351). Validity lines first (a broken line is INCOMPLETE or ERROR, never a FAIL of the idea): the scene files and the tool match their pins and the reader's round-number and value checks pass; the decode pictures are confirmed; the view lists and the frozen constants are unchanged since they were written, and the tuning views are never among the judged or timed views (every judged view at least 2 degrees from every tuning view); the timed copy equals the engine's Render exactly on every judged view for every arm the engine can draw; the const_inf, full_lean and full_twin pictures equal the full sort's; every render succeeded with no key overflow; every judged view is rendered for every arm, with the view counts complete and a finite range; every timed frame succeeded and its tile keys equal the quality pass of the same view and arm; full_twin is within 1.5 % of full; the power plan reads Turbo before and after each timed stage; stop_t03 is at 30.45 dB or more on every view. Gate, deciding, idea 215's gate in every scene (bonsai, truck, garden, stump): the gated arm is faster than the full sort (the median per-view frame time ratio and the upper end of its 95 % range below 1) AND at least 90 % of the judged views are at 30 dB or more AND no judged view is under 25 dB. The gated arm of a scene is its best passing constant: the deepest tuned constant that holds the quality level on the tuning views, fixed before the timed views are read. 512 x 512 (384 x 384 when the pilot frames measure above about 3.5 s), 32 timed views per scene. A PASS is a winner.
+> Idea 219 validity and gate (owner's picks, decisions 351 and 352; the candidates and the no-fallback rule are in the gate notes). Validity lines first (a broken line is INCOMPLETE or ERROR, never a FAIL of the idea): the scene files and the tool match their pins and the reader's round-number and value checks pass; the decode pictures are confirmed; the view lists and the frozen constants are unchanged since they were written, and the tuning views are never among the judged or timed views (every judged view at least 2 degrees from every tuning view); the timed copy equals the engine's Render exactly on every judged view for every arm the engine can draw; the const_inf, full_lean and full_twin pictures equal the full sort's; every render succeeded with no key overflow; every judged view is rendered for every arm, with the view counts complete and a finite range; every timed frame succeeded and its tile keys equal the quality pass of the same view and arm; full_twin is within 1.5 % of full; the power plan reads Turbo before and after each timed stage; stop_t03 is at 30.45 dB or more on every view. Gate, deciding, idea 215's gate in every scene (bonsai, truck, garden, stump): the gated arm is faster than the full sort (the median per-view frame time ratio and the upper end of its 95 % range below 1) AND at least 90 % of the judged views are at 30 dB or more AND no judged view is under 25 dB. The gated arm of a scene is its best passing constant: the deepest tuned constant that holds the quality level on the tuning views, fixed before the timed views are read. 512 x 512 (384 x 384 when the pilot frames measure above about 3.5 s), 32 timed views per scene. A PASS is a winner.
 
 Decided by `GateSpec`: **every** `scene`, minimum 4 unit(s).
 
@@ -24,7 +24,7 @@ Decided by `GateSpec`: **every** `scene`, minimum 4 unit(s).
 
 Baseline: the full sort with no cutoff, timed on the same views of the same scene.
 
-Note: GATED (owner's picks, decision 351): PASS when, in every scene, the best passing constant is faster than the full sort (median per-view ratio and the upper end of its 95 % range below 1), at least 90 % of the judged views are at 30 dB or more, and no view is under 25 dB. CPU, one thread. Idea 215's graduation is decided by the owner after this run. Built 2026-11-27 (tool builds, tests pass, quick run goes through, the four scenes decode and were checked by eye), NOT RUN.
+Note: GATED (owner's picks, decision 351): PASS when, in every scene, the best passing constant (five candidates, the most cautious tuned at the 25 dB floor, decision 352; a scene where none holds on the tuning views fails) is faster than the full sort (median per-view ratio and the upper end of its 95 % range below 1), at least 90 % of the judged views are at 30 dB or more, and no view is under 25 dB. CPU, one thread. Idea 215's graduation is decided by the owner after this run. Built 2026-11-27 (tool builds, tests pass, quick run goes through, the four scenes decode and were checked by eye), NOT RUN.
 
 - **Folder:** [`playground/219_constant_splat_cutoff_real_scenes/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -35,7 +35,8 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-Plan: `.ignore/implementation/plan_219_constant_splat_cutoff_real_scenes.md` (owner's picks, decision 351, at its end).
+Plan: `.ignore/implementation/plan_219_constant_splat_cutoff_real_scenes.md` (owner's picks, decision 351, at its end;
+decision 352 added a fifth candidate and removed the fallback).
 Queue entry: `idea-215-large-scene`. Status: built, not run.
 
 ## Question
@@ -44,16 +45,22 @@ Idea 215 passed its gate on one small object (the bunny, 50 000 opaque discs see
 depth cutoff still make the frame faster, at the same quality level, on real captured scenes with 0.9 to 3.1 million
 soft splats, the camera inside the scene and background everywhere? And how much of a visible far part does it lose?
 
-## Owner's picks (decision 351)
+## Owner's picks (decisions 351 and 352)
 
 - Gate: idea 215's gate **in every scene** (bonsai, truck, garden, stump). In each scene the gated arm must be faster
   than the full sort (median per-view frame time ratio and the upper end of its 95 % range below 1), AND at least 90 %
   of the judged views must be at 30 dB or more, AND no judged view may be under 25 dB.
-- Gated arm: the best passing constant of the scene. That is the deepest tuned constant that holds the quality level on
-  the tuning views. It is fixed in the `freeze` stage, before any judged or timed view is rendered.
+- Gated arm: the best passing constant of the scene. That is the deepest candidate that holds the quality level (90 %
+  at 30 dB, none under 25 dB) on the tuning views. It is fixed in the `freeze` stage, before any judged or timed view
+  is rendered.
+- Five candidates per scene (decision 352), from deep to cautious: `const_p25`, `const_p50`, `const_p75`, `const_p90`
+  and `const_floor`. `const_floor` is tuned at the 25 dB floor: the deepest cut at which every tuning view stays at
+  25 dB or more and at least 90 % stay at 30 dB.
+- **No fallback** (decision 352). If not even `const_floor` holds the level on the tuning views, or no cut is possible
+  there, the scene is recorded as "no constant holds here": nothing is gated for it, it counts as a FAIL of the idea
+  in that scene, and its reported arms are still timed. An infinite constant (no cut) is never a gated arm.
 - 512 x 512, 32 timed views per scene, all four scenes, one constant per scene.
-- Reported arms, not gated: the opacity guard `stop_t03` and the cautious constant (unless it is the best passing one).
-  No tile-guarded arm is built.
+- Reported arm, never gated: the opacity guard `stop_t03`. No tile-guarded arm is built.
 - If full frames measure above about 3.5 s at 512 x 512, the flow uses 384 x 384. The switch is in the config and is
   set from the pilot before the full run; the summary states it.
 
@@ -65,15 +72,21 @@ soft splats, the camera inside the scene and background everywhere? And how much
 | `full_lean` | full sort without the per-splat near-depth call | reported |
 | `full_twin` | the same as `full` again | control: within 1.5 % of `full` |
 | `const_inf` | the cutoff code path, removing nothing | control: picture equal to `full` |
-| `const_p90` | the constant 90 % of the tuning views allow | tuned constant, cautious |
-| `const_p75` | the constant 75 % allow | tuned constant |
-| `const_p50` | the median | tuned constant |
-| `const_p25` | the constant 25 % allow | tuned constant, deep |
+| `const_floor` | every tuning view at 25 dB or more and 90 % at 30 dB | candidate, most cautious |
+| `const_p90` | the constant 90 % of the tuning views allow at 30 dB | candidate, cautious |
+| `const_p75` | the constant 75 % allow | candidate |
+| `const_p50` | the median | candidate |
+| `const_p25` | the constant 25 % allow | candidate, deep |
 | `stop_t03` | no depth cut; a pixel stops when 97 % opaque | reported guard |
 
 A constant t becomes a view depth as `(d - R) + t x 2R`: d is the camera's distance to the scene's look-at point, R the
 scene's robust radius (the distance from the look-at point that holds 95 % of the opacity-weighted splats). This runs
-inside the timed frame. t may be above 1 (real scenes have a background beyond the radius).
+inside the timed frame. t may be above 1. R is only the unit of t: it is set largely by the background and says
+nothing about the size of the subject.
+
+Near distance: 2 % of the demo camera's distance to the look-at point (2.9 % of the closest camera band's distance),
+a config value. It is not a share of R: that would be 6 to 60 % of the closest band's distance on these scenes and
+would drop the foreground in every arm.
 
 ## Data
 
@@ -91,10 +104,17 @@ inside the timed frame. t may be above 1 (real scenes have a background beyond t
 
 ## Stages
 
-`source`, `decode`, `look`, `views`, `tune`, `freeze`, `quality`, `time_bonsai`, `time_truck`, `time_garden`,
-`time_stump`, `summary`. The four `time_*` stages are the timed ones. Quick mode (`--quick`) runs one scene
-(`bonsai_trimmed`) at 256 x 256 with 4 tuning and 6 judged views and always ends INCOMPLETE; its summary says "not
-judged".
+`source`, `decode`, `look`, `views`, `tune_<scene>` (four), `freeze`, `quality_<scene>` (four), `time_<scene>`
+(four), `summary`: 18 stages. The four `time_*` stages are the timed ones. The tune and quality stages are one per
+scene, so a timeout or a cooldown costs one scene, not four. Quick mode (`--quick`) runs one scene
+(`bonsai_trimmed`) in the first slot of each group, at 256 x 256 with 4 tuning and 6 judged views, and always ends
+INCOMPLETE; its summary says "not judged".
+
+Time: the whole full run is about 5 hours of machine time. The four quality stages are about 2.2 hours of continuous
+heavy work (96 judged views x 19 renders per scene), the four tune stages about 1.2 hours, the four timed stages about
+1.3 hours. The cooldown rule applies between stages; the flow resumes per stage, so stop between two stages, cool
+down, and start `run_all.bat --full` again. Estimates and limits per stage are in `configs/flow.json` (limits are
+about twice the estimates).
 
 Validity lines (a broken one is INCOMPLETE or ERROR, never a FAIL): pins; the reader's checks; decode pictures
 confirmed; view lists and constants unchanged; tuning views apart from judged views; exact parity with the engine;
@@ -112,12 +132,14 @@ The plan could not confirm two facts of the file format. Both are tool switches,
 
 The `look` stage writes, per scene, one contact sheet for each of the four readings:
 `playground/_output/219_constant_splat_cutoff_real_scenes/<mode>/03_look/look_<scene>_rot-<order>_colour-<bytes>.png`.
-Each sheet holds six pictures: the demo camera first, then five views round the orbit. The stage prints every sheet's
-sha256 and writes them to `look_sheets.json`.
+Each sheet holds twelve pictures. Top row: the demo camera first, then five views round the orbit. Bottom row: the
+same six directions from 0.7 of the demo distance (the closest camera band). The stage prints every sheet's sha256
+and writes them to `look_sheets.json`.
 
 What to look at: the bonsai on its table, the truck, the garden table with the vase, the stump; upright; not mirrored
 (the lettering on the truck reads the right way); surfaces smooth, not hairy (hairy means the wrong rotation order);
-colours natural, not washed out or too dark (that separates the two colour readings); no fog and no torn foreground.
+colours natural, not washed out or too dark (that separates the two colour readings); no fog. In the bottom row: no
+torn or missing foreground (that is what the near plane would do).
 
 Then: set `decode_reading` in `configs/flow.json` to the right reading, and put the sha256 of that reading's sheet per
 scene into `decode_confirmed`. Until then the `views` stage stops the run (INCOMPLETE). Changing `decode_confirmed`
@@ -134,8 +156,9 @@ alone does not re-run finished stages; changing `decode_reading` re-runs everyth
    `res_switch.pilot_frame_s` and set `res_switch.use_fallback` as it says.
 6. `run_all.bat --full`. It stops after `look` until the four sheets are confirmed; then run it again.
 7. Read the view sheets (`04_views/views_<scene>.png`) and the screenshots
-   (`07_quality/<scene>/screenshots/`, three panels: full, arm, difference times 4 with the largest lost region
-   outlined) before any result is accepted. A review sheet per scene is `07_quality/review_<scene>.png`.
+   (`<NN>_quality_<scene>/<scene>/screenshots/`, three panels: full, arm, difference times 4 with the largest lost
+   region outlined) before any result is accepted. A review sheet per scene is
+   `<NN>_quality_<scene>/review_<scene>.png`.
 
 Tests (no GPU, no built tool, no scene file needed): `python -m pytest tests` from this folder.
 
@@ -147,7 +170,7 @@ Tests (no GPU, no built tool, no scene file needed): `python -m pytest tests` fr
 nosp_x219_splat_scenes --scene FILE --res N --look-at x,y,z --up x,y,z --demo-pos x,y,z
     [--rot-order wxyz|xyzw] [--colour display|linear] [--robust-radius R] [--near-frac F] [--max-keys N]
   --decode-report JSON
-  --look-dir DIR
+  --look-dir DIR [--look-near-scale F]
   --emit-views CSV --count N --seed S --id-base B --set NAME --bands a,b,c [--avoid CSV --min-angle DEG] ...
   --views CSV
     --tune-out CSV [--stations N] [--floor DB]
@@ -198,13 +221,23 @@ and range helpers in `scripts/scene_core.py` are copied from idea 215's `const_c
 - The far distance is twice the scene's 3-sigma bounds plus the orbit's reach, so no splat is clipped by it.
 - The constant is not clipped to 0..1, and a small pad (0.000001) is added so float rounding never cuts one splat
   deeper than the oracle did.
-- When no constant holds the level on the tuning views, the cautious constant is judged and the summary says so.
+- `const_floor` is the larger of two numbers: the largest finite oracle cut at 25 dB over the tuning views, and the
+  cut that 90 % of them allow at 30 dB (when that is infinite, the largest finite one). A tuning view where the sweep
+  found no cut at all is left out of the first number.
+- The oracle sweep runs down to 25 dB (it was 30), so the cut at 25 dB can be read; this costs a few more renders
+  per tuning view.
+- An infinite constant is never gated. If the most cautious candidate is infinite and no finite one holds, the scene
+  is recorded as "no cut possible on this scene's tuning views" and is a FAIL in that scene.
+- The near distance is 2 % of the demo camera distance (my pick for the config value).
+- The pilot figure (1.43 s) was measured with the old near plane; with the nearer one, frames may be a little slower.
+- Stage estimates take the stump as the garden and the truck and bonsai as 0.8 and 0.6 s per full frame.
 - The stop guard is checked at 30.45 dB: a stop level of 0.03 guarantees 30.457 dB, which the plan rounds to 30.5.
 - With the `linear` colour reading, quality is measured on the display-encoded picture; parity with the engine is
   always checked on the raw render.
 - The image is not mirrored: the engine's view basis (right = forward x up) matches the viewer's. If the lettering on
   the truck reads backwards, there is no switch for it yet.
-- The tile key reserve before tuning is 40 million keys (about 1 GB per renderer).
+- The tile key reserve before tuning is 40 million keys (about 1 GB per renderer). For the judged and timed views it
+  is 3 times the largest tuning view, and at least 10 million keys.
 
 ## Not covered
 
