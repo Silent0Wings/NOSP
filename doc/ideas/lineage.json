@@ -8,10 +8,10 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 216,
+  "ideas": 218,
   "roots": 51,
-  "variant_edges": 199,
-  "builds_on_edges": 134
+  "variant_edges": 201,
+  "builds_on_edges": 136
  },
  "roots": [
   "01_axis_split_model1",
@@ -4773,7 +4773,9 @@
    "backlog": [
     "idea-197-shadow-timed"
    ],
-   "children": []
+   "children": [
+    "223_shadow_rays_small_statues"
+   ]
   },
   {
    "id": "217_drift_node_picker",
@@ -4796,7 +4798,8 @@
     "idea-203-drift-network"
    ],
    "children": [
-    "221_drift_picker_cautious"
+    "221_drift_picker_cautious",
+    "224_drift_picker_guarded"
    ]
   },
   {
@@ -4901,6 +4904,50 @@
    ],
    "backlog": [
     "idea-218-small-file-variant"
+   ],
+   "children": []
+  },
+  {
+   "id": "223_shadow_rays_small_statues",
+   "number": 223,
+   "family": "culling",
+   "summary": "Shadow rays with the learned surface on statues up to about 1.1 million triangles, the size limit stated before the run. Idea 216 timed any-hit shadow rays that skip the tree walk where winner 183's learned surface says a point cannot be in shadow.",
+   "parent": "216_shadow_ray_surface_timed",
+   "parent_source": "abstract",
+   "parents": [
+    "216_shadow_ray_surface_timed"
+   ],
+   "builds_on": [
+    "183_curved_occlusion_statues"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_223_shadow_rays_small_statues.md"
+   ],
+   "backlog": [
+    "idea-216-small-statues"
+   ],
+   "children": []
+  },
+  {
+   "id": "224_drift_picker_guarded",
+   "number": 224,
+   "family": "culling",
+   "summary": "The drift node picker with a safety net: every subtree rebuild is checked and a poor one is rebuilt again a few frames later. Ideas 217 and 221 were 8 to 11 % faster than the growth rule under drift with an equal or better tree at the median, but each failed on one mesh whose tree ended 5 to 8 % worse.",
+   "parent": "217_drift_node_picker",
+   "parent_source": "abstract",
+   "parents": [
+    "217_drift_node_picker"
+   ],
+   "builds_on": [
+    "221_drift_picker_cautious"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_224_drift_picker_guarded.md"
+   ],
+   "backlog": [
+    "idea-221-guarded-variant"
    ],
    "children": []
   }
@@ -6569,6 +6616,26 @@
   {
    "from": "218_sine_field_timed",
    "to": "222_sine_field_small_file",
+   "kind": "builds_on"
+  },
+  {
+   "from": "216_shadow_ray_surface_timed",
+   "to": "223_shadow_rays_small_statues",
+   "kind": "variant"
+  },
+  {
+   "from": "183_curved_occlusion_statues",
+   "to": "223_shadow_rays_small_statues",
+   "kind": "builds_on"
+  },
+  {
+   "from": "217_drift_node_picker",
+   "to": "224_drift_picker_guarded",
+   "kind": "variant"
+  },
+  {
+   "from": "221_drift_picker_cautious",
+   "to": "224_drift_picker_guarded",
    "kind": "builds_on"
   }
  ],

@@ -56,3 +56,25 @@ for a new mesh without editing its folder.
 
 Statues above 1.1 million triangles (idea 216: no sure gain); lights outside 3 to 12 radii; one statue per run; the
 1-million copies are decimated copies of the same shapes.
+
+## Settled before the build (2026-11-28, read from the records)
+
+- **Training is short and by path.** Winner 183 trains nothing itself: it runs winner 179's stage functions (source,
+  tool, labels, headroom, train, check) by import. Both 1-million copies are already in winner 183's
+  `configs/statues.yaml`, and its earlier skip-share check trained them once (seed 1337, another folder layout), so
+  the path is proven. Idea 223 runs the same six stages for `lucy_1m` and `thai_statue_1m`, three seeds, into its own
+  output folder in winner 183's full-run layout, with winner 183's view seed offset and time limits. GPU only (the
+  code refuses the CPU). Measured: labels 14 to 16 s, one atlas fit about 8 s. About 4 minutes for both statues.
+- **The tool is idea 216's, unchanged, pinned.** It always times its 10 arms; there is no switch. So nothing is
+  dropped from the timing; the summary leads with the gated arm and reports the rest as idea 216 did. Section 4's
+  "dropped arms" is withdrawn.
+- **Cut for run time:** only the gated light set (`on_range`) is timed, and the far-camera load is left out (both
+  were reported only in idea 216).
+- **Idea 197's check** (the count of skipped tests against idea 197's record) exists only for the three reused
+  statues; for the two new ones the same count is reported without a comparison.
+- **Order inside the run:** train the two new statues, hash their files into the run's record (they cannot be pinned
+  before they exist; their hashes are written by the train stage and checked by every later stage), then views,
+  truth, verify, timing, profile, shots, summary.
+- **Expected run time:** about 20 minutes (training 4, views to verify 8, timing 6, the rest 2).
+- **Cells:** the two new statues have 15,578 and 15,909 cells, between the dragon (13,616) and Happy Buddha (16,992);
+  the two that lost had 38,276 and 38,750.

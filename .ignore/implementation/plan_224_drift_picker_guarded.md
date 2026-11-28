@@ -44,3 +44,34 @@ About 35 minutes (idea 221: 32 minutes), plus the net's validation sweep in the 
 ## 7. Not covered
 
 Rays are not traced; drift only; T100k meshes only; fresh meshes are new groupings of the same source models.
+
+## Design of the net (settled 2026-11-28 from the records, before any build)
+
+What the records show (read only, ideas 217 and 221): every bad mesh comes from ONE path of 16. On idea 221's bad mesh
+(H2_T100k_2, path 3) the picker rebuilt the whole tree at frame 274 and the tree cost went from 1439 to 4958 in that
+one frame; the picker then did not rebuild again for the remaining 126 frames. The engine rule got the same poor tree
+from a rebuild two frames later and a later rebuild repaired it. Idea 217's two bad paths look the same. So the fault
+is a rebuild that lands on an unlucky frame and is never corrected; it is not a slow drift. A cap on area growth
+cannot see it (the reference is reset by the rebuild itself).
+
+The net, therefore: **check every rebuild, and retry a poor one.**
+
+- On a frame where a subtree is rebuilt, its tree cost (the SAH sum of that subtree, the tool's own `SubtreeSah`) is
+  read just before and just after the rebuild. Both reads happen only on rebuild frames and are inside the timed
+  number.
+- If the cost after is more than (1 + M) times the cost before, the subtree is marked poor and is rebuilt again K
+  frames later whatever the score says, at most R times in a row, until the cost is back within (1 + M) of the cost
+  before the first poor rebuild.
+- M, K are picked on validation paths only (grid: M in 0.10, 0.25, 0.50; K in 4, 16, 32; R fixed at 3), by a rule
+  fixed before the run: among the settings whose tree holds half the tolerance on every validation mesh AND whose
+  worst single validation PATH is at most 10 % worse than the growth rule's (my guard, named as mine: the failures
+  are single paths, a per-mesh sum can hide them), the fastest predicted one.
+- Arms: `baseline`, `baseline_twin`, `growth`, the gated picker with the net (the picker under it: idea 221's
+  cautious pick, mlp_ratio_h8_k0 at 0.4055, fixed, no new pick), and reported only: the same picker without the net
+  (idea 221's arm, to show the difference), idea 217's setting with the net, the growth rule with the net (to show
+  whether the net is a general repair), `perfect`.
+- C++: a copy of idea 217's tool source in the new folder, built as `build-variants/x224`; idea 217's picker files
+  compiled by path, read only. The cap flag (`--safety-ratio`) stays at 6.0 as in ideas 217 and 221.
+
+Not known before the run: whether a retry K frames later builds a better tree on these paths (it did for the engine
+rule in the one case on record), and what the SAH reads cost on rebuild frames.
