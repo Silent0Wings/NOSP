@@ -373,12 +373,12 @@
       "timeout_s": 2400
     },
     "train_networks": {
-      "estimate_min": 20,
-      "timeout_s": 2700
+      "estimate_min": 80,
+      "timeout_s": 9600
     },
     "second_round": {
-      "estimate_min": 45,
-      "timeout_s": 5400
+      "estimate_min": 110,
+      "timeout_s": 13200
     },
     "count": {
       "estimate_min": 20,
