@@ -2,26 +2,31 @@
 
 Four scenes (bonsai, truck, garden, stump) read from `.ksplat` files by this idea's own reader. Per scene: three fixed
 view sets on an orbit round the viewer demo's look-at point (tuning, timed, quality-only); the engine's oracle sweep on
-the tuning views gives four constants; the deepest constant that holds the quality level on the tuning views is the
-scene's gated arm, frozen before any judged view is rendered; quality is measured untimed on the judged views; the
-frames are timed scene by scene; the gate is idea 215's gate in every scene (decision 351, configs/flow.json).
+the tuning views gives five candidate constants; the deepest one that holds the quality level on the tuning views is
+the scene's gated arm, frozen before any judged view is rendered (no fallback: a scene where none holds has no gated
+arm and is a FAIL in that scene); quality is measured untimed on the judged views; the frames are timed scene by
+scene; the gate is idea 215's gate in every scene (decisions 351 and 352, configs/flow.json).
 
   run_all.bat --quick     wiring only: bonsai_trimmed, 256 x 256, 4 tuning and 6 judged views; ends INCOMPLETE by design
   run_all.bat --full      the full run (--full is required on purpose)
   run_all.bat --list      list the stages
 
-Stages (the engine numbers the output folders 01_source ... 12_summary):
+Stages (the engine numbers the output folders 01_source ... 18_summary):
   source    the tool and the scene files pinned; the header checks from Python; arm rules; the 512 or 384 choice
             recorded from the pilot; the power plan (Turbo)
   decode    the tool decodes each scene: round numbers, value sanity, decode_report.json, the robust radius
-  look      six pictures per scene with the full sort, as one contact sheet per reading (rotation order x colour
-            bytes); the run goes on only when configs/flow.json holds the sha256 of the confirmed sheet
+  look      twelve pictures per scene with the full sort (six from the demo distance, six from the closest camera
+            band), as one contact sheet per reading (rotation order x colour bytes); the run goes on only when
+            configs/flow.json holds the sha256 of the confirmed sheet
   views     refuses unconfirmed decode pictures; seeded camera candidates with the clutter guard; three fixed lists
             per scene, hashed; a contact sheet of the accepted views
-  tune      the engine's oracle sweep on the tuning views; the four constants; their quality on the tuning views
-  freeze    the gated arm per scene (the deepest constant that holds the level on the tuning views); the constants
-            file written and hashed
-  quality   every judged view and arm, untimed: PSNR, lost parts, counters, engine parity, screenshots
+  tune_bonsai, tune_truck, tune_garden, tune_stump
+            one scene each: the engine's oracle sweep on the tuning views (down to 25 dB); the five candidate
+            constants; their quality on the tuning views
+  freeze    the gated arm per scene (the deepest candidate that holds the level on the tuning views, or none); the
+            constants file written and hashed
+  quality_bonsai, quality_truck, quality_garden, quality_stump
+            one scene each: every judged view and arm, untimed: PSNR, lost parts, counters, engine parity, screenshots
   time_bonsai, time_truck, time_garden, time_stump
             the timed frames of one scene: arms in a seeded shuffled order, every frame ok, tile keys equal to the
             quality pass, the power plan read before and after
@@ -67,7 +72,8 @@ TWIN_ARM: str = CFG["twin_arm"]
 LEAN_ARM: str = CFG["lean_arm"]
 INF_ARM: str = CFG["inf_arm"]
 STOP_ARM: str = CFG["stop_arm"]
-CAUTIOUS_ARM: str = CFG["cautious_arm"]
+FLOOR_ARM: str = CFG["floor_arm"]
+NEAR_FRAC = float(CFG["near_frac_of_demo_distance"])
 LEVEL: Dict[str, Any] = CFG["gate_level"]
 DECLARED = CFG["declared"]
 GATE = CFG["gate_text"]
@@ -170,7 +176,7 @@ def _scene_args(ctx: Context, sc: Dict[str, Any], *, reading: Optional[Dict[str,
     args = [str(TOOL), "--scene", str(fc.REPO / sc["file"]), "--res", str(int(ctx.p["res"])),
             "--look-at", _vec(sc["look_at"]), "--up", _vec(sc["up"]), "--demo-pos", _vec(sc["position"]),
             "--rot-order", rd["rot_order"], "--colour", rd["colour_bytes"],
-            "--near-frac", f"{float(CFG['near_frac']):.9g}",
+            "--near-frac", f"{NEAR_FRAC:.9g}",  # a share of the demo camera distance (not of the robust radius)
             "--max-keys", str(int(max_keys or CFG["max_tile_keys_default"]))]
     if radius is not None:
         args += ["--robust-radius", f"{float(radius):.9g}"]
@@ -201,6 +207,15 @@ def _run_tool(args: List[str], log: Path) -> None:
 def _read_rows(path: Path) -> List[Dict[str, str]]:
     with Path(path).open(newline="", encoding="utf-8") as fh:
         return list(csv.DictReader(fh))
+
+
+def _slot_out(ctx: Context, prefix: str, name: str) -> Dict[str, Any]:
+    """The output of the per-scene stage of a scene (tune, quality or time): the slot whose "scene" is `name`."""
+    for i in range(len(SLOTS)):
+        rec = ctx.out.get(f"{prefix}_slot_{i}")
+        if rec and rec.get("scene") == name:
+            return rec
+    raise fc.StepFailed(f"{name}: no {prefix} stage output for it")
 
 
 def _arm_pairs(constants: Dict[str, str], names: Optional[List[str]] = None) -> List[Tuple[str, str]]:
@@ -293,11 +308,17 @@ def body_source(ctx: Context) -> Dict[str, Any]:
 
     # The arm rules, checked before any run (with a stand-in constant).
     SC.arm_args(SC.resolve_arms(ARMS, {a: 0.5 for a in CONST_ARMS}))
-    for name in (TWIN_ARM, LEAN_ARM, INF_ARM, STOP_ARM, CAUTIOUS_ARM, "full", *SCREEN_ARMS):
+    for name in (TWIN_ARM, LEAN_ARM, INF_ARM, STOP_ARM, FLOOR_ARM, "full", *SCREEN_ARMS):
         if name not in ARM_NAMES:
             raise fc.StepFailed(f"configs/flow.json names the arm {name}, but the arm list does not hold it")
-    if CAUTIOUS_ARM not in CONST_ARMS or sorted(CFG["tune"]["percentiles"]) != sorted(CONST_ARMS):
-        raise fc.StepFailed("the tuned constants in the arm list do not match tune.percentiles")
+    tcfg = CFG["tune"]
+    if (tcfg["floor_constant"]["name"] != FLOOR_ARM
+            or sorted([*tcfg["percentiles"], FLOOR_ARM]) != sorted(CONST_ARMS)):
+        raise fc.StepFailed("the tuned constants in the arm list do not match tune.percentiles plus the floor constant")
+    levels = [float(v) for v in tcfg["report_levels_db"]]
+    for need in (tcfg["floor_db"], tcfg["floor_constant"]["floor_db"], tcfg["floor_constant"]["share_db"]):
+        if float(need) not in levels or float(need) < float(tcfg["sweep_floor_db"]):
+            raise fc.StepFailed(f"tune.report_levels_db must hold {need} dB, and the sweep must reach down to it")
 
     # The image size: decided from the pilot before the full run (decision 351).
     sw = CFG["res_switch"]
@@ -315,7 +336,9 @@ def body_source(ctx: Context) -> Dict[str, Any]:
         raise Incomplete("BLOCKED: power plan: " + power["message"] + " (the timed stages need Turbo)")
     frozen = {"arms": ARMS, "scenes": scs, "gate_level": LEVEL, "twin_tolerance": CFG["twin_tolerance"],
               "views": CFG["views"], "tune": CFG["tune"], "timing": CFG["timing"], "quality": CFG["quality"],
-              "decode_reading": CFG["decode_reading"], "res": int(ctx.p["res"]), "res_switch": sw}
+              "decode_reading": CFG["decode_reading"], "res": int(ctx.p["res"]), "res_switch": sw,
+              "near_frac_of_demo_distance": NEAR_FRAC, "key_reserve_factor": CFG["key_reserve_factor"],
+              "key_reserve_floor": CFG["key_reserve_floor"], "no_gate_rule": CFG["no_gate_rule"]}
     (ctx.stage_dir / "frozen.json").write_text(json.dumps(frozen, indent=2), encoding="utf-8")
     return {"tool": str(TOOL), "pins_match": True, "headers": headers, "power_source": power,
             "res_used": int(ctx.p["res"])}
@@ -380,15 +403,18 @@ def body_look(ctx: Context) -> Dict[str, Any]:
             work = ctx.stage_dir / name / f"rot-{rot}_colour-{col}"
             work.mkdir(parents=True, exist_ok=True)
             _run_tool(_scene_args(ctx, sc, reading=reading, radius=ctx.out["scene_info"][name]["robust_radius"])
-                      + ["--look-dir", str(work)], work / "look.log")
-            images = [_load_f32(work / f"look_{k}.f32", res) for k in range(6)]
+                      + ["--look-dir", str(work), "--look-near-scale", f"{float(CFG['look_near_scale']):.9g}"],
+                      work / "look.log")
+            # Row 1: the demo distance. Row 2: the closest camera band (what the near plane does to the foreground).
+            images = [_load_f32(work / f"look_{k}.f32", res) for k in range(12)]
             sheet = ctx.stage_dir / f"look_{name}_rot-{rot}_colour-{col}.png"
-            _save_png(sheet, _grid(images, 3))
+            _save_png(sheet, _grid(images, 6))
             sheets[name][_reading_key(reading)] = {"path": str(sheet), "sha256": fc.sha256_file(sheet)}
     (ctx.stage_dir / "look_sheets.json").write_text(json.dumps(sheets, indent=2), encoding="utf-8")
     key = _reading_key()
-    print("  look: contact sheets written (first picture: the demo camera; then five views round the orbit).",
-          flush=True)
+    print("  look: contact sheets written. Top row: the demo camera, then five views round the orbit. Bottom row: "
+          f"the same six directions from {float(CFG['look_near_scale']):g} of the demo distance (the closest camera "
+          "band): look there for a torn or missing foreground.", flush=True)
     print(f"  look: the configured reading is {key}. Read the sheets by eye, then put the sha256 of the right one "
           "per scene into configs/flow.json (decode_confirmed):", flush=True)
     for name, by_reading in sheets.items():
@@ -504,7 +530,7 @@ def _require_views(ctx: Context, name: str) -> None:
         raise fc.StepFailed("view lists changed since the views stage: " + ", ".join(changed))
 
 
-# -- 05 tune (a count on the tuning views; nothing timed) -----------------------------------------------------------
+# -- 05 to 08 tune, one scene per stage (a count on the tuning views; nothing timed) --------------------------------
 
 def _spread(ts: List[float]) -> Dict[str, Any]:
     finite = sorted(v for v in ts if math.isfinite(v))
@@ -515,14 +541,21 @@ def _spread(ts: List[float]) -> Dict[str, Any]:
             "largest": finite[-1] if finite else float("nan")}
 
 
-def body_tune(ctx: Context) -> Dict[str, Any]:
+def _tune_scene(ctx: Context, slot: int) -> Dict[str, Any]:
+    """The tune stage of one scene (one stage per scene, so a timeout or a cooldown costs one scene only)."""
+    key = f"tune_slot_{slot}"
+    scs = _scenes(ctx.mode)
+    if slot >= len(scs):
+        return {key: None}  # quick mode tunes its one scene in the first slot
     tcfg = CFG["tune"]
     levels = [float(v) for v in tcfg["report_levels_db"]]
     floor = float(tcfg["floor_db"])
+    sweep_floor = float(tcfg["sweep_floor_db"])
+    fcfg = tcfg["floor_constant"]
     if floor not in levels:
         raise fc.StepFailed("tune.report_levels_db must hold tune.floor_db")
     result: Dict[str, Any] = {}
-    for sc in _scenes(ctx.mode):
+    for sc in [scs[slot]]:
         name = sc["name"]
         _require_views(ctx, name)
         work = ctx.stage_dir / name
@@ -531,7 +564,7 @@ def body_tune(ctx: Context) -> Dict[str, Any]:
         tuning_csv = ctx.out["view_sets"][name]["tuning"]["path"]
         tune_csv = work / "tune.csv"
         _run_tool(_scene_args(ctx, sc, radius=radius) + ["--views", tuning_csv, "--tune-out", str(tune_csv),
-                  "--stations", str(int(tcfg["stations"])), "--floor", f"{floor:.9g}"], work / "tune.log")
+                  "--stations", str(int(tcfg["stations"])), "--floor", f"{sweep_floor:.9g}"], work / "tune.log")
         rows = _read_rows(tune_csv)
         failed = SC.render_problems(rows, "tune")
         if failed:
@@ -562,6 +595,9 @@ def body_tune(ctx: Context) -> Dict[str, Any]:
             oracle_keys += float(at[-1]["tile_keys"]) if (at and math.isfinite(z_floor)) else float(fk)
         view_ids = sorted(by_view)
         constants = SC.scene_constants(ts[floor], tcfg["percentiles"], float(tcfg["t_pad"]))
+        # The fifth, most cautious candidate (decision 352): every tuning view at the floor level, 90 % at 30 dB.
+        constants[FLOOR_ARM] = SC.floor_constant(ts[float(fcfg["floor_db"])], ts[float(fcfg["share_db"])],
+                                                 float(fcfg["share"]), float(tcfg["t_pad"]))
         const_text = {k: SC.t_text(v) for k, v in constants.items()}
         spread = {f"{lv:g}": _spread(ts[lv]) for lv in levels}
         per_band = {str(b): _spread([t for t, v in zip(ts[floor], view_ids) if band_of[v] == b])
@@ -593,40 +629,49 @@ def body_tune(ctx: Context) -> Dict[str, Any]:
         tuning_psnr = {a: [float(r["psnr_vs_full"]) for r in qrows if r["arm"] == a] for a in CONST_ARMS}
         result[name] = {"constants": const_text, "spread": spread, "spread_per_band": per_band,
                         "oracle_key_removal_pct": oracle_removal, "tuning_psnr": tuning_psnr,
-                        "key_reserve": SC.key_reserve(largest_keys, float(CFG["key_reserve_margin"])),
+                        "key_reserve": SC.key_reserve(largest_keys, float(CFG["key_reserve_factor"]),
+                                                      int(CFG["key_reserve_floor"])),
                         "largest_tuning_keys": largest_keys, "tune_csv": str(tune_csv),
                         "tuning_quality_csv": str(check_csv)}
-    return {"tune": result}
+    name = scs[slot]["name"]
+    return {key: {"scene": name, **result[name]}}
 
 
-# -- 06 freeze -----------------------------------------------------------------------------------------------------
+def _tune_body(slot: int) -> Callable[[Context], Dict[str, Any]]:
+    return lambda ctx: _tune_scene(ctx, slot)
+
+
+# -- 09 freeze -----------------------------------------------------------------------------------------------------
 
 def body_freeze(ctx: Context) -> Dict[str, Any]:
     scenes_out: Dict[str, Any] = {}
     for sc in _scenes(ctx.mode):
         name = sc["name"]
         _require_views(ctx, name)
-        t = ctx.out["tune"][name]
+        t = _slot_out(ctx, "tune", name)
         floats = {k: (SC.INF if v == "inf" else float(v)) for k, v in t["constants"].items()}
-        arm, held = SC.pick_gate_arm(floats, t["tuning_psnr"], LEVEL, CAUTIOUS_ARM)
+        # No fallback (decision 352): arm is None when no finite candidate holds the level on the tuning views.
+        arm, reason = SC.pick_gate_arm(floats, t["tuning_psnr"], LEVEL)
         on_tuning = {}
         for a in CONST_ARMS:
             hits, n = SC.count_at_db(t["tuning_psnr"][a], float(LEVEL["psnr_db"]))
             on_tuning[a] = {"hits": hits, "views": n, "worst_db": SC.worst_db(t["tuning_psnr"][a])}
         scenes_out[name] = {"robust_radius": ctx.out["scene_info"][name]["robust_radius"],
-                            "constants": t["constants"], "gate_arm": arm, "gate_arm_held_on_tuning": held,
+                            "constants": t["constants"], "gate_arm": arm, "gate_reason": reason,
                             "on_tuning_views": on_tuning, "key_reserve": t["key_reserve"],
                             "views": {k: ctx.out["view_sets"][name][k]["sha256"] for k in (*SETS, "judged")}}
-        print(f"  freeze: {name}: gated arm {arm} (t = {t['constants'][arm]})"
-              + ("" if held else "; NO constant holds the level on the tuning views, the cautious one is used"),
-              flush=True)
+        if arm is None:
+            print(f"  freeze: {name}: NO GATED ARM ({SC.GATE_REASON_WORDS[reason]}); the scene counts as a FAIL of "
+                  "the idea in this scene; its reported arms are still timed", flush=True)
+        else:
+            print(f"  freeze: {name}: gated arm {arm} (t = {t['constants'][arm]})", flush=True)
     frozen = {"decode_reading": CFG["decode_reading"], "res": int(ctx.p["res"]), "gate_level": LEVEL,
               "scenes": scenes_out}
     path = ctx.stage_dir / "constants.json"
     path.write_text(json.dumps(frozen, indent=2, sort_keys=True), encoding="utf-8")
     return {"constants_file": str(path), "constants_sha256": fc.sha256_file(path),
             "gate_arms": {n: s["gate_arm"] for n, s in scenes_out.items()},
-            "gate_held_on_tuning": {n: s["gate_arm_held_on_tuning"] for n, s in scenes_out.items()}}
+            "gate_reasons": {n: s["gate_reason"] for n, s in scenes_out.items()}}
 
 
 def _constants_ok(ctx: Context) -> bool:
@@ -641,7 +686,7 @@ def _constants(ctx: Context) -> Dict[str, Any]:
     return json.loads(Path(ctx.out["constants_file"]).read_text(encoding="utf-8"))["scenes"]
 
 
-# -- 07 quality (untimed) -------------------------------------------------------------------------------------
+# -- 10 to 13 quality, one scene per stage (untimed) ----------------------------------------------------------
 
 def _screenshot_ids(rows: List[Dict[str, str]]) -> Dict[str, Dict[str, int]]:
     """Per screenshot arm: the worst view by PSNR, the worst by lost region, the median view and one typical
@@ -665,12 +710,17 @@ def _screenshot_ids(rows: List[Dict[str, str]]) -> Dict[str, Dict[str, int]]:
     return out
 
 
-def body_quality(ctx: Context) -> Dict[str, Any]:
+def _quality_scene(ctx: Context, slot: int) -> Dict[str, Any]:
+    """The quality stage of one scene (one stage per scene, so a timeout or a cooldown costs one scene only)."""
+    key = f"quality_slot_{slot}"
+    scs = _scenes(ctx.mode)
+    if slot >= len(scs):
+        return {key: None}  # quick mode measures its one scene in the first slot
     consts = _constants(ctx)
     res = int(ctx.p["res"])
     bad_level = float(CFG["quality"]["bad_level"])
     out_q: Dict[str, Any] = {}
-    for sc in _scenes(ctx.mode):
+    for sc in [scs[slot]]:
         name = sc["name"]
         _require_views(ctx, name)
         frozen = consts[name]
@@ -699,7 +749,9 @@ def body_quality(ctx: Context) -> Dict[str, Any]:
         if ids:
             dumps = work / "dumps"
             dumps.mkdir(parents=True, exist_ok=True)
-            _run_tool(base + ["--views", judged["path"], *SC.arm_args(pairs), "--dump-views",
+            # Only the full sort and the screenshot arms are rendered again for the pictures.
+            dump_pairs = [p for p in pairs if p[0] == "full" or p[0] in picks]
+            _run_tool(base + ["--views", judged["path"], *SC.arm_args(dump_pairs), "--dump-views",
                               ",".join(str(i) for i in ids), "--dump-dir", str(dumps)], work / "dump.log")
             shot_dir = work / "screenshots"
             for arm, by_label in picks.items():
@@ -720,11 +772,16 @@ def body_quality(ctx: Context) -> Dict[str, Any]:
                        "screenshot_ids": picks, "review_sheet": review_path}
         print(f"  quality: {name}: {len(rows)} rows, {len(shots)} screenshots (full | arm | difference x 4, the "
               "largest lost region outlined); read them before any result is accepted", flush=True)
-    ctx.metrics["quality_rows"] = float(sum(v["rows"] for v in out_q.values()))
-    return {"quality": out_q}
+    name = scs[slot]["name"]
+    ctx.metrics[f"quality_rows_{name}"] = float(out_q[name]["rows"])
+    return {key: {"scene": name, **out_q[name]}}
 
 
-# -- 08 to 11 time (one scene per stage) ---------------------------------------------------------------------------
+def _quality_body(slot: int) -> Callable[[Context], Dict[str, Any]]:
+    return lambda ctx: _quality_scene(ctx, slot)
+
+
+# -- 14 to 17 time (one scene per stage) ---------------------------------------------------------------------------
 
 def _time_body(slot: int) -> Callable[[Context], Dict[str, Any]]:
     def body(ctx: Context) -> Dict[str, Any]:
@@ -757,7 +814,7 @@ def _time_body(slot: int) -> Callable[[Context], Dict[str, Any]]:
         # Every frame ok, every arm once per (view, repeat), and the tile keys of every timed frame equal to the
         # parity-checked quality pass of the same view and arm.
         timed_ids = {int(r["view_id"]) for r in _read_rows(Path(timed["path"]))}
-        qrows = [r for r in _read_rows(Path(ctx.out["quality"][name]["quality_csv"]))
+        qrows = [r for r in _read_rows(Path(_slot_out(ctx, "quality", name)["quality_csv"]))
                  if int(r["view_id"]) in timed_ids]
         problems = SC.timing_problems(rows, qrows, ARM_NAMES)
         if problems:
@@ -770,7 +827,7 @@ def _time_body(slot: int) -> Callable[[Context], Dict[str, Any]]:
     return body
 
 
-# -- 12 summary (the deciding stage) ---------------------------------------------------------------------------
+# -- 18 summary (the deciding stage) ---------------------------------------------------------------------------
 
 def _mean(vals: List[float]) -> float:
     return sum(vals) / len(vals) if vals else float("nan")
@@ -825,7 +882,7 @@ def _metric(ctx: Context, key: str, value: Any) -> None:
 def _scene_stats(ctx: Context, name: str, slot_out: Dict[str, Any], frozen: Dict[str, Any]) -> Dict[str, Any]:
     """Everything the summary says about one scene, from its timing and quality rows."""
     timing_rows = _read_rows(Path(slot_out["timing_csv"]))
-    quality_rows = _read_rows(Path(ctx.out["quality"][name]["quality_csv"]))
+    quality_rows = _read_rows(Path(_slot_out(ctx, "quality", name)["quality_csv"]))
     warm = int(CFG["timing"]["warm_repeats"])
     resamples = int(CFG["timing"]["bootstrap_resamples"])
     seed = int(CFG["timing"]["bootstrap_seed"])
@@ -849,9 +906,11 @@ def _scene_stats(ctx: Context, name: str, slot_out: Dict[str, Any], frozen: Dict
         lo, hi = SC.split_bootstrap_ci(vals, resamples=resamples, seed=seed, alpha=alpha)
         time_rows[arm] = {"ratio_median": SC.median(vals), "ci_lo": lo, "ci_hi": hi, "views": len(vals),
                           "band_ratio_median": {str(b): SC.median(band_ratios(arm, b)) for b in bands}}
-    lean_vals = SC.ratio_table(per_view, LEAN_ARM).get(gate_arm, [])
+    # The gated arm against the lean full sort (reported, not gated). gate_arm is None when no constant holds here.
+    lean_vals = SC.ratio_table(per_view, LEAN_ARM).get(gate_arm, []) if gate_arm else []
     lean_lo, lean_hi = SC.split_bootstrap_ci(lean_vals, resamples=resamples, seed=seed, alpha=alpha)
-    vs_lean = {"ratio_median": SC.median(lean_vals), "ci_lo": lean_lo, "ci_hi": lean_hi, "views": len(lean_vals)}
+    vs_lean = {"ratio_median": SC.median(lean_vals), "ci_lo": lean_lo, "ci_hi": lean_hi, "views": len(lean_vals),
+               "faster": SC.faster_than(SC.median(lean_vals), lean_hi)}
 
     part_cols = ("total_ns",) + SC.PARTS
     parts: Dict[str, Dict[str, Any]] = {}
@@ -909,22 +968,26 @@ def _scene_stats(ctx: Context, name: str, slot_out: Dict[str, Any], frozen: Dict
                                              default=float("nan")),
         }
 
-    g = time_rows[gate_arm]
+    g = time_rows.get(gate_arm) if gate_arm else None
     twin = time_rows[TWIN_ARM]
     twin_ratio = float(twin["ratio_median"])
     twin_ok = twin["views"] > 0 and math.isfinite(twin_ratio) and abs(twin_ratio - 1.0) <= float(CFG["twin_tolerance"])
     timed_count = int(ctx.out["view_sets"][name]["timed"]["count"])
     judged_count = int(ctx.out["view_sets"][name]["judged"]["count"])
+    needed = [a for a in (gate_arm, TWIN_ARM) if a]
     count_issues = SC.count_problems(name, timed_count, judged_count,
-                                     {a: len(ratios.get(a, [])) for a in (gate_arm, TWIN_ARM)}, quality_count,
-                                     ARM_NAMES, (gate_arm, TWIN_ARM), (float(g["ci_lo"]), float(g["ci_hi"])))
+                                     {a: len(ratios.get(a, [])) for a in needed}, quality_count, ARM_NAMES, needed,
+                                     (float(g["ci_lo"]), float(g["ci_hi"])) if g else None)
     timed_set = set(timed_ids)
     link_issues = SC.timing_problems(timing_rows, [r for r in quality_rows if int(r["view_id"]) in timed_set],
                                      ARM_NAMES)
-    row = SC.scene_gate_row(name, float(g["ratio_median"]), float(g["ci_hi"]), quality[gate_arm]["psnr"], LEVEL)
+    # No gated arm (no constant holds on the tuning views): every leg is 0, the scene is a FAIL in that scene.
+    row = (SC.scene_gate_row(name, float(g["ratio_median"]), float(g["ci_hi"]), quality[gate_arm]["psnr"], LEVEL)
+           if g else SC.no_gate_row(name))
     overhead_path = Path(slot_out["overhead_file"])
     return {
-        "name": name, "gate_arm": gate_arm, "time_rows": time_rows, "vs_lean": vs_lean, "parts": parts,
+        "name": name, "gate_arm": gate_arm, "gate_reason": frozen.get("gate_reason", SC.GATE_HOLDS),
+        "time_rows": time_rows, "vs_lean": vs_lean, "parts": parts,
         "savings": savings, "quality": quality, "bands": bands, "twin_ok": twin_ok, "row": row,
         "count_issues": count_issues, "link_issues": link_issues,
         "render_issues": SC.render_problems(quality_rows),
@@ -983,10 +1046,24 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
     # The deciding numbers, first: per scene, the gated arm's time ratio with its range and the counts behind quality.
     lead: List[str] = []
     for s in stats:
+        f = consts[s["name"]]
+        if s["gate_arm"] is None:
+            # Decision 352: no fallback. Said plainly; an infinite constant is never printed as if it were a cut.
+            why = SC.GATE_REASON_WORDS[s["gate_reason"]]
+            fl = f["on_tuning_views"][FLOOR_ARM]
+            stop_t = s["time_rows"][STOP_ARM]
+            lead.append(
+                f"- **{s['name']}**: {why}. Nothing is gated for this scene and it counts as a FAIL of the idea in "
+                f"this scene. The most cautious candidate `{FLOOR_ARM}` (t = "
+                f"{'no cut' if f['constants'][FLOOR_ARM] == 'inf' else f['constants'][FLOOR_ARM]}) has "
+                f"{fl['hits']} of {fl['views']} tuning views at {level_db:g} dB or more, worst tuning view "
+                f"{_fmt(fl['worst_db'], 2)} dB. The reported arms were still timed (for example `{STOP_ARM}`: "
+                f"{_saving(stop_t['ratio_median'])} saving). MISSES.")
+            continue
         g = s["time_rows"][s["gate_arm"]]
         q = s["quality"][s["gate_arm"]]
         lv = q["levels"][f"{level_db:g}"]
-        f = consts[s["name"]]
+        vl = s["vs_lean"]
         legs = s["row"]
         words = ("holds" if all(legs[k] == 1.0 for k in ("faster_ci_upper_below_1", "quality_level_holds",
                                                            "no_view_under_floor")) else "MISSES")
@@ -994,10 +1071,10 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
                                  ("no_view_under_floor", "floor")) if legs[k] != 1.0]
         lead.append(
             f"- **{s['name']}** (gated arm `{s['gate_arm']}`, t = {f['constants'][s['gate_arm']]}"
-            + ("" if f["gate_arm_held_on_tuning"] else "; no constant held the level on the tuning views, the "
-               "cautious one is judged")
-            + f"): frame time over the full sort {_fmt(g['ratio_median'])} (95 % range {_fmt(g['ci_lo'])} to "
-            f"{_fmt(g['ci_hi'])}, {_saving(g['ratio_median'])} saving, {g['views']} timed views); "
+            f"): frame time over the full sort {_fmt(g['ratio_median'])} (95 % range {_fmt(g['ci_lo'])} to "
+            f"{_fmt(g['ci_hi'])}, {_saving(g['ratio_median'])} saving, {g['views']} timed views); also faster than "
+            f"`{LEAN_ARM}` (reported, not gated): {'yes' if vl['faster'] else 'NO'} (ratio "
+            f"{_fmt(vl['ratio_median'])}, upper end of its range {_fmt(vl['ci_hi'])}); "
             f"{lv['hits']} of {lv['views']} judged views at {level_db:g} dB or more ({_pct(lv['share'])}, 95 % range "
             f"{_pct(lv['lo'])} to {_pct(lv['hi'])}; needed {_pct(level_share, 0)}); worst view "
             f"{_fmt(q['worst_db'], 2)} dB (floor {floor_db:g}); {len(q['part_lost_views'])} views with a part lost. "
@@ -1043,18 +1120,26 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
         name = s["name"]
         f = consts[name]
         info = ctx.out["scene_info"][name]
-        tune = ctx.out["tune"][name]
+        tune = _slot_out(ctx, "tune", name)
         s30 = tune["spread"][f"{float(CFG['tune']['floor_db']):g}"]
         full_parts = s["parts"].get("full")
+        closest = min(float(b) for b in CFG["views"]["bands"]) * float(info["demo_distance"])
         lines += [f"## {name}", "",
-                  f"{info['splats']:,} splats in {info['sections']} section(s); robust radius R = "
-                  f"{_fmt(info['robust_radius'], 4)}; demo camera distance {_fmt(info['demo_distance'], 3)}, "
-                  f"elevation {_fmt(info['demo_elevation_deg'], 1)} degrees; near distance "
-                  f"{_fmt(info['near_dist'], 4)}. Cut depth of a constant t on a view at distance d from the "
-                  f"look-at point: (d - R) + t x 2R. Idea 215's bounds-based interval for the demo camera would be "
+                  f"{info['splats']:,} splats in {info['sections']} section(s); demo camera distance "
+                  f"{_fmt(info['demo_distance'], 3)}, elevation {_fmt(info['demo_elevation_deg'], 1)} degrees. Near "
+                  f"distance {_fmt(info['near_dist'], 4)}: {_pct(NEAR_FRAC, 1)} of the demo camera distance, "
+                  f"{_pct(float(info['near_dist']) / closest, 1)} of the closest camera band's distance "
+                  f"({_fmt(closest, 3)}); a splat whose centre is nearer than that is dropped by every arm. Depth "
+                  f"scale of the cut: R = {_fmt(info['robust_radius'], 4)}, the distance from the look-at point "
+                  f"that holds 95 % of the opacity-weighted splats. R is set largely by the background "
+                  f"({_pct(float(info['robust_radius']) / closest, 0)} of the closest band's distance here); it is "
+                  f"a unit for t, not the extent of the subject. Cut depth of a constant t on a view at distance d "
+                  f"from the look-at point: (d - R) + t x 2R, so t = 0.5 is the depth of the look-at point. For "
+                  f"scale only: idea 215's bounds-based interval for the demo camera would span "
                   f"{_fmt(info['interval_215'][0], 2)} to {_fmt(info['interval_215'][1], 2)} (set by stray far "
-                  f"splats), against {_fmt(info['demo_distance'] - info['robust_radius'], 2)} to "
-                  f"{_fmt(info['demo_distance'] + info['robust_radius'], 2)} here. Cross-checks, reported only: the "
+                  f"splats); t = 0 to 1 spans {_fmt(info['demo_distance'] - info['robust_radius'], 2)} to "
+                  f"{_fmt(info['demo_distance'] + info['robust_radius'], 2)} here (a negative depth is behind the "
+                  f"camera). Cross-checks, reported only: the "
                   f"opacity-weighted median centre is {_fmt(info['median_centre_to_look_at'], 3)} from the look-at "
                   f"point; the up vector is {_fmt(info['up_to_least_spread_deg'], 1)} degrees from the direction of "
                   "least spread.", "",
@@ -1093,17 +1178,25 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
                          f"{_pct(lv['share'])} | {lv['hits']} of {lv['views']} | {_pct(lv['lo'])} to "
                          f"{_pct(lv['hi'])} | {_fmt(q['worst_db'], 2)} | {_fmt(q['keys_removed_pct'], 1)} % |")
         vl = s["vs_lean"]
-        lines += ["", f"{s['gate_arm']} against {LEAN_ARM} (the full sort without the per-splat near-depth call, "
-                  f"which only a cutoff needs; reported, not gated): ratio {_fmt(vl['ratio_median'])}, 95 % range "
-                  f"{_fmt(vl['ci_lo'])} to {_fmt(vl['ci_hi'])}, {_saving(vl['ratio_median'])} saving.", "",
-                  f"Per distance band, the gated arm (band = share of the demo distance: "
+        # Per band: the gated arm, or the most cautious candidate when nothing is gated in this scene.
+        band_arm = s["gate_arm"] or FLOOR_ARM
+        if s["gate_arm"] is None:
+            lines += ["", f"No gated arm in this scene ({SC.GATE_REASON_WORDS[s['gate_reason']]}); the rows above "
+                      "are reported arms only."]
+        else:
+            lines += ["", f"{s['gate_arm']} against {LEAN_ARM} (the full sort without the per-splat near-depth "
+                      f"call, which only a cutoff needs; reported, not gated): ratio {_fmt(vl['ratio_median'])}, "
+                      f"95 % range {_fmt(vl['ci_lo'])} to {_fmt(vl['ci_hi'])}, {_saving(vl['ratio_median'])} "
+                      f"saving; faster than {LEAN_ARM} with the upper end below 1: "
+                      f"{'yes' if vl['faster'] else 'no'}."]
+        lines += ["", f"Per distance band, `{band_arm}` (band = share of the demo distance: "
                   f"{', '.join(f'{float(b):g}' for b in CFG['views']['bands'])}; reported only):", "",
                   f"| band | time ratio (median) | judged views at {level_db:g} dB | worst view (dB) |",
                   "|---|---:|---:|---:|"]
-        gq = s["quality"][s["gate_arm"]]
+        gq = s["quality"][band_arm]
         for b in s["bands"]:
             bl = gq["band_level"][str(b)]
-            lines.append(f"| {b} | {_fmt(s['time_rows'][s['gate_arm']]['band_ratio_median'].get(str(b)))} | "
+            lines.append(f"| {b} | {_fmt(s['time_rows'][band_arm]['band_ratio_median'].get(str(b)))} | "
                          f"{bl['hits']} of {bl['views']} | {_fmt(bl['worst_db'], 2)} |")
         lines += ["", "### Time by part (median per frame in ms, with its share of the frame)", "",
                   "The frustum part includes clearing the buffers. A share is the median of the part over the median "
@@ -1155,7 +1248,7 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
                          f"({_pct(q['part_lost_share'], 1)}) | {_pct(q['worst_region_share'], 2)} (view "
                          f"{q['worst_region_view']}) | {_pct(q['median_bad_pixel_share'], 2)} | "
                          f"{_pct(q['worst_lost_coverage_share'], 2)} | {flagged or 'none'} |")
-        shots = ctx.out["quality"][name]
+        shots = _slot_out(ctx, "quality", name)
         lines += ["", f"Screenshots ({len(shots['screenshots'])} files; full | arm | difference x 4 with the largest "
                   f"lost region outlined): the worst view by PSNR, the worst by lost region, the median view and one "
                   f"typical view per band, for {', '.join(SCREEN_ARMS)}. Review sheet (the worst view of each cut): "
@@ -1176,15 +1269,20 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
               "- The reference picture is the full sort's picture of the same renderer, not a photograph.",
               "- One constant per scene, tuned on that scene's own tuning views; nothing says it carries over to "
               "another scene.",
-              f"- The gated arm is picked among {len(CONST_ARMS)} constants on the tuning views, before any judged "
-              "view is rendered; the judged views take no part in the pick.",
+              f"- The gated arm is picked among {len(CONST_ARMS)} candidate constants on the tuning views, before any "
+              "judged view is rendered; the judged views take no part in the pick. There is no fallback: a scene "
+              "where no finite candidate holds the level on the tuning views has no gated arm and is a FAIL in "
+              "that scene.",
+              f"- The near distance is {_pct(NEAR_FRAC, 1)} of the demo camera distance; splats nearer than that "
+              "are dropped by every arm alike. The robust radius R is only the unit of the constant t; it is set "
+              "largely by the background and says nothing about the size of the subject.",
               f"- With {CFG['views']['timed']['count']} timed and "
               f"{CFG['views']['timed']['count'] + CFG['views']['quality_only']['count']} judged views per scene the "
               "ranges are wide: a share truly at 90 % misses by chance about half the time. The range of a time "
               "ratio is a bootstrap over views and the range of a share is a Wilson range; both take the views as "
               "independent.",
-              "- The tile key reserve comes from the tuning views plus 50 %; a judged view above it ends the run "
-              "ERROR.",
+              f"- The tile key reserve is {float(CFG['key_reserve_factor']):g} times the largest tuning view (at "
+              f"least {int(CFG['key_reserve_floor']):,} keys); a judged or timed view above it ends the run ERROR.",
               "- No thread is pinned to a core and no priority is set; the twin arm shows the noise this leaves. "
               "The power check reads the name of the power plan only (Turbo).",
               "- Wrongly hidden parts are reported in the lost-part table and the screenshots; they are not a gate "
@@ -1192,18 +1290,23 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
     report_dir = ctx.root / "reports"
     report_dir.mkdir(parents=True, exist_ok=True)
     (report_dir / "summary.md").write_text("\n".join(lines), encoding="utf-8")
-    summary_json = {s["name"]: {"gate_arm": s["gate_arm"], "row": s["row"],
+    summary_json = {s["name"]: {"gate_arm": s["gate_arm"], "gate_reason": s["gate_reason"], "row": s["row"],
+                                "vs_lean": s["vs_lean"],
                                 "time": {a: {k: v for k, v in t.items()} for a, t in s["time_rows"].items()},
                                 "quality": {a: {k: v for k, v in q.items() if k != "psnr"}
                                             for a, q in s["quality"].items()}} for s in stats}
     (report_dir / "summary.json").write_text(json.dumps({"validity": validity, "scenes": summary_json}, indent=2,
                                                         default=str), encoding="utf-8")
     for s in stats:
-        g = s["time_rows"][s["gate_arm"]]
-        _metric(ctx, f"ratio_median_gate_{s['name']}", g["ratio_median"])
-        _metric(ctx, f"ratio_ci_hi_gate_{s['name']}", g["ci_hi"])
-        _metric(ctx, f"share_30db_gate_{s['name']}", s["quality"][s["gate_arm"]]["levels"][f"{level_db:g}"]["share"])
-        _metric(ctx, f"worst_db_gate_{s['name']}", s["quality"][s["gate_arm"]]["worst_db"])
+        _metric(ctx, f"has_gated_arm_{s['name']}", 0.0 if s["gate_arm"] is None else 1.0)
+        if s["gate_arm"] is not None:
+            g = s["time_rows"][s["gate_arm"]]
+            gq = s["quality"][s["gate_arm"]]
+            _metric(ctx, f"ratio_median_gate_{s['name']}", g["ratio_median"])
+            _metric(ctx, f"ratio_ci_hi_gate_{s['name']}", g["ci_hi"])
+            _metric(ctx, f"share_30db_gate_{s['name']}", gq["levels"][f"{level_db:g}"]["share"])
+            _metric(ctx, f"worst_db_gate_{s['name']}", gq["worst_db"])
+            _metric(ctx, f"ratio_median_gate_vs_{LEAN_ARM}_{s['name']}", s["vs_lean"]["ratio_median"])
         _metric(ctx, f"ratio_median_{STOP_ARM}_{s['name']}", s["time_rows"][STOP_ARM]["ratio_median"])
         full_parts = s["parts"].get("full")
         if full_parts:
@@ -1223,15 +1326,17 @@ STAGES = [
     _stage("source", body_source, "the tool and the scene files pinned, header checks, arm rules, the image size "
                                   "choice, power plan"),
     _stage("decode", body_decode, "each scene decoded by the tool: round numbers, value sanity, the robust radius"),
-    _stage("look", body_look, "six pictures per scene and reading as contact sheets (read by eye, then confirmed in "
-                              "the config)"),
+    _stage("look", body_look, "twelve pictures per scene and reading as contact sheets, demo distance and closest "
+                              "band (read by eye, then confirmed in the config)"),
     _stage("views", body_views, "refuses unconfirmed decode pictures; three fixed, hashed view lists per scene with "
                                 "the clutter guard"),
-    _stage("tune", body_tune, "the oracle sweep on the tuning views, the four constants, their quality on the "
-                              "tuning views"),
-    _stage("freeze", body_freeze, "the gated arm per scene and the constants file, hashed"),
-    _stage("quality", body_quality, "every judged view and arm, untimed: PSNR, lost parts, counters, engine parity, "
-                                    "screenshots"),
+    *[_stage(f"tune_{slot_name}", _tune_body(i), f"{slot_name}: the oracle sweep on the tuning views, the five "
+                                                 "candidate constants, their quality on the tuning views")
+      for i, slot_name in enumerate(SLOTS)],
+    _stage("freeze", body_freeze, "the gated arm per scene (or none: no fallback) and the constants file, hashed"),
+    *[_stage(f"quality_{slot_name}", _quality_body(i), f"{slot_name}: every judged view and arm, untimed: PSNR, lost "
+                                                       "parts, counters, engine parity, screenshots")
+      for i, slot_name in enumerate(SLOTS)],
     *[_stage(f"time_{slot_name}", _time_body(i), f"the timed frames of {slot_name}: seeded shuffled arm order, every "
                                                  "frame ok, tile keys equal to the quality pass, power plan before "
                                                  "and after") for i, slot_name in enumerate(SLOTS)],

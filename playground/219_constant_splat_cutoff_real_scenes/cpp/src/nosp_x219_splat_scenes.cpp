@@ -4,7 +4,10 @@
 //   nosp_x219_splat_scenes --scene FILE --res N --look-at x,y,z --up x,y,z --demo-pos x,y,z
 //       [--rot-order wxyz|xyzw] [--colour display|linear] [--robust-radius R] [--near-frac F] [--max-keys N]
 //     --decode-report JSON                                   (header, round numbers, value sanity; untimed)
-//     --look-dir DIR                                         (six pictures: the demo camera and five orbit views)
+//     --look-dir DIR [--look-near-scale F]                   (six pictures: the demo camera and five orbit views;
+//                                                             with F, six more from F x the demo distance)
+//   --near-frac F: the near distance is F x the demo camera distance (default 0.02), never a share of the robust
+//   radius (the radius is set by the background; it is the depth scale of the cut only).
 //     --emit-views CSV --count N --seed S --id-base B --set NAME --bands a,b,c
 //         [--elev-band DEG] [--elev-min DEG] [--avoid CSV --min-angle DEG] [--guard-res N] [--guard-fog-share F]
 //         [--guard-fog-depth F] [--guard-filled F] [--guard-boxes N] [--emit-log CSV] [--emit-dump-dir DIR]
@@ -105,7 +108,8 @@ struct Options {
     bool haveLookAt = false, haveUp = false, haveDemoPos = false;
     DV lookAt{}, up{}, demoPos{};
     double robustRadius = 0.0; // 0: computed from the splats
-    double nearFrac = 0.02;
+    double nearFrac = 0.02;      // near distance as a share of the demo camera distance
+    double lookNearScale = 0.0;  // above 0: the look pictures get a second ring at this share of the demo distance
     std::size_t maxKeys = 40000000;
     std::string decodeReport;
     std::string lookDir;
@@ -321,6 +325,8 @@ bool ParseOptions(int argc, char** argv, Options& o, std::string& err) {
             if (!number(o.robustRadius)) return false;
         } else if (a == "--near-frac") {
             if (!number(o.nearFrac)) return false;
+        } else if (a == "--look-near-scale") {
+            if (!number(o.lookNearScale)) return false;
         } else if (a == "--max-keys") {
             if (!number(d)) return false;
             o.maxKeys = static_cast<std::size_t>(d);
@@ -608,14 +614,22 @@ bool WriteRaw(const std::string& path, std::span<const float> data) {
     return cam;
 }
 
-/// The six pictures of the decode check: the demo camera, then five views round the orbit at the demo's elevation.
-std::vector<ViewRow> LookViews(const SceneFrame& sf) {
+/// The distance of look view \p viewId: the demo distance for the first six, the near ring's for the next six.
+double LookDistance(const SceneFrame& sf, long long viewId, double nearScale) {
+    return viewId < kLookViews ? sf.demoDist : nearScale * sf.demoDist;
+}
+
+/// The pictures of the decode check: the demo camera, then five views round the orbit at the demo's elevation
+/// (ids 0 to 5). With \p nearScale above 0, six more at the same azimuths from nearScale x the demo distance (ids 6
+/// to 11): the closest camera band, which shows what the near plane does to the foreground.
+std::vector<ViewRow> LookViews(const SceneFrame& sf, double nearScale) {
     std::vector<ViewRow> rows;
-    for (int k = 0; k < kLookViews; ++k) {
+    const int rings = nearScale > 0.0 ? 2 : 1;
+    for (int k = 0; k < rings * kLookViews; ++k) {
         ViewRow r;
         r.viewId = k;
-        r.band = 0;
-        r.cam = OrbitCamera(sf, 60.0 * k, sf.demoElevDeg, sf.demoDist);
+        r.band = k < kLookViews ? 1 : 0;
+        r.cam = OrbitCamera(sf, 60.0 * (k % kLookViews), sf.demoElevDeg, LookDistance(sf, k, nearScale));
         rows.push_back(r);
     }
     return rows;
@@ -1013,7 +1027,9 @@ int main(int argc, char** argv) {
             return kExitInput;
         }
         sf.robustRadius = static_cast<float>(radius);
-        sf.nearDist = static_cast<float>(o.nearFrac * radius);
+        // Near distance: a share of the demo camera distance, not of the robust radius. The radius is set by the
+        // background and can be most of the closest camera's distance, which would drop the foreground.
+        sf.nearDist = static_cast<float>(o.nearFrac * demoDist);
         // Far distance: beyond every splat from any camera of the orbit (the 3-sigma bounds, twice over).
         const DV bmin{ cloud.bounds.min.x, cloud.bounds.min.y, cloud.bounds.min.z };
         const DV bmax{ cloud.bounds.max.x, cloud.bounds.max.y, cloud.bounds.max.z };
@@ -1057,7 +1073,7 @@ int main(int argc, char** argv) {
     if (!o.lookDir.empty()) {
         x219::TimedRaster raster;
         raster.Init(cloud.Size(), res, res, o.maxKeys);
-        const std::vector<ViewRow> looks = LookViews(sf);
+        const std::vector<ViewRow> looks = LookViews(sf, o.lookNearScale);
         std::ofstream csv(o.lookDir + "/look_views.csv", std::ios::binary | std::ios::trunc);
         if (!csv) {
             std::fprintf(stderr, "%s: cannot write into %s\n", kTool, o.lookDir.c_str());
@@ -1079,8 +1095,9 @@ int main(int argc, char** argv) {
                 std::fprintf(stderr, "%s: cannot write %s\n", kTool, path.c_str());
                 return kExitFail;
             }
-            WriteViewRow(csv, r, "look", 60.0 * static_cast<double>(r.viewId), sf.demoElevDeg, sf.demoDist,
-                         std::nan(""), HalfOpaqueShare(raster.Transmittance()), 0);
+            WriteViewRow(csv, r, "look", 60.0 * static_cast<double>(r.viewId % kLookViews), sf.demoElevDeg,
+                         LookDistance(sf, r.viewId, o.lookNearScale), std::nan(""),
+                         HalfOpaqueShare(raster.Transmittance()), 0);
             std::fprintf(stderr, "look view %lld: %llu tile keys, %llu blends\n", r.viewId,
                          static_cast<unsigned long long>(cc.tileKeys), static_cast<unsigned long long>(cc.blendOps));
         }
@@ -1460,7 +1477,7 @@ int main(int argc, char** argv) {
     // Pilot: seconds per full frame at this size (the figure behind the 512 or 384 choice). One warm frame per
     // view, then --pilot-frames timed ones. Uses --views when given, else the six look views.
     if (!o.pilotOut.empty()) {
-        const std::vector<ViewRow> pilotViews = views.empty() ? LookViews(sf) : views;
+        const std::vector<ViewRow> pilotViews = views.empty() ? LookViews(sf, 0.0) : views;
         x219::TimedRaster timed;
         timed.Init(cloud.Size(), res, res, o.maxKeys);
         std::vector<double> seconds;

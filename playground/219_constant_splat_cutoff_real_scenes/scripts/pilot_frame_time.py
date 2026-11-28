@@ -59,7 +59,7 @@ def main(argv: List[str]) -> int:
     rd = CFG["decode_reading"]
     args = [str(tool), "--scene", str(fc.REPO / sc["file"]), "--res", str(a.res), "--look-at", _vec(sc["look_at"]),
             "--up", _vec(sc["up"]), "--demo-pos", _vec(sc["position"]), "--rot-order", rd["rot_order"],
-            "--colour", rd["colour_bytes"], "--near-frac", f"{float(CFG['near_frac']):.9g}",
+            "--colour", rd["colour_bytes"], "--near-frac", f"{float(CFG['near_frac_of_demo_distance']):.9g}",
             "--max-keys", str(int(CFG["max_tile_keys_default"])), "--pilot-out", str(out_file),
             "--pilot-frames", str(a.frames)]
     try:
