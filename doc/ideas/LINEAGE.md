@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 218 ideas, 51 roots, 201 variant edges, 136 builds-on edges.
+Counts: 219 ideas, 51 roots, 202 variant edges, 136 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -272,6 +272,7 @@ graph LR
   n222["222 sine field small file"]:::pass
   n223["223 shadow rays small statues"]:::pass
   n224["224 drift picker guarded"]:::pass
+  n225["225 drift picker confirm"]:::notrun
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -473,6 +474,7 @@ graph LR
   n183 --> n222
   n216 --> n223
   n217 --> n224
+  n224 --> n225
 ```
 
 ## Nodes
@@ -696,7 +698,8 @@ graph LR
 | 221 drift picker cautious | culling | FAIL | 217 | - | Cautious variant of the drift node picker: the threshold is picked on the timed models with half the tree tolerance, with a vote of the three seed models as an arm. Idea 217 was 11.1 % faster than the growth rule under drift but its tree was outside the tolerance on new meshes. |
 | 222 sine field small file | culling | PASS | 183 | - | The 2 x 32 sine field as a small-file variant of winner 183: same frame time, a model file 345 times smaller Idea 218 timed a small sine network (2 x 32) in place of winner 183's atlas field. |
 | 223 shadow rays small statues | culling | PASS | 216 | - | Shadow rays with the learned surface on statues up to about 1.1 million triangles, the size limit stated before the run. Idea 216 timed any-hit shadow rays that skip the tree walk where winner 183's learned surface says a point cannot be in shadow. |
-| 224 drift picker guarded | culling | PASS | 217 | - | The drift node picker with a safety net: every subtree rebuild is checked and a poor one is rebuilt again a few frames later. Ideas 217 and 221 were 8 to 11 % faster than the growth rule under drift with an equal or better tree at the median, but each failed on one mesh whose tree ended 5 to 8 % worse. |
+| 224 drift picker guarded | culling | PASS | 217 | 225 | The drift node picker with a safety net: every subtree rebuild is checked and a poor one is rebuilt again a few frames later. Ideas 217 and 221 were 8 to 11 % faster than the growth rule under drift with an equal or better tree at the median, but each failed on one mesh whose tree ended 5 to 8 % worse. |
+| 225 drift picker confirm | culling | not run | 224 | - | Confirmation of idea 224 (the drift picker with a rebuild check and retry) on three more fresh mesh draws, with and without the net. Idea 224 passed its four legs (6.2 % faster than the growth rule, the tree inside the limits), but the same picker without the net had the same tree on those meshes and was faster, and the picker had broken the worst-mesh limit on two earlier draws. |
 
 ## Failures by class
 

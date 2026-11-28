@@ -257,6 +257,7 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [222_sine_field_small_file](#222_sine_field_small_file): The 2 x 32 sine field as a small-file variant of winner 183: same frame time, a model file 345 times smaller
 - [223_shadow_rays_small_statues](#223_shadow_rays_small_statues): Shadow rays with the learned surface on statues up to about 1.1 million triangles, the size limit stated before the run.
 - [224_drift_picker_guarded](#224_drift_picker_guarded): The drift node picker with a safety net: every subtree rebuild is checked and a poor one is rebuilt again a few frames later.
+- [225_drift_picker_confirm](#225_drift_picker_confirm): Confirmation of idea 224 (the drift picker with a rebuild check and retry) on three more fresh mesh draws, with and without the net.
 
 ## Ideas
 
@@ -12064,3 +12065,57 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\224_drift_picker_gu
 - other ideas named in its code (may be a comment): `184_refit_or_rebuild_reset`, `194_growth_rule_small_meshes`, `205_growth_rule_five_percent`, `214_growth_rule_longer_motion`, `217_drift_node_picker`, `221_drift_picker_cautious`
 
 **Outputs:** `playground\_output\224_drift_picker_guarded\quick\` (smoke run) and `playground\_output\224_drift_picker_guarded\full\` (the verdict); numbered stage folders: `01_source`, `02_meshes`, `03_motion`, `04_count`, `05_inference`, `06_timing`, `07_score`, `08_summary`; each mode also has `verdict.json` and `state.json`
+
+## 225_drift_picker_confirm
+
+**Confirmation of idea 224 (the drift picker with a rebuild check and retry) on three more fresh mesh draws, with and without the net.**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\225_drift_picker_confirm\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-28T23:10:31+00:00
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\225_drift_picker_confirm\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\225_drift_picker_confirm\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\225_drift_picker_confirm\run_all.bat
+rem timed idea: the measured wrapper (hardware preflight, CPU load record)
+playground\run_measured.bat playground\225_drift_picker_confirm --quick
+playground\run_measured.bat playground\225_drift_picker_confirm
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\225_drift_picker_confirm\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\225_drift_picker_confirm -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [_stage]: pins, the tool, Turbo, idea 224's count record names the fixed setting, seeds and path ids, limits
+2. `meshes` [_stage]: three draws of fresh held meshes through idea 205's draw, check and preparation
+3. `motion` [_stage]: idea 214 drift paths for the meshes of every draw (held ids 180 to 227)
+4. `inference` [_stage]: CPU inference per call; GPU quoted from idea 217 (timed: use run_measured)
+5. `timing` [_stage]: the timed run per draw: 10 arms, one draw after another (timed: use run_measured)
+6. `score` [_stage]: per draw: medians, ranges, A/A, tree costs, worst paths, net counters, time by part; pooled reading
+7. `summary` [_stage]: gate C with four legs on every draw (GateSpec), summary.md
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
+
+**Inputs:**
+- configs: `playground\225_drift_picker_confirm\configs\confirm.json`
+- other ideas named in its code (may be a comment): `184_refit_or_rebuild_reset`, `194_growth_rule_small_meshes`, `205_growth_rule_five_percent`, `214_growth_rule_longer_motion`, `217_drift_node_picker`, `221_drift_picker_cautious`, `224_drift_picker_guarded`
+
+**Outputs:** `playground\_output\225_drift_picker_confirm\quick\` (smoke run) and `playground\_output\225_drift_picker_confirm\full\` (the verdict); numbered stage folders: `01_source`, `02_meshes`, `03_motion`, `04_inference`, `05_timing`, `06_score`, `07_summary`; each mode also has `verdict.json` and `state.json`
