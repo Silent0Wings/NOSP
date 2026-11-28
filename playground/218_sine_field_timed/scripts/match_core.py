@@ -25,7 +25,7 @@ from typing import Any, Dict, Iterable, List, Sequence, Tuple
 
 import numpy as np
 
-SEED_BASE = {"match": 202621810, "quality": 202621820, "timed": 202621860}
+SEED_BASE = {"match": 202621870, "quality": 202621820, "timed": 202621860}
 ROUND_ORDER_SEED_BASE = 202621840
 BOOTSTRAP_SEED = 202621850
 VIEW_KINDS = ("match", "quality", "timed")
