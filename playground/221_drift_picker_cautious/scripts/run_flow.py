@@ -365,6 +365,13 @@ def body_meshes(ctx: Context) -> Dict[str, Any]:
     src_out, mesh_out = st205["source"]["outputs"], st205["meshes"]["outputs"]
     banned: List[List[str]] = [list(v) for v in src_out["members184"].values()] + [list(v) for v in src_out["members194"]]
     banned += [list(mesh_out["merged"][m]["members"]) for m in list(mesh_out["calibration_kept"]) + list(mesh_out["kept"])]
+    # Idea 217's held meshes (its held_info[*].members) are banned too.
+    rec217 = REPO / "playground/_output/217_drift_node_picker/full/state.json"
+    try:
+        held217 = json.loads(rec217.read_text(encoding="utf-8"))["stages"]["meshes"]["outputs"]["held_info"]
+        banned += [list(v["members"]) for v in held217.values()]
+    except (OSError, KeyError, TypeError, ValueError) as exc:
+        raise Incomplete(f"INCOMPLETE: idea 217's full record of its held meshes is missing or unreadable ({rec217}): {exc}")
     proxy = SimpleNamespace(stage_dir=ctx.stage_dir, root=ctx.root, mode=ctx.mode, out={})
     src = F205.F95.members_of_idea89()
     held: List[str] = []
@@ -478,7 +485,7 @@ def body_merge(ctx: Context) -> Dict[str, Any]:
         merged = CC.forest_scores(header, arrays, rows)
         singles = [CC.forest_scores(h, a, rows) for h, a in forests]
         err = CC.parity_error(merged, singles)
-        if not err <= 1e-4:
+        if not err <= 1e-6:
             raise fc.StepFailed(f"{cid}: the merged vote differs from the mean of its seeds by {err:.3g}")
         vote = ctx.stage_dir / "vote" / cid / "vote.bin"
         size = _write_forest(vote, header, arrays)
@@ -566,8 +573,10 @@ def body_count(ctx: Context) -> Dict[str, Any]:
     med_max, mesh_max = float(CFG["pick_tolerance_median_pct"]), float(CFG["pick_tolerance_mesh_pct"])
     n_paths = len(_path_ids(ctx, "validation"))
 
-    # 1. Cost of every model (inputs + model alone), natively, at the setting's first threshold (the cost does not depend on it).
-    bench_arms = {f"b__{cid}__{k}": _spec(ctx, e["family"], _model_file(ctx, cid, k), thr[cid][0])
+    # 1. Cost of every model (inputs + model alone), natively, at the recorded threshold nearest the anchor (log 1.5): at the
+    #    lowest threshold almost every frame rebuilds, which would inflate the input cost.
+    anchor = float(CFG["candidates"]["extra_thresholds"]["anchor"])
+    bench_arms = {f"b__{cid}__{k}": _spec(ctx, e["family"], _model_file(ctx, cid, k), CC.nearest_value(e["taus"], anchor))
                   for cid, e in cands.items() for k in _setting_models(ctx, cid)}
     bench = _bench(ctx, ctx.stage_dir / "bench", bench_arms, int(CFG["cost"]["bench_reps"]))
     cost = {n: b["inputs"] + b["p50"] for n, b in bench.items()}
@@ -614,11 +623,14 @@ def body_count(ctx: Context) -> Dict[str, Any]:
     pick = CC.pick_gated(rows, go_min)
     notes: List[str] = []
     gated = pick["gated"]
+    wiring_only = False
     if gated is None and not _full(ctx):
         usable = [r for r in rows if r["usable"] and math.isfinite(float(r["net_saving"]))]
         if usable:
             gated = max(usable, key=lambda r: (float(r["net_saving"]), r["arm"]))["arm"]
-            notes.append("quick run: no arm was eligible; the largest predicted saving among usable arms was taken for the wiring")
+            wiring_only = True
+            notes.append("quick run only: wiring arm, NOT eligible, not a result (the largest predicted saving among usable "
+                         "arms, taken so the wiring can continue)")
     by_arm = {r["arm"]: r for r in rows}
     gated_row = by_arm.get(gated) if gated else None
     others = CC.best_by_family(rows, skip=gated_row["family"] if gated_row else None)
@@ -634,10 +646,20 @@ def body_count(ctx: Context) -> Dict[str, Any]:
     path.write_text(json.dumps(result, indent=1, default=float), encoding="utf-8")
     need = 100.0 * go_min
     net = float(gated_row["net_saving"]) if gated_row else float("nan")
+    best_row = by_arm.get(pick["best"]) if pick.get("best") else None
+    if wiring_only and gated_row:
+        deciding = (f"Deciding number: quick run only: wiring arm ({gated}), NOT eligible, not a result; its predicted net "
+                    f"saving is {100 * net:.2f} % of the update.")
+    elif gated_row:
+        deciding = (f"Deciding number: predicted net saving of the gated arm ({gated}) {100 * net:.2f} % of the update; the go "
+                    f"rule needs {need:.0f} %. " + ("GO." if go else "NO GO."))
+    elif best_row:
+        deciding = (f"Deciding number: best eligible arm ({best_row['arm']}), predicted net saving "
+                    f"{100 * float(best_row['net_saving']):.2f} % of the update, under the go rule of {need:.0f} %: NO GO.")
+    else:
+        deciding = "Deciding number: no arm is eligible (none holds the tree tolerance on every timed model). NO GO."
     lines = [f"# {IDEA.name} - the count ({ctx.mode} run; validation paths of idea 217, the timed models, nothing held)", "",
-             (f"Deciding number: predicted net saving of the gated arm ({gated}) {100 * net:.2f} % of the update; the go rule needs "
-              f"{need:.0f} %. " if gated_row else "Deciding number: no arm is eligible (none holds the tree tolerance on every timed model). ")
-             + ("GO." if go else "NO GO."), "",
+             deciding, "",
              f"Eligible: tree at most {med_max:g} % worse at the median over {len(cal)} validation meshes and at most {mesh_max:g} % "
              "on the worst mesh; a single-seed arm needs every one of its seeds, a vote arm is one model. Thresholds: idea 217's "
              f"recorded values plus {CFG['candidates']['extra_thresholds']['count']} lower ones per setting (a lower threshold "
@@ -1078,7 +1100,9 @@ STAGES = [
     _stage("summary", body_summary, "gate C with four legs (GateSpec), summary.md"),
 ]
 
-PARAMS = Params(common=dict(config=CFG, seeds=[int(s) for s in SEEDS]),
+# a raised time limit keeps finished stages: the stage limits and any "_" key stay out of the resume fingerprint
+_FP_CFG = {k: v for k, v in CFG.items() if k != "stage_limits" and not str(k).startswith("_")}
+PARAMS = Params(common=dict(config=_FP_CFG, seeds=[int(s) for s in SEEDS]),
                 full=dict(frames=int(CFG["frames"]), paths=len(_path_ids(SimpleNamespace(mode="full", p={}), "held")),
                           meshes=int(CFG["mesh_sources"]["held_mesh_count"]), repeats=int(CFG["timing"]["repeats"])),
                 quick=dict(frames=int(CFG["quick"]["frames"]), paths=int(CFG["quick"]["paths"]),
