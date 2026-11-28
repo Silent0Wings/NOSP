@@ -1,0 +1,165 @@
+{
+  "_comment": "Idea 223: idea 216's timed shadow-ray test, on the five statues up to about 1.1 million triangles. Plan: .ignore/implementation/plan_223_shadow_rays_small_statues.md (owner's picks, decision 363; the last section of the plan, 'Settled before the build', wins). Every number is fixed before the first full run; configs/gate.yaml holds the gate text and must agree. Idea 216's flow is loaded by path and its stage bodies are called (see README, 'Patched names'); this file therefore carries every key that code reads, with this idea's values.",
+  "status": "Built 2026-11-28, NOT RUN.",
+  "flow_216": "playground/216_shadow_ray_surface_timed/scripts/run_flow.py",
+  "tool": "build-variants/x216/bin/nosp_x216_shadow_timed.exe",
+  "tool_source": "playground/216_shadow_ray_surface_timed/cpp/src/nosp_x216_shadow_timed.cpp",
+  "tool_sha256": "b2bb518e0055653a4aa13ada584b567a85b9e9aeca3d12b898f65ea465631e56",
+  "tool_source_sha256": "068c93afa19559626c9c1ffe37eb56dfa684607fa1827fd63139d14d7e1406f8",
+  "tool_pin_note": "idea 216's tool and its source, copied from playground/216_shadow_ray_surface_timed/configs/timed.json. The tool is built by idea 216 (cpp/build_tool.bat there); this idea builds nothing. If 216's pin is changed after a rebuild, copy the new values here.",
+  "renderer_must_contain": "RTX 3080",
+  "gate_file": "configs/gate.yaml",
+  "gate_line": "Faster than plain any-hit shadow rays on at least 4 of 5 statues up to 1.1 million triangles (owner's picks, decision 363): per frame of 3 moving lights, the surface scored once per frame, worst of 3 seeds; wrongly shadowed lit points reported only.",
+  "gate_quantifier_phrase": "at least 4 of 5 statues",
+  "gate_numbers": {
+    "_comment": "the same numbers as configs/gate.yaml; the flow reads them from here and checks they agree with the gate file",
+    "statues_needed": 4,
+    "statues_total": 5,
+    "median_ratio_max": 1.0,
+    "upper_ratio_max": 1.0,
+    "aa_ratio_max": 0.0025,
+    "aa_half_width_max": 0.005
+  },
+  "max_triangles": 1100000,
+  "max_triangles_note": "the claim's limit. The source stage reads the triangle count of every statue of the run from the tool's info mode and ends ERROR above this number.",
+  "gated_arm": "surface",
+  "meshes": ["armadillo", "dragon_res1", "happy_buddha", "lucy_1m", "thai_statue_1m"],
+  "reused_meshes": ["armadillo", "dragon_res1", "happy_buddha"],
+  "new_meshes": ["lucy_1m", "thai_statue_1m"],
+  "mesh_paths": {
+    "armadillo": "external/3d/stanford/converted/armadillo.obj.txt",
+    "dragon_res1": "external/3d/dragon_res1.obj.txt",
+    "happy_buddha": "external/3d/stanford/converted/happy_buddha.obj.txt",
+    "lucy_1m": "external/3d/stanford/converted/lucy_1m.obj.txt",
+    "thai_statue_1m": "external/3d/stanford/converted/thai_statue_1m.obj.txt"
+  },
+  "seeds": [1337, 2024, 7],
+  "source_183": "playground/_output/183_curved_occlusion_statues/full",
+  "source_183_note": "winner 183's full run: the model fields, stored masks, units and views of the three reused statues (read only, pinned). The two new statues read the same files from this idea's own train_new output, in the same layout.",
+  "layout": {"tool_dir": "03_tool", "labels_dir": "04_labels", "train_dir": "06_train", "field_file": "atlas.x179f.bin", "stored_file": "mask.x179m.bin"},
+  "field_py": "playground/179_curved_occlusion_large_meshes/scripts/field_core.py",
+  "threads": 16,
+  "train_new": {
+    "_comment": "the two new statues are trained inside this run by idea 179's own stages, called by path (the way winner 183's flow runs them): source, tool, labels, headroom, train, check. GPU only; seeds as winner 183; winner 183's view seed offset and its time limits. The view seed of a statue depends on its position in the run's mesh list (lucy_1m 0, thai_statue_1m 1; winner 183 had other positions), so these are new training views.",
+    "flow_179": "playground/179_curved_occlusion_large_meshes/scripts/run_flow.py",
+    "helper_183": "playground/183_curved_occlusion_statues/scripts/statue_skip_share.py",
+    "stages_179": ["source", "tool", "labels", "headroom", "train", "check"],
+    "first_folder_number": 2,
+    "quick_meshes": ["lucy_1m"],
+    "train_views": 2048,
+    "validation_views": 256,
+    "held_views": 108,
+    "view_seed_offset": 7,
+    "stall_seconds": 900,
+    "timeouts_minutes": {"tool_start": 15, "labels": 15, "train": 60, "check": 30, "shots": 15, "profile": 20},
+    "quick": {"train_views": 256, "validation_views": 32, "held_views": 12},
+    "estimate_note": "idea 183's records: labels 14 to 16 s per statue, one atlas fit about 8 s per statue and seed: about 4 minutes for both statues"
+  },
+  "views_216": {
+    "_comment": "the views idea 216 drew for the three reused statues (read only, pinned): a new camera must stand at least min_angle_deg from each of them, 216's own rule, besides idea 183's held views.",
+    "dir": "playground/_output/216_shadow_ray_surface_timed/full/03_views",
+    "file": "views_fill_{mesh}.csv",
+    "min_angle_deg": 5.0
+  },
+  "fresh_views": {
+    "_comment": "NEW camera positions per mesh. Each camera is at camera_distance_radii bounding radii from the field's centre, in a random direction; a candidate closer than min_angle_deg to a held view of idea 183 (or, for a reused statue, to a view of idea 216) is redrawn. Mesh number m uses seed + m. A QUICK run uses seed + quick_seed_offset + m. None of these seeds is one idea 216 used (see retired_seeds).",
+    "seed": 223501,
+    "quick_seed_offset": 60000,
+    "per_mesh": 36,
+    "camera_distance_radii": 6.0,
+    "min_angle_deg": 5.0,
+    "up": [0.0, 1.0, 0.0]
+  },
+  "loads": {
+    "_comment": "fill is the gated load (as idea 216): the vertical field of view fits the bounding sphere, zoomed in by a zoom fitted PER STATUE from a ray count. far is kept ONLY because idea 216's views stage writes its view file (a text file, nothing is run on it): it is never timed in this idea.",
+    "fill": {"gated": true, "pilot_fill": 1.0, "target_median_rays_per_light": 240000, "min_fill": 1.0, "max_fill": 2.5,
+             "fit_passes": 5, "min_median_rays_per_light": 200000},
+    "far": {"gated": false, "timed": false, "fovy_deg": 45.0, "seeds": "none"}
+  },
+  "light_sets": {
+    "_comment": "only the gated set: 3 lights per frame at 3, 6 and 12 bounding radii, each with its own random direction. between and outside are not drawn or timed.",
+    "on_range": {"distances_radii": [3.0, 6.0, 12.0], "gated": true}
+  },
+  "light_directions_seed": 223600,
+  "light_directions_seed_note": "light number set 0 of mesh number m uses light_directions_seed + m (idea 216's rule with one set)",
+  "retired_seeds": {
+    "_comment": "every view and light seed idea 216 used: its fresh seed 216501 + m (m 0..4), its light seed 216600 + 100 s + m (s 0..2), the same moved by its quick offset 50000, and its first version's retired seeds. They count as used in the seed check of this idea.",
+    "values": [216501, 216502, 216503, 216504, 216505,
+               216600, 216601, 216602, 216603, 216604, 216700, 216701, 216702, 216703, 216704, 216800, 216801, 216802, 216803, 216804,
+               266501, 266502, 266503, 266504, 266505,
+               266600, 266601, 266602, 266603, 266604, 266700, 266701, 266702, 266703, 266704, 266800, 266801, 266802, 266803, 266804,
+               216101, 216102, 216103, 216104, 216105, 216200, 216201, 216202, 216203, 216204, 216300, 216301, 216302, 216303, 216304,
+               216400, 216401, 216402, 216403, 216404]
+  },
+  "seed_check": {
+    "_comment": "the seed lists the source stage reads (every whole number on a line that names a seed): idea 216's list, and idea 216's own config. A fresh view or light seed found in one of them, or among retired_seeds, stops the flow. A listed file that is missing also stops it.",
+    "files": [
+      "playground/179_curved_occlusion_large_meshes/configs/field.yaml",
+      "playground/183_curved_occlusion_statues/configs/statues.yaml",
+      "playground/183_curved_occlusion_statues/configs/timed.json",
+      "playground/183_curved_occlusion_statues/configs/gate.yaml",
+      "playground/190_curved_statues_turbo_confirm/configs/retime.json",
+      "playground/190_curved_statues_turbo_confirm/configs/gate.yaml",
+      "playground/190_curved_statues_turbo_confirm/configs/commands_from_183.json",
+      "playground/197_curved_surface_traversal_cutoff/configs/count.json",
+      "playground/204_sine_field_curved_occlusion/configs/sine.json",
+      "playground/216_shadow_ray_surface_timed/configs/timed.json"
+    ]
+  },
+  "shell_angles": {"relative_distance_tolerance": 0.05},
+  "trained_range_radii": [3.0, 12.0],
+  "mask_check": {"score_tolerance": 0.001},
+  "check_197": {
+    "_comment": "check 2, idea 216's rule: the counting build on idea 197's own views and lights against idea 197's recorded skipped-test shares, within tolerance_points. Idea 197's record has no entry for the 1m copies: for lucy_1m and thai_statue_1m the same count is made and reported, with no comparison.",
+    "record": "playground/_output/197_curved_surface_traversal_cutoff/full/05_summary/summary.json",
+    "record_keys": ["shadow", "held", "point_at_eye", "learned_saving_pct"],
+    "core_py": "playground/197_curved_surface_traversal_cutoff/scripts/cutoff_core.py",
+    "res": 256,
+    "fov_scale": 1.0,
+    "point_light_view_offsets": [27, 54, 81],
+    "tolerance_points": 1.0,
+    "quick": {"views": 6, "res": 64, "point_light_view_offsets": [1]}
+  },
+  "shadow": {
+    "epsilon_rel": 0.0001,
+    "facing_only": true,
+    "shadow_map": {"main_res": 2048, "reported_res": [1024, 4096], "fitted_frustum": true, "bias": 0.002, "filtering": "none"}
+  },
+  "timed": {
+    "_comment": "the timed unit is one FRAME: 1920 x 1080, the 3 point lights of the on_range set of one view. The tool always times its 10 arms (no arm switch); only the on_range set is passed to it, and no far load is run.",
+    "size": [1920, 1080],
+    "lights_per_frame": 3,
+    "warmup": 5,
+    "repeats": 20,
+    "quick_repeats": 5,
+    "order_seed": 2230,
+    "score_pass": "vertex",
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 223
+  },
+  "shots": {"size": [960, 540], "sets": ["on_range"], "views_full": 3, "views_quick": 1},
+  "views_limit": {
+    "quick": {"meshes": ["armadillo", "lucy_1m"], "seeds": [1337], "views": 6, "repeats": 5},
+    "full": {"meshes": ["armadillo", "dragon_res1", "happy_buddha", "lucy_1m", "thai_statue_1m"], "seeds": [1337, 2024, 7], "views": 36}
+  },
+  "estimate": {
+    "full_minutes_planned": 20,
+    "note": "training 4, views to verify 8, timing 6, the rest 2 (plan, 'Settled before the build'); the quick run's measured rates replace this guess"
+  },
+  "cooldown": {"heavy_s": 7200, "idle_s": 3000, "skip_below_c": 47, "poll_s": 60},
+  "stages": {
+    "_comment": "estimate_seconds: idea 216's full run, per stage for 5 statues (views 165, truth 79, verify 266, timing 1268 with three light sets and the far load, profile 4, shots 24); tool 120 as idea 216 has it; source, train_new (300), quality and summary from this plan. profile and shots are raised to 60 because one tool start alone (mesh load, tree) can pass 8 or 48 s. timeout_seconds is twice estimate_seconds and is the limit of ONE tool command of the stage. Limits are not part of the resume key.",
+    "source": {"estimate_seconds": 120, "timeout_seconds": 240},
+    "train_new": {"estimate_seconds": 300, "timeout_seconds": 600},
+    "tool": {"estimate_seconds": 120, "timeout_seconds": 240},
+    "views": {"estimate_seconds": 165, "timeout_seconds": 330},
+    "truth": {"estimate_seconds": 79, "timeout_seconds": 158},
+    "verify": {"estimate_seconds": 266, "timeout_seconds": 532},
+    "timing": {"estimate_seconds": 1268, "timeout_seconds": 2536},
+    "profile": {"estimate_seconds": 60, "timeout_seconds": 120},
+    "shots": {"estimate_seconds": 60, "timeout_seconds": 120},
+    "quality": {"estimate_seconds": 30, "timeout_seconds": 60},
+    "summary": {"estimate_seconds": 30, "timeout_seconds": 60}
+  },
+  "stall_seconds": {"quick": 300, "full": 600}
+}

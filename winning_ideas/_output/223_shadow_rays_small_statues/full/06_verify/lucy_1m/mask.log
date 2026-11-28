@@ -1,0 +1,7 @@
+$ C:\Users\Gica\Github_Clones\NOSP-\build-variants\x216\bin\nosp_x216_shadow_timed.exe --mode mask --mesh C:\Users\Gica\Github_Clones\NOSP-\external\3d\stanford\converted\lucy_1m.obj.txt --threads 16 --eps 0.0001 --lights C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\04_views\lights_lucy_1m.csv --fields C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\02_train_new\06_train\lucy_1m\seed1337\atlas.x179f.bin,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\02_train_new\06_train\lucy_1m\seed2024\atlas.x179f.bin,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\02_train_new\06_train\lucy_1m\seed7\atlas.x179f.bin --labels 1337,2024,7 --mask-tol 0.001 --out C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\06_verify\lucy_1m\mask
+[x216] mesh: triangles=996938 clusters=15578 centroid_crc=96a8bf58
+renderer: NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 (GL 4.3)
+score_pass: vertex (vertex stage available)
+mask[1337]: lights=108 cells=15578 differ=0 hard=0 outside=0 vertex_differ=0
+mask[2024]: lights=108 cells=15578 differ=0 hard=0 outside=0 vertex_differ=0
+mask[7]: lights=108 cells=15578 differ=0 hard=0 outside=0 vertex_differ=0

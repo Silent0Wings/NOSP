@@ -1,0 +1,48 @@
+# Idea 223 gate -- STATUS: CHOSEN BY THE OWNER (decision 363, 2026-11-28; the plan's section 3).
+# Built 2026-11-28, NOT RUN. The gate is fixed before the first full run and does not move after a result is seen
+# (PLAYGROUND_RULES.md rule 4). The values the flow enforces are read from this file and from configs/small_statues.json
+# (gate_numbers); the flow stops if the two disagree.
+# Plan: .ignore/implementation/plan_223_shadow_rays_small_statues.md.
+# The claim has a size limit stated before the run: statues up to 1100000 triangles (config max_triangles).
+
+status: CHOSEN
+chosen_by: owner
+chosen_on: 2026-11-28
+decision: 363
+
+gate: >-
+  Faster than plain any-hit shadow rays on at least 4 of 5 statues up to 1.1 million triangles. For each statue, the
+  unit is the statue; the statistic is time(surface) / time(any_hit) per frame (the 3 point lights of the on_range set
+  of one view: 3 bounding radii, 6 and 12; the lights move every frame), on the filled-frame load at 1920 x 1080, the
+  learned surface scored once per frame for its 3 lights and that scoring counted in the frame. A statue counts when
+  the median ratio over its frames is below 1 and the upper end of its 95 % bootstrap range (whole views resampled) is
+  below 1 on every one of its 3 model seeds: the largest median and the largest upper end over the seeds are each
+  taken on their own. Wrongly shadowed lit points (the surface's false shadows) are REPORTED ONLY. The run is
+  INCOMPLETE or ERROR (never FAIL) when the A/A control does not hold, a statue lacks one of its 3 seeds or one of its
+  frames, a pin or a hash does not hold, the GPU answers differ from the CPU walk, the ray floor per light is not
+  met, a view check fails, the GPU is not the RTX 3080, the power plan is not Turbo before and after the timing, or
+  the machine is on battery. Nothing above 1.1 million triangles is claimed. Every other arm, the wrong shadows and the
+  training of the two new statues are reported only.
+quantifier: at_least
+quantifier_phrase: at least 4 of 5 statues
+unit: statue
+at_least: 4
+min_units: 5
+criteria:
+  surface_median_ratio_worst_seed: "< 1.0"
+  surface_upper_ratio_worst_seed: "< 1.0"
+reported_only:
+  - wrongly shadowed lit points (false shadows), as a share of lit and of declared points
+  - every other arm of the tool: any_hit_b (the control), surface_per_light, surface_static, best_possible, stored_mask, shadow_map at 1024, 2048 and 4096
+  - the ratio on finish-to-finish wall time
+  - time by part for every arm, and the scoring on the CPU beside the GPU
+  - check 2 against idea 197's record (the three reused statues only; counted without a comparison for the two new ones)
+  - the training of lucy_1m and thai_statue_1m (labels and fit seconds, device)
+aa_control:
+  rule: the two copies any_hit and any_hit_b in the same shuffled rounds
+  ratio_within: 0.0025      # |ratio - 1| of the A/A pair, at 1920 x 1080
+  half_width_max: 0.005     # half-width of its 95 % bootstrap range
+  failing: INCOMPLETE
+baseline: any_hit (plain any-hit walk through the triangle tree, bucket 4, stop at the first hit)
+max_triangles: 1100000
+model_scored: false

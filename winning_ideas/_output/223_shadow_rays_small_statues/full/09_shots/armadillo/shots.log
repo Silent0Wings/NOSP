@@ -1,0 +1,9 @@
+$ C:\Users\Gica\Github_Clones\NOSP-\build-variants\x216\bin\nosp_x216_shadow_timed.exe --mode shots --mesh C:\Users\Gica\Github_Clones\NOSP-\external\3d\stanford\converted\armadillo.obj.txt --threads 16 --eps 0.0001 --tree-cache C:/Users/Gica/Github_Clones/NOSP-/playground/_output/223_shadow_rays_small_statues/full/trees/armadillo.x182tree --views C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\04_views\views_fill_armadillo.csv --lights C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\04_views\lights_armadillo.csv --fields C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\06_train\armadillo\seed1337\atlas.x179f.bin --labels 1337 --stored C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\06_train\armadillo\seed1337\mask.x179m.bin --shot-views 3 --shot-sets on_range --size 960x540 --score-pass vertex --bias 0.002 --out C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\09_shots\armadillo
+[x216] mesh: triangles=345944 clusters=5406 centroid_crc=b421f392
+[x216] tree: nodes=208649 prims=345944 depth=22 stack=24 (from the cache)
+renderer: NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 (GL 4.3)
+score_pass: vertex (vertex stage available)
+[x216] shots: view 1 of 3, hit pixels 124731, facing rays 102536
+[x216] shots: view 2 of 3, hit pixels 121687, facing rays 47347
+[x216] shots: view 3 of 3, hit pixels 130291, facing rays 115546
+shots: pictures=60

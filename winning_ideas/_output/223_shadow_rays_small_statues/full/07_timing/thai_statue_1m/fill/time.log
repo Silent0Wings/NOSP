@@ -1,0 +1,42 @@
+$ C:\Users\Gica\Github_Clones\NOSP-\build-variants\x216\bin\nosp_x216_shadow_timed.exe --mode time --mesh C:\Users\Gica\Github_Clones\NOSP-\external\3d\stanford\converted\thai_statue_1m.obj.txt --threads 16 --eps 0.0001 --tree-cache C:/Users/Gica/Github_Clones/NOSP-/playground/_output/223_shadow_rays_small_statues/full/trees/thai_statue_1m.x182tree --views C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\04_views\views_fill_thai_statue_1m.csv --lights C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\04_views\lights_thai_statue_1m.csv --fields C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\02_train_new\06_train\thai_statue_1m\seed1337\atlas.x179f.bin,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\02_train_new\06_train\thai_statue_1m\seed2024\atlas.x179f.bin,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\02_train_new\06_train\thai_statue_1m\seed7\atlas.x179f.bin --labels 1337,2024,7 --stored C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\02_train_new\06_train\thai_statue_1m\seed1337\mask.x179m.bin,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\02_train_new\06_train\thai_statue_1m\seed2024\mask.x179m.bin,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\02_train_new\06_train\thai_statue_1m\seed7\mask.x179m.bin --sets on_range --size 1920x1080 --warmup 5 --repeats 20 --order-seed 2230 --score-pass vertex --bias 0.002 --out C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\07_timing\thai_statue_1m\fill
+[x216] mesh: triangles=1018158 clusters=15909 centroid_crc=5d3eaf64
+[x216] tree: nodes=662007 prims=1018158 depth=24 stack=26 (from the cache)
+renderer: NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 (GL 4.3)
+score_pass: vertex (vertex stage available)
+[x216] time: view 1 of 36, frames 1, facing rays 709435
+[x216] time: view 2 of 36, frames 1, facing rays 749504
+[x216] time: view 3 of 36, frames 1, facing rays 472543
+[x216] time: view 4 of 36, frames 1, facing rays 189230
+[x216] time: view 5 of 36, frames 1, facing rays 1129984
+[x216] time: view 6 of 36, frames 1, facing rays 817814
+[x216] time: view 7 of 36, frames 1, facing rays 617329
+[x216] time: view 8 of 36, frames 1, facing rays 683289
+[x216] time: view 9 of 36, frames 1, facing rays 848114
+[x216] time: view 10 of 36, frames 1, facing rays 611719
+[x216] time: view 11 of 36, frames 1, facing rays 447594
+[x216] time: view 12 of 36, frames 1, facing rays 485355
+[x216] time: view 13 of 36, frames 1, facing rays 1027990
+[x216] time: view 14 of 36, frames 1, facing rays 458593
+[x216] time: view 15 of 36, frames 1, facing rays 488584
+[x216] time: view 16 of 36, frames 1, facing rays 1279924
+[x216] time: view 17 of 36, frames 1, facing rays 176781
+[x216] time: view 18 of 36, frames 1, facing rays 583201
+[x216] time: view 19 of 36, frames 1, facing rays 1017654
+[x216] time: view 20 of 36, frames 1, facing rays 1129566
+[x216] time: view 21 of 36, frames 1, facing rays 454775
+[x216] time: view 22 of 36, frames 1, facing rays 1034386
+[x216] time: view 23 of 36, frames 1, facing rays 83071
+[x216] time: view 24 of 36, frames 1, facing rays 807038
+[x216] time: view 25 of 36, frames 1, facing rays 308713
+[x216] time: view 26 of 36, frames 1, facing rays 811164
+[x216] time: view 27 of 36, frames 1, facing rays 1298738
+[x216] time: view 28 of 36, frames 1, facing rays 1163786
+[x216] time: view 29 of 36, frames 1, facing rays 582616
+[x216] time: view 30 of 36, frames 1, facing rays 493400
+[x216] time: view 31 of 36, frames 1, facing rays 244669
+[x216] time: view 32 of 36, frames 1, facing rays 740863
+[x216] time: view 33 of 36, frames 1, facing rays 783985
+[x216] time: view 34 of 36, frames 1, facing rays 1063407
+[x216] time: view 35 of 36, frames 1, facing rays 895385
+[x216] time: view 36 of 36, frames 1, facing rays 797697
+time: 21600 timed steps over 36 views, 52.2 s, power 1 -> 1
