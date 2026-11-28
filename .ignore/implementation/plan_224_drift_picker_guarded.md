@@ -75,3 +75,7 @@ The net, therefore: **check every rebuild, and retry a poor one.**
 
 Not known before the run: whether a retry K frames later builds a better tree on these paths (it did for the engine
 rule in the one case on record), and what the SAH reads cost on rebuild frames.
+
+Pick rule changed after the audit, before any full run (2026-11-28): among the eligible settings with a predicted net
+saving of at least 3 %, those within half a point of the best are taken as equal and the most protective is picked
+(smallest M, then largest K). The first rule (largest saving, ties to the larger M) favoured the weakest net.

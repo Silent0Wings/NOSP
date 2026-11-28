@@ -444,8 +444,8 @@ def body_count(ctx: Context) -> Dict[str, Any]:
     lines = [f"# {IDEA.name} - the count ({ctx.mode} run; validation meshes and paths of idea 217, nothing held)", "", deciding, "",
              f"Eligible: on every one of the three timed seed models, tree at most {med_max:g} % worse at the median over {len(cal)} "
              f"validation meshes, at most {mesh_max:g} % on the worst mesh (idea 221's half tolerance) AND the worst single path at most "
-             f"{path_max:g} % worse than the growth rule's on that path (the main session's guard, not the owner's gate). Pick: the "
-             "largest predicted net saving; ties the larger M, then the larger K.", "",
+             f"{path_max:g} % worse than the growth rule's on that path (the main session's guard, not the owner's gate). Pick: "
+             "among the eligible with a predicted net saving of at least 3 % (idea 221's go rule), those within half a point of the best saving are taken as equal (the validation paths may hold no poor rebuild, so the saving cannot tell the settings apart) and the most protective is picked: the smallest M, then the largest K (the one repair on record came 32 frames after the poor rebuild).", "",
              "## Eligibility table (worst seed model of each column)", "",
              "| M | K | R | eligible | tree median | tree worst mesh | worst path | checks | poor | retries | repaired | gave up | "
              "predicted net saving |", "|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
@@ -548,7 +548,7 @@ def body_timing(ctx: Context) -> Dict[str, Any]:
         totals = _path_totals(prefix)
         for a in groups["gated"]:
             if sum(_sum_paths(totals[a], c) for c in ("net_checks",)) <= 0.0:
-                raise fc.StepFailed(f"{m}: the net of {a} checked no rebuild; the arm is not measured with its net")
+                raise Incomplete(f"INCOMPLETE: {m}: the net of {a} checked no rebuild; the arm is not measured with its net")
         for a in ("baseline", "baseline_twin", "growth", *groups["reported"].keys() & {f"nonet_s{s}" for s in SEEDS}):
             if sum(_sum_paths(totals[a], c) for c in NET_COLS) != 0.0:
                 raise fc.StepFailed(f"{m}: the arm {a} has no net but its net counters are not zero")
@@ -720,7 +720,7 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
     wp = sc["per_seed"][worst]["worst_path"]
     lines = [f"# {IDEA.name} - summary ({ctx.mode} run)", "",
              f"Deciding number: the picker's update time over the growth rule's, worst of {len(sc['per_seed'])} timed seed models, median over "
-             f"{len(held)} fresh meshes: {_f(stats['time_vs_growth_med'])} ({pct(stats['time_vs_growth_med']):+.1f} % faster; the 95 % range "
+             f"{len(held)} fresh meshes: {_f(stats['time_vs_growth_med'])} ({abs(pct(stats['time_vs_growth_med'])):.1f} % {'faster' if stats['time_vs_growth_med'] < 1 else 'slower'}; the 95 % range "
              f"ends at {_f(stats['time_vs_growth_hi'])}; both must be below 1). Tree cost against the growth rule: "
              f"{stats['tree_vs_growth_med_pct']:+.2f} % at the median (limit {TOL_MED:g} %), {stats['tree_vs_growth_max_mesh_pct']:+.2f} % on "
              f"the worst mesh (limit {TOL_MESH:g} %). Worst single path of the worst model: {wp['pct']:+.2f} % ({wp['mesh']}, path "
@@ -737,8 +737,8 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
               f"and paths by a rule fixed before the run: eligible when, on every one of the three seed models, the tree is at most "
               f"{CFG['pick_tolerance_median_pct']:g} % worse at the median and {CFG['pick_tolerance_mesh_pct']:g} % on the worst validation mesh "
               f"(idea 221's half tolerance) AND the worst single validation path is at most {CFG['pick_path_max_pct']:g} % worse than the growth "
-              "rule's on that path (the main session's guard, not the owner's gate); among the eligible, the largest predicted net saving, "
-              "ties the larger M then the larger K. Oracle ratio R* " + f"{float(CFG['r_star']):g}. A/A control (engine rule twice): ratio "
+              "rule's on that path (the main session's guard, not the owner's gate); among the eligible with a predicted net saving of at least 3 % (idea 221's go rule), those within half a point of the best saving are taken as equal (the validation paths may hold no poor rebuild, so the saving cannot tell the settings apart) and the most protective is picked: the smallest M, then the largest K (the one repair on record came 32 frames after the poor rebuild). "
+              "Oracle ratio R* " + f"{float(CFG['r_star']):g}. A/A control (engine rule twice): ratio "
               f"{_f(stats['aa_ratio'])}, half-width {_f(stats['aa_half_width'])}.", "",
               "## Every arm on the held paths (time over the growth rule: median over meshes, 95 % range; tree against growth)", "",
               "| arm | time / growth | 95 % range | tree median | tree worst mesh | worst path | us per frame | rebuilt nodes per frame |",
