@@ -1,0 +1,168 @@
+{
+  "_comment": "Idea 220 settings (plan_220_opacity_stop_real_scenes.md, owner's picks of decision 358). The opacity stop (a pixel stops blending when its remaining light is below the level) on the four real captured scenes of idea 219, CPU tile renderer, one thread. FIXED BEFORE ANY RUN: the scenes and their cameras, the seven arms, the gated arm, the view seeds and counts, the quality level, the gate text and the validity lines. The scene and tool pins and the decode hashes are copied from idea 219's configs/flow.json (read by path, compared by the source stage).",
+  "gate_status": "GATED (owner's picks, decision 358): gate A, faster than the full sort AND the quality level holds, in every one of the four scenes; gated arm stop_t03 (stop:0.03, a pixel stops at 97 % opaque), fixed; quality level: every fresh judged view at 35 dB or more. The other arms are reported. No tuning stage.",
+  "tool": "build-variants/x219/bin/nosp_x219_splat_scenes.exe",
+  "tool_sha256": "f68d86375572e1b132c3e03f46d5d886fcf542d2ad74c6269537316660166958",
+  "_tool_note": "Idea 219's tool, called by path (no new C++ code in this idea). Its sha256 is copied from idea 219's configs/flow.json. A changed file ends the run ERROR.",
+  "reference_idea": {
+    "name": "219_constant_splat_cutoff_real_scenes",
+    "config": "playground/219_constant_splat_cutoff_real_scenes/configs/flow.json",
+    "views_root": "playground/_output/219_constant_splat_cutoff_real_scenes/full/04_views",
+    "view_sets": ["tuning", "timed", "quality_only"],
+    "_note": "Read only. Every new view of idea 220 must be at least min_angle_deg from every view idea 219 used (its tuning, timed and quality-only lists, read from the written lists in views_root). The quick run uses the bonsai lists (the trimmed file is taken to be bonsai cropped)."
+  },
+  "scenes": [
+    {
+      "name": "bonsai",
+      "file": "external/splat_scenes/markkellogg/bonsai/bonsai.ksplat",
+      "sha256": "50398710b49871c9435c1c096f02b5ac9fa7ae2fae6ded1023538d066d850345",
+      "splats": 866002,
+      "up": [0.01933, -0.7583, -0.65161],
+      "position": [1.54163, 2.68515, -6.37228],
+      "look_at": [0.45622, 1.95338, 1.51278]
+    },
+    {
+      "name": "truck",
+      "file": "external/splat_scenes/markkellogg/truck/truck.ksplat",
+      "sha256": "e8ed0a5cc03fe7d91c5cea7a53c72e0f3a8bdd805157bee24def1ab059b23654",
+      "splats": 1214167,
+      "up": [0.0, -1.0, -0.17],
+      "position": [-5.0, -1.0, -1.0],
+      "look_at": [-1.72477, 0.05395, -0.00147]
+    },
+    {
+      "name": "garden",
+      "file": "external/splat_scenes/markkellogg/garden/garden.ksplat",
+      "sha256": "657430e0ce7d3662b2dcc333ba729b9aa8613ddb5522efe6f995311e2275b55f",
+      "splats": 3135539,
+      "up": [0.0, -1.0, -0.54],
+      "position": [-3.15634, -0.16946, -0.51552],
+      "look_at": [1.52976, 2.27776, 1.65898]
+    },
+    {
+      "name": "stump",
+      "file": "external/splat_scenes/markkellogg/stump/stump.ksplat",
+      "sha256": "60a9ed81c97ae7cedcac81e5cab05eae31b9081b1366ff4ef3b24579e85b739d",
+      "splats": 3060987,
+      "up": [0.0, -1.0, -1.0],
+      "position": [-3.3816, 1.96931, -1.7189],
+      "look_at": [-0.04979, 1.37519, 1.13443]
+    }
+  ],
+  "quick_scene": {
+    "name": "bonsai_trimmed",
+    "file": "external/splat_scenes/markkellogg/bonsai/bonsai_trimmed.ksplat",
+    "sha256": "161922dd7b5667ad1881ca3105e183d4da3b2f2fc4595c9e129fd772542cae43",
+    "splats": 175745,
+    "up": [0.01933, -0.7583, -0.65161],
+    "position": [1.54163, 2.68515, -6.37228],
+    "look_at": [0.45622, 1.95338, 1.51278]
+  },
+  "decode_confirmed": {
+    "bonsai": "a7b432c71e49c374134fad803f7fdb83588b96810d9d3d59176823297fc1d9d2",
+    "truck": "b3a6618a26448ee62122ce7a2939bd3d45ecf24073415450f5aeca1b22589728",
+    "garden": "f55eddba9e9a8e537b952290bc4a4368ea533ee4ae8bbf2829db0201a22d6d44",
+    "stump": "683b6dc7c91027724fee93f1edbdf562857021aa2f4144784293d91af988db5f",
+    "bonsai_trimmed": "585eefe473b2c7ed18a34a39062f3873899c2eb0b18ec08fa6541419ca1f79a5"
+  },
+  "_decode_note": "Copied from idea 219's configs/flow.json. The source stage checks that these equal idea 219's values (the decode pictures were confirmed there, by eye).",
+  "res": 512,
+  "_res_note": "Fixed at 512 x 512 (plan section 2). Idea 219's pilot switch to 384 is not used here; the source stage records the pilot value only if it is set.",
+  "fovy_deg": 45.0,
+  "max_tile_keys": 40000000,
+  "views": {
+    "bands": [0.7, 1.0, 1.4],
+    "elev_band_deg": 10.0,
+    "elev_min_deg": 8.0,
+    "min_angle_deg": 2.0,
+    "timed": {
+      "count": 32,
+      "seed": 22001,
+      "id_base": 3000
+    },
+    "quality_only": {
+      "count": 64,
+      "seed": 22002,
+      "id_base": 4000
+    },
+    "guard": {
+      "res": 128,
+      "fog_share": 0.05,
+      "fog_depth_frac": 0.15,
+      "min_filled_share": 0.7,
+      "max_boxes": 3
+    },
+    "_seed_note": "Seeds 22001 and 22002 appear in no config of idea 219 (21901 to 21905) or idea 215 (21501, 21502). The id bases 3000 and 4000 are new as well."
+  },
+  "arms": [
+    {"name": "full", "spec": "none", "role": "baseline: the engine's own stop level (0.0001), full sort; the time base and the reference picture"},
+    {"name": "full_twin", "spec": "none", "role": "control: noise floor; time within 1.5 % of full; picture equal to full"},
+    {"name": "stop_t01", "spec": "stop:0.01", "role": "reported: a pixel stops at 99 % opaque"},
+    {"name": "stop_t02", "spec": "stop:0.02", "role": "reported: a pixel stops at 98 % opaque"},
+    {"name": "stop_t03", "spec": "stop:0.03", "role": "GATED (owner's pick, decision 358): a pixel stops at 97 % opaque"},
+    {"name": "stop_t05", "spec": "stop:0.05", "role": "reported: a pixel stops at 95 % opaque"},
+    {"name": "stop_t10", "spec": "stop:0.1", "role": "reported: a pixel stops at 90 % opaque"}
+  ],
+  "gated_arm": "stop_t03",
+  "twin_arm": "full_twin",
+  "full_arm": "full",
+  "stop_arms": ["stop_t01", "stop_t02", "stop_t03", "stop_t05", "stop_t10"],
+  "stop_guard_rule": "A pixel stop level t bounds every pixel error by t, so every view is at -20 log10(t) dB or more. The guard floor is that value rounded DOWN to 0.01 dB (stop_t03: 30.45 dB, as idea 219 uses).",
+  "quality": {
+    "level_db": 35.0,
+    "level_share": 1.0,
+    "db_levels": [40.0, 35.0, 30.0],
+    "bad_level": 0.1,
+    "part_lost_region_share": 0.005,
+    "screenshot_arms": ["stop_t01", "stop_t02", "stop_t03", "stop_t05", "stop_t10"],
+    "review_arms": ["stop_t01", "stop_t02", "stop_t03", "stop_t05", "stop_t10"]
+  },
+  "twin_tolerance": 0.015,
+  "timing": {
+    "repeats": 4,
+    "warm_repeats": 1,
+    "order_seed": 22003,
+    "_order_note": "The arms of each (view, repeat) run in a seeded shuffled order inside the tool (order seed plus the scene's index). A rerun gives the same order.",
+    "bootstrap_resamples": 2000,
+    "bootstrap_seed": 22004,
+    "bootstrap_alpha": 0.05
+  },
+  "sanity": {
+    "min_rot_length_in_range_share": 0.999,
+    "max_median_scale_frac_of_radius": 0.1
+  },
+  "quick": {
+    "res": 256,
+    "timed": 3,
+    "quality_only": 3,
+    "repeats": 2,
+    "reference_scene": "bonsai",
+    "guard": {
+      "res": 128,
+      "fog_share": 0.05,
+      "fog_depth_frac": 0.15,
+      "min_filled_share": 0.05,
+      "max_boxes": 3
+    },
+    "_guard_note": "The trimmed file may show the bonsai without its room, so the quick guard asks for 5 % of the picture filled, not 70 % (quick is wiring only)."
+  },
+  "gate_quantifier_phrase": "in every scene",
+  "gate_text": "Idea 220 validity and gate (owner's picks, decision 358). Validity lines first (a broken line is INCOMPLETE or ERROR, never a FAIL of the idea): the scene files and the tool match their pins; the decode hashes equal idea 219's confirmed ones; the new view lists are the ones this run wrote, and every new view is at least 2 degrees from every view idea 219 used; every render succeeded with no tile key overflow; the engine's own Render matches the timed copy on every judged view for every arm the engine can draw; full_twin's picture equals full's exactly; every stop arm is at its guaranteed floor or above on every judged view; every judged view is rendered for every arm, with the view counts complete; every timed frame succeeded and its tile keys equal the quality pass of the same view and arm; the power plan reads Turbo before and after each timed stage; full_twin's time is within 1.5 % of full's. Gate, deciding: the gated arm stop_t03 is faster than the full sort in every scene (the median per-view frame time ratio below 1 AND the upper end of its 95 % bootstrap range over views below 1) AND every one of the 96 judged views of every scene is at 35 dB or more. 512 x 512, 32 timed and 64 quality-only views per scene. A PASS is a winner.",
+  "gate_baseline": "the full sort at the engine's own stop level (0.0001), timed on the same views of the same scene",
+  "gate_notes": "decision 358; one fixed stop level (0.03) for all four scenes, not tuned per scene; the quality level is 35 dB on every one of the 96 judged views (32 timed plus 64 quality-only, all new); the time leg is the median and the 95 % bootstrap range of the per-view ratio stop_t03 / full; the other four stop arms (0.01, 0.02, 0.05, 0.10) are reported only; lost parts are reported only; no tuning stage, no fallback, no per-scene choice.",
+  "declared": "GATED: gate A in every scene (faster than the full sort and the quality level holds). A PASS is a winner.",
+  "stages": {
+    "source": {"estimate_seconds": 60, "timeout_seconds": 120, "device": "CPU (pins, header checks, decode hashes)"},
+    "views": {"estimate_seconds": 300, "timeout_seconds": 600, "device": "CPU (one decode per scene, untimed guard renders at 128 x 128)"},
+    "quality_bonsai": {"estimate_seconds": 600, "timeout_seconds": 1200, "device": "CPU, one thread, untimed (PSNR, lost parts, counters, engine parity, screenshots)"},
+    "quality_truck": {"estimate_seconds": 580, "timeout_seconds": 1160, "device": "CPU, one thread, untimed (as quality_bonsai)"},
+    "quality_garden": {"estimate_seconds": 1080, "timeout_seconds": 2160, "device": "CPU, one thread, untimed (as quality_bonsai)"},
+    "quality_stump": {"estimate_seconds": 810, "timeout_seconds": 1620, "device": "CPU, one thread, untimed (as quality_bonsai)"},
+    "time_bonsai": {"estimate_seconds": 525, "timeout_seconds": 1050, "device": "CPU, one thread, Turbo plan"},
+    "time_truck": {"estimate_seconds": 510, "timeout_seconds": 1020, "device": "CPU, one thread, Turbo plan"},
+    "time_garden": {"estimate_seconds": 960, "timeout_seconds": 1920, "device": "CPU, one thread, Turbo plan"},
+    "time_stump": {"estimate_seconds": 720, "timeout_seconds": 1440, "device": "CPU, one thread, Turbo plan"},
+    "summary": {"estimate_seconds": 60, "timeout_seconds": 120, "device": "CPU"}
+  },
+  "_stage_note": "Quality and time estimates corrected by the main session 2026-11-28 from idea 219's measured full frames (0.72 / 0.70 / 1.33 / 1.00 s for bonsai, truck, garden, stump): about 96 minutes in all, not the plan's 50. Earlier note: Estimates are the plan's section 8 (source 1 min, views 1 min, quality 22 min for 4 scenes, timing 25 min for 4 scenes, summary 1 min); each limit is twice the estimate, as the plan says. CHECK BEFORE THE FULL RUN: idea 219 measured 1.43 s per full frame at 512 x 512 on the garden. At that speed one quality stage (7 arms x 96 views = 672 frames) takes about 960 s and one timed stage (7 arms x 32 views x 4 repeats = 896 frames) about 1280 s, both above the limits here. The quick run gives the real seconds per frame; if it differs, the limits must be changed (and the change written down) before the full run."
+}

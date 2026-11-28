@@ -8,9 +8,9 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 213,
+  "ideas": 215,
   "roots": 51,
-  "variant_edges": 196,
+  "variant_edges": 198,
   "builds_on_edges": 133
  },
  "roots": [
@@ -4794,7 +4794,9 @@
    "backlog": [
     "idea-203-drift-network"
    ],
-   "children": []
+   "children": [
+    "221_drift_picker_cautious"
+   ]
   },
   {
    "id": "218_sine_field_timed",
@@ -4808,7 +4810,7 @@
     "183_curved_occlusion_statues"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "ERROR",
    "plans": [
     "plan_218_sine_field_timed.md"
    ],
@@ -4834,6 +4836,48 @@
    ],
    "backlog": [
     "idea-215-large-scene"
+   ],
+   "children": [
+    "220_opacity_stop_real_scenes"
+   ]
+  },
+  {
+   "id": "220_opacity_stop_real_scenes",
+   "number": 220,
+   "family": "culling",
+   "summary": "The opacity stop timed on four real captured scenes: a pixel stops blending once it is 97 % opaque, no depth cut. Idea 219's depth cut failed on real scenes, but its reported guard arm, which only stops a pixel once it is 97 % opaque, was 26 to 32 % faster at 37 dB or more.",
+   "parent": "219_constant_splat_cutoff_real_scenes",
+   "parent_source": "abstract",
+   "parents": [
+    "219_constant_splat_cutoff_real_scenes"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_220_opacity_stop_real_scenes.md"
+   ],
+   "backlog": [
+    "idea-219-opacity-stop-timed"
+   ],
+   "children": []
+  },
+  {
+   "id": "221_drift_picker_cautious",
+   "number": 221,
+   "family": "culling",
+   "summary": "Cautious variant of the drift node picker: the threshold is picked on the timed models with half the tree tolerance, with a vote of the three seed models as an arm. Idea 217 was 11.1 % faster than the growth rule under drift but its tree was outside the tolerance on new meshes.",
+   "parent": "217_drift_node_picker",
+   "parent_source": "abstract",
+   "parents": [
+    "217_drift_node_picker"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_221_drift_picker_cautious.md"
+   ],
+   "backlog": [
+    "idea-217-cautious-variant"
    ],
    "children": []
   }
@@ -6482,6 +6526,16 @@
   {
    "from": "215_constant_splat_cutoff_timed",
    "to": "219_constant_splat_cutoff_real_scenes",
+   "kind": "variant"
+  },
+  {
+   "from": "219_constant_splat_cutoff_real_scenes",
+   "to": "220_opacity_stop_real_scenes",
+   "kind": "variant"
+  },
+  {
+   "from": "217_drift_node_picker",
+   "to": "221_drift_picker_cautious",
    "kind": "variant"
   }
  ],

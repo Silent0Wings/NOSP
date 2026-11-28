@@ -252,6 +252,8 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [217_drift_node_picker](#217_drift_node_picker): A learned per-node rebuild picker for drifting motion, against winner 205's growth rule and a plain threshold retuned for drift.
 - [218_sine_field_timed](#218_sine_field_timed): Idea 204's sine field as a timed variant of winner 183's curved occlusion surface, with a fair wrong-pixel match on fresh views.
 - [219_constant_splat_cutoff_real_scenes](#219_constant_splat_cutoff_real_scenes): Idea 215's constant splat cutoff timed on four real captured scenes (0.9 to 3.1 million splats), with a reader for their .ksplat files.
+- [220_opacity_stop_real_scenes](#220_opacity_stop_real_scenes): The opacity stop timed on four real captured scenes: a pixel stops blending once it is 97 % opaque, no depth cut.
+- [221_drift_picker_cautious](#221_drift_picker_cautious): Cautious variant of the drift node picker: the threshold is picked on the timed models with half the tree tolerance, with a vote of the three seed models as an arm.
 
 ## Ideas
 
@@ -11688,11 +11690,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\217_drift_node_pick
 
 **Idea 204's sine field as a timed variant of winner 183's curved occlusion surface, with a fair wrong-pixel match on fresh views.**
 
-- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Verdict:** ERROR (lineage.json, from the full run). Family: Occlusion and culling.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\218_sine_field_timed\`
-- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-27T23:44:54+00:00
-- **Last full run:** not recorded
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-28T14:59:25+00:00
+- **Last full run:** ERROR (exit 1), finished 2026-11-28T14:57:11+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):
@@ -11785,3 +11787,108 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\219_constant_splat_
 - other ideas named in its code (may be a comment): none
 
 **Outputs:** `playground\_output\219_constant_splat_cutoff_real_scenes\quick\` (smoke run) and `playground\_output\219_constant_splat_cutoff_real_scenes\full\` (the verdict); numbered stage folders: `01_source`, `02_decode`, `03_look`, `04_views`, `05_?`, `06_freeze`, `07_?`, `08_?`, `09_summary`; each mode also has `verdict.json` and `state.json`
+
+## 220_opacity_stop_real_scenes
+
+**The opacity stop timed on four real captured scenes: a pixel stops blending once it is 97 % opaque, no depth cut.**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\220_opacity_stop_real_scenes\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-28T15:12:03+00:00
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\220_opacity_stop_real_scenes\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\220_opacity_stop_real_scenes\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\220_opacity_stop_real_scenes\run_all.bat
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\220_opacity_stop_real_scenes\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\220_opacity_stop_real_scenes -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [_stage]: the tool and the scene files pinned (equal to idea 219's), decode hashes equal, header checks, arm rules, power plan recorded
+2. `views` [_stage]: per scene: decode, two new view lists (timed, quality-only) clear of idea 219's lists by 2 degrees, a contact sheet
+3. `? (name not resolved)`: stages built in a loop: see the flow
+4. `? (name not resolved)`: stages built in a loop: see the flow
+5. `summary` [_stage]: deciding numbers, validity lines, arms, time by part, lost parts, screenshots, the gate (GateSpec); reports/summary.md and summary.json
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
+
+**Inputs:**
+- configs: `playground\220_opacity_stop_real_scenes\configs\opacity_stop.json`
+- other ideas named in its code (may be a comment): `219_constant_splat_cutoff_real_scenes`
+
+**Outputs:** `playground\_output\220_opacity_stop_real_scenes\quick\` (smoke run) and `playground\_output\220_opacity_stop_real_scenes\full\` (the verdict); numbered stage folders: `01_source`, `02_views`, `03_?`, `04_?`, `05_summary`; each mode also has `verdict.json` and `state.json`
+
+## 221_drift_picker_cautious
+
+**Cautious variant of the drift node picker: the threshold is picked on the timed models with half the tree tolerance, with a vote of the three seed models as an arm.**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\221_drift_picker_cautious\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-28T15:21:03+00:00
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\221_drift_picker_cautious\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\221_drift_picker_cautious\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\221_drift_picker_cautious\run_all.bat
+rem timed idea: the measured wrapper (hardware preflight, CPU load record)
+playground\run_measured.bat playground\221_drift_picker_cautious --quick
+playground\run_measured.bat playground\221_drift_picker_cautious
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\221_drift_picker_cautious\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\221_drift_picker_cautious -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [_stage]: pins, the tool, the seeds (none used earlier), the stage limits
+2. `meshes` [_stage]: fresh held meshes through idea 205's draw, check and preparation
+3. `motion` [_stage]: idea 214 drift paths for the fresh meshes (held ids); idea 217's validation files are read by path
+4. `merge` [_stage]: vote model per rf and gbt setting; parity against the mean of the seed scores
+5. `count` [_stage]: timed-model replays on validation; eligibility; the pick; the go rule (timed: use run_measured)
+6. `inference` [_stage]: CPU inference per call; GPU quoted from idea 217 (timed: use run_measured)
+7. `timing` [_stage]: the timed run on the held paths of the fresh meshes (timed: use run_measured)
+8. `score` [_stage]: medians, ranges, A/A, tree costs, time by part into stats.json
+9. `summary` [_stage]: gate C with four legs (GateSpec), summary.md
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
+
+**Inputs:**
+- configs: `playground\221_drift_picker_cautious\configs\cautious_picker.json`
+- other ideas named in its code (may be a comment): `184_refit_or_rebuild_reset`, `194_growth_rule_small_meshes`, `205_growth_rule_five_percent`, `214_growth_rule_longer_motion`, `217_drift_node_picker`
+
+**Outputs:** `playground\_output\221_drift_picker_cautious\quick\` (smoke run) and `playground\_output\221_drift_picker_cautious\full\` (the verdict); numbered stage folders: `01_source`, `02_meshes`, `03_motion`, `04_merge`, `05_count`, `06_inference`, `07_timing`, `08_score`, `09_summary`; each mode also has `verdict.json` and `state.json`

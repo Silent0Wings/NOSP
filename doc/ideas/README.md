@@ -4,7 +4,7 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 213 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 215 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
@@ -13,10 +13,11 @@ This index covers all 213 ideas. Project overview: [root README](../../README.md
 | PASS | 79 |
 | FAIL | 94 |
 | INCOMPLETE | 19 |
-| NOT RUN | 16 |
+| ERROR | 1 |
+| NOT RUN | 17 |
 | NOT IMPLEMENTED | 5 |
 
-**0 of the 192 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 193 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -276,9 +277,11 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 21 | [_growth_rule_longer_motion](../../playground/214_growth_rule_longer_motion/README.md) | A measurement: winner 205's growth rule against the engine rule and never rebuilding on longer motion (400 frames; drift that never returns, and cycles of growing amplitude). | **PASS** (1/1 units) | not checked | [folder](../../playground/214_growth_rule_longer_motion/) | [plan](../../.ignore/implementation/plan_214_growth_rule_longer_motion.md) |
 | 21 | [_constant_splat_cutoff_timed](../../playground/215_constant_splat_cutoff_timed/README.md) | A timed run of the splat pass with a plain constant depth cutoff against the full sort, on the CPU reference renderer. | **PASS** (1/1 units) | not checked | [folder](../../playground/215_constant_splat_cutoff_timed/) | [plan](../../.ignore/implementation/plan_215_constant_splat_cutoff_timed.md) |
 | 21 | [_constant_splat_cutoff_real_scenes](../../playground/219_constant_splat_cutoff_real_scenes/README.md) | Idea 215's constant splat cutoff timed on four real captured scenes (0.9 to 3.1 million splats), with a reader for their .ksplat files. | **FAIL** (0/4 units) | not checked | [folder](../../playground/219_constant_splat_cutoff_real_scenes/) | [plan](../../.ignore/implementation/plan_219_constant_splat_cutoff_real_scenes.md) |
+| 22 | [_opacity_stop_real_scenes](../../playground/220_opacity_stop_real_scenes/README.md) | The opacity stop timed on four real captured scenes: a pixel stops blending once it is 97 % opaque, no depth cut. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/220_opacity_stop_real_scenes/) | [plan](../../.ignore/implementation/plan_220_opacity_stop_real_scenes.md) |
+| 22 | [_drift_picker_cautious](../../playground/221_drift_picker_cautious/README.md) | Cautious variant of the drift node picker: the threshold is picked on the timed models with half the tree tolerance, with a vote of the three seed models as an arm. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/221_drift_picker_cautious/) | [plan](../../.ignore/implementation/plan_221_drift_picker_cautious.md) |
 | 21 | [_shadow_ray_surface_timed](../../playground/216_shadow_ray_surface_timed/README.md) | Any-hit shadow rays that use winner 183's learned surface from the light's side, timed on the GPU against plain shadow rays, with a shadow map as an extra arm. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/216_shadow_ray_surface_timed/) | [plan](../../.ignore/implementation/plan_216_shadow_ray_surface_timed.md) |
 | 21 | [_drift_node_picker](../../playground/217_drift_node_picker/README.md) | A learned per-node rebuild picker for drifting motion, against winner 205's growth rule and a plain threshold retuned for drift. | **FAIL** (0/1 units) | not checked | [folder](../../playground/217_drift_node_picker/) | [plan](../../.ignore/implementation/plan_217_drift_node_picker.md) |
-| 21 | [_sine_field_timed](../../playground/218_sine_field_timed/README.md) | Idea 204's sine field as a timed variant of winner 183's curved occlusion surface, with a fair wrong-pixel match on fresh views. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/218_sine_field_timed/) | [plan](../../.ignore/implementation/plan_218_sine_field_timed.md) |
+| 21 | [_sine_field_timed](../../playground/218_sine_field_timed/README.md) | Idea 204's sine field as a timed variant of winner 183's curved occlusion surface, with a fair wrong-pixel match on fresh views. | **ERROR** | not checked | [folder](../../playground/218_sine_field_timed/) | [plan](../../.ignore/implementation/plan_218_sine_field_timed.md) |
 | 19 | [_shaped_velocity_aware_onion](../../playground/199_shaped_velocity_aware_onion/README.md) | A count: winner 180's cached visibility answers with a shaped validity region (6 measured reaches per cached point, leave hysteresis, a momentum lead), against the 2 degree zone, evenly widened zones and winner 180's own rule. | **PASS** (27/27 units) | not checked | [folder](../../playground/199_shaped_velocity_aware_onion/) | [plan](../../.ignore/implementation/plan_199_shaped_velocity_aware_onion.md) |
 | 19 | [_curved_surface_traversal_cutoff](../../playground/197_curved_surface_traversal_cutoff/README.md) | A count: a depth limit per screen tile for ray traversal, taken from winner 183's curved occlusion surface, against the unlimited closest-hit walk and against the same tile limit without the learned surface. | **PASS** (5/5 units) | not checked | [folder](../../playground/197_curved_surface_traversal_cutoff/) | [plan](../../.ignore/implementation/plan_197_curved_surface_traversal_cutoff.md) |
 | 19 | [_mip_residency_lookahead](../../playground/195_mip_residency_lookahead/README.md) | Idea 192's network with rules that cut its prefetch uploads: look-ahead voting on predicted views, hold, confident-only prefetch, averaged scores, level hysteresis, nearest level in place of a stall. A count first. | **PASS** (27/27 units) | not checked | [folder](../../playground/195_mip_residency_lookahead/) | [plan](../../.ignore/implementation/plan_195_mip_residency_lookahead_two_copies.md) |

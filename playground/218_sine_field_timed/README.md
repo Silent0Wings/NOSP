@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 204's count read GO but its match slipped on held views and its GPU times were erratic. This idea times the sine field in a copy of the tool winner 183 was timed with, thresholds matched on views used only for matching (median and 95th percentile), then read once on fresh views. Idea 204's networks are reused.
 
-**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
+**Current status:** **ERROR** (full run 2026-11-28).
 
 **Integrity check (2026-11-09):** not checked
 
