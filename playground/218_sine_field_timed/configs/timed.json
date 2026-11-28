@@ -90,7 +90,7 @@
     "match_views": 512,
     "quality_views": 512,
     "timed_views": 108,
-    "seed_base": {"match": 202621810, "quality": 202621820, "timed": 202621830},
+    "seed_base": {"match": 202621810, "quality": 202621820, "timed": 202621860},
     "_seed_note": "plus the statue index k (0 to 4) in the order of meshes; idea 179's generator adds the shell index (0 to 2) to each. Seeds no earlier idea read (checked in the source stage).",
     "round_order_seed_base": 202621840,
     "bootstrap_seed": 202621850,
