@@ -4810,7 +4810,7 @@
     "183_curved_occlusion_statues"
    ],
    "builds_on": [],
-   "status": "ERROR",
+   "status": "FAIL",
    "plans": [
     "plan_218_sine_field_timed.md"
    ],
@@ -6540,7 +6540,7 @@
   }
  ],
  "fail_class_counts": {
-  "failed": 113,
+  "failed": 114,
   "by_class": {
    "idea": 14,
    "model": 5,
@@ -6549,6 +6549,6 @@
    "gate_rule": 1,
    "invalid": 0
   },
-  "unclassified": 87
+  "unclassified": 88
  }
 }
