@@ -72,7 +72,7 @@
   },
   "loads": {
     "_comment": "fill is the gated load (as idea 216): the vertical field of view fits the bounding sphere, zoomed in by a zoom fitted PER STATUE from a ray count. far is kept ONLY because idea 216's views stage writes its view file (a text file, nothing is run on it): it is never timed in this idea.",
-    "fill": {"gated": true, "pilot_fill": 1.0, "target_median_rays_per_light": 240000, "min_fill": 1.0, "max_fill": 2.0,
+    "fill": {"gated": true, "pilot_fill": 1.0, "target_median_rays_per_light": 240000, "min_fill": 1.0, "max_fill": 2.5,
              "fit_passes": 5, "min_median_rays_per_light": 200000},
     "far": {"gated": false, "timed": false, "fovy_deg": 45.0, "seeds": "none"}
   },
