@@ -362,7 +362,9 @@ def body_source(ctx: Context) -> Dict[str, Any]:
         if not (REPO / CFG["mesh_files"][m]).is_file():
             raise Incomplete(f"INCOMPLETE: the mesh file is missing: {CFG['mesh_files'][m]}")
     power = None if _quick(ctx) else _plan_of(_require_turbo(ctx))     # a full run is blocked when the plan is not Turbo
-    return {"source": {"pins_checked": len(pins) + 1, "meshes": meshes, "seeds": list(ctx.p["seeds"]), "tool": CFG["tool"],
+    borrowed = {rel: fc.sha256_file(REPO / rel) for rel in sorted(
+        _rel(Path(m.__file__)) for m in (F218, FC, MC, GM, ES, AC, SC, F179) if getattr(m, "__file__", None))}
+    return {"source": {"borrowed_scripts_sha256": borrowed, "pins_checked": len(pins) + 1, "meshes": meshes, "seeds": list(ctx.p["seeds"]), "tool": CFG["tool"],
                        "tool_sha256": CFG["tool_sha256"], "no_training": True, "arms": [a["name"] for a in ARMS],
                        "seed_check": seeds, "power": power}}
 

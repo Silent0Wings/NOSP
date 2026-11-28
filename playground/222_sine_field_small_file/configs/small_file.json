@@ -1,6 +1,6 @@
 {
   "_about": "Idea 222 settings: the small sine field (idea 218's 2 x 32 networks) as a small-file variant of winner 183, timed in winner 183's frame. Fixed before the first run. Plan: .ignore/implementation/plan_222_sine_field_small_file.md; owner's pick decision 360 (2026-11-28). Nothing is trained here.",
-  "status": "Built 2026-11-28, NOT RUN. No pin set, tool not pinned.",
+  "_status": "Built 2026-11-28, NOT RUN. All pins set (100 files and the tool).",
   "meshes": ["armadillo", "happy_buddha", "lucy_2m5", "thai_statue_2m5", "dragon_res1"],
   "seeds": [1337, 2024, 7],
   "quick": {
@@ -24,7 +24,7 @@
   "mesh_files": {"armadillo": "external/3d/stanford/converted/armadillo.obj.txt", "happy_buddha": "external/3d/stanford/converted/happy_buddha.obj.txt", "lucy_2m5": "external/3d/stanford/converted/lucy_2m5.obj.txt", "thai_statue_2m5": "external/3d/stanford/converted/thai_statue_2m5.obj.txt", "dragon_res1": "external/3d/dragon_res1.obj.txt"},
   "tool": "build-variants/x218/bin/nosp_x218_sine_field.exe",
   "tool_sha256": "0d12392de4f4350df9d03eb8372515d3e3eda736f5bafb71604a64c46e09e539",
-  "_todo": "TODO (main session): (1) set tool_sha256 to the sha256 of idea 218's built tool (build-variants/x218/bin/nosp_x218_sine_field.exe, read only, called by path); (2) fill every empty value in configs/pins.json (idea 218 views 15, match files 15, model files 15, sine.npz 15, meta.json 15); (3) scan the new view seeds (views.seed_base, round_order_seed_base, bootstrap_seed) offline for collisions with every earlier idea and replace them here if one collides. The flow stops INCOMPLETE while a pin is empty.",
+  "_todo": "Done by the main session 2026-11-28: tool_sha256 set, all 100 pins filled, the new seeds passed the seed check in the quick run; the views stage checks every new view against winner 183 and idea 218 again in the full run.",
   "renderer_required": "RTX 3080",
   "power_plan_required": "Turbo",
 
@@ -104,7 +104,7 @@
     "parity": {"estimate_seconds": 60, "timeout_seconds": 120},
     "timing": {"estimate_seconds": 2100, "timeout_seconds": 4200},
     "shots": {"estimate_seconds": 60, "timeout_seconds": 120},
-    "gate": {"estimate_seconds": 60, "timeout_seconds": 120}
+    "gate": {"estimate_seconds": 150, "timeout_seconds": 300}
   },
   "command_limits": {
     "info": {"estimate_seconds": 30, "timeout_seconds": 60},

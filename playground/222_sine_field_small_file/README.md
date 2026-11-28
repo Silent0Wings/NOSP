@@ -116,11 +116,15 @@ apart from every view of winner 183 and every view of idea 218 (match, quality, 
 Output: `playground/_output/222_sine_field_small_file/<quick|full>/`. The summary (`07_gate/summary.md`) leads with the deciding gate table, then controls, reported tables, time by part (seed 1337) and run time
 by stage. Screenshots must be read before the result is accepted.
 
-## Pins to fill (the flow stops INCOMPLETE while any is empty)
+## Pins (all filled 2026-11-28; the flow stops INCOMPLETE if one is empty)
 
 - `configs/small_file.json`: `tool_sha256` (idea 218's built tool).
-- `configs/pins.json`: 75 empty values: idea 218's view sets (15), match files (15), exported model files (15), `sine.npz`
-  (15) and `meta.json` (15). The 25 view and atlas hashes of winner 183 are copied from idea 218's `source_pins.json`.
+- `configs/pins.json`: 100 values: winner 183's view and atlas files (25, as in idea 218's `source_pins.json`) and idea
+  218's view sets, match files, exported model files, `sine.npz` and `meta.json` (75).
+- The source stage also records the sha256 of idea 218's scripts that are loaded by path.
+
+My own guard, not the owner's gate: the A/A controls use idea 218's limits (mean ratio within 0.25 % of 1, half-width
+at most 0.5 %), stricter than 1.5 %; a noisy run ends INCOMPLETE, never FAIL.
 
 ## Not covered
 
