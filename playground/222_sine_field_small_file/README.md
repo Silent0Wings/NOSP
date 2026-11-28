@@ -100,7 +100,7 @@ record (GPU 383 to 411 microseconds, CPU 810 to 5419 per camera, one camera).
 
 ## Fresh views and seeds
 
-New seeds: timed 202622260 and quality 202622220 (plus the statue index and the shell index), round order 202622240,
+New seeds: timed 202622270 and quality 202622220 (plus the statue index and the shell index), round order 202622240,
 bootstrap 202622250. These are the first candidates: the main session scans them offline for collisions with every
 earlier idea before the full run (idea 218's own seeds are checked exactly in the source stage; the earlier ideas are
 checked with idea 218's wide rule, which may flag a candidate and then stops the run at source). Each new view is checked
