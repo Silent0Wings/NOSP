@@ -1,0 +1,42 @@
+$ C:\Users\Gica\Github_Clones\NOSP-\build-variants\x216\bin\nosp_x216_shadow_timed.exe --mode time --mesh C:\Users\Gica\Github_Clones\NOSP-\external\3d\dragon_res1.obj.txt --threads 16 --eps 0.0001 --tree-cache C:/Users/Gica/Github_Clones/NOSP-/playground/_output/223_shadow_rays_small_statues/full/trees/dragon_res1.x182tree --views C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\04_views\views_fill_dragon_res1.csv --lights C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\04_views\lights_dragon_res1.csv --fields C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\06_train\dragon_res1\seed1337\atlas.x179f.bin,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\06_train\dragon_res1\seed2024\atlas.x179f.bin,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\06_train\dragon_res1\seed7\atlas.x179f.bin --labels 1337,2024,7 --stored C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\06_train\dragon_res1\seed1337\mask.x179m.bin,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\06_train\dragon_res1\seed2024\mask.x179m.bin,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\06_train\dragon_res1\seed7\mask.x179m.bin --sets on_range --size 1920x1080 --warmup 5 --repeats 20 --order-seed 2230 --score-pass vertex --bias 0.002 --out C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\07_timing\dragon_res1\fill
+[x216] mesh: triangles=871414 clusters=13616 centroid_crc=96388afc
+[x216] tree: nodes=577141 prims=871414 depth=26 stack=28 (from the cache)
+renderer: NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 (GL 4.3)
+score_pass: vertex (vertex stage available)
+[x216] time: view 1 of 36, frames 1, facing rays 521555
+[x216] time: view 2 of 36, frames 1, facing rays 498374
+[x216] time: view 3 of 36, frames 1, facing rays 415598
+[x216] time: view 4 of 36, frames 1, facing rays 429306
+[x216] time: view 5 of 36, frames 1, facing rays 839023
+[x216] time: view 6 of 36, frames 1, facing rays 785731
+[x216] time: view 7 of 36, frames 1, facing rays 1100350
+[x216] time: view 8 of 36, frames 1, facing rays 879355
+[x216] time: view 9 of 36, frames 1, facing rays 765997
+[x216] time: view 10 of 36, frames 1, facing rays 989237
+[x216] time: view 11 of 36, frames 1, facing rays 503670
+[x216] time: view 12 of 36, frames 1, facing rays 526218
+[x216] time: view 13 of 36, frames 1, facing rays 783555
+[x216] time: view 14 of 36, frames 1, facing rays 599198
+[x216] time: view 15 of 36, frames 1, facing rays 519953
+[x216] time: view 16 of 36, frames 1, facing rays 927453
+[x216] time: view 17 of 36, frames 1, facing rays 1228501
+[x216] time: view 18 of 36, frames 1, facing rays 727109
+[x216] time: view 19 of 36, frames 1, facing rays 1004711
+[x216] time: view 20 of 36, frames 1, facing rays 706975
+[x216] time: view 21 of 36, frames 1, facing rays 733610
+[x216] time: view 22 of 36, frames 1, facing rays 653665
+[x216] time: view 23 of 36, frames 1, facing rays 547813
+[x216] time: view 24 of 36, frames 1, facing rays 950807
+[x216] time: view 25 of 36, frames 1, facing rays 833110
+[x216] time: view 26 of 36, frames 1, facing rays 528448
+[x216] time: view 27 of 36, frames 1, facing rays 261789
+[x216] time: view 28 of 36, frames 1, facing rays 975498
+[x216] time: view 29 of 36, frames 1, facing rays 904191
+[x216] time: view 30 of 36, frames 1, facing rays 736526
+[x216] time: view 31 of 36, frames 1, facing rays 904318
+[x216] time: view 32 of 36, frames 1, facing rays 371170
+[x216] time: view 33 of 36, frames 1, facing rays 365037
+[x216] time: view 34 of 36, frames 1, facing rays 332513
+[x216] time: view 35 of 36, frames 1, facing rays 935232
+[x216] time: view 36 of 36, frames 1, facing rays 485337
+time: 21600 timed steps over 36 views, 62.4 s, power 1 -> 1

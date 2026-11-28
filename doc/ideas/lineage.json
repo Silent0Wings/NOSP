@@ -4920,7 +4920,7 @@
    "builds_on": [
     "183_curved_occlusion_statues"
    ],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_223_shadow_rays_small_statues.md"
    ],

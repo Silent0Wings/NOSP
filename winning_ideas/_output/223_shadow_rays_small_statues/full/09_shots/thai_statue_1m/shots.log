@@ -1,0 +1,9 @@
+$ C:\Users\Gica\Github_Clones\NOSP-\build-variants\x216\bin\nosp_x216_shadow_timed.exe --mode shots --mesh C:\Users\Gica\Github_Clones\NOSP-\external\3d\stanford\converted\thai_statue_1m.obj.txt --threads 16 --eps 0.0001 --tree-cache C:/Users/Gica/Github_Clones/NOSP-/playground/_output/223_shadow_rays_small_statues/full/trees/thai_statue_1m.x182tree --views C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\04_views\views_fill_thai_statue_1m.csv --lights C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\04_views\lights_thai_statue_1m.csv --fields C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\02_train_new\06_train\thai_statue_1m\seed1337\atlas.x179f.bin --labels 1337 --stored C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\02_train_new\06_train\thai_statue_1m\seed1337\mask.x179m.bin --shot-views 3 --shot-sets on_range --size 960x540 --score-pass vertex --bias 0.002 --out C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\09_shots\thai_statue_1m
+[x216] mesh: triangles=1018158 clusters=15909 centroid_crc=5d3eaf64
+[x216] tree: nodes=662007 prims=1018158 depth=24 stack=26 (from the cache)
+renderer: NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 (GL 4.3)
+score_pass: vertex (vertex stage available)
+[x216] shots: view 1 of 3, hit pixels 107162, facing rays 103054
+[x216] shots: view 2 of 3, hit pixels 111013, facing rays 54534
+[x216] shots: view 3 of 3, hit pixels 111583, facing rays 840
+shots: pictures=60

@@ -1,0 +1,18 @@
+$ C:\Users\Gica\Github_Clones\NOSP-\build-variants\x216\bin\nosp_x216_shadow_timed.exe --mode count --mesh C:\Users\Gica\Github_Clones\NOSP-\external\3d\stanford\converted\happy_buddha.obj.txt --threads 16 --eps 0.0001 --tree-cache C:/Users/Gica/Github_Clones/NOSP-/playground/_output/223_shadow_rays_small_statues/full/trees/happy_buddha.x182tree --views C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\04_views\views197_happy_buddha.csv --lights C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\04_views\lights197_happy_buddha.csv --fields C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\06_train\happy_buddha\seed1337\atlas.x179f.bin,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\06_train\happy_buddha\seed2024\atlas.x179f.bin,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\06_train\happy_buddha\seed7\atlas.x179f.bin --labels 1337,2024,7 --size 256x256 --fov-scale 1.0 --out C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\06_verify\happy_buddha\count
+[x216] mesh: triangles=1087474 clusters=16992 centroid_crc=f818756b
+[x216] tree: nodes=720671 prims=1087474 depth=26 stack=28 (from the cache)
+renderer: NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 (GL 4.3)
+score_pass: vertex (vertex stage available)
+[x216] count: view 10 of 108
+[x216] count: view 20 of 108
+[x216] count: view 30 of 108
+[x216] count: view 40 of 108
+[x216] count: view 50 of 108
+[x216] count: view 60 of 108
+[x216] count: view 70 of 108
+[x216] count: view 80 of 108
+[x216] count: view 90 of 108
+[x216] count: view 100 of 108
+[x216] count: view 108 of 108
+count: answer_diff_rays=0
+count: rays=557098 count_diff_rays=0

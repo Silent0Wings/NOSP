@@ -1,0 +1,43 @@
+$ C:\Users\Gica\Github_Clones\NOSP-\build-variants\x216\bin\nosp_x216_shadow_timed.exe --mode verify --mesh C:\Users\Gica\Github_Clones\NOSP-\external\3d\stanford\converted\armadillo.obj.txt --threads 16 --eps 0.0001 --tree-cache C:/Users/Gica/Github_Clones/NOSP-/playground/_output/223_shadow_rays_small_statues/full/trees/armadillo.x182tree --views C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\04_views\views_fill_armadillo.csv --lights C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\04_views\lights_armadillo.csv --fields C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\06_train\armadillo\seed1337\atlas.x179f.bin,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\06_train\armadillo\seed2024\atlas.x179f.bin,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\06_train\armadillo\seed7\atlas.x179f.bin --labels 1337,2024,7 --stored C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\06_train\armadillo\seed1337\mask.x179m.bin,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\06_train\armadillo\seed2024\mask.x179m.bin,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\06_train\armadillo\seed7\mask.x179m.bin --size 1920x1080 --score-pass vertex --bias 0.002 --out C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\06_verify\armadillo\verify
+[x216] mesh: triangles=345944 clusters=5406 centroid_crc=b421f392
+[x216] tree: nodes=208649 prims=345944 depth=22 stack=24 (from the cache)
+renderer: NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 (GL 4.3)
+score_pass: vertex (vertex stage available)
+[x216] verify: view 1 of 36, rays so far 959618, mismatches so far 0
+[x216] verify: view 2 of 36, rays so far 1361463, mismatches so far 0
+[x216] verify: view 3 of 36, rays so far 2759480, mismatches so far 0
+[x216] verify: view 4 of 36, rays so far 3262754, mismatches so far 0
+[x216] verify: view 5 of 36, rays so far 4428509, mismatches so far 0
+[x216] verify: view 6 of 36, rays so far 5300926, mismatches so far 0
+[x216] verify: view 7 of 36, rays so far 5992961, mismatches so far 0
+[x216] verify: view 8 of 36, rays so far 6380310, mismatches so far 0
+[x216] verify: view 9 of 36, rays so far 7513602, mismatches so far 0
+[x216] verify: view 10 of 36, rays so far 8308679, mismatches so far 0
+[x216] verify: view 11 of 36, rays so far 8754914, mismatches so far 0
+[x216] verify: view 12 of 36, rays so far 9317875, mismatches so far 0
+[x216] verify: view 13 of 36, rays so far 9900590, mismatches so far 0
+[x216] verify: view 14 of 36, rays so far 10798131, mismatches so far 0
+[x216] verify: view 15 of 36, rays so far 11297636, mismatches so far 0
+[x216] verify: view 16 of 36, rays so far 12228915, mismatches so far 0
+[x216] verify: view 17 of 36, rays so far 12771227, mismatches so far 0
+[x216] verify: view 18 of 36, rays so far 13492004, mismatches so far 0
+[x216] verify: view 19 of 36, rays so far 14094123, mismatches so far 0
+[x216] verify: view 20 of 36, rays so far 14728426, mismatches so far 0
+[x216] verify: view 21 of 36, rays so far 15556883, mismatches so far 0
+[x216] verify: view 22 of 36, rays so far 16693747, mismatches so far 0
+[x216] verify: view 23 of 36, rays so far 17628377, mismatches so far 0
+[x216] verify: view 24 of 36, rays so far 18345827, mismatches so far 0
+[x216] verify: view 25 of 36, rays so far 19135611, mismatches so far 0
+[x216] verify: view 26 of 36, rays so far 19316228, mismatches so far 0
+[x216] verify: view 27 of 36, rays so far 19854022, mismatches so far 0
+[x216] verify: view 28 of 36, rays so far 20334327, mismatches so far 0
+[x216] verify: view 29 of 36, rays so far 21324774, mismatches so far 0
+[x216] verify: view 30 of 36, rays so far 21680395, mismatches so far 0
+[x216] verify: view 31 of 36, rays so far 22798833, mismatches so far 0
+[x216] verify: view 32 of 36, rays so far 23650059, mismatches so far 0
+[x216] verify: view 33 of 36, rays so far 24279791, mismatches so far 0
+[x216] verify: view 34 of 36, rays so far 25072943, mismatches so far 0
+[x216] verify: view 35 of 36, rays so far 25513313, mismatches so far 0
+[x216] verify: view 36 of 36, rays so far 26079799, mismatches so far 0
+verify: scored_in_step_differs=0
+verify: rays=26079799 mismatches=0

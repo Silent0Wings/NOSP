@@ -1,0 +1,7 @@
+$ C:\Users\Gica\Github_Clones\NOSP-\build-variants\x216\bin\nosp_x216_shadow_timed.exe --mode mask --mesh C:\Users\Gica\Github_Clones\NOSP-\external\3d\dragon_res1.obj.txt --threads 16 --eps 0.0001 --lights C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\04_views\lights_dragon_res1.csv --fields C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\06_train\dragon_res1\seed1337\atlas.x179f.bin,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\06_train\dragon_res1\seed2024\atlas.x179f.bin,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\183_curved_occlusion_statues\full\06_train\dragon_res1\seed7\atlas.x179f.bin --labels 1337,2024,7 --mask-tol 0.001 --out C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\06_verify\dragon_res1\mask
+[x216] mesh: triangles=871414 clusters=13616 centroid_crc=96388afc
+renderer: NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 (GL 4.3)
+score_pass: vertex (vertex stage available)
+mask[1337]: lights=108 cells=13616 differ=0 hard=0 outside=0 vertex_differ=0
+mask[2024]: lights=108 cells=13616 differ=0 hard=0 outside=0 vertex_differ=0
+mask[7]: lights=108 cells=13616 differ=0 hard=0 outside=0 vertex_differ=0

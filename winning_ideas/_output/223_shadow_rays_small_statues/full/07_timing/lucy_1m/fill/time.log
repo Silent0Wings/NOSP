@@ -1,0 +1,42 @@
+$ C:\Users\Gica\Github_Clones\NOSP-\build-variants\x216\bin\nosp_x216_shadow_timed.exe --mode time --mesh C:\Users\Gica\Github_Clones\NOSP-\external\3d\stanford\converted\lucy_1m.obj.txt --threads 16 --eps 0.0001 --tree-cache C:/Users/Gica/Github_Clones/NOSP-/playground/_output/223_shadow_rays_small_statues/full/trees/lucy_1m.x182tree --views C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\04_views\views_fill_lucy_1m.csv --lights C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\04_views\lights_lucy_1m.csv --fields C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\02_train_new\06_train\lucy_1m\seed1337\atlas.x179f.bin,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\02_train_new\06_train\lucy_1m\seed2024\atlas.x179f.bin,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\02_train_new\06_train\lucy_1m\seed7\atlas.x179f.bin --labels 1337,2024,7 --stored C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\02_train_new\06_train\lucy_1m\seed1337\mask.x179m.bin,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\02_train_new\06_train\lucy_1m\seed2024\mask.x179m.bin,C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\02_train_new\06_train\lucy_1m\seed7\mask.x179m.bin --sets on_range --size 1920x1080 --warmup 5 --repeats 20 --order-seed 2230 --score-pass vertex --bias 0.002 --out C:\Users\Gica\Github_Clones\NOSP-\playground\_output\223_shadow_rays_small_statues\full\07_timing\lucy_1m\fill
+[x216] mesh: triangles=996938 clusters=15578 centroid_crc=96a8bf58
+[x216] tree: nodes=652435 prims=996938 depth=24 stack=26 (from the cache)
+renderer: NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 (GL 4.3)
+score_pass: vertex (vertex stage available)
+[x216] time: view 1 of 36, frames 1, facing rays 436381
+[x216] time: view 2 of 36, frames 1, facing rays 1119936
+[x216] time: view 3 of 36, frames 1, facing rays 1058311
+[x216] time: view 4 of 36, frames 1, facing rays 919248
+[x216] time: view 5 of 36, frames 1, facing rays 477898
+[x216] time: view 6 of 36, frames 1, facing rays 290129
+[x216] time: view 7 of 36, frames 1, facing rays 763042
+[x216] time: view 8 of 36, frames 1, facing rays 812012
+[x216] time: view 9 of 36, frames 1, facing rays 960238
+[x216] time: view 10 of 36, frames 1, facing rays 170934
+[x216] time: view 11 of 36, frames 1, facing rays 1416211
+[x216] time: view 12 of 36, frames 1, facing rays 1187597
+[x216] time: view 13 of 36, frames 1, facing rays 891508
+[x216] time: view 14 of 36, frames 1, facing rays 931473
+[x216] time: view 15 of 36, frames 1, facing rays 605020
+[x216] time: view 16 of 36, frames 1, facing rays 556553
+[x216] time: view 17 of 36, frames 1, facing rays 588257
+[x216] time: view 18 of 36, frames 1, facing rays 551738
+[x216] time: view 19 of 36, frames 1, facing rays 1235245
+[x216] time: view 20 of 36, frames 1, facing rays 965312
+[x216] time: view 21 of 36, frames 1, facing rays 493751
+[x216] time: view 22 of 36, frames 1, facing rays 802548
+[x216] time: view 23 of 36, frames 1, facing rays 1439242
+[x216] time: view 24 of 36, frames 1, facing rays 383253
+[x216] time: view 25 of 36, frames 1, facing rays 895330
+[x216] time: view 26 of 36, frames 1, facing rays 1128481
+[x216] time: view 27 of 36, frames 1, facing rays 893747
+[x216] time: view 28 of 36, frames 1, facing rays 485397
+[x216] time: view 29 of 36, frames 1, facing rays 1140339
+[x216] time: view 30 of 36, frames 1, facing rays 193379
+[x216] time: view 31 of 36, frames 1, facing rays 973726
+[x216] time: view 32 of 36, frames 1, facing rays 1128079
+[x216] time: view 33 of 36, frames 1, facing rays 377055
+[x216] time: view 34 of 36, frames 1, facing rays 348084
+[x216] time: view 35 of 36, frames 1, facing rays 283374
+[x216] time: view 36 of 36, frames 1, facing rays 550305
+time: 21600 timed steps over 36 views, 63.0 s, power 1 -> 1

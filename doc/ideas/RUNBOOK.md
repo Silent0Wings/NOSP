@@ -11954,11 +11954,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\222_sine_field_smal
 
 **Shadow rays with the learned surface on statues up to about 1.1 million triangles, the size limit stated before the run.**
 
-- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
-- **Graduated:** no (not graduated)
-- **Folder:** `playground\223_shadow_rays_small_statues\`
-- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-28T22:13:01+00:00
-- **Last full run:** not recorded
+- **Verdict:** PASS (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** `winning_ideas\223_shadow_rays_small_statues\` (frozen copy)
+- **Folder:** `playground\223_shadow_rays_small_statues\`; frozen copy `winning_ideas\223_shadow_rays_small_statues\` (never run or built there)
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-28T22:45:02+00:00
+- **Last full run:** PASS (exit 0), finished 2026-11-28T22:57:15+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):
