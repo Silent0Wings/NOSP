@@ -271,7 +271,7 @@ graph LR
   n221["221 drift picker cautious"]:::fail
   n222["222 sine field small file"]:::pass
   n223["223 shadow rays small statues"]:::notrun
-  n224["224 drift picker guarded"]:::notrun
+  n224["224 drift picker guarded"]:::pass
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -696,7 +696,7 @@ graph LR
 | 221 drift picker cautious | culling | FAIL | 217 | - | Cautious variant of the drift node picker: the threshold is picked on the timed models with half the tree tolerance, with a vote of the three seed models as an arm. Idea 217 was 11.1 % faster than the growth rule under drift but its tree was outside the tolerance on new meshes. |
 | 222 sine field small file | culling | PASS | 183 | - | The 2 x 32 sine field as a small-file variant of winner 183: same frame time, a model file 345 times smaller Idea 218 timed a small sine network (2 x 32) in place of winner 183's atlas field. |
 | 223 shadow rays small statues | culling | not run | 216 | - | Shadow rays with the learned surface on statues up to about 1.1 million triangles, the size limit stated before the run. Idea 216 timed any-hit shadow rays that skip the tree walk where winner 183's learned surface says a point cannot be in shadow. |
-| 224 drift picker guarded | culling | not run | 217 | - | The drift node picker with a safety net: every subtree rebuild is checked and a poor one is rebuilt again a few frames later. Ideas 217 and 221 were 8 to 11 % faster than the growth rule under drift with an equal or better tree at the median, but each failed on one mesh whose tree ended 5 to 8 % worse. |
+| 224 drift picker guarded | culling | PASS | 217 | - | The drift node picker with a safety net: every subtree rebuild is checked and a poor one is rebuilt again a few frames later. Ideas 217 and 221 were 8 to 11 % faster than the growth rule under drift with an equal or better tree at the median, but each failed on one mesh whose tree ended 5 to 8 % worse. |
 
 ## Failures by class
 
