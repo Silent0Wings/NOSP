@@ -12070,11 +12070,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\224_drift_picker_gu
 
 **Confirmation of idea 224 (the drift picker with a rebuild check and retry) on three more fresh mesh draws, with and without the net.**
 
-- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Verdict:** FAIL (lineage.json, from the full run). Family: Occlusion and culling.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\225_drift_picker_confirm\`
 - **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-28T23:10:31+00:00
-- **Last full run:** not recorded
+- **Last full run:** FAIL (exit 4), finished 2026-11-28T23:53:11+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):

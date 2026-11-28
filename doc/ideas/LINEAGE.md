@@ -272,7 +272,7 @@ graph LR
   n222["222 sine field small file"]:::pass
   n223["223 shadow rays small statues"]:::pass
   n224["224 drift picker guarded"]:::pass
-  n225["225 drift picker confirm"]:::notrun
+  n225["225 drift picker confirm"]:::fail
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -699,7 +699,7 @@ graph LR
 | 222 sine field small file | culling | PASS | 183 | - | The 2 x 32 sine field as a small-file variant of winner 183: same frame time, a model file 345 times smaller Idea 218 timed a small sine network (2 x 32) in place of winner 183's atlas field. |
 | 223 shadow rays small statues | culling | PASS | 216 | - | Shadow rays with the learned surface on statues up to about 1.1 million triangles, the size limit stated before the run. Idea 216 timed any-hit shadow rays that skip the tree walk where winner 183's learned surface says a point cannot be in shadow. |
 | 224 drift picker guarded | culling | PASS | 217 | 225 | The drift node picker with a safety net: every subtree rebuild is checked and a poor one is rebuilt again a few frames later. Ideas 217 and 221 were 8 to 11 % faster than the growth rule under drift with an equal or better tree at the median, but each failed on one mesh whose tree ended 5 to 8 % worse. |
-| 225 drift picker confirm | culling | not run | 224 | - | Confirmation of idea 224 (the drift picker with a rebuild check and retry) on three more fresh mesh draws, with and without the net. Idea 224 passed its four legs (6.2 % faster than the growth rule, the tree inside the limits), but the same picker without the net had the same tree on those meshes and was faster, and the picker had broken the worst-mesh limit on two earlier draws. |
+| 225 drift picker confirm | culling | FAIL | 224 | - | Confirmation of idea 224 (the drift picker with a rebuild check and retry) on three more fresh mesh draws, with and without the net. Idea 224 passed its four legs (6.2 % faster than the growth rule, the tree inside the limits), but the same picker without the net had the same tree on those meshes and was faster, and the picker had broken the worst-mesh limit on two earlier draws. |
 
 ## Failures by class
 
@@ -711,6 +711,6 @@ graph LR
 | measurement | 3 |
 | gate_rule | 1 |
 | invalid | 0 |
-| unclassified | 90 |
+| unclassified | 91 |
 
-116 ideas are FAIL, INCOMPLETE or BLOCKED; the class is the catalog field `fail_class`.
+117 ideas are FAIL, INCOMPLETE or BLOCKED; the class is the catalog field `fail_class`.
