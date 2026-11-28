@@ -16,5 +16,10 @@ rem Integrity check first (PLAYGROUND_RULES.md rule 10), outside the flow. BROKE
 call "%~dp0..\check_integrity.bat" "%~dp0." --static --write-verdict %MODE_ARG%
 if errorlevel 1 exit /b 1
 rem The flow runs in the repository's venv (NOSP_PY from env.bat), with -B (no bytecode writes).
+rem A missing flow ends INCOMPLETE (exit 3) through the shared stub, as the launcher check expects.
+if not exist "%~dp0scripts\run_flow.py" goto :stub
 "%NOSP_PY%" -B "%~dp0scripts\run_flow.py" %*
+exit /b %errorlevel%
+:stub
+"%NOSP_PY%" -B "%~dp0..\_shared\stub_verdict.py" "%~dp0."
 exit /b %errorlevel%
