@@ -38,6 +38,8 @@ RETRIES = 3
 PICK_MEDIAN_PCT = 0.5     # idea 221's half tolerance
 PICK_MESH_PCT = 1.5
 PICK_PATH_PCT = 10.0      # the main session's guard, not the owner's gate
+MIN_SAVING = 0.03         # idea 221's go rule: a predicted net saving under 3 % is a no-go
+SAVING_BAND = 0.005       # savings within half a point of the best are taken as equal
 
 
 def settings(margins: Sequence[float] = MARGINS, gaps: Sequence[int] = GAPS, retries: int = RETRIES) -> List[Tuple[float, int, int]]:
@@ -110,12 +112,18 @@ def setting_eligible(per_seed: Mapping[str, Mapping[str, Mapping[str, float]]], 
 
 def pick_setting(rows: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
     """The pick of (M, K). Each row: margin, gap, eligible (bool), net_saving (predicted, a fraction of the update). Among the
-    eligible rows with a finite saving: the largest predicted net saving; ties: the larger M, then the larger K. None eligible:
-    no pick, go False (the count stops as a no-go)."""
+    eligible rows with a finite saving of at least MIN_SAVING: the rows within SAVING_BAND of the best saving are taken as equal
+    (the validation paths may hold no poor rebuild, so the saving cannot tell the settings apart), and the most protective of
+    them is picked: the smallest M, then the largest K (the one repair on record, the engine rule's in idea 221, came 32
+    frames after the poor rebuild). None eligible, or no saving of MIN_SAVING: no pick, go False (the count stops as a no-go)."""
     ok = [r for r in rows if bool(r["eligible"]) and math.isfinite(float(r["net_saving"]))]
     if not ok:
         return {"picked": None, "go": False, "reason": "none eligible"}
-    best = max(ok, key=lambda r: (round(float(r["net_saving"]), 12), float(r["margin"]), int(r["gap"])))
+    top = max(float(r["net_saving"]) for r in ok)
+    if top < MIN_SAVING:
+        return {"picked": None, "go": False, "reason": f"the best predicted net saving {top:.4f} is under {MIN_SAVING:g}"}
+    near = [r for r in ok if float(r["net_saving"]) >= top - SAVING_BAND - 1e-12]
+    best = min(near, key=lambda r: (float(r["margin"]), -int(r["gap"])))
     return {"picked": {"margin": float(best["margin"]), "gap": int(best["gap"]), "retries": int(best.get("retries", RETRIES))},
             "go": True, "reason": ""}
 

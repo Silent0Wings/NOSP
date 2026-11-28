@@ -83,23 +83,31 @@ def _rows(*items):
     return [{"margin": m, "gap": k, "retries": 3, "eligible": e, "net_saving": s} for m, k, e, s in items]
 
 
-def test_pick_is_the_largest_saving_among_the_eligible():
+def test_pick_is_outside_the_band_the_larger_saving_among_the_eligible():
     rows = _rows((0.10, 4, True, 0.05), (0.25, 16, True, 0.08), (0.50, 32, False, 0.20))
     pick = GC.pick_setting(rows)
     assert pick["go"] and pick["picked"] == {"margin": 0.25, "gap": 16, "retries": 3}
 
 
-def test_ties_go_to_the_larger_margin_then_the_larger_gap():
-    rows = _rows((0.10, 32, True, 0.07), (0.25, 4, True, 0.07), (0.25, 16, True, 0.07))
-    assert GC.pick_setting(rows)["picked"] == {"margin": 0.25, "gap": 16, "retries": 3}
-    rows = _rows((0.50, 4, True, 0.07), (0.25, 32, True, 0.07))
+def test_within_half_a_point_the_most_protective_wins_smallest_margin_then_largest_gap():
+    rows = _rows((0.10, 32, True, 0.070), (0.25, 4, True, 0.074), (0.10, 4, True, 0.072), (0.50, 32, True, 0.075))
+    assert GC.pick_setting(rows)["picked"] == {"margin": 0.10, "gap": 32, "retries": 3}
+    rows = _rows((0.50, 4, True, 0.07), (0.25, 32, True, 0.07), (0.25, 16, True, 0.07))
+    assert GC.pick_setting(rows)["picked"] == {"margin": 0.25, "gap": 32, "retries": 3}
+    rows = _rows((0.10, 32, True, 0.064), (0.50, 4, True, 0.070))          # 0.6 points apart: outside the band
     assert GC.pick_setting(rows)["picked"]["margin"] == 0.50
+
+
+def test_a_best_saving_under_three_percent_is_a_no_go():
+    pick = GC.pick_setting(_rows((0.10, 4, True, 0.029), (0.25, 16, True, 0.01)))
+    assert pick["go"] is False and pick["picked"] is None and "under" in pick["reason"]
+    assert GC.pick_setting(_rows((0.10, 4, True, 0.03)))["go"] is True
 
 
 def test_none_eligible_is_a_no_go_and_a_nan_saving_is_skipped():
     pick = GC.pick_setting(_rows((0.1, 4, False, 0.1), (0.25, 4, False, 0.2)))
     assert pick == {"picked": None, "go": False, "reason": "none eligible"}
-    pick = GC.pick_setting(_rows((0.1, 4, True, float("nan")), (0.25, 4, True, 0.01)))
+    pick = GC.pick_setting(_rows((0.1, 4, True, float("nan")), (0.25, 4, True, 0.05)))
     assert pick["picked"]["margin"] == 0.25
     assert GC.pick_setting([])["go"] is False
 
