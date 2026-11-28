@@ -266,7 +266,7 @@ graph LR
   n216["216 shadow ray surface timed"]:::notrun
   n217["217 drift node picker"]:::notrun
   n218["218 sine field timed"]:::notrun
-  n219["219 constant splat cutoff real scenes"]:::blocked
+  n219["219 constant splat cutoff real scenes"]:::fail
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -681,7 +681,7 @@ graph LR
 | 216 shadow ray surface timed | culling | not run | 183 | - | Any-hit shadow rays that use winner 183's learned surface from the light's side, timed on the GPU against plain shadow rays, with a shadow map as an extra arm. Idea 197's recount found the learned surface skips 12.7 to 19.2 % of shadow-ray tests with point lights (a count). |
 | 217 drift node picker | culling | not run | 205 | - | A learned per-node rebuild picker for drifting motion, against winner 205's growth rule and a plain threshold retuned for drift. Idea 203's recount found room for a perfect picker on long drifting motion. |
 | 218 sine field timed | culling | not run | 204, 183 | - | Idea 204's sine field as a timed variant of winner 183's curved occlusion surface, with a fair wrong-pixel match on fresh views. Idea 204's count read GO but its match slipped on held views and its GPU times were erratic. |
-| 219 constant splat cutoff real scenes | culling | INCOMPLETE | 215 | - | Idea 215's constant splat cutoff timed on four real captured scenes (0.9 to 3.1 million splats), with a reader for their .ksplat files. Idea 215 passed on one small object, and its worst views lost a visible far part. |
+| 219 constant splat cutoff real scenes | culling | FAIL | 215 | - | Idea 215's constant splat cutoff timed on four real captured scenes (0.9 to 3.1 million splats), with a reader for their .ksplat files. Idea 215 passed on one small object, and its worst views lost a visible far part. |
 
 ## Failures by class
 

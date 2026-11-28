@@ -4828,7 +4828,7 @@
     "215_constant_splat_cutoff_timed"
    ],
    "builds_on": [],
-   "status": "INCOMPLETE",
+   "status": "FAIL",
    "plans": [
     "plan_219_constant_splat_cutoff_real_scenes.md"
    ],
