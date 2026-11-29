@@ -11,7 +11,7 @@
   "_training_note": "The network is trained on the GPU only (train_net.py, exit 4 without CUDA: INCOMPLETE).",
   "parent_scripts": "playground/230_splat_cells_view_stop/scripts",
   "parent_pins": {
-    "playground/230_splat_cells_view_stop/scripts/cells_core.py": "de07efcb1e3d7dc4703608eef7049bd370e9fa7216d348a480c86ccc2b14b6e3",
+    "playground/230_splat_cells_view_stop/scripts/cells_core.py": "4a50507d19d2d06698bfb7e9058602b2bc8f7921d9af8d05217df784f7e1d3b4",
     "playground/230_splat_cells_view_stop/scripts/tree_flat.py": "1d362eedf13b124af3c9790f0b0f0826b4cbc3a410fff4b3dff4325f36b057ff",
     "playground/230_splat_cells_view_stop/scripts/fit_trees.py": "900025cdc70852916bee5422a7dd63894807e10dd0f51ada0786decb2f164e88"
   },
