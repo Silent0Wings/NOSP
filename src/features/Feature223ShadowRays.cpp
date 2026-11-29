@@ -94,13 +94,13 @@ struct Statue223 {
 };
 
 /// Loads one statue: its core (mesh, BVH, cells, atlas), its drawing mesh and its surface points. False with \p why set.
-bool LoadStatue223(const StatueSpec223& spec, Statue223& out, std::string& why) {
+bool LoadStatue223(const StatueSpec223& spec, Statue223& out, std::string& why, const char* idea = "183") {
     const std::string meshPath = render::ResolveAssetPath(spec.meshRel);
     if (meshPath.empty()) {
         why = std::string("mesh file missing: ") + spec.meshRel;
         return false;
     }
-    const std::string atlasPath = render::ResolveAssetPath(dataroot::ResolveIdeaPath("183", spec.atlasRel));
+    const std::string atlasPath = render::ResolveAssetPath(dataroot::ResolveIdeaPath(idea, spec.atlasRel));
     if (atlasPath.empty()) {
         why = std::string("atlas missing from winner 183's recorded run: ") + spec.atlasRel;
         return false;
@@ -208,7 +208,23 @@ public:
             error = "the OpenGL 4.3 helpers are not loaded (gl::Load)";
             return false;
         }
-        for (std::size_t k = 0; k < kStatueCount223; ++k) {
+        if (dataroot::ActiveFor("223")) {
+            // A 223 session (tools/sessions_sandbox/ideas/x223.py, the atlas training of winner 183 under this number):
+            // its one mesh and its own atlas.
+            const std::string m = dataroot::ActiveSession().meshName;
+            const std::string meshRel = dataroot::ResolveMeshPath("223", "");
+            const std::string atlasRel = "06_train/" + m + "/seed1337/atlas.x179f.bin";
+            const StatueSpec223 spec{ m.c_str(), meshRel.c_str(), atlasRel.c_str() };
+            Statue223 s;
+            std::string why;
+            if (LoadStatue223(spec, s, why, "223")) {
+                statues_.push_back(std::move(s));
+            } else {
+                skipped_ = m + " (" + why + ")";
+                std::printf("[NOSP] 223 session %s not loaded: %s\n", m.c_str(), why.c_str());
+            }
+        }
+        for (std::size_t k = 0; k < kStatueCount223 && !dataroot::ActiveFor("223"); ++k) {
             const StatueSpec223& spec = kStatues223[k];
             if (progress) progress(std::string("223 ") + spec.name, 0.9f * static_cast<float>(k) / static_cast<float>(kStatueCount223));
             Statue223 s;

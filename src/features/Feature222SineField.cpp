@@ -8,6 +8,7 @@
 #include "nosp/features/SceneFeature.hpp"
 
 #include "nosp/features/CurvedField179.hpp"
+#include "nosp/features/DataRoot.hpp"
 #include "nosp/features/PlainPipeline.hpp"
 #include "nosp/render/gl/GlApi.hpp"
 
@@ -64,11 +65,25 @@ public:
             error = "the OpenGL 4.3 helpers are not loaded (gl::Load)";
             return false;
         }
-        const std::vector<CurvedInputs183> all = CurvedRecordedInputs183();
+        // A 222 session (tools/sessions_sandbox/ideas/x222.py): its one mesh, its held views and its own sine file.
+        const bool session = dataroot::ActiveFor("222");
+        std::vector<CurvedInputs183> all;
+        if (session) {
+            const std::string m = dataroot::ActiveSession().meshName;
+            CurvedInputs183 in;
+            in.name = m;
+            in.meshRel = dataroot::ResolveMeshPath("222", "");
+            in.viewsRel = "05_views/" + m + "/held.csv";
+            in.idea = "222";
+            in.sineRel = dataroot::ResolveIdeaPath("222", "08_export_small/models/" + m + "_seed1337.sine.x218");
+            all.push_back(in);
+        } else {
+            all = CurvedRecordedInputs183();
+        }
         for (std::size_t k = 0; k < all.size(); ++k) {
             if (progress) progress("222 " + all[k].name, 0.5f * static_cast<float>(k) / static_cast<float>(all.size()));
             CurvedInputs183 in = all[k];
-            in.sineRel = SineFileFor222(in.name);
+            if (!session) in.sineRel = SineFileFor222(in.name);
             if (in.sineRel.empty()) {
                 if (!skipped_.empty()) skipped_ += "; ";
                 skipped_ += in.name + " (no sine field recorded for this mesh)";

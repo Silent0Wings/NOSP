@@ -51,6 +51,9 @@ struct CurvedInputs183 {
     /// Idea 222: the repo-relative sine network file (X218SIN2). When set, the Field arm scores the units with that network
     /// and the atlas is not read; empty (the default): the atlas, as before.
     std::string sineRel;
+    /// The idea whose files the relative names above belong to: "183" (the default, as before), or "222" for a 222 session
+    /// (dataroot::ResolveIdeaPath reads the session folder while a session of that idea is active).
+    std::string idea = "183";
 };
 
 /// The two recorded meshes of idea 183 (dragon_res1 and armadillo), in menu order.

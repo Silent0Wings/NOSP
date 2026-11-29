@@ -76,10 +76,10 @@ constexpr IdeaOption kIdeas[] = {
     { "183", "183 Curved occlusion field (one mesh)", "A curved field that skips the parts of one large statue the camera cannot see. Trained on the GPU, about 1 to 3 minutes.", true },
     { "212", "212 Batched shared cache (scene)", "Copies of one mesh share one hidden-part cache; the misses of a frame are answered by one GPU call. Trains on the GPU.", true },
     { "205", "205 Growth rule (tree update)", "Keeps a tree of moving boxes up to date with no network, under a 5 % quality limit. Prepares the tree and motion, then replays on the CPU.", true },
-    // Added 2026-11-29, greyed: their session scripts exist (tools/sessions_sandbox/ideas/x222.py, x223.py, x220.py) but have
-    // never been run, and features 222, 223 and 220 read only the recorded files so far (no session reader yet).
-    { "222", "222 Small sine field (one statue)", "Not available yet: the session script is written but not run, and the feature reads only the recorded statues. Its recorded run is under Winners.", false },
-    { "223", "223 Shadow rays with the learned surface", "Not available yet: the session script is written but not run, and the feature reads only the recorded statues. Its recorded run is under Winners.", false },
+    // Added 2026-11-29. 222 and 223 train in a session and their features read it (first real sessions run 2026-11-29);
+    // 220 trains nothing, so it stays greyed.
+    { "222", "222 Small sine field (one statue)", "A 5 KB sine network that skips the parts of one statue the camera cannot see, in place of 183's stored field. Trained on the GPU.", true },
+    { "223", "223 Shadow rays with the learned surface", "Trains the curved surface of one statue (as 183 does), then skips the shadow rays it already answers. Trained on the GPU.", true },
     { "220", "220 Opacity stop (splat scenes)", "Not available yet: nothing is trained for it (the stop level is a setting). Its recorded scenes run under Winners.", false },
 };
 
