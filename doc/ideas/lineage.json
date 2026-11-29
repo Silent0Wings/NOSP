@@ -8,10 +8,10 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 219,
+  "ideas": 220,
   "roots": 51,
-  "variant_edges": 202,
-  "builds_on_edges": 136
+  "variant_edges": 203,
+  "builds_on_edges": 139
  },
  "roots": [
   "01_axis_split_model1",
@@ -4799,7 +4799,8 @@
    ],
    "children": [
     "221_drift_picker_cautious",
-    "224_drift_picker_guarded"
+    "224_drift_picker_guarded",
+    "226_drift_picker_keep_better"
    ]
   },
   {
@@ -4970,6 +4971,30 @@
    ],
    "backlog": [
     "idea-224-confirm"
+   ],
+   "children": []
+  },
+  {
+   "id": "226_drift_picker_keep_better",
+   "number": 226,
+   "family": "culling",
+   "summary": "The drift node picker that keeps the old subtree when a rebuild comes out worse: the new subtree is built, its cost compared, and the old one put back if it was better. Five mesh draws (ideas 217, 221, 224, 225) showed the drift picker 5 to 11 % faster than the growth rule with an equal or better tree at the median, and on three of the five one mesh ending 5 to 17 % worse, because a rebuild on an unlucky frame builds a far w…",
+   "parent": "217_drift_node_picker",
+   "parent_source": "abstract",
+   "parents": [
+    "217_drift_node_picker"
+   ],
+   "builds_on": [
+    "221_drift_picker_cautious",
+    "224_drift_picker_guarded",
+    "225_drift_picker_confirm"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_226_drift_picker_keep_better.md"
+   ],
+   "backlog": [
+    "idea-225-reject-poor-rebuilds"
    ],
    "children": []
   }
@@ -6664,6 +6689,26 @@
    "from": "224_drift_picker_guarded",
    "to": "225_drift_picker_confirm",
    "kind": "variant"
+  },
+  {
+   "from": "217_drift_node_picker",
+   "to": "226_drift_picker_keep_better",
+   "kind": "variant"
+  },
+  {
+   "from": "221_drift_picker_cautious",
+   "to": "226_drift_picker_keep_better",
+   "kind": "builds_on"
+  },
+  {
+   "from": "224_drift_picker_guarded",
+   "to": "226_drift_picker_keep_better",
+   "kind": "builds_on"
+  },
+  {
+   "from": "225_drift_picker_confirm",
+   "to": "226_drift_picker_keep_better",
+   "kind": "builds_on"
   }
  ],
  "fail_class_counts": {
