@@ -207,19 +207,19 @@
     "truth_truck": {"estimate_seconds": 480, "timeout_seconds": 960, "device": "CPU, one thread, untimed (as truth_bonsai)"},
     "truth_garden": {"estimate_seconds": 891, "timeout_seconds": 1782, "device": "CPU, one thread, untimed (as truth_bonsai)"},
     "truth_stump": {"estimate_seconds": 617, "timeout_seconds": 1234, "device": "CPU, one thread, untimed (as truth_bonsai)"},
-    "policy_bonsai": {"estimate_seconds": 300, "timeout_seconds": 600, "device": "CPU (tree fits in the tabular venv, calibration, policy file, inference timing, calib renders)"},
-    "policy_truck": {"estimate_seconds": 300, "timeout_seconds": 600, "device": "CPU (as policy_bonsai)"},
-    "policy_garden": {"estimate_seconds": 300, "timeout_seconds": 600, "device": "CPU (as policy_bonsai)"},
-    "policy_stump": {"estimate_seconds": 300, "timeout_seconds": 600, "device": "CPU (as policy_bonsai)"},
-    "quality_bonsai": {"estimate_seconds": 540, "timeout_seconds": 1080, "device": "CPU, one thread, untimed (judged truth, oracle file, every judged view and arm, screenshots)"},
-    "quality_truck": {"estimate_seconds": 600, "timeout_seconds": 1200, "device": "CPU, one thread, untimed (as quality_bonsai)"},
-    "quality_garden": {"estimate_seconds": 1080, "timeout_seconds": 2160, "device": "CPU, one thread, untimed (as quality_bonsai)"},
-    "quality_stump": {"estimate_seconds": 720, "timeout_seconds": 1440, "device": "CPU, one thread, untimed (as quality_bonsai)"},
+    "policy_bonsai": {"estimate_seconds": 600, "timeout_seconds": 1200, "device": "CPU (tree fits in the tabular venv, calibration, policy file, inference timing, calib renders)"},
+    "policy_truck": {"estimate_seconds": 600, "timeout_seconds": 1200, "device": "CPU (as policy_bonsai)"},
+    "policy_garden": {"estimate_seconds": 1200, "timeout_seconds": 2400, "device": "CPU (as policy_bonsai)"},
+    "policy_stump": {"estimate_seconds": 900, "timeout_seconds": 1800, "device": "CPU (as policy_bonsai)"},
+    "quality_bonsai": {"estimate_seconds": 660, "timeout_seconds": 1320, "device": "CPU, one thread, untimed (judged truth, oracle file, every judged view and arm, screenshots)"},
+    "quality_truck": {"estimate_seconds": 733, "timeout_seconds": 1466, "device": "CPU, one thread, untimed (as quality_bonsai)"},
+    "quality_garden": {"estimate_seconds": 1320, "timeout_seconds": 2640, "device": "CPU, one thread, untimed (as quality_bonsai)"},
+    "quality_stump": {"estimate_seconds": 880, "timeout_seconds": 1760, "device": "CPU, one thread, untimed (as quality_bonsai)"},
     "time_bonsai": {"estimate_seconds": 733, "timeout_seconds": 1466, "device": "CPU, one thread, Turbo plan (11 arms)"},
     "time_truck": {"estimate_seconds": 733, "timeout_seconds": 1466, "device": "CPU, one thread, Turbo plan (11 arms)"},
     "time_garden": {"estimate_seconds": 1467, "timeout_seconds": 2934, "device": "CPU, one thread, Turbo plan (11 arms)"},
     "time_stump": {"estimate_seconds": 1027, "timeout_seconds": 2054, "device": "CPU, one thread, Turbo plan (11 arms)"},
     "summary": {"estimate_seconds": 60, "timeout_seconds": 120, "device": "CPU"},
-    "_stage_note": "Estimates from plan section 3.9. Truth stages raised by one seventh for the 8-rung ladder (2026-11-29). Timing stages raised in proportion to the arms, 9 to 11 (decision 397): 3240 s became 3960 s. Sum of the estimates: 11648 s, about 194 minutes (3.24 hours). The quality and policy stages also render the two new arms but their estimates were not raised. Each limit is twice its estimate, as the plan says. Check against the measured quick run before the full run."
+    "_stage_note": "Estimates from plan section 3.9. Truth stages raised by one seventh for the 8-rung ladder (2026-11-29). Timing stages raised in proportion to the arms, 9 to 11 (decision 397): 3240 s became 3960 s. Policy and quality stages raised for 11-arm calibration/quality renders and larger garden/stump scenes (2026-11-29). Each limit is twice its estimate, as the plan says."
   }
 }
