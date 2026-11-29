@@ -260,6 +260,7 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [225_drift_picker_confirm](#225_drift_picker_confirm): Confirmation of idea 224 (the drift picker with a rebuild check and retry) on three more fresh mesh draws, with and without the net.
 - [226_drift_picker_keep_better](#226_drift_picker_keep_better): The drift node picker that keeps the old subtree when a rebuild comes out worse: the new subtree is built, its cost compared, and the old one put back if it was better.
 - [227_keep_better_known_bad](#227_keep_better_known_bad): Idea 226's keep-better rule replayed, untimed, on the draws where the drift picker broke the tree limit.
+- [228_many_copies_summary_fixes](#228_many_copies_summary_fixes): Idea 209's recorded rows re-scored, untimed, to print the per-path win counts its summary got wrong.
 
 ## Ideas
 
@@ -12185,7 +12186,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\226_drift_picker_ke
 - **Verdict:** FAIL (lineage.json, from the full run). Family: Occlusion and culling.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\227_keep_better_known_bad\`
-- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-29T01:59:00+00:00
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-29T07:41:56+00:00
 - **Last full run:** FAIL (exit 4), finished 2026-11-29T02:04:33+00:00
 - **Time (from run_all.bat's header):** not recorded
 
@@ -12226,3 +12227,51 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\227_keep_better_kno
 - other ideas named in its code (may be a comment): `205_growth_rule_five_percent`, `217_drift_node_picker`, `221_drift_picker_cautious`, `224_drift_picker_guarded`, `225_drift_picker_confirm`, `226_drift_picker_keep_better`
 
 **Outputs:** `playground\_output\227_keep_better_known_bad\quick\` (smoke run) and `playground\_output\227_keep_better_known_bad\full\` (the verdict); numbered stage folders: `01_source`, `02_replay`, `03_consistency`, `04_score`, `05_summary`; each mode also has `verdict.json` and `state.json`
+
+## 228_many_copies_summary_fixes
+
+**Idea 209's recorded rows re-scored, untimed, to print the per-path win counts its summary got wrong.**
+
+- **Verdict:** PASS (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\228_many_copies_summary_fixes\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-29T07:28:24+00:00
+- **Last full run:** PASS (exit 0), finished 2026-11-29T07:42:06+00:00
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\228_many_copies_summary_fixes\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\228_many_copies_summary_fixes\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\228_many_copies_summary_fixes\run_all.bat
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\228_many_copies_summary_fixes\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\228_many_copies_summary_fixes -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [_stage]: pins, the recorded runs named by idea 209's state file
+2. `rescore` [_stage]: per-path medians, win counts, per-seed ratios, holes from the recorded rows
+3. `consistency` [_stage]: the re-scored ratios must reproduce idea 209's recorded medians (0.0001)
+4. `summary` [_stage]: summary.md and the GateSpec decision (full run only)
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
+
+**Inputs:**
+- configs: `playground\228_many_copies_summary_fixes\configs\summary_fixes.json`
+- other ideas named in its code (may be a comment): `209_many_copies_shared_cache_timed`, `211_shared_cache_non_blocking_batch`, `212_batched_cache_mean_frame`, `213_batched_cache_mixed_scenes`
+
+**Outputs:** `playground\_output\228_many_copies_summary_fixes\quick\` (smoke run) and `playground\_output\228_many_copies_summary_fixes\full\` (the verdict); numbered stage folders: `01_source`, `02_rescore`, `03_consistency`, `04_summary`; each mode also has `verdict.json` and `state.json`

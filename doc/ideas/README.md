@@ -4,19 +4,19 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 221 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 222 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
 | Status | Ideas |
 |---|---|
-| PASS | 84 |
+| PASS | 85 |
 | FAIL | 99 |
 | INCOMPLETE | 19 |
 | NOT RUN | 14 |
 | NOT IMPLEMENTED | 5 |
 
-**0 of the 202 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 203 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -284,6 +284,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 22 | [_drift_picker_confirm](../../playground/225_drift_picker_confirm/README.md) | Confirmation of idea 224 (the drift picker with a rebuild check and retry) on three more fresh mesh draws, with and without the net. | **FAIL** (2/3 units) | not checked | [folder](../../playground/225_drift_picker_confirm/) | [plan](../../.ignore/implementation/plan_225_drift_picker_confirm.md) |
 | 22 | [_drift_picker_keep_better](../../playground/226_drift_picker_keep_better/README.md) | The drift node picker that keeps the old subtree when a rebuild comes out worse: the new subtree is built, its cost compared, and the old one put back if it was better. | **PASS** (3/3 units) | not checked | [folder](../../playground/226_drift_picker_keep_better/) | [plan](../../.ignore/implementation/plan_226_drift_picker_keep_better.md) |
 | 22 | [_keep_better_known_bad](../../playground/227_keep_better_known_bad/README.md) | Idea 226's keep-better rule replayed, untimed, on the draws where the drift picker broke the tree limit. | **FAIL** (3/4 units) | not checked | [folder](../../playground/227_keep_better_known_bad/) | [plan](../../.ignore/implementation/plan_227_keep_better_known_bad.md) |
+| 22 | [_many_copies_summary_fixes](../../playground/228_many_copies_summary_fixes/README.md) | Idea 209's recorded rows re-scored, untimed, to print the per-path win counts its summary got wrong. | **PASS** (2/2 units) | not checked | [folder](../../playground/228_many_copies_summary_fixes/) | [plan](../../.ignore/implementation/plan_228_many_copies_summary_fixes.md) |
 | 21 | [_shadow_ray_surface_timed](../../playground/216_shadow_ray_surface_timed/README.md) | Any-hit shadow rays that use winner 183's learned surface from the light's side, timed on the GPU against plain shadow rays, with a shadow map as an extra arm. | **FAIL** (3/5 units) | not checked | [folder](../../playground/216_shadow_ray_surface_timed/) | [plan](../../.ignore/implementation/plan_216_shadow_ray_surface_timed.md) |
 | 21 | [_drift_node_picker](../../playground/217_drift_node_picker/README.md) | A learned per-node rebuild picker for drifting motion, against winner 205's growth rule and a plain threshold retuned for drift. | **FAIL** (0/1 units) | not checked | [folder](../../playground/217_drift_node_picker/) | [plan](../../.ignore/implementation/plan_217_drift_node_picker.md) |
 | 21 | [_sine_field_timed](../../playground/218_sine_field_timed/README.md) | Idea 204's sine field as a timed variant of winner 183's curved occlusion surface, with a fair wrong-pixel match on fresh views. | **FAIL** (1/5 units) | not checked | [folder](../../playground/218_sine_field_timed/) | [plan](../../.ignore/implementation/plan_218_sine_field_timed.md) |

@@ -7,7 +7,7 @@
     "three scenes. The env-gated same-answers checks' large inputs (168 table_checks, 146 08_draw, 149 06_guard) are",
     "not shipped: those checks are developer diagnostics (NOSP_CHECK_146, NOSP_MESH145_SELFCHECK, ...)."
   ],
-  "product": { "name": "NOSP", "manufacturer": "NOSP", "version": "0.1.3" },
+  "product": { "name": "NOSP", "manufacturer": "NOSP", "version": "0.1.4" },
   "exclude": ["**/__pycache__/**", "**/*.pyc", "**/*.pdb", "**/*.ilk", "**/.venv/**", ".ignore/**", "**/*.log"],
   "vc_runtime": {
     "comment": "app-local VC++ 2015-2022 x64 runtime (/MD), copied from the local Visual Studio redist into every folder with an exe",
@@ -152,6 +152,19 @@
       "playground/_output/209_many_copies_shared_cache_timed/full/04_export/T100k_1/seed1337_all.x149net",
       "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_1.obj",
       "playground/_output/166_real_scene_harness/scene_build/scene_manifest.json"
+    ],
+    "replay_213": [
+      "playground/_output/209_many_copies_shared_cache_timed/full/02_scenes/S160_mixed/S160_mixed.scene.txt",
+      "playground/_output/213_batched_cache_mixed_scenes/full/02_scenes/S160_mixed/S160_mixed.mix_1_o11090.path.txt",
+      "playground/_output/213_batched_cache_mixed_scenes/full/02_scenes/S640_mixed/S640_mixed.scene.txt",
+      "playground/_output/213_batched_cache_mixed_scenes/full/02_scenes/S640_mixed/S640_mixed.mix_1_o11090.path.txt"
+    ],
+    "replay_220": [
+      "external/splat_scenes/markkellogg/bonsai/bonsai_trimmed.ksplat"
+    ],
+    "replay_222": [
+      "playground/_output/218_sine_field_timed/full/08_export_small/models/dragon_res1_seed1337.sine.x218",
+      "playground/_output/218_sine_field_timed/full/08_export_small/models/armadillo_seed1337.sine.x218"
     ],
     "replay_205": [
       "winning_ideas/_output/205_growth_rule_five_percent/full/04_tree/F1_T100k_1/tree.bin",

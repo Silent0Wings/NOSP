@@ -26,6 +26,17 @@ CHECK_ONLY = (
     "playground/_output/149_gpu_resident_visibility/full/06_guard",
 )
 
+# Large inputs a feature offers only when the file is present (a developer's repository): the installed app does not
+# ship them, the feature skips them with a reason, and the smoke run from an extracted installer proves the feature
+# still loads without them (features 220 and 223, added 2026-11-29). Never list a file a feature cannot run without.
+OPTIONAL_WHEN_PRESENT = (
+    "external/splat_scenes/markkellogg/bonsai/bonsai.ksplat",     # 220: the full scenes (198 MB); bonsai_trimmed.ksplat ships
+    "external/splat_scenes/markkellogg/truck/truck.ksplat",
+    "external/splat_scenes/markkellogg/garden/garden.ksplat",
+    "external/splat_scenes/markkellogg/stump/stump.ksplat",
+    "external/3d/stanford/converted/happy_buddha.obj.txt",       # 223: the third statue (42 MB); armadillo and dragon ship
+)
+
 
 @pytest.fixture(scope="module")
 def resolved():
@@ -66,7 +77,7 @@ def test_app_replay_paths_are_shipped(resolved):
     _, _, files = resolved
     missing = []
     for path in sorted(_app_paths()):
-        if path.startswith(CHECK_ONLY) or "..." in path:
+        if path.startswith(CHECK_ONLY) or "..." in path or path in OPTIONAL_WHEN_PRESENT:
             continue
         target = REPO / path
         if target.is_file():
@@ -143,3 +154,13 @@ def test_stage_is_consistent():
                 "tools/install/install_training_deps.bat", collect_files.ROOT_MARKER):
         assert rel in listed, rel
         assert collect_files.sha256(STAGE / rel) == listed[rel], rel
+
+
+def test_optional_inputs_have_a_shipped_stand_in(resolved):
+    """Each optional input's feature still has data in the installer: the trimmed splat scene and two statues with atlases."""
+    _, _, files = resolved
+    for needed in ("external/splat_scenes/markkellogg/bonsai/bonsai_trimmed.ksplat",
+                   "external/3d/stanford/converted/armadillo.obj.txt", "external/3d/dragon_res1.obj.txt",
+                   "winning_ideas/_output/183_curved_occlusion_statues/full/06_train/armadillo/seed1337/atlas.x179f.bin",
+                   "winning_ideas/_output/183_curved_occlusion_statues/full/06_train/dragon_res1/seed1337/atlas.x179f.bin"):
+        assert needed in files, needed
