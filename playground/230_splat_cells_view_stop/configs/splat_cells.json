@@ -127,8 +127,8 @@
   "judged_arms": ["cells", "level", "both"],
   "deciding_arm": "both",
   "reported_arms": ["full", "base_t03", "base_twin", "frustum_t03", "both_model", "oracle_both"],
-  "stop_arms": ["base_t03", "base_twin", "const_best", "const_twin", "frustum_t03", "cells"],
-  "stop_guard_rule": "A pixel stop level t bounds every pixel error by t, so every view is at -20 log10(t) dB or more (rounded DOWN to 0.01 dB; base_t03 and cells: 30.45 dB). Arms with a per-view level (level, both, both_model, oracle_both) use the level of the rung each row reports.",
+  "stop_arms": ["base_t03", "base_twin", "const_best", "const_twin", "frustum_t03"],
+  "stop_guard_rule": "For unmasked arms (stop, frustum, level, oracle_both), a pixel stop level t bounds every pixel error by t, so every view is at -20 log10(t) dB or more (rounded DOWN to 0.01 dB; base_t03 and frustum_t03: 30.45 dB). Masked arms (cells, both, both_model) can drop contributing splats and are judged by the 30 dB gate in summary.",
   "quality": {
     "level_db": 30.0,
     "truth_slack_db": 0.25,
