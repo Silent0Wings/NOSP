@@ -114,7 +114,7 @@ package "3. Gate and result" as Row3 #F0FDF4 {
         rectangle "For every seed (min 3 units):\nH1 / H0 <= 1.0 (held-out views)\nH1 / heuristic < 1.0" as Gate #86EFAC
     }
 
-    rectangle "<b>Verdict: PASS (3/3)</b>\nH1 / H0, seed 1337: 0.99292\nH1 / heuristic, seed 1337: 0.98632\nH1 / SAH (reported, not gated): 1.0132 (seed 1337)" as Result #4ADE80
+    rectangle "<b>Verdict: PASS (3/3)</b>\nH1 / H0, seed 1337: 0.990\nH1 / heuristic, seed 1337: 0.984\nH1 / SAH (reported, not gated): 1.011 (seed 1337)" as Result #4ADE80
 
     rectangle "Outputs under playground/_output/47_hybrid_global_local_split/full/\n10_summary/gate_summary.md, 08_score_arms/, 09_parity/, verdict.json" as Outs #BBF7D0
 

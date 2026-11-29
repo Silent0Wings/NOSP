@@ -90,7 +90,7 @@ E1 camera-selected, hysteresis & H01 to H06, pooled & 12 trees per mesh & none &
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-E1 fails against the shared SAH tree: its pooled ray cost is 2.6 \% higher, not lower. It passes the test against the best single variant. The verdict file's ceiling gain averages minus 0.7 \%. I had not confirmed this gate, so the verdict is provisional (README). The quick run also fails.
+E1 fails against the shared SAH tree: its pooled ray cost is 2.6 \% higher, not lower. It passes the test against the best single variant. The verdict file's ceiling gain averages minus 0.7 \%. I had not confirmed this gate, so the verdict is provisional (README). The quick run also fails. The integrity check (2026-11-09) flags a REVIEW: the shared SAH baseline E0 is nested in the model's choices.
 
 On 2026-11-25 idea \idearef{189}'s stage 0 measured this idea's trees on rays they were not built with. The recorded gain at a tree's own direction was 13.7 \% on bunny, 8.1 \% on curved\_torus and 7.7 \% on high\_depth\_complexity; those figures were measured on the build rays. On fresh rays the trees are 7.5 \% worse than the default SAH tree on bunny, 2.3 \% better on curved\_torus and 5.9 \% better on high\_depth\_complexity. On bunny the choice falls back to SAH in all 12 directions. The redesign with finer cells was therefore not built. The verdict of this idea stays as recorded (FAIL, provisional).
 

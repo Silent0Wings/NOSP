@@ -39,7 +39,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 Status (2026-11-27): the quick run of idea 204's networks (2 x 64) went through and stopped as designed: it projects a
 loss on most statues (sine / field 1.081 on armadillo, 1.044 on dragon_res1). The owner's step for that case is the
-**small network set** below. Its code is written; the tool changes for it are **not yet built and not run**.
+**small network set** below. Its code is written; the full run of the small network set (2026-11-28) gave **FAIL, 1 of 5 statues**.
 Plan: `.ignore/implementation/plan_218_sine_field_timed.md` (the owner's picks, decision 345, are at its end).
 
 ## Question

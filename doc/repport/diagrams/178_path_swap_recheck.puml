@@ -42,7 +42,7 @@ package "Stage 3: oracle and decision" {
 
 rectangle "<b>Bunny control</b>\nagainst idea 26's record: 1.72 % same path, 0.90 % perturbed\n(within 0.05 points, else ERROR)" as control #FEF3C7
 
-rectangle "<b>Status on record: BUILT, NOT RUN</b>\nquick smoke run only (wiring, INCOMPLETE)\nits fit error on dragon_res4 was 13.5 %: not a result\nno verdict; the full run waits for the owner's OK" as verdict #FEF3C7
+rectangle "<b>Recorded verdict: FAIL, 0 of 6 cells (full run 2026-11-29)</b>\nfree-swap gain negative on every cell: -5.5 % to -23.5 %\nthe close line alone gives CLOSE; the guard keeps AT REST\nclosed for good by the owner (decision 390)" as verdict #FEE2E2
 
 paths --> trees
 trees --> ray

@@ -1,4 +1,4 @@
-\ideaheader{172\string_onscreen\string_checks}{Idea 172: On-screen check of winners and harness baselines}{\textcolor{nospWin}{\textbf{CHECK, PASS}}}{culling}{measurement}{GPU}{none}{An untimed check, in a copy, of which parts the cache winners and the harness baselines really put on screen.}
+\ideaheader{172\string_onscreen\string_checks}{Idea 172: On-screen check of winners and harness baselines}{\textcolor{nospRest}{\textbf{CHECK ONLY, no gate}}}{culling}{measurement}{GPU}{none}{An untimed check, in a copy, of which parts the cache winners and the harness baselines really put on screen.}
 
 \subsection*{Mechanism}
 The check copies the winners' code into a new folder. It compares the parts that appear on screen, taken from each arm's real draw call, with the arm's list and with an exact reference. It times nothing and gates nothing. The winners were read, not run, and not changed.
@@ -45,8 +45,8 @@ No model is trained.
   \node[nosp/data, text width=2.9cm] (a) {winners 149, 160, 165 (three arms each); scene harness baselines};
   \node[nosp/cpu, text width=2.9cm, right=of a] (r) {3 meshes, 128 frames; 10 objects, 3 paths, 128 frames for the harness};
   \node[nosp/box, text width=3.3cm, right=of r] (c) {check only: no gate, nothing timed};
-  \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {PASS};
-  \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {FAIL};
+  \node[nosp/pass, text width=1.8cm, right=of c, yshift=6mm] (p) {CHECK OK};
+  \node[nosp/fail, text width=1.8cm, right=of c, yshift=-6mm] (f) {CHECK FAILS};
   \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (c);
   \draw[nosp/arrow] (c) -- (p); \draw[nosp/arrow] (c) -- (f);
 \end{tikzpicture}

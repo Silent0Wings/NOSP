@@ -38,8 +38,8 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-Status: BUILT, FULL RUN NOT DONE (2026-11-27). The tool is built and its self-check passes, the tests pass, and a quick
-run (wiring only) went through all 13 stages. No full run has been made; nothing is measured. Plan:
+Status: FULL RUN 2026-11-28: FAIL, 0 of 1 on gate C (owner's pick, decision 345). The tool is built and its self-check passes, the tests pass, and a quick
+run (wiring only) went through all 13 stages. The full run is recorded in its verdict.json. Plan:
 `.ignore/implementation/plan_217_drift_node_picker.md`, last section "Owner's picks" (decision 345). Backlog and queue id:
 `idea-203-drift-network`.
 

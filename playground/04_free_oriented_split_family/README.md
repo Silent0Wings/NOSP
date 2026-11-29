@@ -78,4 +78,4 @@ Data: 6000 views (1000 directions × 6 distance shells, 64×64 rays).
 
 ## Added 2026-11-29 (documentation check)
 
-Not verified: G1 missed by 0.031 points in the 2026-10-15 run, so no predictor was trained at full scale. The near-miss audit of 2026-11-17 (owner decision item 117) recorded cause no_headroom and DROP. The plan's V3 premise does not hold, as the quick-run observations show. The integrity check (2026-11-09) flagged one grandfathered rule-9 hit.
+Not verified: G1 missed by 0.031 points in the 2026-11-05 full run, so no predictor was trained at full scale. The near-miss audit of 2026-11-17 (owner decision item 117) recorded cause no_headroom and DROP. The plan's V3 premise does not hold, as the quick-run observations show. The integrity check (2026-11-09) flagged one grandfathered rule-9 hit.

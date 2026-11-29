@@ -37,7 +37,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT, NOT RUN (2026-11-24).** Stage 1 only. No quick run and no full run has been made; both wait for the owner's OK.
+**Status: FAIL, 0 of 6 cells (full run 2026-11-29), closed for good by the owner (decision 390).** Stage 1 only; stage 2 was not opened.
 
 Re-check of idea 26 (path segment swap scheduler, FAIL at Gate 1) and of idea 53 (FAIL inherited from 26). Both stay untouched, with their outputs.
 

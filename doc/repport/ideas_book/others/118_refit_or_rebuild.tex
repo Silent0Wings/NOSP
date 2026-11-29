@@ -1,4 +1,4 @@
-\ideaheader{\detokenize{118_refit_or_rebuild}}{Idea 118: Refit or rebuild}{\verdictRest}{culling}{inference}{CPU}{speed}{A network reads each tree node's recent motion and loosening, and decides per node whether a refit is enough or the subtree must be rebuilt.}
+\ideaheader{\detokenize{118_refit_or_rebuild}}{Idea 118: Refit or rebuild}{\textcolor{nospRest}{\textbf{INCOMPLETE, recorded BLOCKED}}}{culling}{inference}{CPU}{speed}{A network reads each tree node's recent motion and loosening, and decides per node whether a refit is enough or the subtree must be rebuilt.}
 
 \subsection*{Mechanism}
 A tree over moving objects must be updated each frame. Refitting is cheap but loosens the boxes; rebuilding is tight but costly. A network reads each node's motion and loosening and decides per node which to do.
@@ -107,7 +107,7 @@ Gate, as recorded: learned refit-or-rebuild against the fixed rule, CPU time, ea
   \nospreply{5}{3}{rows (header checked)}
   \nospguard{3}{pooled A/A control holds}{BLOCKED: failed at T100k}
   \nospmsg{3}{6}{per tier: time ratio with its joint CI}
-  \nospnote{3}{BLOCKED, no verdict (item 48)}
+  \nospnote{3}{INCOMPLETE, recorded BLOCKED (item 48)}
 \end{nospseq}
 
 \subsection*{Results against the baselines}
@@ -136,7 +136,7 @@ Quality, SAH against baseline & 9 merged meshes & none & none & 0.98-1.03 \\
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-BLOCKED, no verdict: the A/A control still failed at T100k in the re-run with 150 timed rounds (item 48). The reported numbers show the learned rule slower than the fixed rule (\Cref{fig:o118-c1}). Catalog fail class: measurement.
+INCOMPLETE, recorded BLOCKED: the A/A control still failed at T100k in the re-run with 150 timed rounds (item 48). The reported numbers show the learned rule slower than the fixed rule (\Cref{fig:o118-c1}). Catalog fail class: measurement.
 
 \paragraph{Dated note, 2026-11-25 and 2026-11-26.} The learned rule was retried as idea \idearef{184}, with its features reset. Idea 184 failed its gate on 2026-11-25: 0 of 3 tiers pass, and at no mesh size is its network the best of the three (decision 284; catalog entry 184). The no-network growth rule, which rebuilds only the subtrees that have grown, was then tested as ideas \idearef{194} and \idearef{205}. Idea 194 failed at its 2 \% tree-quality limit: its tree was 4.9 \% worse, and its update 68 \% faster. Idea 205 passed at the owner's 5 \% limit: its tree was 2.6 \% worse, and its update 60 \% faster. It is graduated (catalog entries 194 and 205).
 

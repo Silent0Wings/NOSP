@@ -107,4 +107,4 @@ The `backface` arm should have no holes on closed components: a ray from outside
 
 ## Added 2026-11-29 (documentation check)
 
-Result: **NOT RUN.** No full run was made. The quick run of 2026-11-10 is a wiring check and is not a result. The card above records the idea as closed on 2026-11-18, superseded by idea 89, which ran this design on more meshes and FAILED. The body above still says the idea is open; the card is the current record, as its own header line says.
+Result: **INCOMPLETE.** The full run of 2026-11-11 stopped at prepare (exit 3). The quick run of 2026-11-10 is a wiring check and is not a result. The card above records the idea as closed on 2026-11-18, superseded by idea 89, which ran this design on more meshes and FAILED. The body above still says the idea is open; the card is the current record, as its own header line says.

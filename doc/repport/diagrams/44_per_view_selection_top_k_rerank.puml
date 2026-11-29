@@ -110,7 +110,7 @@ package "3. Gate and result" as Row3 #F0FDF4 {
         rectangle "For every seed x split (min 6 units):\nnet_ratio_vs_global_best <= 0.985\nnet_ratio_vs_top1 <= 1\n(estimate rays charged)" as Gate #86EFAC
     }
 
-    rectangle "<b>Verdict: FAIL (0/6)</b>\nPre-check passed: charged oracle best, interleaved,\n0.9594 / 0.9591 / 0.9589 (seeds 1337 / 7 / 42)\nNet vs top-1 interleaved seed 1337: 1.00067 > 1" as Result #FCA5A5
+    rectangle "<b>Verdict: FAIL (stopped at the pre-check)</b>\nCharged oracle best, interleaved, seeds 1337 / 7:\n0.944 / 0.944 of global best (need 0.985)\nCap views: no arm reaches 0.985, even with a perfect choice" as Result #FCA5A5
 
     rectangle "Outputs under playground/_output/44_per_view_selection_top_k_rerank/full/\n08_summary/gate_summary.md, 06_precheck/, 07_score/, verdict.json" as Outs #BBF7D0
 

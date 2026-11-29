@@ -31,7 +31,7 @@
   \cardrow{Trained where}{One small network per mesh and seed, on 1024 random training poses per seed, 12 epochs. Device: the GPU, as the README says (training and labels on the GPU).}
   \cardrow{Inferred where}{V3: the host zone test and cell lookup run on the CPU every frame. The network runs only on a table miss, as an FP32 compute shader on the GPU with weights in a GPU buffer; no ONNX Runtime\citep{onnxruntime}. All of it is inside the gated frame time.}
   \cardrow{Train--run mismatch}{The hide cut is set on training poses (at most 1 \% of visible part-views wrongly hidden there); the gate uses held-out far views, where about 1 \% of visible parts are wrongly hidden (reported only).}
-  \cardrow{Ablation evidence}{Four variants compared in the same run: V3 is best at every size. V2 is 15.8 / 29.9 / 44.8 \% faster than the whole mesh; V1 and V4 beat the live culls but are slower than the whole mesh. No other ablation recorded.}
+  \cardrow{Ablation evidence}{Four variants compared in the same run: V3 is best at every size. V2 is 15.8 / 29.9 / 44.8 \% faster than the whole mesh in the confirmation run of 2026-11-18 (decisions item 142, whose hardware record is invalid); in the graduation run of 2026-11-19 it is 15.5 / 29.9 / 45.0 \%; V1 and V4 beat the live culls but are slower than the whole mesh. No other ablation recorded.}
   \cardrow{Reproduce}{\texttt{playground\textbackslash 149\_gpu\_resident\_visibility\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash run\_measured.bat playground\textbackslash 149\_gpu\_resident\_visibility} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
 \end{winnercard}
 
@@ -237,7 +237,7 @@ Arm & Meshes & Training & Inference & Result \\\midrule
 Live GPU culls: frustum, back-face, depth pyramid (baseline) & 9 & none & none & reference \\
 Whole mesh, one draw (baseline) & 9 & none & none & reference \\
 V3 table, network on a miss (best, gated) & 9 & one network per mesh and seed & GPU, on a miss & 82.9 / 68.7 / 67.3 \% faster than live culls; 36.5 / 37.2 / 51.8 \% faster than whole mesh (T100k / T250k / T500k) \\
-V2 network with zone cache & 9 & as above & GPU, when the camera leaves the zone & 15.8 / 29.9 / 44.8 \% faster than whole mesh (decisions item 142) \\
+V2 network with zone cache & 9 & as above & GPU, when the camera leaves the zone & 15.8 / 29.9 / 44.8 \% faster than whole mesh (confirmation run of 2026-11-18, decisions item 142; graduation run 2026-11-19: 15.5 / 29.9 / 45.0 \%) \\
 V1 network every frame & 9 & as above & GPU, every frame & beats live culls; slower than whole mesh at every size \\
 V4 exact frustum and back-face, network for occlusion & 9 & as above & GPU, on a miss & beats live culls; slower than whole mesh at every size \\
 A/A control (live culls, twice) & 9 & none & none & pooled ratio 0.9996 to 0.9999 \\

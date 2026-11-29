@@ -32,7 +32,7 @@ The source code is at \url{https://github.com/Silent0Wings/NOSP-}; clone it, the
   \item Read the live panel: what the winner wins on, the recorded result, the limit, the baseline's live cost, the winner's live cost, the extra memory, and the counts of parts kept and drawn (\texttt{src/ui/GuiRunning.cpp}).
 \end{enumerate}
 
-\paragraph{Install NOSP (no build).} The released installer is \path{NOSP-0.1.1-x64.msi}. It is made by \path{scripts/package/build_installer.bat} (WiX v5, files listed in \path{tools/package/package_manifest.json}). It holds the app, the recorded runs the winners replay (about 470\,MB installed) and the tools and scripts that train a winner; it does not hold Python. The build that includes the four new winners is version 0.1.3 (\path{tools/package/package_manifest.json}); it is built, but not released yet (see the replay section below).
+\paragraph{Install NOSP (no build).} The released installer is \path{NOSP-0.1.5-x64.msi} (release v0.1.5, 2026-11-29). It is made by \path{scripts/package/build_installer.bat} (WiX v5, files listed in \path{tools/package/package_manifest.json}). It holds the app, the recorded runs the winners replay (about 470\,MB installed) and the tools and scripts that train a winner; it does not hold Python. The four new winners came with version 0.1.3; the current version is 0.1.5 (\path{tools/package/package_manifest.json}).
 \begin{enumerate}
   \item Run the MSI. It installs for all users into \texttt{C:\textbackslash{}Program~Files\textbackslash{}NOSP} and adds a Start menu shortcut (a desktop one is optional). The installer is not signed, so Windows may ask once.
   \item Start NOSP. Replaying the winners works at once.
@@ -52,7 +52,7 @@ set NOSP_149_MODE=180
 build\bin\nosp_app.exe --winners S10 --feature 149
 \end{verbatim}
 
-The last two lines start winner 180, which is a mode of feature 149. Its title reads ``180 two-layer onion'' when the mode is on. The installer version with these four winners is 0.1.3. It is built, but not released yet.
+The last two lines start winner 180, which is a mode of feature 149. Its title reads ``180 two-layer onion'' when the mode is on. These four winners came with installer version 0.1.3; the released version is 0.1.5.
 
 \begin{figure}[H]
 \centering
@@ -454,7 +454,7 @@ The live numbers of these four are an example, not a measurement. Where a live n
   \src{tests/features/same_answers_180.cpp, same_answers_183.cpp, same_answers_212.cpp, same_answers_205.cpp}{the same-answers checks and their counts (183: 108 held views per mesh, 2 modes; 205: 32 paths of 32 frames)}
   \src{.ignore/implementation/plan_app_ports_180_183_205_212.md}{the plan of the four ports}
   \src{.ignore/owner_decisions.md}{items 261, 265, 305, 313 to 327: the records and the owner's choices}
-  \src{tools/package/package_manifest.json}{the installer version, 0.1.3}
+  \src{tools/package/package_manifest.json}{the installer version, 0.1.5}
   \src{src/features/Feature213MixedScenes.cpp, Feature220OpacityStop.cpp, Feature222SineField.cpp, Feature223ShadowRays.cpp}{the keys, the limits and the panel sentences of the four newest winners}
   \src{tools/sessions_sandbox/ideas/x220.py, x222.py, x223.py}{the sessions of 220, 222 and 223 (220 trains nothing; 222 and 223 train on the GPU only)}
 \end{itemize}

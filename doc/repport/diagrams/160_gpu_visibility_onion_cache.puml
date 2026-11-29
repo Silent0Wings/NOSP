@@ -46,7 +46,7 @@ rectangle "<b>Arms</b>\nV2 (gated)\nV1, V3, V4 (reported beside it)\nlive, live_
 
 rectangle "<b>Gate (declared 2026-11-18)</b>\nevery tier: V2 below both baselines\nmedian and CI upper < 1 against each\nA/A within 0.25 % of 1, half-width at most 0.5 %\nholes reported only" as gate #DCFCE7
 
-rectangle "<b>Recorded verdict: PASS 3/3 (V2 alone)</b>\nfull run 2026-11-19\ndeciding number: V2 vs live culls, median\nT100k 77.3 % faster (CI upper 0.2307)\nT250k 64.1 % faster (CI upper 0.3612)\nT500k 62.3 % faster (CI upper 0.3820)\nV2 vs whole mesh: 15.4 %, 28.9 %, 44.5 % faster\nnot a clean pass: V3 is faster than V2 on every tier\nmeasured hit rate, cold pass: 89.6 %, 90.1 %, 89.7 %" as verdict #DCFCE7
+rectangle "<b>Recorded verdict: PASS 3/3 (V2 alone)</b>\nfull run 2026-11-18 (finished 2026-11-19 UTC)\ndeciding number: V2 vs live culls, median\nT100k 77.3 % faster (CI upper 0.2307)\nT250k 64.1 % faster (CI upper 0.3612)\nT500k 62.3 % faster (CI upper 0.3820)\nV2 vs whole mesh: 15.4 %, 28.9 %, 44.5 % faster\nnot a clean pass: V3 is faster than V2 on every tier\nmeasured hit rate, cold pass: 89.6 %, 90.1 %, 89.7 %" as verdict #DCFCE7
 
 source --> tool
 tool --> net

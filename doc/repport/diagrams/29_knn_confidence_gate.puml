@@ -102,7 +102,7 @@ package "3. Gate and result" as Row3 #F0FDF4 {
 
     rectangle "<b>Verdict: FAIL</b>, 0 / 6 pass\nmin non-flat coverage 0.0, min coverage gain 0.0 pp\nparity mismatches (g1): 0" as Res #FEF08A
 
-    rectangle "Status: README says flow not yet run and gate awaiting owner confirmation;\nverdict.json (2026-11-05) records the FAIL above" as Status #FEF3C7
+    rectangle "Status: full run 2026-11-05, FAIL 0/6 units (README);\ngate numbers still PROPOSED, owner confirmation pending" as Status #FEF3C7
 
     rectangle "Outputs: playground/_output/\n29_knn_confidence_gate/full/\n07_gate/reports/knn_confidence_summary.md;\n04_calibrate/*/thresholds.json; verdict.json" as Out #F1F5F9
 

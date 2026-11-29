@@ -46,7 +46,7 @@ rectangle "<b>Reported, not gated</b>\nthe whole mesh with back-face culling onl
 
 rectangle "<b>Gate</b>\nevery tier (T100k, T250k, T500k), at least 3 meshes\nmedian ratio vs faster live culler < 1 and CI upper < 1\nA/A within 0.25 % of 1, half-width at most 0.5 %" as gate #DCFCE7
 
-rectangle "<b>Recorded verdict: PASS 3/3</b>\nfull run 2026-11-17, hardware record VALID\ndeciding number: median ratio vs live\nT100k 0.0105, T250k 0.0102, T500k 0.0097\nCI upper 0.0111, 0.0107, 0.0103\nTable vs whole mesh: 17.9 %, 15.5 %, 28.6 % faster" as verdict #DCFCE7
+rectangle "<b>Recorded verdict: PASS 3/3</b>\nfull run 2026-11-17, hardware record VALID\ndeciding number: median ratio vs live\nT100k 0.0105, T250k 0.0102, T500k 0.0097\nCI upper 0.0111, 0.0107, 0.0103\nTable vs whole mesh: 17.9 %, 15.5 %, 28.6 % faster\nHoles: 0 to 1.3 groups per view, accepted by me (reported, not a criterion)\nintegrity mark: a bookkeeping gap (files changed after the run), overridden by me at graduation" as verdict #DCFCE7
 
 source --> tool
 tool --> masks

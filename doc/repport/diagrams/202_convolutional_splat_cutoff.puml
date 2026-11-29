@@ -44,7 +44,7 @@ rectangle "<b>Arms compared at equal quality</b>\nconvolutional head (own k, mul
 
 rectangle "<b>Gate</b>\nvalidity only: pins match, all views scored,\nno-cutoff and oracle sums equal idea 185's record\nPASS means the measurement is valid, never a win" as gate #DCFCE7
 
-rectangle "<b>Recorded verdict: PASS (62 of 62 runs valid), a description, not a win</b>\n99 % of views at 40 dB: head removes 12.91 %, scalar 18.40 %, grid 17.97 %, pose table 17.39 %\n95 % at 35 dB: head 24.91 % against 19.74, 19.31 and 21.83 %\nrerun with deeper cuts: head best only at 95 % at 35 dB (28.50 %)\nnot verified: sort keys only, no frame time" as verdict #FEF3C7
+rectangle "<b>Recorded verdict: PASS (62 of 62 runs valid), a description, not a win</b>\n99 % of views at 40 dB: head removes 12.91 %, scalar 18.40 %, grid 17.97 %, pose table 17.39 %\n95 % at 35 dB: head 28.50 % against pose table 25.09 %, scalar 22.59 %, grid 22.11 %\nrerun with deeper cuts: head best only at 95 % at 35 dB (28.50 %)\nnot verified: sort keys only, no frame time" as verdict #FEF3C7
 
 src --> train
 train --> export

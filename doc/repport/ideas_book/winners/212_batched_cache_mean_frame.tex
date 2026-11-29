@@ -27,7 +27,7 @@ Idea 209's lookups stay the same. Only the misses change. A frame's misses are c
 \end{figure}
 
 \subsection*{Visual}
-Schematic: the repository has no picture of this idea. The figure above shows the steps, not measured values. The measured frame times are in \Cref{tab:w211-1}.
+Schematic: the repository has no picture of this idea. The figure above shows the steps, not measured values. The measured frame times are in \Cref{tab:w212-2}.
 
 \subsection*{Model}
 No model is trained in this idea. It uses idea \idearef{209}'s network: idea \idearef{149}'s visibility network, retrained by idea 209 on the GPU for three model seeds (1337, 2024 and 7). The network answers on the GPU only.
@@ -154,7 +154,7 @@ The gate, as recorded: at 160 and 640 copies, the mean frame time of the batched
 \begin{tabularx}{\linewidth}{@{}XXX@{}}\toprule
 Gate line (mean frame time) & 160 copies & 640 copies \\\midrule
 Against idea 209's arm & 69 \% less (ratio 0.31; upper end 0.49) & 67 \% less (ratio 0.33; upper end 0.49) \\
-Against live culling & 61 \% less (ratio 0.40; upper end 0.42) & 67 \% less (ratio 0.33; upper end 0.35) \\
+Against live culling & 60 \% less (ratio 0.40; upper end 0.42) & 67 \% less (ratio 0.33; upper end 0.35) \\
 Against winner 168's tables & 46 \% less (ratio 0.54; upper end 0.56) & 56 \% less (ratio 0.45; upper end 0.48) \\
 Slowest path against live culling & 48.5 \% less on that path (ratio 0.52) & 56.5 \% less on that path (ratio 0.43) \\
 \bottomrule\end{tabularx}

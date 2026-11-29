@@ -1,0 +1,52 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 228: Summary Fixes for Idea 209 (Untimed Re-score)
+
+package "Stage 1: recorded rows of idea 209" {
+    rectangle "<b>Pins</b>\nidea 209 timing csv and holes csv, read by path\nempty pin = INCOMPLETE" as pins
+    rectangle "<b>Recorded medians</b>\nper-seed median ratios of idea 209's summary\nthe re-score must reproduce them" as rec
+}
+
+package "Stage 2: re-score (CPU, no timing)" {
+    rectangle "<b>Per-path medians</b>\nmedian over the 3 seed models, 27 paths\nfive baselines, two scene sizes" as perpath
+    rectangle "<b>Holes</b>\nwrongly hidden over visible pixels\ntables arm: not recorded" as holes
+}
+
+rectangle "<b>Consistency gate</b>\nre-scored ratios within 0.0001 of idea 209's recorded ones\n30 comparisons, largest difference 0.0000" as gate #DCFCE7
+
+rectangle "<b>Corrected counts (printed only after the gate)</b>\nshared faster than live frustum culling: 24 of 27 (160), 21 of 27 (640)\nagainst winner 168's tables: 20 and 20 of 27" as counts
+
+rectangle "<b>Recorded verdict: PASS (2 of 2 units), NOT a win</b>\nuntimed re-score, full run 2026-11-29\ndeciding number: consistency difference 0.0000 (tolerance 0.0001)\nidea 209's summary printed 0 of 27; the corrected count is 24 of 27 (160 copies)" as verdict #DCFCE7
+
+pins --> rec
+rec --> perpath
+pins --> holes
+perpath --> gate
+holes --> gate
+gate --> counts
+counts --> verdict
+
+@enduml

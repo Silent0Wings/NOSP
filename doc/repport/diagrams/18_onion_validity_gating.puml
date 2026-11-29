@@ -39,7 +39,7 @@ skinparam note {
 
 
 header NOSP Architectural Breakdown // Idea Blueprint
-title Idea 18: Concentric Validity Radius Gating (The Onion Inference Solution)
+title Early concept (not catalog idea 18): Concentric Validity Radius Gating (The Onion Inference Solution)
 footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
 
 ' Layout anchor
@@ -71,7 +71,7 @@ package "1. Architectural Dataflow: Traditional vs NOSP Solution" as Row1 #F8FAF
         N_Infer -right-> N_Test
     }
 
-    rectangle "Comparative Oracle Evaluator\nGain Retention: ρ = (C_SAH - C_held) / (C_SAH - C_opt)\nVerdict: <b>PASS (Operational Inference Layer: Zero-Stall, 82% Skip Rate)</b>" as Comp #FEF08A
+    rectangle "Comparative Oracle Evaluator\nGain Retention: ρ = (C_SAH - C_held) / (C_SAH - C_opt)\nConcept sketch, no recorded verdict" as Comp #FEF08A
     
     T_Test -down-> Comp : baseline cost
     N_Test -down-> Comp : candidate cost
@@ -117,7 +117,7 @@ package "3. Spatial Slicing & Geometric Partitioning" as Row3 #F0FDF4 {
         
         <b>Evaluation Status:</b>
         Gate: rho >= 0.97 with 95% confidence, skip rate >= 70%, 0 ms stall
-        Verdict: <b>PASS (Operational Inference Layer: Zero-Stall, 82% Skip Rate)</b>
+        Concept sketch, no recorded verdict
     end note
 }
 

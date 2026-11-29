@@ -8,11 +8,11 @@ NOSP asks one question: **can knowing where the camera is make a spatial partiti
 
 The main baseline is a default SAH tree (surface area heuristic; leaf 4, depth 48). The C++20 engine builds and counts trees. Each research question is one self-contained experiment, called an **idea**, in its own `playground/NN_name/` folder. An idea declares its pass condition, its **gate**, before any run. Its flow then measures the result and writes a `verdict.json`.
 
-There are 82 ideas so far.
+There are 223 ideas so far (2026-11-29), 36 of them winners.
 
 ## 2. Where things stand
 
-Verdicts of full runs: **16 PASS, 64 FAIL and 1 INCOMPLETE**, and idea 79 is built but not run. See the [ideas index](ideas/README.md).
+Verdicts of full runs (2026-11-29): **86 PASS, 100 FAIL and 19 INCOMPLETE**; 13 ideas are not run and 5 are not implemented. See the [ideas index](ideas/README.md), which is generated and always current.
 
 ### The current lead: idea 75
 
@@ -36,7 +36,7 @@ Verdicts of full runs: **16 PASS, 64 FAIL and 1 INCOMPLETE**, and idea 79 is bui
 
 ### Winners
 
-Frozen records of earlier wins are in [`winning_ideas/`](../winning_ideas/README.md). Its index says how each win stands now. Idea 75 is **not** graduated: the owner's decision (round 16) is to wait for timing and the wider mesh test.
+Frozen records of earlier wins are in [`winning_ideas/`](../winning_ideas/README.md). Its index says how each win stands now. Idea 75 graduated on 2026-11-10, after its timing and the wider mesh test.
 
 ## 3. Read these, in this order
 

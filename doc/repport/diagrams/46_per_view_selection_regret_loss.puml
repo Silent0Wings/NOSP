@@ -107,7 +107,7 @@ package "3. Gate and result" as Row3 #F0FDF4 {
         rectangle "For every seed x split (min 6 units):\nregret / global best <= 0.985\nregret / CE <= 1.0\n(held-out views)" as Gate #86EFAC
     }
 
-    rectangle "<b>Verdict: FAIL (0/6)</b>\nratio vs global best, interleaved seed 1337: 0.96606\nratio vs CE, interleaved seed 1337: 1.00892 > 1\nratio vs CE, cap_holdout seed 1337: 1.00541 > 1" as Result #FCA5A5
+    rectangle "<b>Verdict: FAIL (0/6)</b>\nratio vs global best, interleaved seed 1337: 0.945\nratio vs CE, interleaved seed 1337: 1.0015 > 1\nratio vs CE, cap_holdout seed 1337: 1.0" as Result #FCA5A5
 
     rectangle "Outputs under playground/_output/46_per_view_selection_regret_loss/full/\n06_summary/gate_summary.md, 04_train/, 05_score/, verdict.json" as Outs #BBF7D0
 

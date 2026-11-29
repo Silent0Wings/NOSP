@@ -42,7 +42,7 @@ package "Stages 3 and 4" {
 
 rectangle "<b>Reported, not gated</b>\nnet8 / full8 median 0.993 (third run)\nbelow 1 on 32 of 35 meshes\n4 meshes above the 10 % hole limit" as report #FEF3C7
 
-rectangle "<b>Verdict: INCOMPLETE three times, recorded BLOCKED</b>\nthird run on a quiet machine: 2 of 35 per-mesh A/A controls failed\nunder the strict hole reading the verdict would be FAIL\nowner decision on the hole reading still open" as verdict #FEF3C7
+rectangle "<b>Verdict: INCOMPLETE three times, recorded BLOCKED</b>\nthird run, hardware record INVALID (foreign load): 2 of 35 per-mesh A/A controls failed\nholes are reported only (owner item 113, 2026-11-17)" as verdict #FEF3C7
 
 pins --> build
 build --> inputs

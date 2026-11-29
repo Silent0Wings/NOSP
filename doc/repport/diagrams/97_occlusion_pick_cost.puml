@@ -41,7 +41,7 @@ package "Stages 3 and 4" {
 
 rectangle "<b>Reported, not gated</b>\npick costs about 0.2 microseconds per view\n0.2 % to 1.0 % of the full mesh's draw\nagainst back-face with its pick: 0.48 to 0.69" as report #FEF3C7
 
-rectangle "<b>Recorded verdict: PASS</b>\nfull run 2026-11-13, hardware record VALID\ndeciding number: pooled composite / full GPU draw\n0.414 (CI upper 0.418) at T100k\n0.551 (0.559) at T250k, 0.548 (0.551) at T500k\npooled A/A half-width at most 0.06 %" as verdict #DCFCE7
+rectangle "<b>Recorded verdict: PASS</b>\nfull run 2026-11-13, hardware record VALID\ndeciding number: pooled composite / full GPU draw\n0.414 (CI upper 0.418) at T100k\n0.552 (0.559) at T250k, 0.548 (0.551) at T500k\npooled A/A half-width at most 0.06 %" as verdict #DCFCE7
 
 source --> tool
 tool --> pick

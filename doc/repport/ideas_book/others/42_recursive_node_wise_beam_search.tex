@@ -101,7 +101,7 @@ Beam, k = 3, measured cost & held-out, seed 42 & same model & ONNX, CPU & 0.988 
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-The beam misses 0.98 on all three seeds (\Cref{fig:o42-c1}). Cost: k = 3 traces up to 27 whole trees per view (k = 2: 8), and the gate does not count that tracing. The audit (item 117) found no headroom: the gated arm is already the best of 27 trees by the oracle, and the model has one offset per node.
+The beam misses 0.98 on all three seeds (\Cref{fig:o42-c1}). Cost: k = 3 traces up to 27 whole trees per view (k = 2: 8), and the gate does not count that tracing. The audit (item 117) found no headroom: the gated arm is already the best of 27 trees by the oracle, and the model has one offset per node. The integrity check (2026-11-09) flags a REVIEW: idea 09's greedy tree baseline is nested in the model's choices.
 
 \subsection*{Cost}
 Each view traces up to 27 whole trees at k = 3 (8 at k = 2). Time to run: \notrecorded.

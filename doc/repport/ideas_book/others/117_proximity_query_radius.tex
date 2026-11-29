@@ -1,4 +1,4 @@
-\ideaheader{\detokenize{117_proximity_query_radius}}{Idea 117: Proximity query radius}{\verdictRest}{culling}{inference}{CPU}{speed}{A small network reads each grid cell and predicts how far a proximity search must reach from that cell, so the query visits fewer cells.}
+\ideaheader{\detokenize{117_proximity_query_radius}}{Idea 117: Proximity query radius}{\textcolor{nospRest}{\textbf{INCOMPLETE, recorded BLOCKED}}}{culling}{inference}{CPU}{speed}{A small network reads each grid cell and predicts how far a proximity search must reach from that cell, so the query visits fewer cells.}
 
 \subsection*{Mechanism}
 A uniform grid answers proximity queries by visiting every cell within the search radius. A network predicts, for each cell, how far the search really has to reach. Misses beyond the predicted reach are counted and reported.

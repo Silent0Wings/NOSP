@@ -110,6 +110,7 @@ crytek\_sponza & 0.815 (0.818) & 0.967 (0.971) & 3.5 $\mu$s & 0.206 \% \\
   \item Reported only, by scene type (\Cref{fig:o83-scene}): the library over SAH is lowest on architecture (0.78, three meshes) and highest on lowpoly (0.98). These are not gated.
   \item Swap cost of a library tree is 4.5 to 12.2 $\mu$s per view, about 0.8 \% to 1.2 \% extra per pass, measured on one machine at one ray density.
   \item Single thread, one laptop, traversal only.
+  \item The hardware record marks this timed run INVALID under foreign load (one check read 15.1 \% against an 8 \% limit), while the verdict file still says PASS 4 of 4.
 \end{itemize}
 
 \subsection*{Cost}

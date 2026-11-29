@@ -1,0 +1,70 @@
+\ideaheader{\detokenize{229_scene_shadow_fair_baseline}}{Idea 229: Winner 169's shadow tables against a fair baseline}{\verdictPassNotGraduated}{Culling}{tables}{GPU}{speed}{A check of winner 169: against a fair per-group baseline the table arm is still about 43 to 44 \% faster. It confirms winner 169 and is not graduated.}
+
+\subsection*{Mechanism}
+Winner 169's table arm draws each object with one indirect multi-draw. Its per-group baseline issued one draw call per run of kept groups, so part of the recorded lead could be draw-call overhead of that baseline. I added a fair baseline with the same per-group test and the same kept groups, drawn with one multi-draw per object. The table arm stays as it was. Each frame reads its stored answer on the GPU, and the host makes a small decision.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 10mm]
+  \node[nosp/data] (in) {sun and scene\\(3 suns, 3 sizes)};
+  \node[nosp/cpu, right=of in] (base) {fair baseline: per-group test\\on the host};
+  \node[nosp/gpu, right=of base] (md) {one multi-draw\\per object};
+  \node[nosp/gpu, below=of md] (tab) {table arm: stored answer\\read on the GPU};
+  \draw[nosp/arrow] (in) -- (base); \draw[nosp/arrow] (base) -- (md); \draw[nosp/arrow] (in) |- (tab);
+\end{tikzpicture}
+\caption{229 at run time: the fair baseline and the table arm are timed in the same frame. The table arm's stored answer is read on the GPU.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} the repository has no picture of this idea. The figure above shows the steps, not measured values.
+
+\subsection*{Model}
+No model is trained. The nine sun tables are winner 169's, read from its output folder and checked against their pins. No inference is run: the tables are stored answers.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {table arm and two baselines\\plus an A/A twin};
+  \node[nosp/data, right=of a] (b) {3 scene sizes (S10, S40, S160)\\3 seeded suns, timed};
+  \node[nosp/cpu, right=of b] (c) {median and 95 \% upper end\\of each ratio};
+  \node[nosp/gate, right=of c] (g) {gate};
+  \node[nosp/pass, above right=4mm and 6mm of g] (p) {PASS};
+  \node[nosp/fail, below right=4mm and 6mm of g] (q) {FAIL};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
+  \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
+\end{tikzpicture}
+\caption{229 gate: the table arm must be below both baselines at every size, and the A/A control must be within 1.5 \%.}
+\end{figure}
+
+The gate, as recorded: the table arm t\_sun passes when, at every scene size (S10, S40, S160) and for the worst of the three seeded suns, its shadow-pass time is below the fair baseline grp\_frustum\_tuned\_md and below shadow\_all, with the median ratio below 1 and the 95 \% upper end below 1 against each. The A/A control must be within 1.5 \%.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lllll@{}}\toprule
+Scene & t\_sun against the fair baseline (median, upper end) & t\_sun against drawing all casters (median, upper end) & A/A control, median \\\midrule
+S10 & 0.5641 (0.5661) & 0.7142 (0.7180) & 1.0025 \\
+S40 & 0.5717 (0.5754) & 0.7303 (0.7317) & 1.0020 \\
+S160 & 0.5620 (0.5648) & 0.7315 (0.7324) & 0.9966 \\
+\bottomrule\end{tabular}
+\caption{229, the table arm against the fair baseline and against drawing all casters, worst of three seeded suns. A ratio below 1 means the table arm is faster.}
+\end{table}
+
+The table arm is 43 to 44 \% faster than the fair baseline and 27 to 29 \% faster than drawing all casters. The A/A control half-widths are 0.0043 to 0.0044, within the limits. The fair baseline did not change the picture: against the old per-group baseline it is 1.0000, 0.9981 and 1.0003. So one multi-draw per object does not make the per-group baseline faster, and winner 169's recorded lead (0.5667 and 0.5802) was not draw-call overhead.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item A check, not a new winner. A PASS confirms winner 169 against the fair baseline. The idea is not graduated.
+  \item One far sun, one scene, and three sizes were timed.
+  \item The camera pass is not timed. A GPU-side culled multi-draw baseline is not built.
+  \item Wrongly dropped casters are reported only, never a criterion.
+\end{itemize}
+
+\subsection*{Cost}
+The full run took 8.4 minutes: 7.3 minutes of timing and 1.0 minute of tool checks. Per frame, the fair baseline takes 390, 1596 and 6707 microseconds at S10, S40 and S160. Of that, the GPU pass is 77 to 78 \% and the host decision 22 to 23 \%. The table arm takes 216, 904 and 3743 microseconds, and its GPU pass is 99.8 \% of that. The baseline loses on two parts: its per-group test on the host, and a GPU pass no smaller than drawing everything, since a sun that covers the scene keeps every group.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 229: gate note with the full run result, limits and run time}
+  \src{playground/229\_scene\_shadow\_fair\_baseline/README.md}{the gate, the fair baseline and what the folder does not do}
+  \src{playground/\_output/229\_scene\_shadow\_fair\_baseline/full/verdict.json}{verdict PASS, 3 of 3 scene sizes}
+  \src{playground/\_output/229\_scene\_shadow\_fair\_baseline/full/07\_summary/gate\_summary.md}{ratios, A/A control, time by part per size}
+  \src{playground/\_output/229\_scene\_shadow\_fair\_baseline/full/breakdown.json}{time share per arm}
+\end{itemize}

@@ -1,4 +1,4 @@
-\ideaheader{178\string_path\string_swap\string_recheck}{Idea 178: Path swap re-check with measured swap cost}{\verdictNotRun}{path}{measurement}{GPU upload timed only}{none}{Idea 26 said no with a swap price that was chosen, not measured. This re-check measures the real price on a big mesh before any verdict. It is built, not run.}
+\ideaheader{178\string_path\string_swap\string_recheck}{Idea 178: Path swap re-check with measured swap cost}{\verdictFail}{path}{measurement}{GPU upload timed only}{none}{Idea 26 said no with a swap price that was chosen, not measured. This re-check measures the real price on a big mesh. The full run gave FAIL, 0 of 6 cells, and the owner closed the idea for good.}
 
 \subsection*{Mechanism}
 Idea 26 moved the tree used for a camera path from one tree to another along the path. It answered "no" from one bunny run. The swap price in that run was chosen, not measured. This idea measures the price. A new tool times the ray work of each tree on each path segment. It also times the load of a tree, warm and cold, and the upload of its buffers to the GPU. The oracle from idea 26 then picks the best schedule of trees, first at no swap cost and then at the measured cost.
@@ -15,7 +15,7 @@ Idea 26 moved the tree used for a camera path from one tree to another along the
 \end{figure}
 
 \subsection*{Visual}
-\textbf{Schematic:} no picture of this idea exists in the repository, because the runs have not been made.
+\textbf{Schematic:} no picture of this idea exists in the repository, because it measures time only.
 
 \subsection*{Model}
 No model is trained and nothing is inferred. The trees are built by idea 26's builder. The tree builds, ray traces and the oracle run on the CPU. The GPU is used only to time a buffer upload. The mesh for the claim is dragon\_res1 (871,414 triangles). The bunny is a control only.
@@ -49,22 +49,23 @@ The gate, as recorded: CLOSE for good if the free-swap gain is under 2 \% on eve
 
 \subsection*{Results against the baselines}
 \begin{table}[H]\centering\small
-\caption{178 against its baselines. No full run exists, so no number for this idea is on record. The only result on record is a quick wiring run, which ended INCOMPLETE.}
+\caption{178 against its baselines. Full run 2026-11-29 on dragon\_res1, six cells (paths). Gains are the oracle schedule's cost against the baseline, free swaps.}
 \begin{tabularx}{\linewidth}{@{}lXXX@{}}\toprule
 Arm & Meshes & Training & Result \\\midrule
-Oracle at no swap cost (free-swap gain) & dragon\_res1 & none & \notrecorded \\
-Oracle at the measured swap cost & dragon\_res1 & none & \notrecorded \\
-Whole-path tree (baseline) & dragon\_res1 & none & \notrecorded \\
-Best single tree (baseline) & dragon\_res1 & none & \notrecorded \\
-Bunny control against idea 26's record & bunny & none & \notrecorded \\
+Oracle at no swap cost (free-swap gain) against the whole-path tree & dragon\_res1 & none & $-5.5$ to $-23.5$ \% on every cell (negative) \\
+Oracle at the measured swap cost & dragon\_res1 & none & no priced gain computed (the free gain is already negative) \\
+Whole-path tree (baseline) & dragon\_res1 & none & baseline \\
+Free-swap gain against the best single tree & dragon\_res1 & none & $+3.3$ to $+19.1$ \% \\
+Bunny control against idea 26's record & bunny & none & 1.72 \% same path, 0.90 \% perturbed \\
 \bottomrule\end{tabularx}
 \end{table}
 
-For reference only, idea 26's own control numbers are on record in the README: 1.72 \% gain on the same path and 0.90 \% on perturbed paths, both with a chosen swap price. The new re-check has not confirmed them.
+For reference only, idea 26's own control numbers are on record in the README: 1.72 \% gain on the same path and 0.90 \% on perturbed paths, both with a chosen swap price. The re-check reproduced them with the same numbers.
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item Not run. Status: built with 76 small tests; no full run and no verdict. The quick run ended INCOMPLETE and is wiring only.
+  \item Full run 2026-11-29: FAIL, 0 of 6 cells. The rule's close line alone gives CLOSE, but its guard keeps the result at rest: the ms per cost unit fit has an error of 18.9 \% (limit 10 \%), and the traced upper limit on the great circle is 5.67 \%. The owner closed the idea for good (decision 390).
+  \item The sweep timing is not clean: the owner sent messages during that run. The decision does not rest on it.
   \item The oracle is an upper limit on its own segment grid. A close is safe; an open is not yet a win.
   \item At most five trees per bucket (the tool's limit). More trees might gain more; not tested.
   \item Ideas 26 and 53 are not changed. Idea 53 inherited idea 26's FAIL.
@@ -73,11 +74,12 @@ For reference only, idea 26's own control numbers are on record in the README: 1
 \end{itemize}
 
 \subsection*{Cost}
-The quick run is estimated at about 4 minutes. The full run is estimated at about 4 to 7 hours (about 1.5 to 3 hours if the free-swap gain is under 1 \% everywhere). The runs wait for the owner's OK, so no time is recorded. The stages that time the machine need a quiet machine. Inference cost: \notrecorded, since no network is used.
+The quick run is estimated at about 4 minutes. The full run is estimated at about 4 to 7 hours (about 1.5 to 3 hours if the free-swap gain is under 1 \% everywhere). The full run took 35.6 minutes. The stages that time the machine need a quiet machine. Inference cost: \notrecorded, since no network is used.
 
 \subsection*{Sources}
 \begin{itemize}[nosep]
-  \src{doc/ideas/catalog.json}{entry 178: decision rule, status BUILT, NOT RUN, 76 small tests}
+  \src{doc/ideas/catalog.json}{entry 178: decision rule; full run FAIL, closed for good (decision 390)}
+  \src{playground/\_output/178\_path\_swap\_recheck/full/verdict.json}{full run 2026-11-29: FAIL, 0 of 6 cells}
   \src{playground/178\_path\_swap\_recheck/README.md}{question, flow, quick and full runs, estimates, limits, deviations}
   \src{playground/178\_path\_swap\_recheck/configs/gate.yaml}{the decision rule and its criteria}
   \src{playground/178\_path\_swap\_recheck/configs/recheck.json}{recheck settings}

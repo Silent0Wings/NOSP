@@ -1,4 +1,4 @@
-\ideaheader{\detokenize{105_occlusion_streaming_prefetch}}{Idea 105: Occlusion streaming prefetch}{\verdictRest}{culling}{inference}{\notrecorded}{speed}{A network reads the camera position and motion and loads the scene nodes it predicts will be needed soon, before they come into view.}
+\ideaheader{\detokenize{105_occlusion_streaming_prefetch}}{Idea 105: Occlusion streaming prefetch}{\textcolor{nospRest}{\textbf{INCOMPLETE, recorded BLOCKED}}}{culling}{inference}{\notrecorded}{speed}{A network reads the camera position and motion and loads the scene nodes it predicts will be needed soon, before they come into view.}
 
 \subsection*{Mechanism}
 A scene larger than GPU memory keeps only some nodes resident. From camera position and motion, the network predicts which nodes the next frames need, and they are loaded ahead so that frames do not stall on uploads.

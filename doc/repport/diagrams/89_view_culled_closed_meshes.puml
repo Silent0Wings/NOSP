@@ -43,7 +43,7 @@ package "Stages 3 and 4" {
 
 rectangle "<b>Reported, not gated</b>\npanel figures of idea 72's meshes\nthe Objaverse panel has two stand-in members" as report #FEF3C7
 
-rectangle "<b>Verdict: FAIL 24/35</b>\nnetwork arm beats SAH on 34 of 35 (median 0.961)\nbeats exact back-face culling by only 1.7 % at the median\n11 meshes fail, mostly large interiors and small meshes over the hole limit" as verdict #FEE2E2
+rectangle "<b>Verdict: FAIL 24/35</b>\nnetwork arm beats SAH on 34 of 35 (median 0.961)\nbeats exact back-face culling by only 1.7 % at the median\n11 meshes fail, mostly large interiors and small meshes over the hole limit\nhardware record INVALID (foreign load, PREFLIGHT FAIL)" as verdict #FEE2E2
 
 pool --> closed
 closed --> pins

@@ -60,7 +60,7 @@ package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
     rectangle "<b>Verdict: PASS</b>\n9/11 units; G1 8 of 10 applicable Ok\n(needs 7); G2 report with VDI" as V #FEF08A
 
     package "Baseline (pale red)" as Base #FEE2E2 {
-        rectangle "Single global best entrant\nuniform-grid at backend cell size\n(mean 55004, ratio 0.951 vs flatbvh-sah)" as Glob #FECACA
+        rectangle "Single global best entrant\ntinybvh\n(mean 54466, ratio 0.941 vs flatbvh-sah)" as Glob #FECACA
     }
 
     In -right-> S1 : pose list
@@ -101,7 +101,7 @@ package "3. Gate and result" as Row3 #F0FDF4 {
         rectangle "G1: at least 7 of the 10 applicable entrants\nhave status Ok in structures.nospstruct\nG2: report written with a finite VDI\nVDI is a finding, not a pass/fail" as GateText #86EFAC
     }
 
-    rectangle "Measured (verdict.json)\n6000 views (1000 x 6 shells)\n8 of 10 applicable entrants Ok\nVDI 0.4962: winner differs on 49.6 %\nper-view oracle vs global best: 4.369 %" as Res #4ADE80
+    rectangle "Measured (verdict.json)\n6000 views (1000 x 6 shells)\n8 of 10 applicable entrants Ok\nVDI 0.3955: winner differs on 39.55 %\nper-view oracle vs global best: 5.693 %" as Res #4ADE80
 
     rectangle "<b>PASS (exit 0)</b>\nat least 7 applicable entrant Ok and\nreport with VDI present" as Verd #FEF08A
 

@@ -1,0 +1,77 @@
+\ideaheader{\detokenize{228_many_copies_summary_fixes}}{Idea 228: The summary fixes for idea 209 (an untimed re-score)}{\verdictPassNotGraduated}{Culling}{measurement}{CPU}{none}{A re-score of idea 209's recorded rows, not a win: it prints the per-path counts that idea 209's summary got wrong (it printed 0 of 27 against live culling).}
+
+\subsection*{Mechanism}
+Idea 209's summary printed 0 of 27 paths against live culling, because its table looked up an arm named live while the recorded rows name it live\_frustum. I re-score the recorded timing rows of idea 209, read by path, and print the counts again. Before anything is printed, the re-score must reproduce idea 209's recorded per-seed medians. Nothing is timed.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 10mm]
+  \node[nosp/data] (in) {recorded rows of idea 209\\(timing csv, holes csv)};
+  \node[nosp/cpu, right=of in] (re) {re-score by path\\(median over 3 seeds)};
+  \node[nosp/gate, right=of re] (ck) {reproduces the\\recorded medians?};
+  \node[nosp/cpu, right=of ck] (out) {corrected counts\\(printed only if ck passes)};
+  \draw[nosp/arrow] (in) -- (re); \draw[nosp/arrow] (re) -- (ck); \draw[nosp/arrow] (ck) -- (out);
+\end{tikzpicture}
+\caption{228 at run time: a re-score on the CPU. No frame is drawn and nothing is timed.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} the repository has no picture of this idea. The figure above shows the steps, not measured values.
+
+\subsection*{Model}
+No model is trained and no network is run. The input is idea 209's recorded raw rows, read by path and pinned.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {idea 209's rows\\two scene sizes, 27 paths};
+  \node[nosp/cpu, right=of a] (b) {re-scored ratios\\30 comparisons};
+  \node[nosp/gate, right=of b] (g) {difference within\\0.0001?};
+  \node[nosp/pass, above right=4mm and 6mm of g] (p) {PASS: re-score reproduces 209};
+  \node[nosp/fail, below right=4mm and 6mm of g] (q) {INCOMPLETE: lists the\\first differing rows};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (g);
+  \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
+\end{tikzpicture}
+\caption{228 gate: the gate is a consistency check. A PASS does not mean a win.}
+\end{figure}
+
+The gate, as recorded: on every scene size (S160 and S640, two units), the re-scored median ratios reproduce idea 209's recorded ones within 0.0001. A PASS is a consistency line, not a win.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}llrrl@{}}\toprule
+Scene & Against (idea 209's arm name) & Paths won (re-scored) & Paths & Idea 209's printed count \\\midrule
+160 copies & drawing every copy whole & 26 & 27 & 26 of 27 \\
+160 copies & live frustum culling & 24 & 27 & 0 of 27 \\
+160 copies & live culling with depth pyramid & 25 & 27 & not printed \\
+160 copies & a cache per copy & 11 & 27 & 11 of 27 \\
+160 copies & winner 168's tables & 20 & 27 & not printed (README by hand: 21) \\
+640 copies & drawing every copy whole & 25 & 27 & 25 of 27 \\
+640 copies & live frustum culling & 21 & 27 & 0 of 27 \\
+640 copies & live culling with depth pyramid & 21 & 27 & not printed \\
+640 copies & a cache per copy & 9 & 27 & 9 of 27 \\
+640 copies & winner 168's tables & 20 & 27 & not printed (README by hand: 20) \\
+\bottomrule\end{tabular}
+\caption{228: the shared cache's per-path win counts, re-scored from idea 209's recorded rows. A path counts when all three seed models have it.}
+\end{table}
+
+The re-score reproduces idea 209's recorded per-seed median ratios exactly: 30 comparisons, largest difference 0.0000. Against live frustum culling the shared cache is faster on 24 of 27 paths at 160 copies and on 21 of 27 at 640 copies. Against winner 168's tables it is faster on 20 of 27 paths at both sizes. Idea 209's README counted 21 at 160 copies by hand, and one path differs.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item Not a win. A PASS means only that the re-score reproduces idea 209's recorded medians. Nothing is timed, trained or re-run here, and no gate of idea 209 is changed.
+  \item The hole count of the tables arm is not recorded. Idea 209's holes files hold no rows for that arm, so it is not reported here.
+  \item The mixed scene is not re-scored here. Its defect was closed by winner 213.
+  \item Only the recorded runs: 27 paths and three seed models per scene size, single-mesh scenes of \texttt{T100k\_1}.
+  \item The shared cache is not faster than live frustum culling on every path. At 160 copies it is not faster on three paths, and at 640 copies on six paths.
+\end{itemize}
+
+\subsection*{Cost}
+The run took 2 minutes, as recorded in the idea's README. Its stages were source reading and the re-score, both well under one second each in the summary file. Nothing was timed, so there is no frame time to compare.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 228: one line, abstract and gate note with the corrected counts}
+  \src{playground/228\_many\_copies\_summary\_fixes/README.md}{the defects, the consistency gate, the counts and the run time}
+  \src{playground/\_output/228\_many\_copies\_summary\_fixes/full/verdict.json}{verdict PASS, 2 of 2 scene sizes}
+  \src{playground/\_output/228\_many\_copies\_summary\_fixes/full/04\_summary/summary.md}{corrected win counts, consistency rows, holes, paths where shared is not faster}
+  \src{playground/\_output/209\_many\_copies\_shared\_cache\_timed/full/09\_summary/summary.md}{the summary that printed 0 of 27}
+\end{itemize}

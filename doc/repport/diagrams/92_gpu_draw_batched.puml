@@ -43,7 +43,7 @@ package "Stages 3 and 4" {
 
 rectangle "<b>Reported, not gated</b>\nnetwork / back-face median 0.986 (worst seed)\nbelow 1 on 32 of 35 meshes\nCI upper below 1 on 25 of 35" as report #FEF3C7
 
-rectangle "<b>Recorded verdict: INCOMPLETE (BLOCKED)</b>\nfull run 2026-11-11, three times in all\ndeciding number: the A/A control failed\non 3 tiny lowpoly meshes (one in every run)" as verdict #FEF3C7
+rectangle "<b>Recorded verdict: INCOMPLETE (BLOCKED)</b>\nfull run 2026-11-11, three times in all, all three hardware records INVALID (foreign load)\ndeciding number: the A/A control failed\non 3 tiny lowpoly meshes (one in every run)" as verdict #FEF3C7
 
 pins --> build
 build --> inputs

@@ -37,7 +37,7 @@ Stop and report when the three questions are answered, or when one is blocked on
 
 ## 2. Where things stand
 
-**Overall verdict.** Idea 75 is a real, repeatable speed gain over a default SAH tree, largest on buildings and cluttered scenes. It is not graduated (owner, round 20), and is not yet practical.
+**Overall verdict.** Idea 75 is a real, repeatable speed gain over a default SAH tree, largest on buildings and cluttered scenes. It is not graduated (owner, round 20), and is not yet practical. (Later note: idea 75 graduated on 2026-11-10.)
 
 | Idea | What it tested | Verdict | Key result |
 |---|---|---|---|

@@ -1,4 +1,4 @@
-\ideaheader{\detokenize{113_mip_residency_prefetch}}{Idea 113: Mip residency prefetch}{\verdictRest}{culling}{inference}{\notrecorded}{speed}{A network reads the camera path and says which texture mips the next view will need, so they are uploaded before that view is drawn, within the same byte budget.}
+\ideaheader{\detokenize{113_mip_residency_prefetch}}{Idea 113: Mip residency prefetch}{\textcolor{nospRest}{\textbf{INCOMPLETE, recorded BLOCKED}}}{culling}{inference}{\notrecorded}{speed}{A network reads the camera path and says which texture mips the next view will need, so they are uploaded before that view is drawn, within the same byte budget.}
 
 \subsection*{Mechanism}
 A texture's mip levels are kept in video memory and the rest are streamed. A network reads the camera path and predicts the mips the next view needs. Those are uploaded ahead, under the same byte budget.

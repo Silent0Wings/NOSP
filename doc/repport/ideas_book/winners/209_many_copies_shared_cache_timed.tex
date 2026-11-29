@@ -40,7 +40,7 @@ Each copy of the mesh is kept or dropped by a test on the camera. A kept copy fi
 \end{figure}
 
 \subsection*{Visual}
-There is no picture of this idea in the repository's diagram folder, and its frozen winner folder holds no picture file. So the figure above is a schematic. It shows the steps, not measured values. The measured frame times are in \Cref{tab:w209-2}.
+A stand-alone diagram of this idea is in the repository's diagram folder, and its frozen winner folder holds no picture file. So the figure above is a schematic. It shows the steps, not measured values. The measured frame times are in \Cref{tab:w209-2}.
 
 \subsection*{Model}
 The model is idea \idearef{149}'s visibility network, retrained for each seed on the GPU. Its configuration is a small network with hidden layers of 24 and 16 units and an embedding of 8, trained for 12 epochs with a learning rate of 0.003 and 32 poses per step (idea \idearef{149}'s configuration). This idea trains it on 1024 poses, for distances from 1.6 to 16 units. Idea \idearef{149} trained for 1.6 to 9.5 units, so the range was extended. Three model seeds are used: 1337, 2024 and 7. No model is trained at run time. The network is trained once per seed, before the timed run.
@@ -101,7 +101,7 @@ Shared cache, cold pass (no priming, \texttt{full/09\_summary/summary.md}) & 340
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item \textbf{The median is the win, not every path.} Against live frustum culling, the shared cache is faster on 24 of 27 paths at 160 copies and on 21 of 27 at 640. Against winner \idearef{168}'s tables, it is faster on 21 and 20 of 27 (item 313, recounted from the raw timing files). On the worst paths it is slower by up to 140 \% (160 copies) and 400 \% (640 copies) more frame time. The losing paths are against live culling (six paths at 640 copies). From decision item 315 the cause is the network call stalling the frame (about 10 to 13 ms per such frame at 640 copies), not cache misses. On fast camera paths, sharing the cache does help against a cache per copy.
+  \item \textbf{The median is the win, not every path.} Against live frustum culling, the shared cache is faster on 24 of 27 paths at 160 copies and on 21 of 27 at 640. Against winner \idearef{168}'s tables, it is faster on 21 and 20 of 27 by hand (item 313, recounted from the raw timing files); after the re-score of idea \idearef{228} it is 20 and 20 of 27. On the worst paths it is slower by up to 140 \% (160 copies) and 400 \% (640 copies) more frame time. The losing paths are against live culling (six paths at 640 copies). From decision item 315 the cause is the network call stalling the frame (about 10 to 13 ms per such frame at 640 copies), not cache misses. On fast camera paths, sharing the cache does help against a cache per copy.
   \item \textbf{Sharing adds nothing over one cache per copy.} The ratios are 1.003 and 1.010. The gain is the cache, not the sharing (item 314).
   \item \textbf{One mesh, one scene type.} The gated scenes are single-mesh scenes of \texttt{T100k\_1}. The mixed scene (\texttt{S160\_mixed}) was run but is not gated. In it, the tool's frame count differs from the Python replay on 173 frames (catalog note).
   \item \textbf{Cold start is slower.} At 640 copies the cold pass is 1092 microseconds against 582 when primed. Priming with 64 frames is my addition to the plan's method. The cold figure is reported.

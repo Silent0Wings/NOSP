@@ -1,4 +1,4 @@
-\ideaheader{\detokenize{72_baseline_panel}}{Idea 72: Baseline panel of partitioners}{\verdictRest}{gradient}{measurement}{CPU}{none (measurement)}{Counts a panel of partitioners on the same views and rays, so later gates can compare against more than one SAH tree.}
+\ideaheader{\detokenize{72_baseline_panel}}{Idea 72: Baseline panel of partitioners}{\textcolor{nospRest}{\textbf{PASS 9 of 9, not graduated}}}{gradient}{measurement}{CPU}{none (measurement)}{Counts a panel of partitioners on the same views and rays, so later gates can compare against more than one SAH tree.}
 
 \subsection*{Mechanism}
 Poses and rays are generated once per mesh. Each partitioner in the panel builds its tree, and the counted cost of every view is recorded. The default SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} tree is counted as a check: its cost must match the dataset's recorded cost. No ray is timed.
@@ -99,7 +99,7 @@ crytek\_sponza & 262000 & uniform-grid & 0.472490 & pass \\
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-\textbf{Verdict word: AT REST.} The flow says PASS 9/9. This is a measurement check, not a method, so it is not graduated. No macro exists for a passing measurement, so I use the at-rest tag.
+\textbf{Verdict word: PASS 9 of 9, not graduated.} The flow says PASS 9/9. This is a measurement check, not a method, so it is not graduated.
 \begin{itemize}[nosep]
   \item Counted cost only. No member is timed (the timing tool has no mesh option). Ratios are not speed.
   \item Rungholt was skipped: projected time 117178 s against the 7200 s limit.

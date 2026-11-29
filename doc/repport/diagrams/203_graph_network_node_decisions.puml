@@ -41,7 +41,7 @@ package "Stage 3: bound on time" {
 
 rectangle "<b>Gate</b>\nno gate declared in code\nthe plan's condition is read by the owner" as gate #DCFCE7
 
-rectangle "<b>Recorded verdict: closed unbuilt (first count); recount decides the owner's pick</b>\nfirst count: a perfect picker avoids 35 % of rebuilt nodes at a tree no worse\nrecount, medians: 46.6 % short motion, 76.9 % drift, 68.0 % growing\nupdate time saved, bound: 6.9 % short, 23.2 % drift, 5.9 % growing\nowner's pick (decision 340): graph network for drifting motion only" as verdict #FEF3C7
+rectangle "<b>Recorded verdict: not built yet; owner's pick is the drift network</b>\nfirst count: a perfect picker avoids 35 % of rebuilt nodes at a tree no worse\nrecount, medians: 46.6 % short motion, 76.9 % drift, 68.0 % growing\nupdate time saved, bound: 6.9 % short, 23.2 % drift, 5.9 % growing\nowner's pick (decision 340): graph network for drifting motion only" as verdict #FEF3C7
 
 cond --> replay
 replay --> first

@@ -1,0 +1,56 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 229: Winner 169's Shadow Tables Against a Fair Baseline
+
+package "Stage 1: pins and tables" {
+    rectangle "<b>Pins</b>\nnine sun tables of winner 169, read by path\nchecked against their pins\nempty pin = INCOMPLETE" as pins
+    rectangle "<b>Tool checks</b>\nself-check, 0 differing texels at every size\n0 differing drawn flags between the per-group arms" as checks
+}
+
+package "Stage 2: timed arms (GPU, one frame each)" {
+    rectangle "<b>Table arm t_sun</b>\nstored answer read on the GPU\nhost decision about 0.5 to 5.6 us" as tsun
+    rectangle "<b>Fair baseline grp_frustum_tuned_md</b>\nsame per-group test, one multi-draw per object" as fair
+    rectangle "<b>Other baselines and A/A</b>\nshadow_all (every caster whole)\ngrp_frustum_tuned (old, reported only)\nA/A twin of the fair baseline" as others
+}
+
+package "Stage 3: score" {
+    rectangle "<b>Ratios</b>\nmedian and 95 % upper end, at S10, S40, S160\nworst of three seeded suns" as score
+}
+
+rectangle "<b>Gate (plan section 3, decision 384)</b>\nt_sun below the fair baseline and below shadow_all\nmedian and upper end below 1 at every size\nA/A control within 1.5 %" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: PASS (3 of 3 units), a check, NOT graduated</b>\nfixed sun, worst of three suns, median ratio against the fair baseline\nS10 0.5641, S40 0.5717, S160 0.5620 (43 to 44 % faster)\nconfirms winner 169 against the fair baseline" as verdict #DCFCE7
+
+pins --> tsun
+pins --> fair
+checks --> tsun
+tsun --> score
+fair --> score
+others --> score
+score --> gate
+gate --> verdict
+
+@enduml

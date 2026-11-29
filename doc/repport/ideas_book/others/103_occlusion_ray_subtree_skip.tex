@@ -1,4 +1,4 @@
-\ideaheader{\detokenize{103_occlusion_ray_subtree_skip}}{Idea 103: Ray tracing with subtree skip}{\verdictRest}{culling}{inference}{\notrecorded}{speed}{A network reads the camera position and disables the BVH subtrees that camera rays never reach; the ray walk then skips them.}
+\ideaheader{\detokenize{103_occlusion_ray_subtree_skip}}{Idea 103: Ray tracing with subtree skip}{\textcolor{nospRest}{\textbf{INCOMPLETE, recorded BLOCKED}}}{culling}{inference}{\notrecorded}{speed}{A network reads the camera position and disables the BVH subtrees that camera rays never reach; the ray walk then skips them.}
 
 \subsection*{Mechanism}
 A primary ray walks a fixed BVH from the root. The network turns off subtrees that rays from one camera region never enter, so the walk skips them. No tree is rebuilt.

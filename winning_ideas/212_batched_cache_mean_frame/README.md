@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 211 tied idea 209 on the median frame but removed its slow frames. This variant uses the same method (a frame's cache misses answered by one batched GPU call) on new camera paths, with a gate fixed before the run on mean frame time and the worst path, and measures wrongly hidden pixels for the batch arm.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **PASS** (2/2 units, full run 2026-11-27).
 
 **Integrity check (2026-11-09):** not checked
 
