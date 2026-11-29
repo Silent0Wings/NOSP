@@ -8,10 +8,10 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 220,
+  "ideas": 221,
   "roots": 51,
-  "variant_edges": 203,
-  "builds_on_edges": 139
+  "variant_edges": 204,
+  "builds_on_edges": 143
  },
  "roots": [
   "01_axis_split_model1",
@@ -4996,6 +4996,33 @@
    "backlog": [
     "idea-225-reject-poor-rebuilds"
    ],
+   "children": [
+    "227_keep_better_known_bad"
+   ]
+  },
+  {
+   "id": "227_keep_better_known_bad",
+   "number": 227,
+   "family": "culling",
+   "summary": "Idea 226's keep-better rule replayed, untimed, on the draws where the drift picker broke the tree limit. Idea 226 passed its gate on three fresh draws, but on those draws the plain picker also held every leg, so the run did not show the rule fixes the fault it was built for.",
+   "parent": "226_drift_picker_keep_better",
+   "parent_source": "one_line",
+   "parents": [
+    "226_drift_picker_keep_better"
+   ],
+   "builds_on": [
+    "224_drift_picker_guarded",
+    "217_drift_node_picker",
+    "221_drift_picker_cautious",
+    "225_drift_picker_confirm"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_227_keep_better_known_bad.md"
+   ],
+   "backlog": [
+    "idea-226-known-bad-replay"
+   ],
    "children": []
   }
  ],
@@ -6708,6 +6735,31 @@
   {
    "from": "225_drift_picker_confirm",
    "to": "226_drift_picker_keep_better",
+   "kind": "builds_on"
+  },
+  {
+   "from": "226_drift_picker_keep_better",
+   "to": "227_keep_better_known_bad",
+   "kind": "variant"
+  },
+  {
+   "from": "224_drift_picker_guarded",
+   "to": "227_keep_better_known_bad",
+   "kind": "builds_on"
+  },
+  {
+   "from": "217_drift_node_picker",
+   "to": "227_keep_better_known_bad",
+   "kind": "builds_on"
+  },
+  {
+   "from": "221_drift_picker_cautious",
+   "to": "227_keep_better_known_bad",
+   "kind": "builds_on"
+  },
+  {
+   "from": "225_drift_picker_confirm",
+   "to": "227_keep_better_known_bad",
    "kind": "builds_on"
   }
  ],
