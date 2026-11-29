@@ -1,0 +1,189 @@
+{
+  "idea": "226_drift_picker_keep_better",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "Idea 226 (decision 373): the drift picker keeps the old subtree when its rebuild comes out worse. Gate C with four legs (decision 358), as in ideas 221, 224 and 225, on three NEW draws of 12 fresh held meshes each (new mesh seeds, new held path ids), timed as idea 225 timed its draws, with features, inference and the keep-better reads, copies and rejected builds inside the number, the picker with keep-better, worst of the three timed seed models within a draw: on every draw of the 3 draws, every leg must hold. Legs: (1) faster_than_growth: the picker's time over the growth rule's (growth:2.5) has median below 1 over the draw's 12 meshes and its 95 % range upper end below 1; (2) below_engine_time: median over the draw's meshes below 1 against the engine rule; (3) tree_within_tolerance: the tree cost (SAH sum over the 400 frames) of the picker against the growth rule has median over the draw's meshes at most 1.0 % worse and no mesh more than 3.0 % worse; (4) aa_control_ok: the engine rule timed twice has ratio within 1.5 % of 1 and half-width at most 1.5 %. A failed A/A control on any draw ends the run INCOMPLETE. The same picker without keep-better and with idea 224's retry net get the same four legs per draw, reported beside the gate and never deciding.",
+  "passed": 3,
+  "total": 3,
+  "key_metrics": {
+    "drawA_time_vs_growth_med": 0.935368951,
+    "drawA_time_vs_growth_hi": 0.955341184,
+    "drawA_time_vs_engine_med": 0.668331778,
+    "drawA_tree_vs_growth_med_pct": -3.769957765,
+    "drawA_tree_vs_growth_max_mesh_pct": -1.515140397,
+    "drawA_aa_ratio": 0.997396835,
+    "drawA_aa_half_width": 0.008549117,
+    "drawB_time_vs_growth_med": 0.945676406,
+    "drawB_time_vs_growth_hi": 0.965299369,
+    "drawB_time_vs_engine_med": 0.683063182,
+    "drawB_tree_vs_growth_med_pct": -4.318922915,
+    "drawB_tree_vs_growth_max_mesh_pct": -0.861784056,
+    "drawB_aa_ratio": 0.9974816,
+    "drawB_aa_half_width": 0.009439872,
+    "drawC_time_vs_growth_med": 0.941293033,
+    "drawC_time_vs_growth_hi": 0.960035747,
+    "drawC_time_vs_engine_med": 0.680537408,
+    "drawC_tree_vs_growth_med_pct": -5.91763164,
+    "drawC_tree_vs_growth_max_mesh_pct": 0.585296038,
+    "drawC_aa_ratio": 0.998876267,
+    "drawC_aa_half_width": 0.007928147
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "07_summary/summary.md",
+  "detail": "every draw must satisfy faster_than_growth == 1 and below_engine_time == 1 and tree_within_tolerance == 1 and aa_control_ok == 1: 3/3 pass; Gate C with four legs (decision 358), unchanged from ideas 221, 224 and 225, on every one of three new draws of 12 fresh held meshes; the gated arm is idea 217's picker (mlp_ratio_h8_k0 at 0.4055) with keep-better, a rule with no parameter; nothing is trained or picked here.",
+  "finished_utc": "2026-11-29T01:07:45+00:00",
+  "provenance": {
+    "flow_sha256": "e1b5d90b12289e200d7de2fc612c1dce40d8207e4b458d9409e294539e3e4193",
+    "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "e2e2c6c4d83ea42b175d524a5de9fe5af2ce5eafd012f114c9e115cb8b347474",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "gpu_train.py",
+      "import_scan.py",
+      "pipeline.py",
+      "power_guard.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "c26f701f28da54ac70c2b4411a5c071f3ecda279",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+        "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+        "stage": "meshes"
+      },
+      {
+        "path": "build-variants/x226/bin/nosp_x226_drift_picker.exe",
+        "sha256": "934337c0d2a19cb3023e185fd416e656394b4eff0a7c457ddabfb92f86364f43",
+        "stage": "inference"
+      },
+      {
+        "path": "build-variants/x226/bin/nosp_x226_drift_picker.exe",
+        "sha256": "934337c0d2a19cb3023e185fd416e656394b4eff0a7c457ddabfb92f86364f43",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "21bac615de99b870a10d7b2e4cf36c1dbd788f115d7d633c9f75d71da106e759",
+        "resume_sha256": "705aadbce01313ceb1bc3ecd07e31960f6dbf9572a76bdad56f0e5b6a632e76b",
+        "finished_utc": "2026-11-29T00:19:24+00:00"
+      },
+      {
+        "name": "meshes",
+        "status": "ran",
+        "code_sha256": "21bac615de99b870a10d7b2e4cf36c1dbd788f115d7d633c9f75d71da106e759",
+        "resume_sha256": "705aadbce01313ceb1bc3ecd07e31960f6dbf9572a76bdad56f0e5b6a632e76b",
+        "finished_utc": "2026-11-29T00:21:53+00:00"
+      },
+      {
+        "name": "motion",
+        "status": "ran",
+        "code_sha256": "21bac615de99b870a10d7b2e4cf36c1dbd788f115d7d633c9f75d71da106e759",
+        "resume_sha256": "705aadbce01313ceb1bc3ecd07e31960f6dbf9572a76bdad56f0e5b6a632e76b",
+        "finished_utc": "2026-11-29T00:22:10+00:00"
+      },
+      {
+        "name": "inference",
+        "status": "ran",
+        "code_sha256": "21bac615de99b870a10d7b2e4cf36c1dbd788f115d7d633c9f75d71da106e759",
+        "resume_sha256": "705aadbce01313ceb1bc3ecd07e31960f6dbf9572a76bdad56f0e5b6a632e76b",
+        "finished_utc": "2026-11-29T00:22:12+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "21bac615de99b870a10d7b2e4cf36c1dbd788f115d7d633c9f75d71da106e759",
+        "resume_sha256": "705aadbce01313ceb1bc3ecd07e31960f6dbf9572a76bdad56f0e5b6a632e76b",
+        "finished_utc": "2026-11-29T01:07:05+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "21bac615de99b870a10d7b2e4cf36c1dbd788f115d7d633c9f75d71da106e759",
+        "resume_sha256": "705aadbce01313ceb1bc3ecd07e31960f6dbf9572a76bdad56f0e5b6a632e76b",
+        "finished_utc": "2026-11-29T01:07:36+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "21bac615de99b870a10d7b2e4cf36c1dbd788f115d7d633c9f75d71da106e759",
+        "resume_sha256": "705aadbce01313ceb1bc3ecd07e31960f6dbf9572a76bdad56f0e5b6a632e76b",
+        "finished_utc": "2026-11-29T01:07:36+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "draw",
+      "criteria": [
+        {
+          "metric": "faster_than_growth",
+          "op": "==",
+          "threshold": 1
+        },
+        {
+          "metric": "below_engine_time",
+          "op": "==",
+          "threshold": 1
+        },
+        {
+          "metric": "tree_within_tolerance",
+          "op": "==",
+          "threshold": 1
+        },
+        {
+          "metric": "aa_control_ok",
+          "op": "==",
+          "threshold": 1
+        }
+      ],
+      "quantifier_phrase": "on every draw of the 3 draws",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "the growth rule at tau 2.5 (the engine rule for the below-engine leg and the A/A control)",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "four legs of gate C (decision 358) on each draw, from guard_core.gate_legs (idea 224's, idea 221's code); one row per draw",
+      "describe": "every draw: faster_than_growth == 1 and below_engine_time == 1 and tree_within_tolerance == 1 and aa_control_ok == 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 3
+    },
+    "predictions": []
+  }
+}
