@@ -6,8 +6,8 @@
 Plan: `.ignore/implementation/plan_230_splat_cells_view_stop.md` (owner's picks, decision 393).
 Todo and queue id: `idea-230-splat-cells-view-stop`.
 
-Status: **BUILT, NOT RUN.** The files are written. The C++ tool is not built yet, the tests have not been run,
-and no timed run has been made. The status line is not a result.
+Status: **BUILT, quick wiring run through on 2026-11-29 (wiring only), NOT RUN.** The quick run checks the wiring
+only. No full run and no timed run has been made, and no number here is a result.
 
 ## The idea
 
@@ -23,9 +23,10 @@ stump), with the same one-thread CPU reference renderer and 512 x 512 pictures:
 2. **A per-view stop level.** The stop level is chosen per view, from a stored cache of answers for camera zones,
    with small tree models as the fall-back when a view is not in the cache.
 
-Every judged view must stay at 35 dB or more against the full sort. The stored answers and the tree models are
+Every judged view must stay at 30 dB or more against the full sort (the gate's bar; see the gate below). The stored answers and the tree models are
 trained only on train views, and the safety margins are set on separate calib views. The judged views are never
-used for training or calibration.
+used for training or calibration. Every arm runs on the one-thread CPU reference renderer of idea 219 at 512 by 512;
+nothing is timed on a GPU renderer.
 
 I do not claim a new technique. Cell culling and a stop level are known knobs. What is new here is the stored
 answer per camera zone, the exact box test, and a level ladder fine enough for truck.
@@ -42,9 +43,10 @@ skipping can save at most that share, and I expect 3 to 8 % for arm `cells`. Mos
 test: the frustum test is 3.7, 4.7, 6.4 and 8.1 % of the frame, and 61, 81, 76 and 85 % of the splats are outside
 the frustum on the judged views. The cache alone can add a share of projection and sort (8.2, 8.7, 10.1 and 9.0 %).
 
-For arm `level`, from 220's arms: stop 0.05 is 4.5 to 5.7 % faster than 0.03, and 0.10 is 12 to 14 % faster. But
-0.05 holds 35 dB on 93, 26, 93 and 96 of 96 views (bonsai, truck, garden, stump). On truck the worst view at 0.03 is
-37.0 dB. Truck is the scene that decides. I expect 1 to 3 % there and 4 to 9 % on the other three.
+For arm `level`, from 220's arms: stop 0.05 is 4.5 to 5.7 % faster than 0.03, and 0.10 is 12 to 14 % faster. The
+next sentence was written for the first gate (35 dB), and stays as history: 0.05 holds 35 dB on 93, 26, 93 and 96
+of 96 views (bonsai, truck, garden, stump). On truck the worst view at 0.03 is 37.0 dB. Truck is the scene that
+decides. I expected 1 to 3 % there and 4 to 9 % on the other three, written for the first gate.
 
 These are expectations, not results. The cheapest early check is to run the truth pass on the calib views only
 (48 views, about 1 minute each for bonsai and truck) and read the truth file. The ceiling of arm `cells` is the
@@ -52,13 +54,16 @@ pre-blend share times (1 - needed share). If the needed share inside the frustum
 under 1 %, and I say so before the long stages. If the median truck `L*` is rung 0, arm `level` cannot pass on
 truck, and I say so as well. The quick run prints the same two numbers for its trimmed scene.
 
-## The gate (owner's pick, verbatim, decision 393)
+## The gate (owner's pick, decision 393, bar changed by decision 395)
 
 > PASS when, on all four real scenes, the arm's median per-view frame time ratio against winner 220's arm (stop 0.03)
-> and the upper end of its 95 % range are below 1, and every judged view is at 35 dB or more against the full sort,
-> with the cache lookup and the model's inference time counted inside the frame time. The three arms are judged
-> separately; the idea passes if arm "both" passes; the other two are reported with their own pass or fail. Holes
-> (wrongly hidden parts) are reported only, never a criterion, but the 35 dB bar is a criterion as in 220.
+> and the upper end of its 95 % range are below 1, and every judged view is at 30 dB or more against the full sort,
+> with the cache lookup and the model's inference time counted inside the frame time. A quality loss down to that
+> floor and a larger memory use do not fail the arm: both are measured and stated. The three arms are judged
+> separately; the idea passes if arm both passes; the other two are reported with their own pass or fail. Holes
+> (wrongly hidden parts) are reported only, never a criterion, but the 30 dB bar is a criterion.
+
+The first gate asked for 35 dB (decision 392); the owner loosened it to 30 dB before any full run (decision 395).
 
 Decided by `GateSpec`: **every** `scene`, minimum 4 unit(s), on the rows of arm `both`.
 
@@ -114,9 +119,10 @@ A broken line is INCOMPLETE or ERROR, never a FAIL of the idea.
 fall-back alone is worth. `oracle_both` shows the most a perfect answer could give, which checks that a loss is the
 idea's and not my implementation's. None of the three is judged.
 
-The ladder of stop levels has 7 rungs: 0.03, 0.035, 0.04, 0.05, 0.065, 0.08, 0.10. It holds 220's reported levels
-0.03, 0.05 and 0.10. The in-between rungs are needed, because on truck only 26 of 96 views hold 35 dB at 0.05 (220's
-record). With 0.05 as the next rung, the median truck view would stay at 0.03.
+The ladder of stop levels has 8 rungs: 0.03, 0.04, 0.05, 0.065, 0.08, 0.10, 0.15, 0.20. It holds 220's reported
+levels 0.03, 0.05 and 0.10. The in-between rungs are needed. The reason was written for the first ladder (7 rungs,
+with 0.035 and the 35 dB bar, history only): on truck only 26 of 96 views hold 35 dB at 0.05 (220's record), so with
+0.05 as the next rung the median truck view would stay at 0.03.
 
 ## Views
 
@@ -132,7 +138,7 @@ quality_only seed 23004, base 6000. The timing order seed is 23005, the bootstra
   so that each cell is one contiguous range. A mask is 4096 bits, that is 512 bytes.
 - **Truth.** One ladder pass per view gives the full picture and the exact picture at every ladder level, plus the
   largest contribution of each cell. The loosest passing rung is the largest rung with every rung up to it at
-  35.25 dB or more.
+  30.25 dB or more (the 30 dB bar with the 0.25 dB slack).
 - **Cache.** A 32-bit key from the camera pose: azimuth bin (15 degrees), elevation bin (10 degrees), distance bin
   (ln 1.2 steps) and view direction bin. An entry needs at least 1 train view of its own and at least 3 in its zone
   set. The entry mask is the OR of the needed cells of those views, dilated by neighbour rings. The dilation is baked
@@ -185,6 +191,6 @@ view direction bin is the same bin here, because all views look at the scene cen
 
 ## Not verified yet
 
-The C++ tool is not built. The Python tests have not been run. The quick run has not been made. No truth, policy,
-quality or timing stage has run, so there are no numbers from this idea yet. The numbers above come from idea 220's
+The quick run went through on 2026-11-29, as a wiring check only. No full run has been made, and no truth, policy,
+quality or timing result of this idea exists yet. The numbers above come from idea 220's
 and idea 219's record, or from the plan's estimates. Where a figure is an estimate, the text says so.
