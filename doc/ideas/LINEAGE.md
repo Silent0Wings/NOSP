@@ -274,7 +274,7 @@ graph LR
   n224["224 drift picker guarded"]:::pass
   n225["225 drift picker confirm"]:::fail
   n226["226 drift picker keep better"]:::pass
-  n227["227 keep better known bad"]:::notrun
+  n227["227 keep better known bad"]:::fail
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -705,7 +705,7 @@ graph LR
 | 224 drift picker guarded | culling | PASS | 217 | 225 | The drift node picker with a safety net: every subtree rebuild is checked and a poor one is rebuilt again a few frames later. Ideas 217 and 221 were 8 to 11 % faster than the growth rule under drift with an equal or better tree at the median, but each failed on one mesh whose tree ended 5 to 8 % worse. |
 | 225 drift picker confirm | culling | FAIL | 224 | - | Confirmation of idea 224 (the drift picker with a rebuild check and retry) on three more fresh mesh draws, with and without the net. Idea 224 passed its four legs (6.2 % faster than the growth rule, the tree inside the limits), but the same picker without the net had the same tree on those meshes and was faster, and the picker had broken the worst-mesh limit on two earlier draws. |
 | 226 drift picker keep better | culling | PASS | 217 | 227 | The drift node picker that keeps the old subtree when a rebuild comes out worse: the new subtree is built, its cost compared, and the old one put back if it was better. Five mesh draws (ideas 217, 221, 224, 225) showed the drift picker 5 to 11 % faster than the growth rule with an equal or better tree at the median, and on three of the five one mesh ending 5 to 17 % worse, because a rebuild on an unlucky frame builds a far w… |
-| 227 keep better known bad | culling | not run | 226 | - | Idea 226's keep-better rule replayed, untimed, on the draws where the drift picker broke the tree limit. Idea 226 passed its gate on three fresh draws, but on those draws the plain picker also held every leg, so the run did not show the rule fixes the fault it was built for. |
+| 227 keep better known bad | culling | FAIL | 226 | - | Idea 226's keep-better rule replayed, untimed, on the draws where the drift picker broke the tree limit. Idea 226 passed its gate on three fresh draws, but on those draws the plain picker also held every leg, so the run did not show the rule fixes the fault it was built for. |
 
 ## Failures by class
 
@@ -717,6 +717,6 @@ graph LR
 | measurement | 3 |
 | gate_rule | 1 |
 | invalid | 0 |
-| unclassified | 91 |
+| unclassified | 92 |
 
-117 ideas are FAIL, INCOMPLETE or BLOCKED; the class is the catalog field `fail_class`.
+118 ideas are FAIL, INCOMPLETE or BLOCKED; the class is the catalog field `fail_class`.

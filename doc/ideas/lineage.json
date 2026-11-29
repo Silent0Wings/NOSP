@@ -5016,7 +5016,7 @@
     "221_drift_picker_cautious",
     "225_drift_picker_confirm"
    ],
-   "status": "not run",
+   "status": "FAIL",
    "plans": [
     "plan_227_keep_better_known_bad.md"
    ],
@@ -6764,7 +6764,7 @@
   }
  ],
  "fail_class_counts": {
-  "failed": 117,
+  "failed": 118,
   "by_class": {
    "idea": 14,
    "model": 5,
@@ -6773,6 +6773,6 @@
    "gate_rule": 1,
    "invalid": 0
   },
-  "unclassified": 91
+  "unclassified": 92
  }
 }
