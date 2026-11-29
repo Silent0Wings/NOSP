@@ -98,7 +98,7 @@ package "2. Method: classifier picks a family, recursive model runs inside it" a
 ' ====================================================================
 package "3. Gate and result" as Row3 #F0FDF4 {
 
-    card "Gate (provisional, thresholds await owner)" as GateCard #DCFCE7 {
+    card "Gate (thresholds accepted as run by the owner, 2026-11-10)" as GateCard #DCFCE7 {
         rectangle "For every seed (1337, 7, 42):\npooled A1 cost / pooled A0 cost <= 0.98\non held-out views" as Criteria #86EFAC
     }
 

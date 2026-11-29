@@ -98,7 +98,7 @@ package "2. Method: recursive predictor with a learned stop decision" as Row2 #F
 ' ====================================================================
 package "3. Gate and result" as Row3 #F0FDF4 {
 
-    card "Gate (provisional, thresholds await owner)" as GateCard #DCFCE7 {
+    card "Gate (thresholds accepted as run by the owner, 2026-11-10)" as GateCard #DCFCE7 {
         rectangle "For every seed (1337, 7, 42), at cap 15:\npooled adaptive cost / pooled fixed cost\n<= 0.98 on held-out views" as Criteria #86EFAC
     }
 

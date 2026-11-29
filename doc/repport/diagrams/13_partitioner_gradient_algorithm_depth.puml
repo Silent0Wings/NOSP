@@ -97,7 +97,7 @@ package "2. Method: pair oracle over (algorithm, split depth)" as Row2 #F8FAFC {
 ' ====================================================================
 package "3. Gate and result" as Row3 #F0FDF4 {
 
-    card "Gate (provisional, owner has not confirmed)" as GateCard #DCFCE7 {
+    card "Gate (accepted by the owner, round 25, 2026-11-10)" as GateCard #DCFCE7 {
         rectangle "Gate D pre-check: depth is worth learning only if\n1 - C(a)/C(b) >= 1 % on >= 2 depth levels of a workload.\nOtherwise fixed rungs suffice: FAIL before training.\n\nFull gate (not evaluated, no flow exists): for every seed x split,\nModel 5 >= 0.5 % below Phase 1 Model 4 and Model 4 at best fixed rungs,\n<= 1 switch per cell, inference < 0.1 ms." as GateText #86EFAC
     }
 

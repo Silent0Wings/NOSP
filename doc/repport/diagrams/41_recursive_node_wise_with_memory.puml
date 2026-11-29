@@ -101,7 +101,7 @@ package "2. Method: recursive step model with explicit parent memory" as Row2 #F
 ' ====================================================================
 package "3. Gate and result" as Row3 #F0FDF4 {
 
-    card "Gate (provisional, thresholds await owner)" as GateCard #DCFCE7 {
+    card "Gate (thresholds accepted as run by the owner, 2026-11-10)" as GateCard #DCFCE7 {
         rectangle "For every seed (1337, 7, 42), depth 3:\npooled M2 cost / pooled M0 cost <= 0.99\non held-out views" as Criteria #86EFAC
     }
 

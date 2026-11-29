@@ -113,7 +113,7 @@ package "3. Gate and result" as Row3 #F0FDF4 {
         rectangle "For every seed (min 3 units):\npooled learned-rollback cost /\npooled no-rollback cost at depth 3,\nheld-out views <= 0.99\n(ratio_vs_no_rollback)" as Gate #86EFAC
     }
 
-    rectangle "<b>Verdict: PASS (3/3)</b>\nratio vs no-rollback: 0.9701 (seed 1337),\n0.9727 (seed 7), 0.9707 (seed 42)\nOracle gain 2.9 to 3.2 %, firing 63 to 69 %" as Result #4ADE80
+    rectangle "<b>Verdict: PASS (3/3)</b>\nratio vs no-rollback: 0.976 (seed 1337),\n0.977 (seed 7), 0.979 (seed 42)\nOracle gain 2.5 to 2.7 %, firing 60 to 63 %" as Result #4ADE80
 
     rectangle "Outputs under playground/_output/43_recursive_node_wise_rollback/full/\n05_precheck/precheck.md, 06_train_heads/, 08_parity/,\n09_summary/gate_summary.md, verdict.json" as Outs #BBF7D0
 

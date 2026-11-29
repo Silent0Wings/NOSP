@@ -47,7 +47,7 @@ package "Stage 4: score and gate" {
 
 rectangle "<b>Reported, not gated</b>\nthe same picker without the net: 8.6 to 9.4 % faster, same tree\nnet per model: 62 to 69 marked poor, 3 to 6 repaired, 19 to 23 given up" as report #FEF3C7
 
-rectangle "<b>Recorded verdict (full run 2026-11-28)</b>\nPASS on all four legs, NOT a clean pass (the net did not earn it)\nDeciding number: 6.2 % faster (time ratio 0.9384), worst mesh +0.08 % (limit 3 %)\nIdea 225 tests it on three more draws" as verdict #FEF3C7
+rectangle "<b>Recorded verdict (full run 2026-11-28)</b>\nPASS on all four legs, NOT a clean pass (the net did not earn it)\nDeciding number: 6.2 % faster (time ratio 0.9384), worst mesh +0.08 % (limit 3 %)\nIdea 225 confirmation: FAIL, 2 of 3 further draws (worst mesh +10.30 % with the net)" as verdict #FEF3C7
 
 source --> meshes
 meshes --> count

@@ -1,4 +1,4 @@
-\ideaheader{\detokenize{110_learned_node_batching}}{Idea 110: Learned node batching}{\verdictRest}{culling}{inference}{\notrecorded}{speed}{A network reads the exact camera position and decides, per tree node, whether the node is drawn as one batch from that view.}
+\ideaheader{\detokenize{110_learned_node_batching}}{Idea 110: Learned node batching}{\textcolor{nospRest}{\textbf{NOT RUN, recorded BLOCKED}}}{culling}{inference}{\notrecorded}{speed}{A network reads the exact camera position and decides, per tree node, whether the node is drawn as one batch from that view.}
 
 \subsection*{Mechanism}
 Each draw call costs CPU time and a GPU state change. A network reads the exact camera position and predicts for each node whether it should be drawn as one batch from there, so batch sizes follow the view.

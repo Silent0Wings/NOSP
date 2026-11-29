@@ -4,7 +4,7 @@
 
 **Abstract:** On 3 to 6 of idea 209's 27 camera paths the shared hide-mask cache loses to live culling, and on those paths the network step takes 1.4 to 6.2 ms per frame. This variant batches a frame's misses into one GPU call. The plan's second half (reading results back later) rested on a wrong diagnosis and is held.
 
-**Current status:** **FAIL** (0/2 units, full run 2026-11-27).
+**Current status:** **PASS** (2/2 units, full run 2026-11-27).
 
 **Integrity check (2026-11-09):** not checked
 

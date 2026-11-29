@@ -1,4 +1,4 @@
-\ideaheader{\detokenize{43_recursive_node_wise_rollback}}{Idea 43: Recursive node-wise rollback}{\verdictFail\ (own run PASS 3 of 3; its confirmation, idea 60, FAILED, so it did not graduate)}{predictors}{build rule}{CPU}{speed}{Discard a split when it makes the measured whole-view cost worse.}
+\ideaheader{\detokenize{43_recursive_node_wise_rollback}}{Idea 43: Recursive node-wise rollback}{\textcolor{nospRest}{\textbf{PASS 3 of 3; confirmation FAILED, not graduated}}}{predictors}{build rule}{CPU}{speed}{Discard a split when it makes the measured whole-view cost worse.}
 
 \subsection*{Mechanism}
 A split is removed when the measured whole-view cost is worse than keeping the parent as a leaf. A learned head predicts rollback from inputs available at run time, so the gain can be separated from the cost of measuring.
@@ -89,21 +89,21 @@ For every seed: the pooled learned-rollback cost divided by the pooled no-rollba
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 \textbf{Arm} & \textbf{Scope} & \textbf{Training} & \textbf{Inference} & \textbf{Result} \\\midrule
 No rollback (idea \idearef{09} tree) & held-out, 3 seeds & idea \idearef{09} base & ONNX~\citep{onnxruntime}, CPU & baseline \\
-Learned rollback & held-out, 3 seeds & rollback head & ONNX, CPU & 0.970 to 0.973 of no rollback (decisions file); need 0.99: PASS 3 of 3 \\
+Learned rollback & held-out, 3 seeds & rollback head & ONNX, CPU & 0.976 to 0.979 of no rollback (verdict file); need 0.99: PASS 3 of 3 \\
 Oracle rollback (measured) & held-out, 3 seeds & none & none & 2.3 to 2.6 \% gain over no rollback \\
 Learned rollback against SAH~\citep{goldsmith1987automatic,macdonald1990heuristics} (idea \idearef{60}) & held-out, 256 views & same & ONNX, CPU & 1.000, 0.9997 and 0.9999 of SAH (need 0.99): FAIL 0 of 3 \\
 \bottomrule\end{tabularx}
 \end{table}
 \Cref{fig:o43-c1} charts the numbers of the table.
-\begin{nospchart}[nosp ratio, xmin=0.95, xmax=1.01, xtick={0.96,0.98}, nodes near coords style={/pgf/number format/precision=5}, height=4.0cm]{cost ratio (learned rollback against the baseline)}{vs no rollback,vs SAH run 1,vs SAH run 2,vs SAH run 3}{Idea 43. Green: against no rollback, range over 3 seeds (decisions file); the gate asks for 0.99 or less. Red: against SAH (idea \idearef{60}), which misses 0.99; the three runs are in the table's order.\label{fig:o43-c1}}
-  \nosprange{vs no rollback}{0.970}{0.973}{nospWin}
+\begin{nospchart}[nosp ratio, xmin=0.95, xmax=1.01, xtick={0.96,0.98}, nodes near coords style={/pgf/number format/precision=5}, height=4.0cm]{cost ratio (learned rollback against the baseline)}{vs no rollback,vs SAH run 1,vs SAH run 2,vs SAH run 3}{Idea 43. Green: against no rollback, range over 3 seeds (verdict file); the gate asks for 0.99 or less. Red: against SAH (idea \idearef{60}), which misses 0.99; the three runs are in the table's order.\label{fig:o43-c1}}
+  \nosprange{vs no rollback}{0.976}{0.979}{nospWin}
   \nospratio{vs SAH run 1}{1.000}{nospFail}
   \nospratio{vs SAH run 2}{0.9997}{nospFail}
   \nospratio{vs SAH run 3}{0.9999}{nospFail}
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-Idea \idearef{43} passed its own gate (line 240) but does not graduate. Its confirmation idea \idearef{60} failed (line 424): the learned rollback costs the same as SAH. The SAH tree is also reachable by collapsing the root, so the gate's baseline was nested. The cost is 0.970 to 0.973 of no rollback in my decisions file, and I use that. The verdict file says 0.976 to 0.979. My review flag (line 405) asked for a larger held-out sample, and idea \idearef{60} uses 256 held-out views.
+Idea \idearef{43} passed its own gate (line 240) but does not graduate. Its confirmation idea \idearef{60} failed (line 424): the learned rollback costs the same as SAH. The SAH tree is also reachable by collapsing the root, so the gate's baseline was nested. The cost is 0.976 to 0.979 of no rollback in the verdict file, and I use that. My review flag (line 405) asked for a larger held-out sample, and idea \idearef{60} uses 256 held-out views.
 
 \subsection*{Cost}
 Time to run: \notrecorded. Time to train: \notrecorded. Wall-clock times are not in the verdict file.

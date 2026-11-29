@@ -1,4 +1,4 @@
-\ideaheader{\detokenize{115_gameplay_ray_skip}}{Idea 115: Gameplay ray skip}{\verdictRest}{culling}{inference}{CPU}{speed}{Gameplay ray queries reuse idea 103's network and skip the same BVH subtrees that camera rays skip.}
+\ideaheader{\detokenize{115_gameplay_ray_skip}}{Idea 115: Gameplay ray skip}{\textcolor{nospRest}{\textbf{INCOMPLETE, recorded BLOCKED}}}{culling}{inference}{CPU}{speed}{Gameplay ray queries reuse idea 103's network and skip the same BVH subtrees that camera rays skip.}
 
 \subsection*{Mechanism}
 Gameplay code asks many ray questions of the mesh each frame: line of sight, a shot, a visibility test. This idea reuses idea \idearef{103}'s skip bits, unchanged, for those rays from the same camera positions.

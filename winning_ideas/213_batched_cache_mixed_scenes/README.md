@@ -4,7 +4,7 @@
 
 **Abstract:** Ideas 209, 211 and 212 were gated on scenes with copies of one mesh. On mixed scenes the Python cross-check used one cache table for all meshes and the older shared arm reused GPU buffers across meshes of different sizes. This variant fixes both in its own copy and times the batched cache against live culling, winner 168's tables and the fixed shared arm on mixed scenes.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **PASS** (2/2 units, full run 2026-11-27).
 
 **Integrity check (2026-11-09):** not checked
 

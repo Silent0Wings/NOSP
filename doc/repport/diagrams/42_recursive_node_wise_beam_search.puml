@@ -102,7 +102,7 @@ package "2. Method: beam over the top-k splits per node" as Row2 #F8FAFC {
 ' ====================================================================
 package "3. Gate and result" as Row3 #F0FDF4 {
 
-    card "Gate (provisional, threshold awaits owner)" as GateCard #DCFCE7 {
+    card "Gate (thresholds accepted as run by the owner, 2026-11-10)" as GateCard #DCFCE7 {
         rectangle "For every seed (1337, 7, 42):\npooled B1 (k = 3) cost / pooled greedy cost\n<= 0.98 on held-out views" as Criteria #86EFAC
     }
 

@@ -263,6 +263,7 @@ In plain terms: the model's trees are cheaper than the heuristic's on every seed
 \begin{itemize}[nosep]
   \item It wins on counted traversal cost only. Build cost and memory are not part of the gate.
   \item The baseline is weak: the longest-axis midpoint rule. Against the labeler's own trees the model is also cheaper, and that comparison is reported, not gated.
+  \item On the real path this model costs about 1.02 times the default SAH, and its gate uses a substitute cost. The PASS beats the weak rule, not SAH.
   \item One mesh (the bunny) and one orbit of views. No other mesh was part of this gate.
   \item The latency budget at depth 4 was not met in either run (chart below). I decided on the budget as a report only, so it blocks nothing (\texttt{owner\_decisions.md}, item 121).
   \item The first full run had 240 views, which the integrity check flagged as fewer than 256. The confirmation with 1024 views and 256 held out (idea \idearef{59}) passed the same gate.

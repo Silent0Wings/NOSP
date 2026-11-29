@@ -40,7 +40,7 @@ The mesh is cut into K x K x K centroid chunks (K = 2, 3 or 4), each with its ow
 \end{figure}
 
 \subsection*{Model}
-No model is trained. The output is a measured table; the layout itself was checked by 317,446 unit checks with no failure.
+No model is trained. The output is a measured table; the layout itself was checked by 317,457 unit checks with no failure.
 
 \subsection*{Test gate}
 Gate 1 (variant B): for every K in {2, 3, 4} and both workloads, the net oracle gain with the chunk dispatch charged must reach 1 \% on at least one depth level.
@@ -99,6 +99,6 @@ Run time: \notrecorded. Training: none.
 \subsection*{Sources}
 \begin{itemize}[nosep]
   \src{playground/_output/11_partitioner_gradient_mesh_chunks/full/verdict.json}{FAIL; 2 of 6; pooled net gains per K and workload}
-  \src{playground/11_partitioner_gradient_mesh_chunks/README.md}{void PASS banner, gate text, 317,446 layout checks}
+  \src{playground/11_partitioner_gradient_mesh_chunks/README.md}{void PASS banner, gate text, 317,457 layout checks}
   \src{playground/_output/11_partitioner_gradient_mesh_chunks/quick/verdict.json}{quick FAIL 0 of 6 (smoke only)}
 \end{itemize}

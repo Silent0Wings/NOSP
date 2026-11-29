@@ -48,7 +48,7 @@ and what the picture loses on fresh views.
 - Renderer: (a) the CPU tile renderer only. The engine's reference rasterizer, copied with timers, one thread.
 - Quality level: (a) `const_d05`, 90 % of views at 30 dB or more.
 - Gate: (B). PASS when `const_d05` is faster than the full sort with the upper end of its 95 % range below 1, AND at
-  least 90 % of the fresh views reach 30 dB. A PASS is a winner and graduates at once, unchanged.
+  least 90 % of the fresh views reach 30 dB. A PASS is a record only, not a winner and not graduated (owner's pick, decision 354).
 
 ## Arms (configs/flow.json)
 

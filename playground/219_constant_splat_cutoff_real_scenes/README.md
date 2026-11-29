@@ -37,7 +37,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 Plan: `.ignore/implementation/plan_219_constant_splat_cutoff_real_scenes.md` (owner's picks, decision 351, at its end;
 decision 352 added a fifth candidate and removed the fallback).
-Queue entry: `idea-215-large-scene`. Status: built, not run.
+Queue entry: `idea-215-large-scene`. Status: full run 2026-11-28: FAIL, 0 of 4 scenes.
 
 ## Question
 

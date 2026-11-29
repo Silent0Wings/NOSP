@@ -34,8 +34,8 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: Not measured.** The first version was built, its self-check and tests passed, and a quick run went through
-all 10 stages (a quick run is never a result). No full run yet. Round 2 (below) changed the tool source, so it is
+**Status: full run FAIL, 3 of 5 statues (2026-11-28).** The first version was built, its self-check and tests passed, and a quick run went through
+all 10 stages (a quick run is never a result). The full run is recorded in its verdict.json. Round 2 (below) changed the tool source, so it is
 rebuilt and re-pinned before the next run.
 
 **Abstract.** Winner 183's learned surface marks cells of 64 triangles as hidden for a camera. Idea 197's recount

@@ -1,4 +1,4 @@
-\ideaheader{\detokenize{182_gpu_tracer_remeasure}}{Idea 182: GPU re-measure of the tree winners}{\verdictRest}{gradient}{measurement}{GPU}{speed (timed)}{The ray-tracing tree winners are timed again on a compute-shader tracer of our own. No winner is edited or judged.}
+\ideaheader{\detokenize{182_gpu_tracer_remeasure}}{Idea 182: GPU re-measure of the tree winners}{\textcolor{nospRest}{\textbf{PASS 30 of 30, measurement only}}}{gradient}{measurement}{GPU}{speed (timed)}{The ray-tracing tree winners are timed again on a compute-shader tracer of our own. No winner is edited or judged.}
 
 \subsection*{Mechanism}
 Every ray-tracing tree winner (09, 14, 47, 56, 59, 61, 62, 75, 81) was measured on the CPU. Hardware ray tracing builds its own hidden tree, so our trees can only run on the GPU through our own traversal. I built that traversal as one compute dispatch per frame. Each winner's trees are rebuilt by the engine's builders and timed on the GPU at 1920 x 1080. The picture is checked against the CPU tracer first.
@@ -44,7 +44,7 @@ The run used an RTX 3080 laptop GPU. A ratio below 1 is faster than the baseline
 Winners 75 and 81 are compared on their family table, where a mesh is counted as holding when its range's upper end is below 1. The winners' own verdicts stay as recorded.
 
 \subsection*{Limits and disclaimer}
-\textbf{Verdict word: AT REST.} No macro exists for a measurement that is neither a pass nor a fail, so I use the at-rest tag, as idea \idearef{77} does.
+\textbf{Verdict word: PASS 30 of 30, measurement only.} The full run's verdict is PASS, 30 of 30 units, and it means the measurement is valid; no winner is judged by it.
 \begin{itemize}[nosep]
   \item Winners 09 and 59 are not feasible on this tracer. Their recorded cost is a ray count through boxes, not a traversal, so no traced tree reproduces it.
   \item For winner 14 only the three binary entrants are timed. Its oracle entrant and its grid, R-tree and oriented-box entrants are not feasible here.

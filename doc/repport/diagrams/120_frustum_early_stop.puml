@@ -45,7 +45,7 @@ rectangle "<b>Gate (redesigned, tagged for owner)</b>\nevery tier, at least 3 me
 
 rectangle "<b>Reported, not gated</b>\nlearned walk plus inference: 4.9-5.6 times the exact stop\ndistance rule about 1.01 times exact (T250k)\nextra and missed kept groups" as report #FEF3C7
 
-rectangle "<b>Recorded verdict: FAIL (1 of 3 tiers)</b>\nDeciding number: learned / exact early stop\n1.0129 (CI upper 1.0332) at T250k and\n0.9848 (1.0077) at T500k\nAudit 2026-11-17: cause no headroom; DROP\nDate: 2026-11-15 in the note, 2026-11-16 on the card" as verdict #FEE2E2
+rectangle "<b>Recorded verdict: FAIL (1 of 3 tiers)</b>\nDeciding number: learned / exact early stop\n1.0129 (CI upper 1.0332) at T250k and\n0.9848 (1.0077) at T500k\nAudit 2026-11-17: cause no headroom; DROP\nDate: 2026-11-16 (verdict.json finished)" as verdict #FEE2E2
 
 tool --> timing
 tree --> views

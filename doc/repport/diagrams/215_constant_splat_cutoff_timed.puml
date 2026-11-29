@@ -42,7 +42,7 @@ package "Stage 3: time and quality" {
 
 rectangle "<b>Reported, not gated</b>\nper distance band, other cuts\nworst views read in the pictures\nlimit: one small object, no GPU renderer" as report #FEF3C7
 
-rectangle "<b>Recorded verdict (full run 2026-11-27, decided 2026-11-28)</b>\nPASS on the owner's gate, NOT a winner, kept as a record only\nDeciding number: const_d05 25.75 % faster (ratio 0.742)\n819 of 894 fresh views (91.61 %) at 30 dB or more\nFails on all four real scenes (idea 219)" as verdict #E0F2FE
+rectangle "<b>Recorded verdict (full run finished 2026-11-28)</b>\nPASS on the owner's gate, NOT a winner, kept as a record only\nDeciding number: const_d05 25.75 % faster (ratio 0.742)\n819 of 894 fresh views (91.61 %) at 30 dB or more\nFails on all four real scenes (idea 219)" as verdict #E0F2FE
 
 source --> views
 views --> anchor

@@ -1,4 +1,4 @@
-\ideaheader{\detokenize{107_clustered_depth_slices}}{Idea 107: Clustered depth slices}{\verdictRest}{culling}{inference}{\notrecorded}{speed}{A small model reads the camera position and picks the depth slicing per view, so the slices follow where the lights are instead of a fixed formula.}
+\ideaheader{\detokenize{107_clustered_depth_slices}}{Idea 107: Clustered depth slices}{\textcolor{nospRest}{\textbf{NOT RUN, recorded BLOCKED}}}{culling}{inference}{\notrecorded}{speed}{A small model reads the camera position and picks the depth slicing per view, so the slices follow where the lights are instead of a fixed formula.}
 
 \subsection*{Mechanism}
 Clustered shading cuts the frustum into tiles and depth slices, and the usual slicing formula is fixed. Here a small model reads the camera position and chooses the slicing per view, so that clusters are neither empty nor overfull.

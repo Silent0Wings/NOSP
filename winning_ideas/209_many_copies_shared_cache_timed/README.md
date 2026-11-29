@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 200 counted how many network answers a cache of hide masks needs when many copies of one mesh stand in a scene. This idea times it: one cache per unique mesh, shared by its copies, a distance-aware zone, a held entry per copy, at most 16 answers per frame ranked by screen size, and a network retrained on the distances copies really have. Timed against drawing every copy whole and against per-object frustum culling; one cache per copy and the mixed S160 scene are reported.
 
-**Current status:** **PARTLY BUILT, NOT COMPILED, NOT RUN.** No verdict exists. The flow stops INCOMPLETE at its first stage while the pins are empty.
+**Current status:** **PASS** (2/2 units, full run 2026-11-26).
 
 **Owner's gate (plan 209 section 8, with the audit's changes):** at every scene size (single-mesh S160 and S640 of T100k_1), `shared` is faster than `whole` and than `live`, each with the upper end of its 95 % bootstrap CI over whole camera paths below 1, worst of 3 model seeds. The method is primed (see below).
 

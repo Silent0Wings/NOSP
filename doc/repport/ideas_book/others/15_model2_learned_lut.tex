@@ -18,7 +18,7 @@ For a fixed set of camera poses (one trajectory), a small network memorizes the 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=9mm and 7mm]
   \node[nosp/data, text width=2.4cm] (traj) {trajectory views (azimuth-sorted)};
-  \node[nosp/model, text width=2.6cm, right=of traj] (net) {memorizing network (ONNX, 0.0048 MB)};
+  \node[nosp/model, text width=2.6cm, right=of traj] (net) {memorizing network (ONNX, 0.0446 MB)};
   \node[nosp/data, text width=2.0cm, below=of traj] (pose) {camera pose on the trajectory};
   \node[nosp/cpu, text width=2.4cm, right=of pose] (inf) {one network call per view (CPU)};
   \node[nosp/cpu, text width=2.2cm, right=of inf] (sah) {axis and offset, then build};
@@ -40,7 +40,7 @@ For a fixed set of camera poses (one trajectory), a small network memorizes the 
 \end{figure}
 
 \subsection*{Model}
-A memorizing network with an axis output and an offset output, trained until accuracy is above 99.5 \% and offset error at most 0.005 (the trainer stops at the first epoch that reaches both; full run: 98 epochs, seed 1337). Training views: an azimuth sort of the views, not a real camera path. Export: ONNX, 0.0048 MB.
+A memorizing network with an axis output and an offset output, trained until accuracy is above 99.5 \% and offset error at most 0.005 (the trainer stops at the first epoch that reaches both; full run: 98 epochs, seed 1337). Training views: an azimuth sort of the views, not a real camera path. Export: ONNX, 0.0446 MB.
 \Cref{fig:o15-3} shows the training path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
@@ -87,7 +87,7 @@ Gate, as recorded: axis accuracy above 99.5 \%, offset MAE below 0.005, ONNX bel
 \caption{15 against its baseline (full run, 2026-11-05).}\label{tab:o15-5}
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
-Memorized table, trajectory & bunny \citep{turk1994zippered}, trajectory views & 98 epochs & ONNX, CPU & accuracy 100 \%; offset MAE 0.00494; size 0.0048 MB \\
+Memorized table, trajectory & bunny \citep{turk1994zippered}, trajectory views & 98 epochs & ONNX, CPU & accuracy 100 \%; offset MAE 0.00494; size 0.0446 MB \\
 Latency & same & none & CPU, 5 runs & best 0.0152 ms; mean 0.0205 ms (3 of 5 runs above 0.02 ms) \\
 Off-trajectory probe & same & none & none & not passed (probe anchor efficiency 1.0045) \\\bottomrule
 \end{tabularx}

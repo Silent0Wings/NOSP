@@ -56,7 +56,7 @@ package "1. Flow: inputs → stages → verdict" as P1 {
   rectangle "Diagnostics (never change the verdict)\nknn_baseline.py\nexperiment_direction_encoding.py" as D1
   rectangle "**Verdict: FAIL** (1/3 seeds)" as V
   package "Baseline: idea 18 (6 Fourier bands)" as BP #FEE2E2 {
-    rectangle "interleaved passes\ncap_holdout pooled eta 0.514" as BL #FEE2E2
+    rectangle "interleaved passes\ncap_holdout pooled eta 0.371 (gate bar 0.514)" as BL #FEE2E2
   }
   IN -down-> S1
   S1 -down-> S2

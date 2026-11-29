@@ -123,7 +123,7 @@ Selector with kNN fallback & held-out, seed 1337 & selector plus kNN & ONNX plus
 \end{table}
 
 \subsection*{Limits and disclaimer}
-On seed 1337 the held-out choice was the global best on every view, so neither the selector nor the kNN fallback was used. The oracle gain on this dataset was 5.7 \%, so there was room. Why the confidence gate rejected every selector pick is not recorded. I chose the calibration after reading idea \idearef{46}'s results (my decisions record, line 296).
+On seed 1337 the held-out choice was the global best on every view, so neither the selector nor the kNN fallback was used. The oracle gain on this dataset was 5.7 \%, so there was room. Why the confidence gate rejected every selector pick is not recorded. I chose the calibration after reading idea \idearef{46}'s results (my decisions record, line 296). The integrity check (2026-11-09) flags a REVIEW: the global best entrant baseline is nested in the model's choices.
 
 \subsection*{Cost}
 Time to run: \notrecorded. Time to train: \notrecorded. Wall-clock times are not in the verdict file.

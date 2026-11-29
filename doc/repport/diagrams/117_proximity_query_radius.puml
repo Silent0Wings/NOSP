@@ -45,7 +45,7 @@ rectangle "<b>Gate (declared)</b>\nevery tier, at least 3 meshes\nmedian ratio v
 
 rectangle "<b>Reported, not gated</b>\nconstant and distance rule ablations\nper-cell quantile table\ncells scanned, objects tested, missed neighbours" as report #FEF3C7
 
-rectangle "<b>Recorded verdict: BLOCKED (2026-11-15)</b>\nThe card status reads INCOMPLETE; the guard ended the run\nDeciding number: 18 of 27 mesh-seed pairs keep everything\nNo timing verdict. Quick pair (wiring only) gave 0.76, not a result" as verdict #FEE2E2
+rectangle "<b>Recorded verdict: INCOMPLETE, recorded BLOCKED (2026-11-15)</b>\nThe card status reads INCOMPLETE; the guard ended the run\nDeciding number: 18 of 27 mesh-seed pairs keep everything\nNo timing verdict. Quick pair (wiring only) gave 0.76, not a result" as verdict #FEE2E2
 
 tool --> timing
 grid --> labels

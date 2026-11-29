@@ -106,7 +106,7 @@ package "2. Method: three-tier policy with calibrated fallback" as Row2 #F8FAFC 
 ' ====================================================================
 package "3. Gate and result" as Row3 #F0FDF4 {
 
-    card "Gate (provisional, thresholds await owner)" as GateCard #DCFCE7 {
+    card "Gate (thresholds accepted as run by the owner, 2026-11-10)" as GateCard #DCFCE7 {
         rectangle "For every seed x split (min 6 units):\npolicy / global best <= 0.985\npolicy / selector-only <= 1.0" as Criteria #86EFAC
     }
 

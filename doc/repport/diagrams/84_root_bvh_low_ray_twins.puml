@@ -42,7 +42,7 @@ package "Stages 3 and 4" {
 
 rectangle "<b>Reported, not gated</b>\nsymmetric design at 16, 64 and 128 rays\n(0.970 to 0.990)\nidea 82 design: 0.996, 0.999, 1.000" as report #FEF3C7
 
-rectangle "<b>Verdict: PASS 3/3</b>\npick / SAH: bunny 0.979, dragon_res4 0.972,\ndragon_res3 0.980, every CI upper below 1\nthe idea 82 failures came from the one-twin timing" as verdict #DCFCE7
+rectangle "<b>Verdict: PASS 3/3</b>\npick / SAH: bunny 0.979, dragon_res4 0.972,\ndragon_res3 0.980, every CI upper below 1\nthe idea 82 failures came from the one-twin timing\nhardware record INVALID (foreign load, 10.1 % at the end)" as verdict #DCFCE7
 
 tool --> aa
 aa --> sym

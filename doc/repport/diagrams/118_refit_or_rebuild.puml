@@ -47,7 +47,7 @@ rectangle "<b>Gate (redesigned, tagged for owner)</b>\nevery tier, at least 3 me
 
 rectangle "<b>Reported, not gated</b>\nconstant ablations, SAH sum vs fresh rebuild" as report #FEF3C7
 
-rectangle "<b>Recorded verdict: BLOCKED (2026-11-15)</b>\nThe card status reads INCOMPLETE\nDeciding number: the A/A control fails at T100k,\nmedian 1.0041, half-width 0.537 % (limit 0.5 %)\nReported only: learned / baseline 2.25 at T100k\n(CI upper 2.88); SAH ratio 0.98-1.03" as verdict #FEE2E2
+rectangle "<b>Recorded verdict: INCOMPLETE, recorded BLOCKED (2026-11-15)</b>\nThe card status reads INCOMPLETE\nDeciding number: the A/A control fails at T100k,\nmedian 1.0041, half-width 0.537 % (limit 0.5 %)\nReported only: learned / baseline 2.25 at T100k\n(CI upper 2.88); SAH ratio 0.98-1.03" as verdict #FEE2E2
 
 tree --> motion
 tool --> timing

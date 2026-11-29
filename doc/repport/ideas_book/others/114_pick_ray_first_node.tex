@@ -1,4 +1,4 @@
-\ideaheader{\detokenize{114_pick_ray_first_node}}{Idea 114: Pick ray, first node}{\verdictRest}{culling}{inference}{CPU}{speed}{A network reads the camera position and says which tree leaves are most likely to hit, so a mouse pick tests those first and prunes more of the tree early.}
+\ideaheader{\detokenize{114_pick_ray_first_node}}{Idea 114: Pick ray, first node}{\textcolor{nospRest}{\textbf{INCOMPLETE, recorded BLOCKED}}}{culling}{inference}{CPU}{speed}{A network reads the camera position and says which tree leaves are most likely to hit, so a mouse pick tests those first and prunes more of the tree early.}
 
 \subsection*{Mechanism}
 A mouse pick walks a bounding-volume tree from the root. A network reads the camera position and says which leaves the view is likely to hit. Testing those first gives a closer hit early, so more boxes are pruned, and the result stays exact.
@@ -108,7 +108,7 @@ Pooled A/A control & 9 merged meshes & none & none & 0.9993-1.0015; half-width 0
 \end{nospchart}
 
 \subsection*{Limits and disclaimer}
-BLOCKED, no verdict. Earlier runs stopped on idea \idearef{100}'s degenerate seed-1337 network (items 43 and 51). On idea \idearef{136}'s networks the flip floor fired on 6 of 108 views (item 58), and the full run ended INCOMPLETE because the A/A control failed on T500k (item 63). Where it ran, the learned order was slower than the baseline in every tier (chart above). Hardware record VALID.
+INCOMPLETE, recorded BLOCKED. Earlier runs stopped on idea \idearef{100}'s degenerate seed-1337 network (items 43 and 51). On idea \idearef{136}'s networks the flip floor fired on 6 of 108 views (item 58), and the full run ended INCOMPLETE because the A/A control failed on T500k (item 63). Where it ran, the learned order was slower than the baseline in every tier (chart above). Hardware record VALID.
 
 \subsection*{Cost}
 Run times: \notrecorded.

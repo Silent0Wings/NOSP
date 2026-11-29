@@ -41,7 +41,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 **Gate (declared before the first run; owner decision 2026-10-17):** for every seed,
 - the interleaved run must pass `nosp_eval` (mean eta >= 0.85), and
-- the cap_holdout pooled eta must be > 0.514 (idea 18's mean across seeds).
+- the cap_holdout pooled eta must be > 0.514 (the gate bar; idea 18 measured 0.371 pooled).
 
 A variant that improves cap_holdout by losing the interleaved result FAILs. Idea 18 is untouched.
 

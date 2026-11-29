@@ -112,7 +112,7 @@ package "3. Gate and result" as Row3 #F0FDF4 {
         rectangle "For every path:\nswitch ratio (hysteresis / raw) <= 0.5\nand pooled cost ratio <= 1.005" as Gate #86EFAC
     }
 
-    rectangle "<b>Verdict: FAIL (stopped early)</b>\nRaw selector switches on 0.00516 of held-out frames\n(great_circle 0.00893, front_arc 0.00551,\nrevisit 0.00309), below the 5 % pre-check" as Result #FCA5A5
+    rectangle "<b>Verdict: FAIL (stopped early)</b>\nRaw selector switches on 0.245 % of held-out frames\n(great_circle 0.49 %, front_arc 0.16 %,\nrevisit 0.16 %), below the 5 % pre-check" as Result #FCA5A5
 
     rectangle "Outputs under playground/_output/45_per_view_selection_temporal_coherence/full/\n07_precheck/, state.json, verdict.json (no gate_summary.md)" as Outs #BBF7D0
 

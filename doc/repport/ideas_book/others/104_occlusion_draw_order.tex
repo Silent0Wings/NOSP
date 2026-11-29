@@ -125,9 +125,9 @@ Overdraw & 9 merged meshes & none & none & learned 1.32-1.55; front-to-back 1.25
 \end{table}
 \Cref{fig:o104-c1} charts the table's ratios against front-to-back.
 \begin{nospchart}[nosp ratio, xmin=0.9985, xmax=1.0015, xtick={0.999,1.0,1.001}, height=4.2cm]{learned / front-to-back GPU time (above 1 is slower)}{T100k,T250k,T500k,Constant order}{Learned order per tier, worst of 3 seeds. Red: slower than front-to-back. Purple: the range of the constant order, reported only.\label{fig:o104-c1}}
-  \nospratio{T100k}{1.0001}{nospFail}
-  \nospratio{T250k}{1.0005}{nospFail}
-  \nospratio{T500k}{1.0005}{nospFail}
+  \nospratio{T100k}{1.0003}{nospFail}
+  \nospratio{T250k}{1.0003}{nospFail}
+  \nospratio{T500k}{1.0001}{nospFail}
   \nosprange{Constant order}{0.9995}{1.0003}{nospPurple}
 \end{nospchart}
 \Cref{fig:o104-c2} charts the overdraw of the two orders.

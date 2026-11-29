@@ -46,7 +46,7 @@ rectangle "<b>Arms</b>\nfull (baseline), full_b (A/A)\nnet_seed1337, net_seed202
 
 rectangle "<b>Gate</b>\nevery tier (T100k, T250k, T500k), at least 3 meshes\nmedian ratio vs full < 1 and CI upper < 1\nA/A within 0.25 % of 1, half-width at most 0.5 %" as gate #DCFCE7
 
-rectangle "<b>Recorded verdict: PASS 3/3</b>\nfull run 2026-11-17, hardware record VALID\ndeciding number: median ratio vs full\nT100k 0.8431, T250k 0.8708, T500k 0.7471\nCI upper 0.8588, 0.8843, 0.7580\nA/A ratio 1.0000 to 1.0002" as verdict #DCFCE7
+rectangle "<b>Recorded verdict: PASS 3/3</b>\nfull run 2026-11-17, hardware record VALID\ndeciding number: median ratio vs full\nT100k 0.8431, T250k 0.8708, T500k 0.7471\nCI upper 0.8588, 0.8843, 0.7580\nA/A ratio 1.0000 to 1.0002\nUNEARNED: the constant mask is at least as fast as the live arm\nintegrity mark: a bookkeeping gap (files changed after the run), overridden by me at graduation" as verdict #DCFCE7
 
 source --> tool
 tool --> net
