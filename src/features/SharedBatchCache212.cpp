@@ -47,6 +47,7 @@
 #include <numeric>
 #include <span>
 #include <stdexcept>
+#include <utility>
 
 namespace nosp::features {
 
@@ -538,148 +539,191 @@ bool SharedBatchCache212::Load(const std::string& sceneName, std::string& error,
         if (pathPath.empty()) throw std::runtime_error("camera path file missing: " + pathRel);
         if (!scene::ReadCameraPath(pathPath, path_, why)) throw std::runtime_error(why);
 
-        // The mesh: the session's mesh.obj when a session is active, else the scene's path (idea 95's generated mesh).
-        if (progress) progress("mesh " + std::string(kMeshName), 0.2f);
-        const std::string meshPath = render::ResolveAssetPath(dataroot::ResolveMeshPath(kSessionIdea, file.meshPaths[0]));
-        if (meshPath.empty()) throw std::runtime_error("mesh file missing: " + file.meshPaths[0] + " (idea 95's generated mesh, untracked)");
-        const std::vector<std::uint8_t> meshBytes = ReadFileBytes(meshPath);
-        const std::string meshSha = Sha256Of(std::span<const std::uint8_t>(meshBytes));
-        if (meshSha != file.meshSha256[0]) throw std::runtime_error("mesh " + file.meshPaths[0] + " sha256 " + meshSha + " differs from the scene's");
-        const std::string meshText(reinterpret_cast<const char*>(meshBytes.data()), meshBytes.size());
-        const render::MeshData mesh = render::ParseObjMesh(meshText);
-        if (mesh.Empty()) throw std::runtime_error("mesh has no usable triangles: " + meshPath);
-        const scene::Topology topo = scene::AnalyseTopology(mesh.triangles);
-        const scene::Groups groups = scene::BuildGroups(mesh.triangles, topo, scene::kWinnerMaxGroup);
-        const scene::GroupedMesh grouped = scene::BuildGroupedMesh(mesh.triangles, groups.groupOf, groups.desc.size());
-        parts_ = static_cast<std::uint32_t>(groups.desc.size());
-        tris_ = static_cast<std::uint32_t>(grouped.TriangleCount());
+        // The mesh, its manifest entry and its network: the session's files, or the recorded run's (see UploadCopies).
+        Upload in;
+        in.label = kMeshName;
+        in.objects = std::move(file.objects);
+        in.meshPath = dataroot::ResolveMeshPath(kSessionIdea, file.meshPaths[0]);
+        in.meshLabel = file.meshPaths[0];
+        in.meshNote = " (idea 95's generated mesh, untracked)";
+        in.meshSha256 = file.meshSha256[0];
+        in.poolKey = session ? kSessionPoolKey : kMeshName;
+        in.manifestRel = session ? dataroot::ResolveIdeaPath(kSessionIdea, "scene/scene_manifest.json", kManifestPath)
+                                 : std::string(kManifestPath);
+        in.networkRel = session ? std::string() : std::string(kNetworkPath);
+        in.networkSha256 = session ? std::string() : std::string(kNetworkPin);
+        in.networkNote = session ? " (the session's export)" : " (idea 209's export, untracked)";
+        in.session = session;
+        UploadCopies(in, progress);
+        return true;
+    } catch (const std::exception& e) {
+        error = e.what();
+        Unload();
+        return false;
+    }
+}
 
-        // The rig centre and unit radius of the mesh: idea 166's manifest (read only), checked against the mesh's sha256.
-        const std::string manifestRel = session ? dataroot::ResolveIdeaPath(kSessionIdea, "scene/scene_manifest.json", kManifestPath)
-                                                : std::string(kManifestPath);
-        const std::string manifestPath = render::ResolveAssetPath(manifestRel);
-        if (manifestPath.empty()) throw std::runtime_error("scene manifest missing: " + manifestRel);
-        std::ifstream manifestIn(manifestPath);
-        if (!manifestIn) throw std::runtime_error("cannot read " + manifestPath);
-        const nlohmann::json pool = nlohmann::json::parse(manifestIn).at("pool");
-        const std::string poolKey = session ? kSessionPoolKey : kMeshName;
-        const auto entry = pool.find(poolKey);
-        if (entry == pool.end()) throw std::runtime_error("the scene manifest has no entry for mesh " + poolKey);
-        if (entry->at("sha256").get<std::string>() != meshSha) throw std::runtime_error("the manifest's sha256 differs from the mesh's");
-        const auto rig = entry->at("rig_centre").get<std::array<float, 3>>();
-        rig_ = { rig[0], rig[1], rig[2] };
-        unit_ = entry->at("unit_radius").get<float>();
+void SharedBatchCache212::UploadCopies(Upload& in, const ProgressFn& progress) {
+    // The mesh: its file (sha256 pinned), its triangles and their groups.
+    if (progress) progress("mesh " + in.label, 0.2f);
+    const std::string meshPath = render::ResolveAssetPath(in.meshPath);
+    if (meshPath.empty()) throw std::runtime_error("mesh file missing: " + in.meshLabel + in.meshNote);
+    const std::vector<std::uint8_t> meshBytes = ReadFileBytes(meshPath);
+    const std::string meshSha = Sha256Of(std::span<const std::uint8_t>(meshBytes));
+    if (meshSha != in.meshSha256) throw std::runtime_error("mesh " + in.meshLabel + " sha256 " + meshSha + " differs from the scene's");
+    const std::string meshText(reinterpret_cast<const char*>(meshBytes.data()), meshBytes.size());
+    const render::MeshData mesh = render::ParseObjMesh(meshText);
+    if (mesh.Empty()) throw std::runtime_error("mesh has no usable triangles: " + meshPath);
+    const scene::Topology topo = scene::AnalyseTopology(mesh.triangles);
+    const scene::Groups groups = scene::BuildGroups(mesh.triangles, topo, scene::kWinnerMaxGroup);
+    const scene::GroupedMesh grouped = scene::BuildGroupedMesh(mesh.triangles, groups.groupOf, groups.desc.size());
+    parts_ = static_cast<std::uint32_t>(groups.desc.size());
+    tris_ = static_cast<std::uint32_t>(grouped.TriangleCount());
 
-        // The network: idea 209's seed 1337 (pinned) for the recorded run; a session's export, pinned by the manifest's
-        // network_sha256. Checked against the mesh's part count.
-        if (progress) progress("network", 0.4f);
-        std::string netRel = kNetworkPath;
-        std::string netPin = kNetworkPin;
-        if (session) {
-            if (!entry->contains("network_sha256")) {
-                throw std::runtime_error("the session's scene manifest has no network_sha256 (the export stage writes it)");
-            }
-            netPin = entry->at("network_sha256").get<std::string>();
-            netRel = dataroot::ResolveIdeaPath(kSessionIdea, std::string(kSessionNetworkRel) + dataroot::ActiveSession().meshName +
-                                                                 "/seed1337_all.x149net");
-            if (netRel.empty()) throw std::runtime_error("the session's network path is not allowed");
+    // The rig centre and unit radius of the mesh: its entry in idea 166's manifest (read only), checked against the mesh's sha256.
+    const std::string manifestPath = render::ResolveAssetPath(in.manifestRel);
+    if (manifestPath.empty()) throw std::runtime_error("scene manifest missing: " + in.manifestRel);
+    std::ifstream manifestIn(manifestPath);
+    if (!manifestIn) throw std::runtime_error("cannot read " + manifestPath);
+    const nlohmann::json pool = nlohmann::json::parse(manifestIn).at("pool");
+    const auto entry = pool.find(in.poolKey);
+    if (entry == pool.end()) throw std::runtime_error("the scene manifest has no entry for mesh " + in.poolKey);
+    if (entry->at("sha256").get<std::string>() != meshSha) throw std::runtime_error("the manifest's sha256 differs from the mesh's");
+    const auto rig = entry->at("rig_centre").get<std::array<float, 3>>();
+    rig_ = { rig[0], rig[1], rig[2] };
+    unit_ = entry->at("unit_radius").get<float>();
+
+    // The network: its pinned file (the recorded run, or the copy set's own), or a session's export pinned by the manifest's
+    // network_sha256. Checked against the mesh's part count.
+    if (progress) progress("network", 0.4f);
+    std::string netRel = in.networkRel;
+    std::string netPin = in.networkSha256;
+    if (in.session) {
+        if (!entry->contains("network_sha256")) {
+            throw std::runtime_error("the session's scene manifest has no network_sha256 (the export stage writes it)");
         }
-        const std::string netPath = render::ResolveAssetPath(netRel);
-        if (netPath.empty()) throw std::runtime_error("network file missing: " + netRel + (session ? " (the session's export)" : " (idea 209's export, untracked)"));
-        const std::vector<std::uint8_t> netBytes = ReadFileBytes(netPath);
-        const std::string netSha = Sha256Of(std::span<const std::uint8_t>(netBytes));
-        if (netSha != netPin) throw std::runtime_error("network " + netRel + " sha256 " + netSha + " differs from its pin");
-        const Network212 net = ParseNetwork(netBytes, netRel);
-        if (net.parts != parts_) throw std::runtime_error("network " + netRel + " was made for another part count");
-        netIn_ = net.nIn;
-        netH1_ = net.h1;
-        netH2_ = net.h2;
-        netEmb_ = net.emb;
-        zcut_ = Zcut(net.hideThreshold);
+        netPin = entry->at("network_sha256").get<std::string>();
+        netRel = dataroot::ResolveIdeaPath(kSessionIdea, std::string(kSessionNetworkRel) + dataroot::ActiveSession().meshName +
+                                                             "/seed1337_all.x149net");
+        if (netRel.empty()) throw std::runtime_error("the session's network path is not allowed");
+    }
+    const std::string netPath = render::ResolveAssetPath(netRel);
+    if (netPath.empty()) throw std::runtime_error("network file missing: " + netRel + in.networkNote);
+    const std::vector<std::uint8_t> netBytes = ReadFileBytes(netPath);
+    const std::string netSha = Sha256Of(std::span<const std::uint8_t>(netBytes));
+    if (netSha != netPin) throw std::runtime_error("network " + netRel + " sha256 " + netSha + " differs from its pin");
+    const Network212 net = ParseNetwork(netBytes, netRel);
+    if (net.parts != parts_) throw std::runtime_error("network " + netRel + " was made for another part count");
+    netIn_ = net.nIn;
+    netH1_ = net.h1;
+    netH2_ = net.h2;
+    netEmb_ = net.emb;
+    zcut_ = Zcut(net.hideThreshold);
 
-        // GPU: the part table, the network, the mesh's draw buffers, the programs.
-        if (progress) progress("GPU buffers", 0.6f);
-        const std::vector<PartGpu> table = ComputeParts(grouped);
-        const std::size_t partBytes = table.size() * sizeof(PartGpu);
-        const std::size_t weightBytes = net.w.size() * sizeof(float);
-        const std::size_t embBytes = net.e.size() * sizeof(float);
-        partTable_ = rlLoadShaderBuffer(static_cast<unsigned int>(partBytes), table.data(), RL_STATIC_DRAW);
-        weights_ = rlLoadShaderBuffer(static_cast<unsigned int>(weightBytes), net.w.data(), RL_STATIC_DRAW);
-        embeddings_ = rlLoadShaderBuffer(static_cast<unsigned int>(embBytes), net.e.data(), RL_STATIC_DRAW);
-        vao_ = rlLoadVertexArray();
-        rlEnableVertexArray(vao_);
-        positions_ = rlLoadVertexBuffer(grouped.positions.data(), static_cast<int>(grouped.positions.size() * sizeof(float)), false);
-        rlSetVertexAttribute(0, 3, RL_FLOAT, false, 12, 0);
-        rlEnableVertexAttribute(0);
-        indices_ = rlLoadVertexBufferElement(grouped.indices.data(), static_cast<int>(grouped.indices.size() * sizeof(std::uint32_t)), false);
-        rlDisableVertexArray();
-        render::gl::api.BindBuffer(render::gl::kElementBuffer, 0);
-        if (partTable_ == 0 || weights_ == 0 || embeddings_ == 0 || vao_ == 0 || positions_ == 0 || indices_ == 0) {
-            throw std::runtime_error("GPU buffer creation failed for the mesh");
-        }
-        batchProgram_ = BuildCompute(WithNetDefines(kBatchSource, net), "the batched network cull");
-        batchPartCount_ = rlGetLocationUniform(batchProgram_, "partCount");
-        batchTriBase_ = rlGetLocationUniform(batchProgram_, "triBase");
-        batchRig_ = rlGetLocationUniform(batchProgram_, "rig");
-        batchUnit_ = rlGetLocationUniform(batchProgram_, "unit");
-        batchZcut_ = rlGetLocationUniform(batchProgram_, "zcut");
-        copyProgram_ = BuildCompute(kCopySource, "the counter copy shader");
-        copyWords_ = rlGetLocationUniform(copyProgram_, "words");
-        clearProgram_ = BuildCompute(kClearSource, "the answer clear shader");
-        clearAnswers_ = rlGetLocationUniform(clearProgram_, "answers");
-        clearTriBase_ = rlGetLocationUniform(clearProgram_, "triBase");
-        drawProgram_ = rlLoadShaderProgram(kDrawVertex, kDrawFragment);
-        if (drawProgram_ == 0 || drawProgram_ == rlGetShaderIdDefault()) {
-            drawProgram_ = 0;
-            throw std::runtime_error("the draw shader failed to build (see the log above)");
-        }
-        drawVp_ = rlGetLocationUniform(drawProgram_, "uVp");
-        drawModel_ = rlGetLocationUniform(drawProgram_, "uModel");
-        drawTint_ = rlGetLocationUniform(drawProgram_, "uTint");
-        drawEye_ = rlGetLocationUniform(drawProgram_, "uEye");
+    // GPU: the part table, the network, the mesh's draw buffers, the programs.
+    if (progress) progress("GPU buffers", 0.6f);
+    const std::vector<PartGpu> table = ComputeParts(grouped);
+    const std::size_t partBytes = table.size() * sizeof(PartGpu);
+    const std::size_t weightBytes = net.w.size() * sizeof(float);
+    const std::size_t embBytes = net.e.size() * sizeof(float);
+    partTable_ = rlLoadShaderBuffer(static_cast<unsigned int>(partBytes), table.data(), RL_STATIC_DRAW);
+    weights_ = rlLoadShaderBuffer(static_cast<unsigned int>(weightBytes), net.w.data(), RL_STATIC_DRAW);
+    embeddings_ = rlLoadShaderBuffer(static_cast<unsigned int>(embBytes), net.e.data(), RL_STATIC_DRAW);
+    vao_ = rlLoadVertexArray();
+    rlEnableVertexArray(vao_);
+    positions_ = rlLoadVertexBuffer(grouped.positions.data(), static_cast<int>(grouped.positions.size() * sizeof(float)), false);
+    rlSetVertexAttribute(0, 3, RL_FLOAT, false, 12, 0);
+    rlEnableVertexAttribute(0);
+    indices_ = rlLoadVertexBufferElement(grouped.indices.data(), static_cast<int>(grouped.indices.size() * sizeof(std::uint32_t)), false);
+    rlDisableVertexArray();
+    render::gl::api.BindBuffer(render::gl::kElementBuffer, 0);
+    if (partTable_ == 0 || weights_ == 0 || embeddings_ == 0 || vao_ == 0 || positions_ == 0 || indices_ == 0) {
+        throw std::runtime_error("GPU buffer creation failed for the mesh");
+    }
+    batchProgram_ = BuildCompute(WithNetDefines(kBatchSource, net), "the batched network cull");
+    batchPartCount_ = rlGetLocationUniform(batchProgram_, "partCount");
+    batchTriBase_ = rlGetLocationUniform(batchProgram_, "triBase");
+    batchRig_ = rlGetLocationUniform(batchProgram_, "rig");
+    batchUnit_ = rlGetLocationUniform(batchProgram_, "unit");
+    batchZcut_ = rlGetLocationUniform(batchProgram_, "zcut");
+    copyProgram_ = BuildCompute(kCopySource, "the counter copy shader");
+    copyWords_ = rlGetLocationUniform(copyProgram_, "words");
+    clearProgram_ = BuildCompute(kClearSource, "the answer clear shader");
+    clearAnswers_ = rlGetLocationUniform(clearProgram_, "answers");
+    clearTriBase_ = rlGetLocationUniform(clearProgram_, "triBase");
+    drawProgram_ = rlLoadShaderProgram(kDrawVertex, kDrawFragment);
+    if (drawProgram_ == 0 || drawProgram_ == rlGetShaderIdDefault()) {
+        drawProgram_ = 0;
+        throw std::runtime_error("the draw shader failed to build (see the log above)");
+    }
+    drawVp_ = rlGetLocationUniform(drawProgram_, "uVp");
+    drawModel_ = rlGetLocationUniform(drawProgram_, "uModel");
+    drawTint_ = rlGetLocationUniform(drawProgram_, "uTint");
+    drawEye_ = rlGetLocationUniform(drawProgram_, "uEye");
 
-        // The store: as many answers as fit the byte budget (at least kMinSlots, at most kMaxSlots), one list each.
-        if (progress) progress("answer store", 0.8f);
-        const std::size_t perSlot = std::size_t{ kCommandBytes } * parts_;
-        slots_ = std::clamp<std::size_t>(kStoreBytes / perSlot, kMinSlots, kMaxSlots);
-        commandBytes_ = perSlot * slots_;
-        counterBytes_ = 2 * sizeof(std::uint32_t) * slots_; // groups, then triangles
-        const std::vector<std::uint32_t> zeros(2 * slots_, 0u);
-        commandBuffer_ = rlLoadShaderBuffer(static_cast<unsigned int>(commandBytes_), nullptr, RL_DYNAMIC_DRAW);
-        counterBuffer_ = rlLoadShaderBuffer(static_cast<unsigned int>(counterBytes_), zeros.data(), RL_DYNAMIC_DRAW);
-        poseBuffer_ = rlLoadShaderBuffer(static_cast<unsigned int>(8 * sizeof(float) * kBudget), nullptr, RL_DYNAMIC_DRAW);
-        slotBuffer_ = rlLoadShaderBuffer(static_cast<unsigned int>(sizeof(std::uint32_t) * kBudget), nullptr, RL_DYNAMIC_DRAW);
-        for (unsigned int& b : statBuffers_) b = rlLoadShaderBuffer(static_cast<unsigned int>(counterBytes_), nullptr, RL_DYNAMIC_DRAW);
-        if (commandBuffer_ == 0 || counterBuffer_ == 0 || poseBuffer_ == 0 || slotBuffer_ == 0 || statBuffers_[kRing - 1] == 0) {
-            throw std::runtime_error("GPU buffer creation failed for the answer store");
-        }
+    // The store: as many answers as fit the byte budget (at least kMinSlots, at most kMaxSlots), one list each.
+    if (progress) progress("answer store", 0.8f);
+    if (parts_ == 0) throw std::runtime_error("the mesh has no groups");
+    const std::size_t perSlot = std::size_t{ kCommandBytes } * parts_;
+    slots_ = std::clamp<std::size_t>(kStoreBytes / perSlot, kMinSlots, kMaxSlots);
+    commandBytes_ = perSlot * slots_;
+    counterBytes_ = 2 * sizeof(std::uint32_t) * slots_; // groups, then triangles
+    const std::vector<std::uint32_t> zeros(2 * slots_, 0u);
+    commandBuffer_ = rlLoadShaderBuffer(static_cast<unsigned int>(commandBytes_), nullptr, RL_DYNAMIC_DRAW);
+    counterBuffer_ = rlLoadShaderBuffer(static_cast<unsigned int>(counterBytes_), zeros.data(), RL_DYNAMIC_DRAW);
+    poseBuffer_ = rlLoadShaderBuffer(static_cast<unsigned int>(8 * sizeof(float) * kBudget), nullptr, RL_DYNAMIC_DRAW);
+    slotBuffer_ = rlLoadShaderBuffer(static_cast<unsigned int>(sizeof(std::uint32_t) * kBudget), nullptr, RL_DYNAMIC_DRAW);
+    for (unsigned int& b : statBuffers_) b = rlLoadShaderBuffer(static_cast<unsigned int>(counterBytes_), nullptr, RL_DYNAMIC_DRAW);
+    if (commandBuffer_ == 0 || counterBuffer_ == 0 || poseBuffer_ == 0 || slotBuffer_ == 0 || statBuffers_[kRing - 1] == 0) {
+        throw std::runtime_error("GPU buffer creation failed for the answer store");
+    }
 
-        // The objects: transforms, the held answers, the tables, the store's free list, and the per-frame buffers (reserved).
-        placed_ = file.objects;
-        tfs_.resize(placed_.size());
-        for (std::size_t k = 0; k < placed_.size(); ++k) tfs_[k] = AffineOf(placed_[k].model);
-        held_.assign(placed_.size(), -1);
-        kept_.reserve(placed_.size());
-        work_.reserve(placed_.size());
-        pairs_.reserve(placed_.size());
-        screenOfPair_.reserve(placed_.size());
-        copyOfPair_.reserve(placed_.size());
-        ranked_.reserve(placed_.size());
-        answered_.reserve(kBudget);
-        for (auto& l : listsOfRing_) l.reserve(placed_.size());
-        readWords_.assign(2 * slots_, 0u);
-        entries_.assign(slots_, Entry{});
-        freeSlots_.reserve(slots_);
-        tableKeys_.assign(kTableSize, kEmptyKey);
-        tableVals_.assign(kTableSize, 0u);
-        ResetCaches();
+    // The objects: transforms, the held answers, the tables, the store's free list, and the per-frame buffers (reserved).
+    placed_ = std::move(in.objects);
+    tfs_.resize(placed_.size());
+    for (std::size_t k = 0; k < placed_.size(); ++k) tfs_[k] = AffineOf(placed_[k].model);
+    held_.assign(placed_.size(), -1);
+    kept_.reserve(placed_.size());
+    work_.reserve(placed_.size());
+    pairs_.reserve(placed_.size());
+    screenOfPair_.reserve(placed_.size());
+    copyOfPair_.reserve(placed_.size());
+    ranked_.reserve(placed_.size());
+    answered_.reserve(kBudget);
+    for (auto& l : listsOfRing_) l.reserve(placed_.size());
+    readWords_.assign(2 * slots_, 0u);
+    entries_.assign(slots_, Entry{});
+    freeSlots_.reserve(slots_);
+    tableKeys_.assign(kTableSize, kEmptyKey);
+    tableVals_.assign(kTableSize, 0u);
+    ResetCaches();
 
-        extraBytes_ = partBytes + weightBytes + embBytes + commandBytes_ + counterBytes_ * (1 + kRing) + 8 * sizeof(float) * kBudget +
-                      sizeof(std::uint32_t) * kBudget + entries_.capacity() * sizeof(Entry) + tableKeys_.size() * (sizeof(std::uint64_t) + sizeof(std::uint32_t));
-        loaded_ = true;
-        if (progress) progress("ready", 1.0f);
-        std::printf("[NOSP] 212 extra memory: %.1f MB, store %zu answers of %u groups\n",
-                    static_cast<double>(extraBytes_) / (1024.0 * 1024.0), slots_, static_cast<unsigned>(parts_));
+    extraBytes_ = partBytes + weightBytes + embBytes + commandBytes_ + counterBytes_ * (1 + kRing) + 8 * sizeof(float) * kBudget +
+                  sizeof(std::uint32_t) * kBudget + entries_.capacity() * sizeof(Entry) + tableKeys_.size() * (sizeof(std::uint64_t) + sizeof(std::uint32_t));
+    loaded_ = true;
+    if (progress) progress("ready", 1.0f);
+    std::printf("[NOSP] 212 extra memory: %.1f MB, store %zu answers of %u groups\n",
+                static_cast<double>(extraBytes_) / (1024.0 * 1024.0), slots_, static_cast<unsigned>(parts_));
+}
+
+bool SharedBatchCache212::LoadCopySet(const CopySet212& set, std::string& error, const ProgressFn& progress) {
+    Unload();
+    try {
+        if (!render::gl::api.loaded) throw std::runtime_error("the OpenGL 4.3 helpers are not loaded (gl::Load)");
+        if (set.objects.empty()) throw std::runtime_error(set.name + " has no copies");
+        name_ = set.name;
+        Upload in;
+        in.label = set.name;
+        in.objects = set.objects;
+        in.meshPath = set.meshPath;
+        in.meshLabel = set.meshPath;
+        in.meshSha256 = set.meshSha256;
+        in.poolKey = set.poolKey;
+        in.manifestRel = kManifestPath;
+        in.networkRel = set.networkPath;
+        in.networkSha256 = set.networkSha256;
+        in.networkNote = " (the copy set's network)";
+        UploadCopies(in, progress);
         return true;
     } catch (const std::exception& e) {
         error = e.what();

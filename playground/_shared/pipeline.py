@@ -25,6 +25,8 @@ The engine owns everything flows used to repeat:
     change, for edits that do not affect results; the reason, the old and new hashes
     and the stages are recorded in state.json ("cosmetic_overrides") and provenance.
     shared_sha256 in provenance still covers every _shared/*.py (integrity C5).
+    Time limits (2026-11-29): params "resume_ignore_keys" lists keys left out of the resume key (names or dotted
+    paths, time limits only); the values each stage ran with are recorded as resume_ignored in state.json.
   * provenance in verdict.json (code hashes, binaries launched, ran vs resumed
     stages, git state, gate spec) for check_integrity.bat
   * --quick / --from STAGE / --only STAGE / --force / --list / --dataset PATH
@@ -46,6 +48,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import copy
 import hashlib
 import os
 import json
@@ -55,7 +58,7 @@ import time
 from datetime import datetime, timezone
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import flow_common as fc  # noqa: E402
@@ -401,7 +404,7 @@ class Pipeline:
                                   .encode()).hexdigest()
         resume_sha = hashlib.sha256((self._code["flow_sha256"] + self._code["shared_scoped_sha256"])
                                     .encode()).hexdigest()
-        config = {"params": p, "dataset": str(ctx.dataset_override), "stages": [s.name for s in self.stages]}
+        config, resume_ignored = resume_config(p, str(ctx.dataset_override), [s.name for s in self.stages])
 
         def fp(code: Optional[str]) -> str:
             return hashlib.sha256(json.dumps({**config, "code": code}, sort_keys=True, default=str)
@@ -502,7 +505,7 @@ class Pipeline:
                 state["stages"][s.name] = {
                     "outputs": outputs, "seconds": round(time.time() - t0, 1),
                     "metrics": {k: v for k, v in ctx.metrics.items() if before.get(k) != v},
-                    "code_sha256": code_sha, "resume_sha256": resume_sha,
+                    "code_sha256": code_sha, "resume_sha256": resume_sha, "resume_ignored": resume_ignored,
                     "finished_utc": self._stage_log[-1]["finished_utc"],
                     "binaries": fc.BINARY_LEDGER[ledger_mark:]}
                 if tguard is not None:
@@ -589,6 +592,50 @@ class Pipeline:
                       "seeds": len(seeds) if isinstance(seeds, (list, tuple)) else None},
             "predictions": ctx.out.get("prediction_provenance", []),
         }
+
+
+def _ignore_slot(params: Dict[str, Any], path: str) -> Optional[Tuple[Dict[str, Any], str]]:
+    """(parent dict, leaf key) that a dotted path names inside params, or None when the path is not there."""
+    *heads, leaf = path.split(".")
+    node: Any = params
+    for head in heads:
+        node = node.get(head) if isinstance(node, dict) else None
+    if isinstance(node, dict) and leaf in node:
+        return node, leaf
+    return None
+
+
+def resume_config(p: Dict[str, Any], dataset: str, stage_names: List[str]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """The config the resume key is computed from, and the values of the keys it leaves out.
+
+    An idea lists keys it does not want in the key under params "resume_ignore_keys": top-level names or dotted
+    paths such as "config.stage_limits". Those keys are removed from a copy of p before the key is computed, so a
+    raised time limit keeps the finished stages. With no list (the default) the config is p as it is, so every
+    existing key stays the same. Only time limits belong in the list: a key that changes what a stage computes must
+    never be left out, and the idea's author is responsible for that. Returns (config, ignored): ignored maps each
+    listed path that p holds to the value this run has. The stages record it as resume_ignored in state.json.
+    """
+    ignore = p.get("resume_ignore_keys") or []
+    if not isinstance(ignore, list) or not all(isinstance(k, str) and k for k in ignore):
+        raise ValueError(f"resume_ignore_keys must be a list of key names or dotted paths, not {ignore!r}")
+    # Guard (2026-11-29): only a time limit may be left out of the key. A listed name whose last part does not look
+    # like one is refused, so a key that changes what a stage computes cannot be ignored by mistake.
+    for path in ignore:
+        leaf = path.split(".")[-1].lower()
+        if not any(word in leaf for word in ("limit", "timeout", "seconds", "max_fill", "fit_passes")):
+            raise ValueError(f"resume_ignore_keys: {path!r} does not name a time limit "
+                             "(its last part must contain limit, timeout, seconds, max_fill or fit_passes)")
+    params, ignored = p, {}
+    if "resume_ignore_keys" in p:
+        # The list itself never enters the key, so adding it (even empty) to a config does not invalidate a stage.
+        params = copy.deepcopy(p)
+        params.pop("resume_ignore_keys")
+        for path in ignore:
+            slot = (params, path) if path in params else _ignore_slot(params, path)
+            if slot is not None:
+                ignored[path] = slot[0].pop(slot[1])
+    config = {"params": params, "dataset": dataset, "stages": list(stage_names)}
+    return config, ignored
 
 
 def _same_config(state: Dict[str, Any], config_fp: str, fp: Callable[[Optional[str]], str], code_sha: str) -> bool:

@@ -47,9 +47,13 @@ constexpr Entry kEntries[] = {
     { "125", &MakeLiveCache125, "Hidden parts" },
     { "183", &MakeCurvedField183, "Hidden parts" },
     { "212", &MakeSharedBatch212, "Hidden parts" },
+    { "213", &MakeMixedScenes213, "Hidden parts" },
+    { "222", &MakeSineField222, "Hidden parts" },
     { "169", &MakeSunShadowTable169, "Shadows" },
     { "146", &MakeCasterTable146, "Shadows" },
+    { "223", &MakeShadowRays223, "Shadows" },
     { "175", &MakeCombined175, "Whole frame" },
+    { "220", &MakeOpacityStop220, "Whole frame" },
     { "164", &MakeTiledLights164, "Lights" },
     { "09", &MakeNodeWisePredictor09, "Ray tracing" },
     { "47", &MakeHybridSplit47, "Ray tracing" },
@@ -147,6 +151,23 @@ RecordedResult RecordedFor(std::string_view id) noexcept {
         return { "speed (update time, 5 % quality limit)",
                  "Recorded: the growth rule's update time is 60 % lower than the engine rule's on fresh small meshes, with its "
                  "tree 2.6 % worse at the median (item 305); the limit is 5 %." };
+    // Batch 4 (2026-11-29): sentences from the decisions file (items 330, 364, 368, 371).
+    if (id == "213")
+        return { "speed (mixed scenes, mean frame)",
+                 "Recorded: the batched shared cache passes on mixed scenes of nine meshes at 160 and 640 copies, against live "
+                 "culling, winner 168's tables and the fixed shared arm (item 330)." };
+    if (id == "220")
+        return { "speed (CPU splat renderer, stop at 97 % opaque)",
+                 "Recorded: 25.5 to 32.3 % faster than the full blend on four real scenes, every judged view at 35 dB or more; "
+                 "one CPU thread (item 364)." };
+    if (id == "222")
+        return { "file size at equal speed",
+                 "Recorded: a 5448-byte sine network in place of winner 183's 1879140-byte atlas, faster or equal on 4 of 5 "
+                 "statues; it skips fewer triangles on four of them (item 368)." };
+    if (id == "223")
+        return { "speed (shadow rays, statues up to 1.1 million triangles)",
+                 "Recorded: 3.1 to 13.0 % faster than plain any-hit shadow rays on 5 of 5 statues, scored and walked on the GPU; "
+                 "it fails at 2.5 million triangles (items 362, 371)." };
     return {};
 }
 

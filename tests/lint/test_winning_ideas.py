@@ -53,6 +53,22 @@ class Snapshots(unittest.TestCase):
         stray = sorted(p.name for p in output.iterdir() if p.name not in graduated()) if output.is_dir() else []
         self.assertEqual(stray, [])
 
+    def test_dependencies_are_unchanged(self):
+        for idea in graduated():
+            listing = WINNERS / idea / graduate_idea.DEPENDENCIES
+            if not listing.is_file():
+                continue
+            for line in listing.read_text(encoding="utf-8").splitlines():
+                digest, rel = line.split("  ", 1)
+                path = REPO / rel
+                with self.subTest(idea=idea, file=rel):
+                    if not path.is_file():
+                        self.fail(f"{rel} is missing for {idea}: a winner's dependency changed after graduation: "
+                                  "the owner decides")
+                    if graduate_idea.sha256_of(path) != digest:
+                        self.fail(f"{rel} changed for {idea}: a winner's dependency changed after graduation: "
+                                  "the owner decides")
+
 
 class Graduate(unittest.TestCase):
     def fake_repo(self, root: Path, verdict: str = "PASS") -> Path:
