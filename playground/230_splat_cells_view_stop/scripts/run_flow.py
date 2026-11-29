@@ -209,7 +209,12 @@ def _arm_args(pairs: Sequence[Tuple[str, str]]) -> List[str]:
 
 
 def _floor_db(spec: str, rung: int) -> Optional[float]:
-    """The PSNR a row must reach: -20 log10 of its stop level, rounded DOWN to 0.01 dB. None when no level applies."""
+    """The mathematical PSNR lower bound for arms that cannot drop contributing splats: -20 log10 of the stop
+    level, rounded DOWN to 0.01 dB. None for reference or masked arms (cells, both, both_model), whose mask holes
+    are judged by the 30 dB gate in summary rather than treated as renderer errors."""
+    kind, _, _ = str(spec).partition(":")
+    if kind in ("cells", "both", "both_model"):
+        return None
     level = _spec_level(spec)
     if level is None:
         if rung < 0:
@@ -475,7 +480,7 @@ def body_source(ctx: Context) -> Dict[str, Any]:
     frozen = {"arms": ARMS, "scenes": scs, "ladder": LADDER, "views": CFG["views"], "quality": CFG["quality"],
               "key": KEY, "calibration": CFG["calibration"], "sizes": CFG["sizes"], "timing": CFG["timing"],
               "gate_text": GATE, "res": int(ctx.p["res"]), "cells_depth": int(ctx.p["cells_depth"]),
-              "stop_floor_db": {a["name"]: _floor_db(a["spec"], -1) for a in ARMS if _spec_level(a["spec"]) is not None}}
+              "stop_floor_db": {a["name"]: _floor_db(a["spec"], -1) for a in ARMS if _floor_db(a["spec"], -1) is not None}}
     (ctx.stage_dir / "frozen.json").write_text(json.dumps(frozen, indent=2), encoding="utf-8")
     return {"tool": str(TOOL), "source_check": {"pins_match": True, "decode_equal_219_220": True},
             "headers": headers, "tabular_versions": got, "power_source": power,
