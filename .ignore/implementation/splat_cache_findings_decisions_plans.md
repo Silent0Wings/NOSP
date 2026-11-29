@@ -108,3 +108,33 @@ Next steps, in order (the same ids are in `.ignore/todo/queue.md` and `todo.md`)
 - Any speed or quality number of 230 or 231 on the four real scenes (no full run).
 - The cache: hit rate, memory, how wide the margins must be.
 - A GPU renderer, a multi-thread CPU renderer, views from inside a scene, flicker between frames.
+
+## 6. Idea 231 built (2026-11-29, evening): quick wiring run (ONE trimmed scene, SIX views; wiring only, not a result)
+
+Tool compiles, 82 small tests pass, the quick run goes through all 19 stages. Decision 396 is in force (second
+baseline: the constant stop 0.05; warm cache gated; cells that add very little may be hidden; models first on a miss).
+
+| Arm | Against winner 220's arm | Against the constant 0.05 | Worst view |
+|---|---|---|---|
+| const_t05 (second baseline) | 1.8 % faster | - | 44.4 dB |
+| both (idea 230's arm, re-timed) | 8.2 % faster | 6.2 % faster | 34.2 dB |
+| onion (judged, warm) | 8.0 % faster | 6.3 % faster | 34.2 dB |
+| onion_cold | 10.3 % faster | 8.6 % faster | 34.2 dB |
+| onion_net (network as fall-back) | 9.1 % faster | 7.4 % faster | 34.3 dB |
+
+- Twins (the same arm run twice): 0.3 % and 0.2 % apart, so differences of 1 to 2 % between arms mean nothing here.
+  The cold reading being "faster" than the warm one is such a difference.
+- The cache was exercised this time: on the three timed views, two hit layer 0 and one hit layer 1 (hit share 100 %);
+  in the quality pass one view read back an entry that a model answer had written. A write-back followed by a second
+  visit inside the timed views was not seen (no timed view was a miss).
+- Memory on the trimmed scene: 1.2 MB in all (cache table 0.54, idea 230's policy 0.42, tree models 0.11, cache file
+  0.09, network 0.05, cells 0.02).
+- Inference on the CPU, median per call: cache lookup under 0.01 microseconds, forest zone answer 8.9, boosted-tree
+  zone answer 855, network zone answer 74, one network forward 3.8.
+- contrib_eps chosen 0.02: at most 1 cell with a small contribution hidden per view (largest hidden contribution 0.0074).
+- Review sheet read: the arms draw the bonsai like the full picture; the difference image marks small spots in the
+  blossoms on one view (the stated quality loss; worst view 34.2 dB against 49.1 dB for winner 220's arm).
+- Build: compiled at the first try; eight wiring faults fixed after it (a score file the tool did not write, the cache
+  file header read with the wrong length, two missing arguments, a tie in a cross-check, file sizes passed as paths,
+  two checks that did not know the quality-only arms, a quick check on write-back that was too narrow).
+- Source: `playground/_output/231_splat_single_onion_cache/quick/reports/summary.md`.

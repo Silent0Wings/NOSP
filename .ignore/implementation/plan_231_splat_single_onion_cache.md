@@ -1,8 +1,9 @@
 # Plan: idea 231, splats behind one multi-dimensional onion cache (variant of idea 230)
 
-Owner's proposal and picks, 2026-11-29 (decisions 394 and 395). Folder: `playground/231_splat_single_onion_cache`.
-Todo and queue id on file: `idea-231-splat-inferred-combination` (keep the id, update its text: 230's tool is NOT
-edited, see 2.A). This build is: files, small tests, one quick wiring run. No full run.
+Owner's proposal and picks, 2026-11-29 (decisions 394, 395 and 396). Folder: `playground/231_splat_single_onion_cache`.
+Todo and queue id: `idea-231-splat-inferred-combination`. Its entry is corrected by the main session to say what
+this plan does: 231 copies 230's tool into its own folder; nothing in 230 is edited (2.A).
+This build is: files, small tests, one quick wiring run. No full run.
 Never edited: ideas 219, 220, 230 and `playground/_shared`. They are read by path or copied under new names.
 
 ## 1. Declaration (fixed before any run)
@@ -24,7 +25,15 @@ the view frustum behind the mask?
 6. one small network arm (shared body, two outputs), trained on the GPU, run on the CPU in native code.
 What it does NOT add: time. 230's own quick run puts its whole decision at 0.01 % of the frame (section 6).
 
-**Baseline.** `base_t03`: winner 220's arm (stop 0.03, no cells), same run, same views, same tool.
+**Baselines (two, decision 396).** `base_t03`: winner 220's arm (stop 0.03, no cells). `const_t05`: a constant stop
+0.05, no cells, no cache, no model. Both in the same run, on the same views, in the same tool. The judged arm must
+beat both.
+
+**Stated quality loss (decision 396, point 6).** Cells with a small contribution may be hidden too. A cell counts as
+needed for a view when its largest contribution there is above `contrib_eps`; `contrib_eps` is chosen per scene on
+the calib views only, from a small grid (2.B). This lowers the picture quality on purpose, down to the 30 dB floor
+at most; the loss is measured and reported (cells hidden that had a contribution, worst and median dB beside both
+baselines).
 
 **Arms.**
 
@@ -33,27 +42,40 @@ What it does NOT add: time. 230's own quick run puts its whole decision at 0.01 
 | `full` | `none` | the reference picture (stop 0.0001); time reported |
 | `base_t03` | `stop:0.03` | BASELINE: winner 220's arm |
 | `base_twin` | `stop:0.03` | control: the baseline again; time within 1.5 %, picture equal |
-| `const_t05` | `stop:0.05` | reported: a constant looser stop, no cache, no model (owner point 2) |
-| `frustum_t03` | `frustum:0.03` | reported: 230's plain box test of the cells, re-timed here |
+| `const_t05` | `stop:0.05` | SECOND BASELINE: a constant looser stop, no cache, no model |
+| `const_twin` | `stop:0.05` | control: the second baseline again; time within 1.5 %, picture equal |
+| `frustum_t03` | `frustum:0.03` | reported, quality pass only (not timed): 230's plain box test of the cells |
 | `both` | `both` | reported: 230's deciding arm (its cache AND the box test), re-timed here, like for like |
 | `onion` | `onion` | JUDGED, decides the idea: single cache, trees on a miss, WARM reading |
 | `onion_cold` | `onion_cold` | reported: as `onion`, written entries cleared before every frame |
 | `onion_net` | `onion_net` | reported: as `onion` with the network as the fall-back, warm |
-| `no_layers` | `no_layers` | reported: layer 0 only, then the trees (what layers 1 and 2 add) |
+| `no_layers` | `no_layers` | reported, quality pass only (not timed): layer 0 only, then the trees |
 
-Parts I added, in plain words: `const_t05` shows whether a plain constant already takes the gain; `frustum_t03` and
-`both` show 230 in the same run so the two ideas are compared on equal terms; `onion_cold` is the first frame in a
-zone; `no_layers` removes the two outer layers. Only `onion` is judged.
+Parts of the gate and extra arms, in plain words: `const_t05` is the second baseline, because a plain constant
+already takes most of the gain on record; each baseline has a twin, so each leg of the gate has its own noise
+control; `both` shows 230 in the same run so the two ideas are compared on equal terms; `onion_cold` is the first
+frame in a zone; `no_layers` removes the two outer layers; `frustum_t03` is 230's box test alone. Only `onion` is
+judged. Nine arms are timed (decision 396, point 5). `const_twin` is new with the second baseline, so `frustum_t03`
+leaves the timed pass to keep nine; its pictures, cell counts and walked splats are still reported.
 
-**Gate (owner's picks, decisions 394 and 395, verbatim).** PASS when, on all four real scenes, the arm's median
-per-view frame time ratio against winner 220's arm (stop 0.03) and the upper end of its 95 % range are below 1, and
-every judged view is at 30 dB or more against the full sort, with the cache lookup and model time counted inside the
-frame. A quality loss down to that floor and a larger memory use do not fail the arm: both are measured and stated
-(worst and median dB of the arm beside the baseline's; MB of the cache, the cells file and the models). Holes
-(wrongly hidden parts) are reported only, never a criterion; the 30 dB floor is the criterion.
+**Gate (owner's picks, decisions 394, 395 and 396, verbatim).** PASS when, on all four real scenes, the arm `onion`
+(warm) has its median per-view frame time ratio and the upper end of its 95 % range below 1 against winner 220's arm
+(stop 0.03) AND against the constant stop 0.05 (`const_t05`), and every judged view is at 30 dB or more against the
+full sort, with the cache lookup and model time counted inside the frame. A quality loss down to that floor and a
+larger memory use do not fail the arm: both are measured and stated.
 
-GateSpec: quantifier `every`, unit `scene`, minimum 4 units, criteria `median_ratio_below_1 == 1`,
-`ci_upper_below_1 == 1`, `all_views_at_level == 1` (level 30.0), rows of arm `onion` (warm reading).
+Measured and stated means: worst and median dB of the arm beside both baselines'; MB of the cache, the cells file
+and the models. Holes (wrongly hidden parts) are reported only, never a criterion; the 30 dB floor is the criterion.
+
+GateSpec: quantifier `every`, unit `scene`, minimum 4 units, rows of arm `onion` (warm reading), five criteria:
+`median_ratio_below_1 == 1` and `ci_upper_below_1 == 1` (against `base_t03`), `median_ratio_vs_const_below_1 == 1`
+and `ci_upper_vs_const_below_1 == 1` (against `const_t05`), `all_views_at_level == 1` (level 30.0). Both ratios
+are per view, median over the timed views, the range by the same bootstrap.
+
+**Fair second baseline.** `const_t05` must itself hold 30 dB on every judged view of a scene. Where it does not,
+the summary says so in plain words as a validity note ("const_t05 is not a fair baseline on <scene>: N of 96 views
+under 30 dB"), the leg against it is still computed and reported, and the run ends INCOMPLETE with that note: the
+owner decides what the leg counts for. On 220's record it holds 30 dB on 96 of 96 views in all four scenes.
 
 **Validity lines** (a broken line is INCOMPLETE or ERROR, never a FAIL of the idea):
 1. Scene files match winner 220's pins; the tool matches its sha256; decode hashes equal 219's; the files of idea 230
@@ -63,21 +85,24 @@ GateSpec: quantifier `every`, unit `scene`, minimum 4 units, criteria `median_ra
    judged truth is computed only after `onion.bin`, `model.bin`, `net.bin` and `policy230.bin` are written; their
    sha256 are recorded then and unchanged later.
 3. Reorder check at 60 dB or more on 2 views; the engine's Render equals the timed copy on `full`.
-4. `base_twin`: picture equal to `base_t03`, time within 1.5 %.
+4. Twins: `base_twin`'s picture equals `base_t03`'s and its time is within 1.5 %; the same for `const_twin`
+   against `const_t05`.
 5. Cold and warm: the picture of `onion_cold` equals `onion`'s on every judged view (same answer, only the time of
    the decision differs).
-6. Layer 2 check: on every calib view, the layer 2 route (scene mask, stop 0.03) gives `base_t03`'s picture exactly.
+6. Layer 2 check: on every calib view, the layer 2 route (scene mask built with `contrib_eps` 0, stop 0.03) gives
+   `base_t03`'s picture exactly.
 7. Every render ok, no key overflow, counts complete, timed tile keys equal the quality pass.
 8. Power plan reads Turbo before and after each timed stage.
 9. Models: flat trees against the library within 0.0001; C++ trees against the flat reference (level within 0.0001,
    equal mask bit counts); network: Python (numpy) against torch within 0.0001, C++ against numpy within 0.001 on the
    logits and 0.0001 on the level. Both tree families fitted and the network trained on the GPU. A missing library
    or no CUDA stops the stage; no arm is dropped.
+10. `contrib_eps` was chosen on calib views only, and is recorded with the sha256 of the files in line 2.
 
 **Limits known before the run.** One CPU thread; orbit views in three distance bands, all looking at the scene
 centre, so only the centre "look" bin is exercised and a camera that looks elsewhere gets the plain baseline frame;
 384 train views per scene is thin for a network; no flicker test; the per-splat frustum test of the renderer stays
-(it is part of winner 220's frame; "no exact test" means no per-cell box test in the decision, owner point 4).
+(it is part of winner 220's frame; "no exact test" means no per-cell box test in the decision; decision 396, point 4).
 
 **Not claimed.** A new technique; a GPU or multi-thread renderer; views from inside the scene; that 231 is faster
 than 230 (reported, not gated); that the cache or the network is needed (`const_t05`, `onion_cold`, `no_layers` and
@@ -116,7 +141,20 @@ Five dimensions: two angles round the scene, distance, two look angles. Azimuth,
 
 **Entry.** `mask` 64 words (4096 bits, 512 bytes), `rung` (index into the ladder), `tag` (0 layer 0, 1 layer 1,
 3 written at run time). Ladder, 8 rungs (decision 395): 0.03, 0.04, 0.05, 0.065, 0.08, 0.10, 0.15, 0.20.
-Truth of a view as in 230: needed cells (`cellmax > 0`), loosest rung `L*` at 30.25 dB or more (floor 30 + 0.25).
+Truth of a view: `cellmax[view][cell]` (230's truth pass: the largest contribution of the cell's splats before the
+pixel reached 0.03, a number from 0 to 1); needed cells = `cellmax > contrib_eps`; loosest rung `L*` at 30.25 dB or
+more (floor 30 + 0.25), measured with every cell drawn.
+
+**Mask rule: `contrib_eps` (decision 396, point 6), chosen per scene on the calib views only.** Grid, tried from the
+largest down: 0.02, 0.01, 0.005, 0.002, 0. For a grid value e, each calib view is rendered once, untimed, with its
+own mask `cellmax > e` (no ring: the smallest mask any route may give, since every stored or predicted mask is
+calibrated to hold it) and the stop level in force for its zone: the layer 1 rung of its zone before extra rungs
+(the smallest `L*` of the train views in its 9 zones; rung 0 when the zone has none). The first e for which every
+calib view holds 30.5 dB is `contrib_eps`; 0 always remains (with 0 nothing visible is hidden). At most 5 x 48
+untimed frames per scene. The renders use the tool's `oracle_both` arm with an oracle file (magic 2302) and a
+"ladder only" policy file (3.7 `ladder_policy`). Everything after this (layers 0 and 1, the mask models' targets,
+the proxy `missed`) uses the chosen value. Layer 2 and 230's `policy230.bin` keep 0. The route renders below still
+guard the final answer at 30.5 dB.
 
 **Layers, built offline from train views only.**
 - Layer 0 (own zone): for a zone with at least 2 train views of its own: OR of their needed cells, grown by
@@ -128,10 +166,11 @@ Truth of a view as in 230: needed cells (`cellmax > 0`), loosest rung `L*` at 30
   is not clean on calib it becomes "all cells" (`l2_all = 1`), which is the baseline frame.
 - The file holds one entry per zone key: the layer 0 entry if the zone has one, else its layer 1 entry.
 
-**Lookup order (one probe sequence in one table per frame).** (1) slot found: its entry (tag 0, 1 or 3).
+**Lookup order (one probe sequence in one table per frame; decision 396, point 3: the models first).**
+(1) slot found: its entry (tag 0, 1 or 3).
 (2) not found, in domain, model usable: the models answer for the ZONE (below), the answer is used and written
 back with tag 3. (3) not found, in domain, model not usable (flagged not clean, or the table is half full): layer 2.
-(4) outside the domain: the baseline frame. Owner point 3 asks whether layer 2 should come before the models.
+(4) outside the domain: the baseline frame.
 
 **Zone answer of a model (this is what makes a written entry safe for the next view in the zone).** A model is
 trained per view, but the stored answer must hold for the whole zone. On a miss the model is scored at 18 probe
@@ -143,11 +182,11 @@ each looking at the centre. Mask = OR over the probes; level = the smallest pred
 `Store` refuses when 512 slots are used (the answer is still used, counter `store_full`). No allocation in a frame.
 
 **Safety margin, on the 48 calib views only (never judged, never trained on).** Proxy as 230: `missed` = needed
-cells a mask skips. Per route, every calib view is forced through that route:
+cells (at the chosen `contrib_eps`) a mask skips. Per route, every calib view is forced through that route:
 - layer 0: `ring_l0` in {0, 1, 2, 3}, on calib views whose zone has a layer 0 entry: `missed = 0` on all, then the
   smallest kept splat share. None clean: layer 0 is dropped and reported.
 - layer 1: `ring_l1` in {0, 1, 2}, every calib view against its zone's layer 1 entry. None clean: dropped, reported.
-- layer 2: `ring_l2` in {0, 1, 2}; none clean: `l2_all = 1`.
+- layer 2 (needed at `contrib_eps` 0): `ring_l2` in {0, 1, 2}; none clean: `l2_all = 1`.
 - trees: mask model `rf_union`: leaf size {2, 4, 8} x cell ring {0, 1, 2} on the tool's zone answers; `gbt_cell`:
   `tau` = half of the largest grid value with `missed = 0`. Family: clean beats not clean, then the lower cost
   (kept share x pre-blend ms + calib miss rate x measured zone inference ms). Neither clean: `model_ok = 0`.
@@ -161,22 +200,24 @@ cells a mask skips. Per route, every calib view is forced through that route:
 **Cold and warm.** `onion_cold`: the main loop clears the written entries before each frame of this arm (untimed),
 so a zone with no stored entry pays the models and the store in every timed frame. `onion`, `onion_net`,
 `no_layers` (warm): before the timed frames of a view, one untimed decision per warm arm for that view, so its zone
-holds its entry; each arm has its own table. I propose the WARM reading as the gated one, cold reported: a viewer
-stays many frames in a 15 by 10 degree zone and pays a miss once; and the two readings draw the same picture, so
-the choice changes only microseconds. Flagged: owner point 1.
+holds its entry; each arm has its own table. The WARM reading is the gated one, cold reported (decision 396,
+point 1): a viewer stays many frames in a 15 by 10 degree zone and pays a miss once; and the two readings draw the
+same picture, so the choice changes only microseconds.
 
 ### C. Time budget
-Stage estimates (limit twice each): source 1, views 16, truth 7 / 7 / 13 / 9, policy 10 each (tree fits, network,
-zone dumps, calibration, 5 route renders of 48 calib views, 230's policy), quality 10 / 11 / 19 / 13, time
-11 / 11 / 22 / 15, summary 1 minute: about 3.3 hours with all ten arms. To come near 3 hours I drop, in this
-order: `no_layers` from the timed pass (kept in the quality pass), then `frustum_t03`, then `onion_net` from the
-timed pass. The default config has the first drop applied (9 timed arms, about 3.1 hours).
+Stage estimates (limit twice each): source 1, views 16, truth 7 / 7 / 13 / 9, policy 12 each (the `contrib_eps`
+renders, tree fits (a second fit of the mask trees for 230's policy when `contrib_eps` is above 0), network, zone
+dumps, calibration, 5 route renders of 48 calib views, 230's policy), quality 11 / 12 / 20 / 14 (11 arms), time
+10 / 10 / 20 / 14 (9 arms), summary 1 minute: about 3.2 hours. Nine timed arms as the owner picked: `full`,
+`base_t03`, `base_twin`, `const_t05`, `const_twin`, `both`, `onion`, `onion_cold`, `onion_net`. The 0.1 hour over
+the 3.1 of point 5 is the `contrib_eps` choice of point 6. If it must come down, I drop first `onion_net` from the
+timed pass (kept in the quality pass), then `both`.
 
 ### D. The network (one network, shared body, two outputs)
 - Inputs: 230's 8 view numbers `f0..f7`, standardised with the train mean and deviation stored in the file.
 - Body: 8 -> 64 (ReLU) -> 32 (ReLU). Outputs from the same last layer: 4096 mask logits and 1 level value
   (log10 of the stop level). 576 + 2080 + 135,201 = 137,857 parameters (0.55 MB). Quick mode: 256 + 1 outputs.
-- Targets: needed cells grown by 1 ring; `lstar` (230's `lstar_log10`).
+- Targets: needed cells (at the chosen `contrib_eps`) grown by 1 ring; `lstar` (230's `lstar_log10`).
 - Loss: `BCEWithLogits` with `pos_weight` 20 (wrongly hiding a needed cell costs 20 times a useless kept cell)
   plus 0.5 x a one-sided level loss, `e = pred - target`: `0.9 max(e, 0) + 0.1 max(-e, 0)` (too loose costs 9 times
   too tight).
@@ -316,6 +357,9 @@ Kept: every flag, spec, mode and exit code of 230. New:
   cells: the largest boosted score over the probes) and with `--net` `DIR/zone_net.f32` (float32, views x cells: the
   largest logit over the probes). Rows in the order of `--views`; without `--net`, `net_lvl_min` is `nan`.
 - `--net-dump FILE` with `--views` and `--net`: float32, views x (cells + 1): `Forward` at each view's own numbers.
+- `--keep-dump DIR` with `--quality-out`: for every arm whose decision used a cell mask, the file
+  `DIR/keep_<arm name>.u64` (uint64, views x 64, rows in the order of `--views`: the kept cells of that frame).
+  An arm that draws all cells writes no file.
 - `--infer-out TXT` gains the parts `onion_lookup`, `zone_rf`, `zone_gbt`, `zone_net`, `net_forward`, `store`
   (same lines as 230: `<part>_ns_median=`, `<part>_ns_max=`); network parts are left out without `--net`.
 
@@ -335,6 +379,12 @@ def slot_of(zkey, capacity=CAPACITY) -> int        # (zkey * 2654435761 mod 2**3
 def table_from(onion, drop_layer1=False) -> dict   # numpy twin of OnionTable after Load
 def table_find(table, zkey) -> int; def table_store(table, zkey, rung, mask) -> bool
 def reference_route(onion, table, zkey, kind, force=-1) -> str        # twin of OnionDecide's route choice
+def rung_in_force(zkeys, layer1) -> np.ndarray     # per view: the layer 1 rung of its zone (extra 0), 0 when none
+def ladder_policy(cells, ladder, key) -> dict      # a dict for CC.write_policy: no cache, one single-leaf tree per
+                                                   # family (level leaf log10(ladder[0])), margins 0; ladder carrier
+def pick_contrib_eps(tried: dict, calib_db) -> float    # tried: eps -> PSNR array; largest eps with all >= calib_db
+def hidden_contrib(keep, cellmax) -> tuple         # per view: (cells hidden with cellmax > 0, largest such cellmax)
+def gate_row_two(unit, vs_base, vs_const, psnrs, const_psnrs, level_db) -> dict
 def pick_net_tau(zone_logit, need, grid, back_off) -> tuple            # (tau, clean)
 def pick_zone_margin(lvl_min, true_rung, ladder, grid, extra) -> float
 def memory_mb(files: dict, capacity=CAPACITY) -> dict
@@ -347,6 +397,16 @@ Layer dicts (`build_layer0`, `build_layer1`, `merge_layers`): `keys` uint32 asce
 `net_level_margin`, `dom` (4 ints), `extra` (4 ints: l0, l1, model, net), `l2_mask` (uint64 (64,)), `key`, `tag`,
 `rung`, `mask`. `memory_mb` returns `cells_file`, `onion_file`, `onion_table`, `model_file`, `net_file`,
 `policy230_file`, `total` (MB, 3 decimals; `onion_table` = capacity x 524 bytes).
+`ladder_policy` keys are exactly those of 230's `_policy_dict`: `cells`, `ladder`, `az_step_deg`, `el_step_deg`,
+`dist_log_step`, `off_axis_deg`, `level_margin`, `gbt_tau`, `mask_model`, `both_extra_rungs`, `lvl_mode`,
+`cache_key`, `cache_rung`, `cache_mask`, `rf` (`roots`, `feature`, `thr`, `left`, `right`, `leaf_row`, `leaf_mask`),
+`gbt` (`roots`, `feature`, `thr`, `left`, `right`, `value`, `prior`), `lvl` (`roots`, `feature`, `thr`, `left`,
+`right`, `value`). The final `model.bin` uses the same keys.
+`gate_row_two`: `vs_base` and `vs_const` are dicts with `median_ratio` and `ci_hi`. It returns the keys of 220's
+`STOP.gate_row(unit, median_ratio, ci_hi, psnrs, level_db)` for the base leg (`median_ratio_below_1`,
+`ci_upper_below_1`, `all_views_at_level` and its number fields) plus `median_ratio_vs_const`, `ci_hi_vs_const`,
+`median_ratio_vs_const_below_1`, `ci_upper_vs_const_below_1`, `const_views_at_level`, `const_views`, `const_fair`
+(1 when every `const_psnrs` value is at `level_db` or more).
 Ring choice, extra rungs, `gbt` tau and the mask family use 230's `CC.pick_mask_setting`,
 `CC.pick_cache_extra_rungs`, `CC.pick_tau`, `CC.pick_mask_family`, `CC.mask_misses`, `CC.kept_share` unchanged.
 
@@ -368,10 +428,10 @@ Functions: `split_held_rows(n, share, seed)` (the only random draw besides the i
 ### 3.9 `scripts/run_flow.py`, `configs/splat_onion.json`, `run_all.bat`
 Start from a copy of 230's three files. Config keys kept with 230's meaning: `tool`
 (`build-variants/x231/bin/nosp_x231_splat_onion.exe`), `tool_sha256`, `tabular_python`, `tabular_versions`,
-`reference_views`, `scenes`, `quick_scene`, `decode_confirmed`, `res` 512, `cells_depth` 12, `contrib_eps` 0,
-`max_tile_keys`, `key` (230's five values; used for `policy230.bin`), `sanity`, `calibration` (230's grids, for
+`reference_views`, `scenes`, `quick_scene`, `decode_confirmed`, `res` 512, `cells_depth` 12, `max_tile_keys`, `key` (230's five values; used for `policy230.bin`), `sanity`, `calibration` (230's grids, for
 `policy230.bin`), `sizes`, `cost_model`, `twin_tolerance`, `gate_quantifier_phrase`.
-Changed or new keys: `ladder` [0.03, 0.04, 0.05, 0.065, 0.08, 0.10, 0.15, 0.20]; `training_python`
+Changed or new keys: `contrib_eps_grid` [0.02, 0.01, 0.005, 0.002, 0] (tried in this order); `contrib_eps_230` 0;
+`ladder` [0.03, 0.04, 0.05, 0.065, 0.08, 0.10, 0.15, 0.20]; `training_python`
 (`tools/training/.venv/Scripts/python.exe`); `parent_pins` (path -> sha256 of 230's three imported files);
 `parent_scripts` (`playground/230_splat_cells_view_stop/scripts`); `views` (`train` 384 seed 23101 id base 30000;
 `calib` 48 seed 23102 id base 40000; `timed` 32 seed 23103 id base 7000; `quality_only` 64 seed 23104 id base
@@ -381,18 +441,29 @@ Changed or new keys: `ladder` [0.03, 0.04, 0.05, 0.065, 0.08, 0.10, 0.15, 0.20];
 `net` dict); `net_seed` 23108; `fit_seed` 23107; `quality` (`level_db` 30.0, `truth_slack_db` 0.25,
 `calib_level_db` 30.5, `db_levels` [40, 35, 30], `bad_level` 0.1, `screenshot_arms` [`onion`, `onion_net`,
 `both`]); `timing` (`repeats` 4, `warm_repeats` 1, `order_seed` 23105, bootstrap 2000 resamples seed 23106,
-`infer_calls` 200); `arms` (section 1), `timed_arms` (all but `no_layers`), `baseline_arm` `base_t03`, `twin_arm`
-`base_twin`, `judged_arms` [`onion`], `deciding_arm` `onion`, `cold_arm` `onion_cold`; `quick` (as 230, plus
-`net_max_steps` 300); `gate_text` (section 1, verbatim); `stages` (2.C, limits twice the estimates).
+`infer_calls` 200); `arms` (the 11 of section 1), `timed_arms` (the 9 of 2.C), `quality_only_arms`
+[`frustum_t03`, `no_layers`], `baseline_arm` `base_t03`, `twin_arm` `base_twin`, `second_baseline_arm` `const_t05`,
+`second_twin_arm` `const_twin`, `judged_arms` [`onion`], `deciding_arm` `onion`, `cold_arm` `onion_cold`; `quick`
+(as 230, plus `net_max_steps` 300); `gate_text` (the gate paragraph of section 1, verbatim, both sentences);
+`gate_baseline` (names both baselines); `stages` (2.C, limits twice the estimates).
 
 Stages: `source`, `views`, `truth_<scene>`, `policy_<scene>`, `quality_<scene>`, `time_<scene>`, `summary`.
-`policy_<scene>` in order: (1) 230's `fit_trees.py` by path with 230's JOB keys; (2) `train_net.py`;
+`policy_<scene>` in order: (0) `contrib_eps`: `ladder.bin` by `CC.write_policy(ladder_policy(...))`, then per grid
+value an oracle file by `CC.write_oracle` (calib view ids ascending, `rung_in_force`, masks `cellmax > e`) and one
+untimed quality call with the arms `full` and `oracle_both`, until `pick_contrib_eps` has its value;
+(1) 230's `fit_trees.py` by path with 230's JOB keys and `eps` = the chosen value (and, only when that value is
+above 0, a second call with `eps` 0 into `models230/` for 230's mask trees); (2) `train_net.py`;
 (3) prelim `model.bin` per leaf size (undilated leaf masks) and a prelim `onion.bin` (no entries), `--zone-out`
 on calib, `--net-dump`, parity; (4) calibration of B; (5) final `model.bin` (`CC.write_policy`, empty cache,
 `both_extra_rungs` 0), `net.bin`, `onion.bin`, sha256 recorded; (6) `policy230.bin` by a copy of 230's
 `body_policy_slot` steps 2 to 9, unchanged; (7) `--infer-out`; (8) the route renders on calib; (9) memory in MB.
-Summary order: deciding number of `onion` per scene; worst and median dB of `onion` beside `base_t03`'s; memory in
-MB; the table of all arms, with `onion` against `both` and against `const_t05`; cold beside warm; time by part
+`quality_<scene>` passes `--keep-dump`; with the judged truth's `cellmax` and `hidden_contrib` it gives, per arm and
+view, the cells hidden that had a contribution.
+Summary order: per scene two deciding lines of `onion`, "against base_t03" and "against const_t05" (median ratio,
+95 % range, saving in %); worst and median dB of `onion` beside `base_t03`'s and `const_t05`'s; the fair-baseline
+note when `const_t05` is under 30 dB on a view; both twins; `contrib_eps` per scene and the cells hidden that had
+a contribution (median and largest count per view, largest hidden contribution); memory in MB; the table of all
+arms, with `onion` against `both`; cold beside warm; time by part
 (ms and share: decide, frustum, projection and emit, sort, blend) and which part gained or lost; route counts and
 hit share; rung histogram; inference per part in microseconds on the CPU and the reported GPU forward;
 calibration picks and `calibration_clean`; lost parts (reported only); pictures; `reported_arms.json`.
@@ -444,7 +515,9 @@ The main session builds the tool, runs the tests and the quick run, fills `tool_
 | same: `write_onion` then `read_onion`; `memory_mb`; `pick_net_tau`; `pick_zone_margin` | the layout byte for byte; the calibration rules, "none clean" included |
 | `test_net_core.py`: `param_count` (137,857), `forward` on a hand-made net, `write_net` round trip | the format and the arithmetic of 3.3 |
 | `test_train_net.py` | job keys, the held split is seeded, the two loss terms are one-sided as stated, no CUDA exits 4 |
-| `test_config.py` | arms and roles, gate text holds the owner's sentences, floor 30 and calib 30.5, the 8-rung ladder, seeds and id bases new against 219, 220 and 230, limits twice the estimates, pins equal 220's |
+| same: `rung_in_force`, `pick_contrib_eps` (0 always remains), `hidden_contrib`, `ladder_policy` written by `CC.write_policy` and read back | the mask rule of decision 396 and its report numbers |
+| same: `gate_row_two` on hand-made numbers: pass, fail on the base leg only, fail on the const leg only, `const_fair` 0 | the two-baseline gate and the fair-baseline note |
+| `test_config.py` | 11 arms and roles, 9 timed arms, both baselines and both twins named, gate text holds the owner's sentences of decision 396 (both baselines, 30 dB, memory), five GateSpec criteria, floor 30 and calib 30.5, the 8-rung ladder, the `contrib_eps` grid ends with 0, seeds and id bases new against 219, 220 and 230, limits twice the estimates, pins equal 220's |
 | `test_tool_source.py` | every flag, spec, file name and CSV header of 3.6 is in the C++ text; no `new`, `push_back`, `resize` in `RenderFrame`, `OnionDecide`, `Store`, `Forward` |
 | `test_static.py` | nothing of 219, 220, 230 or `_shared` is written; the repo's word rules |
 
@@ -454,6 +527,8 @@ The quick run proves the wiring only. It must show, and the flow fails the quick
   views and `min_own` 1;
 - at least one write-back (a route `model` row followed by a route `written` row for the same zone);
 - every route rendered once through `--force-route` (l0, l1, l2, model), screenshots and a review sheet written;
+- the `contrib_eps` loop ran (at least one grid value rendered), `keep_onion.u64` written, both legs of the gate
+  and both twins printed;
 - cold picture equal to warm picture; layer 2 picture equal to `base_t03`;
 - both tree families fitted, the network trained on the GPU, all parities inside their limits;
 - time by part, route counts, memory in MB, `reported_arms.json`, exit 3.
@@ -475,19 +550,23 @@ The quick run proves the wiring only. It must show, and the flow fails the quick
   In winner 149 the cache paid because one network run cost several frames' draws; here it does not.
 - With the 30 dB floor (decision 395), 220's own arms: a constant 0.05 is 5.5 % (bonsai), 5.7 % (truck), 4.5 %
   (garden), 5.1 % (stump) faster than 0.03 and holds 30 dB on 96 of 96 views in all four scenes. A constant 0.10
-  is 12 to 14 % faster but holds 30 dB on 75, 6, 21 and 96 of 96 views. So a plain constant already passes the
-  loosened gate; the idea earns its parts only where it beats `const_t05`.
+  is 12 to 14 % faster but holds 30 dB on 75, 6, 21 and 96 of 96 views. So a plain constant already beats winner
+  220's arm at this floor. Since decision 396 it is the second baseline: the idea passes only if it beats it too.
 
 **Realistic gain of `onion` against `base_t03`** (expectation, not a result): truck 5 to 7 % (its views sit near
 0.05 to 0.065), bonsai and garden 6 to 10 %, stump 12 to 16 %. Of that, the cell mask is 0.5 to 2 %; the rest is
 the stop level. Against 230's `both`: equal or up to 1 % slower. Against `const_t05`: 0 to 2 % on truck, 2 to 5 %
-on bonsai and garden, 7 to 10 % on stump. A pass of the gate is likely; a win over the plain constant on truck is
-not sure.
+on bonsai and garden, 7 to 10 % on stump. Hiding low-contribution cells (`contrib_eps` above 0) may add up to
+about 1 % (it saves projection and sort, and a little blend). The leg against `base_t03` is likely to pass.
+The leg against `const_t05` decides the idea, and truck decides that leg: 0 to 2 % is inside what the 95 % range
+and the 1.5 % twin tolerance can hide. I expect a pass on stump, a probable pass on bonsai and garden, an open
+result on truck, so a FAIL of the whole gate is a real possibility.
 
 **Cheapest early check (minutes, before any long stage).** Run `truth_truck` and `truth_bonsai` on the calib
 views only (48 views, about 1 minute each), then compute offline, no timing:
 1. the `L*` histogram: if the median truck `L*` is rung 0, no arm passes on truck and I say so;
-   if the smallest `L*` over a scene's views is the rung of 0.05 or looser everywhere, `const_t05` takes most of it;
+   the share of truck views whose `L*` is looser than 0.05 is the whole room against `const_t05`: if under half of
+   the views are looser, the median ratio against `const_t05` cannot go below 1 on truck, and I say so;
 2. the kept splat share of the layer 0, layer 1 and layer 2 masks against 230's (mask AND box test). Estimated
    saving = frustum share x (1 - kept share of all splats) + (projection + sort share) x (1 - kept share inside the
    frustum) + the level gain read from 220's table. If the mask part is under 1.5 % (the control's tolerance) on
@@ -502,21 +581,27 @@ The quick run prints the same numbers for its trimmed scene (indicative only).
    judged fall-back; the network is reported; early stop and weight decay are the only guards.
 4. `gbt_cell` at 18 probes over 4096 cells is an estimated 40 ms on a miss (8 % of a truck frame, cold only).
 5. `policy230.bin` is built by a copy of 230's policy steps; if 230 changes before the run, the pins stop the flow.
-6. 3.3 hours with every arm; the default config times 9 arms (about 3.1 hours).
-7. On record against the idea: 220's text (the parts before the blend do not shrink); learned per-view cut-offs
+6. About 3.2 hours with 9 timed arms (0.1 over the owner's pick, the cost of the `contrib_eps` choice).
+7. A stored rung is the smallest `L*` of a zone, so the arm is tighter than a per-view perfect answer; with the
+   second baseline, every extra rung of margin on truck eats the room against `const_t05`.
+8. `contrib_eps` is chosen with a view's own mask and the zone's level; the final masks are wider, so it is on the
+   safe side, but a judged view can still differ from the calib views. The floor has 0.5 dB of slack only.
+9. On record against the idea: 220's text (the parts before the blend do not shrink); learned per-view cut-offs
    (185 failed; 193 and 202 gave curves only); 219's depth cut failed on these scenes; idea 165's pre-check found
    stacked layers worth under 2 %; 230's quick run (0 % hits, decision 0.01 % of the frame).
 
-## 7. Points for the owner (multiple choice; my default is taken if there is no answer)
+## 7. Points for the owner: answered
 
-1. Gated reading: (a) WARM, cold reported (default); (b) cold; (c) both must pass.
-2. `const_t05` (constant stop 0.05, no cache, no model): (a) reported beside the result (default); (b) left out;
-   (c) made a second baseline the arm must also beat.
-3. Layer 2 and the models on a miss: (a) the models first, layer 2 only when they cannot be used (default);
-   (b) layer 2 first, the models only refine the level; (c) no layer 2.
-4. "No exact test" means: (a) no per-cell box test in the decision, the renderer's own per-splat test stays as in
-   winner 220 (default); (b) also remove the per-splat test for kept cells (a different renderer, not like for like).
-5. Run length: (a) 9 timed arms, about 3.1 hours (default); (b) all 10, about 3.3 hours; (c) also drop
-   `frustum_t03` and time `onion_net` in the quality pass only, about 2.8 hours.
-6. Mask rule under the looser floor: (a) a needed cell is any cell with a visible contribution, as 230 (default);
-   (b) allow cells with a small contribution to be hidden too (more speed, more loss, still above 30 dB).
+**Owner's answers (decision 396), 2026-11-29.** The plan above is written to them.
+1. Gated reading: (a) WARM, cold reported.
+2. `const_t05`: (c) a SECOND BASELINE the judged arm must also beat. The gate text of section 1 is the one in
+   force; `const_t05` has its own twin; where `const_t05` is itself under 30 dB on a judged view the run says so as
+   a validity note and the owner decides.
+3. On a miss: (a) the models first with write-back, layer 2 only when they cannot be used.
+4. (default, taken by the main session) no per-cell box test in the decision; the renderer's own per-splat test
+   stays as in winner 220.
+5. (default) 9 timed arms, about 3.1 hours. Note from me: with the second twin, `frustum_t03` moved to the quality
+   pass to keep nine; the `contrib_eps` choice of point 6 adds about 0.1 hour (2.C).
+6. Mask rule: (b) cells with a small contribution may be hidden too, as long as every view stays at 30 dB or more.
+   Rule: `contrib_eps` per scene, the largest value of the grid 0.02, 0.01, 0.005, 0.002, 0 for which every calib
+   view holds 30.5 dB with the stop level in force (2.B).
