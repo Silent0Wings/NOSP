@@ -1,0 +1,57 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 142: Regret Selector Gated Against the Best Single Structure, Inference Counted
+
+package "Stage 1: poses, selection, training (idea 46, unchanged)" {
+    rectangle "<b>poses and select</b>\nnosp_datagen poses: 1000 directions x 6 shells\nnosp_structsel: every entrant per pose" as sel
+    rectangle "<b>precheck and train</b>\npins, cost weights, view-dependence index\nCE and regret arms per seed x split, ONNX" as train
+}
+
+package "Stage 2: policies on held-out views" {
+    rectangle "<b>Three policies</b>\nnetwork_only (idea 46 as it was)\nabstain_best_single (far view: best of all training views)\nabstain_local_single (shipped: best of 32 nearest, same shell)" as pol
+    rectangle "<b>Far rule</b>\nangle to nearest training direction above\n3 x the median spacing of training directions" as far
+}
+
+package "Stage 3: bake and time" {
+    rectangle "<b>bake</b>\nshipped policy at 2304 key centres\n8 cells per cube side x 6 shell bands" as bake
+    rectangle "<b>timing (idea 141's tool)</b>\nnetwork per view and batched at 1, 4, 8 threads\ntable lookup; counted line = (walk + decision) / best single" as timing
+}
+
+package "Stage 4: gate" {
+    rectangle "<b>Gate, every seed x split (min 6 units)</b>\nshipped policy cost / best single cost\n0.985 on interleaved, 1.0 on cap_holdout" as gate #DCFCE7
+}
+
+rectangle "<b>Verdict: recorded PASS 6/6 is NOT VALID (README note)</b>\nthe first full run (2026-11-17) had abstain threshold 0,\nthe network served 0 % of views; fixed, re-queued (owner_decisions item 75)\nno valid verdict yet; per-unit ratios are not recorded here" as verdict #FEE2E2
+
+sel --> train
+train --> pol
+far --> pol
+pol --> bake
+bake --> timing
+timing --> gate
+gate --> verdict
+
+@enduml

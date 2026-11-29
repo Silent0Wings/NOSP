@@ -93,3 +93,7 @@ for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged mesh
     playground\99_occlusion_live_onion_cache\cpp\build_tool.bat
     playground\99_occlusion_live_onion_cache\run_all.bat --quick
     playground\99_occlusion_live_onion_cache\run_all.bat
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: the first full-run record was INVALID (one load sample read 8.5 % against an 8 % limit). The re-time of 2026-11-14 on a VALID record is the one that counts, and it replaces the first. Holes are reported only.

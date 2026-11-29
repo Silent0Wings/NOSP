@@ -1,0 +1,55 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 80: Idea 75's Root Split Timed Again, With a Clean Control
+
+package "Stage 1: build and control" {
+    rectangle "<b>Tool</b>\nidea 77's timer with two changes\nfresh deep copy of the tree for every arm\nno two arms of one tree back to back" as tool
+    rectangle "<b>A/A control</b>\ntwo copies of the default SAH tree\nCI half-width at most 0.5 %\nratio within 0.25 % of 1, else INCOMPLETE" as aa
+}
+
+package "Stage 2: time, per mesh" {
+    rectangle "<b>Views</b>\nheld-out cap views (cap_holdout)\n64 rays per side\nbunny, dragon_res4, dragon_res3, crytek_sponza" as views
+    rectangle "<b>Arms</b>\ndefault SAH tree, plain bvh-index\nidea 75's per-view pick" as arms
+}
+
+package "Stages 3 and 4" {
+    rectangle "<b>Score</b>\npooled median time ratios\nbootstrap CI over whole directions" as score
+    rectangle "<b>Gate</b>\nevery mesh, at least 4:\npick / SAH < 1, CI upper < 1\npick / plain < 1, CI upper < 1" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\na rejected pick is a copy of plain\npick / plain on those views reads 0.992 to 0.9996\nunexplained, not gated" as report #FEF3C7
+
+rectangle "<b>Verdict: PASS 4/4</b>\npick / SAH 0.816 (crytek_sponza) to 0.983 (dragon_res3)\nevery CI upper below 1\nA/A ratios 0.9992 to 1.0002" as verdict #DCFCE7
+
+tool --> aa
+aa --> views
+views --> arms
+arms --> score
+score --> gate
+score ..> report
+gate --> verdict
+
+@enduml

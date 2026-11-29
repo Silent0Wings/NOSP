@@ -66,3 +66,9 @@ for every size tier of idea 95 (T100k: 80k to 150k triangles, T250k: 200k to 300
     playground\97_occlusion_pick_cost\cppuild_tool.bat
     playground\97_occlusion_pick_costun_all.bat --quick
     playgroundun_measured.bat 97_occlusion_pick_cost
+
+## Added 2026-11-29 (documentation check)
+
+How to run (the Run lines above have broken command text, so the commands are repeated here): build the tool with `playground\97_occlusion_pick_cost\cpp\build_tool.bat`, then `playground\97_occlusion_pick_cost\run_all.bat --quick` is the smoke run, and `playground\run_measured.bat 97_occlusion_pick_cost` is the recorded run.
+
+Not verified: the GPU draw times are idea 96's recorded times and were not measured again here. The pick is timed on the CPU, single thread, only.

@@ -100,3 +100,7 @@ Tests: `tools\training\.venv\Scripts\python.exe -m pytest playground\46_per_view
 ## Results
 
 Full run, 2026-11-07: **FAIL**, 0/6 units (`verdict.json`). On the interleaved folds the regret arm reached 0.9451-0.9459 of the global best (passes 0.985) but 1.0015-1.0024 of the CE arm (fails 1.0). On the cap fold it reached 1.0 of both (fails 0.985 against the global best, passes 1.0 against CE).
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: the baseline is the global best entrant (uniform-grid on the bunny), so the result holds for that baseline and mesh only, as the gate states.

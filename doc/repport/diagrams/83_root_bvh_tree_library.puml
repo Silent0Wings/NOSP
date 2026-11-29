@@ -1,0 +1,55 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 83: A Library of 8 Trees per Mesh in Place of 153
+
+package "Stage 1: library" {
+    rectangle "<b>Start</b>\nplain bvh-index alone\non training views only" as start
+    rectangle "<b>Greedy planes</b>\nadd the plane that lowers the training cost most\nup to 16 planes, the first 4 and 8 are nested" as greedy
+}
+
+package "Stage 2: pick and time" {
+    rectangle "<b>Pick</b>\nidea 76's kNN lookup, tuned on training views\none column per library plane, one for plain" as pick
+    rectangle "<b>Timing</b>\nidea 80's timer, unchanged\ntwo SAH copies, plain, each library plane used" as timing
+}
+
+package "Stages 3 and 4" {
+    rectangle "<b>Score</b>\npick / SAH and pick / plain per mesh\nbootstrap CI over whole directions" as score
+    rectangle "<b>Gate</b>\nevery mesh, at least 4:\nratio < 1 and CI upper < 1\nagainst SAH and against plain" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nlibraries of 4 and 16 trees, the 153-tree pick\nmemory, C++ pick and swap cost per frame" as report #FEF3C7
+
+rectangle "<b>Verdict: PASS 4/4</b>\npick / SAH: bunny 0.980, dragon_res4 0.977,\ndragon_res3 0.986, crytek_sponza 0.815\nevery CI upper below 1\nmemory 7-11 % of the 153-tree pick" as verdict #DCFCE7
+
+start --> greedy
+greedy --> pick
+pick --> timing
+timing --> score
+score --> gate
+score ..> report
+gate --> verdict
+
+@enduml

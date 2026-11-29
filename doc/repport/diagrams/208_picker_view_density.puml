@@ -1,0 +1,55 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 208: How Much View Density Limits the Pickers
+
+package "Stage 1: pins and test views" {
+    rectangle "<b>Pins</b>\nsha256 of imported and stored files\nempty pin = INCOMPLETE" as pins
+    rectangle "<b>Fresh test views</b>\n36 held-out cap directions x 6 shells = 216 per mesh\nseed 20261128, at least 2 deg from idea 188 and 201 / 207 directions" as test
+}
+
+package "Stage 2: extra views and fit" {
+    rectangle "<b>Extra views (nested levels)</b>\ngap levels 9, 6.5, 4 and 2 deg from the test views\nup to 120 extra directions per level\nlevel 13 deg = no extra views (baseline)" as extra
+    rectangle "<b>Fit</b>\nrefit kNN (the table) on all rows\nidea 75's frozen kNN on the enlarged store\nrandom forest on the pick (idea 207's grid)\noracle, unchanged" as fit
+}
+
+package "Stage 3: score and summary" {
+    rectangle "<b>Score</b>\ncost against default SAH, pooled over meshes\ngap closed to the oracle at each level" as score
+    rectangle "<b>Summary</b>\nmeasurement only, validity gate\nspace of stored views vs model family" as sum
+}
+
+rectangle "<b>Gate</b>\nvalidity only: unit_ok = 1 on every mesh\nPASS means the measurement is valid, never a win" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: PASS (9 of 9 units), a measurement, not a win</b>\npooled gap closed by the table / forest: 84 % / 92 % at about 10 deg\n95 % / 96 % at about 7 deg; 98 % / 98 % at about 2 deg\nclaim mesh: table 0.931 with no extra views, 0.816 at about 10 deg (oracle 0.804)\nreading: view density limits the pickers more than the model family" as verdict #FEF3C7
+
+pins --> test
+test --> extra
+extra --> fit
+fit --> score
+score --> sum
+sum --> gate
+gate --> verdict
+
+@enduml

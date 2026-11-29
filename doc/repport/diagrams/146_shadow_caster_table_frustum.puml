@@ -1,0 +1,63 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 146: Shadow Casters from a Light-Pose Table, Always Cut by the Light Frustum
+
+package "Stage 1: source and tool" {
+    rectangle "<b>Source</b>\nidea 109's meshes, groups, held-out light poses, labels\nread, not re-run" as source
+    rectangle "<b>Tool</b>\nidea 146's tool at its pin, --self-check\nbox tree against the flat loop on every held-out pose" as tool
+}
+
+package "Stage 2: room pre-check" {
+    rectangle "<b>Room</b>\nbaseline guard and margin printed first\noracle (exact visible set) vs light frustum\nunder 2 % of room in a tier ends the run" as room
+}
+
+package "Stage 3: estimate, poses, labels, table" {
+    rectangle "<b>Poses and labels</b>\n8192 training light poses per seed\nwhich groups own a shadow texel, per pose\n16 x 16 direction grid, two distance shells" as labels
+    rectangle "<b>Table</b>\ncell of the light position lists its groups\nmiss (cell with < 4 poses, or outside): frustum test alone\nno network on either side" as table
+}
+
+package "Stage 4: draw and score" {
+    rectangle "<b>Frame cost per pose</b>\nGPU depth-only pass, one multi-draw\n+ CPU decision (planes, lookup, box tests, ranges)\n+ CPU hand-off (the multi-draw call)" as draw
+    rectangle "<b>Ratios</b>\ntable / flat frustum, table / box tree\npooled, worst of 3 seeds, 95 % bootstrap CI" as score
+}
+
+rectangle "<b>Arms</b>\nfrustum (flat box loop, baseline)\nfrustum_tree (box hierarchy, baseline)\nfull (A/A pair), oracle, const_table (reported)" as arms #FEF3C7
+
+rectangle "<b>Gate</b>\nevery tier (T100k, T250k, T500k), at least 3 meshes\ntable / frustum and table / tree: median < 1, CI upper < 1\nholes, hit rate, kept shares: reported only" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: PASS 3/3</b>\nfull run 2026-11-18, hardware record VALID\ndeciding number: median table / frustum\nT100k 0.5133, T250k 0.4931, T500k 0.4535\nvs box tree: 0.3268, 0.2919, 0.1901\nCI upper vs box tree: 0.3462, 0.3069, 0.1966\nA/A ratio 1.0000 to 1.0001" as verdict #DCFCE7
+
+source --> tool
+tool --> room
+room --> labels
+labels --> table
+table --> draw
+draw --> score
+score --> gate
+gate --> verdict
+arms ..> draw
+
+@enduml

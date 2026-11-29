@@ -1,0 +1,55 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 86: tinybvh's 8-Wide CPU BVH Against the Default SAH Tree
+
+package "Stage 1: build" {
+    rectangle "<b>Tool</b>\nnosp_x86_wide_timer, one thread\ntinybvh 1.9.0, built with AVX2" as tool
+    rectangle "<b>Self check</b>\nclosest-hit distance of every arm\nchecked against SAH on every ray\nany mismatch stops the flow" as check
+}
+
+package "Stage 2: time, per mesh" {
+    rectangle "<b>Arms</b>\nsah, sah_b (a copy), plain bvh-index\ntb_bvh (tinybvh binary), tb_bvh8 (BVH8_CPU)" as arms
+    rectangle "<b>Views</b>\ncap_holdout views, 64 x 64 rays\narm order shuffled each round" as views
+}
+
+package "Stages 3 and 4" {
+    rectangle "<b>Score</b>\ntb_bvh8 / sah per mesh\nbootstrap CI over whole directions\nA/A control of two SAH copies" as score
+    rectangle "<b>Gate</b>\nevery one of 9 meshes:\nratio vs SAH < 1 and CI upper < 1" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\ntb_bvh / sah 0.53 to 0.72\nBVH8_CPU / tb_bvh 0.40 to 0.75\nBVH8_CPU / plain 0.27 to 0.39" as report #FEF3C7
+
+rectangle "<b>Verdict: PASS 9/9</b>\nBVH8_CPU / SAH: 0.23 (crytek_sponza) to 0.40 (elongated_diagonal)\nevery CI upper below 1\nA/A ratios 0.9988 to 1.0006" as verdict #DCFCE7
+
+tool --> check
+check --> arms
+arms --> views
+views --> score
+score --> gate
+score ..> report
+gate --> verdict
+
+@enduml

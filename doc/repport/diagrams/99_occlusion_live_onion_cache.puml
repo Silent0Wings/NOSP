@@ -1,0 +1,55 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 99: Live Network With an Onion Cache
+
+package "Stage 1: source and tool" {
+    rectangle "<b>Source</b>\nidea 96's inputs and draws, idea 95's\ntrain record and ONNX models, pinned\nread, not re-run" as source
+    rectangle "<b>Tool</b>\nidea 92's tool with the live ball and\nthe onion cache, --path camera positions\nbuild-variants/x99, --self-check" as tool
+}
+
+package "Stage 2: paths and live frames" {
+    rectangle "<b>Paths</b>\n8 camera paths per mesh, 240 frames each\nseed 20261299, inside the far shells and cap" as paths
+    rectangle "<b>Live</b>\nlookup per frame in the onion cache\non a miss: features, ONNX inference,\nindex build and upload, then the GPU draw" as live
+}
+
+package "Stages 3 and 4" {
+    rectangle "<b>Score</b>\nper tier: pooled (CPU cache work + live network\nGPU draw) / full mesh GPU draw\njoint whole-path CI, pooled A/A control" as score
+    rectangle "<b>Gate</b>\nper tier: median over 3 meshes < 1\nCI upper < 1\nA/A half-width at most 0.5 %" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\ncache hit rate 0.940 (6 % of frames miss)\na miss costs 5 to 28 ms on the CPU\nGPU draw alone 0.40 to 0.55 of the full mesh" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: FAIL, 0 of 3 tiers</b>\nlive stage re-run 2026-11-14, hardware record VALID\ndeciding number: pooled / full GPU draw\n17.64 (CI upper 21.40) at T100k\n16.89 (20.66) at T250k, 17.45 (21.03) at T500k" as verdict #FEF3C7
+
+source --> tool
+tool --> paths
+paths --> live
+live --> score
+score --> gate
+gate --> verdict
+score ..> report
+
+@enduml

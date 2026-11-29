@@ -1,0 +1,59 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 160: Onion Cache Alone (V2) on the GPU, Judged on Its Own
+
+package "Stage 1: source and tool" {
+    rectangle "<b>Source</b>\npins, then idea 101's meshes and held-out views\nread, not re-run" as source
+    rectangle "<b>Tool</b>\nidea 149's tool by pinned hash (not rebuilt here)\nself-check" as tool
+}
+
+package "Stage 2: labels and networks (GPU)" {
+    rectangle "<b>Labels, train, export, guard</b>\nsame stages as idea 149, on the GPU\nnetwork runs only when the camera leaves the zone" as net
+}
+
+package "Stage 3: estimate and timing" {
+    rectangle "<b>Camera paths and timing</b>\n4 degrees out and back, 0.125 degrees per frame\n64 frames per cold and warm pass\nzone 2 degrees; fast timing (64 frames per sample)" as timing
+}
+
+package "Stage 4: score" {
+    rectangle "<b>Ratios</b>\nV2 whole frame (decision + draw, GPU timer query)\nvs live culls and vs whole mesh, pooled per tier\nhit rate per path and tier" as score
+}
+
+rectangle "<b>Arms</b>\nV2 (gated)\nV1, V3, V4 (reported beside it)\nlive, live_b (A/A), whole (reference)" as arms #FEF3C7
+
+rectangle "<b>Gate (declared 2026-11-18)</b>\nevery tier: V2 below both baselines\nmedian and CI upper < 1 against each\nA/A within 0.25 % of 1, half-width at most 0.5 %\nholes reported only" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: PASS 3/3 (V2 alone)</b>\nfull run 2026-11-19\ndeciding number: V2 vs live culls, median\nT100k 77.3 % faster (CI upper 0.2307)\nT250k 64.1 % faster (CI upper 0.3612)\nT500k 62.3 % faster (CI upper 0.3820)\nV2 vs whole mesh: 15.4 %, 28.9 %, 44.5 % faster\nnot a clean pass: V3 is faster than V2 on every tier\nmeasured hit rate, cold pass: 89.6 %, 90.1 %, 89.7 %" as verdict #DCFCE7
+
+source --> tool
+tool --> net
+net --> timing
+timing --> score
+score --> gate
+gate --> verdict
+arms ..> timing
+
+@enduml

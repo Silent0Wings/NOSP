@@ -1,0 +1,53 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 103: Ray Walk Skipping Subtrees the Camera Misses
+
+package "Stage 1: source, tool and tree" {
+    rectangle "<b>Source</b>\nidea 96's and idea 95's finished runs\nread, not re-run; pinned in configs/ray_skip.json" as source
+    rectangle "<b>Tool and tree</b>\nBVH8_CPU walk with a disabled-node bit (x103)\nidea 100's tree and visibility labels" as tree
+}
+
+package "Stage 2: networks" {
+    rectangle "<b>Networks</b>\nidea 100's networks, read through idea 136\n(usable-network rule, note of 2026-11-16)\nseeds 1337, 2024, 7; keep probability per group\ntau per seed" as train
+}
+
+package "Stages 3 and 4" {
+    rectangle "<b>Timing</b>\n64 x 64 primary rays per view, single thread\narms: full, full_b (A/A), skip_seed per seed\nbaseline: the same walk with no node skipped" as timing
+    rectangle "<b>Score and gate</b>\nper tier: worst-seed skip / full walk time\nmedian over 3 meshes < 1, CI upper < 1\nA/A half-width at most 0.5 %" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nrays whose closest hit changes (holes)\nskip arms removed 25 % to 45 % of the triangles\nper mesh A/A 0.995 to 1.015" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: BLOCKED (INCOMPLETE)</b>\nfull run 2026-11-13, hardware record VALID\ndeciding number: the network-must-decide guard\nfired on T100k_1: seed 1337's network removes nothing\nskip / full per mesh and seed: 0.99 to 1.03 (diagnostic)" as verdict #FEF3C7
+
+source --> tree
+tree --> train
+train --> timing
+timing --> gate
+gate --> verdict
+timing ..> report
+
+@enduml

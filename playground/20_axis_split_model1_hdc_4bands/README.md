@@ -38,3 +38,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 Idea 18 with ONE change: the pose's Fourier encoding uses 4 bands instead of 6. That sits between idea 18 (6 bands: interleaved passes, cap_holdout 0.514) and idea 19 (3 bands: cap_holdout mean 0.604 over the three seeds, but seed 1337 lost its interleaved pass at 0.846).
 
 The gate is unchanged from idea 19 and was declared before the run: for every seed, the interleaved run must pass `nosp_eval` (mean eta >= 0.85) and the cap_holdout pooled eta must be > 0.514. Ideas 18 and 19 are untouched.
+
+## Added 2026-11-29 (documentation check)
+
+How to run: `run_all.bat` (full) and `run_all.bat --quick` (bunny smoke run, never a result).
+
+Not verified: the README gives the outcome only (FAIL 1/3), not the per-seed eta values. The 4-band change was tested on the `high_depth_complexity` mesh only.

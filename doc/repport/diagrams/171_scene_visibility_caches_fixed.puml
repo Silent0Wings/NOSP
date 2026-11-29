@@ -1,0 +1,58 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 171: Scene Visibility Caches, Fixed (v3, v2, onion4 per object)
+
+package "Stage 1: source and pins" {
+    rectangle "<b>Source</b>\nscene of idea 166: 10, 40 or 160 objects\nnine meshes, 27 networks of idea 149 (read, not retrained)\n44 sha256 pins in the config" as source
+}
+
+package "Stage 2: tool checks" {
+    rectangle "<b>Fix</b>\nthe object's own part table bound in the cull pass\n(idea 167's pass read another mesh's table)\nmixed-mesh check: 0 differing of 2,163 object-frames" as fix
+    rectangle "<b>Drawn-pixel check (reported)</b>\nS10, mix 1: v3 0.391 % of visible pixels hidden\nv2 0.126 %, onion4 0.090 %" as pixels
+}
+
+package "Stage 3: timing, every cost inside" {
+    rectangle "<b>Arms</b>\nv3, v2, onion4: one cache state per object\nmiss runs the network on the GPU\ndraw_all and obj_frustum baselines\nobj_frustum_b is the A/A twin" as arms
+    rectangle "<b>Controls</b>\nworst of seeds 1337, 2024 and 7\nA/A within 0.25 % of 1, half-width at most 0.5 %\nRTX 3080 renderer required" as aa
+}
+
+package "Stage 4: score and gate" {
+    rectangle "<b>Gate per cache arm (declared)</b>\nat S10, S40 and S160, walk-through mix\nwhole frame below obj_frustum AND below draw_all\nmedian and CI upper below 1; at least one arm must pass" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nwrongly hidden parts and pixels per arm\nidea 167's earlier pass is invalid and not reused" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: PASS, 3 of 3 arms (full run 2026-11-20)</b>\nWorst size: v3 median vs draw_all 0.4484, vs obj_frustum 0.6675\nv2 0.4569 and 0.6864; onion4 0.4211 and 0.6479\nhardware record VALID" as verdict #DCFCE7
+
+source --> fix
+fix --> pixels
+pixels --> arms
+arms --> aa
+aa --> gate
+gate --> verdict
+gate ..> report
+
+@enduml

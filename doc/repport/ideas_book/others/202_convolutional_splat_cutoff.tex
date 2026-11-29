@@ -1,0 +1,106 @@
+\ideaheader{202\string_convolutional\string_splat\string_cutoff}{Idea 202: Convolutional head for the splat depth cutoff (a measurement, not a win)}{\verdictMeasurement}{predictors}{measurement}{CPU+GPU}{none}{A measurement: a small convolutional decoder with a learned per-tile margin beats the constant cutoff and every other learned arm at one quality level only (95 \% of views at 35 dB). At looser levels a plain constant cutoff removes more sort keys.}
+
+\subsection*{Mechanism}
+Idea 185's grid head predicted each screen tile's cutoff on its own and used one safety margin for all views. This variant shares structure across the 8 by 8 tile grid with a small transposed-convolution decoder. Its two output channels are the cutoff and a non-negative margin per tile. The final cutoff for a multiplier k is clip(cutoff + k times margin, 0, 1). The network is trained on the GPU. At run time its ONNX file runs on the CPU, and the counted sort keys are what the test reads.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {30 pose features};
+  \node[nosp/model, right=of in] (net) {dense 64, dense 16x2x2,\\two transposed convolutions};
+  \node[nosp/model, right=of net] (ch) {per tile:\\cutoff and margin};
+  \node[nosp/cpu, right=of ch] (fin) {clip(cutoff + k margin)\\8 by 8 tiles};
+  \node[nosp/cpu, right=of fin] (keys) {tile keys removed\\(counted)};
+  \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (ch); \draw[nosp/arrow] (ch) -- (fin); \draw[nosp/arrow] (fin) -- (keys);
+\end{tikzpicture}
+\caption{202 at run time: the head gives a cutoff and a margin per tile. The final cutoff is set by the multiplier k. The sort keys are counted, not timed.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} no picture of this idea exists in the repository. The figure above is the sketch.
+
+\subsection*{Model}
+Convolutional network in the small encoder-decoder form, on the 30 pose features of idea 185. The layers, in order: dense 64, dense 16 times 2 times 2, reshape, transposed convolution 4 by 4 with stride 2 (16 by 4 by 4), transposed convolution 4 by 4 with stride 2 (8 by 8 by 8), and a 1 by 1 convolution to 2 channels on the 8 by 8 grid. Channel 0 is the cutoff (sigmoid). Channel 1 is the margin (softplus).
+
+Training uses the training views of idea 185, with seeds 1337, 2024 and 7. Each seed trains full batch with Adam and keeps the weights of its lowest selection loss. The seed with the lowest selection loss is chosen. The cutoff channel uses a pinball loss at tau 0.9. The cutoff plus margin uses a pinball loss at tau 0.995, which is idea 185's calibration level. Training runs on CUDA only. The per-view multiplier k is set on the calibration views (its own k is 6.0 in the record). The test views are read only by the evaluator.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (d) {idea 185 training views\\(30 features, 64 tile targets)};
+  \node[nosp/model, right=of d] (l) {pinball losses\\tau 0.9 and 0.995};
+  \node[nosp/gpu, right=of l] (f) {fit on CUDA, 3 seeds\\choose lowest selection loss};
+  \node[nosp/model, right=of f] (e) {export to ONNX\\parity check};
+  \node[nosp/cpu, right=of e] (r) {runtime on the CPU};
+  \draw[nosp/arrow] (d) -- (l); \draw[nosp/arrow] (l) -- (f); \draw[nosp/arrow] (f) -- (e); \draw[nosp/arrow] (e) -- (r);
+\end{tikzpicture}
+\caption{202 training: the head is fitted on the GPU, exported, and then run on the CPU.}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {arms: head, idea 185 scalar,\\grid, pose table, constant};
+  \node[nosp/data, right=of a] (b) {309 test views,\\margins and k per arm};
+  \node[nosp/cpu, right=of b] (c) {62 evaluator runs};
+  \node[nosp/gate, right=of c] (g) {valid?};
+  \node[nosp/pass, right=of g] (p) {PASS = valid\\not a win};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g); \draw[nosp/arrow] (g) -- (p);
+\end{tikzpicture}
+\caption{202 gate: the measurement is valid when every evaluator run scored all test views and matches idea 185's record.}
+\end{figure}
+
+The gate, as recorded: for every evaluator run (one per arm and margin), the pins match, the run finished with every test view scored (309), and its no-cutoff and oracle key sums equal idea 185's record (28727335 and 20359953 keys). The curve and the matched-quality read are reported and never decide the verdict. The verdict is PASS: 62 of 62 runs valid, which is a valid measurement and not a win.
+
+\subsection*{Results against the baselines}
+The table gives the sort keys removed at each quality level, from the rerun with deeper cuts (2026-11-27). Each number is the largest removal an arm reaches while keeping the stated share of views at the stated dB or better. The 40 dB row is the head at its k of 2.0 (the first run's setting).
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}lXXXXX@{}}\toprule
+Quality level & Conv. head & 185 scalar & 185 grid & Pose table & Constant \\\midrule
+99 \% of views at 40 dB & 12.91 \% & 18.40 \% & 17.97 \% & 17.39 \% & 0.00 \% \\
+95 \% of views at 35 dB & 28.50 \% & 22.59 \% & 22.11 \% & 25.09 \% & 16.31 \% \\
+90 \% of views at 30 dB & 34.23 \% & 35.49 \% & 35.10 \% & 30.43 \% & 37.47 \% \\
+75 \% of views at 30 dB & 44.23 \% & 35.49 \% & 35.10 \% & 39.95 \% & 47.38 \% \\
+90 \% of views at 25 dB & 54.11 \% & 43.89 \% & 43.67 \% & 49.71 \% & 57.17 \% \\
+\bottomrule\end{tabularx}
+\caption{202 against its baselines: removed sort keys at each quality level. The two oracles are references, not methods: one cutoff per view removes 29.13 \% and one cutoff per tile removes 38.28 \% at every level.}
+\end{table}
+
+The head beats the constant cutoff and every other learned arm only at 95 \% of views at 35 dB. At the strict level it removes the fewest keys of the learned arms, and at the three looser levels a constant cutoff removes more. The first full run, with shallower cuts, gave the same ordering at the strict level (12.91 \% against 18.40 \%, 17.97 \% and 17.39 \%) and was valid on 42 of 42 runs.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}lXXX@{}}\toprule
+Part, per view & p50 or mean & Share of the learned path & Device \\\midrule
+Feature build (fast Python version) & 10.8 \textmu s (mean) & 25.7 \% of the CPU path & CPU \\
+Head, ONNX batch 1 & 31.1 \textmu s (mean) & 74.3 \% of the CPU path & CPU \\
+Head, ONNX batched & 5.6 \textmu s (p50 of repeats) & not counted & CPU \\
+Head, torch batch 1, transfers included & 632.7 \textmu s (mean) & 98.3 \% of the GPU path & GPU \\
+Head, torch batched & 2.7 \textmu s (p50 of repeats) & not counted & GPU \\
+Pose table lookup, one pose & 20.5 \textmu s (mean) & for comparison & CPU \\
+\bottomrule\end{tabularx}
+\caption{202 inference per view, measured on 309 test views with 50 warm-up calls not timed. ONNX Runtime's CUDA provider is not installed, so the GPU rows are torch on CUDA.}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item A measurement. Nothing here is graduated or called a win. The owner's pick (decision 342) is a next step: time the splat pass with a plain constant cutoff at a quality level the owner chooses. That run has not been made.
+  \item The sort keys are counted, not timed. The splat pass was not timed, so no time saving is claimed.
+  \item One mesh (bunny splats), 256 by 256 pixels.
+  \item The test views were read twice before by idea 185, so the results describe them and are not fresh evidence.
+  \item The deeper cut amounts (0.02 to 0.15) and the two looser levels (75 \% at 30 dB and 90 \% at 25 dB) are my choices. The owner accepted that quality may be lost for speed.
+  \item The own-k rule gives k of 6.0 in the rerun. That removes 2.49 \% of sort keys at full quality, so the rule picks a very safe cut.
+  \item The head was trained once per seed on CUDA. Training on the CPU is not allowed and was not measured.
+  \item Hidden parts: \notrecorded. The idea makes no pixel claim beyond the quality levels in the table.
+\end{itemize}
+
+\subsection*{Cost}
+The rerun took about 50 minutes in all. The evaluator stage took 2958.6 seconds, about 99 \% of that. Training took 18.0 seconds, the source stage 2.5 seconds, the export 0.5 seconds and the breakdown 3.0 seconds. The first full run's evaluator stage took 2038.9 seconds for 42 runs. Part that decided the time: the evaluator runs, which render each method and compute PSNR. The time per view of the splat pass is \notrecorded. A rough per-view wall time of 136042 to 176725 \textmu s is only a labelled upper figure, and it is not the splat pass.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 202: one line, gate note (rerun numbers, measurement valid, 42 of 42 and the rerun)}
+  \src{playground/202_convolutional_splat_cutoff/README.md}{the network, the loss, the own-k rule, the stages, what is not measured}
+  \src{playground/_output/202_convolutional_splat_cutoff/full/verdict.json}{verdict PASS, 62 of 62 runs, matched-quality keys, stage timestamps}
+  \src{playground/_output/202_convolutional_splat_cutoff/full/reports/summary.md}{level tables, curve, time per view, stage times, limits}
+  \src{playground/_output/202_convolutional_splat_cutoff/full_run1_reports/summary.md}{first full run, 42 of 42 runs, the shallower cuts}
+  \src{.ignore/owner_decisions.md}{items 331 (measurement only, stand-in reader), 342 (owner's pick: time the splat pass with a constant cutoff)}
+\end{itemize}

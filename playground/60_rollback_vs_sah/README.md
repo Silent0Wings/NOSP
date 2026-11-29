@@ -55,3 +55,7 @@ A confirmation of [`43_recursive_node_wise_rollback`](../43_recursive_node_wise_
 ## Results
 
 **Full run 2026-11-07: FAIL 0/3** (`playground/_output/60_rollback_vs_sah/full/verdict.json`, log `.ignore/review/reruns_2026-11-07/60_rollback_vs_sah.full.log`). No seed passed. Learned rollback / SAH: seed 1337 1.00000, seed 7 0.99969, seed 42 0.99986 (gate ≤ 0.99). Reported only: learned / no-rollback 0.97502, 0.97662, 0.97326, and SAH / no-rollback 0.97502, 0.97692, 0.97339. The learned head almost always rolls back to the SAH tree, so the gain idea 43 measured comes from the fixed collapse-to-SAH rule. **Idea 43's PASS does not survive a baseline outside the model's choices.**
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: the integrity check reads REVIEW (verdict-is-not-trivial), because the baseline, the SAH tree that nosp_pred_eval rebuilds on the same views and rays, is nested in the model's choices: collapsing the root reaches it. Quick runs prove the wiring only.

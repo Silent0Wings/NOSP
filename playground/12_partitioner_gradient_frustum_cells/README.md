@@ -116,3 +116,9 @@ poses. Collection: ~1 h wall on 12 threads (Σ 3388 s over the 12 configurations
 
 Report: `playground/_output/12_partitioner_gradient_frustum_cells/full/04_gate1_decision/gate1_summary.md`
 (+ `gate1_rows.json`, `cell_maps.md`, `03_tournament/tournament.md`).
+
+## Added 2026-11-29 (documentation check)
+
+How to run: `run_all.bat --quick` runs the smoke mode (wiring only, not a result). `run_all.bat --list` lists the stages and their resume status. The full run is `run_all.bat` with no flag.
+
+Not verified: the README does not name the best configuration per workload, beyond the two pooled figures in the owner note. Whether variant C is kept or dropped against A and B follows the parent plan and is not decided here.

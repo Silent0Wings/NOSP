@@ -1,0 +1,64 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 218: The Sine Field of Idea 204, Timed inside Winner 183's Frame
+
+package "Stage 1: source and views" {
+    rectangle "<b>Source</b>\npins of ideas 179, 183, 190, 204\nseeds checked, Turbo read" as source
+    rectangle "<b>Views</b>\nfresh views for timing (108 per statue)\nmatch views kept apart (at least 0.05 degrees)" as views
+}
+
+package "Stage 2: networks and match" {
+    rectangle "<b>Labels and reproduce</b>\nidea 204's networks reused\nsmall set 2 x 32 trained (train_small)" as labels
+    rectangle "<b>Match</b>\nthreshold on match views only\nmedian and 95th percentile of wrong pixels" as match
+    rectangle "<b>Fresh and export</b>\nthresholds read once on fresh views\nexport checked against numpy (0 cells differ)" as fresh
+}
+
+package "Stage 3: timing (GPU, FP32 shader, RTX 3080)" {
+    rectangle "<b>Arms</b>\nwhole and whole_b (A/A control)\nfield: winner 183's atlas file (parent)\nsine: idea 204's network (gated)\nexact, stored_mask_wide (reported)\nfield_nocache, sine_nocache (reported)" as arms
+    rectangle "<b>Profile</b>\nhost decision and rescoring per frame\nmicroseconds per frame, GPU bound" as profile
+}
+
+package "Stage 4: gate and shots" {
+    rectangle "<b>Gate (option A, configs/gate.json)</b>\nat least 4 of 5 statues, worst of 3 seeds\nsine / field at most 1.015 and its upper end\nsine / whole below 1 and its upper end\nmore triangles skipped than the atlas" as gate #DCFCE7
+    rectangle "<b>Shots</b>\nscreenshots read by eye\nwrong pixels reported, not decisive" as shots
+}
+
+rectangle "<b>Reported, not gated</b>\nthe sine field skips fewer triangles on 4 of 5 statues\nfile 5448 bytes against 1879140 (345 times smaller)" as report #FEF3C7
+
+rectangle "<b>Recorded verdict (full run 2026-11-28)</b>\nFAIL, 1 of 5 statues (4 needed)\nTime leg held on 4 of 5 statues; the triangle leg held on lucy only (+1.12 points)\nDeciding number: sine skips 3.51 points fewer triangles than the atlas on armadillo (-3.51, worst seed)\narmadillo sine / field 1.0096 (upper end 1.0198, limit 1.015)\nFaster than the whole draw by 12.8 to 21.5 % on every statue" as verdict #FEE2E2
+
+source --> views
+views --> labels
+labels --> match
+match --> fresh
+fresh --> arms
+arms --> profile
+profile --> gate
+gate --> shots
+shots --> verdict
+arms ..> report
+
+@enduml

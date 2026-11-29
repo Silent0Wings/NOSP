@@ -1,0 +1,53 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 183: Curved Occlusion Field on Four Large Statues
+
+package "Stage 1: prepare and step 1 check" {
+    rectangle "<b>Prepare</b>\nfour statues (Stanford 3D Scanning Repository)\nLucy and Thai Statue as copies of about 2.5 million triangles\nidea 179's scripts and tool called unchanged" as prepare
+    rectangle "<b>Step 1: skip share (no frame timed)</b>\nfull-size field trained on the GPU, held-out views\nstored mask widened until its wrong pixels match the field" as step1
+}
+
+package "Stage 2: timed flow (step 2)" {
+    rectangle "<b>Arms</b>\nfield: the gated arm\nwhole: whole-mesh draw\nwhole_b: A/A twin of whole\nstored masks: timed and reported, never gated" as arms
+    rectangle "<b>Controls</b>\nworst of 3 seeds per mesh\nscoring cost of the field counted in the frame\nA/A within 0.25 % of 1" as aa
+}
+
+package "Stage 3: gate" {
+    rectangle "<b>Gate option A (confirmed 2026-11-25)</b>\nfield faster than the whole-mesh draw\non at least 4 of 5 large self-hiding meshes\nmedian below 1 and 95 % upper end below 1" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nskipped triangles, wrongly hidden pixels\nstored masks, widened masks" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: PASS, 5 of 5 meshes (full run 2026-11-25)</b>\nField / whole median ratio: armadillo 0.800, happy_buddha 0.756,\nlucy_2m5 0.834, thai_statue_2m5 0.807, dragon_res1 0.799\nWorst mesh lucy_2m5: 0.834, upper end 0.852\nLimit: large self-hiding meshes only; the stored mask widened\nto the field's wrong pixels is faster than the field on all five" as verdict #DCFCE7
+
+prepare --> step1
+step1 --> arms
+arms --> aa
+aa --> gate
+gate --> verdict
+gate ..> report
+
+@enduml

@@ -1,0 +1,64 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 219: The Constant Splat Cutoff on Four Real Captured Scenes
+
+package "Stage 1: source, decode and views" {
+    rectangle "<b>Source and decode</b>\n.ksplat reader, decode hashes\nfour scenes: bonsai, truck, garden, stump\n0.9 to 3.1 million splats" as source
+    rectangle "<b>Look</b>\ncontact sheets read by eye before any view is accepted\ndecode_confirmed set by hand" as look
+    rectangle "<b>Views</b>\n512 x 512 orbit views round the look-at point\n4 tuning and 96 judged views per scene" as views
+}
+
+package "Stage 2: tune and freeze (per scene)" {
+    rectangle "<b>Tune (four scenes)</b>\n24 stations in the cut search\nfirst cut: farthest station, about 4 to 6 % of keys" as tune
+    rectangle "<b>Freeze</b>\nconstant cut fixed before any judged or timed view\nbest passing candidate, or none" as freeze
+}
+
+package "Stage 3: quality and timing (per scene)" {
+    rectangle "<b>Arms</b>\nfull (baseline), full_lean, full_twin (control)\nconst_inf (control), const_floor, const_p90\nconst_p75, const_p50, const_p25 (candidates)\nstop_t03: stops at 97 % opaque (reported)" as arms
+    rectangle "<b>Quality and timing</b>\n96 judged views at 30 dB or more\nfull sort against candidate, CPU one thread\nTurbo before and after each timed stage" as qt
+}
+
+package "Stage 4: gate and summary" {
+    rectangle "<b>Gate (owner's picks, decisions 351 and 352)</b>\nevery scene: best passing constant faster than full sort\nat least 90 % of judged views at 30 dB or more\nno view under 25 dB" as gate #FEF3C7
+    rectangle "<b>Summary</b>\ntime by part (blend 89 to 91 %, sort 3 %)\nreview sheets per scene" as summary
+}
+
+rectangle "<b>Reported, not gated</b>\nstop_t03 is 25.8 / 31.9 / 30.2 / 28.4 % faster with every view at 36.98 dB or more (side finding)\nlimit: one-thread CPU renderer, 512 x 512" as report #FEF3C7
+
+rectangle "<b>Recorded verdict (full run 2026-11-28)</b>\nFAIL on the owner's gate, 0 of 4 scenes\nDeciding number: the per-view best cut at 30 dB removes 0.0 % of keys on bonsai, truck and stump, 0.3 % on garden\nFirst candidate drops the picture to 16 to 25 dB on every tuning view" as verdict #FEE2E2
+
+source --> look
+look --> views
+views --> tune
+tune --> freeze
+freeze --> arms
+arms --> qt
+qt --> gate
+gate --> summary
+summary --> verdict
+arms ..> report
+
+@enduml

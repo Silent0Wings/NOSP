@@ -1,0 +1,60 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 113: Texture Mip Residency Predicted from the Camera Path
+
+package "Stage 1: source and tool" {
+    rectangle "<b>Source</b>\nidea 96's 9 merged meshes\nidea 89's held-out far cap views, one ordered camera path per mesh" as src
+    rectangle "<b>Tool</b>\ncpp/ standalone timing tool (glTexSubImage2D, glFinish)\n64 replays per timed sample; decides nothing" as tool
+}
+
+package "Stage 2: data" {
+    rectangle "<b>Data</b>\ntexture patches (count = triangles times 0.001), synthetic\ntraining camera path, synthetic (fixed seeds)" as data
+}
+
+package "Stage 3: train and schedule" {
+    rectangle "<b>Train</b>\none-hidden-layer model (numpy)\ninputs: poses of the two previous views" as train
+    rectangle "<b>Schedule</b>\nlearned residency plan vs previous-frame feedback plan\nsame byte budget; constant and distance: reported, not gated" as schedule
+}
+
+package "Stages 4 and 5" {
+    rectangle "<b>Stall</b>\nsynchronous mip upload stall per view, timed by the tool" as stall
+    rectangle "<b>Score</b>\nper tier: median learned / feedback stall\nCI upper over whole directions, 10000 resamples" as score
+}
+
+rectangle "<b>Gate</b>\nevery tier, 3 meshes minimum\nmedian < 1 and CI upper < 1\nA/A of the baseline timed twice, half-width at most 0.5 %" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: INCOMPLETE, recorded BLOCKED (degenerate)</b>\nfull run, verdict.json finished 2026-11-15, no timing ran\nT100k_3 (and four other meshes): the byte budget holds every mip the scored views need\nneeded share per mesh 1.24 % to 3.71 % of mip bytes, against a 2 % budget\nDeciding number: needed share 1.24 % to 3.71 % against a 2 % budget. No arm has a choice." as verdict #FEF3C7
+
+src --> tool
+tool --> data
+data --> train
+train --> schedule
+schedule --> stall
+stall --> score
+score --> gate
+gate --> verdict
+
+@enduml

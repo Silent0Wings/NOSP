@@ -1,0 +1,62 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 102: A Level of Detail Per Tree Node
+
+package "Stage 1: source, tool and tree" {
+    rectangle "<b>Source</b>\nidea 96's inputs and check, idea 95's\nprepare and costs read as recorded\npinned in configs/node_lod.json" as source
+    rectangle "<b>Tool and tree</b>\ntool --self-check (x102 build)\nidea 100's build_tree over group centroids" as tree
+}
+
+package "Stage 2: labels and distance rule" {
+    rectangle "<b>Labels</b>\nSSE per group at levels 1 and 2 (six renders per pose)\ngreedy node labels within the 40 dB budget" as labels
+    rectangle "<b>Distance rule</b>\ndistance-only thresholds with the most triangles\nremoved that keep every training pose at 40 dB\nfitted on the training views" as distance
+}
+
+package "Stage 3: network and levels" {
+    rectangle "<b>Train</b>\nlevel network per seed (1337, 2024, 7)\nclass-weighted cross-entropy per node and level" as train
+    rectangle "<b>Levels</b>\nlogits per far cap view (timed, reported)\ncover walk, node levels" as levels
+}
+
+package "Stages 4 and 5" {
+    rectangle "<b>Draw</b>\ntool --mode draw on the RTX 3080, N = 512\narms: distance, learned_seed; PSNR per view\na view below 40 dB counts at the full mesh's time" as draw
+    rectangle "<b>Score and gate</b>\nper tier: learned / distance draw time, worst seed\nmedian over 3 meshes < 1, CI upper < 1\nA/A half-width at most 0.5 %" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nthe network chose the root only (1.0 to 1.1 nodes per view)\nboth level arms draw at 34 % to 45 % of the full mesh\nPSNR per view" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: FAIL, 0 of 3 tiers</b>\nre-time 5 on a VALID hardware record (2026-11-14)\ndeciding number: learned / distance\n1.0000 (CI upper 1.0000) at T100k\n0.9857 (1.0000) at T250k, 1.0000 (1.0000) at T500k" as verdict #FEF3C7
+
+source --> tree
+tree --> labels
+labels --> distance
+distance --> train
+train --> levels
+levels --> draw
+draw --> gate
+gate --> verdict
+levels ..> report
+
+@enduml

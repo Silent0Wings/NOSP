@@ -1,0 +1,62 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 106: A Learned Light List per Screen Tile from the Camera Position
+
+package "Stage 1: source and scene" {
+    rectangle "<b>Source</b>\nidea 96's 9 merged meshes\nidea 95's poses, far cap views" as src
+    rectangle "<b>Scene</b>\n128 point lights per mesh in a ball of the mesh's extent\nlight ball moved per view by a seeded offset" as scene
+}
+
+package "Stage 2: tool and labels" {
+    rectangle "<b>Tool</b>\ncpp/ tool, CPU timing, single thread\n256 tiles of 64 px on the 1024 x 1024 image" as tool
+    rectangle "<b>Labels</b>\nexact per-tile light lists written by the tool" as labels
+}
+
+package "Stage 3: train and calibrate" {
+    rectangle "<b>Train</b>\none small MLP per mesh and seed (torch, CPU)\nkeep probability per light and tile" as train
+    rectangle "<b>Calibrate and probs</b>\ntau per mesh and arm, dropping at most 0.1 % of visible pairs\nconstant and distance rules: reported, not gated" as calibrate
+}
+
+package "Stages 4 and 5" {
+    rectangle "<b>Arms</b>\nlearned list: lights with keep_prob at or above tau,\ntested exactly against the tile frustum\nbaseline: exact per-tile frustum test of every light" as time
+    rectangle "<b>Score</b>\nper tier: median learned / exact build\nCI upper over whole directions, 10000 resamples" as score
+}
+
+rectangle "<b>Gate</b>\nevery tier, 3 meshes minimum\nmedian < 1 and CI upper < 1\nA/A half-width at most 0.5 %, ratio within 0.25 % of 1" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: PASS, 3/3 tiers (earned)</b>\nfull run, verdict.json finished 2026-11-15, RTX 3080\nlearned / exact build (worst seed): 0.3835 (CI upper 0.3846) T100k,\n0.4030 (0.4044) T250k, 0.4094 (0.4115) T500k\nDeciding number: 0.3835 at T100k, about 59 to 62 % faster than the exact build.\nThe constant and distance lists are 1.24 times the exact build, so the pass is earned.\nHoles (0.4 to 1.8 % of exactly kept pairs) reported only, not a criterion." as verdict #DCFCE7
+
+src --> scene
+scene --> tool
+tool --> labels
+labels --> train
+train --> calibrate
+calibrate --> time
+time --> score
+score --> gate
+gate --> verdict
+
+@enduml

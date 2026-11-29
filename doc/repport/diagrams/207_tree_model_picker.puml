@@ -1,0 +1,56 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 207: Random Forest and Boosted Trees as the Per-View Tree Picker
+
+package "Stage 1: pins and fresh views" {
+    rectangle "<b>Pins</b>\nsha256 of every imported and stored file\nempty pin = INCOMPLETE" as pins
+    rectangle "<b>Fresh cap views</b>\n216 per mesh, at least 13 deg from every training view\nnever read by ideas 188 or 201\nleak check, counted cost" as fresh
+}
+
+package "Stage 2: fit (tree environment)" {
+    rectangle "<b>Tree arms (CPU, separate environment)</b>\nrf_pick: random forest on the cheapest plane\nrf_cost: random forest on costs\ngbt_pick: LightGBM multiclass on the cheapest plane\ngbt_rerank: LightGBM scores 8 nearest views' picks plus best fixed" as fit
+    rectangle "<b>Small arms (numpy)</b>\nfrozen kNN of idea 75\nkNN refitted on the same views\nkNN fitted on all rows plus dense\nidea 201's RBF network and idea 188's network" as small
+}
+
+package "Stage 3: latency and score" {
+    rectangle "<b>Latency (native CPU)</b>\nforest on the pick 1.3 to 5.6 us\ntable lookup 6.7 to 11.7 us" as lat
+    rectangle "<b>Score</b>\ngated arm: boosted re-rank, chosen on validation views\nevery seed, paired bootstrap, oracle beside it" as score
+}
+
+rectangle "<b>Gate A (idea 188's rule, unchanged)</b>\nclaim mesh: every seed below the lowest kNN,\nbootstrap upper end below 0, at least 30 % of the gap closed\nother 8 meshes: at most 0.2 points above the kNN" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: FAIL (4 of 9 units), LOSER under this gate</b>\nclaim mesh: best table 0.932, random forest on the pick 0.946, oracle 0.808\ngated arm (boosted re-rank) passes 4 meshes, misses the claim mesh by 1.7 points\ntrees reach about the table's level, and do not beat it\nno method closes any of the gap on the claim mesh" as verdict #FEF3C7
+
+pins --> fresh
+fresh --> fit
+fresh --> small
+fit --> lat
+small --> score
+lat --> score
+score --> gate
+gate --> verdict
+
+@enduml

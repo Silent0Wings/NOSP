@@ -74,3 +74,7 @@ Data: 6000 views (1000 directions × 6 distance shells, 64×64 rays).
 
 - On 240 views, G1 passes under its mean reading (mean headroom +1.266 %). The pooled headroom is −0.333 %, so **the choice between the mean and the pooled reading decides G1 here**. The owner chose the mean reading (2026-10-15); at full scale both readings fail anyway.
 - The 5-epoch quick models reach meanEta between −1.29 and −0.86. All of them are costlier than the best constant (normal 2 = forward, t 0.70).
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: the 2026-11-05 run stopped at G1, so the trained camera-frame predictor, its evaluation and the baselines were never run at full scale. The quick-run numbers are smoke only. The integrity check (2026-11-09) flagged one grandfathered rule-9 hit.

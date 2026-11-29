@@ -1,0 +1,60 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 225: Confirmation of Idea 224's Net on Three Fresh Mesh Draws
+
+package "Stage 1: source, meshes and motion" {
+    rectangle "<b>Source</b>\nidea 224's full-run count record read and checked\nthe net setting is fixed, nothing is picked" as source
+    rectangle "<b>Three draws (12 fresh meshes each)</b>\nA: seeds 20262501 to 20262504, path ids 180 to 195\nB: seeds 20262511 to 20262514, path ids 196 to 211\nC: seeds 20262521 to 20262524, path ids 212 to 227" as draws
+}
+
+package "Stage 2: inference" {
+    rectangle "<b>Inference</b>\nCPU inside the frame, counted\n0.92 microseconds with inputs" as inference
+}
+
+package "Stage 3: timing (per draw, 10 arms)" {
+    rectangle "<b>Timing arms</b>\nbaseline, baseline_twin (control), growth\npicker_s1337, picker_s2024, picker_s7 with the net (gated)\nnonet_s1337, nonet_s2024, nonet_s7 without the net (reported)\nperfect (oracle, reported)" as arms
+    rectangle "<b>Profile</b>\nsubtree rebuilds, inputs, inference, the net\nmicroseconds per frame, draw A" as profile
+}
+
+package "Stage 4: score and gate" {
+    rectangle "<b>Score</b>\nmedians and 95 % ranges per draw\nworst of 3 seed models" as score
+    rectangle "<b>Gate C over draws (owner's pick, decision 370)</b>\nevery draw: faster than growth rule, below engine rule's time\ntree at most 1 % worse at median, no mesh more than 3 % worse\ncontrol within 1.5 %" as gate #FEF3C7
+}
+
+rectangle "<b>Reported, not gated</b>\nwithout the net: 7.5, 8.7, 10.1 % faster; worst mesh +6.04, +1.55, +16.97 %\nnet per model: 37 to 66 marked poor, 2 to 7 repaired" as report #FEF3C7
+
+rectangle "<b>Recorded verdict (full run 2026-11-28)</b>\nFAIL, 2 of 3 draws (all 3 needed)\nDeciding number: draw C worst mesh +10.30 % (limit 3 %)\nWith the net: 5.4, 5.7, 6.3 % faster; worst mesh +0.84, +1.55, +10.30 %" as verdict #FEE2E2
+
+source --> draws
+draws --> inference
+inference --> arms
+arms --> profile
+profile --> score
+score --> gate
+gate --> verdict
+arms ..> report
+
+@enduml

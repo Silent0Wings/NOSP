@@ -1,0 +1,60 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 112: A Material and State Sort Learned with the Draw Order
+
+package "Stage 1: source and tool" {
+    rectangle "<b>Source</b>\nidea 96's 9 merged meshes (3 per tier)\n12 held-out far cap directions, shells 2, 4 and 8" as src
+    rectangle "<b>Tool</b>\ncpp/ tool, GPU timer on the RTX 3080\n64 passes per query, 2 warm-up and 10 timed rounds" as tool
+}
+
+package "Stage 2: labels" {
+    rectangle "<b>Labels</b>\nsynthetic material and texture ids (seeded)\nclosest-hit depth per group on 200 training poses" as labels
+}
+
+package "Stage 3: train and orders" {
+    rectangle "<b>Train</b>\nMLP of 3 layers of 128 on 10 features per view and group\nseeds 1337, 2024, 7" as train
+    rectangle "<b>Orders</b>\nlearned, distance and constant keys\ncut into 3 depth buckets, state-sorted inside each" as orders
+}
+
+package "Stages 4 and 5" {
+    rectangle "<b>Arms</b>\nlearned order (seeds) vs state sort (shader, then texture, front to back)\nstatesort_b: A/A on a second upload\nconstant and distance: reported, not gated" as timing
+    rectangle "<b>Score</b>\nper tier: median learned / state sort\nCI upper over whole directions, 10000 resamples" as score
+}
+
+rectangle "<b>Gate</b>\nevery tier, 3 meshes minimum\nmedian < 1 and CI upper < 1\nA/A half-width at most 0.5 %\nDegenerate network: BLOCKED" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: FAIL (0/3 tiers)</b>\nfull run, verdict.json finished 2026-11-15\nhardware record INVALID: foreign load in 2 of 13 samples (13.7 % and 8.7 %)\nlearned / state sort: 1.3302 (CI upper 1.3663) T100k,\n1.3647 (1.3929) T250k, 1.1309 (1.1424) T500k\nDeciding number: 1.3302 at T100k, 13 % to 36 % slower in every tier.\nThe learned order makes about 71 state switches against 23 for the state sort." as verdict #FEF3C7
+
+src --> tool
+tool --> labels
+labels --> train
+train --> orders
+orders --> timing
+timing --> score
+score --> gate
+gate --> verdict
+
+@enduml

@@ -64,3 +64,9 @@ for every size tier of idea 95 (T100k: 80k to 150k triangles, T250k: 200k to 300
 
     playground\96_occlusion_size_tiers_all_meshesun_all.bat --quick
     playgroundun_measured.bat 96_occlusion_size_tiers_all_meshes
+
+## Added 2026-11-29 (documentation check)
+
+How to run (the Run lines above have broken command text, so the commands are repeated here): `playground\96_occlusion_size_tiers_all_meshes\run_all.bat --quick` is the smoke run, and `playground\run_measured.bat 96_occlusion_size_tiers_all_meshes` is the recorded run on a quiet machine.
+
+Not verified: this is three merged scenes per tier, not one real model (idea 98 covers one model). The back-face hole demotion is not applied, so the two meshes that idea 95 demoted are drawn, and their hole shares are reported only. The draw is on the RTX 3080 only.

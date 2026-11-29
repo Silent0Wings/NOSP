@@ -1,0 +1,56 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 195: Mip Residency with Look-Ahead Prefetch (Untimed Count)
+
+package "Stage 1: inputs and parity" {
+    rectangle "<b>Source</b>\npins of idea 113, 187 and 192 modules\nidea 192's stored networks, texture seeds 20280100 to 300" as source
+    rectangle "<b>Parity</b>\nfeedback and learned_192 equal idea 192's stored count\nrelative tolerance 1e-9, all three seeds" as parity
+}
+
+package "Stage 2: count (bytes and stalls, no timing)" {
+    rectangle "<b>Count</b>\n9 meshes x 3 texture seeds x 3 model seeds\ncoarse path, 106 scored views" as count
+    rectangle "<b>Arms</b>\nlevel hysteresis, averaged scores, hold H, confident-only\nlook-ahead votes and boosts, nearest level" as arms
+}
+
+package "Stage 3: tuning" {
+    rectangle "<b>Tune</b>\n16 settings per tuned arm on a 2000-view path\nlowest charged bytes with stalls at most feedback's" as tune
+}
+
+rectangle "<b>Stop rule (per arm)</b>\ncharged bytes below learned_192 in every tier\nstall bytes at most feedback's in every tier" as gate #DCFCE7
+
+rectangle "<b>PASS = the count is valid, never a win</b>\nhysteresis P = 4: 0.97, 0.84, 0.82 of feedback's bytes\nits stalls 0.76, 0.61, 0.67 of feedback's\n192's network: 4.25, 4.79, 4.67 times feedback's bytes\n<b>Deciding number: hysteresis P = 4 is the only arm below feedback on both</b>" as verdict #DCFCE7
+
+rectangle "<b>Reported, not gated</b>\nevery arm still runs the network each view (6 to 30 us)\nlook-ahead guess off by 61 degrees at the median\nGPU batch about 300 to 317 us per call" as report #FEF3C7
+
+source --> parity
+parity --> count
+count --> arms
+arms --> tune
+tune --> gate
+gate --> verdict
+arms ..> report
+
+@enduml

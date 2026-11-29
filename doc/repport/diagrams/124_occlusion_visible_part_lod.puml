@@ -1,0 +1,64 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 124: A Level of Detail per Mesh Part from What Is Visible
+
+package "Stage 1: source, tool and tree" {
+    rectangle "<b>Source</b>\npins of ideas 96, 95 and 100\nidea 100's tree and trained networks read, not re-run" as source
+    rectangle "<b>Tool</b>\nidea 102's CLI with per-group level files\nself-check, then draw" as tool
+    rectangle "<b>Tree</b>\nidea 100's build_tree over group centroids\n(groups have no extents in idea 79)" as tree
+}
+
+package "Stage 2: labels, levels and network" {
+    rectangle "<b>Labels</b>\nSSE of each group at levels 1, 2, 3 (training poses)\ngreedy group labels inside the 40 dB budget" as labels
+    rectangle "<b>Train</b>\nlevel network per seed (1337, 2024, 7)\ncross-entropy, class weights clipped to 1 to 20" as train
+    rectangle "<b>Levels</b>\nper-group distance rule (levels 0 to 2), constant map\nnetwork levels per seed; pruning arms reported" as levels
+}
+
+package "Stage 3: draw and score" {
+    rectangle "<b>Guard</b>\nnetwork must decide: one level on more than 90 % of views,\nsame levels everywhere, or equal to the distance rule: BLOCKED" as guard
+    rectangle "<b>Draw</b>\nGPU draw time, N = 512 per timer query\nfull, full_b (A/A), distance rule, learned arms\nPSNR per view against full detail" as draw
+    rectangle "<b>Score</b>\nworst of 3 seeds per mesh\n40 dB floor: failing views count at full mesh time" as score
+}
+
+rectangle "<b>Gate (declared 2026-11-14)</b>\nevery tier, at least 3 meshes\nmedian time ratio vs distance rule under 1\nCI upper under 1\nA/A half-width at most 0.5 %" as gate #DCFCE7
+
+rectangle "<b>Reported, not gated</b>\nPSNR and holes per view, level shares\ninference 0.79 ms per view (outside the gate)" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: FAIL (1 of 3 tiers, 2026-11-18)</b>\nHardware record INVALID (load samples 8.4-17.3 %, stage train)\nDeciding number: learned / distance rule\n0.8071 (CI upper 0.8649) at T100k passes;\n1.0065 (1.0326) at T250k and 1.0948 (1.1014) at T500k fail\nAudit: the network misses the 40 dB floor on 50-78 % of views (large meshes)" as verdict #FEE2E2
+
+source --> tool
+tool --> tree
+tree --> labels
+labels --> train
+train --> levels
+levels --> guard
+guard --> draw
+draw --> score
+score --> gate
+score ..> report
+gate --> verdict
+
+@enduml

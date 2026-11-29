@@ -1,0 +1,62 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 119: Learned Reflection Probe Choice per Region from the Camera Position
+
+package "Stage 1: probes and truth" {
+    rectangle "<b>Tool</b>\nnosp_x119, GL timer from idea 97\nAC power check compiled by path" as tool
+    rectangle "<b>Probes</b>\nsynthetic environment seen from each probe\non the held-out cap cone" as probes
+    rectangle "<b>Truth</b>\nper-fragment trace from the fragment\nto the environment sphere" as truth
+}
+
+package "Stage 2: labels and network" {
+    rectangle "<b>Labels</b>\nprobe whose one-sample frame is closest to the truth\nbest constant probe: lowest total label error" as labels
+    rectangle "<b>Train</b>\nMLP, 5 camera inputs, cross-entropy\n3 seeds, one probe per view" as train
+    rectangle "<b>Guards</b>\nblend baseline blends on at least 20 % of views\nlabels not one probe everywhere\nchoice not one probe or a copy of the blend" as guard
+}
+
+package "Stage 3: draw and score" {
+    rectangle "<b>Draw</b>\nthe learned frame, the best constant,\nnearest-to-camera, blend baseline\nGPU time on the RTX 3080" as draw
+    rectangle "<b>Score</b>\nworst of 3 seeds per mesh\nmedian over meshes, pooled bootstrap CI" as score
+}
+
+rectangle "<b>Gate</b>\nevery tier, at least 3 meshes\nmedian image error ratio vs best constant under 1\nCI upper under 1\nA/A determinism check within 0.5 %" as gate #DCFCE7
+
+rectangle "<b>Reported, not gated</b>\nnearest-to-camera rule, blend baseline\nGPU time beside the gate (learned / blend 0.9999-1.0003)" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: PASS (3 of 3 tiers, earned)</b>\nDeciding number: learned / best constant 0.8968\n(CI upper 0.9325) at T100k, 0.8554 (0.9038) at T250k,\n0.9003 (0.9428) at T500k: 10-14 % lower image error\nDate: 2026-11-15 in the note, 2026-11-16 on the card" as verdict #DCFCE7
+
+tool --> draw
+probes --> labels
+truth --> labels
+labels --> train
+train --> guard
+guard --> draw
+draw --> score
+score --> gate
+score ..> report
+gate --> verdict
+
+@enduml

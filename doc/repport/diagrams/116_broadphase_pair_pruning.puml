@@ -1,0 +1,62 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 116: A Collision Broad Phase with Learned Pair Pruning per Region
+
+package "Stage 1: build and regions" {
+    rectangle "<b>Tool</b>\nnosp_x116, CPU only, one thread\nsort-and-sweep (sap, sap_b) and learned pass" as tool
+    rectangle "<b>Meshes</b>\nidea 96's 9 merged meshes\ntiers T100k, T250k, T500k" as meshes
+    rectangle "<b>Regions</b>\nk-d partition of the motion space\n64 cells, 6 median splits" as regions
+}
+
+package "Stage 2: motion, network and threshold" {
+    rectangle "<b>Motion</b>\nsplit_motion, seeds 20261116 to 20261118\nbodies on damped springs, 512 bodies" as motion
+    rectangle "<b>Train</b>\nlogistic regression in numpy\nfeatures from frames t-1 and t-2" as train
+    rectangle "<b>Threshold</b>\nmissed overlapping pairs at most 0.1 %\nhole budget ladder 0.001, 0.003, 0.01" as tau
+}
+
+package "Stage 3: timing and score" {
+    rectangle "<b>Timing</b>\n5 warm-up and 20 timed rounds\nsap, sap_b (A/A), learned pass" as timing
+    rectangle "<b>Score</b>\nworst of 3 seeds per mesh\nmedian over meshes, joint bootstrap CI" as score
+}
+
+rectangle "<b>Gate (declared)</b>\nevery tier, at least 3 meshes\nmedian ratio vs sort-and-sweep under 1\nCI upper under 1\nA/A half-width at most 0.5 %" as gate #DCFCE7
+
+rectangle "<b>Reported, not gated</b>\nconstant and distance rule ablations\nlagged-contact, sort-only arm\nmissed overlapping pairs (holes)" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: FAIL (0 of 3 tiers, 2026-11-15)</b>\nDeciding number: learned / sort-and-sweep 1.5702\n(CI upper 1.5815) at T100k, 57 % slower\nT250k 1.6444, T500k 1.7212 (57-72 % slower)\nHardware record INVALID on one load sample (9.3 %)\nA/A passed in every tier (half-width 0.14-0.17 %)" as verdict #FEE2E2
+
+tool --> timing
+meshes --> regions
+regions --> motion
+motion --> train
+train --> tau
+tau --> timing
+timing --> score
+score --> gate
+score ..> report
+gate --> verdict
+
+@enduml

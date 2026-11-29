@@ -1,0 +1,60 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 120: A Frustum Test that Stops Early on Nodes Fully Inside the View
+
+package "Stage 1: tree and groups" {
+    rectangle "<b>Tool</b>\nnosp_x120, CPU only, one thread\nhier, hier_b (A/A), exact, dist, net per seed" as tool
+    rectangle "<b>Groups and tree</b>\n64 triangles per group, Morton order\nidea 100's node_core build_tree" as tree
+}
+
+package "Stage 2: views and network" {
+    rectangle "<b>Views</b>\n48 of idea 95's camera poses per mesh\nkept where the exact stop tests 5 % to 80 % of nodes" as views
+    rectangle "<b>Train</b>\nidea 100's train_node_net, 3 seeds, 8 features\none keep probability per node\nthreshold tau_hi on calibration views" as train
+    rectangle "<b>Guard</b>\nlearned output must decide something\nsame on every view, keeps or drops all: BLOCKED" as guard
+}
+
+package "Stage 3: timing and score" {
+    rectangle "<b>Timing</b>\nlearned walk, exact early stop,\nhierarchical walk, same views, same rounds" as timing
+    rectangle "<b>Score</b>\nworst of 3 seeds per mesh\nmedian over meshes, joint direction bootstrap CI" as score
+}
+
+rectangle "<b>Gate (redesigned, tagged for owner)</b>\nevery tier, at least 3 meshes\nlearned / exact early stop: median and CI upper under 1\nlearned / hierarchical walk: median and CI upper under 1\nA/A half-width at most 0.5 %" as gate #DCFCE7
+
+rectangle "<b>Reported, not gated</b>\nlearned walk plus inference: 4.9-5.6 times the exact stop\ndistance rule about 1.01 times exact (T250k)\nextra and missed kept groups" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: FAIL (1 of 3 tiers)</b>\nDeciding number: learned / exact early stop\n1.0129 (CI upper 1.0332) at T250k and\n0.9848 (1.0077) at T500k\nAudit 2026-11-17: cause no headroom; DROP\nDate: 2026-11-15 in the note, 2026-11-16 on the card" as verdict #FEE2E2
+
+tool --> timing
+tree --> views
+views --> train
+train --> guard
+guard --> timing
+timing --> score
+score --> gate
+score ..> report
+gate --> verdict
+
+@enduml

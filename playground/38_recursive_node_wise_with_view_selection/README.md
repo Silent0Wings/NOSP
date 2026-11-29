@@ -105,3 +105,7 @@ Tests: `ctest --test-dir build -L x38` runs the C++ suite and `tests/` (pytest).
 ## Results
 
 Full run, 2026-11-05: **FAIL, exit 4, stopped at the pre-check.** The label-tree oracle gain of per-view family choice was 0.011 %, against the 2 % needed. On the training views, the axis family was best on 177 views, the camera-frame family on 1, the pca family on 2, and the view-depth family on none. The verdict is `playground/_output/38_recursive_node_wise_with_view_selection/full/verdict.json`. No `reports/` summary exists, because the flow stopped before the summary stage.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: the A1 vs A0 gate was not measured, because the flow stopped at the pre-check. No model was trained.

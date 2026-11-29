@@ -71,3 +71,9 @@ See `scripts/reflection_probe_core.py` (`GATE`) and plan section 2; the sentence
 - `TODO(main session)`: pins (idea 96's and idea 95's state.json, the code, the config) and `tool_sha256` after the build.
 - Build the tool with `cpp/build_tool.bat`; a fable re-audit before any run.
 - Not yet added: a `doc/ideas/catalog.json` entry, a backlog entry (`.ignore/todo/`), and the regenerated idea card.
+
+## Added 2026-11-29 (documentation check)
+
+Part (b) was missing. Run `run_all.bat` for the full run (the redesigned gate, which the owner reads before any run), `run_all.bat --quick` for a smoke run (wiring only, never a verdict) and `run_all.bat --list` for the stages.
+
+Result on record: PASS, 3/3 units. The card gives the full run as 2026-11-16 in its status line and as 2026-11-15 in its note. Deciding numbers (learned over best constant probe, worst seed, CI upper end in brackets): 0.8968 (0.9325) at T100k, 0.8554 (0.9038) at T250k, 0.9003 (0.9428) at T500k.

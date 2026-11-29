@@ -1,0 +1,65 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 159: Part Level of Detail from a Camera-Region Table (FAIL)
+
+package "Stage 1: source and tool" {
+    rectangle "<b>Source</b>\nidea 154's tool and labels, idea 96 and 95's runs\n9 merged meshes, idea 89's held-out cap views" as source
+    rectangle "<b>Tool</b>\n--self-check and GPU check\n21 tests" as tool
+}
+
+package "Stage 2: poses and labels" {
+    rectangle "<b>Poses</b>\nlabel poses over the whole sphere\nper mesh and seed (CSV)" as poses
+    rectangle "<b>Labels</b>\nmargin labels, distance rule, best-case levels\nlabel set of each seed" as labels
+}
+
+package "Stage 3: table and best case" {
+    rectangle "<b>Table</b>\n108 rows: 36 directions x 3 distance bands\nper row and part the finest level any label asks\na part any training pose sees is never dropped" as table
+    rectangle "<b>Best case first</b>\nfull, distance rule and best case timed\nno room: FAIL in a full run" as best
+}
+
+package "Stage 4: draw, score, summary" {
+    rectangle "<b>Draw (timed)</b>\nCPU lookup of the camera's row\none select pass and one indirect multi-draw\ndistance rule on the same GPU path" as draw
+    rectangle "<b>Score and summary</b>\nframe time with the 40 dB floor, A/A control\npooled worst-seed medians and CI\ngate_summary.md" as score
+}
+
+rectangle "<b>Reported, not gated</b>\nwhole mesh (reference only)\nlookup time, holes, PSNR, time per decision" as report #FEF3C7
+
+rectangle "<b>Gate (declared 2026-11-18, item 138)</b>\nmedian ratio vs distance rule < 1, CI upper < 1\nfloor share of views under 40 dB <= 0.10\nwhole mesh reported only" as gate #DCFCE7
+
+rectangle "<b>Verdict: FAIL (full run 2026-11-19, verdict.json)</b>\nbest case vs distance rule: 0.7267, 0.7848, 0.8668\n(T100k, T250k, T500k): faster, but\ndeciding: share under 40 dB 0.2546, 0.5509, 0.4660\nlimit 0.10; the GPU select pass costs 3.3 us\nthat the table saves 2 us against the whole mesh" as verdict #FEE2E2
+
+source --> tool
+tool --> poses
+poses --> labels
+labels --> table
+table --> best
+best --> draw
+draw --> score
+draw ..> report
+score --> gate
+gate ..> verdict
+
+@enduml

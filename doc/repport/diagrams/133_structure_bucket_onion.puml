@@ -1,0 +1,52 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 133: A Bucket of Spatial Structures per Mesh with an Onion Switch
+
+package "Stage 1: source and panel" {
+    rectangle "<b>source</b>\nidea 85's 48 measured meshes in 4 groups\npanel module, structsel, manifest pinned" as src
+    rectangle "<b>panel (counted)</b>\nidea 72's panel_costs on idea 85's poses\n7 counted families (SAH BVH, tinybvh, bvh-index,\nuniform grid, rtree, pca-oriented, lbvh)" as panel
+}
+
+package "Stage 2: buckets and envelopes" {
+    rectangle "<b>buckets</b>\nk-means on view direction and log distance\nk from 1 to 64 on an inner split\neach bucket learns its lowest pooled cost family\ndirection-only buckets as the comparison" as buckets
+    rectangle "<b>envelopes and guard</b>\nonion envelope per bucket, 16 sectors\nprobe valid at 2 % over the view's best\nbuckets that pick one family are reported" as env
+}
+
+package "Stage 3: score and summary" {
+    rectangle "<b>score (held-out views and 8 x 240 walk frames)</b>\ncounted traversal cost, not frame time\nper family, pooled per direction" as score
+    rectangle "<b>Gate, every category (min 4 units)</b>\nworst family: median ratio below 1\nworst family: CI upper below 1\nthe selector must beat every family of the panel" as gate #DCFCE7
+}
+
+rectangle "<b>Verdict: none (not run)</b>\nAT REST 2026-11-18 (owner: Rest the whole family; item 138)\nstructure selection per view has at most 0.34 % to gain in time (idea 156)\ntimed confirmation not implemented" as verdict #FEE2E2
+
+src --> panel
+panel --> buckets
+buckets --> env
+env --> score
+score --> gate
+gate --> verdict
+
+@enduml

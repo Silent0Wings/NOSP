@@ -1,0 +1,62 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 110: Learned Batching of Tree Nodes per Camera Region
+
+package "Stage 1: source and tool" {
+    rectangle "<b>Source</b>\nidea 96's 9 merged meshes\nidea 96's held-out far cap views" as src
+    rectangle "<b>Tool</b>\ncpp/ tool, one draw call per draw in draw order\n64 passes per GL timer query\nframe cost = max(CPU submission, GPU)" as tool
+}
+
+package "Stage 2: tree and calibration" {
+    rectangle "<b>Tree</b>\nidea 100's tree over idea 79's groups\nmaterials synthetic (seed 20261110)" as tree
+    rectangle "<b>Calibrate</b>\nbest fixed depth per mesh: d-1, d or d+1" as calibrate
+}
+
+package "Stage 3: train and near" {
+    rectangle "<b>Train</b>\nidea 100's MLP per mesh and seed\ncost-optimal cut labels, walked from the root with tau 0.5" as train
+    rectangle "<b>Near and batches</b>\ngate views: held-out far cap views of shells where the optimal cut beats the root\nguard: same output on every view ends the run BLOCKED" as near
+}
+
+package "Stages 4 and 5" {
+    rectangle "<b>Arms</b>\nlearned cut vs fixed baseline, timed in the same rounds\nablations: depth 0 (timed), leaves (modelled only)" as timing
+    rectangle "<b>Score</b>\nper tier: median learned / fixed baseline\nCI upper over whole directions, 10000 resamples" as score
+}
+
+rectangle "<b>Gate</b>\nevery tier, 3 meshes minimum\nmedian < 1 and CI upper < 1\nA/A half-width at most 0.5 %" as gate #DCFCE7
+
+rectangle "<b>Recorded status: BLOCKED before any run (2026-11-14)</b>\nthe third audit found the root cut best on most meshes at a realistic draw-call cost\nthe owner chose to record BLOCKED instead of a fourth pass\nDeciding number: not recorded." as verdict #FEF3C7
+
+src --> tool
+tool --> tree
+tree --> calibrate
+calibrate --> train
+train --> near
+near --> timing
+timing --> score
+score --> gate
+gate --> verdict
+
+@enduml

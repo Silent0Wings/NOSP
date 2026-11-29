@@ -1,0 +1,57 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 141: Per-View Structure Selection with a Calibrated Fallback Chain
+
+package "Stage 1: poses and selection (idea 40, unchanged)" {
+    rectangle "<b>poses and select</b>\nnosp_datagen dumps poses: 1000 directions x 6 shells\nnosp_structsel writes the sidecar of every structure's cost" as sel
+    rectangle "<b>train (idea 46's CE selector)</b>\nper seed x split, training fold only, ONNX" as train
+}
+
+package "Stage 2: calibrate on the calibration fold" {
+    rectangle "<b>Chain, bottom up</b>\nbest single (lowest pooled cost on training views)\ntable: idea 65's cells x 3 bands, 288 keys\nkNN: vote of 5 nearest training views\nnetwork: temperature-scaled, trusted by a cost margin" as chain
+    rectangle "<b>Thresholds</b>\nthe grid value with the lowest measured cost\n\"never\" always a candidate" as thresh
+}
+
+package "Stage 3: score and time" {
+    rectangle "<b>score (held-out views)</b>\nexact chain, one batched network call\npath shares per unit" as score
+    rectangle "<b>timing (C++ tool, ORT)</b>\nnetwork per view and batched at 1, 4, 8 threads\nkNN scan, table, baked table lookup\nparity checked against Python" as timing
+}
+
+package "Stage 4: gate" {
+    rectangle "<b>Gate, every seed x split (min 6 units)</b>\nwith headroom (oracle / global best at most 0.985):\npolicy / global best at most 0.985, policy / selector at most 1.002\nwithout headroom: policy / global best at most 1.005, policy / selector at most 1.0" as gate #DCFCE7
+}
+
+rectangle "<b>Verdict FAIL 4/6 (full run 2026-11-17, owner_decisions item 78)</b>\nwhich two units passed is not recorded here\nAudit: DROP unless counted work is the target (owner_decisions item 80)\nidea 40's original gate reading is printed beside it, not the verdict" as verdict #FEE2E2
+
+sel --> train
+train --> chain
+chain --> thresh
+thresh --> score
+score --> timing
+timing --> gate
+gate --> verdict
+
+@enduml

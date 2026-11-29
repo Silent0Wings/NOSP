@@ -1,0 +1,64 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 104: A Learned Draw Order for Early Depth Rejection
+
+package "Stage 1: source and tool" {
+    rectangle "<b>Source</b>\nidea 96's 9 merged meshes\nidea 89's held-out far cap views" as src
+    rectangle "<b>Tool</b>\ndraw tool in cpp/ (GPU timer queries)\n512 draws per query, depth cleared before each draw" as tool
+}
+
+package "Stage 2: tree and labels" {
+    rectangle "<b>Tree</b>\nidea 100's tree over idea 79's groups" as tree
+    rectangle "<b>Labels</b>\nvisible pixels per group, summed per tree node" as labels
+}
+
+package "Stage 3: train and orders" {
+    rectangle "<b>Train</b>\nMLP on camera features, MSE on log1p(pixels)\nseeds 1337, 2024, 7, exported to ONNX" as train
+    rectangle "<b>Orders</b>\nlearned: children by descending score\nfront-to-back: children by ascending distance\nguard: degenerate orders end the run BLOCKED" as orders
+}
+
+package "Stage 4: draw" {
+    rectangle "<b>Arms</b>\nlearned seeds, front_to_back, front_to_back_b (A/A)\nshader of 64 dependent steps per pixel\nconstant order: reported, not gated" as draw
+}
+
+package "Stages 5 and 6" {
+    rectangle "<b>Score</b>\nper tier: median learned / front-to-back\nCI upper over whole directions, 10000 resamples" as score
+    rectangle "<b>Gate</b>\nevery tier (T100k, T250k, T500k), 3 meshes minimum\nmedian < 1 and CI upper < 1\nA/A half-width at most 0.5 %" as gate #DCFCE7
+}
+
+rectangle "<b>Recorded verdict: FAIL (0/3 tiers)</b>\nfull run, verdict.json finished 2026-11-14\nlearned / front-to-back: 1.0003 (CI upper 1.0006) T100k,\n1.0003 (1.0008) T250k, 1.0001 (1.0007) T500k\nDeciding number: 1.0003 at T100k, above the limit of 1.\nThe learned orders drew more overdraw than front-to-back on every mesh." as verdict #FEF3C7
+
+src --> tool
+tool --> tree
+tree --> labels
+labels --> train
+train --> orders
+orders --> draw
+draw --> score
+score --> gate
+gate --> verdict
+
+@enduml

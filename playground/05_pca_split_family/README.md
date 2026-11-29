@@ -78,3 +78,7 @@ Data: 6000 views (1000 directions × 6 distance shells, 64×64 rays), `bunny_v10
 
 - On 240 views (40 × 6 shells, 16 rays), the family-4 oracle is costlier than SAH on average. Mean headroom is −0.142 % and pooled headroom −2.19 %, while the axis oracle reaches +3.72 %. The quick run therefore ends at G1 with FAIL.
 - When the oracle is costlier than SAH, η's denominator is ≤ 0 and η stops measuring quality. The summary prints a warning in that case.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: G1 was -2.052 % in the 2026-10-15 run, so the flow stopped before training and no PCA predictor was scored at full scale. The quick-run numbers are smoke only. The integrity check (2026-11-09) flagged one grandfathered rule-9 hit.

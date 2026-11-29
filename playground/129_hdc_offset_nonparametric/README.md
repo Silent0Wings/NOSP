@@ -110,3 +110,7 @@ Tests (pure): `python -m pytest -q -p no:cacheprovider playground/129_hdc_offset
 
 - The catalog entry (`doc/ideas/catalog.json`) and the lineage graph are not edited here; the main session adds them
   (the one-line description must name idea 21 first, as a variant).
+
+## Added 2026-11-29 (documentation check)
+
+Part (e) was missing. Not verified: the Status and Run sections above predate the FAIL record (full run 2026-11-18, 0/2 units). The per-arm numbers are on the card only. The eight seeds give identical numbers because the routine is deterministic (see the Idea section), so the card's audit (owner_decisions item 130) reads the FAIL as one measurement repeated.

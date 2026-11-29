@@ -108,3 +108,9 @@ poses. Collection: ~1 h wall on 12 threads (Σ 3388 s over the 12 configurations
 
 Report: `playground/_output/25_partitioner_gradient_frustum_cells_exact_depth/full/04_gate1_decision/gate1_summary.md`
 (+ `gate1_rows.json`, `cell_maps.md`, `03_tournament/tournament.md`).
+
+## Added 2026-11-29 (documentation check)
+
+How to run: `run_all.bat --quick` (smoke run) and `run_all.bat` (full run). The README does not list these flags itself.
+
+Not verified: the 0/24 result is one run, and the README records no quick-run result for this variant. The 72 % median depth fill was measured on the bunny over 200 view directions only.

@@ -114,3 +114,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\49_mesh_embedding_c
 ## Results
 
 Full run, 2026-11-05: **FAIL**, 0/5 held-out meshes. Only high_depth_complexity passed the heuristic bar, at 0.823 (pooled over seeds). The other four meshes were 1.10-2.45 x heuristic. The no-descriptor criterion failed for every mesh: the all-folds conditioned / no-descriptor ratio was 1.236, so the descriptor made the model worse, and the change (-0.236) lies inside the no-descriptor seed spread of 0.215. Quick runs prove wiring and are not results (rule 5).
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: the integrity check of 2026-11-09 flagged the run's 240 views as fewer than 256. Numbers quoted from other ideas are their recorded outputs, not measured here.

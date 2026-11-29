@@ -1,0 +1,66 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 217: A Learned Per-Node Rebuild Picker for Drifting Motion
+
+package "Stage 1: source, meshes and motion" {
+    rectangle "<b>Source</b>\nsplits and seeds checked, pins, tool self-check\nparity with the pinned x184 tool" as source
+    rectangle "<b>Meshes and motion</b>\n12 new held meshes (T100k)\ndrift motion files, about 5 GB" as meshes
+}
+
+package "Stage 2: ceiling, dump and training" {
+    rectangle "<b>Ceiling</b>\none oracle ratio R* on training paths\ntau_drift by winner 205's chooser" as ceiling
+    rectangle "<b>Dump and train</b>\n12 inputs and oracle labels per node and frame\nrandom forest and boosted trees (tabular)\nper-node network and graph network (CUDA)" as train
+    rectangle "<b>Second round</b>\nthe first pickers' own states dumped and labelled\nevery setting fitted again on the union" as second
+}
+
+package "Stage 3: count, inference and timing" {
+    rectangle "<b>Count</b>\nvalidation replays, predicted net saving\ngo rule: at least 3 % saving\ncross-fitted tree cost" as count
+    rectangle "<b>Inference</b>\nchosen model alone on the CPU and the GPU\nCPU 1.17 microseconds with inputs (limit 1.5)" as inference
+    rectangle "<b>Timing arms (held paths, fresh meshes)</b>\nbaseline, baseline_twin (control)\ngrowth: growth rule (tau 2.5)\npicker: rf_ratio_t2_d4 at 0.6405 (gated)\nboosted trees, small network, perfect (reported)" as arms
+}
+
+package "Stage 4: score and gate" {
+    rectangle "<b>Score</b>\nmedians over 12 meshes, 3 seeds\nworst seed decides\ntree cost against growth rule" as score
+    rectangle "<b>Gate C (owner's pick)</b>\nfaster than growth rule (median and upper end below 1)\nbelow engine rule's time\ntree at most 1 % worse at median\nno mesh more than 3 % worse\ncontrol within 1.5 %" as gate #FEF3C7
+}
+
+rectangle "<b>Reported, not gated</b>\nboosted trees 10.6 % faster, tree -0.70 % median\nsmall network 14.2 % faster, tree +1.97 %\nperfect picker 27.3 % faster" as report #FEF3C7
+
+rectangle "<b>Recorded verdict (full run 2026-11-28)</b>\nFAIL on the owner's gate (C): faster but the tree is outside the tolerance\nDeciding number: worst mesh +8.04 % against the growth rule (limit 3 %)\nSpeed: 11.1 % faster (time ratio 0.8889), tree median +2.75 % (limit 1 %)" as verdict #FEE2E2
+
+source --> meshes
+meshes --> ceiling
+ceiling --> train
+train --> second
+second --> count
+count --> inference
+inference --> arms
+arms --> score
+score --> gate
+gate --> verdict
+score ..> report
+
+@enduml

@@ -107,3 +107,9 @@ run_all.bat                         A-to-Z entry point (returns pipeline exit co
 scripts/run_flow.py                 the flow: layout verification -> collection -> tournament -> gate1_decision
 scripts/check_mesh_chunk_layout.py  runs variant B's test binary from canonical build
 ```
+
+## Added 2026-11-29 (documentation check)
+
+How to run: `run_all.bat` runs the flow (see the Gate 1 section). This folder's `run_all.bat` has no `--quick` or `--full` option.
+
+Not verified: the table above is from the 2026-10-18 run, and its k2/W_ray row does not hold for the 2026-11-05 run. The 2026-10-09 PASS is void and is not a result. The README does not give the full per-level values of the 2026-11-05 run.

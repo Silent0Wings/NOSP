@@ -44,3 +44,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 - the cap_holdout pooled eta must be > 0.514 (idea 18's mean across seeds).
 
 A variant that improves cap_holdout by losing the interleaved result FAILs. Idea 18 is untouched.
+
+## Added 2026-11-29 (documentation check)
+
+How to run: `run_all.bat` (full) and `run_all.bat --quick` (bunny smoke run, never a result).
+
+Not verified: the 3-band change was tested on the `high_depth_complexity` mesh only, so its effect on other meshes is not known.

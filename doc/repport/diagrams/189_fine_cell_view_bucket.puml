@@ -1,0 +1,61 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 189: Fine Cells with Fallback, Stage 0 Only (Fresh-Ray Check)
+
+package "Stage 1: source and self-check" {
+    rectangle "<b>Source</b>\nidea 37's meshes: bunny, high_depth_complexity,\ncurved_torus; idea 37 bucket.json and reports" as source
+    rectangle "<b>Self-check</b>\nnosp_x189_cells --self-check\nseeds and ray sets audited" as selfchk
+}
+
+package "Stage 2: ray sets (disjoint, measured)" {
+    rectangle "<b>Seed 0</b>\nidea 37's build set, fidelity rebuild" as s0
+    rectangle "<b>Sets A and B</b>\nseeds 1 and 2: build and select\nshared_rays must be 0" as ab
+    rectangle "<b>Set C</b>\nseeds 3 to 10: every score" as sc
+}
+
+package "Stage 3: stage 0 measures (CPU)" {
+    rectangle "<b>Fidelity</b>\nrebuild 37's 12 winners on seed 0\nmust equal bucket.json" as fid
+    rectangle "<b>Measures 1 to 3</b>\nM1: 37's trees as built on C\nM2: honest rebuild, search on A, select on B\nM3: offsets 2, 5, 10, 20 degrees" as meas
+}
+
+rectangle "<b>Stop rule (reported, not the verdict)</b>\na mesh counts if its M2 gain is at least 5 %\nand its half-gain angle at least 5 degrees\ncontinue only if 2 of 3 meshes count" as gate #DCFCE7
+
+rectangle "<b>PASS = valid measurement only, STOP</b>\nbunny: 7.5 % worse than SAH on fresh rays\ncurved_torus: 3.1 % gain, half gone by 11 degrees\nhigh_depth_complexity: 6.6 % gain, 6.0 % at 20 degrees\n<b>Deciding number: 1 of 3 meshes count, 2 needed</b>" as verdict #DCFCE7
+
+rectangle "<b>Reported, not gated</b>\nfiner cells redesign NOT built\nscene rays not measured\ntree builds about two thirds of the 34 s" as report #FEF3C7
+
+source --> selfchk
+selfchk --> s0
+s0 --> ab
+ab --> sc
+s0 --> fid
+sc --> meas
+fid --> meas
+meas --> gate
+gate --> verdict
+meas ..> report
+
+@enduml

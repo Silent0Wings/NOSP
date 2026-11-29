@@ -1,0 +1,55 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 215: A Constant Splat Cutoff against the Full Sort, Timed on the CPU
+
+package "Stage 1: source and views" {
+    rectangle "<b>Source</b>\npins, shell medians equal to idea 185's\nexact parity with the engine renderer" as source
+    rectangle "<b>Views</b>\n900 fresh views, 256 x 256\nno view closer than 0.5 degrees to an old view" as views
+}
+
+package "Stage 2: anchor and quality" {
+    rectangle "<b>Anchor</b>\nidea 202's views reproduce the record\n(0.9061 at 30 dB)" as anchor
+    rectangle "<b>Arms (one thread, CPU)</b>\nfull: full sort (baseline)\nfull_lean: no near-depth call (reported)\nfull_twin: control\nconst_inf: cutoff code, nothing removed\nconst_m00, const_d05 (gate), const_d10, const_d15" as arms
+}
+
+package "Stage 3: time and quality" {
+    rectangle "<b>Time</b>\nper-view frame time, Turbo before and after\nparts: blend, cutoff, sort\nfull sort against const_d05" as time
+    rectangle "<b>Gate (owner's picks, decision 345)</b>\nconst_d05 faster than full:\nmedian ratio and 95 % range end below 1\nat least 90 % of fresh views at 30 dB or more" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nper distance band, other cuts\nworst views read in the pictures\nlimit: one small object, no GPU renderer" as report #FEF3C7
+
+rectangle "<b>Recorded verdict (full run 2026-11-27, decided 2026-11-28)</b>\nPASS on the owner's gate, NOT a winner, kept as a record only\nDeciding number: const_d05 25.75 % faster (ratio 0.742)\n819 of 894 fresh views (91.61 %) at 30 dB or more\nFails on all four real scenes (idea 219)" as verdict #E0F2FE
+
+source --> views
+views --> anchor
+anchor --> arms
+arms --> time
+time --> gate
+gate --> verdict
+time ..> report
+
+@enduml

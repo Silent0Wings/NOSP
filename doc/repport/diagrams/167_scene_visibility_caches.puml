@@ -1,0 +1,55 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 167: Visibility Caches in the Scene (Invalid Run)
+
+package "Stage 1: scene (from idea 166)" {
+    rectangle "<b>Scene</b>\n10, 40 and 160 instanced objects\nwalk-through mix of nine paths per size" as scene
+    rectangle "<b>Shared data (read only)</b>\n27 networks of idea 149 (nine meshes, three seeds)\nscene and path files, pinned by sha256" as shared
+}
+
+package "Stage 2: per-object caches" {
+    rectangle "<b>Object frame</b>\nfrustum test first, then the camera moves\ninto each object's own frame" as frame
+    rectangle "<b>Cache arms</b>\nv3: idea 149's table, zone 2 degrees\nv2: idea 160's onion, zone 2 degrees\nonion4: idea 165's tuned setting, 4 anchors\nnetwork on the GPU only on a miss" as caches
+}
+
+package "Stage 3: arms (timed in shuffled rounds)" {
+    rectangle "<b>Baselines</b>\ndraw_all and obj_frustum (strongest baseline)\nobj_frustum_b is the A/A twin" as base
+}
+
+package "Stage 4: gate (declared, per cache arm)" {
+    rectangle "<b>Gate</b>\nat S10, S40 and S160, walk-through mix\nwhole frame below obj_frustum AND draw_all\nmedian below 1, CI upper below 1, worst of 3 seeds" as gate #DCFCE7
+}
+
+rectangle "<b>Verdict on record: INVALID</b>\nfound 2026-11-19 (owner item 176)\nthe cull pass read another mesh's part table for every object\nThe timing and hole figures of its full run are not results.\nCorrected tool: idea 171. Never to be graduated." as verdict #FEF3C7
+
+scene --> shared
+shared --> frame
+frame --> caches
+caches --> base
+base --> gate
+gate --> verdict
+
+@enduml

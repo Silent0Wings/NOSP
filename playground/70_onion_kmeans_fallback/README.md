@@ -76,3 +76,7 @@ Costs that are not finite count as that view's SAH cost. The reported extras are
 - Quick mode uses 30 directions per shell, 8 clusters and 200 resamples. It is wiring only.
 
 **Outcome (2026-11-08):** old verdict none; new verdict **FAIL 2/3** on cap_holdout, worst-seed combo / SAH (gate <= 0.99): bunny 1.00054 (fail), dragon_res4 0.97382, dragon_res3 0.98753. K-means alone was worse than the onion alone on every mesh of this unseen region, and the hit rate is about 15 %. Details: `.ignore/implementation/plan_merge_ideas_66_70.md`.
+
+## Added 2026-11-29 (documentation check)
+
+How to run (missing from the body above): `playground\70_onion_kmeans_fallback\run_all.bat` is the full run, reading the cached v1000 datasets of the bunny, dragon_res4 and dragon_res3. `playground\70_onion_kmeans_fallback\run_all.bat --quick` is a smoke run for wiring only, never a verdict. Both are listed in the script's own header. No binary is run.

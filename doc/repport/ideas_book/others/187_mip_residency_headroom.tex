@@ -1,0 +1,83 @@
+\ideaheader{187\string_mip\string_residency\string_headroom}{Idea 187: Mip residency headroom count for loser 113}{\verdictPassNotGraduated}{culling}{measurement}{none}{none}{A count, not a method: it measures how many texture bytes a previous-frame plan misses against a plan that knows the view. The count is valid and shows room, but nothing here is a win.}
+
+\subsection*{Mechanism}
+Idea 113 tried to prefetch texture mips with a network that reads the camera path. It stopped on a budget guard, so it never timed anything. Its 2 \% byte budget held every mip the scored views needed, so no plan could differ. This idea asks a cheaper question first. On 113's stored camera path and its nine meshes, I count the bytes that the previous-frame feedback plan misses, and the bytes that an oracle plan misses. The oracle knows the current view. The gap, as a share of the needed bytes, is the room. Nothing is trained and nothing is timed.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {113's stored poses\\and nine meshes};
+  \node[nosp/cpu, right=of in] (need) {need masks, recomputed\\and compared};
+  \node[nosp/cpu, right=of need] (plan) {feedback plan and\\oracle plan, 1 \% budget};
+  \node[nosp/cpu, right=of plan] (room) {missed bytes:\\room in \% of needed bytes};
+  \draw[nosp/arrow] (in) -- (need); \draw[nosp/arrow] (need) -- (plan); \draw[nosp/arrow] (plan) -- (room);
+\end{tikzpicture}
+\caption{187 at run time: a count on the CPU. No step uses the GPU, and no step runs a network.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} no picture of this idea exists in the repository. The figure above is the sketch.
+
+\subsection*{Model}
+No model is trained here. The learned arms in the table are the networks that idea 113 stored, read from its output and scored as they are. The count runs on the CPU. The textures are synthetic. The mesh set is idea 113's nine meshes in three size tiers (T100k, T250k, T500k), three meshes per tier.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (d) {9 meshes in 3 tiers\\(3 each)};
+  \node[nosp/model, right=of d] (b) {budget: 1 \% of all\\mip bytes (113 used 2 \%)};
+  \node[nosp/cpu, right=of b] (c) {feedback, oracle and\\reported arms per mesh};
+  \node[nosp/cpu, right=of c] (f) {5 fresh texture seeds\\on the stored poses};
+  \draw[nosp/arrow] (d) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (f);
+\end{tikzpicture}
+\caption{187 count, stage by stage. Everything is counted on the CPU.}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {need masks recomputed\\from stored poses and patches};
+  \node[nosp/gate, right=of a] (g) {for every mesh:\\need equal and budget binds?};
+  \node[nosp/pass, above right=4mm and 6mm of g] (p) {PASS: count valid\\(9 of 9 meshes)};
+  \node[nosp/fail, below right=4mm and 6mm of g] (q) {INVALID if any mesh fails};
+  \draw[nosp/arrow] (a) -- (g); \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
+\end{tikzpicture}
+\caption{187 gate: validity only. The room is reported and never decides the verdict.}
+\end{figure}
+
+The gate, as recorded: for every mesh, the need masks recomputed from the stored poses and patches must equal the stored ones, and the 1 \% byte budget must bind on the scored views. The room is reported and never decides the verdict. PASS means the count is valid. It never means that 113 or any method wins.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{187: room of 113's feedback plan against the oracle, tier medians with 95 \% intervals (full run). Room is the missed bytes of the feedback plan minus those of the oracle, in \% of the needed bytes.}
+\begin{tabularx}{\linewidth}{@{}lXXXX@{}}\toprule
+Tier & Meshes & Room median (\%) & 95 \% interval (\%) & Feedback missed / oracle missed \\\midrule
+T100k & 3 & 17.3 & 11.9 to 22.6 & 17.1 \% / 0.0 \% \\
+T250k & 3 & 13.2 & 10.9 to 16.2 & 13.7 \% / 0.0 \% \\
+T500k & 3 & 20.1 & 16.7 to 24.5 & 21.3 \% / 0.0 \% \\
+\bottomrule\end{tabularx}
+\end{table}
+
+Other arms, reported only (room in \%, median per tier, T100k / T250k / T500k): 113's three stored networks reach 11.3 to 11.5, 9.2 to 9.3 and 9.8 to 10.4. The distance rule is at -8.2, -5.8 and -5.7. The constant plan is at -42.4, -45.7 and -49.1. Five fresh texture seeds give room from 12.9 to 23.4 \%, and the budget binds on every mesh. Every tier is above 2 \%, so the owner's rule reads ROOM: a timed retry may be proposed, and the owner decides.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item PASS means the count is valid. It is not a win, and it is not graduated.
+  \item The count is in bytes, not time. Upload cost per byte is not linear across mip sizes.
+  \item The oracle moves its uploads into prefetch. Prefetch bytes are reported, not charged.
+  \item The textures are synthetic, and the visibility test is a centre test, as in 113.
+  \item The path is 113's coarse greedy walk (steps near 13.6 degrees), not a recorded camera path.
+  \item The room is a count. A timed retry of 113 was planned as idea 192 (owner decision 274); that plan is not part of this section.
+  \item Hidden parts: \notrecorded. The idea does not claim any pixel result.
+\end{itemize}
+
+\subsection*{Cost}
+The full count took about 4 minutes on the CPU (the catalog estimate). From the verdict's stage stamps, the count stage took 9 seconds, the fresh seeds 7 seconds and the score stage under a second. The recheck stage's start time is not recorded. No GPU time and no training time. Inference cost: none, since no model runs.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 187: gate note, room per tier with intervals, fresh seeds, limits}
+  \src{playground/187\_mip\_residency\_headroom/README.md}{question, rule, stages, what this does not say}
+  \src{playground/187\_mip\_residency\_headroom/configs/mip\_residency\_headroom.json}{budget, tiers, seeds, pins}
+  \src{playground/\_output/187\_mip\_residency\_headroom/full/verdict.json}{verdict PASS, 9 of 9 units, room key metrics, finish time}
+  \src{playground/\_output/187\_mip\_residency\_headroom/full/06\_summary/gate\_summary.md}{tier table, budget-share sensitivity, arm rooms, fresh seeds}
+  \src{.ignore/owner\_decisions.md}{items 271 (gates), 272 (the count result), 274 (plan for a timed retry of 113)}
+\end{itemize}

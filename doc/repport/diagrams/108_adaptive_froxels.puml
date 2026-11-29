@@ -1,0 +1,62 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 108: Adaptive Froxel Resolution per Region from the Camera Position
+
+package "Stage 1: source and tool" {
+    rectangle "<b>Source</b>\nidea 96's 9 merged meshes\nidea 96's far cap views (same for every arm)" as src
+    rectangle "<b>Tool</b>\nGPU timer, N = 64 passes per timer query\nRTX 3080" as tool
+}
+
+package "Stage 2: scene and regions" {
+    rectangle "<b>Scene</b>\nsynthetic lights and fog volumes, seed 20261108" as scene
+    rectangle "<b>Regions</b>\nidea 100's tree at depth 4 over idea 79's groups\nscreen cut into 10 x 5 tiles, finest covering level" as regions
+}
+
+package "Stage 3: coverage and labels" {
+    rectangle "<b>Coverage</b>\nper region: which of three x-y resolutions is enough" as coverage
+    rectangle "<b>Labels and train</b>\nlearned per-region tile levels per view\ndegenerate maps end the run BLOCKED" as train
+}
+
+package "Stages 4 and 5" {
+    rectangle "<b>Arms</b>\nlearned levels vs fixed uniform grid 160 x 90 x 64\nA/A: fixed grid timed twice\nconstant and distance levels: reported, not gated" as timing
+    rectangle "<b>Score</b>\nper tier: median learned / fixed grid\nCI upper over whole directions, 10000 resamples" as score
+}
+
+rectangle "<b>Gate</b>\nevery tier, 3 meshes minimum\nmedian < 1 and CI upper < 1\nA/A half-width at most 0.5 %" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: PASS, 3/3 tiers (unearned)</b>\nfull run, verdict.json finished 2026-11-15, RTX 3080\nlearned / fixed grid (worst seed): 0.7967 (CI upper 0.7982) T100k,\n0.7984 (0.8001) T250k, 0.7997 (0.8017) T500k\nDeciding number: 0.7967 at T100k, about 20 % faster than the fixed grid.\nThe constant level (0.7717 to 0.7736) and distance rule are about 3 % faster\nthan the network in every tier, so the pass is recorded unearned." as verdict #DCFCE7
+
+src --> tool
+tool --> scene
+scene --> regions
+regions --> coverage
+coverage --> train
+train --> timing
+timing --> score
+score --> gate
+gate --> verdict
+
+@enduml

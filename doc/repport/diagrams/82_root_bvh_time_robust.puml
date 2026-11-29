@@ -1,0 +1,55 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 82: Idea 80's Timing Under Other Seeds and Ray Densities
+
+package "Stage 1: build and control" {
+    rectangle "<b>Tool</b>\nidea 80's timer, called and not edited\nfixed picks from 64-ray costs" as tool
+    rectangle "<b>A/A control</b>\ntwo copies of the default SAH tree, in every configuration\nhalf-width at most 0.5 %, ratio within 0.25 % of 1" as aa
+}
+
+package "Stage 2: time, 20 configurations" {
+    rectangle "<b>Seeds</b>\n4 meshes x 3 other arm-order seeds at 64 rays per side" as seeds
+    rectangle "<b>Densities</b>\n4 meshes at 32 and 128 rays per side, one seed" as dens
+}
+
+package "Stages 3 and 4" {
+    rectangle "<b>Score</b>\npick / SAH and pick / plain per configuration\nbootstrap CI over whole directions" as score
+    rectangle "<b>Gate</b>\nevery configuration, at least 20:\nratio < 1 and CI upper < 1\nagainst SAH and against plain" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nthe gain is about the same on every seed\nthe failures are at 32 rays only" as report #FEF3C7
+
+rectangle "<b>Verdict: FAIL 17/20</b>\nall 12 seed configurations pass\nat 32 rays three CI uppers are at or above 1 vs SAH:\nbunny 1.0022, dragon_res4 1.0005, dragon_res3 1.0035\ndragon_res3 also vs plain: 1.0015" as verdict #FEE2E2
+
+tool --> aa
+aa --> seeds
+seeds --> dens
+dens --> score
+score --> gate
+score ..> report
+gate --> verdict
+
+@enduml

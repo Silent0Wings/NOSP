@@ -1,0 +1,55 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 95: The Occlusion Mesh Across Mesh Sizes
+
+package "Stage 1: pins and merge" {
+    rectangle "<b>Pins</b>\nidea 79 pins and tool, idea 93's tool\nidea 85 costs stage, sha256 pinned" as pins
+    rectangle "<b>Merge</b>\n9 merged meshes: 3 per tier\nT100k 80k-150k, T250k 200k-300k, T500k 400k-600k\nmember lists seed 20261246, 10 % grid gaps" as merge
+}
+
+package "Stage 2: sources, costs and inputs" {
+    rectangle "<b>Closure</b>\nclosed triangles per merged mesh\nvs the members: 0.1 % to 4.2 % apart\nstops the run if a mesh is no longer gated" as closure
+    rectangle "<b>Costs and inputs</b>\ndatagen, poses, idea 75 cost matrix (idea 85)\nidea 89 rules: closed share at least 50 %\nback-face hole demotion applied" as inputs
+}
+
+package "Stages 3 and 4" {
+    rectangle "<b>Draw and score</b>\nidea 92's draw, N = 512, RTX 3080\nper tier: worst-seed net / back-face\njoint CI, pooled A/A control per tier" as score
+    rectangle "<b>Gate</b>\nper tier: median over 3 meshes < 1\nCI upper < 1 (joint, 10000 resamples)\nA/A half-width at most 0.5 %\nINCOMPLETE if a tier has fewer than 3 meshes" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nnetwork / full and back-face / full per mesh\nidea 79's counted cost of the network kept mesh:\n0.8 % to 2.5 % below the back-face arm (7 kept meshes)" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: INCOMPLETE, recorded BLOCKED</b>\nfull run 2026-11-12/13, hardware record VALID\ndeciding number: idea 89's hole rule demoted\nT250k_1 and T500k_3; T250k and T500k have 2 of 3\nmeshes, so nothing was drawn on the GPU" as verdict #FEF3C7
+
+pins --> merge
+merge --> closure
+closure --> inputs
+inputs --> score
+score --> gate
+gate --> verdict
+score ..> report
+
+@enduml

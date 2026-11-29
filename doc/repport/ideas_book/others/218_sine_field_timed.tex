@@ -1,0 +1,92 @@
+\ideaheader{218\string_sine\string_field\string_timed}{Idea 218: The sine field of idea 204, timed in winner 183's frame}{\verdictFail}{culling}{inference}{GPU}{speed}{Idea 204's small network was as fast as or faster than winner 183's atlas on 4 of 5 statues, but it skipped fewer triangles, so it fails the gate.}
+
+\subsection*{Mechanism}
+Winner 183 draws a statue with a stored atlas field: a table that says which cells of the statue to draw from the camera's view. Idea 204 replaced that table with a small network that scores every cell. Here I time that network inside a copy of winner 183's tool, so the two methods are compared in the same frame. The network runs on the GPU, in the vertex stage of the point draw. The camera part of the first layer is computed on the host, as one short array.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {camera pose\\(distance, direction)};
+  \node[nosp/cpu, right=of in] (host) {host: first layer\\(64 numbers)};
+  \node[nosp/gpu, right=of host] (net) {sine shader: network\\for every cell};
+  \node[nosp/gpu, right=of net] (cmd) {one draw command\\per cell};
+  \node[nosp/gpu, right=of cmd] (out) {point draw of the\\kept cells};
+  \draw[nosp/arrow] (in) -- (host); \draw[nosp/arrow] (host) -- (net);
+  \draw[nosp/arrow] (net) -- (cmd); \draw[nosp/arrow] (cmd) -- (out);
+\end{tikzpicture}
+\caption{218 at run time: the sine field replaces the atlas field. The host part is small; the scoring and the draw run on the GPU.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} the figure above is the sketch. The run's screenshots (dragon, lucy, thai statue) are in \texttt{playground/\_output/218\string_sine\string_field\string_timed/full/11\string_shots\string_small/}. They are not reproduced here.
+
+\subsection*{Model}
+Idea 204's network, trained again on the five statues in a smaller size: two layers of 32 units (2 $\times$ 32). Candidates were a starting weight of 10 with learning rate 3e-4, and a starting weight of 30 with learning rates 3e-4 and 1e-4. The lowest validation loss of seed 1337 was chosen per statue. Seeds 2024 and 7 trained the chosen setting. Training ran for 400 epochs on CUDA, in batches of 64 views. The file that the tool reads is 5448 bytes. Each statue needed five trainings. The training took 5911 seconds in this run.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (d) {training views and\\labels (idea 204's)};
+  \node[nosp/model, right=of d] (c) {candidates: width 10\\or 30, two rates};
+  \node[nosp/gpu, right=of c] (t) {train on CUDA\\(400 epochs)};
+  \node[nosp/model, right=of t] (e) {export: 5448-byte\\model file};
+  \node[nosp/gpu, right=of e] (r) {runtime shader\\(FP32)};
+  \draw[nosp/arrow] (d) -- (c); \draw[nosp/arrow] (c) -- (t); \draw[nosp/arrow] (t) -- (e); \draw[nosp/arrow] (e) -- (r);
+\end{tikzpicture}
+\caption{218 training: the small networks are trained on the GPU, exported, and read by the timed shader.}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {arms: sine, atlas, whole statue,\\and their A/A twins};
+  \node[nosp/data, right=of a] (b) {5 statues, 3 seeds,\\108 fresh timed views each};
+  \node[nosp/gpu, right=of b] (c) {frame times on the GPU\\and triangles skipped};
+  \node[nosp/gate, right=of c] (g) {at least 4\\of 5 statues?};
+  \node[nosp/pass, above right=4mm and 6mm of g] (p) {PASS};
+  \node[nosp/fail, below right=4mm and 6mm of g] (q) {FAIL: 1 of 5 statues};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
+  \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
+\end{tikzpicture}
+\caption{218 gate: a statue passes when all four of its parts hold (worst seed).}
+\end{figure}
+
+The gate, as recorded: at least 4 of the 5 statues must pass. A statue passes when the sine / atlas frame-time ratio is at most 1.015 (its 95 \% bootstrap upper end too), the sine / whole-statue ratio is below 1 (its upper end too), and the sine arm skips more triangles than the atlas on the fresh views (worst seed). The wrong-pixel match on the fresh views is reported and does not decide.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{218 against the atlas and the whole-statue draw. Frame times are microseconds per frame (seed 1337, GPU-bound). Ratios are sine over atlas, worst seed, with the 95 \% upper end in brackets.}
+\begin{tabularx}{\linewidth}{@{}lXXXX@{}}\toprule
+Arm & Statues & Training & Inference & Result \\\midrule
+Winner 183 atlas field (parent) & 5 statues & none & GPU, in the frame; file 1879140 bytes & 39.2 (armadillo), 102.8 (happy\_buddha), 274.2 (lucy), 258.5 (thai\_statue), 87.0 (dragon) \\
+Idea 204 sine field, 2 $\times$ 32 (this idea) & 5 statues & 5 trainings per statue, 5911 s in this run & GPU, FP32 shader; file 5448 bytes & 39.2, 102.4, 259.8, 254.3, 86.1; ratios 1.0096 (1.0198), 0.9928 (0.9996), 0.9624 (0.9753), 0.9763 (0.9896), 0.9924 (1.0061); 1 of 5 passes \\
+Whole statue draw (baseline) & 5 statues & none & none & the sine arm is 12.8 to 21.5 \% faster on every statue \\
+Idea 204 sine field, 2 $\times$ 64 (quick run only) & 2 statues in the quick run & 2 $\times$ 64 networks & GPU & 4.4 \% and 8.1 \% slower than the atlas; not timed in a full run \\
+Same arm twice (control) & 5 statues & none & GPU & ratios 0.9997 to 1.0003; all hold \\
+\bottomrule\end{tabularx}
+\end{table}
+
+Triangles skipped: the 2 $\times$ 32 network skips 3.9 to 10.2 points fewer triangles than the 2 $\times$ 64 one. On the fresh views the sine arm skips fewer triangles than the atlas on 4 of 5 statues: armadillo $-3.51$ points, happy\_buddha $-3.05$, thai\_statue $-2.36$, dragon $-2.39$. Lucy gives $+1.12$ and is the one pass. Verdict: FAIL, 1 of 5 statues (4 needed). The time held on 4 of 5 statues; the triangles did not.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item One resolution only: 1024 $\times$ 1024. Five statues. Statues with little self-hiding were not run.
+  \item The 2 $\times$ 64 set was never timed in a full run. Its numbers come from the quick run.
+  \item The armadillo upper end (1.0198) is over the 1.015 limit, so that statue fails on time too.
+  \item Wrongly hidden pixels: in the screenshots read, 7 to 123 pixels differ from the whole draw (dragon, lucy, thai statue). Reported, not a pass criterion.
+  \item The wrong-pixel match holds on the fresh views for every statue and seed. It is reported only.
+  \item No CPU timing of the sine field in the frame was recorded. The side table in PyTorch is the only CPU number.
+\end{itemize}
+
+\subsection*{Cost}
+The full run took 2 h 45 min: training 99 min (60 \%) and timing 58 min (35 \%). The part that decided the result was the triangles skipped, not the time. The scoring pass itself is cheap: 22.7 to 45.9 microseconds for the sine arm against 30.7 to 160.2 for the atlas. It runs on about 7 of 64 frames. The host decision took 0.3 microseconds for the atlas and 0.0 for the sine arm.
+
+Inference on the GPU is the place for this method. In the side table (PyTorch, one camera), the GPU takes 383 to 411 microseconds and the CPU takes 810 to 5419 microseconds. Frame time on other machines was not measured.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 218: status FAIL 1 of 5, the gate declaration and the note}
+  \src{playground/218_sine_field_timed/README.md}{arms, the small network set, the gate table, the result paragraph, the files}
+  \src{playground/218_sine_field_timed/configs/gate.json}{gate: at least 4 of 5 statues, the criteria}
+  \src{playground/218_sine_field_timed/configs/timed.json}{arms and the two network sets}
+  \src{playground/_output/218_sine_field_timed/full/verdict.json}{verdict FAIL, passed 1 of 5}
+  \src{playground/_output/218_sine_field_timed/full/13_gate_small/summary.md}{per-statue ratios, triangle counts, time by part, training time, run time by stage}
+  \src{.ignore/owner_decisions.md}{item 345 (the gate as gated by the owner)}
+\end{itemize}

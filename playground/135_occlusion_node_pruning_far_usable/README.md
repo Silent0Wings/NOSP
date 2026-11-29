@@ -53,3 +53,9 @@ at the same distance shells as the held-out far cap views. No held-out view is r
 - Layout is idea 100's (`05_train/<mesh>/seed<S>/node_net_seed<S>.onnx`, keyed by the original seed).
 
 **Latest result:** none. Not run.
+
+## Added 2026-11-29 (documentation check)
+
+Part (b) was missing. Run `run_all.bat` for the full run (as idea 100; a seed that fails either guard is retrained with its fixed retry seeds), `run_all.bat --quick` for a smoke run (wiring only, never a verdict) and `run_all.bat --list` for the stages.
+
+Part (e) was missing. The Status and Latest result lines in the body (coded, not built, not run; none) predate the PASS record on the card. The PASS 3/3 record (full run 2026-11-16 per the card: 0.9688 (CI upper 0.9722) at T100k, 0.9007 (0.9035) at T250k, 0.8196 (0.8305) at T500k, against back-face) is the card's. Nothing was run for this check, so it is not re-checked here.

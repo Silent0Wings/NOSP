@@ -104,3 +104,7 @@ Exit codes: 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 environment missing.
 ## Results
 
 Full run, 2026-11-05: **FAIL, 0/6 units pass** (exit 4). Every seed x split must pass all four criteria, and none did. The summary is `playground/_output/28_knn_warm_start_split_search/full/06_gate/reports/warm_start_summary.md`.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: the gate numbers are marked PROPOSED, and owner confirmation was still pending when the full run was made.

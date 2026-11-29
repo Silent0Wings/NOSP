@@ -1,0 +1,59 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 147: One Mesh, a Table of Hidden Groups, and Normal Bins per Group
+
+package "Stage 1: source and tool" {
+    rectangle "<b>Source</b>\npins, then ideas 101's and 132's recorded outputs\nread, not re-run" as source
+    rectangle "<b>Tool</b>\nidea 147's tool at its pin, then --self-check\nidea 145's source copied, bins arm added" as tool
+}
+
+package "Stage 2: masks" {
+    rectangle "<b>Keep files</b>\nidea 132's bucket masks as keep files\n1 = draw the group" as masks
+}
+
+package "Stage 3: timing" {
+    rectangle "<b>Arms, per mesh</b>\ntable_bins_seed (one per seed): idea 132 table, then per kept group\nthe normal bins that are not wholly back-facing\nbin tests and range building inside the timed frame\nfull and full_b: whole mesh, one call, A/A pair" as timing
+}
+
+package "Stage 4: score" {
+    rectangle "<b>Ratios</b>\nframe = max(GPU, CPU) per draw + recorded lookup time\npooled sum over views; 95 % bootstrap CI over directions" as score
+}
+
+rectangle "<b>Reported, not gated</b>\ntable_bins vs idea 145's table arm\nidea 121's CPU back-face arm, build and upload counted\ntriangles sent; holes (not a pass/fail criterion)" as report #FEF3C7
+
+rectangle "<b>Gate</b>\nevery tier (T100k, T250k, T500k), at least 3 meshes\nmedian ratio vs whole mesh < 1 and CI upper < 1\nA/A within 0.25 % of 1, half-width at most 0.5 %" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: PASS 3/3</b>\nfull run 2026-11-18, hardware record VALID\ndeciding number: median ratio vs whole mesh\nT100k 0.8180, T250k 0.7760, T500k 0.6664\nCI upper 0.8318, 0.7877, 0.6710\nA/A ratio 1.0000 to 1.0001" as verdict #DCFCE7
+
+source --> tool
+tool --> masks
+masks --> timing
+timing --> score
+score --> gate
+gate --> verdict
+timing ..> report
+
+@enduml

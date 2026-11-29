@@ -1,0 +1,59 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 145: A Visibility Table against Live Occlusion Culling
+
+package "Stage 1: inputs and tool" {
+    rectangle "<b>Source</b>\npins, then ideas 101, 132 and 100 recorded outputs\nread, not re-run" as source
+    rectangle "<b>Tool</b>\nidea 145's one-buffer draw tool at its pin\n--self-check" as tool
+}
+
+package "Stage 2: masks" {
+    rectangle "<b>Keep files</b>\nidea 132's bucket masks (table) and\nidea 100's network masks, 1 = draw the group\nlookup time recorded by idea 132 (about 55 ns)" as masks
+}
+
+package "Stage 3: timing" {
+    rectangle "<b>Arms, per mesh</b>\ntable_seed (one per seed): one multi-draw of merged ranges\nlive: depth pre-pass, one box query per group\nlive16: one box query per 16 groups\nfull: whole mesh; A/A pair from two uploads" as timing
+}
+
+package "Stage 4: score" {
+    rectangle "<b>Ratios</b>\nframe = max(GPU, CPU) per draw, depth clear each draw\npooled sum over views; the faster live culler per mesh\n95 % bootstrap CI over whole directions" as score
+}
+
+rectangle "<b>Reported, not gated</b>\nthe whole mesh with back-face culling only\nidea 100's every-frame network with its inference time\nholes (0 to 1.3 groups per view), share of groups drawn" as report #FEF3C7
+
+rectangle "<b>Gate</b>\nevery tier (T100k, T250k, T500k), at least 3 meshes\nmedian ratio vs faster live culler < 1 and CI upper < 1\nA/A within 0.25 % of 1, half-width at most 0.5 %" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: PASS 3/3</b>\nfull run 2026-11-17, hardware record VALID\ndeciding number: median ratio vs live\nT100k 0.0105, T250k 0.0102, T500k 0.0097\nCI upper 0.0111, 0.0107, 0.0103\nTable vs whole mesh: 17.9 %, 15.5 %, 28.6 % faster" as verdict #DCFCE7
+
+source --> tool
+tool --> masks
+masks --> timing
+timing --> score
+score --> gate
+gate --> verdict
+timing ..> report
+
+@enduml

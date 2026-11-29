@@ -99,3 +99,7 @@ Outputs: `playground/_output/34_directional_scene_buckets/<mode>/`. The full run
 ## Result
 
 Full run, 2026-11-06: **FAIL, exit 4, at Gate 0 ("NOTHING TO LEARN").** E1 (direct-optimized buckets) improved the pooled mean ray composite on S01-S07 by 1.05 %, against the 5 % needed. Per scene the improvement ranged from -3.5 % (S04) to +2.9 % (S05). No model was trained, so E2 and the held-out gate on S08-S10 were not measured. The verdict is `playground/_output/34_directional_scene_buckets/full/verdict.json`.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: no model was trained and the held-out gate was never reached. The per-frame NOSP runtime (E4) was not run and was never estimated. Before the full run, `dsb_bench` had only been smoke-tested.

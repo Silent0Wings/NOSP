@@ -93,3 +93,7 @@ for every size tier (T100k: 80k to 150k triangles, T250k: 200k to 300k, T500k: 4
 
     playground\95_occlusion_mesh_size_tiers\run_all.bat --quick
     playground\run_measured.bat 95_occlusion_mesh_size_tiers
+
+## Added 2026-11-29 (documentation check)
+
+Result: INCOMPLETE in the run file, recorded as BLOCKED (owner, 2026-11-21). The run stopped at inputs, so nothing was drawn on the GPU and the deciding number is not recorded. The counted-cost figures in the status above are reported only.

@@ -1,0 +1,58 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 184: Refit or Rebuild with Features That Reset on Rebuild
+
+package "Stage 1: build, paths and training" {
+    rectangle "<b>Tool</b>\nnosp_x184_refit_reset, CPU\ntree and motion paths 16 to 31" as tool
+    rectangle "<b>Train</b>\nsmall network: 7 inputs, 8 hidden, 1 output\nfitted on the GPU, 9 merged meshes" as train
+}
+
+package "Stage 2: headroom and calibrate" {
+    rectangle "<b>Headroom</b>\noracle rebuild count, reported\nrun is INCOMPLETE below 2 % gain" as headroom
+    rectangle "<b>Calibrate</b>\ntau chosen on the 4 calibration paths only\nby measured tree quality" as calib
+}
+
+package "Stage 3: timing on the CPU" {
+    rectangle "<b>Arms</b>\nlearned update: refit, score top 5 levels,\nrebuild above tau, reset features\ngrowth rule: no network\nengine rule: rebuild past 1.2 x SAH sum" as arms
+    rectangle "<b>Rounds</b>\n16 held-out paths per mesh, 32 frames each\n3 seeds, 150 timed rounds, Turbo plan\nA/A controls in every tier" as rounds
+}
+
+rectangle "<b>Gate (per tier, strict)</b>\ntime vs growth rule below 1, CI upper below 1\ntime vs engine rule CI upper below 1\nSAH sum at most both references" as gate #DCFCE7
+
+rectangle "<b>FAIL, LOSER</b> (0 of 3 tiers)\nvs growth rule: T100k 1.31, T250k 1.01, T500k 0.76\nvs engine rule (CI upper): T100k 0.88, T250k 1.55, T500k 1.58\nSAH 0.5 to 1.0 % worse than engine rule in every tier\n<b>Deciding number: T250k and T500k lose to the engine rule (CI upper 1.55 and 1.58)</b>" as verdict #FEE2E2
+
+rectangle "<b>Reported, not gated</b>\nrebuilds are 36 %, 76 %, 81 % of a frame\nnetwork on CPU 0.46 us, on GPU 211 us per call\nat T100k the growth rule alone is about 47 % faster\nthan the engine rule for about 1 % more SAH" as report #FEF3C7
+
+tool --> train
+train --> headroom
+headroom --> calib
+calib --> arms
+arms --> rounds
+rounds --> gate
+gate --> verdict
+rounds ..> report
+
+@enduml

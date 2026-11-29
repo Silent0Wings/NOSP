@@ -212,3 +212,9 @@ marked unearned (verdict kept). INCOMPLETE only when the answers vary and the la
 ## Latest result
 
 None. Built 2026-11-18 (GPU run-time path), self-check and unit tests pass; no quick or full run with this code yet.
+
+## Added 2026-11-29 (documentation check)
+
+Part (b) was missing. Run `run_all.bat` for the full run, `run_all.bat --quick` for a smoke run (wiring only, never a verdict) and `run_all.bat --list` for the stages.
+
+Result on record: none. The card's current status is No full run; the quick smoke run ended INCOMPLETE (wiring check). The Latest result line in the body also reads none. No deciding number exists.

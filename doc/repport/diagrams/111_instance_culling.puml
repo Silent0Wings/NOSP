@@ -1,0 +1,58 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 111: Instance Culling by a Per-Instance Camera-Conditioned Network
+
+package "Stage 1: source and tool" {
+    rectangle "<b>Source</b>\nidea 96's 9 merged meshes\nidea 89's held-out far cap views (three shells per direction)" as src
+    rectangle "<b>Tool</b>\ncpp/ tool, CPU timing of the cull pass only\nthe instanced draw is outside the timed region" as tool
+}
+
+package "Stage 2: data" {
+    rectangle "<b>Data</b>\n1024 instances per mesh from the mesh's own bounds\nseeded per mesh (3 meshes per tier)" as data
+}
+
+package "Stage 3: train" {
+    rectangle "<b>Train</b>\nper-mesh network trained on idea 79's training poses\nkeep_prob at or above tau_hi: kept without a test\nbelow tau_lo: dropped without a test" as train
+}
+
+package "Stages 4 and 5" {
+    rectangle "<b>Arms</b>\nlearned cull pass vs baseline cull pass\nbaseline: CPU bounding-sphere test of every instance\nconstant and distance ablations: reported, not gated" as timing
+    rectangle "<b>Score</b>\nper tier: median learned / baseline\nCI upper over whole directions, 10000 resamples" as score
+}
+
+rectangle "<b>Gate</b>\nevery tier where the meshes apply\nmedian < 1 and CI upper < 1\nA/A half-width at most 0.5 %" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: PASS, 3/3 tiers (unearned as a saving)</b>\nfull run, verdict.json finished 2026-11-15, RTX 3080\nCPU cull pass, learned / baseline: 0.3878 (CI upper 0.3933) T100k,\n0.3878 (0.3926) T250k, 0.3924 (0.3967) T500k\nDeciding number: 0.3878 at T100k, about 61 % faster than the baseline cull.\nThe network's inference costs about 4.3 ms per pass against a cull-time gap of\nabout 0.31 ms, so end to end it is a net loss. The pass is earned against\nthe constant and distance ablations, not as a saving." as verdict #DCFCE7
+
+src --> tool
+tool --> data
+data --> train
+train --> timing
+timing --> score
+score --> gate
+gate --> verdict
+
+@enduml

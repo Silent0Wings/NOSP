@@ -1,0 +1,57 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 179: Curved Occlusion Field on Large Meshes
+
+package "Stage 1: atlas (fit on the GPU, CUDA only)" {
+    rectangle "<b>Units</b>\nmesh cut into units of 64 triangles\nlabels from a unit-id picture on the GPU" as units
+    rectangle "<b>Atlas</b>\none weight set per anchor view, 1792 anchors\nall fitted at once on the GPU" as atlas
+}
+
+package "Stage 2: frame (every cost counted)" {
+    rectangle "<b>Host</b>\nzone test (2 degrees, winner 160's ball)\non leaving a zone: blend the 3 nearest anchors\ncoefficients in closed form, 2 KB uniform" as host
+    rectangle "<b>GPU scoring pass</b>\nvertex stage of a point draw, one vertex per unit\nwrites one draw command per unit\none memory barrier, nothing read back" as score
+    rectangle "<b>Draw</b>\none multi-draw indirect" as draw
+}
+
+package "Stage 3: arms and checks" {
+    rectangle "<b>Gated arm</b>\nfield, against whole (one whole-mesh draw)\nA/A twin: whole_b" as gated
+    rectangle "<b>Reported arms</b>\nwinner 145 table, nearest-view stored mask,\nidea 27 single set, small network, field variants" as reported #FEF3C7
+}
+
+rectangle "<b>Gate (owner, 2026-11-24 option A)</b>\nfield faster than whole on at least 8 of 12 large meshes\na mesh passes when the median of field / whole is below 1\nand its 95 % upper end is below 1 (worst of 3 seeds)" as gate #DCFCE7
+
+rectangle "<b>Status on record: AT REST (owner, 2026-11-25)</b>\nno full run, so the gate was never timed: no PASS, no FAIL\nSkips 30.5 % of dragon_res1's triangles, but only 3.0 % of T500k_1\n(break-even 1.7 % and 3.7 %); 8 of 12 is not reachable\nConditionally good: it works on large self-hiding meshes" as verdict #FEF3C7
+
+units --> atlas
+atlas --> host
+host --> score
+score --> draw
+draw --> gated
+gated --> gate
+reported ..> gate
+gate --> verdict
+
+@enduml

@@ -1,0 +1,54 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 198: Motion-Aware Texture Prefetch (the count)
+
+package "Stage 1: source and labels" {
+    rectangle "<b>Source</b>\npins checked\nnew path seeds, none used by ideas 113 to 206\n9 meshes in 3 size tiers, 3 texture seeds" as src
+    rectangle "<b>Labels</b>\n4 motion kinds: smooth, sudden turns,\nstop and go, reversals\n5 speeds (k = 1, 2, 4, 8, 16)\ntrue need and guessed need per view" as labels
+}
+
+package "Stage 2: count" {
+    rectangle "<b>Four arms, same walks and budget</b>\nfeedback (113's rule)\noracle (187's rule on the true need)\nguess (constant-velocity pose)\ngated guess (guess only if last view was within 2 deg)" as arms
+    rectangle "<b>Bytes and stalls</b>\nstall bytes, upload bytes\nbudget 1 % of all mip bytes\nno model, no network, untimed" as bytes
+}
+
+package "Stage 3: summary" {
+    rectangle "<b>Verdict per motion kind</b>\nGO to step 2 only if, in every tier\npooled over speeds:\ngap to oracle at least 2 % of needed bytes\nand uploads at most 1.0 times feedback" as rule
+}
+
+rectangle "<b>Gate</b>\nvalidity only: every pin matches (pins_match = 1)\nPASS means the count is valid, never a win" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: PASS (500 of 500 units, valid count)</b>\nNO second step on every motion kind\ngap to best possible: 0.7 to 1.0 % of needed bytes (smooth motion 0.7 %, asked 2 %)\nuploads 3 to 9 % above feedback on pooled speeds\nclosed on the owner's pick (decision 340)" as verdict #FEF3C7
+
+src --> labels
+labels --> arms
+arms --> bytes
+bytes --> rule
+rule --> verdict
+src --> gate
+gate ..> verdict
+
+@enduml

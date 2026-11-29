@@ -132,3 +132,7 @@ Tests (pure, no tool, no training):
 ## Results
 
 None. Not run.
+
+## Added 2026-11-29 (documentation check)
+
+Part (d) needed a correction. The card reads PASS 6/6 for the full run of 2026-11-17, but the Note says that run is NOT VALID (the abstain threshold was 0 and the network served 0 % of views) and was fixed and re-queued (owner_decisions item 75). No valid result is recorded, so the result is NOT RUN. The PASS on the card is not a valid verdict.

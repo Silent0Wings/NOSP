@@ -1,0 +1,61 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 156: Real Walk Time per Acceleration Structure (FAIL 3/4)
+
+package "Stage 1: build" {
+    rectangle "<b>Build</b>\nthe 7 structures of nosp_structsel plus LBVH\ntiming tool, counters compiled out\nrun on a pinned core" as build
+}
+
+package "Stage 2: poses" {
+    rectangle "<b>Poses</b>\nidea 72's views: 240 directions x 6 shells\nheld-out folds, 150 views per fold" as poses
+}
+
+package "Stage 3: estimate and measure" {
+    rectangle "<b>Estimate</b>\nseconds scaled from the quick run\nfull run stops if the quick run is missing" as estimate
+    rectangle "<b>Measure, per view</b>\n2 warm-up rounds, 15 timed rounds, median\nshuffled order per round, A/A copy alongside\nhits checked against the counted walk" as measure
+}
+
+package "Stage 4: score and summary" {
+    rectangle "<b>Score</b>\ncounted-best vs fastest, per unit and fold\nrank agreement, time lost by the counted pick" as score
+    rectangle "<b>Summary</b>\ngate_summary.md" as summary
+}
+
+rectangle "<b>Reported, not gated</b>\nns per counted unit (5th to 95th percentile)\nfitted ns per node and per triangle test\nper-view fastest vs fastest single (split-half)" as report #FEF3C7
+
+rectangle "<b>Gate (declared, owner confirmed)</b>\nper mesh x config unit, all 7 structures timed\nstructures_not_timed = 0, views_missing = 0\nhit_mismatch = 0, A/A abs error <= 0.01" as gate #DCFCE7
+
+rectangle "<b>Verdict: FAIL 3/4 units (full run, verdict.json)</b>\ndeciding: dragon_res3 config B A/A abs error 0.0195\n(limit 0.01); the other three units pass\ncounted-best is fastest on 78.4 % (bunny A), 50.5 % (bunny B),\n70.4 % (dragon_res4 B) of views\nowner: real time first, before idea 143 and the 142 re-run" as verdict #FEE2E2
+
+build --> poses
+poses --> estimate
+estimate --> measure
+measure --> score
+score --> summary
+measure ..> report
+summary --> gate
+gate ..> verdict
+
+@enduml

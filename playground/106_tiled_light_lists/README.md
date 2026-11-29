@@ -66,3 +66,9 @@ Tiled and clustered shading test every light against every screen tile to build 
 - Regenerate the card above from the catalog once the owner has answered the gate question.
 - Check that torch is in the flow's Python environment.
 - Build the tool with `cpp/build_tool.bat` (not done here; the GL 3.3 renderer string is the only GPU use).
+
+## Added 2026-11-29 (documentation check)
+
+Part (b) was missing. Run `run_all.bat` for the full run (idea 96's nine merged meshes, one gate row per tier), `run_all.bat --quick` for a smoke run (wiring only, never a verdict) and `run_all.bat --list` for the stages.
+
+Result on record: PASS, 3/3 units. The card gives the full run as 2026-11-15 in its status line and as 2026-11-14 in its note; both are kept as the card has them. Deciding numbers (learned over exact build, worst seed, CI upper end in brackets): 0.3835 (0.3846) at T100k, 0.4030 (0.4044) at T250k, 0.4094 (0.4115) at T500k. The Status line in the body (nothing run) predates that record, and the card above is the current verdict.

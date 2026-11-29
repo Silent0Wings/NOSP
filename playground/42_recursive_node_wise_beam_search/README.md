@@ -123,3 +123,7 @@ Tests: `tools\training\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
 ## Results
 
 Full run, 2026-11-05: **FAIL**, 0/3 seeds. The beam's best tree (B1, k = 3, chosen by measured cost) cost 0.9848, 0.9905 and 0.9880 of the greedy tree on seeds 1337, 7 and 42, against a bar of 0.98. Parity found no mismatches, and the k = 3 beam traced 27 trees per view.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: beam search is an offline or scene-start method, so no per-frame cost is measured. The README records the full run and a quick wiring run only.

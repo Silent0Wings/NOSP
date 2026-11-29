@@ -1,0 +1,56 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 168: Scene Stored Tables (winners 145 and 147 in a scene of objects)
+
+package "Stage 1: source and pins" {
+    rectangle "<b>Source</b>\nscene of idea 166: 10, 40 or 160 objects\nnine meshes, walk-through and slow path sets\n80 sha256 pins in the config" as source
+}
+
+package "Stage 2: tool checks" {
+    rectangle "<b>Tool</b>\nidea 149 self-checks, 288-key table reader\nmixed-mesh check at S10: must read 0 differing\nan injected fault gives 188 differing draws" as tool
+}
+
+package "Stage 3: timing, every cost inside" {
+    rectangle "<b>Arms</b>\nt145: the stored row's groups (winner 145)\nt147: the same, plus winner 147's bins on the host\ndraw_all and obj_frustum baselines\nobj_frustum_b is the A/A twin" as arms
+    rectangle "<b>Controls</b>\nworst of seeds 1337, 2024 and 7\nA/A within 0.25 % of 1, half-width at most 0.5 %\nRTX 3080 renderer required" as aa
+}
+
+package "Stage 4: score and gate" {
+    rectangle "<b>Gate per table arm (declared)</b>\nat S10, S40 and S160: whole frame below obj_frustum\nAND below draw_all, median and CI upper below 1\nat least one table arm must pass" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nwrongly hidden groups and pixels per size\nconditional path sets, per-shell detail" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: PASS, 1 of 2 arms (full run 2026-11-20)</b>\nt145 PASS: median vs draw_all 0.5307 (upper 0.5901),\nmedian vs obj_frustum 0.8242 (upper 0.8361)\nt147 FAIL: median vs draw_all 1.0660, vs obj_frustum 1.9861" as verdict #DCFCE7
+
+source --> tool
+tool --> arms
+arms --> aa
+aa --> gate
+gate --> verdict
+gate ..> report
+
+@enduml

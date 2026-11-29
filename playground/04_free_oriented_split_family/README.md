@@ -75,3 +75,7 @@ Data: 6000 views (1000 directions × 6 distance shells, 64×64 rays).
 - G1: mean 3.564 %, pooled 2.643 %.
 - The 5-epoch quick models are all costlier than the best constant (normal 20, t 0.38).
 - **The plan's V3 premise does not hold.** The world-axis members of family 3 are *not* the planes of family 0 at the same t. The sweep families take t over the triangle-centroid range, while family 0 uses the vertex AABB, so `d` differs on all 75 pairs measured. This is pinned in `split_families_ext`.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: G1 missed by 0.031 points in the 2026-10-15 run, so no predictor was trained at full scale. The near-miss audit of 2026-11-17 (owner decision item 117) recorded cause no_headroom and DROP. The plan's V3 premise does not hold, as the quick-run observations show. The integrity check (2026-11-09) flagged one grandfathered rule-9 hit.

@@ -1,0 +1,55 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 214: Growth Rule against Never Rebuilding on 400-Frame Motion
+
+package "Stage 1: source and motion" {
+    rectangle "<b>Source</b>\npins and the tool's self-check (CPU)\nwinner 205's frozen threshold tau 2.5" as source
+    rectangle "<b>Motion</b>\n12 test meshes, 2 motion kinds\n8 paths of 400 frames per mesh and kind\ndrift: never returns, growing: 12 cycles" as motion
+}
+
+package "Stage 2: timing (CPU, 3 warm-up and 20 timed rounds)" {
+    rectangle "<b>Arms</b>\nbaseline: engine rule (refit, rebuild past 1.2 x SAH)\nbaseline_b: its A/A twin (control)\ngrowth: tau 2.5 (winner 205's rule)\nalways_refit: never rebuild\ninterval_8: reported only" as arms
+    rectangle "<b>Parts</b>\nprofile pass: refit, rebuilds, second refit\nframe bins and one row per growing cycle\nray cost is a model line only" as parts
+}
+
+package "Stage 3: score and summary" {
+    rectangle "<b>Score</b>\nmedians with bootstrap ranges over paths\nSAH tree cost per frame bin\nengine rule's and growth rule's update time" as score
+    rectangle "<b>Measurement check</b>\ncontrol twin of the engine rule (1.0066, 1.0061)\nvalid timing and tree lines" as check #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nnever rebuilding per frame bin\ninterval_8 and per-cycle table\nnot verified: no rays traced" as report #FEF3C7
+
+rectangle "<b>Recorded verdict (full run 2026-11-27)</b>\nMEASUREMENT VALID: a description, never a win\nDeciding number: drift update time 0.74 of the engine rule (26 % less)\nTree cost 1.18 times the engine's in frames 1 to 32, 1.00 after frame 200\nNever rebuilding: 1.52 to 30.8 times the engine's tree cost" as verdict #E0F2FE
+
+source --> motion
+motion --> arms
+arms --> parts
+parts --> score
+score --> check
+check --> verdict
+score ..> report
+
+@enduml

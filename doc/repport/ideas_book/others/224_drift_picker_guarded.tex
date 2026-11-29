@@ -1,0 +1,95 @@
+\ideaheader{224\string_drift\string_picker\string_guarded}{Idea 224: The drift picker with a safety net}{\verdictPassNotGraduated}{culling}{build rule}{CPU}{speed}{The drift picker of idea 221 with a safety net: each subtree rebuild is checked, and a poor one is rebuilt again a few frames later. A recorded pass, not a clean one, and not a winner.}
+
+\subsection*{Mechanism}
+Ideas 217 and 221 both failed on the same leg: one fresh mesh ended with a tree 5 to 8 \% worse than the growth rule's tree. The records show one path of 16 where a rebuild landed on an unlucky frame. On idea 221's bad mesh (H2\_T100k\_2, path 3) the tree cost went from 1439 to 4958 in one frame, and the picker never rebuilt that subtree again. So I added a check. After every subtree rebuild, the subtree's tree cost is read just before and just after. If the cost after is more than (1 + M) times the cost before, the subtree is marked poor and rebuilt again K frames later, at most R times. The net is a spec suffix on the picker, and it runs on the CPU inside the timed frame.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/cpu] (rb) {rebuild a subtree};
+  \node[nosp/cpu, right=of rb] (cost) {read its tree cost\\before and after};
+  \node[nosp/gate, right=of cost] (poor) {poor?};
+  \node[nosp/fail, above right=4mm and 6mm of poor] (retry) {rebuild again K frames\\later, at most R times};
+  \node[nosp/pass, below right=4mm and 6mm of poor] (keep) {kept};
+  \draw[nosp/arrow] (rb) -- (cost); \draw[nosp/arrow] (cost) -- (poor);
+  \draw[nosp/arrow] (poor) -- (retry); \draw[nosp/arrow] (poor) -- (keep);
+\end{tikzpicture}
+\caption{224 at run time: every rebuild is checked, and a poor one is rebuilt again a few frames later.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} no picture of this idea exists in the repository. The sketch shows the cost of one subtree over frames. The jump at the poor rebuild is the case from idea 221's record. Not to scale.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1mm, y=0.6mm]
+  \draw[->] (0,0) -- (110,0) node[right, font=\scriptsize] {frame};
+  \draw[->] (0,0) -- (0,55) node[above, font=\scriptsize] {tree cost};
+  \draw[nospData, thick] (5,10) -- (40,10);
+  \draw[nospFail, thick] (40,10) -- (42,50) -- (70,50);
+  \draw[nospWin, thick] (70,50) -- (72,12) -- (100,12);
+  \draw[nosp/arrow, nospCpu] (42,52) -- (70,52) node[midway, above, font=\scriptsize] {retry, K frames later};
+  \node[font=\scriptsize, anchor=east] at (40,-6) {poor rebuild};
+\end{tikzpicture}
+\caption{Schematic: one subtree's tree cost over frames. A poor rebuild raises the cost; a retry a few frames later may bring it back. Not to scale.}
+\end{figure}
+
+\subsection*{Model}
+No model is trained. The picker is idea 221's cautious pick, \texttt{mlp\_ratio\_h8\_k0} at 0.4055, read from idea 217's round-2 models by path and pinned. Nothing is trained or re-picked for the picker. The net's two settings, M (the margin) and K (the wait), were picked on idea 217's validation meshes and paths only. The grid was M in 0.10, 0.25 and 0.50, and K in 4, 16 and 32, with R fixed at 3. The picked setting is M = 0.1, K = 32, R = 3. A setting was eligible when, for every seed model, its tree was at most 0.5 \% worse than the growth rule's at the median over meshes and at most 1.5 \% worse on the worst mesh (the owner's half tolerance on validation, from idea 221). It also had to pass my guard, which is not the owner's gate: the worst single validation path must be at most 10 \% worse than the growth rule's tree on that path. I added the guard because the failures on record are single paths, and a sum over a mesh can hide them. Among the eligible settings with a predicted saving of at least 3 \%, those within half a point of the best were taken as equal, and the most protective was picked: the smallest M, then the largest K. Inference runs on the CPU inside the frame, 0.93 microseconds with inputs.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {picker with the net (3 seeds),\\growth rule, engine rule, controls};
+  \node[nosp/data, right=of a] (b) {12 fresh held meshes\\(paths 162 to 177)};
+  \node[nosp/cpu, right=of b] (c) {timed on the CPU\\worst of 3 seeds};
+  \node[nosp/gate, right=of c] (g) {four legs};
+  \node[nosp/pass, above right=4mm and 6mm of g] (p) {PASS on four legs\\(not clean)};
+  \node[nosp/fail, below right=4mm and 6mm of g] (q) {FAIL: not reached};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
+  \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
+\end{tikzpicture}
+\caption{224 gate: gate C with four legs, unchanged from idea 221. Every leg must hold on every run.}
+\end{figure}
+
+The gate, as recorded (decision 366, which keeps gate C of decision 358): on the held paths of 12 freshly drawn meshes, worst of the three timed seed models, the picker with the net must be faster than the growth rule (median and 95 \% range end below 1), below the engine rule's time, its tree at most 1 \% worse at the median and no mesh more than 3 \% worse, and the A/A control within 1.5 \%. The result: all four legs held. Verdict: PASS, recorded as a pass that is not clean.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{224 against its baselines, on the held paths of 12 fresh meshes. Time: ratio to the growth rule (below 1 is faster). Tree: cost against the growth rule (lower is better).}
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Growth rule at 2.5 (baseline) & 12 fresh & none here & CPU & reference \\
+Engine rule timed twice (A/A control) & 12 fresh & none & none & ratio 1.0016, half-width 0.0057; inside 1.5 \% \\
+Gated picker with the net, \texttt{mlp\_ratio\_h8\_k0} at 0.4055, M = 0.1, K = 32, R = 3 & 12 fresh & idea 217's models & CPU, 0.93 \textmu s with inputs & 6.2 \% faster (time ratio 0.9384, range end 0.9610); tree -1.83 \% at the median, +0.08 \% on the worst mesh: PASS on four legs \\
+Same picker without the net (reported only) & 12 fresh & idea 217's models & CPU & 8.6 to 9.4 \% faster (0.9140, 0.9091, 0.9063); tree -2.06 to -2.42 \% median, worst mesh +0.08 \% \\
+Growth rule with the net (reported only) & 12 fresh & none & CPU & 2.2 \% slower than without the net; tree unchanged \\
+Idea 217's setting with the net (reported only) & 12 fresh & idea 217's models & CPU & 8.8 \% faster; tree -1.29 \% median, +1.81 \% worst mesh \\
+Perfect picker (reference) & 12 fresh & none & none & 26.9 \% faster \\
+Confirmation, idea 225: the same arms on three more draws & 3 draws & none & \notrecorded & FAIL, 2 of 3 further draws; worst mesh +10.30 \% with the net, +16.97 \% without \\
+\bottomrule\end{tabularx}
+\end{table}
+
+The gated picker's three seeds gave time ratios of 0.9299, 0.9384 and 0.9369 against the growth rule; the 95 \% range end is 0.9610 for the worst seed. Its worst mesh was +0.08 \% against the growth rule's tree, inside the 3 \% limit.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item The net did not earn the pass. The same picker without the net held the tree too, with the same worst mesh (+0.08 \%). The net only cost time: 2.4 to 3.1 points of speed.
+  \item The worst single path is +47.6 \% against the growth rule's tree, with the net and without it (H2\_T100k\_1, path 0). A retry with the same builder a few frames later mostly builds the same poor tree.
+  \item Per model, of about 3000 checked rebuilds, the net marked 62 to 69 as poor, retried 73 to 83 times, repaired 3 to 6, and gave up on 19 to 23.
+  \item The confirmation (idea 225, decision 370) failed. On two of the three further draws the picker with the net broke the limit. On the third the worst mesh was +10.30 \% with the net and +16.97 \% without it.
+  \item Idea 224 stays a recorded pass that is not a winner. It is not graduated (decision 377 closes the drift picker line).
+  \item Drift only, and T100k meshes only. No rays were traced; the tree cost stands in for the rays. The fresh meshes are new groupings of the same source models.
+  \item Hidden parts: \notrecorded. The idea does not claim any pixel result.
+\end{itemize}
+
+\subsection*{Cost}
+The full run took 15 minutes, of which the timing took 14 minutes. The plan had estimated about 35 minutes. By the stage stamps in the verdict file, the count took about 24 seconds. Per frame, in the profile pass, the growth rule took 23.87 microseconds (refit 15.57, subtree rebuilds 7.29, second refit 0.83). The picker with the net took 22.02 microseconds (refit 15.16, rebuilds 5.08, inputs 0.50, inference 0.31, the net's two cost reads 0.21, which is 0.9 \% of the frame, second refit 0.48). The picker without the net took 20.64 microseconds. Inference on the CPU took 0.93 microseconds with inputs. Idea 217 measured the GPU at 267 microseconds or more per call, so the CPU is the place for this picker.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 224: gate note (full run, not-clean pass, the arm numbers), abstract, one line, and the confirmation of idea 225}
+  \src{playground/224_drift_picker_guarded/README.md}{the net in plain words, the picking rule and the guard, the arms, the stages, the run result and its time}
+  \src{.ignore/implementation/plan_224_drift_picker_guarded.md}{why, the design of the net, the pick rule changed after the audit, the time estimate}
+  \src{playground/_output/224_drift_picker_guarded/full/verdict.json}{verdict PASS, 1 of 1, key metrics, stage finish times, gate spec}
+  \src{doc/repport/ideas_book/others/221_drift_picker_cautious.tex}{the picker this idea uses and its FAIL on the tree leg}
+  \src{.ignore/owner_decisions.md}{items 357 (faster runs), 358 (gate C with four legs), 365 and 366 (the variant), 369 (the pass that is not clean), 370 (the confirmation), 377 (close with the record)}
+\end{itemize}

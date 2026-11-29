@@ -1,0 +1,81 @@
+\ideaheader{198\string_motion\string_aware\string_prefetch}{Idea 198: Motion-aware texture prefetch (count)}{\verdictPassNotGraduated}{predictors}{measurement}{CPU}{none}{A count, not a win: a plain velocity guess removes most stall bytes on smooth motion but uploads more bytes than feedback, and the count leaves no room for a learned model.}
+
+\subsection*{Mechanism}
+Feedback prefetch of texture levels lags one step behind the camera. Idea 198 asks whether a guess of the next camera pose can close that lag. I tested a plain velocity guess: the pose of view v is extrapolated from the two views before it. The guess is gated by the previous view's angle error, and it is used only when that error was within 2 degrees. Each arm then plans texture levels within a byte budget of 1 \% of all mip bytes. Stall bytes and upload bytes are counted. Times come from idea 196's record. No model is used.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {camera poses of\\views v-2 and v-1};
+  \node[nosp/cpu, right=of in] (g) {velocity guess\\for view v};
+  \node[nosp/gate, right=of g] (gate) {previous error\\within 2 degrees?};
+  \node[nosp/cpu, right=of gate] (plan) {texture plan\\(1 \% byte budget)};
+  \node[nosp/cpu, right=of plan] (out) {stall and upload\\bytes};
+  \draw[nosp/arrow] (in) -- (g); \draw[nosp/arrow] (g) -- (gate); \draw[nosp/arrow] (gate) -- (plan); \draw[nosp/arrow] (plan) -- (out);
+\end{tikzpicture}
+\caption{198 at run time: a guess of the next pose, gated, then a texture plan. Every step is a count on the CPU.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} no picture of this idea exists in the repository. The figure above is the sketch.
+
+\subsection*{Model}
+No model is trained or loaded. The four arms are feedback, the oracle (idea 187's rule on the true need of each view), the velocity guess, and the gated guess. The walks are 9 meshes in three size tiers (T100k, T250k and T500k), three new texture seeds, five camera speeds (1, 2, 4, 8 and 16), and four motion kinds: smooth, sudden turns, stop and go, and reversals. Each walk has 108 views. The count runs on the CPU.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {9 meshes, 3 tiers,\\3 texture seeds};
+  \node[nosp/data, right=of a] (b) {5 speeds x 4 motion kinds\\108 views per walk};
+  \node[nosp/cpu, right=of b] (c) {four arms on the same walks\\and the same byte budget};
+  \node[nosp/gate, right=of c] (g) {per motion kind:\\gap 2 \% and uploads at most 1.0 x};
+  \node[nosp/fail, right=of g] (q) {NO second step\\(all four kinds)};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g); \draw[nosp/arrow] (g) -- (q);
+\end{tikzpicture}
+\caption{198 gate: the count is valid when every run matches its pins. The rule for a second step is applied to each motion kind on its own.}
+\end{figure}
+
+\subsection*{Test gate}
+The gate of the flow is validity only: every pinned file matches its pin, so PASS means the count is valid, never that an arm is ahead. The verdict line is separate. The rule, as recorded: for each motion kind, GO to a model only when, in every size tier and pooled over the five speeds, the gated guess has a gap to the best possible of at least 2 \% of the needed bytes, and its upload bytes are at most 1.0 times feedback's. Otherwise the verdict is NO second step.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{198 against feedback and the oracle. Gap is the share of the needed bytes that the gated guess leaves to the best possible. Upload is relative to feedback.}
+\begin{tabularx}{\linewidth}{@{}lXlXl@{}}\toprule
+Arm or case & Views & Training & Inference & Result \\\midrule
+Feedback (reference) & 9 meshes, 3 tiers & none & none & upload 1.00 times \\
+Oracle (idea 187's rule, a reference) & 9 meshes, 3 tiers & none & none & not an optimal plan \\
+Gated velocity guess, smooth motion & 9 meshes, 3 tiers & none & CPU, no model & gap 0.7 \%; uploads 1.03 to 1.09 times; NO \\
+Gated velocity guess, sudden turns & 9 meshes, 3 tiers & none & CPU, no model & gap 1.9 \%; uploads 1.09 to 1.14 times; NO \\
+Gated velocity guess, stop and go & 9 meshes, 3 tiers & none & CPU, no model & gap 1.6 \%; uploads 1.10 to 1.13 times; NO \\
+Gated velocity guess, reversals & 9 meshes, 3 tiers & none & CPU, no model & gap 1.8 \%; uploads 1.10 to 1.15 times; NO \\
+Gated guess, first run pooled over speeds & 9 meshes, 3 tiers & none & CPU, no model & gap 0.7 / 1.0 / 0.9 \% (T100k / T250k / T500k); uploads 3 / 7 / 9 \% more than feedback; NO \\
+\bottomrule\end{tabularx}
+\end{table}
+
+Per speed, on smooth motion (four or more views per coarse step), the plain guess closes 75 to 96 \% of the gap between feedback and the best possible. It cuts stall bytes to 4 to 25 \% of feedback's in the two larger tiers (75 to 89 \% in T100k), for 0.2 to 11 \% more upload bytes. On the coarse walk (speed 1) it closes only 14 to 21 \%, with 5 to 14 \% more bytes. Its median guess error there is 1.6 to 2.3 degrees, with turns of 4 to 9 degrees per view. On smooth motion the guess error is 0.007 to 0.15 degrees. The record gives the reported limit on time from idea 196: stalls cost 3.0, 8.8 and 12.1 \textmu s per view in the three tiers, against 6.4, 14.5 and 30.4 \textmu s for one network call.
+
+Verdict: the count is valid, and the rule gives NO second step on all four motion kinds. This is a recorded pass that is not a winner. The plain guess helps on smooth motion, but it uploads more bytes than feedback in every tier, and the gap left for a learned model is below the 2 \% the rule asks for.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item Bytes and stalls only. No frame time was measured. The time figures come from idea 196's recorded breakdown.
+  \item The slow walks are smoothed versions of the coarse walk, not recorded camera motion. The abrupt kinds are synthetic.
+  \item The best possible is idea 187's greedy rule, not an optimal plan, so a gap can be negative.
+  \item The 2 degree gate threshold is a stand-in choice, fixed before the count and not tuned.
+  \item No learned guess was tried. A valid count is never a win.
+  \item Walks where the budget does not bind were left out at a speed, and then dropped from all five speeds. The summary lists them.
+  \item Wrongly hidden parts: not recorded.
+\end{itemize}
+
+\subsection*{Cost}
+The first run took about one minute: labels 9 seconds, count 50 seconds. The recount with four motion kinds has no recorded run time. My rough estimate before it ran was a few minutes; that estimate is not measured. Inference on the CPU is not timed here. Inference on the GPU: none, no model is used.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 198: gate note, count numbers, the abrupt-motion recount and the close on the owner's pick}
+  \src{playground/198_motion_aware_prefetch/README.md}{arms, the gate, the walks and speeds, the motion kinds, the rule}
+  \src{playground/198_motion_aware_prefetch/configs/motion_prefetch.json}{meshes, tiers, speeds, seeds, the rule and the gate threshold}
+  \src{playground/_output/198_motion_aware_prefetch/full_run1/03_count/results.json}{arm results per kind, tier and speed}
+  \src{playground/_output/198_motion_aware_prefetch/full_run1/04_summary/summary.json}{verdict line per kind; the walks left out}
+  \src{playground/_output/198_motion_aware_prefetch/full_run1/02_labels/guess_error.csv}{guess error per walk and speed}
+  \src{.ignore/owner_decisions.md}{items 332 (the rule) and 340 (the close)}
+\end{itemize}

@@ -1,0 +1,57 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 92: Batched GPU Draw Timing
+
+package "Stage 1: pins, build and inputs" {
+    rectangle "<b>Pins</b>\nidea 87's gpu_core.py loaded by path\nsha256 of the tool and config pinned" as pins
+    rectangle "<b>Build</b>\ncpp/build_tool.bat, then --self-check\nheader must carry draws=512" as build
+    rectangle "<b>Inputs</b>\nidea 89's full verdict and state\n35 gated meshes, minus demoted ones\nmasks and far cap views" as inputs
+}
+
+package "Stage 2: per mesh, cheapest first" {
+    rectangle "<b>Draw</b>\ntool with --draws 512 on the RTX 3080\n5 warm-up and 20 timed rounds (quick: 3)\nno iGPU run" as draw
+    rectangle "<b>Arms and baselines</b>\nnetwork kept mesh (idea 89)\nexact back-face kept mesh (baseline)\nA/A: two uploads of the full mesh" as arms
+}
+
+package "Stages 3 and 4" {
+    rectangle "<b>Score</b>\nper mesh and seed: net / back-face ratio\nworst of 3 seeds, whole-direction CI\nCPU submit time flagged, reported only" as score
+    rectangle "<b>Gate</b>\nat least 31 of 35 meshes pass:\nratio vs back-face < 1,\nCI upper < 1 (each mesh),\nA/A within 0.5 % on every gated mesh" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nnetwork / back-face median 0.986 (worst seed)\nbelow 1 on 32 of 35 meshes\nCI upper below 1 on 25 of 35" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: INCOMPLETE (BLOCKED)</b>\nfull run 2026-11-11, three times in all\ndeciding number: the A/A control failed\non 3 tiny lowpoly meshes (one in every run)" as verdict #FEF3C7
+
+pins --> build
+build --> inputs
+inputs --> draw
+draw --> arms
+arms --> score
+score --> gate
+gate --> verdict
+score ..> report
+
+@enduml

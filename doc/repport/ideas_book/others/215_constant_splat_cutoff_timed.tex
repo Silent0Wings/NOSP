@@ -1,0 +1,108 @@
+\ideaheader{215\string_constant\string_splat\string_cutoff\string_timed}{Idea 215: The splat pass timed with a plain constant depth cutoff}{\verdictPassNotGraduated}{Culling}{cutoff}{CPU}{speed}{A constant depth cut skips far splats. On a lone bunny it is 25.75 \% faster than the full sort, and 91.6 \% of fresh views stay at 30 dB or more. It passed its own gate and is kept as a record only, not a winner.}
+
+\subsection*{Mechanism}
+Idea \idearef{202} counted sort keys, and a constant cutoff removed more keys than any learned arm at loose quality. This idea asks whether the frame is faster in time. Each frame clears the buffers, runs the frustum test, applies the cutoff, projects the splats and emits their keys, sorts them by tile, and blends them. The cutoff is one depth per distance shell, lowered from idea \idearef{185}'s shell medians. Splats beyond that depth are dropped before the sort.
+The timed copy is the engine's one-thread CPU reference renderer, with clock reads between its parts. Everything runs on the CPU. There is no network.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data, text width=2.2cm] (in) {camera and 50,000 splats};
+  \node[nosp/cpu, text width=2.2cm, right=of in] (fr) {clear buffers and frustum test};
+  \node[nosp/gate, text width=2.4cm, right=of fr] (cut) {cutoff: drop splats beyond the shell depth};
+  \node[nosp/cpu, text width=2.2cm, right=of cut] (pe) {project and emit keys};
+  \node[nosp/cpu, text width=2.2cm, right=of pe] (so) {radix sort, tile ranges};
+  \node[nosp/cpu, text width=2.2cm, right=of so] (bl) {blend to image};
+  \draw[nosp/arrow] (in) -- (fr); \draw[nosp/arrow] (fr) -- (cut); \draw[nosp/arrow] (cut) -- (pe);
+  \draw[nosp/arrow] (pe) -- (so); \draw[nosp/arrow] (so) -- (bl);
+\end{tikzpicture}
+\caption{215 at run time, for the gate arm const\_d05. Every step is on the CPU, one thread.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} the sketch shows the bunny's shells from the camera. Splats beyond the cut depth are removed before the sort, whether or not they are hidden. The run's screenshots (left: the full sort, right: the cut) are in \texttt{playground/\_output/215\_constant\_splat\_cutoff\_timed/full/04\_quality/screenshots}. I did not view them for this section.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[scale=0.9]
+  \draw[gray!60] (0,0) circle (2.6);
+  \draw[gray!45, dashed] (0,0) circle (1.9);
+  \draw[gray!35, dashed] (0,0) circle (1.25);
+  \fill[nospCpu] (0,0) circle (2.2pt);
+  \foreach \a in {0,45,...,315} { \fill[nospData] (\a:2.6) circle (2pt); }
+  \foreach \a in {30,90,...,330} { \fill[nospCpu] (\a:1.9) circle (2pt); }
+  \foreach \a in {15,105,...,345} { \fill[nospGpu] (\a:1.25) circle (2pt); }
+  \node[font=\scriptsize, right] at (2.7,0) {shell at 4 (far)};
+  \node[font=\scriptsize, right] at (1.95,-0.6) {shell at 2.5};
+  \node[font=\scriptsize, right] at (1.3,-0.9) {shell at 1.5};
+  \node[font=\scriptsize, below] at (0,-2.8) {rings: the three distance shells; the cut removes the outer rings beyond its depth};
+\end{tikzpicture}
+\caption{Schematic: the three distance shells around the object. Not to scale.}
+\end{figure}
+
+\subsection*{Model}
+No model is trained. The cut is one number per shell: the shell median from idea \idearef{185} minus 0.05 (arm const\_d05, the gate arm). The shells are at distances 1.5, 2.5 and 4. The object is the bunny, 50,000 splats, rendered at 256 by 256 with a 45 degree field of view.
+Fresh views: 300 directions per shell with seed 21501, so 900 emitted. Six of these were closer than 0.5 degrees to an old view and were dropped before rendering by my guard, which leaves 894 views. The old views of idea \idearef{185} (309 views) are used only as an anchor, untimed.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data, text width=2.6cm] (a) {arms: full sort (baseline) and cutoff arms};
+  \node[nosp/data, text width=2.6cm, right=of a] (b) {894 fresh views, 7 repeats, one thread};
+  \node[nosp/cpu, text width=2.6cm, right=of b] (c) {time ratio against the full sort, median over views};
+  \node[nosp/gate, text width=2.6cm, right=of c] (g) {ratio below 1 at the 95 \% upper end, and 90 \% of views at 30 dB or more?};
+  \node[nosp/pass, above right=4mm and 6mm of g] (p) {PASS (a record only)};
+  \node[nosp/fail, below right=4mm and 6mm of g] (q) {FAIL otherwise};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
+  \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
+\end{tikzpicture}
+\caption{215 gate (B), deciding for the arm const\_d05. The validity lines must hold first.}
+\end{figure}
+
+The gate, as recorded (owner's pick, decision 345): PASS when const\_d05 is faster than the full sort, with the upper end of the 95 \% range of the median per-view ratio below 1, and at least 90 \% of the fresh views reach 30 dB. The validity lines come first: exact parity with the engine's renderer, the anchor reproduced from idea 202, the A/A twin within 1.5 \%, and the power plan Turbo before and after the timed stage.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{215 against the full sort, 894 fresh views. Time ratio is the median over views of arm time over full time (lower is better); the 95 \% range is a bootstrap over views. Views at 30 dB is the share of fresh views at 30 dB or more.}
+\begin{tabularx}{\linewidth}{@{}lXXXX@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+full (baseline, no cutoff) & bunny, 894 views & none & none & reference; median frame 28.17 ms \\
+const\_d05 (gate arm) & same & none & none & time 0.742 (0.729 to 0.752), 25.75 \% faster; 91.61 \% of views at 30 dB (needed 90 \%): PASS \\
+const\_m00 (reported) & same & none & none & time 0.824, 17.57 \% faster; 97.54 \% at 30 dB \\
+const\_d10 (reported) & same & none & none & time 0.650, 34.99 \% faster; 76.17 \% at 30 dB \\
+const\_d15 (reported) & same & none & none & time 0.559, 44.12 \% faster; 54.47 \% at 30 dB \\
+full\_lean (reported) & same & none & none & time 0.985, 1.53 \% faster; no quality loss \\
+full\_twin and const\_inf (controls) & same & none & none & time 1.000 and 1.001; within the 1.5 \% limit \\
+\bottomrule\end{tabularx}
+\end{table}
+
+Against the leaner full sort (which skips the near-depth call that only a cutoff needs, reported only), const\_d05 is 24.69 \% faster (ratio 0.753). Per shell, const\_d05 is 17.07 \% faster with 79.87 \% of views at 30 dB at the near shell, 25.55 \% and 94.97 \% at the middle shell, and 37.05 \% and 100 \% at the far shell.
+The quality leg is a narrow pass: the 95 \% range of the share is 89.61 to 93.25 \%, and its lower end is under the 90 \% needed.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item One small object: the bunny, 50,000 splats, 256 by 256. The image has no background.
+  \item The engine's one-thread CPU reference renderer only. No GPU renderer was timed.
+  \item In the worst views a visible far part of the object vanishes. In view 176 (25.2 dB) the far ear is gone, because the cut removes everything beyond one depth whether it is hidden or not.
+  \item The 95 \% ranges treat the views as independent, although each direction appears in all three shells.
+  \item No thread is pinned to a core. The power check reads the plan name only.
+  \item Six of 900 emitted views were dropped by my own guard before rendering.
+  \item Real captured scenes were not the subject here. The record says the idea fails on all four real captured scenes (idea \idearef{219}).
+  \item Hidden parts: wrongly hidden far parts are the known fault above. They are reported only and were not a pass criterion.
+\end{itemize}
+
+\subsection*{Cost}
+Stage times on record (state file): source 0.0 s, views 3.2 s, anchor 65.8 s, quality 346.3 s, timing 1208.4 s, summary 6.6 s. In all about 1630 s, which is about 27 minutes. No time estimate was recorded.
+Part that decided the saving (const\_d05 against the full sort, median frame): the blend gives 77.6 \% of the saving (5.67 ms), the cutoff, projection and key emit 16.2 \% (1.18 ms), the sort 6.2 \% (0.46 ms), and the frustum test 0.0 \%. So the idea skips far splats, and it does not sort less.
+Training: none. Inference on the CPU or the GPU: none, not applicable (no network). GPU timing: \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 215: abstract, status PASS, gate note with the full-run numbers and the decision that it is a record only}
+  \src{playground/215\_constant\_splat\_cutoff\_timed/README.md}{arms, data, timing method, guesses and what is not covered}
+  \src{playground/215\_constant\_splat\_cutoff\_timed/configs/flow.json}{arms, quality level, gate, pins}
+  \src{playground/215\_constant\_splat\_cutoff\_timed/scripts/const\_core.py}{the cut values and the statistics}
+  \src{playground/215\_constant\_splat\_cutoff\_timed/cpp/src/nosp\_x215\_splat\_timed.cpp}{the timed copy of the renderer}
+  \src{playground/\_output/215\_constant\_splat\_cutoff\_timed/full/reports/summary.md}{gate verdict, ratios and ranges per arm and per shell, time by part, quality levels}
+  \src{playground/\_output/215\_constant\_splat\_cutoff\_timed/full/verdict.json}{verdict PASS, gate (B), validity lines}
+  \src{playground/\_output/215\_constant\_splat\_cutoff\_timed/full/state.json}{stage times}
+  \src{.ignore/owner_decisions.md}{items 345 (gate and renderer), 350 (hold, test on a larger scene first), 354 (record only, not a winner)}
+\end{itemize}

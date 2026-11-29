@@ -1,0 +1,64 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 166: A Real Scene Harness for the Winners
+
+package "Stage 1: scene" {
+    rectangle "<b>Meshes</b>\nnine merged meshes of idea 95\nT100k, T250k, T500k (three each)" as meshes
+    rectangle "<b>Layouts (seed 20261119)</b>\nS10: 10 objects, 2.26 M triangles\nS40: 40 objects, 9.17 M triangles\nS160: 160 objects, 38.1 M triangles" as layout
+}
+
+package "Stage 2: camera paths" {
+    rectangle "<b>Walk-through mix and sets</b>\n600 frames, nine paths per size\nslow, fast and in-place sets beside the mix\nturns about 1 degree per frame, jumps every 16 frames" as paths
+    rectangle "<b>Shares in view</b>\nowner limits: mean 25 to 70 %, empty frames at most 5 %\nS10 in place 19.6 % and S160 slow 18.9 %: reported, not tuned" as shares #FEF3C7
+}
+
+package "Stage 3: arms (timed in shuffled rounds)" {
+    rectangle "<b>draw_all</b>\nevery object, no decision" as drawall
+    rectangle "<b>obj_frustum</b>\nper-object frustum test on the CPU" as frustum
+    rectangle "<b>obj_frustum_pyr and twin</b>\nGPU frustum plus depth pyramid\nthe twin is the A/A control" as pyr
+}
+
+package "Stage 4: checks and score" {
+    rectangle "<b>Checks</b>\npyramid arm against an untimed reference\n0 wrongly dropped objects in the listed windows" as checks
+    rectangle "<b>Score</b>\nratios against draw_all, 95 % bootstrap ranges\nA/A control per size, strongest baseline per size" as score
+}
+
+rectangle "<b>Gate (measurement only)</b>\nusable when, for every size:\nA/A within 0.25 % of 1, half-width at most 0.5 %\nevery row present" as gate #DCFCE7
+
+rectangle "<b>Verdict on record: PASS (usable timing)</b>\n3 of 3 units, full run 2026-11-19 record\naa_abs_error 0.000727 at S10, 0.000672 at S40, 0.0013 at S160\nNo winner is gated here" as verdict #DCFCE7
+
+meshes --> layout
+layout --> paths
+paths --> shares
+shares --> drawall
+drawall --> frustum
+frustum --> pyr
+pyr --> checks
+checks --> score
+score --> gate
+gate --> verdict
+
+@enduml

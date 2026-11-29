@@ -1,0 +1,96 @@
+\ideaheader{206\string_mip\string_residency\string_on\string_demand}{Idea 206: Texture mip residency, network run only after the camera moves}{\verdictMeasurement}{predictors}{measurement}{CPU+GPU}{none}{A count, never a win. The network runs only when the camera has moved, with level hysteresis. Against a fair feedback baseline on new camera paths, the uploaded bytes stay above feedback's on every tier.}
+
+\subsection*{Mechanism}
+Ideas 192, 195 and 196 tried to predict which texture levels to load before the camera needs them. A small network makes that prediction. Idea 196 showed that the network, run on every view, loses in time. Here I ask a narrower question: if the network runs only after the camera has moved, does it still beat the feedback baseline on decision cost, uploaded bytes and stall bytes? The answer is no. The rule uses the poses up to the previous view only, so a run at view $v$ decides from poses up to $v-1$.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {camera pose\\(view v-1)};
+  \node[nosp/cpu, right=of in] (test) {moved by 20 deg\\or 10 to 25 \% of radius?};
+  \node[nosp/model, right=of test] (net) {network run\\(idea 192's stored net)};
+  \node[nosp/cpu, right=of net] (hys) {level hysteresis P = 4};
+  \node[nosp/data, right=of hys] (out) {upload and stall\\bytes counted};
+  \node[nosp/cpu, below=of net] (reuse) {no: reuse the last\\decision, no network};
+  \draw[nosp/arrow] (in) -- (test); \draw[nosp/arrow] (test) -- node[above, font=\scriptsize] {yes} (net);
+  \draw[nosp/arrow] (net) -- (hys); \draw[nosp/arrow] (hys) -- (out);
+  \draw[nosp/arrow] (test) |- node[left, font=\scriptsize, pos=0.25] {no} (reuse);
+  \draw[nosp/arrow] (reuse.east) -| (hys.south);
+\end{tikzpicture}
+\caption{206 at run time: the network runs only on views where the camera has moved. Other views reuse the last decision. Network scores ran on the GPU in this count.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} no picture of this idea exists in the repository. The figure above is the sketch.
+
+\subsection*{Model}
+No new model is trained. The network is idea 192's stored network (\texttt{predict\_stacked}, torch, inference only), with three model seeds. The network was trained on idea 195's tuning walk, so the chosen settings are optimistic. The network scores ran on CUDA. The per-view times come from idea 196's recorded breakdown, measured on the CPU. The hysteresis value P = 4 is read from idea 195's recorded table.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (d) {idea 192's texture seeds (3)\\and the recorded mesh runs};
+  \node[nosp/model, right=of d] (l) {stored network, 3 model seeds\\(not retrained)};
+  \node[nosp/gpu, right=of l] (s) {scores on the GPU\\(inference only)};
+  \node[nosp/cpu, right=of s] (c) {count: runs, uploads,\\stalls, plan changes};
+  \node[nosp/data, right=of c] (r) {counts per arm\\and tier};
+  \draw[nosp/arrow] (d) -- (l); \draw[nosp/arrow] (l) -- (s); \draw[nosp/arrow] (s) -- (c); \draw[nosp/arrow] (c) -- (r);
+\end{tikzpicture}
+\caption{206 counting: the stored networks score the scoring walks on the GPU. Nothing is trained and nothing is timed in this step.}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {arms: feedback, every view,\\on demand, with and without P};
+  \node[nosp/data, right=of a] (b) {new camera paths, coarse\\and slow, never read before};
+  \node[nosp/cpu, right=of b] (c) {counts for every run,\\coverage check};
+  \node[nosp/gate, right=of c] (g) {pins match?};
+  \node[nosp/pass, above right=4mm and 6mm of g] (p) {PASS = valid count\\(not a win)};
+  \node[nosp/fail, below right=4mm and 6mm of g] (q) {FAIL or INCOMPLETE\\if a pin or a plan check fails};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
+  \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
+\end{tikzpicture}
+\caption{206 gate: the count is valid when every pinned file matches and no view the rule skips has a changed plan.}
+\end{figure}
+
+The gate, as recorded: every run must pass \texttt{pins\_match} equal to 1. A PASS means only that the count is valid. It never means that any arm is ahead. The recorded verdict is PASS, 51 of 51 units. That PASS is a valid count, not a win, and it is not graduated.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{206 against feedback. Upload and stall bytes are shares of feedback's bytes (T100k / T250k / T500k). Decision cost is the cost with the plan step counted only when it can change (my addition). Hysteresis arms are lower bounds. The verdict does not use these numbers.}
+\begin{tabularx}{\linewidth}{@{}lXXXX@{}}\toprule
+Arm & Path and network runs & Upload vs feedback & Stall vs feedback & Decision cost vs feedback \\\midrule
+Feedback (reference) & coarse, none & 1.00 & 1.00 & 1.00 \\
+Network every view (idea 192's rule) & coarse, every view & 2.55 / 3.53 / 2.79 & 0.37 / 0.08 / 0.26 & 2.35 / 3.42 / 3.92 \\
+Every view, hysteresis P = 4 & coarse, every view & 1.24 / 1.47 / 1.56 & 1.17 / 1.37 / 1.65 & 2.35 / 3.42 / 3.92 \\
+On demand, P = 4 (chosen) & coarse, 26 / 38 / 47 \% of views & 1.17 / 1.52 / 1.50 & 1.20 / 1.51 / 1.62 & 1.61 / 3.03 / 3.06 \\
+On demand, no hysteresis & coarse, 26 / 38 / 47 \% of views & 2.10 / 2.99 / 2.50 & 0.45 / 0.11 / 0.27 & 0.62 / 1.30 / 1.84 \\
+On demand, P = 4 (chosen) & slow, 20 / 17 / 19 \% of views & 3.88 / 4.20 / 4.41 & 5.45 / 5.94 / 6.58 & 1.50 / 2.60 / 2.43 \\
+On demand, no hysteresis & slow, 20 / 17 / 19 \% of views & 3.28 / 3.07 / 2.65 & 1.91 / 0.63 / 1.35 & 0.47 / 0.59 / 0.74 \\
+\bottomrule\end{tabularx}
+\end{table}
+
+On the coarse new paths the chosen arm is above feedback on all three measures at every tier: decision cost 1.61 / 3.03 / 3.06, upload bytes 1.17 / 1.52 / 1.50 and stall bytes 1.20 / 1.51 / 1.62. Upload bytes are the deciding number. On the slow paths feedback is far ahead, with every learned arm at 2.7 to 5.0 times feedback's upload bytes. Verdict: recorded PASS, a valid count. No arm is ahead of feedback on all three measures in any tier and on either path kind.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item A count, never a win. No frame time was measured. The timed step was not built.
+  \item The slow steps lie outside the walks the networks were trained on. The tuning walk is the networks' own training walk, so the chosen settings are optimistic.
+  \item The decision costs are a model of idea 196's recorded times, not a measurement here. The hysteresis arms do not include the hysteresis step, so their costs are lower bounds.
+  \item Three of 162 scoring paths were left out, because the 1 \% budget does not bind on them. That was my setup choice.
+  \item Two findings beyond the question. (1) Idea 195's result that hysteresis P = 4 is below feedback does not hold on the new camera paths (uploads 1.24 to 1.56 times feedback's on coarse paths). Idea 195 counted on the stored walk, which the networks were trained on. This idea's code reproduces idea 195's recorded bytes on that stored walk, so the difference comes from the paths. (2) On smooth slow motion feedback is close to ideal, the case a real frame sequence resembles more than the coarse walk.
+  \item Hidden parts: \notrecorded. The idea does not claim any pixel result.
+\end{itemize}
+
+\subsection*{Cost}
+The tuning stage ended 19 minutes after the labels stage (01:48:20 and 02:07:16 UTC in the verdict). The count stage ended 92 seconds after that. The quick and full run times are \notrecorded. Timed GPU inference is \notrecorded here. The decision cost is a model, built from idea 196's CPU times: the network takes 6.4, 14.5 and 30.4 microseconds per run at the three tiers, which is 16 to 24 \% of the learned decision. The plan step is the larger part.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 206: gate note, count numbers, the two findings beyond the question}
+  \src{playground/206_mip_residency_on_demand/README.md}{arms, path kinds, the trigger, the two costs, what this does not say}
+  \src{playground/206_mip_residency_on_demand/configs/on_demand.json}{meshes, tiers, scoring and tuning seeds, grids}
+  \src{playground/_output/206_mip_residency_on_demand/full/verdict.json}{verdict PASS, 51 of 51 units; stage stamps}
+  \src{playground/_output/206_mip_residency_on_demand/full/06_summary/summary.md}{arm tables on both path kinds, tuning grids, motion of each path}
+  \src{.ignore/implementation/plan_206_mip_residency_on_demand.md}{the plan: the rule, the two costs, the verdict rule}
+  \src{.ignore/owner_decisions.md}{item 306 (count first, low priority), item 316 (the count and its numbers)}
+\end{itemize}

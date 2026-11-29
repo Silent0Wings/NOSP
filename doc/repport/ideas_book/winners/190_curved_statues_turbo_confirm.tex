@@ -1,0 +1,134 @@
+\ideaheader{\detokenize{190_curved_statues_turbo_confirm}}{Idea 190: Winner 183 timed again in Turbo}{\verdictWin}{Culling}{inference}{GPU}{speed}{Winner \idearef{183}'s curved field is timed again with the laptop in Turbo. It is faster than the whole-mesh draw on all five large meshes, by 13.6 to 21.8 \%.}
+
+\paragraph{Limits first.} This is a confirmation of winner \idearef{183}, not a new method, and nothing is trained here. The gain is smaller in Turbo: 13.6 to 21.8 \% faster, against 16.6 to 24.4 \% in the Silent record. The gate was met, but the graduation record says it is not a clean pass by the workflow's own rule, because a widened stored mask is faster than the field on all five meshes. Lucy and the Thai Statue are still copies of about 2.5 million triangles.
+
+\starsummary{Winner \idearef{183}'s field was recorded with the laptop in Silent mode. Its result had never been seen in Turbo, the mode of the other winners' records.}{Does the field still draw faster than the whole-mesh draw in Turbo? Gate option A, unchanged: at least 4 of 5 meshes.}{I re-timed the same fields, stored masks, views and seeds with the same tool and the same 15 timing commands as the winner's full run. Only the power mode changed. The flow refuses to start unless the power plan reads Turbo, and it reads the plan again after the timing.}{PASS 5 of 5. The field was 13.6 to 21.8 \% faster than the whole-mesh draw on each mesh, against 16.6 to 24.4 \% in the Silent record.}
+
+\begin{winnercard}
+  \cardrow{Objective}{Frame time of the field, against the whole-mesh draw (one draw call, hardware back-face culling). Lower is better.}
+  \cardrow{Task}{Input: a camera view. Output: the picture of the mesh, with the triangles the field skips not drawn.}
+  \cardrow{Success criterion}{On at least 4 of 5 meshes: for the worst of 3 seeds, the median over the 108 held-out views of field / whole is below 1, and the 95 \% bootstrap upper end is below 1. The A/A control must be within 0.25 \% of 1, else INCOMPLETE.}
+  \cardrow{Intended use}{Single large meshes with complex, self-hiding features, seen from new directions, on one GPU (NVIDIA GeForce RTX 3080 Laptop GPU), in Turbo.}
+  \cardrow{Out of scope}{Meshes with little self-hiding; the full-size Lucy (not run); a scene of many objects; any power mode other than Turbo.}
+  \cardrow{Baseline}{The whole-mesh draw, timed in the same tool, the same rounds and the same views, with every cost inside. The stored mask and the widened stored mask are timed and reported, not gated.}
+  \cardrow{Comparison protocol}{Five meshes; 108 held-out views; seeds 1337, 2024 and 7; 5 warm-up and 20 timed rounds; statistic: median over the views, 95 \% bootstrap upper end. Hardware: AMD Ryzen 9 5900HS, NVIDIA GeForce RTX 3080 Laptop GPU, power plan Turbo before and after the timing.}
+  \cardrow{Trained where}{No training in this idea. The fields are read from winner \idearef{183}'s frozen output.}
+  \cardrow{Inferred where}{The field's compute pass runs on the GPU inside the timed frame, so its cost is inside the timed number.}
+  \cardrow{Train--run mismatch}{\notrecorded{}}
+  \cardrow{Ablation evidence}{Stored mask and widened stored mask, timed beside the field (\Cref{tab:w190-2}). Both are faster than the field on all five meshes.}
+  \cardrow{Reproduce}{\texttt{playground\textbackslash 190\_curved\_statues\_turbo\_confirm\textbackslash run\_all.bat} (full re-time; the \texttt{--quick} run is a wiring check only and ends INCOMPLETE by design).}
+\end{winnercard}
+
+\subsection*{Mechanism}
+This idea does not change the field. It re-runs winner \idearef{183}'s timing in Turbo. The frozen fields, stored masks and held-out views are read from the winner's output and checked against its manifest. The timing runs on the GPU, and the timed frame includes the field's own work.
+\Cref{fig:w190-1} shows the steps.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data, text width=2.6cm] (in) {frozen fields, masks and views (checked)};
+  \node[nosp/cpu, text width=2.4cm, right=of in] (guard) {power guard: plan must read Turbo};
+  \node[nosp/gpu, text width=2.6cm, right=of guard] (t) {15 timed runs: 5 meshes, 3 seeds};
+  \node[nosp/cpu, text width=2.3cm, right=of t] (g) {gate on the recorded ratios};
+  \node[nosp/data, text width=2.2cm, right=of g] (out) {PASS or FAIL};
+  \draw[nosp/arrow] (in) -- (guard); \draw[nosp/arrow] (guard) -- (t);
+  \draw[nosp/arrow] (t) -- (g); \draw[nosp/arrow] (g) -- (out);
+\end{tikzpicture}
+\caption{190 at run time: the guard, the timing and the gate. Only the timing runs on the GPU.}\label{fig:w190-1}
+\end{figure}
+
+\subsection*{How it works}
+Each timed run draws the whole mesh (the baseline), the field, the stored mask and the widened stored mask, in the same rounds. Two whole-mesh arms (the baseline and its twin) give the A/A control. The gate compares the field with the whole-mesh draw only. The other two masks are timed and reported beside it.
+
+\subsection*{Architecture}
+The field's compute pass and the draw both run on the GPU, as in winner 183. The field file is 1.9 MB for every mesh. The per-unit table grows with the mesh, as recorded in winner 183.
+
+\subsection*{Visual}
+\Cref{fig:w190-2} shows one held-out view of the armadillo in Turbo, drawn whole (left) and with the field (right), from the run pictures. Wrongly hidden pixels are reported, not judged.
+\begin{figure}[H]\centering
+\begin{minipage}[t]{.48\linewidth}\centering
+  \includegraphics[width=\linewidth]{winning_ideas/_output/190_curved_statues_turbo_confirm/full/pictures/armadillo_seed1337_timed_whole_v0.png}\\
+  {\small whole-mesh draw}
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\linewidth}\centering
+  \includegraphics[width=\linewidth]{winning_ideas/_output/190_curved_statues_turbo_confirm/full/pictures/armadillo_seed1337_timed_field_v0.png}\\
+  {\small field (idea \idearef{190})}
+\end{minipage}
+\caption{Armadillo, one held-out view, seed 1337, Turbo (run picture). Left: whole-mesh draw. Right: the field.}\label{fig:w190-2}
+\end{figure}
+
+\subsection*{Model}
+No model is trained. The field is idea \idearef{183}'s field (idea \idearef{179}'s method), a small learned model in a 1.9 MB file, read unchanged. Its architecture is \notrecorded{} in the files I read.
+
+\subsection*{Test gate}
+\Cref{fig:w190-3} shows the test gate.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=3.0cm] (arms) {arms: the field, the whole-mesh draw (baseline), its twin (A/A), the stored mask and the widened mask (reported)};
+  \node[nosp/gpu, text width=3.0cm, right=of arms] (runs) {5 meshes, 108 held-out views, 3 seeds, 20 timed rounds, Turbo};
+  \node[nosp/gate, text width=3.0cm, right=of runs] (crit) {field / whole below 1 and CI upper below 1 on at least 4 of 5};
+  \node[nosp/pass, text width=1.8cm, above right=3mm and 6mm of crit] (pass) {PASS};
+  \node[nosp/fail, text width=1.8cm, below right=3mm and 6mm of crit] (fail) {FAIL};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (pass); \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{190 gate, option A, unchanged from winner 183. The A/A control (the whole-mesh draw twice) must be within 0.25 \% of 1.}\label{fig:w190-3}
+\end{figure}
+The gate, as recorded: field faster than the whole-mesh draw on at least 4 of the 5 large self-hiding meshes, in Turbo, worst of 3 seeds, 95 \% bootstrap upper end below 1 (confirmed by the owner on 2026-11-25). Holes (wrongly hidden parts) are reported only.
+
+\subsection*{Results against the baselines}
+\Cref{tab:w190-1} gives the Turbo result per mesh beside the Silent record of winner 183. ``Faster by'' is 100 minus the median ratio of the worst seed. All five meshes pass.
+\begin{table}[H]\centering\small
+\caption{190 per mesh, field against the whole-mesh draw, Turbo. The Silent column is winner 183's record. The A/A control (whole against whole) is within 0.014 \% of 1 on every mesh.}\label{tab:w190-1}
+\begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}\toprule
+Mesh & Triangles & Turbo: faster by & Turbo: upper end & Turbo: worst-seed median & Silent: faster by \\\midrule
+Armadillo & 345,944 & 13.6 \% & 0.885 & 0.8645 & 20.0 \% \\
+Happy Buddha & 1,087,474 & 21.8 \% & 0.804 & 0.7821 & 24.4 \% \\
+Lucy (2.5 million copy) & 2,449,662 & 14.0 \% & 0.883 & 0.8599 & 16.6 \% \\
+Thai Statue (2.5 million copy) & 2,479,962 & 16.8 \% & 0.849 & 0.8318 & 19.3 \% \\
+Stanford dragon (dragon\_res1) & 871,414 & 17.8 \% & 0.846 & 0.8223 & 20.1 \% \\
+\bottomrule\end{tabularx}
+\end{table}
+Sources of the table: the Turbo columns are from the gate summary of this idea (the upper ends are shown to three decimals there); the Silent column is winner 183's record. The triangle counts are from this idea's gate summary.
+
+\Cref{tab:w190-2} sets the field beside the stored masks, in Turbo. These arms are reported and never gated.
+\begin{table}[H]\centering\small
+\caption{190, Turbo: how much faster each arm draws than the whole-mesh draw. Computed from the per-seed medians in the gate summary, as 100 minus 100 times the largest of the three seeds. Reported, not gated.}\label{tab:w190-2}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+Mesh & Stored mask & Widened stored mask & Field (the learned model) \\\midrule
+Armadillo & 43.0 \% & 37.9 \% & 13.6 \% \\
+Happy Buddha & 50.6 \% & 45.5 \% & 21.8 \% \\
+Lucy (2.5 million copy) & 52.2 \% & 38.9 \% & 14.0 \% \\
+Thai Statue (2.5 million copy) & 52.9 \% & 42.2 \% & 16.8 \% \\
+Stanford dragon (dragon\_res1) & 47.8 \% & 44.0 \% & 17.8 \% \\
+\bottomrule\end{tabularx}
+\end{table}
+The widened stored mask is faster than the field on every mesh in Turbo, as it was in Silent. The graduation record of this idea gives the widened mask's range as 38 to 47 \%; the per-seed medians in the gate summary give 37.9 to 45.5 \%, and the table above uses the gate summary.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item It helps on large meshes that hide much of themselves. Winner \idearef{183} records that it does not help on meshes with little self-hiding. This idea does not test that again.
+  \item The graduation record says this is not a clean pass by the workflow's own rule. The reported widened stored mask is faster than the gated field. The graduation record says the owner graduated the idea on the owner's word; owner decision 267, written the same day, says it was not graduated at that point.
+  \item Lucy and the Thai Statue were run as copies of about 2.5 million triangles, not at full size, as in winner \idearef{183}.
+  \item Wrongly hidden pixels are reported, not judged: 0.23 \% of covered pixels over 15 screenshots in Turbo (graduation record).
+  \item Power mode matters. The gain is smaller in Turbo, because the whole-mesh draw speeds up more than the field's fixed per-frame cost (owner decision 267).
+  \item At graduation the integrity check reported six stale stage folders from an older flow (logs, pictures and timing). They are output only and were not deleted here.
+  \item The idea is a re-time of one winner on one laptop with one GPU. Nothing else was tested.
+\end{itemize}
+
+\subsection*{Cost}
+\begin{itemize}[nosep]
+  \item Full re-time, Turbo: finished 2026-11-25, about 38 minutes. Stage times in the verdict: timing 2,120.7 s; profile 136.5 s; screenshots 24.1 s; gate 8.2 s; the guard and inputs under one second each.
+  \item Winner 183's timing took 4,571 s (about 76 minutes) in Silent, as its record states; the full run here refuses above 150 minutes.
+  \item Training: none.
+  \item Quick run: a wiring check only, not a result; its time is \notrecorded{}.
+\end{itemize}
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{winning_ideas/190_curved_statues_turbo_confirm/GRADUATION.md}{verdict PASS 5/5; confirms winner 183; not a clean pass by the workflow's rule (widened stored mask faster); the wrong pixels 0.23 \%; integrity REVIEW with six stale stage folders}
+  \src{winning_ideas/190_curved_statues_turbo_confirm/README.md}{idea card: abstract, gate, what is the same as winner 183, what changes (power mode only), run commands, the quick run and its refusal above 150 minutes}
+  \src{winning_ideas/_output/190_curved_statues_turbo_confirm/full/verdict.json}{PASS, 5 of 5; worst-seed medians; hardware (Ryzen 9 5900HS, RTX 3080 Laptop GPU); power plan Turbo before and after; tool sha256; stage times; gate spec}
+  \src{winning_ideas/_output/190_curved_statues_turbo_confirm/full/gate_summary.md}{per-mesh Turbo ratios, upper ends and percent faster; Silent figures beside them; A/A ratios and half-widths; reported stored-mask medians per seed; screenshot list}
+  \src{winning_ideas/190_curved_statues_turbo_confirm/configs/gate.yaml}{gate option A, confirmed 2026-11-25; criteria; seeds and held-out views; A/A limits}
+  \src{winning_ideas/190_curved_statues_turbo_confirm/configs/commands_from_183.json}{the timing command of each run: 5 warm-up and 20 timed rounds, 64 frames, the tool and its sha256}
+  \src{.ignore/owner_decisions.md}{items 266 and 267 (idea 190: scope, re-time only; result: winner 183 holds in Turbo, not graduated as a method)}
+\end{itemize}

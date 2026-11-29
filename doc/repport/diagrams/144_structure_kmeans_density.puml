@@ -1,0 +1,61 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 144: K-Means Structure Table with Density and Abstain (FAIL 1/3)
+
+package "Stage 1: inputs" {
+    rectangle "<b>Inputs</b>\nidea 65's pose lists, cached datasets (sahCost)\neye-position pairing checked, pins\nbunny, dragon_res4, dragon_res3" as inputs
+}
+
+package "Stage 2: headroom and density" {
+    rectangle "<b>Headroom</b>\nper-view ceiling vs best single\nunder 0.5 % = no headroom" as headroom
+    rectangle "<b>Density</b>\nviews per cluster and per direction cell\nk from 4 to 128: at least 48 training\nviews in every cluster, no empty cluster" as density
+}
+
+package "Stage 3: score, per seed" {
+    rectangle "<b>Fit and table</b>\nexact Hamerly k-means (numpy)\ncluster gets its cheapest structure\n6 x 16 x 16 cells x 6 bands lookup table\nabstain: far from every centre takes best single" as score
+}
+
+package "Stage 4: timing and summary" {
+    rectangle "<b>Timing</b>\nidea 141's tool: table, exact, knn:1 arms\nns per view, parity check\nbunny: counted ratio (walk + decision)" as timing
+    rectangle "<b>Summary</b>\ngate decides, original gate reading\nprinted beside it (not the verdict)" as summary
+}
+
+rectangle "<b>Reported, not gated</b>\nexact arm (nearest centre, same abstain)\nidea 71's kmeans71 arm (k = 64, no abstain)\npath shares, seen and unseen cells" as report #FEF3C7
+
+rectangle "<b>Gate (owner proposal, item 64)</b>\nmesh with headroom: seen ratio < 1, CI upper < 1,\ncap_holdout ratio <= 1.0\nmesh without headroom: both ratios <= 1.0\nworst of 3 seeds per mesh" as gate #DCFCE7
+
+rectangle "<b>Verdict: FAIL, 1 of 3 meshes pass</b>\nfull run 2026-11-17 (verdict.json)\ndeciding number: dragon_res4 cap_holdout\ntable ratio 1.0056 (worst seed), limit 1.0\nowner audit: REITERATE, a tighter abstain rule (item 80)" as verdict #FEE2E2
+
+inputs --> headroom
+headroom --> density
+density --> score
+score --> timing
+timing --> summary
+score ..> report
+summary ..> gate
+gate --> verdict
+
+@enduml

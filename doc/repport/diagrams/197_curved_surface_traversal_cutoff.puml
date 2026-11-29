@@ -1,0 +1,60 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 197: Curved Surface Traversal Cutoff (the count)
+
+package "Stage 1: source and tool" {
+    rectangle "<b>Source</b>\nwinner 183 record, five statues\nmodel seeds 1337, 2024 and 7\npins checked by sha256" as src
+    rectangle "<b>Tool</b>\nnosp_x197_count (C++)\nbuild-variants/x197\n--self-check with hand counts" as tool
+}
+
+package "Stage 2: limits and checks" {
+    rectangle "<b>Limits</b>\ntile limit from the kept cells\n16 pixel tiles, margin 1 cell radius\nhidden share checked against 183 (1 point)\noracle: exact farthest hit per tile" as lim
+    rectangle "<b>Control</b>\nsame tile limit\nevery cell kept, no learned surface" as ctrl
+}
+
+package "Stage 3: count on primary rays" {
+    rectangle "<b>Count</b>\n256 x 256 primary rays per view\nheld views, and wide views (field of view doubled)\nweighted tests = 1.0 box + 1.2 triangle" as cnt
+    rectangle "<b>Shadow rays (added 2026-11-27)</b>\nany-hit rays from visible points\nthree directional lights, then point lights at recorded eyes\nback-facing points left out" as shd
+}
+
+rectangle "<b>Arms</b>\nno limit (ordered closest-hit walk, bucket 4)\ncutoff (the learned surface)\noracle (best possible limit)\ncontrol (every cell kept)" as arms #FEF3C7
+
+rectangle "<b>Gate (count rule)</b>\noracle: at least 5 % saved on 4 of 5 meshes\ncutoff: at least 5 % saved on 4 of 5 meshes\neach mesh at its lowest of 3 seeds\nlost hits and wrong skips reported only" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: PASS (count, 5 of 5 units)</b>\nthe declared rule reads GO on primary rays\nbut 100 % of the saved tests are on rays that miss the mesh\nthe control with every cell kept saves the same\nlearned surface adds 0.0 to 1.5 points\nshadow recount: learned surface skips 12.7 to 19.2 %\nclosed as a count, owner's pick: timed shadow build" as verdict #FEF3C7
+
+src --> tool
+tool --> lim
+lim --> cnt
+lim --> ctrl
+cnt --> shd
+arms .. cnt
+cnt --> gate
+shd --> gate
+gate --> verdict
+ctrl ..> verdict
+
+@enduml

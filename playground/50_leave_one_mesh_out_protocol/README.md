@@ -117,3 +117,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\50_leave_one_mesh_o
 ## Results
 
 Full run, 2026-11-05: **FAIL**, 3 of 15 held-out mesh x seed units pass. The passes are bunny seed 1337 (0.968 x heuristic) and high_depth_complexity seeds 1337 (0.942) and 42 (0.895). Every elongated_diagonal and curved_torus unit failed, at 1.41-5.65 x heuristic. Model / SAH ran 1.02-1.84 (reported, not gated). Quick runs prove wiring and are not results (rule 5).
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: the harness decides nothing and is used by other ideas only when they import it. Numbers quoted from idea 09 are its recorded outputs. Changes to existing ideas or to the shared engine are left to the owner, as the Idea section says.

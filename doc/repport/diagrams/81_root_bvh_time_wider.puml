@@ -1,0 +1,54 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 81: Idea 75's Root Split Timed on 26 More Meshes
+
+package "Stage 1: build" {
+    rectangle "<b>Tool and timer</b>\nidea 75's root split, idea 80's timer (called, not edited)\nfresh tree copies for every arm" as tool
+}
+
+package "Stage 2: picks and time" {
+    rectangle "<b>Arms</b>\nper-view pick (idea 75)\ndefault SAH tree (baseline)\nplain bvh-index (reported only)\nsecond SAH copy (A/A control)" as arms
+    rectangle "<b>Views</b>\nheld-out unseen directions (cap_holdout)\nsame views and rays in the same rounds\n26 meshes of ideas 75 and 78, minus idea 80's four" as views
+}
+
+package "Stage 3: score" {
+    rectangle "<b>Ratios</b>\npooled median time: pick / default SAH, per mesh\n95 % bootstrap CI over whole directions\nA/A control checked first" as score
+}
+
+rectangle "<b>Gate</b>\nevery mesh (26 of 26) must have\nratio vs SAH < 1 and CI upper < 1\nA/A: CI half-width at most 0.5 %, ratio within 0.25 % of 1" as gate #DCFCE7
+
+rectangle "<b>Reported, not gated</b>\npick / plain bvh-index: 0.885 to 1.0015\nmedian by scene type: architecture 0.840,\nclutter 0.858, interior 0.932, organic 0.952,\nthin 0.971, low-poly 0.979" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: PASS 26/26</b>\nfull run 2026-11-09, graduated 2026-11-10\ndeciding number: pick / default SAH 0.133 to 0.985\nevery CI upper below 1; A/A ratio 0.999 to 1.002" as verdict #DCFCE7
+
+tool --> arms
+arms --> views
+views --> score
+score --> gate
+score ..> report
+gate --> verdict
+
+@enduml

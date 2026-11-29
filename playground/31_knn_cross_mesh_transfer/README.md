@@ -109,3 +109,7 @@ Quick runs write their report under the stage folder, not `reports/`, so the tra
 Conclusion: kNN lookup does not transfer across distinct shapes with this 24D descriptor; few-shot arms are in the report.
 
 Expected integrity output: `verdict-is-not-trivial` will report REVIEW, not BROKEN, because the run uses 80 views, below the GateSpec default `min_views_full` of 256. The baseline is declared, so no other REVIEW is expected.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: the few-shot arm (m in {8, 16, 32}) is reported next to zero-shot and does not decide the gate. The idea 17 numbers are cited from its verdict file and were not rerun. The README records that a FAIL was the expected outcome.

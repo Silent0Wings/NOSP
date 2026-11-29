@@ -45,3 +45,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 Repeats idea 80's four-mesh timing under three other arm-order seeds and at 32 and 128 rays per side, to see whether the result depends on one seed or one ray density.
 
 The gate and recipe are in the [plan](../../.ignore/implementation/plan_root_bvh_timing_sweep.md). The tool and the per-unit scoring are idea 80's, called and never edited. Quick runs (one unit, 5 timed rounds) prove the wiring and are never a result.
+
+## Added 2026-11-29 (documentation check)
+
+How to run (missing from the body above): `playground\82_root_bvh_time_robust\run_all.bat` is the full run, 20 runs on the cap_holdout views, on an AC-powered quiet machine. `playground\82_root_bvh_time_robust\run_all.bat --quick` is one unit with 5 timed rounds, wiring only, never a verdict. Both are listed in the script's own header.

@@ -1,0 +1,55 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 178: Tree Swaps Along a Camera Path, Re-Checked (Stage 1)
+
+package "Stage 1: paths and trees" {
+    rectangle "<b>Paths</b>\ngreat circle, revisit, helix (tool)\nskim and two sides (scripts)\n5 paths at 64 segments (full run)" as paths
+    rectangle "<b>Trees</b>\nbunny control: 5 trees and the whole-path tree\ndragon_res1 (871,414 triangles): one bucket per cell\nidea 26's tool called as it is" as trees
+}
+
+package "Stage 2: measure (timed, quiet machine)" {
+    rectangle "<b>Ray work in ms</b>\ncounted traversal per tree and segment\nfit of ms per cost unit per mesh" as ray
+    rectangle "<b>Swap in ms</b>\nwarm load, cold load (cache bypassed)\nGPU upload to glFinish" as swap
+}
+
+package "Stage 3: oracle and decision" {
+    rectangle "<b>Oracle</b>\nlambda 0 (free swaps) first\nthen the measured cost where the free gain is 2 % or more" as oracle
+    rectangle "<b>Decision rule</b>\nCLOSE: free-swap gain under 2 % on every dragon_res1 cell\nOPEN stage 2: at least 5 % at the measured cost,\nlow end at least 2 %, ms saved above swap ms\nbetween: AT REST, back to the owner" as rule #DCFCE7
+}
+
+rectangle "<b>Bunny control</b>\nagainst idea 26's record: 1.72 % same path, 0.90 % perturbed\n(within 0.05 points, else ERROR)" as control #FEF3C7
+
+rectangle "<b>Status on record: BUILT, NOT RUN</b>\nquick smoke run only (wiring, INCOMPLETE)\nits fit error on dragon_res4 was 13.5 %: not a result\nno verdict; the full run waits for the owner's OK" as verdict #FEF3C7
+
+paths --> trees
+trees --> ray
+ray --> swap
+swap --> oracle
+oracle --> rule
+trees ..> control
+rule --> verdict
+
+@enduml

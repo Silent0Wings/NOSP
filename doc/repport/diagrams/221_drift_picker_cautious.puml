@@ -1,0 +1,62 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 221: The Cautious Drift Picker (Threshold Picked on Timed Models)
+
+package "Stage 1: source, meshes and motion" {
+    rectangle "<b>Source</b>\nidea 217's trained models reused by path\nno training on any device" as source
+    rectangle "<b>Meshes and motion</b>\n12 fresh held meshes, seeds 20262101 to 20262104\nheld path ids 146 to 161" as meshes
+}
+
+package "Stage 2: merge and count" {
+    rectangle "<b>Merge</b>\nthree seed models merged into one vote forest\nparity checked on sample rows" as merge
+    rectangle "<b>Count</b>\neach setting replayed at its thresholds plus 4 lower\neligible: tree at most 0.5 % worse at median, 1.5 % worst mesh\ngo rule: predicted saving at least 3 %" as count
+}
+
+package "Stage 3: inference and timing" {
+    rectangle "<b>Inference</b>\nCPU inside the frame, 0.91 microseconds with inputs\nGPU measured by idea 217 at 267 microseconds or more" as inference
+    rectangle "<b>Timing arms (held paths)</b>\nbaseline, baseline_twin (control)\ngrowth: growth:2.5 (reference)\nmlp_ratio_h8_k0 at 0.4055 (gated, single models)\nrf_ratio_t2_d4 at 0.6405, boosted trees (reported)\nperfect (oracle, reported)" as arms
+}
+
+package "Stage 4: score and gate" {
+    rectangle "<b>Score</b>\nmedians over 12 meshes per seed, worst seed decides" as score
+    rectangle "<b>Gate C (four legs, owner's picks)</b>\nfaster than growth rule (median and upper end below 1)\nbelow engine rule's time\ntree at most 1 % worse at median, no mesh more than 3 % worse\ncontrol within 1.5 %" as gate #FEF3C7
+}
+
+rectangle "<b>Reported, not gated</b>\nrf_ratio_t2_d4 11.1 % faster, tree -1.46 % median, +1.17 % worst mesh\nboosted trees 8.8 % faster, perfect picker 27.5 % faster" as report #FEF3C7
+
+rectangle "<b>Recorded verdict (full run 2026-11-28)</b>\nFAIL on the tree leg: three of four legs met\nDeciding number: worst mesh H2_T100k_2 +5.04 % (seed 2024), limit 3 %\nSpeed: 7.9 % faster (time ratio 0.9213), tree -2.15 % at the median" as verdict #FEE2E2
+
+source --> meshes
+meshes --> merge
+merge --> count
+count --> inference
+inference --> arms
+arms --> score
+score --> gate
+gate --> verdict
+score ..> report
+
+@enduml

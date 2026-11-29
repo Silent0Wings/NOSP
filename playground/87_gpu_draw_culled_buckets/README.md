@@ -67,3 +67,7 @@ The tool itself (`cpp/`, built into `build-variants/x87/bin/`) is the only code 
 - It uses idea 79's masks as they are. Whether those masks are good enough is idea 79's question, and this flow only reads its verdict.
 - It draws the cap views at the far shells (2, 4 and 8). The near shells, which idea 79 serves from the fallback, are not drawn here.
 - Quick runs measure the cheapest gated mesh with one seed and 5 timed rounds. They prove the wiring only and are never a verdict.
+
+## Added 2026-11-29 (documentation check)
+
+Result: INCOMPLETE, recorded BLOCKED (full run 2026-11-11). No gate was read, so the deciding number is not recorded. The network-against-back-face figures in the status above are not a result.

@@ -1,0 +1,87 @@
+\ideaheader{197\string_curved\string_surface\string_traversal\string_cutoff}{Idea 197: Depth limit per tile from the curved occlusion surface (count)}{\verdictPassNotGraduated}{culling}{measurement}{CPU}{none}{A count, not a win: a per-tile depth limit from winner 183's curved surface saves ray tests, but only on rays that miss the mesh, and the learned surface adds almost nothing to it.}
+
+\subsection*{Mechanism}
+Winner 183 keeps, for each camera view, the cells of its statues that the view can see. Idea 197 asks whether those kept cells can also cut a ray walk short. For each pixel I trace one ray through the engine's triangle tree (bucket 4). Each screen tile of 16 pixels gets a depth limit: the farthest kept cell that touches the tile, plus a margin of one cell radius. The ray stops at that depth. I count box tests and triangle tests, not time. Nothing is trained.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 10mm]
+  \node[nosp/data] (in) {one ray per pixel};
+  \node[nosp/cpu, right=of in] (lim) {depth limit per tile\\(kept cells + margin)};
+  \node[nosp/cpu, right=of lim] (walk) {triangle tree walk\\stops at the limit};
+  \node[nosp/cpu, right=of walk] (cnt) {count box and\\triangle tests};
+  \draw[nosp/arrow] (in) -- (lim); \draw[nosp/arrow] (lim) -- (walk); \draw[nosp/arrow] (walk) -- (cnt);
+\end{tikzpicture}
+\caption{197 at run time: the limit comes from the kept cells of the curved surface. Every step is a count on the CPU.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} no picture of this idea exists in the repository. The figure above is the sketch.
+
+\subsection*{Model}
+No model is trained. The count reads the kept-cell masks of winner 183's learned curved surface, for three model seeds (1337, 2024 and 7), as recorded there. Before any count the hidden triangle share is checked against idea 183's record: the kept cells reproduce 31.51 \% on the armadillo.
+The test set is five statues, 108 held views each, and the same positions with the field of view doubled (capped at 120 degrees), which I call the wide views. Each mesh and view set has about 7 million rays. A second round adds shadow rays from three lights.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {unlimited walk (baseline),\\cutoff, best possible, control};
+  \node[nosp/data, right=of a] (b) {5 statues, 2 view sets,\\3 seeds per mesh};
+  \node[nosp/cpu, right=of b] (c) {weighted tests\\(1.0 box, 1.2 triangle)};
+  \node[nosp/gate, right=of c] (g) {oracle first:\\5 \% on 4 of 5 meshes?};
+  \node[nosp/gate, below=of g] (h) {cutoff at 16 px, margin 1:\\5 \% on 4 of 5 meshes?};
+  \node[nosp/pass, right=of h] (p) {PASS (GO)};
+  \node[nosp/fail, right=of g] (q) {FAIL (NO GO)};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
+  \draw[nosp/arrow] (g) -- node[left, font=\scriptsize] {yes} (h);
+  \draw[nosp/arrow] (g) -- node[above, font=\scriptsize] {no} (q);
+  \draw[nosp/arrow] (h) -- node[above, font=\scriptsize] {yes} (p);
+  \draw[nosp/arrow] (h.east) -- ++(0.6,0) |- node[near end, below, font=\scriptsize] {no} (q.south);
+\end{tikzpicture}
+\caption{197 gate: the count rule as recorded. A PASS here is a valid count, never a winner.}
+\end{figure}
+
+The count rule, as recorded: weighted tests = 1.0 $\times$ box tests + 1.2 $\times$ triangle tests per ray. First the oracle must save at least 5 \% of weighted tests on at least 4 of the 5 meshes, in one view set. Then the cutoff at 16-pixel tiles and a margin of 1 cell radius must save at least 5 \% on at least 4 of the 5 meshes, each mesh at the lowest of its three seeds. Hits lost, hits changed and visible cells wrongly skipped are reported, not criteria.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{197 against the unlimited closest-hit walk (bucket 4). Savings are shares of weighted tests.}
+\begin{tabularx}{\linewidth}{@{}llllX@{}}\toprule
+Arm & Views & Training & Time & Result \\\midrule
+Unlimited closest-hit walk (baseline) & held and wide & none & not recorded & baseline \\
+Cutoff, 16 px tiles, margin 1 cell radius & held (183's views) & none & not recorded & 4 to 17 \% saved, per statue (12, 17, 4, 8 and 14 \%) \\
+Cutoff, same limit & wide & none & not recorded & 55 to 61 \% saved \\
+Best possible limit (exact farthest hit per tile) & held / wide & none & not recorded & 23 to 34 \% / 60 to 73 \% \\
+Control, every cell kept (no learned surface) & held / wide & none & none & the learned surface adds 0.0 to 1.5 points (held) and 0.0 to 0.3 points (wide) \\
+Shadow rays, point lights, learned surface from the light & both view sets & none & not recorded & 12.7 to 19.2 \% saved; 0.3 to 1.8 \% of lit rays wrongly shadowed \\
+Shadow rays, point lights, best possible & both view sets & none & not recorded & 26.2 to 44.8 \% saved \\
+Shadow rays, point lights, control & both view sets & none & none & 0 \% saved \\
+Shadow rays, directional lights, learned arm & both view sets & none & none & BLOCKED: the surface needs an eye position; best possible ceiling 8.1 to 18.9 \% \\
+\bottomrule\end{tabularx}
+\end{table}
+
+The primary count reads PASS on the recorded gate: all 5 of 5 meshes save at least 5 \%, and the rule asks for 4. The verdict file says PASS. But the saving sits on rays that miss the mesh: 93 \% of rays on the held views and 99 \% on the wide views, with 1 to 3 box tests each. Rays that hit save 0.0 \%. I closed the primary count as a count, with no timed build. This is a recorded pass that is not a winner, and it is not graduated.
+
+The shadow recount (27 November 2026) reads GO on both view sets by the same 5 \% rule, for the learned arm from point lights at recorded eyes. The owner picked a timed build with a shadow map as an extra arm, in a new folder (idea-197-shadow-timed).
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item A count. Nothing here is timed, so frame time is not known.
+  \item Most of the saving is a plain tile mask for background rays, which needs no model. Over that control the learned surface adds nothing clear on primary rays.
+  \item The wide views are the held positions with the field of view doubled. That choice is mine.
+  \item Shadow rays were added after the first count. The learned arm works only for point lights at positions the surface was trained on. Directional lights are blocked, and no shadow map arm exists yet.
+  \item Primary rays only in the first count. No bounce rays were traced.
+  \item Holes: no visible cell was wrongly skipped on primary rays, and no hit was lost. Wrong shadows under the point-light arm are 0.3 to 1.8 \% of lit rays.
+\end{itemize}
+
+\subsection*{Cost}
+Run time: not recorded. The stage stamps in the verdict file show the limits stage finished 4 minutes 48 seconds after the source stage, and the count stage 30 seconds after that. These stamps are not a timing of the count. The shadow recount's run time is not recorded either. The flow runs about 20 tool passes per mesh and view set, by design. Inference on the CPU and the GPU: none, no model is used.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 197: gate note, count numbers, the shadow recount and the owner's pick}
+  \src{playground/197_curved_surface_traversal_cutoff/README.md}{arms, the count rule, the control arm, the shadow rounds, what is not verified}
+  \src{playground/197_curved_surface_traversal_cutoff/configs/count.json}{tile pair, margins, the three light directions, seeds}
+  \src{playground/_output/197_curved_surface_traversal_cutoff/full_run1/verdict.json}{verdict PASS, 5 of 5 meshes, the stage stamps}
+  \src{playground/_output/197_curved_surface_traversal_cutoff/full_run1/05_summary/summary.md}{per-mesh savings and the view-set split}
+  \src{.ignore/owner_decisions.md}{items 298, 332, 333, 337 and 340 (rule, closure, the shadow pick)}
+\end{itemize}

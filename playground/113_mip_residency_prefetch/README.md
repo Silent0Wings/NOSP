@@ -69,3 +69,9 @@ Redesigned in `plan_mip_residency_prefetch.md` section 2 (tagged for the owner).
 - The owner confirms or changes the redesigned gate (plan section 2) before any run.
 - Fill `tool_sha256` after the build, and the source pins after idea 96's run is pinned.
 - The schedule stage prints the timing estimate before any timing; a run above 5.5 hours ends BLOCKED.
+
+## Added 2026-11-29 (documentation check)
+
+Part (b) was missing. Run `run_all.bat` for the full run (idea 96's nine merged meshes, the stall timed per view, one gate row per tier), `run_all.bat --quick` for a smoke run (wiring only, never a verdict) and `run_all.bat --list` for the stages.
+
+Result on record: BLOCKED (degenerate budget) on the re-run of 2026-11-15. The run stopped at the schedule stage before any timing, so no ratio exists. The deciding number is the needed share per mesh, 1.24 to 3.71 %, against the 2 % budget.

@@ -1,0 +1,59 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 202: Convolutional Head for the Splat Depth Cutoff
+
+package "Stage 1: source and train" {
+    rectangle "<b>Source</b>\nidea 185 files and modules, pinned\nidea 185 record sums\n309 test views, selection and calibration views" as src
+    rectangle "<b>Train (CUDA only)</b>\n30 pose features -> dense 64 -> 16 x 2 x 2\ntwo transposed convolutions -> 8 x 8 grid\ncutoff channel (quantile 0.9), margin channel (quantile 0.995)\nseeds 1337, 2024, 7; lowest selection loss wins" as train
+}
+
+package "Stage 2: export and eval" {
+    rectangle "<b>Export</b>\nONNX, parity 1e-5\nown k on calibration views (99.5 % covered)\none prediction file per multiplier" as export
+    rectangle "<b>Eval</b>\n42 evaluator runs on the 309 test views\nkeys removed, shares at 40, 35 and 30 dB" as eval
+}
+
+package "Stage 3: breakdown and summary" {
+    rectangle "<b>Breakdown</b>\ntime per view by part, warm-up excluded\nCPU ONNX batch 1 and batched\nGPU torch batch 1 and batched\nsplat pass not timed" as brk
+    rectangle "<b>Summary</b>\nvalidity gate per evaluator run\ncurve and matched-quality read" as sum
+}
+
+rectangle "<b>Arms compared at equal quality</b>\nconvolutional head (own k, multipliers)\nidea 185 scalar head, grid head\nidea 193 pose table, constant\nbest possible: per view and per tile" as arms #FEF3C7
+
+rectangle "<b>Gate</b>\nvalidity only: pins match, all views scored,\nno-cutoff and oracle sums equal idea 185's record\nPASS means the measurement is valid, never a win" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: PASS (62 of 62 runs valid), a description, not a win</b>\n99 % of views at 40 dB: head removes 12.91 %, scalar 18.40 %, grid 17.97 %, pose table 17.39 %\n95 % at 35 dB: head 24.91 % against 19.74, 19.31 and 21.83 %\nrerun with deeper cuts: head best only at 95 % at 35 dB (28.50 %)\nnot verified: sort keys only, no frame time" as verdict #FEF3C7
+
+src --> train
+train --> export
+export --> eval
+eval --> brk
+eval --> sum
+arms .. eval
+brk --> gate
+sum --> gate
+gate --> verdict
+
+@enduml

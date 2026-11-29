@@ -149,3 +149,7 @@ python -m pytest tools\training\tests\test_knn_fit_gate.py
 ## Results
 
 Full run, 2026-11-05: **FAIL, 0/6 units pass** (exit 4). Every seed x split must meet all three criteria, and none did. The summary is `playground/_output/29_knn_confidence_gate/full/07_gate/reports/knn_confidence_summary.md`. Parity mismatches (G1): 0.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: the gate numbers are marked PROPOSED, and owner confirmation was still pending when the full run was made. All-pose numbers are reported next to the gate's non-flat numbers but do not decide the gate.

@@ -155,3 +155,7 @@ Tests (pure, 57 pass): `PYTHONDONTWRITEBYTECODE=1 tools/training/.venv/Scripts/p
 
 - 2026-11-16, owner request: folder created as a rework of idea 40. Core, flow, tool source, config and tests written. Not built, not run.
 - 2026-11-16, owner decision (owner_decisions item 64): the proposal is now the deciding gate; idea 40's gate became the reported original gate reading. Config, core, flow and tests updated. Not built here, not run.
+
+## Added 2026-11-29 (documentation check)
+
+Part (d) gives only the count. The card records FAIL 4/6 on the full run of 2026-11-17 (owner_decisions item 78). The per-unit ratios behind the 4/6 are not recorded in this README, so the deciding number is not recorded here.

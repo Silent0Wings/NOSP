@@ -141,3 +141,7 @@ Outputs: `playground/_output/35_kmeans_bucket_gate/<mode>/`. A completed full ru
 ## Result
 
 Full run, 2026-11-06: **INCOMPLETE, exit 3.** The `build_check` and `inputs_check` stages ran. Idea 34's verdict says Gate 0 ended its flow with no model, so this flow had no model to gate. The verdict says this is not a FAIL of idea 35. No fit, bench or summary stage ran, and no `reports/summary.md` was written. The verdict is `playground/_output/35_kmeans_bucket_gate/full/verdict.json`.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: no gate was fitted, no benchmark was run, and no k-means result exists, because the flow stopped at `inputs_check` with no ONNX model from idea 34.

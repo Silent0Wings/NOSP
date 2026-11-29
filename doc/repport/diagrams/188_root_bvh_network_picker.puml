@@ -1,0 +1,66 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 188: A Learned Root Picker over Idea 75's Joined Trees
+
+package "Stage 1: pins and parity" {
+    rectangle "<b>Pins</b>\nsha256 of every imported and stored file\nideas 56, 69, 75, 76, 73 read only" as pins
+    rectangle "<b>Parity</b>\nidea 75 kNN recomputed: 0.944338\noracle recomputed: 0.846421" as parity
+}
+
+package "Stage 2: views and precheck" {
+    rectangle "<b>Precheck</b>\nroom per mesh from idea 75 scores\nreported only" as precheck
+    rectangle "<b>Dense views</b>\nkept 5 degrees from every original direction\nguard angle per mesh, tool exits 2 if broken" as dense
+}
+
+package "Stage 3: fit (CUDA only)" {
+    rectangle "<b>Train</b>\nMLP, 4 configs x 3 seeds\nrun 2: step cap 40000, patience 1000\nsine and cosine input variant" as train
+    rectangle "<b>Small models</b>\ntwo refitted kNNs on the CPU\nlinear model; boosted tree not run in run 1" as small
+}
+
+package "Stage 4: export, timing, score" {
+    rectangle "<b>Native latency</b>\nbatch 1 on the CPU, 256-call means\nnetwork 4 to 6 us, kNN 7 to 11 us" as latency
+    rectangle "<b>Score</b>\nevery seed, paired bootstrap over whole directions\nGPU timing reported only" as score
+}
+
+rectangle "<b>Gate A (claim mesh high_depth_complexity)</b>\neach seed below the best kNN, paired upper end below 0\n30 % of the kNN-to-oracle gap closed\nother 8 meshes: at most 0.2 points above the best kNN" as gate #DCFCE7
+
+rectangle "<b>FAIL, LOSER</b> (run 1 and run 2)\nrun 2 claim mesh: network worst seed 1.024 of SAH\nbest kNN 0.944, oracle 0.846\nrun 2: 2 of 9 meshes pass their unit\n<b>Deciding number: 1.024 against 0.944 on the claim mesh</b>" as verdict #FEE2E2
+
+rectangle "<b>Reported, not gated</b>\npick time is 1 to 2 % of traversal: not the cause\nGPU one view per call about 395 us\nCorrection 2026-11-26: a tree model (idea 207) is not yet tested" as report #FEF3C7
+
+pins --> parity
+parity --> precheck
+precheck --> dense
+dense --> train
+dense --> small
+train --> latency
+small --> latency
+latency --> score
+score --> gate
+gate --> verdict
+score ..> report
+
+@enduml

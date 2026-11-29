@@ -1,0 +1,55 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 115: Gameplay Raycasts That Reuse Idea 103's Subtree Skip
+
+package "Stage 1: source and idea 103" {
+    rectangle "<b>Source</b>\nidea 96's 9 merged meshes\nidea 89's held-out far cap views (shells 2, 4 and 8)" as src
+    rectangle "<b>Run 103</b>\nidea 103's trained network and its per-node skip bit, unchanged\nseed 1337 network is degenerate on T100k_1" as run103
+}
+
+package "Stage 2: tool and targets" {
+    rectangle "<b>Tool</b>\ncpp/ tool, single-thread CPU timing of line-of-sight queries\nidea 103's BVH8_CPU walk" as tool
+    rectangle "<b>Targets</b>\n512 seeded segments per view, from the camera to points on the mesh\nstopped at 99 % of their length" as targets
+}
+
+package "Stages 4 and 5" {
+    rectangle "<b>Arms</b>\nwalk with idea 103's disabled nodes skipped\nwalk with no node skipped (baseline)\nA/A: two copies of the tree, no node skipped" as timing
+    rectangle "<b>Score</b>\nper tier: median learned / full walk\nCI upper over whole directions, 10000 resamples" as score
+}
+
+rectangle "<b>Gate</b>\nevery tier, 3 meshes minimum\nmedian < 1 and CI upper < 1\nA/A half-width at most 0.5 %\nChanged answers (blocked and clear): reported only" as gate #DCFCE7
+
+rectangle "<b>Recorded status: INCOMPLETE in the run file, recorded BLOCKED (owner, 2026-11-21)</b>\nrun file finished 2026-11-17, stopped before timing by the degenerate guard\nT100k_1, gameplay seed 1337: the same removal on every view,\nand it keeps every group (removes nothing)\nhardware record: preflight failed (P3 power), per the catalog\nDeciding number: not recorded. No timing ran." as verdict #FEF3C7
+
+src --> run103
+run103 --> tool
+tool --> targets
+targets --> timing
+timing --> score
+score --> gate
+gate --> verdict
+
+@enduml

@@ -1,0 +1,62 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 209: Many Copies of One Mesh, One Shared Hide-Mask Cache
+
+package "Stage 1: source and scenes" {
+    rectangle "<b>Source</b>\npins of the inputs of earlier ideas\ninputs read by path and checked by sha256" as source
+    rectangle "<b>Scenes</b>\nsingle-mesh scenes S160 and S640 of T100k_1\n27 new camera paths (run 2)\nlabels from idea 149's tool" as scenes
+}
+
+package "Stage 2: networks and tool" {
+    rectangle "<b>Retrain and export</b>\nidea 149's recipe, on the GPU\nnetworks in the tool's format, with sha256" as retrain
+    rectangle "<b>Tool</b>\nnosp_x209_many_copies, self-check\nshared_selfcheck: failures = 0" as tool
+}
+
+package "Stage 3: parity and timing" {
+    rectangle "<b>Parity</b>\ntool plans against the Python replay\nevery frame, one path per scene" as parity
+    rectangle "<b>Timing</b>\nTurbo before and after, alone\nshared, whole, live, live with depth pyramid,\nper_copy, tables of idea 168\nprimed with 64 frames, A/A 1.00001" as timing
+}
+
+package "Stages 4 to 6" {
+    rectangle "<b>Score</b>\nframe-time ratios per path\n95 % bootstrap over paths\nworst of 3 model seeds" as score
+    rectangle "<b>Gate</b>\nat 160 and 640 copies, shared below\nwhole AND live, each with upper end < 1" as gate #DCFCE7
+}
+
+rectangle "<b>Recorded verdict: PASS 2 of 2 (run 2)</b>\nfull run 2026-11-26, 27 new paths\ndeciding number: against live culling 0.48 (upper 0.62)\nat 160 copies; 0.35 (0.46) at 640\nagainst a cache per copy: no gain (1.003, 1.010)" as verdict #FEF3C7
+
+rectangle "<b>Run 1 and reported notes</b>\nrun 1 FAIL as gated: 4 paths, range crossed 1\nat 160 copies; declared re-run with 27 paths\nwrongly hidden pixels 0.50 % and 0.83 %, reported" as report #FEF3C7
+
+source --> scenes
+scenes --> retrain
+retrain --> tool
+tool --> parity
+parity --> timing
+timing --> score
+score --> gate
+gate --> verdict
+verdict ..> report
+
+@enduml

@@ -96,3 +96,7 @@ The report states next to the verdict how to read it: E1 beating E0 but not C1 i
 ## Results
 
 Full run, 2026-11-05: **FAIL, 0/6 held-out scenes pass** (exit 4). Pooled over the six scenes, E1 cost 2.60 % more ray work than the shared SAH tree (E0), against the 5 % reduction needed. Against the best single variant (C1), E1 was 1.95 % better, which meets the 1 % bar. The verdict is provisional because the owner has not confirmed the gate. The report is `playground/_output/37_per_instance_view_bucket/full/03_gate/reports/summary.md`. The verdict also carries a REVIEW: the view-table ceiling is below 1 % on bunny and curved_torus.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: the owner has not confirmed the gate, so the FAIL (0/6 scenes) is provisional, as the status above says.

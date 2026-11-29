@@ -1,0 +1,66 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 155: Pooled Region Mask Against the Whole Mesh (FAIL 0/3)
+
+package "Stage 1: source, tool and estimate" {
+    rectangle "<b>Source</b>\nidea 122's pooled-only arm, idea 96's 9 meshes\nidea 125's fixed mask, idea 99's camera paths" as source
+    rectangle "<b>Tool</b>\n--self-check and GL check, 42 tests\nestimate from the quick run" as tool
+}
+
+package "Stage 2: pool and fixed mask" {
+    rectangle "<b>Pool</b>\n100 region masks per mesh and seed, built ahead\nidea 100's camera network on the GPU (700 rows per mesh and seed)\nno network at run time" as pool
+    rectangle "<b>Fixed mask</b>\nidea 125's rule, byte-equal to its recorded mask" as fixed
+}
+
+package "Stage 3: holes and paths" {
+    rectangle "<b>Holes</b>\nvisible groups each mask hides\non held-out far cap views (reported only)" as holes
+    rectangle "<b>Camera paths</b>\n8 paths of 240 frames per mesh (seed 20261299)" as paths
+}
+
+package "Stage 4: timing, score, summary" {
+    rectangle "<b>Timing (every frame)</b>\npooled arm: region lookup and one multi-draw\nwhole, fixed, gpu_cull (compute pass + indirect)\nframe = max(CPU, GPU) per draw, 64 iterations" as timing
+    rectangle "<b>Score and summary</b>\nper tier: median ratios and CI upper ends\nA/A control: whole mesh from two uploads" as score
+}
+
+rectangle "<b>Reported, not gated</b>\ntriangles sent, time per decision p50 / p95 / p99\na pool that hides nothing" as report #FEF3C7
+
+rectangle "<b>Gate (declared 2026-11-18, standard gate)</b>\nsix ratios < 1: vs whole mesh, vs fixed mask, vs GPU cull\neach CI upper end < 1\nowner decision, item 138" as gate #DCFCE7
+
+rectangle "<b>Verdict: FAIL 0/3</b>\nfull run 2026-11-19 (verdict.json)\nvs whole mesh: 0.85, 0.86, 0.74 (faster, 14.9 / 13.9 / 26.4 %)\ndeciding: vs fixed mask 3.33, 8.64, 4.29 (T100k, T250k, T500k)\nowner: record as is (items 158-160)" as verdict #FEE2E2
+
+source --> tool
+tool --> pool
+tool --> fixed
+pool --> holes
+fixed --> holes
+holes --> paths
+paths --> timing
+timing --> score
+score --> gate
+timing ..> report
+gate --> verdict
+
+@enduml

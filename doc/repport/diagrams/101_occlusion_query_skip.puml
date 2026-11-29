@@ -1,0 +1,55 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 101: Learned Skipping of GPU Occlusion Queries
+
+package "Stage 1: source, tool and tree" {
+    rectangle "<b>Source</b>\nidea 100's tree, labels and networks read\nfrom its finished run, never retrained\nidea 96 and idea 95 runs pinned" as source
+    rectangle "<b>Tool</b>\ncopy of idea 92's tool (x101 build)\nself-check run before the timing" as tool
+}
+
+package "Stage 2: thresholds and probabilities" {
+    rectangle "<b>Thresholds</b>\ntau_lo: at most 0.1 % of visible nodes below\ntau_hi: at most 1 % of hidden nodes above\nchosen on idea 100's calibration poses" as thresholds
+    rectangle "<b>Probabilities</b>\nkeep probability per node and view\nfrom idea 100's trained networks" as probs
+}
+
+package "Stages 3 and 4" {
+    rectangle "<b>Timing</b>\nper view: depth pre-pass, breadth-first query walk,\nkept draw; arms: allquery, allquery_b (A/A),\nlearned_seed (per seed)" as timing
+    rectangle "<b>Score and gate</b>\nper tier: pooled GPU + CPU time, learned pass /\nquery-every-node pass < 1, CI upper < 1\nA/A half-width at most 0.5 %" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nthe learned arm issued 0 queries\nand drew 100 % of the triangles on every mesh\nholes 0.1 % to 0.8 % (from the tau_lo walk)" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: PASS by the gate, UNEARNED</b>\nfull run 2026-11-13, hardware record VALID\ndeciding number: learned / query-every-node\n0.4506 (CI upper 0.4560) at T100k\n0.4958 (0.5022) at T250k, 0.5662 (0.5731) at T500k\nthe network did not help: no query was skipped" as verdict #FEF3C7
+
+source --> tool
+tool --> thresholds
+thresholds --> probs
+probs --> timing
+timing --> gate
+gate --> verdict
+timing ..> report
+
+@enduml

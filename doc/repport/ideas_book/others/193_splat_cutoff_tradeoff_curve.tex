@@ -1,0 +1,107 @@
+\ideaheader{193\string_splat\string_cutoff\string_tradeoff\string_curve}{Idea 193: Splat cutoff trade-off curve (a measurement on idea 185's output)}{\textcolor{nospWin}{\textbf{PASS}} \textit{(valid measurement, not a win, not graduated)}}{culling}{measurement}{CPU and GPU}{speed}{Idea 185's network and pose table are compared with no quality bar: sort keys removed against picture quality at eight safety margins.}
+
+\subsection*{Mechanism}
+Idea 185 lost because its quality bar forced a wide safety margin. The owner asked for the trade-off instead of a bar. Each method gives a raw cutoff for a view. I add a margin, clip the result to 1, and then count the sort keys the evaluator removes and the quality it keeps. The network and the table are both read from idea 185. Nothing is trained in this idea.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 10mm]
+  \node[nosp/data] (in) {view pose\\(185's test views)};
+  \node[nosp/model, right=of in] (raw) {raw cutoff: network,\\pose table or constant};
+  \node[nosp/cpu, right=of raw] (mg) {add margin,\\clip to 1};
+  \node[nosp/cpu, right=of mg] (ev) {evaluator: keys removed,\\views at 40, 35, 30 dB};
+  \draw[nosp/arrow] (in) -- (raw); \draw[nosp/arrow] (raw) -- (mg); \draw[nosp/arrow] (mg) -- (ev);
+\end{tikzpicture}
+\caption{193 at run time: the margin and the evaluator are applied to each arm's raw cutoff.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} no picture of this idea exists in the repository. The figure above is the sketch.
+
+\subsection*{Model}
+Four arms: idea 185's scalar network head, its grid network head (both as ONNX, run on the CPU with batch 1 for the predictions), the pose table, and a constant cutoff. The networks are reused as recorded; nothing is trained. The test set is idea 185's 309 test views on one mesh (bunny splats, 256 by 256). Each arm runs at eight safety margins, which makes 32 evaluator runs. The fast feature build in the breakdown is a plain Python rewrite of idea 185's 30 pose features. It is used only for timing, and only because it gives the same values.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (d) {idea 185's trained networks\\and pose table (read only)};
+  \node[nosp/model, right=of d] (p) {raw cutoffs per view\\(ONNX on the CPU)};
+  \node[nosp/cpu, right=of p] (m) {one CSV per arm and margin};
+  \node[nosp/cpu, right=of m] (e) {32 evaluator runs\\(309 views each)};
+  \node[nosp/model, right=of e] (r) {curve and matched-quality read};
+  \draw[nosp/arrow] (d) -- (p); \draw[nosp/arrow] (p) -- (m); \draw[nosp/arrow] (m) -- (e); \draw[nosp/arrow] (e) -- (r);
+\end{tikzpicture}
+\caption{193 measurement: no training. The networks and the table only give cutoffs.}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {32 evaluator runs\\(4 arms x 8 margins)};
+  \node[nosp/cpu, right=of a] (b) {pins match, every view\\scored (309)};
+  \node[nosp/cpu, right=of b] (c) {no-cutoff and oracle key\\sums equal idea 185's record};
+  \node[nosp/gate, right=of c] (g) {validity gate};
+  \node[nosp/pass, above right=4mm and 6mm of g] (p) {PASS = valid\\curve, not a win};
+  \node[nosp/fail, below right=4mm and 6mm of g] (q) {FAIL if a run breaks};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
+  \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
+\end{tikzpicture}
+\caption{193 gate: the validity checks decide the verdict. The curve is reported only.}
+\end{figure}
+
+The gate, as recorded: for every evaluator run, the pins match, the run scored every test view (309 on the full run), and its no-cutoff (b0\_frustum) and oracle key sums equal idea 185's record. The curve is reported in the detail and never decides the verdict. PASS means the curve is valid. It never means that a method wins.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{193 against idea 185's record. Sort keys removed, and the share of views kept at each quality level.}
+\begin{tabularx}{\linewidth}{@{}lXXX@{}}\toprule
+Arm and setting & Quality kept & Training & Result \\\midrule
+Scalar network, every view at 40 dB & 40 dB for all views & none (185's network) & 17.1 \% removed \\
+Grid network, every view at 40 dB & 40 dB for all views & none (185's network) & 18.0 \% removed \\
+Pose table, every view at 40 dB & 40 dB for all views & none & 14.7 \% removed \\
+Constant cutoff, every view at 40 dB & 40 dB for all views & none & 0 \% removed \\
+Scalar network, 1 \% of views under 40 dB & 1 \% under 40 dB & none (185's network) & 18.4 \% removed \\
+Grid network, 1 \% of views under 40 dB & 1 \% under 40 dB & none (185's network) & 18.0 \% removed \\
+Pose table, 1 \% of views under 40 dB & 1 \% under 40 dB & none & 17.4 \% removed \\
+Table, 95 \% of views at 35 dB & 95 \% at 35 dB & none & 21.8 \% removed \\
+Networks, 95 \% of views at 35 dB & 95 \% at 35 dB & none (185's networks) & 19.7 and 19.3 \% removed \\
+Constant, 95 \% of views at 35 dB & 95 \% at 35 dB & none & 16.3 \% removed \\
+Constant, 90 \% of views at 30 dB & 90 \% at 30 dB & none & 27.9 \% removed; beats all other arms \\
+Scalar network, loosest margin & worst view at 38.4 dB & none (185's network) & 19.7 \% removed \\
+\bottomrule\end{tabularx}
+\end{table}
+
+When quality must stay near lossless, the network is ahead of a plain table by 0.6 to 1.0 points. Once some quality may drop, the table or a constant is better, and the network is not needed. This is a reading of the curve, not a win for any method.
+
+\begin{table}[H]\centering\small
+\caption{193 time per view, measured in the breakdown (microseconds). The splat pass itself is not timed.}
+\begin{tabularx}{\linewidth}{@{}lXXX@{}}\toprule
+Part & Device & Training & Time per view \\\midrule
+185's feature build & CPU & none & 1119 \\
+Fast feature build (same values to 3e-8) & CPU & none & 10.8 (103 times faster) \\
+Network, batch 1 & CPU & none (185's network) & 17.9 \\
+Network, one view per call & GPU & none (185's network) & 379 (21 times slower than the CPU, transfer) \\
+Network, batched & GPU & none (185's network) & 1.3 \\
+Pose table lookup & CPU & none & 20.2 \\
+Learned decision with fast features & CPU & none & 29 against the table's 20 \\
+\bottomrule\end{tabularx}
+\end{table}
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item A measurement. Nothing here is graduated or called a win. Idea 185 stays a loser as recorded.
+  \item The 309 test views were already read twice by idea 185. This is a description of those views, not fresh evidence.
+  \item One mesh only (bunny splats, 256 by 256).
+  \item Counted sort keys, not time. The splat pass (sort and raster) is not timed, so no speed-up in time is claimed.
+  \item The time figures are per view for each part. The learned decision with fast features is still slower than the table (29 against 20 microseconds).
+  \item Hidden parts: \notrecorded.
+\end{itemize}
+
+\subsection*{Cost}
+The evaluator runs were planned at about 25 minutes. The time of the full run is \notrecorded. The per-view times are above. The quality level decides which arm removes the most keys; the record gives no time split for the splat pass. Inference on the CPU and the GPU is recorded in the time table above.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 193\_splat\_cutoff\_tradeoff\_curve: gate note, curve numbers, per-view times, the validity gate}
+  \src{playground/193_splat_cutoff_tradeoff_curve/README.md}{question, verdict rule, stages, what the breakdown times, what this does not say}
+  \src{playground/193_splat_cutoff_tradeoff_curve/configs/curve.json}{margin list, quality levels, pins, stage timeouts}
+  \src{playground/_output/193_splat_cutoff_tradeoff_curve/full/verdict.json}{verdict PASS, 32 of 32 evaluator runs}
+\end{itemize}

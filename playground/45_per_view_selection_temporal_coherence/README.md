@@ -116,3 +116,7 @@ playground\45_per_view_selection_temporal_coherence\run_all.bat --quick    rem s
 ## Results
 
 Full run, 2026-11-07: **FAIL**, stopped at the pre-check. The raw selector switched on 0.00245 of the held-out frames, below the 5 % bar, so the flow reported "nothing to learn" and scored no schedule. The verdict has no passed/total.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: the switch ratio and the cost ratio were not measured in the full run, because the flow stopped at the pre-check. The owner note says the pre-check could not pass as written, and no new run is made.

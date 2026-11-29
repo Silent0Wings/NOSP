@@ -149,3 +149,7 @@ Network rows, full run: `train` 1.13 billion, `calibrate` 7.1 million, `time` 1.
 ## Log
 
 - 2026-11-18, owner request: idea created as the fix-and-re-run variant of idea 140 that keeps the live network (compute shader, weights in a GPU buffer, lists written on the GPU; GPU training; inference inside the gate; idea 148's binned assignment on the GPU as the baseline). Build only.
+
+## Added 2026-11-29 (documentation check)
+
+Part (b) was missing. Run `run_all.bat` for the full run (idea 140's full scene: nine merged meshes, three seeds, one gate row per tier; it needs a finished quick run first), `run_all.bat --quick` for a smoke run (wiring only, never a verdict) and `run_all.bat --list` for the stages.

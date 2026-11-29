@@ -86,3 +86,7 @@ Each counted unit is timed as the whole path (view inputs, inference or lookup, 
 ## Log
 
 - 2026-11-16, owner request: idea created to count idea 106's inference (performance-grade rework of the brief `brief_optimise.md`): ONNX Runtime in the tool with measured threads and FP16 / INT8, a direction x distance keep-mask table with an exact fallback, a small native MLP, per-phase timing and the counted line beside the copied gate. Implementation only.
+
+## Added 2026-11-29 (documentation check)
+
+Part (b) was missing. Run `run_all.bat` for the full run (idea 106's full run: nine merged meshes, three seeds, one gate row per tier), `run_all.bat --quick` for a smoke run (wiring only, never a verdict) and `run_all.bat --list` for the stages.

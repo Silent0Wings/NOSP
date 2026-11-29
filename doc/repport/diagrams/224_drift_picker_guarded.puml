@@ -1,0 +1,62 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 224: The Drift Picker with a Safety Net (Check and Retry of Each Rebuild)
+
+package "Stage 1: source, meshes and motion" {
+    rectangle "<b>Source</b>\nidea 217's models and idea 221's threshold reused by path\nno training" as source
+    rectangle "<b>Meshes and motion</b>\n12 fresh held meshes, seeds 20262401 to 20262404\nheld path ids 162 to 177, 400 frames" as meshes
+}
+
+package "Stage 2: count and inference" {
+    rectangle "<b>Count</b>\nvalidation replays of the net's margin M and wait K\nmargin and wait picked on validation (half tolerance)\nguard: worst single path at 10 %" as count
+    rectangle "<b>Inference</b>\nCPU inside the frame, net reads inside the timed number" as inference
+}
+
+package "Stage 3: timing (per rebuild the net checks)" {
+    rectangle "<b>Net</b>\ncost read before and after each rebuild\npoor if more than (1 + M) x before: rebuilt K frames later\nat most R = 3 retries per subtree" as net
+    rectangle "<b>Timing arms (held paths)</b>\npicker_s1337, picker_s2024, picker_s7 with the net (gated)\nbaseline, baseline_twin (control), growth\nnonet_s<seed> and ref217_net (reported)" as arms
+}
+
+package "Stage 4: score and gate" {
+    rectangle "<b>Score</b>\nmedians and 95 % ranges, worst of 3 seed models" as score
+    rectangle "<b>Gate (four legs, gate C unchanged)</b>\nfaster than growth rule (median and upper end below 1)\nbelow engine rule's time\ntree at most 1 % worse at median, no mesh more than 3 % worse\ncontrol within 1.5 %" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nthe same picker without the net: 8.6 to 9.4 % faster, same tree\nnet per model: 62 to 69 marked poor, 3 to 6 repaired, 19 to 23 given up" as report #FEF3C7
+
+rectangle "<b>Recorded verdict (full run 2026-11-28)</b>\nPASS on all four legs, NOT a clean pass (the net did not earn it)\nDeciding number: 6.2 % faster (time ratio 0.9384), worst mesh +0.08 % (limit 3 %)\nIdea 225 tests it on three more draws" as verdict #FEF3C7
+
+source --> meshes
+meshes --> count
+count --> inference
+inference --> net
+net --> arms
+arms --> score
+score --> gate
+gate --> verdict
+score ..> report
+
+@enduml

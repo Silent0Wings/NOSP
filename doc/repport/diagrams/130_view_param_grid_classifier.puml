@@ -1,0 +1,60 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 130: Idea 16's View Predictor as a 21-Way Normal Classifier
+
+package "Stage 1: source and data" {
+    rectangle "<b>source, dataset, pca_dataset, split</b>\nidea 16's 30-d view features on the bunny\nPCA baseline dataset, held-out views" as data
+    rectangle "<b>geometry_features</b>\nmeasured family-3 best normal per view\nper-candidate costs from the .nospfam sidecar" as geo
+}
+
+package "Stage 2: train and guard" {
+    rectangle "<b>train_grid (gated arm)</b>\n21-way softmax, cost-aware loss\nCUDA only, no CPU fallback" as train
+    rectangle "<b>export_onnx and guard</b>\nONNX file recorded in bytes\nguard reports one class only (a note, never a stop)" as guard
+}
+
+package "Stage 3: latency and predict" {
+    rectangle "<b>latency (native tool)</b>\nORT C++ at 1, 2, 4 threads and an AVX2 MLP\ngated mean, re-timed twice (A/A)" as lat
+    rectangle "<b>predict and eval</b>\nbatched scoring on held-out views\nreported arm: grid_21x25 joint grid" as eval
+}
+
+package "Stage 4: baselines and verdict" {
+    rectangle "<b>eval_baselines</b>\nAA-SAH cost, PCA family (3 axes x 25 offsets)\nalways-most-common-class ablation" as base
+    rectangle "<b>Gate, every run</b>\nNOSP vs AA-SAH ratio at most 1\nNOSP vs PCA ratio at most 1\ninference latency under 100 us" as gate #DCFCE7
+}
+
+rectangle "<b>Verdict FAIL 0/1 (full run 2026-11-17, record VALID)</b>\nval top-1, grid classifier 0.6867\nval top-1, joint 21 x 25 grid 0.3533\ntrain seconds 31.9 (classifier), 26.87 (grid)\nthe record does not name the failed criterion\nowner_decisions item 83" as verdict #FEE2E2
+
+data --> geo
+geo --> train
+train --> guard
+guard --> lat
+guard --> eval
+lat --> base
+eval --> base
+base --> gate
+gate --> verdict
+
+@enduml

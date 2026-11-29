@@ -56,3 +56,7 @@ From the review of the ideas whose full run passed (`.ignore/review/passing_idea
 - Confirmation on 8 fresh ensembles: idea 64.
 
 **Outcome (2026-11-08):** confirmation idea 64 (8 ensembles from fresh seeds, same gate) **FAILED 7/8**. This PASS does not reproduce on fresh seeds.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: the fresh-ensemble confirmation (idea 64) is recorded only as FAILED 7/8 (2026-11-08), without per-ensemble values. The member comparison and the kNN baseline are diagnostics and do not change the verdict.

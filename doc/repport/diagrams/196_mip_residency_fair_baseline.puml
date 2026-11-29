@@ -1,0 +1,56 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 196: Winner 192 Re-Timed against a Fast Feedback Baseline
+
+package "Stage 1: checks" {
+    rectangle "<b>Source and tool</b>\npins of 192's files and this config\ntool at its pinned sha256" as src
+    rectangle "<b>Self-check and parity</b>\nfast feedback plans equal 192's feedback\non every row, checked before timing" as parity
+}
+
+package "Stage 2: timed (Turbo, 60 rounds, 27 coarse runs)" {
+    rectangle "<b>Arms</b>\nfeedback_fast, its twin, 192's feedback, oracle\nlearned arm with three model seeds\ndecision plus stall per view" as arms
+    rectangle "<b>A/A control</b>\nfeedback_fast against its twin\ntier within 0.14 %, half-width at most 0.18 %" as aa
+}
+
+package "Stage 3: score" {
+    rectangle "<b>Score</b>\nratio per tier, 95 % bootstrap over 36 direction ids\nprefetch and totals reported only" as score
+}
+
+rectangle "<b>Gate (192's gate, baseline replaced)</b>\nratio below 1 and CI upper below 1 in every tier" as gate #DCFCE7
+
+rectangle "<b>FAIL, 0 of 3 tiers</b>\nlearned arm vs fast feedback: 2.03 (T100k), 2.99 (T250k), 3.32 (T500k) times SLOWER\nlearned arm vs 192's original feedback: 0.891, 0.893, 0.806 (repeats 192)\n<b>Deciding number: 2.03 to 3.32 times slower than the fast baseline</b>" as verdict #FEE2E2
+
+rectangle "<b>Reported, not gated</b>\nlearned decision 27.9 to 195.8 us against fast feedback's 11.9 to 50.0 us\nnetwork forward 6.4, 14.5, 30.4 us alone exceeds the stall time saved\nwin came from the baseline's plan-step code" as report #FEF3C7
+
+src --> parity
+parity --> arms
+arms --> aa
+aa --> score
+score --> gate
+gate --> verdict
+score ..> report
+
+@enduml

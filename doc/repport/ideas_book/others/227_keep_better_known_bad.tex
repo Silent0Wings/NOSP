@@ -1,0 +1,97 @@
+\ideaheader{227\string_keep\string_better\string_known\string_bad}{Idea 227: Keep-better replayed on the known-bad draws}{\verdictFail}{gradient}{measurement}{CPU}{none}{A replay of idea 226's keep-better rule, untimed, on the four draws where the plain picker broke the tree limit. It passes three draws and fails one, so idea 226 stays a recorded pass that is not a winner.}
+
+\subsection*{Mechanism}
+Idea 226 added a rule to the drift picker: when a rebuilt subtree comes out worse than the old one, keep the old subtree. Idea 226 passed its gate, but on its three fresh draws the plain picker also held the tree limit. So those draws did not show that the rule fixes anything. Here I ask a narrower question: on the draws where the plain picker broke the tree limit, does the rule hold it?
+
+I did not train or time anything. The tree cost is a count of the surface area heuristic (SAH) over the 400 frames of every held path. The same tree and motion file always give the same count, so I replayed the held meshes and motion files with idea 226's tool and read the counts from its output.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {held meshes and\\motion files (read by path)};
+  \node[nosp/cpu, right=of in] (arm) {10 arms: growth,\\plain picker, keep-better,\\retry net};
+  \node[nosp/cpu, right=of arm] (sah) {SAH tree cost\\per path};
+  \node[nosp/gate, right=of sah] (out) {tree cost against\\growth:2.5};
+  \draw[nosp/arrow] (in) -- (arm); \draw[nosp/arrow] (arm) -- (sah); \draw[nosp/arrow] (sah) -- (out);
+\end{tikzpicture}
+\caption{227 at run time: the replay scores every arm on the same held paths. Nothing is trained, picked or timed.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} no picture of this idea exists in the repository. The figure above is the sketch.
+
+\subsection*{Model}
+No model is trained. The picker's seed models are fixed: idea 217's \texttt{mlp\_ratio\_h8\_k0} model at threshold 0.4055, one per seed (1337, 2024 and 7). The retry net (margin 0.1, gap 32, three retries) is idea 224's net, used only in the reported retry-net arms. The growth rule at tau 2.5 is the reference. The scoring runs on the CPU inside the replay. No GPU was used.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (d) {6 draws, 72 meshes\\(12 per draw)};
+  \node[nosp/model, right=of d] (m) {fixed seed models\\(idea 217, three seeds)};
+  \node[nosp/cpu, right=of m] (r) {replay with idea 226's tool\\(untimed, one call per mesh)};
+  \node[nosp/model, right=of r] (e) {keep arms:\\only rebuilds judged};
+  \draw[nosp/arrow] (d) -- (m); \draw[nosp/arrow] (m) -- (r); \draw[nosp/arrow] (r) -- (e);
+\end{tikzpicture}
+\caption{227 setup: the models are fixed and pinned; the tool replays them on the held meshes.}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {4 gated draws:\\217, 221, 225 A, 225 C};
+  \node[nosp/cpu, right=of a] (c) {tree cost of keep-better\\against growth:2.5 (worst seed)};
+  \node[nosp/gate, right=of c] (g) {each draw:\\median $\le$ +1 \% and\\worst mesh $\le$ +3 \%};
+  \node[nosp/pass, above right=4mm and 6mm of g] (p) {PASS (all 4 needed)};
+  \node[nosp/fail, below right=4mm and 6mm of g] (q) {FAIL: 3 of 4 draws};
+  \draw[nosp/arrow] (a) -- (c); \draw[nosp/arrow] (c) -- (g);
+  \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
+\end{tikzpicture}
+\caption{227 gate: every gated draw must pass both legs. Idea 224's draw and idea 225's draw B are reported only.}
+\end{figure}
+
+The gate, as recorded: PASS when, on every one of the 4 gated draws, the tree cost of the picker with keep-better against the growth rule (worst of the three seed models) is at most 1.0 \% worse at the median over the draw's 12 meshes and has no mesh more than 3.0 \% worse. A pass graduates idea 226. A fail leaves idea 226 a recorded pass that is not a winner. Validity lines (an empty pin, a mismatch in the replay of the earlier records) would end the run INCOMPLETE or ERROR, never FAIL. None of them fired.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{227: tree cost against the growth rule at tau 2.5, worst of three seed models. Negative is better. The limits are +1 \% at the median and +3 \% on the worst mesh.}
+\begin{tabularx}{\linewidth}{@{}Xllll@{}}\toprule
+Draw & Gated & Keep-better median & Keep-better worst mesh & Result \\\midrule
+idea 217 held & yes & $-4.43$ \% & $-1.48$ \% & pass \\
+idea 221 held & yes & $-9.99$ \% & $-1.84$ \% & pass \\
+idea 225 draw A & yes & $-3.75$ \% & $-0.42$ \% & pass \\
+idea 225 draw C & yes & $-9.38$ \% & $+8.17$ \% & FAIL \\
+idea 224 held & reported & $-7.79$ \% & $-1.02$ \% & reported only \\
+idea 225 draw B & reported & $-8.27$ \% & $-1.14$ \% & reported only \\
+\bottomrule\end{tabularx}
+\end{table}
+
+For comparison, the plain picker (no keep rule) on the same draws had these worst meshes: idea 221 $+5.04$ \%, idea 225 draw A $+6.04$ \%, idea 225 draw C $+16.97$ \% (the retry net $+10.30$ \%). On idea 224's draw the plain picker's worst mesh was $+0.08$ \%, and on idea 225's draw B it was $+1.55$ \%. The plain picker's worst mesh on idea 217's draw was $+0.42$ \%, inside the limit. So idea 217's draw was chosen for another reason: its own gated arm, a different picker family, ended $+8.04$ \% on the worst mesh.
+
+On the 72 meshes of the six draws, one mesh is more than 3 \% worse with keep-better (idea 225 draw C, mesh HC2\_T100k\_3, $+8.17$ \%). With the plain picker there are four such meshes. On every draw the median tree is 3.8 to 10.0 \% better than the growth rule.
+
+The gate verdict is FAIL, 3 of 4 gated draws. The failing draw is idea 225 draw C, where one mesh stays $+8.17$ \% worse. The other mesh over the limit on that draw (HC3\_T100k\_1, $+6.31$ \% with the plain picker) comes down to $+0.01$ \%.
+
+Consistency check, before the verdict: the replayed tree cost of the plain picker and of the retry net reproduces the per-mesh numbers on record in ideas 221, 224 and 225. The largest difference is 0.0 points.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item The draws are the known-bad ones on purpose. The result says nothing about fresh meshes.
+  \item Tree cost only. No rays were traced, and the result is for drift only. The meshes are T100k meshes only.
+  \item Nothing is timed. The time gain of keep-better (5.4 to 6.5 \% faster on three fresh draws in idea 226) was not measured here.
+  \item The worst single path is not repaired by any family. On HC3\_T100k\_1, path 0, the cost is $+133$ \% with or without keep-better. Keep-better stops a rebuild from making a subtree worse. It does not rebuild a subtree whose every fresh build is poor.
+  \item The held motion files were checked against each idea's state but not pinned by hash. They are about 200 to 260 MB each.
+  \item Hidden parts: \notrecorded. The idea does not claim any pixel result.
+  \item Owner's pick after this fail (decision 377): the drift picker line is closed with the record. There is no further variant.
+\end{itemize}
+
+\subsection*{Cost}
+The full replay took about 2.4 minutes. The stage stamps in the verdict file put the replay at about 2.2 minutes, from source to summary. Nothing was trained, so training time is not applicable. The expected run time in the plan was about 15 minutes, so the real run was much shorter. Inference is not part of this idea: the picker is scored in the replay on the CPU. Inference on the GPU is \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 227: gate note, status FAIL 3 of 4, the draw numbers}
+  \src{playground/227\_keep\_better\_known\_bad/README.md}{the question, the draws, the arms, the gate, the consistency check}
+  \src{playground/227\_keep\_better\_known\_bad/configs/known\_bad.json}{draws, gated and reported, mesh lists, tau 2.5, the 1.0 \% and 3.0 \% limits}
+  \src{playground/\_output/227\_keep\_better\_known\_bad/full/verdict.json}{verdict FAIL, 3 of 4 passed, key metrics per draw, run finished 2026-11-29 02:04 UTC}
+  \src{playground/\_output/227\_keep\_better\_known\_bad/full/04\_score/scores.json}{per-draw medians and worst meshes for the plain picker, retry net and keep-better}
+  \src{playground/\_output/227\_keep\_better\_known\_bad/full/stats.json}{per-mesh and per-path detail, keep counters}
+  \src{.ignore/owner\_decisions.md}{items 375 (the question), 377 (the close after the fail)}
+\end{itemize}

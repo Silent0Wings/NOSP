@@ -1,0 +1,63 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 153: Tiled Light Lists with the Network on the GPU (not run)
+
+package "Stage 1: source and tool" {
+    rectangle "<b>Source</b>\nidea 140 read only, idea 148 as sibling\n9 meshes, 128 point lights, RTX 3080" as source
+    rectangle "<b>Tool</b>\nGPU exact pass equals the CPU bit for bit\nself-check on the GPU, unit tests pass" as tool
+}
+
+package "Stage 2: pre-check before any training" {
+    rectangle "<b>Room</b>\nexact, binned and oracle passes timed\nroom = 1 - oracle / faster baseline\nunder 2 % in a tier: INCOMPLETE" as precheck
+}
+
+package "Stage 3: build time" {
+    rectangle "<b>Estimate, views, train</b>\n27 networks (9 meshes x 3 seeds), GPU\n8 inputs, one hidden layer of 32" as train
+    rectangle "<b>Calibrate and verify</b>\nthreshold on calibration views (GPU)\nheld-out logits re-checked on the CPU" as calib
+}
+
+package "Stage 4: time and score" {
+    rectangle "<b>Time arms (live, per frame)</b>\nnet_seedS: network, candidates, lists\nexact, binned, binned_b (A/A), oracle\n64 calls per sample, wall time to glFinish" as time
+    rectangle "<b>Score and summary</b>\npooled ratios and CI per tier\nholes reported only" as score
+}
+
+rectangle "<b>Reported, not gated</b>\nholes (exact pairs the list misses)\np50 / p95 / p99, GPU timer, CPU submission\nmodel scored: each network file's sha256" as report #FEF3C7
+
+rectangle "<b>Gate (proposed 2026-11-18, owner to confirm)</b>\nper tier: network / binned < 1, CI upper < 1\nnetwork / exact < 1, CI upper < 1\nPASS is unearned if not faster than both baselines (p50)" as gate #DCFCE7
+
+rectangle "<b>Verdict: NOT RUN</b>\nnothing run, trained or timed\narithmetic (not a result): network about 1.10 million\nmultiply-adds vs 0.39 million exact, 13 thousand binned\nat rest: not queued, no room; idea 148 is the form that runs" as verdict #FEF3C7
+
+source --> tool
+tool --> precheck
+precheck --> train
+train --> calib
+calib --> time
+time --> score
+time ..> report
+score --> gate
+gate ..> verdict
+
+@enduml

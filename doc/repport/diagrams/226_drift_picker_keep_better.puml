@@ -1,0 +1,60 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 226: The Drift Picker that Keeps the Old Subtree When a Rebuild Is Worse
+
+package "Stage 1: source, meshes and motion" {
+    rectangle "<b>Source</b>\nidea 217's models by path, pins checked\nTurbo before and after the timed stage" as source
+    rectangle "<b>Three draws (12 fresh meshes each)</b>\nA, B and C as in idea 225\n16 new held paths of 400 frames each" as draws
+}
+
+package "Stage 2: inference" {
+    rectangle "<b>Inference</b>\nCPU inside the frame\nGPU numbers quoted from idea 217" as inference
+}
+
+package "Stage 3: timing (per draw, 14 arms)" {
+    rectangle "<b>Keep-better rule</b>\nold subtree copied aside before a rebuild\nnew subtree costed; old one put back if the new one is worse\nno parameter, nothing tuned" as rule
+    rectangle "<b>Timing arms</b>\nbaseline, baseline_twin (control), growth\nkeep_s1337, keep_s2024, keep_s7 (gated)\nnonet, net (retry net of idea 224), growth_keep, perfect (reported)" as arms
+}
+
+package "Stage 4: score and gate" {
+    rectangle "<b>Score</b>\nmedians and 95 % ranges per draw\nworst of 3 seed models" as score
+    rectangle "<b>Gate C over draws (owner's pick, decision 373)</b>\nevery draw: faster than growth rule, below engine rule's time\ntree at most 1 % worse at median, no mesh more than 3 % worse\ncontrol within 1.5 %" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nrejects 8.2 to 10.6 % of rebuilds\nthe plain picker (no net) also holds every leg on these draws\nso these draws do not show the rule is needed" as report #FEF3C7
+
+rectangle "<b>Recorded verdict (full run 2026-11-28)</b>\nPASS, 3 of 3 draws; held ungraduated as not clean (owner decides)\nDeciding number: tree -5.92 % at median and +0.59 % worst mesh on draw C (limits +1 % and +3 %)\nSpeed: 6.5, 5.4, 5.9 % faster than growth rule" as verdict #FEF3C7
+
+source --> draws
+draws --> inference
+inference --> rule
+rule --> arms
+arms --> score
+score --> gate
+gate --> verdict
+arms ..> report
+
+@enduml

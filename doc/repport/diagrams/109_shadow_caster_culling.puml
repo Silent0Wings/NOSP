@@ -1,0 +1,62 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 109: Shadow-Caster Culling Learned from the Light View
+
+package "Stage 1: source and tool" {
+    rectangle "<b>Source</b>\nidea 96's 9 merged meshes\nsynthetic light poses (seed 20261114), shells 1.25 and 1.75 R" as src
+    rectangle "<b>Tool</b>\ncpp/ tool: labels mode and draw mode\n1024 x 1024 shadow map, 64 draws per query" as tool
+}
+
+package "Stage 2: tree, poses and labels" {
+    rectangle "<b>Tree</b>\nidea 100's build_tree over idea 79's groups" as tree
+    rectangle "<b>Poses and labels</b>\nwhich groups own a shadow texel, per light pose" as labels
+}
+
+package "Stage 3: train and masks" {
+    rectangle "<b>Train</b>\nnetwork per mesh and seed\nkept groups per light pose" as train
+    rectangle "<b>Masks</b>\nlearned kept mesh per seed" as masks
+}
+
+package "Stages 4 to 6: draw, guard, score" {
+    rectangle "<b>Arms</b>\nlearned kept mesh (seeds)\nlight-frustum culled mesh (baseline)\nA/A on a second upload\nconstant and distance: reported, not gated" as draw
+    rectangle "<b>Guard and score</b>\nBLOCKED if the network keeps all, none, or the same groups\nper tier: median learned / light frustum, CI upper" as score
+}
+
+rectangle "<b>Gate</b>\nevery tier where a mesh applies (T100k, T250k, T500k)\nmedian < 1 and CI upper < 1\nA/A half-width at most 0.5 %" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: FAIL (0/3 tiers)</b>\nfull run, verdict.json finished 2026-11-17, hardware record VALID\nlearned / light frustum: 1.3346 (CI upper 1.3898) T100k,\n0.9884 (1.0224) T250k, 1.1852 (1.2424) T500k\nDeciding number: T250k median is below 1, but its CI upper is above 1.\nUnearned: the constant and distance ablations are at least as fast at T100k and T500k.\nThe degenerate-baseline guard was loosened to 95 % for light shell 1.75 only, on fresh seeds." as verdict #FEF3C7
+
+src --> tool
+tool --> tree
+tree --> labels
+labels --> train
+train --> masks
+masks --> draw
+draw --> score
+score --> gate
+gate --> verdict
+
+@enduml

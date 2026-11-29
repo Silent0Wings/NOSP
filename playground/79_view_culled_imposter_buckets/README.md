@@ -104,3 +104,7 @@ The `backface` arm should have no holes on closed components: a ray from outside
 - Counted cost only. Nothing is timed, and the cost of finding the ball and swapping trees at run time is not counted.
 - The trees' memory and build time are reported and not charged in the gate.
 - Near shells 0.4, 0.6 and 1 use the fallback tree and are reported only.
+
+## Added 2026-11-29 (documentation check)
+
+Result: **NOT RUN.** No full run was made. The quick run of 2026-11-10 is a wiring check and is not a result. The card above records the idea as closed on 2026-11-18, superseded by idea 89, which ran this design on more meshes and FAILED. The body above still says the idea is open; the card is the current record, as its own header line says.

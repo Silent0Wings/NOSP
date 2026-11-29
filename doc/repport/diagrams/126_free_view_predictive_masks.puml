@@ -1,0 +1,62 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 126: Free-View Predictive Cell Masks with a Bucket Fallback
+
+package "Stage 1: source, tool and poses" {
+    rectangle "<b>Source</b>\nidea 96's 9 merged meshes, idea 95 record\nidea 93 pooled core and idea 100 tree, loaded by path" as source
+    rectangle "<b>Tool</b>\nnosp_x126, built by build_tool.bat (GL 4.3)\n--self-check and netcheck (GPU shader vs torch, ONNX)" as tool
+    rectangle "<b>Poses</b>\n8 free-view paths per mesh, 0.03 rad orbit\n0.02 rad rotation per frame, 64 view buckets" as poses
+}
+
+package "Stage 2: train, guard and estimate" {
+    rectangle "<b>Train</b>\nnetwork on free-view poses, on the GPU (CUDA)\nwrites ONNX and weights file" as train
+    rectangle "<b>Guard</b>\nnetwork must decide something on the calibration\nposes: same mask everywhere, all kept or all dropped: BLOCKED" as guard
+    rectangle "<b>Estimate</b>\nprobe on every mesh, scaled by timed units\nfull run estimated 6.7 h, budget 6 h" as estimate
+}
+
+package "Stage 3: timing and score" {
+    rectangle "<b>Timing</b>\npredictive arm each frame: pose H = 4 ahead,\nGPU inference, mask choice, indirect draw\nbackface and backface_b (A/A) at the camera" as timing
+    rectangle "<b>Score</b>\nworst of 3 seeds per mesh\nmedian over meshes, joint path bootstrap CI" as score
+}
+
+rectangle "<b>Gate (declared 2026-11-15, A/A limit 1 %)</b>\nevery tier, at least 3 meshes\nmedian frame-cost ratio vs back-face under 1\nCI upper under 1\nA/A half-width at most 1 %" as gate #DCFCE7
+
+rectangle "<b>Reported, not gated</b>\nbucket-only arm, constant mask, oracle arm\nholes; PASS marked UNEARNED if a rule is as fast" as report #FEF3C7
+
+rectangle "<b>Status: not run; no verdict</b>\nQuick smoke run only: PASS (wiring check, never a verdict)\nThe 2026-11-17 full run was stopped; it is not a result\nPose within tolerance on about 0.2 % of frames" as verdict #E2E8F0
+
+source --> tool
+tool --> poses
+poses --> train
+train --> guard
+guard --> estimate
+estimate --> timing
+timing --> score
+score --> gate
+score ..> report
+gate --> verdict
+
+@enduml

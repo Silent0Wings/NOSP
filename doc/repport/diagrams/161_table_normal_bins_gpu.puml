@@ -1,0 +1,50 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 161: Table with Normal Bins, All on the GPU (not built)
+
+package "Planned: frame on the GPU" {
+    rectangle "<b>Table row lookup</b>\nrow from the camera position, in a compute pass\nfilled ahead of time, as in idea 145\nno network at run time" as lookup
+    rectangle "<b>Normal-bin test</b>\nsame pass: which bins of each kept group\nface away from the camera\nreplaces idea 147's CPU test" as bins
+    rectangle "<b>Draw commands</b>\nsame pass writes the commands\nthe draw reads them through indirect draws\nthe CPU only starts the frame" as commands
+}
+
+package "Pre-check (model, not a measurement)" {
+    rectangle "<b>From idea 147's full run</b>\nwhole mesh 13.0 / 28.3 / 60.4 us per frame\nwinner 145's table 10.2 / 23.7 / 44.5 us\nidea 147's bins (longer of GPU, CPU) 10.7 / 22.6 / 41.8 us\n(T100k / T250k / T500k)" as precheck
+    rectangle "<b>Break-even compute pass</b>\n0.7 / 2.9 / 5.6 us per tier\ncheapest compute pass measured: about 5.6 to 5.9 us" as breakeven
+}
+
+rectangle "<b>Planned gate (not declared)</b>\nthe owner's standard gate: below the strongest baseline\nand the whole mesh, worst of 3 seeds, CI upper < 1\nholes reported only; reported beside: 145 and 147's CPU bins" as gate #DCFCE7
+
+rectangle "<b>Verdict: NOT BUILT, no run</b>\nat rest 2026-11-18 (item 138); index folder opened on the owner's order\nno flow, tool or tests written yet\nthe compute pass costs more than the CPU test it removes" as verdict #FEF3C7
+
+precheck --> breakeven
+lookup --> bins
+bins --> commands
+commands ..> gate
+breakeven ..> verdict
+gate ..> verdict
+
+@enduml

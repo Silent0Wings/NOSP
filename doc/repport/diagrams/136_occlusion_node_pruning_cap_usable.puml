@@ -1,0 +1,63 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 136: Idea 100's Node Network Kept Only When Three View Sets Pass
+
+package "Stage 1: source, tool and tree" {
+    rectangle "<b>source and tool</b>\nidea 100's pinned tool, --self-check\nidea 96 and idea 95 finished runs, read" as src
+    rectangle "<b>tree and labels</b>\nidea 79's groups, node_core.build_tree\nvisible groups per training and held-out pose" as tree
+}
+
+package "Stage 2: train with three guards" {
+    rectangle "<b>train (per mesh and seed)</b>\nseed S, then up to 3 retries from the fixed list\neach attempt logs its three degenerate flags" as train
+    rectangle "<b>Guard 1</b>\nvalidation far poses (idea 134)" as g1
+    rectangle "<b>Guard 2</b>\nevery training pose at the far shells (idea 135)" as g2
+    rectangle "<b>Guard 3 (new)</b>\nheld-out far cap views (idea 96's cap_far_rows),\nwalked at the attempt's tau" as g3
+}
+
+package "Stage 3: masks, draw, score" {
+    rectangle "<b>masks and draw</b>\nidea 100's stages, unchanged\n512 draws per timer query, 20 timed rounds" as draw
+    rectangle "<b>score</b>\npooled A/A control, pooled worst-seed ratio\njoint CI over whole directions" as score
+}
+
+package "Stage 4: gate" {
+    rectangle "<b>Gate, every size tier (min 3 units)</b>\nidea 100's gate, unchanged\nmedian ratio vs back-face below 1\nCI upper below 1\nthe cap test chooses the network only" as gate #DCFCE7
+}
+
+rectangle "<b>Verdict PASS 3/3 (full run 2026-11-17 per the card; hardware record INVALID on load samples during training)</b>\nT100k: 0.9691 (CI upper 0.9725)\nT250k: 0.9009 (CI upper 0.9037)\nT500k: 0.8193 (CI upper 0.8302)\nT100k_1 seed 1337 retrained: kept train seed 1340 after 3 retries" as verdict #FEF3C7
+
+src --> tree
+tree --> train
+train --> g1
+train --> g2
+train --> g3
+g1 --> draw
+g2 --> draw
+g3 --> draw
+draw --> score
+score --> gate
+gate --> verdict
+
+@enduml

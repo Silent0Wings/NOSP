@@ -1,0 +1,57 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 132: A Direction x Distance Answer Table in Front of the Networks
+
+package "Stage 1: source and export" {
+    rectangle "<b>source</b>\npins: idea 73's and idea 65's keying code\nhost state of ideas 56, 100, 106" as src
+    rectangle "<b>export and tables</b>\nper network, mesh and seed\ncolumn tables (idea 56) or keep masks (ideas 100, 106)" as exp
+}
+
+package "Stage 2: keys and fill (training views only)" {
+    rectangle "<b>keys and fill</b>\nidea 73's cell x band key, 288 buckets\ncolumn: lowest mean cost; mask: any training view keeps\n4 x 4 warm-up grid per cube cell, empty buckets filled" as fill
+    rectangle "<b>guard</b>\none answer in every bucket is reported,\nnot a fail" as guard
+}
+
+package "Stage 3: measure and time" {
+    rectangle "<b>measure (held-out views)</b>\ncounted cost (column) or holes (mask)\nhost tool timed ratio with bootstrap CI\nover whole held-out directions" as meas
+    rectangle "<b>timing (lookup tool)</b>\nbucket arm against the every-frame network\nA/A twin beside it" as timing
+}
+
+package "Stage 4: summary" {
+    rectangle "<b>Gate, every network (worst mesh, worst seed)</b>\nratio vs network at most 1.005\nCI upper at most 1.005\ndecision time at most 10 % of inference" as gate #DCFCE7
+}
+
+rectangle "<b>Verdict INCOMPLETE (full run 2026-11-17, record VALID)</b>\nA/A misses, e.g. idea100/T100k_1/seed1337 A/A ratio 0.98833\n(limit 1 +- 0.0025)\nreading, not a verdict: with the A/A set aside FAIL 1/3\nidea 100 2.1 % slower, idea 106 1.2 % slower\nDROP, no re-run (owner_decisions item 86)" as verdict #FEE2E2
+
+src --> exp
+exp --> fill
+fill --> guard
+guard --> meas
+meas --> timing
+timing --> gate
+gate --> verdict
+
+@enduml

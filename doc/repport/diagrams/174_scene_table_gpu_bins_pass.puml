@@ -1,0 +1,56 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 174: Scene Table with the GPU Bin Test (one compute pass per frame)
+
+package "Stage 1: source and pins" {
+    rectangle "<b>Source</b>\nscene of idea 168: 10, 40 or 160 objects\nwinner 145's table per mesh (288 keys)\n81 pins in the config" as source
+}
+
+package "Stage 2: tool checks" {
+    rectangle "<b>Tool</b>\ntable and bin checks against references: 0 differing\nmixed-mesh check: 0 differing\nGPU bin check: 0 differing bins, 0 differing pixels\noracle check (upper limit): 0 differing ranges" as tool
+}
+
+package "Stage 3: timing, every cost inside" {
+    rectangle "<b>Per frame</b>\nhost frustum test and keys\none 32-byte record per kept object (one upload)\none compute pass writes the draw commands\none barrier, then one indirect draw per object" as frame
+    rectangle "<b>Arms</b>\nt147_gpu: the gated arm\nt145: winner 168's table alone\nt147: bins on the host\nt147_oracle: upper limit, not a method\ndraw_all and obj_frustum baselines" as arms
+}
+
+package "Stage 4: score and gate" {
+    rectangle "<b>Gate per scene size (declared)</b>\nt147_gpu below obj_frustum AND below draw_all\nat S10, S40 and S160 on the walk-through mix\nmedian and CI upper below 1, all 3 sizes must pass" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nwrongly hidden groups and pixels\nagainst t145 and against the upper limit\nA/A twin within 0.25 % of 1" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: PASS, 3 of 3 sizes (full run 2026-11-20)</b>\nGate median vs draw_all: S10 0.5856, S40 0.4252, S160 0.2913\nDeciding limit: at S10 t147_gpu is slower than t145 by 11.8 %\n(median 1.1176); the GPU pass does not beat the table alone\nhardware record VALID" as verdict #DCFCE7
+
+source --> tool
+tool --> frame
+frame --> arms
+arms --> gate
+gate --> verdict
+gate ..> report
+
+@enduml

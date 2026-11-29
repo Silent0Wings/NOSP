@@ -1,0 +1,60 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 107: Learned Depth Slicing of the Camera-Aligned Light Clusters
+
+package "Stage 1: source and tool" {
+    rectangle "<b>Source</b>\nidea 96's 9 merged meshes\nidea 89's held-out far cap views at shells 2, 4 and 8" as src
+    rectangle "<b>Tool</b>\ncpp/ tool: single-thread CPU timing of the binning\nlight tests, empty and overfull clusters counted" as tool
+}
+
+package "Stage 2: data" {
+    rectangle "<b>Data</b>\n1024 anisotropic lights per mesh (seeded)\ntraining views at 1.5 to 9 unit radii" as data
+}
+
+package "Stage 3: train and plan" {
+    rectangle "<b>Train</b>\nridge regression of log(gamma) on 5 camera features\nlabel: grid gamma (0.25 to 4) with least cost" as train
+    rectangle "<b>Plan</b>\nlearned slices per view\nconstant arm: best constant gamma per mesh" as plan
+}
+
+package "Stages 4 and 5" {
+    rectangle "<b>Time</b>\nbaseline: gamma 1, timed in the same rounds\nA/A control of the baseline" as time
+    rectangle "<b>Score</b>\nper tier: median learned / baseline\nCI upper over whole directions, 10000 resamples" as score
+}
+
+rectangle "<b>Gate</b>\nevery tier, 3 meshes minimum\nmedian < 1 and CI upper < 1\nA/A half-width at most 0.5 %\nDegenerate networks or fewer than 16 lights in view: BLOCKED" as gate #DCFCE7
+
+rectangle "<b>Recorded status: BLOCKED before any run (2026-11-13)</b>\nafter three read-only audits, the owner chose to stop redesigning\nno timing ran, so no ratio is recorded\nDeciding number: not recorded." as verdict #FEF3C7
+
+src --> tool
+tool --> data
+data --> train
+train --> plan
+plan --> time
+time --> score
+score --> gate
+gate --> verdict
+
+@enduml

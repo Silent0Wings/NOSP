@@ -1,0 +1,119 @@
+\ideaheader{217\string_drift\string_node\string_picker}{Idea 217: A learned per-node rebuild picker for drifting motion}{\verdictFail}{culling}{build rule}{CPU+GPU}{speed (not reached)}{A random forest chooses which tree nodes to rebuild under drifting motion. It is 11.1 \% faster than the growth rule, but its tree is 2.75 \% worse at the median and 8.04 \% worse on the worst mesh, past the limits of 1 \% and 3 \%. So it fails the gate.}
+
+\subsection*{Mechanism}
+Winner 205 rebuilds a top-five-level subtree when its box area has grown past 2.5 times its area at the last rebuild. This is the growth rule, tau 2.5. On drifting motion, the boxes move away and do not come back. Idea 203's count showed that a perfect picker could skip most of the rebuilt nodes. So I asked whether a small learned picker, run inside the update, saves time against the growth rule without a worse tree.
+
+For each node, the picker reads 12 inputs and answers rebuild or keep. The chosen model runs on the CPU inside the frame, where its answer is used. The rebuilds and the refits are the parts that cost time.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {node box after\\the drift step};
+  \node[nosp/cpu, right=of in] (feat) {12 inputs per node};
+  \node[nosp/model, right=of feat] (pick) {random forest\\(flat arrays)};
+  \node[nosp/cpu, right=of pick] (choice) {rebuild or keep\\the subtree};
+  \node[nosp/cpu, right=of choice] (tree) {updated tree};
+  \draw[nosp/arrow] (in) -- (feat); \draw[nosp/arrow] (feat) -- (pick);
+  \draw[nosp/arrow] (pick) -- (choice); \draw[nosp/arrow] (choice) -- (tree);
+\end{tikzpicture}
+\caption{217 at run time. The forest replaces the growth rule's test. Inputs and inference run on the CPU inside the frame.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} no picture of this idea exists in the book. The sketch shows the group boxes of a tree drifting away from their last rebuild.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[scale=0.9]
+  \draw[gray!60, fill=gray!8] (0,0) rectangle (1.6,1.1);
+  \draw[nospFail, thick, dashed, fill=nospFail!8] (2.4,0.4) rectangle (4.0,1.5);
+  \draw[nospData, thick, fill=nospData!8] (4.8,0.2) rectangle (6.4,1.3);
+  \draw[-{Stealth[length=2mm]}, gray] (1.8,0.6) -- (2.2,0.6);
+  \draw[-{Stealth[length=2mm]}, gray] (4.2,0.6) -- (4.6,0.6);
+  \node[font=\scriptsize] at (0.8,-0.4) {last rebuild};
+  \node[font=\scriptsize] at (3.2,-0.4) {grown past 2.5x};
+  \node[font=\scriptsize] at (5.6,-0.4) {drifted on};
+\end{tikzpicture}
+\caption{Schematic: a box that has grown past the growth rule's limit. Not to scale.}
+\end{figure}
+
+\subsection*{Model}
+The gated arm is a random forest, rf\_ratio\_t2\_d4, with threshold 0.6405. It was the best on the validation meshes. The other arms are a boosted tree model, a small network and a graph network, all reported. The tree arms were fitted on the CPU in the tabular environment (scikit-learn 1.6.1, LightGBM 4.6.0). The networks were trained on CUDA with early stopping on validation paths.
+
+Data: drift paths with ids 104 to 139. Training paths 104 to 115 and validation paths 116 to 123 are on 8 calibration meshes. The held paths 124 to 139 are on 12 newly drawn meshes, over three seeds. Training sample counts: \notrecorded.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (d) {drift paths\\104 to 139};
+  \node[nosp/model, right=of d] (l) {labels: oracle rebuild\\decision per node};
+  \node[nosp/cpu, right=of l] (f) {fit on the CPU (trees)\\and on CUDA (networks)};
+  \node[nosp/model, right=of f] (e) {flat forest file,\\checked against the library};
+  \node[nosp/cpu, right=of e] (r) {runtime pick\\(native CPU)};
+  \draw[nosp/arrow] (d) -- (l); \draw[nosp/arrow] (l) -- (f); \draw[nosp/arrow] (f) -- (e); \draw[nosp/arrow] (e) -- (r);
+\end{tikzpicture}
+\caption{217 training: the labels come from the oracle, the models are fitted, exported as flat arrays and timed in native code.}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {growth rule, engine rule,\\drift-tuned threshold, arms};
+  \node[nosp/data, right=of a] (b) {12 new held meshes,\\3 seeds, timed together};
+  \node[nosp/cpu, right=of b] (c) {time with features and\\inference inside the number};
+  \node[nosp/gate, right=of c] (g) {all six legs\\hold?};
+  \node[nosp/pass, above right=4mm and 6mm of g] (p) {PASS};
+  \node[nosp/fail, below right=4mm and 6mm of g] (q) {FAIL: tree leg\\and worst mesh};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
+  \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
+\end{tikzpicture}
+\caption{217 gate C: every leg must hold for the run. A failed A/A control would end the run INCOMPLETE.}
+\end{figure}
+
+The gate, as recorded (gate C, owner's pick, decision 345): on the held paths of the newly drawn meshes, worst of 3 seeds, all six legs must hold. (1) The picker is faster than the growth rule, median below 1, and its 95 \% range upper end below 1. (2) The picker is below the engine rule on time, median below 1. (3) The tree cost against the growth rule is at most 1.0 \% worse at the median over meshes, and no mesh is more than 3.0 \% worse. (4) The picker is faster than the drift-tuned plain threshold, median and upper end below 1. (5) The tree cost is no worse than that threshold's, at the median. (6) The A/A control, the engine rule timed twice, is within 1.5 \%.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{217 against the growth rule (tau 2.5). Time is per frame; lower is better. Tree cost is the SAH sum over 400 frames against the growth rule.}
+\begin{tabularx}{\linewidth}{@{}lXXXX@{}}\toprule
+Arm & Training & Inference & Time against the growth rule & Tree cost against the growth rule \\\midrule
+growth rule, tau 2.5 (baseline; 22.47 \textmu s per frame) & none & none & reference & reference \\
+rf\_ratio\_t2\_d4, random forest (gated) & CPU, tabular environment & CPU, 1.17 \textmu s per frame with inputs; GPU 267 to 1052 \textmu s per call & 0.8889 median; 11.1 \% faster; upper end 0.9022 & +2.75 \% median; +8.04 \% worst mesh (per seed +2.75 / +7.93, -0.31 / +3.48, +2.60 / +8.04) \\
+boosted trees (reported) & CPU & \notrecorded here & 10.6 \% faster & -0.70 \% median; +3.49 \% worst mesh \\
+small network (reported) & CUDA & \notrecorded here & 14.2 \% faster & +1.97 \% median; +5.38 \% worst mesh \\
+graph network (reported) & CUDA & \notrecorded here & 3.4 \% slower & \notrecorded here \\
+perfect picker (reported ceiling) & none & none & 27.3 \% faster; 43 \% of the gap to it closed & \notrecorded here \\
+engine rule timed twice (A/A control) & none & none & 1.0019; half-width 0.63 \% & \notrecorded here \\
+\bottomrule\end{tabularx}
+\end{table}
+
+Verdict: FAIL on gate C. The gated forest is faster, but its tree is worse than the tolerance on the median (+2.75 \% against 1 \%) and on the worst mesh (+8.04 \% against 3 \%). No seed holds the worst-mesh limit. The verdict's other numbers: time below the engine rule, median 0.6376. The drift-tuned plain threshold came out at 2.5, the growth rule's own value, so the drift-tuned legs repeat the growth-rule legs (four separate legs, not six). A second control, the threshold timed again, reads 1.0007.
+
+The count before the timed run said GO: predicted net saving 9.96 \%, tree -0.98 \% at the median and +0.88 \% on the worst mesh on the cross-fitted validation. The three timed seed models already showed +8.47 \% on one validation mesh. That was reported, outside the go rule.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item No rays were traced. The tree cost (SAH sum) stands in for the traversal cost.
+  \item Drift motion only, and T100k meshes only.
+  \item The held meshes are new groupings of the same pool of source models. They are not new source models.
+  \item The threshold was picked on the validation paths only.
+  \item The GPU inference is 11.5 times the whole update per call, so it is not the chosen device.
+  \item Hidden parts: \notrecorded. The idea does not claim any pixel result.
+\end{itemize}
+
+\subsection*{Cost}
+Stage times, from the finish stamps in the verdict: ceiling 27 min 15 s; dump 9 min 23 s; tree training 4 min 34 s; network training 64 min 22 s; second round 96 min 42 s; count 30 min 39 s; timing 14 min 29 s. The start of the first stage is not on record, so the whole run time is \notrecorded.
+
+Time by part per frame (profile pass, microseconds): growth rule 22.47 = refit 14.21, subtree rebuilds 7.23, second refit 0.85. Picker 19.39 = refit 13.55, rebuilds 4.08, inputs 0.49, inference 0.57, second refit 0.45. The rebuilds decide: 35.7 nodes rebuilt per frame against 66.9 for the growth rule. Inference on the CPU is recorded (1.17 \textmu s per frame with inputs, against a limit of 1.5 \textmu s).
+
+First attempt: the same night it stopped on a training time limit (20 minutes estimated, 64 needed). The limits were raised, and nothing else was changed.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/217_drift_node_picker/README.md}{the card: status, gate C, arms, the data split and the time split}
+  \src{playground/217_drift_node_picker/configs/drift_picker.json}{every number and the gate text, fixed before the run}
+  \src{playground/_output/217_drift_node_picker/full/verdict.json}{verdict FAIL, 0 of 1; key metrics (time, tree cost, A/A control); stage finish times}
+  \src{playground/_output/217_drift_node_picker/full/09_count/count.json}{the count, GO, predicted net saving}
+  \src{playground/_output/217_drift_node_picker/full/10_inference/inference.json}{CPU and GPU inference of the chosen model}
+  \src{playground/_output/217_drift_node_picker/full/12_score/scores.json}{time and tree cost per arm, per mesh and seed}
+  \src{playground/_output/217_drift_node_picker/full/stats.json}{medians, ranges, time by part}
+  \src{playground/_output/217_drift_node_picker/full/06_train_trees/versions.json}{library versions of the tree environment}
+  \src{.ignore/owner_decisions.md}{item 345 (gate C, the owner's pick)}
+\end{itemize}

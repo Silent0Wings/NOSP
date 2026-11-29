@@ -1,0 +1,64 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 105: Predictive Loading of Tree Nodes (Streaming Prefetch)
+
+package "Stage 1: source and tool" {
+    rectangle "<b>Source</b>\nidea 96's 9 merged meshes\nGPU budget: 50 % of each mesh's node bytes" as src
+    rectangle "<b>Tool</b>\nreplays each upload schedule on the RTX 3080\nwrites critical and prefetch bytes and times" as tool
+}
+
+package "Stage 2: tree and camera paths" {
+    rectangle "<b>Tree</b>\nidea 100's tree over idea 79's groups" as tree
+    rectangle "<b>Paths</b>\n8 gated paths of 240 frames (seed 20261299)\n8 training paths (seed 20261298)" as paths
+}
+
+package "Stage 3: labels and train" {
+    rectangle "<b>Labels</b>\nneeded nodes per frame: tree nodes over ray-visible groups" as labels
+    rectangle "<b>Train</b>\n8 inputs: 5 camera features and camera velocity\ntarget: needed within the next 60 frames" as train
+}
+
+package "Stage 4: schedule and timing" {
+    rectangle "<b>Arms</b>\nlearned prefetch: at most 5 % of the budget per frame\nbaseline: load on demand, least-recently-used eviction\nconstant and distance rules, random prefetch: reported\nA/A: load on demand replayed twice" as schedule
+}
+
+package "Stages 5 and 6" {
+    rectangle "<b>Score</b>\nper tier: median learned / load on demand\nCI upper over whole paths, 10000 resamples" as score
+    rectangle "<b>Gate</b>\nevery tier, 3 meshes minimum\nmedian < 1 and CI upper < 1\nA/A half-width at most 0.5 %, ratio within 0.25 % of 1" as gate #DCFCE7
+}
+
+rectangle "<b>Recorded verdict: INCOMPLETE, recorded BLOCKED</b>\nfull run, verdict.json finished 2026-11-14\nthe pooled A/A control failed at T250k (median 1.0051, half-width 0.463 %)\nreported, not a verdict: learned / load on demand 1.4953 (T100k),\n1.9202 (T250k), 1.7501 (T500k); random prefetch 4.56 to 6.42\nDeciding number: not a verdict. The learned prefetch was 50 % to 90 % slower." as verdict #FEF3C7
+
+src --> tool
+tool --> tree
+tree --> paths
+paths --> labels
+labels --> train
+train --> schedule
+schedule --> score
+score --> gate
+gate --> verdict
+
+@enduml

@@ -1,0 +1,59 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 125: Occlusion Live Cache, Rebuilt (a miss draws a multi-draw list, nothing is rebuilt)
+
+package "Stage 1: inputs and checks" {
+    rectangle "<b>Source and early</b>\npins, idea 96's meshes, idea 99's camera paths\nidea 121's full run must beat the full draw in every tier" as source
+    rectangle "<b>Tool and estimate</b>\nthis idea's tool at its pin, then --self-check\nidea 99's live stage scaled; over 6 h is INCOMPLETE" as tool
+}
+
+package "Stage 2: network and tree" {
+    rectangle "<b>Tree, weights, inference</b>\nidea 100's tree and keep mask per cell\nnetwork as native weight files (f32, f16, i8)\ninference timed cold: onnxruntime 1, 4, 8 threads, native AVX2" as net
+}
+
+package "Stage 3: paths and timing" {
+    rectangle "<b>Paths and live arms</b>\n8 camera paths per mesh, 240 frames each\ngate speed 0.03 rad per frame\nball cache; a miss writes a multi-draw list" as live
+}
+
+package "Stage 4: score and gate" {
+    rectangle "<b>Ratios</b>\n(CPU cache work + inference + upload + GPU draw)\n/ the full mesh's GPU draw, pooled per tier\nA/A control: full_b / full" as score
+}
+
+rectangle "<b>Arms</b>\nfull (baseline), full_b (A/A)\nnet_seed1337, net_seed2024, net_seed7 (live)\nconstant mask and all_cells (reported ablations)" as arms #FEF3C7
+
+rectangle "<b>Gate</b>\nevery tier (T100k, T250k, T500k), at least 3 meshes\nmedian ratio vs full < 1 and CI upper < 1\nA/A within 0.25 % of 1, half-width at most 0.5 %" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: PASS 3/3</b>\nfull run 2026-11-17, hardware record VALID\ndeciding number: median ratio vs full\nT100k 0.8431, T250k 0.8708, T500k 0.7471\nCI upper 0.8588, 0.8843, 0.7580\nA/A ratio 1.0000 to 1.0002" as verdict #DCFCE7
+
+source --> tool
+tool --> net
+net --> live
+live --> score
+score --> gate
+gate --> verdict
+arms ..> live
+
+@enduml

@@ -117,3 +117,7 @@ Tests: `ctest --test-dir build -L fcn` runs the C++ suite and `tests/` (pytest).
 ## Results
 
 Full run, 2026-11-05: **FAIL** at the pre-check, so no model was trained. The best oracle per-cell depth net gain on the training views was -11.28 % (configuration C_T4_S2_uniform_exact, ray workload). That is below the 1 % bar on all 48 ranked configuration x workload rows. Against plain SAH the same oracle was -7.51 %. The verdict has no passed/total.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: the integrity check reads REVIEW (verdict-is-not-trivial: 240 views < 256), so the verdict is not confirmed as non-trivial. Only the pre-check ran, so no per-cell model was trained and the held-out stages have no result. Quick runs prove the wiring only.

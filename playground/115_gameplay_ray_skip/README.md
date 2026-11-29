@@ -60,3 +60,9 @@ Gameplay code asks the mesh many questions per frame: line of sight from a camer
 4. Plug the laptop in. The tool refuses to time on battery unless `--allow-battery` is given.
 
 The seeds (targets 20261115, order 20261315), warmup and repeats are the worker's assumptions, kept in the config; the main session confirms them at the pre-run step, with idea 96's `mesh_args` check.
+
+## Added 2026-11-29 (documentation check)
+
+Part (b) was missing. Run `run_all.bat` for the full run (idea 96's nine merged meshes, idea 103's network, one gate row per tier), `run_all.bat --quick` for a smoke run (wiring only, never a verdict) and `run_all.bat --list` for the stages.
+
+Result on record: INCOMPLETE on the full run of 2026-11-16 (exit 3), recorded as BLOCKED by the owner on 2026-11-21. The card gives no numbers (owner_decisions item 77), so the deciding number is not recorded.
