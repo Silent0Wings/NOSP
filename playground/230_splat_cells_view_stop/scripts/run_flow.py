@@ -71,7 +71,9 @@ REF219 = fc.REPO / "playground" / "219_constant_splat_cutoff_real_scenes" / "con
 LADDER: List[float] = [float(v) for v in CFG["ladder"]]
 RUNGS = len(LADDER)
 MASK_WORDS = 64  # a cell mask is 4096 bits = 64 words of 64 bits (plan 3.3)
+CACHE_ENTRY_BYTES = 4 + 4 + 8 * MASK_WORDS  # per cache entry (plan 3.4): uint32 key, int32 rung, 64 uint64 mask words
 LEVEL_DB = float(CFG["quality"]["level_db"])
+LEVEL_KEY = f"at_{int(LEVEL_DB)}"  # the key of the counts at the floor (DB_LEVELS holds it)
 SLACK_DB = float(CFG["quality"]["truth_slack_db"])
 CALIB_DB = float(CFG["quality"]["calib_level_db"])
 BAD_LEVEL = float(CFG["quality"]["bad_level"])
@@ -951,7 +953,7 @@ def body_policy_slot(ctx: Context, slot: int) -> Dict[str, Any]:
         {"clean": bool(gbt_clean), "kept_share": gbt_share, "infer_ms": ns["mask_gbt"] / 1e6, "pre_blend_ms": pre_ms})
     mask_model = 1 if family == "gbt_cell" else 0
 
-    # 8. both_extra_rungs: the smallest e for which every calib view renders at 35.5 dB or more with arm both
+    # 8. both_extra_rungs: the smallest e for which every calib view renders at the calib bar (30.5 dB) or more with arm both
     both_pick = None
     calib_clean = True
     for e in [int(v) for v in cal["both_extra_choices"]]:
@@ -1034,6 +1036,33 @@ def _screenshot_ids(rows: List[Dict[str, str]], arms: List[str]) -> Dict[str, Di
     return out
 
 
+def _quick_ladder_check(base: List[str], judged: Dict[str, Any], jt: Dict[str, Any], work: Path) -> Dict[str, Any]:
+    """Quick run only (plan section 5): the tool's own stop:<level> render of every ladder level must give the same
+    PSNR as the ladder pass (the truth file). A PSNR of 200 (the cap) on both sides counts as equal."""
+    pairs = [(FULL, "none")] + [(f"lad{r}", f"stop:{LADDER[r]:.9g}") for r in range(RUNGS)]
+    out = work / "quality_ladder.csv"
+    _run_tool(base + ["--views", judged["path"], *_arm_args(pairs), "--quality-out", str(out)], work / "quality_ladder.log")
+    rows = _read_rows(out)
+    if len(rows) != int(judged["count"]) * len(pairs):
+        raise fc.StepFailed(f"ladder check: {len(rows)} rows, expected {int(judged['count']) * len(pairs)}")
+    if any(str(r.get("ok", "")).strip() != "1" for r in rows):
+        raise fc.StepFailed("ladder check: a stop render is not ok")
+    truth_psnr = {int(v): jt["psnr"][i] for i, v in enumerate(jt["view_id"])}
+    worst = 0.0
+    for r in rows:
+        if r["arm"] == FULL:
+            continue
+        rung = int(r["arm"][3:])
+        got = float(r["psnr_vs_full"])
+        want = float(truth_psnr[int(r["view_id"])][rung])
+        if got >= 200.0 and want >= 200.0:
+            continue
+        worst = max(worst, abs(got - want))
+    if not (worst <= 1e-6):
+        raise fc.StepFailed(f"ladder check: the ladder pass and the stop renders differ by {worst:.3g} dB")
+    return {"rungs": RUNGS, "rows": len(rows), "max_abs_diff_db": worst}
+
+
 def body_quality_slot(ctx: Context, slot: int) -> Dict[str, Any]:
     sc = _scene_or_none(ctx.mode, slot)
     if sc is None:
@@ -1081,6 +1110,7 @@ def body_quality_slot(ctx: Context, slot: int) -> Dict[str, Any]:
             twin_bad.append(r["view_id"])
     if twin_bad:
         raise fc.StepFailed(f"{name}: base_twin differs from base_t03 on {len(twin_bad)} views (the picture must be equal)")
+    ladder_check = _quick_ladder_check(base, judged, jt, work) if ctx.mode == "quick" else None
 
     picks = _screenshot_ids(rows, list(CFG["quality"]["screenshot_arms"]))
     ids = sorted({i for p in picks.values() for i in p.values()})
@@ -1109,6 +1139,7 @@ def body_quality_slot(ctx: Context, slot: int) -> Dict[str, Any]:
             _save_png(review_file, np.concatenate(review, axis=0))
             review_path = str(review_file)
     out_q = {"scene": name, "quality_csv": str(quality), "rows": len(rows), "screenshots": shots,
+             "ladder_check": ladder_check,
              "screenshot_ids": picks, "review_sheet": review_path, "oracle": str(oracle), "policy_sha256": pol["policy_sha256"]}
     print(f"  quality: {name}: {len(rows)} rows; the review sheet {review_path or 'none'} holds the worst view of each "
           "arm: read it before any result is accepted", flush=True)
@@ -1197,6 +1228,7 @@ def _scene_numbers(ctx: Context, sc: Dict[str, Any], warm: int) -> Dict[str, Any
                      "saving_pct": (1.0 - SC.median(rs)) * 100.0 if rs else float("nan"),
                      "views": len(psn), "counts": {f"at_{int(db)}": sum(1 for p in psn if p >= db) for db in DB_LEVELS},
                      "worst_db": min(psn) if psn else float("nan"),
+                     "median_db": SC.median(psn) if psn else float("nan"),
                      "ms_per_frame": (tot / len(mine) / 1e6) if mine else float("nan"),
                      "part_ns": parts,
                      "hit_share": (sum(int(float(r["hit"])) == 1 for r in mine) / len(mine)) if mine else float("nan"),
@@ -1213,9 +1245,14 @@ def _scene_numbers(ctx: Context, sc: Dict[str, Any], warm: int) -> Dict[str, Any
         arms[arm]["lost_max_share"] = max(mine_lost) if mine_lost else float("nan")
     twin_med = arms[TWIN]["median_ratio"]
     twin_ok = STOP.check_twin(twin_med, float(CFG["twin_tolerance"]))
+    truth = _slot_out(ctx, "truth", name)
+    entries = int(pol["calibration"]["cache_entries"])
     return {"scene": name, "judged_views": judged_n, "arms": arms, "gate_rows": gate_rows, "twin_median_ratio": twin_med,
             "twin_ok": twin_ok, "per_view": {f"{k[0]}|{k[1]}": v for k, v in per_view.items()},
             "screenshots": q["screenshots"], "review_sheet": q["review_sheet"], "policy": pol,
+            "policy_bytes": os.path.getsize(pol["policy"]), "cells_bytes": os.path.getsize(truth["cells_json"]),
+            "cache_entries": entries, "cache_bytes": entries * CACHE_ENTRY_BYTES,
+            "ladder_check": q.get("ladder_check"),
             "power_before": t["power_before"], "power_after": t["power_after"]}
 
 
@@ -1290,7 +1327,7 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
         g = n["arms"][DECIDING]
         lines.append(f"- **{n['scene']}**: both is {_pct(g['saving_pct'])} faster than winner 220's arm base_t03 (median "
                      f"per-view ratio {g['median_ratio']:.4f}, 95 % range {g['ci_lo']:.4f} to {g['ci_hi']:.4f}); "
-                     f"{g['counts']['at_35']} of {g['views']} judged views at 35 dB or more (worst {g['worst_db']:.2f} dB)")
+                     f"{g['counts'][LEVEL_KEY]} of {g['views']} judged views at {LEVEL_DB:g} dB or more (worst {g['worst_db']:.2f} dB)")
     lines.append("")
     lines.append("Validity: " + ", ".join(f"{k} {'yes' if v else ('NO' if v is False else 'not run')}"
                                           for k, v in validity.items()) + ".")
@@ -1302,6 +1339,19 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
                      "; ".join(f"{n['scene']} {n['arms'][arm]['saving_pct']:.2f} % faster, worst {n['arms'][arm]['worst_db']:.2f} dB"
                                for n in numbers) + ")")
     lines.append("")
+    lines.append(f"## Quality given up and memory used (stated, not a criterion beyond the {LEVEL_DB:g} dB floor)")
+    lines.append("")
+    lines.append("Memory in MB (1 MB = 1,000,000 bytes): file sizes on disk and the cache entry count times the entry "
+                 f"size of {CACHE_ENTRY_BYTES} bytes. All judged arms read the same policy and cells files.")
+    for n in numbers:
+        b = n["arms"][BASE]
+        for arm in JUDGED:
+            a = n["arms"][arm]
+            lines.append(f"- {n['scene']} {arm}: worst view {a['worst_db']:.2f} dB (base_t03 {b['worst_db']:.2f} dB), "
+                         f"median view {a['median_db']:.2f} dB (base_t03 {b['median_db']:.2f} dB); policy file "
+                         f"{n['policy_bytes'] / 1e6:.2f} MB, cells file {n['cells_bytes'] / 1e6:.2f} MB, cache "
+                         f"{n['cache_entries']} entries = {n['cache_bytes'] / 1e6:.2f} MB")
+    lines.append("")
     lines.append("## Arms (per scene)")
     for n in numbers:
         lines.append("")
@@ -1310,8 +1360,9 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
         for arm in ARM_NAMES:
             a = n["arms"][arm]
             body.append([arm, SPEC_OF[arm], f"{a['median_ratio']:.4f}", f"{a['ci_lo']:.4f} to {a['ci_hi']:.4f}",
-                         _pct(a["saving_pct"]), f"{a['counts']['at_35']}/{a['views']}", f"{a['worst_db']:.2f}"])
-        lines += _md_table(["arm", "spec", "time ratio vs base_t03", "95 % range", "saving", "at 35 dB", "worst view dB"], body)
+                         _pct(a["saving_pct"]), f"{a['counts'][LEVEL_KEY]}/{a['views']}", f"{a['worst_db']:.2f}"])
+        lines += _md_table(["arm", "spec", "time ratio vs base_t03", "95 % range", "saving", f"at {LEVEL_DB:g} dB",
+                            "worst view dB"], body)
     lines.append("")
     lines.append("## Time by part (ms per frame and share, decide included; measured, reported)")
     for n in numbers:

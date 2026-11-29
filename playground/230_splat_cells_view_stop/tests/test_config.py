@@ -11,13 +11,15 @@ CFG = json.loads((IDEA / "configs" / "splat_cells.json").read_text(encoding="utf
 REF220 = json.loads((PLAYGROUND / "220_opacity_stop_real_scenes" / "configs" / "opacity_stop.json").read_text(encoding="utf-8"))
 REF219 = json.loads((PLAYGROUND / "219_constant_splat_cutoff_real_scenes" / "configs" / "flow.json").read_text(encoding="utf-8"))
 
-# The owner's gate sentences of plan_230 section 1, word for word.
+# The owner's gate of 2026-11-29 (decisions 392 and 395), word for word.
 OWNER_GATE = (
-    "PASS when, on all four real scenes, the arm's median per-view frame time ratio against winner 220's arm "
-    "(stop 0.03) and the upper end of its 95 % range are below 1, and every judged view is at 35 dB or more against "
-    "the full sort, with the cache lookup and the model's inference time counted inside the frame time. The three arms "
-    "are judged separately; the idea passes if arm \"both\" passes; the other two are reported with their own pass or "
-    "fail. Holes (wrongly hidden parts) are reported only, never a criterion, but the 35 dB bar is a criterion as in 220."
+    "Idea 230 gate (owner's picks of 2026-11-29, decisions 392 and 395, fixed before any full run). PASS when, on all "
+    "four real scenes, the arm's median per-view frame time ratio against winner 220's arm (stop 0.03) and the upper end "
+    "of its 95 % range are below 1, and every judged view is at 30 dB or more against the full sort, with the cache "
+    "lookup and the model's inference time counted inside the frame time. A quality loss down to that floor and a larger "
+    "memory use do not fail the arm: both are measured and stated. The three arms are judged separately; the idea passes "
+    "if arm both passes; the other two are reported with their own pass or fail. Holes (wrongly hidden parts) are "
+    "reported only, never a criterion, but the 30 dB bar is a criterion."
 )
 
 
@@ -44,8 +46,14 @@ def test_roles_and_judged_arms():
     assert "BASELINE" in roles["base_t03"]
 
 
-def test_gate_text_holds_the_owner_sentences():
-    assert OWNER_GATE in CFG["gate_text"]
+def test_gate_text_is_the_owner_gate_word_for_word():
+    assert CFG["gate_text"] == OWNER_GATE
+
+
+def test_gate_notes_record_the_loosening():
+    notes = CFG["gate_notes"]
+    assert ("The first gate asked for 35 dB (decision 392); the owner loosened it to 30 dB on 2026-11-29 before any "
+            "full run (decision 395).") in notes
 
 
 def test_gate_quantifier_phrase_is_in_the_gate_text():
@@ -58,8 +66,9 @@ def test_ladder_starts_at_the_stop_of_winner_220_and_holds_its_levels():
     assert ladder == sorted(ladder)
     assert ladder[0] == 0.03
     assert 0.05 in ladder and 0.10 in ladder
-    assert len(ladder) == 7
-    assert ladder == [0.03, 0.035, 0.04, 0.05, 0.065, 0.08, 0.10]
+    assert len(ladder) == 8  # the C++ limit kMaxLadder
+    assert ladder == [0.03, 0.04, 0.05, 0.065, 0.08, 0.10, 0.15, 0.20]
+    assert 0.035 not in ladder
 
 
 def test_scenes_and_pins_equal_idea_220():
@@ -102,6 +111,12 @@ def test_id_bases_are_new():
     assert mine.isdisjoint(old)
 
 
+def test_truth_estimates_grow_by_one_seventh_for_eight_rungs():
+    old = {"truth_bonsai": 420, "truth_truck": 420, "truth_garden": 780, "truth_stump": 540}
+    for name, base in old.items():
+        assert abs(CFG["stages"][name]["estimate_seconds"] - base * 8 / 7) <= 1, name
+
+
 def test_stage_limits_are_twice_the_estimates():
     for name, rec in CFG["stages"].items():
         if not isinstance(rec, dict):
@@ -118,8 +133,10 @@ def test_stages_cover_the_scenes():
 
 
 def test_quality_levels_and_calibration_grids():
-    assert CFG["quality"]["level_db"] == 35.0
-    assert CFG["quality"]["calib_level_db"] == 35.5
+    assert CFG["quality"]["level_db"] == 30.0
+    assert CFG["quality"]["calib_level_db"] == 30.5
+    assert CFG["quality"]["calib_level_db"] - CFG["quality"]["level_db"] == 0.5
+    assert CFG["quality"]["db_levels"] == [40.0, 35.0, 30.0]
     assert CFG["calibration"]["zone_ring"] == [0, 1]
     assert CFG["calibration"]["cell_ring"] == [0, 1, 2]
     assert CFG["calibration"]["leaf_sizes"] == [2, 4, 8]

@@ -1,0 +1,110 @@
+# Splat line (ideas 230 and 231): findings, decisions and plans
+
+Written 2026-11-29 on the owner's request ("cache findings, decisions and plans as md files"). Kept current by the
+main session. Nothing in this file is a result of a full run: no full run of 230 or 231 exists yet.
+
+## 1. Findings
+
+### 1.1 From the record, before any build
+| Finding | Number | Source |
+|---|---|---|
+| Winner 220: stopping a pixel at 97 % opaque against the full sort | 25.46 % to 32.25 % faster on four real scenes, every judged view at 35 dB or more | `playground/220_opacity_stop_real_scenes/README.md` |
+| Everything before the blend (view test, projection, sort) at stop 0.03 | 12.0 % (bonsai), 13.4 % (truck), 16.5 % (garden), 17.2 % (stump) of the frame | 220's recorded time breakdown, read by the planner of 230 |
+| Splats outside the view | 61 % to 85 % | same |
+| Learned per-view DEPTH cutoffs (ideas 33, 185, 193, 202) | never beat a constant; counted, never timed | catalog entries of those ideas |
+| A learned per-view STOP LEVEL | never tried before idea 230 | catalog |
+| A 3D partition of the splats | never tried before idea 230; the renderer only bins splats by screen tile | code of ideas 219 and 220 |
+| Renderer | one-thread CPU reference renderer of idea 219, 512 by 512; nothing timed on a GPU renderer | 220's "not verified" list |
+
+What follows from them:
+- Cell skipping can save at most the 12 to 17 % that comes before the blend. Expected 3 to 8 %, most of it from a
+  plain exact view test that needs no cache and no model.
+- The stop level works on the blend, which is the large part of the frame. It is the main lever.
+- On a GPU renderer the sort is a larger share, so the cells would likely count for more. Not measured.
+
+### 1.2 From idea 230's quick wiring run (2026-11-29; ONE trimmed scene, SIX views; wiring only, not a result)
+| Arm | What it is | Against winner 220's arm |
+|---|---|---|
+| frustum_t03 | cells skipped by the exact view test only | 0.87 % faster |
+| cells | cache or model mask AND the exact view test | 1.78 % faster |
+| level | per-view stop level | 6.74 % faster |
+| both | cells and level | 7.12 % faster |
+| both_model | models only, no cache | 7.19 % faster |
+| oracle_both | the best possible per-view answer | 12.67 % faster |
+| base_twin | the baseline run twice (noise) | 0.72 % |
+
+- Time by part on that scene: blend about 80 %, projection and emit about 11 %, sort about 5 %, view test about 3 %,
+  the decision (key, lookup, models) 0.01 %.
+- Inference per call on the CPU, median: cell view test 2.2 microseconds, forest mask 0.4, boosted-tree mask 47.2.
+- The cache stored NO entry in the quick run (24 training views are too few for its minimum-views rule), so the
+  hit share was 0 %. The cache itself is untested until a full run. Idea 231's quick run must show hits above 0 %.
+- The six tree models fitted and each matches its flat file (largest difference 0.00000025); the C++ scorer equals
+  the Python reference on keys, level and forest bits.
+- Source: `playground/_output/230_splat_cells_view_stop/quick/reports/summary.md`; review sheet read
+  (`.../quick/11_quality_bonsai/review_bonsai_trimmed.png`: full picture, arm, difference almost black).
+
+### 1.3 Build lessons (for the next build)
+- Eight workers with disjoint files met five faults where two files touch: a view guard I specified badly, a folder
+  the flow did not create, and three naming mismatches (job keys, array names, dict keys). So in a plan, every key,
+  array name, dtype, CSV column and struct field that crosses two files must be written out in full.
+- Source-text tests that demand an exact spelling break on harmless differences; test for the meaning.
+
+## 2. Decisions (owner's, with the item number in `.ignore/owner_decisions.md`)
+
+| Item | Decision |
+|---|---|
+| 392 | Idea 230 declared: 3D cells over the splats, per-view cached answer with a small model as fall-back, cells to skip and stop level. Three judged arms (cells, level, both). Build and small tests only. |
+| 393 | 230: build it and show the split (arm cells = mask AND exact view test; a reported arm with the plain view test alone). In-between stop levels allowed. Both extra reported arms stay (model alone, best possible answer). |
+| 394 | Idea 231 declared, the owner's own proposal: opacity model, culling model over the cells with NO exact view test, onion cache in front of both. Trees first, plus one small network arm. |
+| 395 | Looser gate for 230 and 231, before any full run: "if it is fast but lose quality -> win; if it is more memory but fast -> win". Floor: worst judged view at 30 dB or more (was 35). Quality lost and memory used are measured and stated. |
+| (chat, 2026-11-29) | 231 uses ONE multi-dimensional onion cache: one key, one lookup, the entry holds the cell mask and the stop threshold. Owner: "yes". |
+| (chat, 2026-11-29) | Two separate models (stop threshold per view; cell mask), one shared cache. The small network arm is one network with two outputs. |
+
+The gate in force for both ideas:
+> PASS when, on all four real scenes, the arm's median per-view frame time ratio against winner 220's arm (stop 0.03)
+> and the upper end of its 95 % range are below 1, and every judged view is at 30 dB or more against the full sort,
+> with the cache lookup and the model's inference time counted inside the frame time. A quality loss down to that
+> floor and a larger memory use do not fail the arm: both are measured and stated.
+
+Stop levels (eight): 0.03, 0.04, 0.05, 0.065, 0.08, 0.10, 0.15, 0.20. Winner 220 and its record are unchanged.
+
+## 3. The single onion cache of idea 231 (design agreed with the owner)
+
+| Part | What it is |
+|---|---|
+| Spatial partition | The splats in 4096 3D cells (balanced split by splat count), each cell one continuous block in memory. |
+| Key (the dimensions) | Camera direction round the scene (two angles), camera distance, where the camera looks. Binned into zones. |
+| Entry | The on/off mask over the 4096 cells (512 bytes) and the stop threshold of the zone. One lookup gives both. |
+| Layer 0 | The camera's own zone: the stored answer. |
+| Layer 1 | The ring of neighbouring zones, merged: more cells kept, a tighter threshold. |
+| Layer 2 | A coarse whole-scene answer that is always safe. |
+| Lookup | The innermost layer that has an entry. |
+| Culling model | Predicts the cell mask on a miss. No exact view test behind it (the difference from 230). |
+| Opacity model | Predicts the stop threshold on the same miss. |
+| Write-back | A model answer is stored as a new entry, so the zone is a hit next time. |
+| Timing | Two readings: cold cache (models used) and warm cache (hits only). |
+
+Open points of the design:
+- The threshold may change faster with the view than the mask. With one zone size the entry keeps the safest
+  threshold of the zone; if that costs much, the threshold gets finer bins inside the same entry.
+- With no exact view test the outer layers are the safety margin. How wide they must be to hold 30 dB on every view
+  decides whether time is still saved.
+
+## 4. Plans
+
+| Plan | File | State |
+|---|---|---|
+| Idea 230 build | `.ignore/implementation/plan_230_splat_cells_view_stop.md` | built; written for the first gate (35 dB, seven levels); the config, flow, tests and README carry the gate in force |
+| Idea 231 build | `.ignore/implementation/plan_231_splat_single_onion_cache.md` | being written |
+
+Next steps, in order (the same ids are in `.ignore/todo/queue.md` and `todo.md`):
+1. `idea-230-quick-rerun`: small tests and the quick wiring run again after the gate change.
+2. `idea-231-build`: review the plan, workers, build, small tests, quick wiring run with cache hits above 0 %.
+3. `idea-230-full-run`, then `idea-231-full-run`: timed, about 3 hours each, Turbo. Both wait for the owner's OK.
+4. `idea-230-231-catalog`, then `idea-230-231-follow-ups` after each verdict (book, diagram, site page, app entry if
+   it wins).
+
+## 5. Not verified
+- Any speed or quality number of 230 or 231 on the four real scenes (no full run).
+- The cache: hit rate, memory, how wide the margins must be.
+- A GPU renderer, a multi-thread CPU renderer, views from inside a scene, flicker between frames.

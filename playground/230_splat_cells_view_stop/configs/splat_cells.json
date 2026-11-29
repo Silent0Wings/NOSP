@@ -77,8 +77,8 @@
   "res": 512,
   "cells_depth": 12,
   "contrib_eps": 0,
-  "ladder": [0.03, 0.035, 0.04, 0.05, 0.065, 0.08, 0.10],
-  "_ladder_note": "Seven rungs. Rung 0 is the stop 0.03 of winner 220. 0.05 and 0.10 are the reported levels of 220; the in-between rungs are the owner's pick (section 7, point 2).",
+  "ladder": [0.03, 0.04, 0.05, 0.065, 0.08, 0.10, 0.15, 0.20],
+  "_ladder_note": "Eight rungs (the C++ limit kMaxLadder is 8). Rung 0 is the stop 0.03 of winner 220; 0.05 and 0.10 are the reported levels of 220. Set on 2026-11-29 with the 30 dB floor (decision 395): looser rungs 0.15 and 0.20 added, 0.035 dropped.",
   "max_tile_keys": 40000000,
   "key": {
     "az_step_deg": 15,
@@ -124,9 +124,10 @@
   "stop_arms": ["base_t03", "base_twin", "frustum_t03", "cells"],
   "stop_guard_rule": "A pixel stop level t bounds every pixel error by t, so every view is at -20 log10(t) dB or more (rounded DOWN to 0.01 dB; base_t03 and cells: 30.45 dB). Arms with a per-view level (level, both, both_model, oracle_both) use the level of the rung each row reports.",
   "quality": {
-    "level_db": 35.0,
+    "level_db": 30.0,
     "truth_slack_db": 0.25,
-    "calib_level_db": 35.5,
+    "calib_level_db": 30.5,
+    "_level_note": "The floor is 30 dB (owner, decision 395, 2026-11-29; was 35 dB under decision 392). The calib bar keeps the 0.5 dB slack of the first plan (35.5 became 30.5).",
     "db_levels": [40.0, 35.0, 30.0],
     "bad_level": 0.1,
     "part_lost_region_share": 0.005,
@@ -190,16 +191,16 @@
     "_note": "Wiring only. Trees are cut to 20 per family, 256 x 256, depth 8 (256 cells). Ends INCOMPLETE (exit 3) by design."
   },
   "gate_quantifier_phrase": "on all four real scenes",
-  "gate_text": "Idea 230 gate (owner's pick, verbatim). PASS when, on all four real scenes, the arm's median per-view frame time ratio against winner 220's arm (stop 0.03) and the upper end of its 95 % range are below 1, and every judged view is at 35 dB or more against the full sort, with the cache lookup and the model's inference time counted inside the frame time. The three arms are judged separately; the idea passes if arm \"both\" passes; the other two are reported with their own pass or fail. Holes (wrongly hidden parts) are reported only, never a criterion, but the 35 dB bar is a criterion as in 220.",
+  "gate_text": "Idea 230 gate (owner's picks of 2026-11-29, decisions 392 and 395, fixed before any full run). PASS when, on all four real scenes, the arm's median per-view frame time ratio against winner 220's arm (stop 0.03) and the upper end of its 95 % range are below 1, and every judged view is at 30 dB or more against the full sort, with the cache lookup and the model's inference time counted inside the frame time. A quality loss down to that floor and a larger memory use do not fail the arm: both are measured and stated. The three arms are judged separately; the idea passes if arm both passes; the other two are reported with their own pass or fail. Holes (wrongly hidden parts) are reported only, never a criterion, but the 30 dB bar is a criterion.",
   "gate_baseline": "winner 220's arm (stop 0.03, arm base_t03), timed on the same views of the same scene in the same run",
-  "gate_notes": "Owner's picks of 2026-11-29: cache mask AND the exact box test for arm cells (the plain view test is the reported frustum_t03); in-between ladder rungs allowed; the reported extra arms stay. Holes are reported only. The three legs per scene are the median ratio, its 95 % range, and the 35 dB bar on every judged view.",
+  "gate_notes": "Owner's picks of 2026-11-29: cache mask AND the exact box test for arm cells (the plain view test is the reported frustum_t03); in-between ladder rungs allowed; the reported extra arms stay. Holes are reported only. The three legs per scene are the median ratio, its 95 % range, and the 30 dB bar on every judged view. The first gate asked for 35 dB (decision 392); the owner loosened it to 30 dB on 2026-11-29 before any full run (decision 395).",
   "stages": {
     "source": {"estimate_seconds": 60, "timeout_seconds": 120, "device": "CPU (pins, header checks, tabular versions, power plan)"},
     "views": {"estimate_seconds": 960, "timeout_seconds": 1920, "device": "CPU (decode per scene, emitted view lists, untimed guard renders)"},
-    "truth_bonsai": {"estimate_seconds": 420, "timeout_seconds": 840, "device": "CPU, one thread, untimed (cells file, reorder check, ladder pass on train and calib)"},
-    "truth_truck": {"estimate_seconds": 420, "timeout_seconds": 840, "device": "CPU, one thread, untimed (as truth_bonsai)"},
-    "truth_garden": {"estimate_seconds": 780, "timeout_seconds": 1560, "device": "CPU, one thread, untimed (as truth_bonsai)"},
-    "truth_stump": {"estimate_seconds": 540, "timeout_seconds": 1080, "device": "CPU, one thread, untimed (as truth_bonsai)"},
+    "truth_bonsai": {"estimate_seconds": 480, "timeout_seconds": 960, "device": "CPU, one thread, untimed (cells file, reorder check, ladder pass on train and calib; 8 rungs)"},
+    "truth_truck": {"estimate_seconds": 480, "timeout_seconds": 960, "device": "CPU, one thread, untimed (as truth_bonsai)"},
+    "truth_garden": {"estimate_seconds": 891, "timeout_seconds": 1782, "device": "CPU, one thread, untimed (as truth_bonsai)"},
+    "truth_stump": {"estimate_seconds": 617, "timeout_seconds": 1234, "device": "CPU, one thread, untimed (as truth_bonsai)"},
     "policy_bonsai": {"estimate_seconds": 300, "timeout_seconds": 600, "device": "CPU (tree fits in the tabular venv, calibration, policy file, inference timing, calib renders)"},
     "policy_truck": {"estimate_seconds": 300, "timeout_seconds": 600, "device": "CPU (as policy_bonsai)"},
     "policy_garden": {"estimate_seconds": 300, "timeout_seconds": 600, "device": "CPU (as policy_bonsai)"},
@@ -213,6 +214,6 @@
     "time_garden": {"estimate_seconds": 1200, "timeout_seconds": 2400, "device": "CPU, one thread, Turbo plan"},
     "time_stump": {"estimate_seconds": 840, "timeout_seconds": 1680, "device": "CPU, one thread, Turbo plan"},
     "summary": {"estimate_seconds": 60, "timeout_seconds": 120, "device": "CPU"},
-    "_stage_note": "Estimates from plan section 3.9 (about 177 minutes in all; the plan's text says 2.8 hours). Each limit is twice its estimate, as the plan says. Check against the measured quick run before the full run."
+    "_stage_note": "Estimates from plan section 3.9, with the truth stages raised by one seventh for the 8-rung ladder (2026-11-29; 2160 s became 2468 s). Sum of the estimates: 10928 s, about 182 minutes (3.04 hours); the plan's own table gave 177 minutes and its text says 2.8 hours. Each limit is twice its estimate, as the plan says. Check against the measured quick run before the full run."
   }
 }
