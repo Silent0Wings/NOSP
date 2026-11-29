@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 226 passed its gate on three fresh draws, but on those draws the plain picker also held every leg, so the run did not show the rule fixes the fault it was built for. This idea replays the tree cost (a deterministic count, no stopwatch) of the growth rule, the plain picker, the picker with idea 224's retry net and the picker with keep-better on the held meshes and motion of ideas 217, 221, 224 and 225, read by path. Before anything is judged the replay must reproduce the per-mesh numbers on record. Nothing is trained or timed; the time of keep-better was gated on fresh draws in idea 226.
 
-**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
+**Current status:** **FAIL** (3/4 units, full run 2026-11-29).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `draw`, minimum 4 unit(s).
 
 Baseline: the growth rule at tau 2.5 (growth:2.5), replayed on the same held meshes and paths.
 
-Note: GATED (owner's pick, decision 375): PASS when on every draw of the 4 draws where the picker broke the tree limit (idea 217's, idea 221's, idea 225's A and C) the picker with keep-better, worst of the three seed models, has a tree at most 1 % worse than the growth rule at the median and no mesh more than 3 % worse. A pass graduates idea 226. Built 2026-11-28 (tests pass, quick run goes through), NOT RUN.
+Note: GATED (owner's pick, decision 375): PASS when on every draw of the 4 draws where the picker broke the tree limit (idea 217's, idea 221's, idea 225's A and C) the picker with keep-better, worst of the three seed models, has a tree at most 1 % worse than the growth rule at the median and no mesh more than 3 % worse. A pass graduates idea 226. FULL RUN 2026-11-28 (untimed replay): FAIL, 3 of 4 gated draws (all 4 needed). Tree cost of the picker with keep-better against the growth rule, worst of 3 seed models (median, worst mesh; limits +1 % and +3 %): idea 217's draw -4.43 %, -1.48 % pass; idea 221's draw -9.99 %, -1.84 % pass (the plain picker: +5.04 % on the worst mesh); idea 225's draw A -3.75 %, -0.42 % pass (plain: +6.04 %); idea 225's draw C -9.38 %, +8.17 % FAIL (plain: +16.97 %; retry net: +10.30 %). On draw C one mesh, HC2_T100k_3, stays +8.17 % worse; the other mesh that was over the limit there (HC3_T100k_1, +6.31 %) comes down to +0.01 %. Reported draws: idea 224's -7.79 %, -1.02 %; idea 225's draw B -8.27 %, -1.14 %. So of the 72 meshes of the six earlier draws, 1 is more than 3 % worse with keep-better (4 with the plain picker), and the median tree is 3.8 to 10.0 % better than the growth rule's on every draw. Consistency before judging: the replay reproduces the per-mesh numbers on record of ideas 221, 224 and 225 exactly (largest difference 0.0 points). The worst single path is not repaired by any family (HC3_T100k_1, path 0: +133 % with or without keep-better): keep-better stops a rebuild from making a subtree worse, it does not rebuild a subtree whose every fresh build is poor. Nothing is timed here: the time of keep-better was gated on fresh draws in idea 226 (5.4 to 6.5 % faster) and is not measured on these draws. No network is trained; the picker is scored on the CPU inside the replay. Outcome for idea 226: it stays a recorded pass that is not a winner. Not verified: no rays traced; drift only; T100k meshes only. Run time 2.4 minutes.
 
 - **Folder:** [`playground/227_keep_better_known_bad/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-Status: BUILT, NOT RUN. Owner pick decision 375 (plan `.ignore/implementation/plan_227_keep_better_known_bad.md`; todo and queue id `idea-226-known-bad-replay`). An untimed replay: no C++ is written, nothing is trained, nothing is picked, nothing is timed. Built 2026-11-28, NOT RUN.
+Status: BUILT, NOT RUN. Owner pick decision 375 (plan `.ignore/implementation/plan_227_keep_better_known_bad.md`; todo and queue id `idea-226-known-bad-replay`). An untimed replay: no C++ is written, nothing is trained, nothing is picked, nothing is timed. RUN 2026-11-28: FAIL, 3 of 4 gated draws (see Result at the end).
 
 ## The question
 
@@ -111,3 +111,5 @@ In `configs/known_bad.json` (empty on purpose; the run stops INCOMPLETE until th
 ## Not covered
 
 Time (not measured, not claimed); rays are not traced; drift only; T100k meshes only; the draws are the known-bad ones, not fresh ones; the held motion files are checked against each idea's state but not pinned; idea 217's replay has no record to be cross-checked against.
+
+Result: **FULL RUN 2026-11-28 (untimed replay): FAIL, 3 of 4 gated draws (all 4 needed). Tree cost of the picker with keep-better against the growth rule, worst of 3 seed models (median, worst mesh; limits +1 % and +3 %): idea 217's draw -4.43 %, -1.48 % pass; idea 221's draw -9.99 %, -1.84 % pass (the plain picker: +5.04 % on the worst mesh); idea 225's draw A -3.75 %, -0.42 % pass (plain: +6.04 %); idea 225's draw C -9.38 %, +8.17 % FAIL (plain: +16.97 %; retry net: +10.30 %). On draw C one mesh, HC2_T100k_3, stays +8.17 % worse; the other mesh that was over the limit there (HC3_T100k_1, +6.31 %) comes down to +0.01 %. Reported draws: idea 224's -7.79 %, -1.02 %; idea 225's draw B -8.27 %, -1.14 %. So of the 72 meshes of the six earlier draws, 1 is more than 3 % worse with keep-better (4 with the plain picker), and the median tree is 3.8 to 10.0 % better than the growth rule's on every draw. Consistency before judging: the replay reproduces the per-mesh numbers on record of ideas 221, 224 and 225 exactly (largest difference 0.0 points). The worst single path is not repaired by any family (HC3_T100k_1, path 0: +133 % with or without keep-better): keep-better stops a rebuild from making a subtree worse, it does not rebuild a subtree whose every fresh build is poor. Nothing is timed here: the time of keep-better was gated on fresh draws in idea 226 (5.4 to 6.5 % faster) and is not measured on these draws. No network is trained; the picker is scored on the CPU inside the replay. Outcome for idea 226: it stays a recorded pass that is not a winner. Not verified: no rays traced; drift only; T100k meshes only. Run time 2.4 minutes.**

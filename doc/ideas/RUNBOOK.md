@@ -12182,11 +12182,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\226_drift_picker_ke
 
 **Idea 226's keep-better rule replayed, untimed, on the draws where the drift picker broke the tree limit.**
 
-- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Verdict:** FAIL (lineage.json, from the full run). Family: Occlusion and culling.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\227_keep_better_known_bad\`
 - **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-29T01:59:00+00:00
-- **Last full run:** not recorded
+- **Last full run:** FAIL (exit 4), finished 2026-11-29T02:04:33+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):
