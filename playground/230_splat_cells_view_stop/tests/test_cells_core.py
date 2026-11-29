@@ -359,6 +359,40 @@ def test_arm_gate_rows_judged_separately():
     raise AssertionError("a missing judged arm was accepted")
 
 
+# -- the best constant (decision 397) --------------------------------------------------------------------------------
+
+def test_pick_const_best_all_pass_gives_last_rung():
+    table = np.array([[40.0, 36.0, 33.0, 31.0], [41.0, 37.0, 34.0, 32.0]])
+    assert CC.pick_const_best(table, 30.5) == 3
+
+
+def test_pick_const_best_one_view_failing_at_rung_three_gives_rung_two():
+    # one calib view falls under the bar from rung 3 on (PSNR falls as the level loosens)
+    table = np.array([[40.0, 36.0, 33.0, 31.0, 29.0, 28.0],
+                      [41.0, 37.0, 34.0, 32.0, 30.0, 29.5],
+                      [42.0, 38.0, 35.0, 30.0, 29.9, 29.0]])
+    assert CC.pick_const_best(table, 30.5) == 2
+
+
+def test_pick_const_best_nan_counts_as_failing():
+    table = np.array([[40.0, 36.0, float("nan")], [41.0, 37.0, 34.0]])
+    assert CC.pick_const_best(table, 30.5) == 1
+
+
+def test_pick_const_best_rung_zero_failing_is_an_error():
+    table = np.array([[40.0, 36.0], [29.0, 36.0]])
+    try:
+        CC.pick_const_best(table, 30.5)
+    except ValueError:
+        return
+    raise AssertionError("rung 0 under the bar must raise")
+
+
+def test_pick_const_best_bar_is_inclusive():
+    table = np.array([[40.0, 30.5], [41.0, 30.5]])
+    assert CC.pick_const_best(table, 30.5) == 1
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     for t in tests:

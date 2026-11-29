@@ -82,8 +82,11 @@ ARMS: List[Dict[str, str]] = list(CFG["arms"])
 ARM_NAMES: List[str] = [a["name"] for a in ARMS]
 SPEC_OF: Dict[str, str] = {a["name"]: a["spec"] for a in ARMS}
 FULL: str = CFG["full_arm"]
-BASE: str = CFG["baseline_arm"]
+CONST: str = CFG["gate_baseline_arm"]  # const_best: the gate's baseline, the best constant of each scene (decision 397)
+CONST_TWIN: str = CFG["const_twin_arm"]
+BASE: str = CFG["reported_baseline_arm"]  # winner 220's arm: timed and reported, never a criterion
 TWIN: str = CFG["twin_arm"]
+GATE_RATIO_MAX: float = float(CFG["gate_ratio_max"])  # 1.015: faster or equal to the best constant (decision 397)
 JUDGED: List[str] = list(CFG["judged_arms"])
 DECIDING: str = CFG["deciding_arm"]
 REPORTED: List[str] = list(CFG["reported_arms"])
@@ -95,7 +98,7 @@ COST = CFG["cost_model"]
 
 GATE_SPEC = GateSpec(
     quantifier="every", unit="scene",
-    criteria=(Criterion("median_ratio_below_1", "==", 1), Criterion("ci_upper_below_1", "==", 1),
+    criteria=(Criterion("median_ratio_vs_const_ok", "==", 1), Criterion("ci_upper_vs_const_ok", "==", 1),
               Criterion("all_views_at_level", "==", 1)),
     quantifier_phrase=CFG["gate_quantifier_phrase"],
     min_units=len(SCENE_NAMES), model_scored=False,
@@ -103,7 +106,7 @@ GATE_SPEC = GateSpec(
 )
 
 _STAGE: Dict[str, float] = {"deadline": float("inf")}
-_SPEC_RE = re.compile(r"^(none|level|both|both_model|oracle_both|(stop|frustum|cells):[0-9.]+)$")
+_SPEC_RE = re.compile(r"^(none|const|level|both|both_model|oracle_both|(stop|frustum|cells):[0-9.]+)$")
 
 
 def limit(stage: str) -> float:
@@ -182,11 +185,20 @@ def _arm_problems(arms: Sequence[Dict[str, str]]) -> List[str]:
     return problems
 
 
-def _pairs() -> List[Tuple[str, str]]:
+def _specs(const_level: float) -> Dict[str, str]:
+    """Arm name -> tool spec for one scene. The two constant arms take the scene's best constant level (decision 397),
+    so the arm list given to the tool is built per scene."""
+    out = dict(SPEC_OF)
+    out[CONST] = out[CONST_TWIN] = f"stop:{float(const_level):.9g}"
+    return out
+
+
+def _pairs(const_level: float) -> List[Tuple[str, str]]:
     problems = _arm_problems(ARMS)
     if problems:
         raise fc.StepFailed("the arm list is broken: " + "; ".join(problems))
-    return [(a["name"], a["spec"]) for a in ARMS]
+    specs = _specs(const_level)
+    return [(a["name"], specs[a["name"]]) for a in ARMS]
 
 
 def _arm_args(pairs: Sequence[Tuple[str, str]]) -> List[str]:
@@ -359,7 +371,7 @@ def _same_psnr(a: float, b: float) -> bool:
     return abs(a - b) <= 1e-9
 
 
-def _check_render_rows(rows: List[Dict[str, str]], name: str, expected: int) -> None:
+def _check_render_rows(rows: List[Dict[str, str]], name: str, expected: int, specs: Dict[str, str]) -> None:
     """Counts complete, every render ok (no tile key overflow), the engine parity: the reference arm 1, the others -1."""
     if len(rows) != expected:
         raise fc.StepFailed(f"{name}: {len(rows)} rows, expected {expected} (every view and arm)")
@@ -372,7 +384,7 @@ def _check_render_rows(rows: List[Dict[str, str]], name: str, expected: int) -> 
         raise fc.StepFailed(f"{name}: {len(bad_par)} rows carry the wrong engine parity, for example view "
                             f"{f.get('view_id')} arm {f.get('arm')} (parity {f.get('parity')})")
     for r in rows:
-        floor = _floor_db(SPEC_OF[r["arm"]], int(float(r.get("rung", -1) or -1)))
+        floor = _floor_db(specs[r["arm"]], int(float(r.get("rung", -1) or -1)))
         if floor is not None and not (float(r["psnr_vs_full"]) >= floor):
             raise fc.StepFailed(f"{name}: view {r['view_id']} arm {r['arm']} is under its guaranteed "
                                 f"{floor:g} dB ({r['psnr_vs_full']} dB)")
@@ -428,8 +440,10 @@ def body_source(ctx: Context) -> Dict[str, Any]:
     problems = _arm_problems(ARMS)
     if problems:
         raise fc.StepFailed("the arm list is broken: " + "; ".join(problems))
-    if JUDGED != ["cells", "level", "both"] or DECIDING != "both" or BASE != "base_t03":
-        raise fc.StepFailed("the judged arms, the deciding arm or the baseline differ from plan section 1")
+    if JUDGED != ["cells", "level", "both"] or DECIDING != "both" or CONST != "const_best" or BASE != "base_t03":
+        raise fc.StepFailed("the judged arms, the deciding arm or the baselines differ from decision 397")
+    if GATE_RATIO_MAX != 1.015:
+        raise fc.StepFailed("the gate ratio must be 1.015 (decision 397)")
 
     headers: Dict[str, Any] = {}
     for sc in scs:
@@ -813,6 +827,13 @@ def body_policy_slot(ctx: Context, slot: int) -> Dict[str, Any]:
     need_ca = CC.needed(ca["cellmax"], eps)
     L_tr = CC.loosest_rung(tr["psnr"], LEVEL_DB, SLACK_DB)
     L_ca = CC.loosest_rung(ca["psnr"], LEVEL_DB, SLACK_DB)
+    # The best constant of the scene (decision 397): the loosest rung at which every calib view is at the calib bar.
+    # Chosen here, on calib views only, before any timing. Rung 0 failing stops the run INCOMPLETE.
+    try:
+        const_rung = int(CC.pick_const_best(ca["psnr"], CALIB_DB))
+    except ValueError as exc:
+        raise Incomplete(f"INCOMPLETE: {name}: no fair constant baseline ({exc})") from exc
+    const_level = LADDER[const_rung]
 
     # 1. the tree fits (library in the tabular venv; a missing library ends the stage with INCOMPLETE)
     sizes = {k: (min(int(v), tree_cap) if "trees" in k else v) for k, v in CFG["sizes"].items()
@@ -982,7 +1003,7 @@ def body_policy_slot(ctx: Context, slot: int) -> Dict[str, Any]:
     order = np.argsort(ca["view_id"])
     CC.write_oracle(str(oracle0), ca["view_id"][order], np.zeros(len(order), dtype=np.int32),
                     CC.pack_mask(need_ca[order]))
-    calib_rows = _calib_render(ctx, sc, views["calib"]["path"], _pairs(), work / "calib_all.csv",
+    calib_rows = _calib_render(ctx, sc, views["calib"]["path"], _pairs(const_level), work / "calib_all.csv",
                                policy=policy_path, oracle=oracle0)
     calib_psnr: Dict[str, Any] = {}
     for arm in ARM_NAMES:
@@ -996,19 +1017,21 @@ def body_policy_slot(ctx: Context, slot: int) -> Dict[str, Any]:
         raise fc.StepFailed(f"{name}: oracle_both at rung 0 differs from base_t03 on a calib view (the mask is wrong)")
 
     hit_calib = float(np.mean(hit0)) if hit0.size else 0.0
-    picks = {"cache_setting": chosen_cache["setting"], "cache_clean": cache_clean, "cache_extra_rungs": e_cache,
+    picks = {"const_rung": const_rung, "const_level": const_level,
+             "cache_setting": chosen_cache["setting"], "cache_clean": cache_clean, "cache_extra_rungs": e_cache,
              "cache_entries": int(np.asarray(cache["keys"]).size), "rf_setting": chosen_rf["setting"],
              "rf_clean": rf_clean, "gbt_tau": float(tau), "gbt_clean": bool(gbt_clean),
              "mask_family": family, "level_family": lvl_family, "level_margin": float(margin),
              "both_extra_rungs": both_pick}
     cal_clean = bool(cache_clean and rf_clean and gbt_clean and calib_clean)
     rec = {"scene": name, "policy": str(policy_path), "policy_sha256": sha, "oracle_calib": str(oracle0),
-           "calibration": picks, "calibration_clean": cal_clean, "calib_psnr": calib_psnr,
+           "calibration": picks, "const_rung": const_rung, "const_level": const_level,
+           "calibration_clean": cal_clean, "calib_psnr": calib_psnr,
            "oracle_both_rung0_equal_base": oracle_equal, "parity": parity, "fit": fit,
            "infer_ns_median": ns, "pre_blend_ms": pre_ms, "calib_hit_rate": hit_calib,
            "kept_share_calib": {"rf_union": rf_share, "gbt_cell": gbt_share}, "models": str(models),
            "cells": C}
-    print(f"  policy: {name}: mask {family}, level {lvl_family} (margin {margin:.2f}), cache entries "
+    print(f"  policy: {name}: best constant rung {const_rung} (stop {const_level:g}); mask {family}, level {lvl_family} (margin {margin:.2f}), cache entries "
           f"{picks['cache_entries']}, calibration clean {cal_clean}, parity ok", flush=True)
     return {f"policy_slot_{slot}": rec}
 
@@ -1033,6 +1056,17 @@ def _screenshot_ids(rows: List[Dict[str, str]], arms: List[str]) -> Dict[str, Di
             bm = SC.median([p[0] for p in inb])
             picks[f"typical_band{band}"] = min(inb, key=lambda p: (abs(p[0] - bm), p[1]))[1]
         out[arm] = picks
+    return out
+
+
+def _twin_problems(rows: List[Dict[str, str]], pairs_: List[Tuple[str, str]]) -> List[str]:
+    """Each control arm must give exactly the picture of its reference arm, view by view (empty when all do)."""
+    out: List[str] = []
+    for control, reference in pairs_:
+        ref = {r["view_id"]: float(r["psnr_vs_full"]) for r in rows if r["arm"] == reference}
+        for r in rows:
+            if r["arm"] == control and not _same_psnr(float(r["psnr_vs_full"]), ref[r["view_id"]]):
+                out.append(f"{control} differs from {reference} on view {r['view_id']}")
     return out
 
 
@@ -1079,7 +1113,7 @@ def body_quality_slot(ctx: Context, slot: int) -> Dict[str, Any]:
     eps = float(CFG["contrib_eps"])
     C = int(pol["cells"])
     judged = views["judged"]
-    pairs = _pairs()
+    pairs = _pairs(pol["const_level"])
     base = _scene_args(ctx, sc) + _cells_args(ctx)
 
     # the judged truth (untimed, no policy): per view the loosest passing rung and its own needed cells (the oracle)
@@ -1102,14 +1136,10 @@ def body_quality_slot(ctx: Context, slot: int) -> Dict[str, Any]:
                       *_arm_args(pairs), "--quality-out", str(quality), "--bad-level", f"{BAD_LEVEL:.9g}"],
               work / "quality.log")
     rows = _read_rows(quality)
-    _check_render_rows(rows, name, int(judged["count"]) * len(pairs))
-    twin_bad = []
-    base_map = {r["view_id"]: float(r["psnr_vs_full"]) for r in rows if r["arm"] == BASE}
-    for r in rows:
-        if r["arm"] == TWIN and not _same_psnr(float(r["psnr_vs_full"]), base_map[r["view_id"]]):
-            twin_bad.append(r["view_id"])
+    _check_render_rows(rows, name, int(judged["count"]) * len(pairs), _specs(pol["const_level"]))
+    twin_bad = _twin_problems(rows, [(TWIN, BASE), (CONST_TWIN, CONST)])
     if twin_bad:
-        raise fc.StepFailed(f"{name}: base_twin differs from base_t03 on {len(twin_bad)} views (the picture must be equal)")
+        raise fc.StepFailed(f"{name}: control pictures differ from their baseline: " + "; ".join(twin_bad[:4]))
     ladder_check = _quick_ladder_check(base, judged, jt, work) if ctx.mode == "quick" else None
 
     picks = _screenshot_ids(rows, list(CFG["quality"]["screenshot_arms"]))
@@ -1163,7 +1193,7 @@ def body_time_slot(ctx: Context, slot: int) -> Dict[str, Any]:
     if fc.sha256_file(Path(pol["policy"])) != pol["policy_sha256"]:
         raise fc.StepFailed(f"{name}: the policy file changed since the policy stage")
     work = ctx.stage_dir
-    pairs = _pairs()
+    pairs = _pairs(pol["const_level"])
     timed = views["timed"]
     timing = work / f"timing_{name}.csv"
     overhead = work / f"overhead_{name}.txt"
@@ -1213,19 +1243,26 @@ def _scene_numbers(ctx: Context, sc: Dict[str, Any], warm: int) -> Dict[str, Any
     trows = _read_rows(Path(t["timing_csv"]))
     judged_n = int(ctx.out["views"][name]["judged"]["count"])
     per_view = SC.view_medians(trows, warm_repeats=warm)
-    ratios = SC.ratio_table(per_view, BASE)
+    # The ratio of every arm against the gate's baseline (const_best) and against winner 220's arm (reported only):
+    # the same routine for both, with the same seeded 95 % range.
+    ratios = SC.ratio_table(per_view, CONST)
+    ratios_base = SC.ratio_table(per_view, BASE)
+    const_views = sum(1 for (_, a) in per_view if a == CONST)
+    base_views = sum(1 for (_, a) in per_view if a == BASE)
+    specs = _specs(pol["const_level"])
     arms: Dict[str, Any] = {}
     for arm in ARM_NAMES:
-        rs = ratios.get(arm, [])
+        rs = [1.0] * const_views if arm == CONST else ratios.get(arm, [])
+        rs_base = [1.0] * base_views if arm == BASE else ratios_base.get(arm, [])
+        med_c, lo_c, hi_c = _ratio_stats(rs)
+        med_b, lo_b, hi_b = _ratio_stats(rs_base)
         psn = [float(r["psnr_vs_full"]) for r in qrows if r["arm"] == arm]
-        lo, hi = STOP.split_bootstrap_ci(rs, resamples=int(CFG["timing"]["bootstrap_resamples"]),
-                                         seed=int(CFG["timing"]["bootstrap_seed"]),
-                                         alpha=float(CFG["timing"]["bootstrap_alpha"])) if rs else (float("nan"), float("nan"))
         mine = [r for r in trows if r["arm"] == arm and int(r["repeat"]) >= warm]
         tot = sum(float(r["total_ns"]) for r in mine)
         parts = {p: (sum(float(r[p]) for r in mine) / len(mine) if mine else float("nan")) for p in PART_KEYS}
-        arms[arm] = {"median_ratio": SC.median(rs) if rs else float("nan"), "ci_lo": lo, "ci_hi": hi,
-                     "saving_pct": (1.0 - SC.median(rs)) * 100.0 if rs else float("nan"),
+        arms[arm] = {"median_ratio": med_c, "ci_lo": lo_c, "ci_hi": hi_c,
+                     "saving_pct": (1.0 - med_c) * 100.0 if rs else float("nan"),
+                     "base_median_ratio": med_b, "base_ci_lo": lo_b, "base_ci_hi": hi_b,
                      "views": len(psn), "counts": {f"at_{int(db)}": sum(1 for p in psn if p >= db) for db in DB_LEVELS},
                      "worst_db": min(psn) if psn else float("nan"),
                      "median_db": SC.median(psn) if psn else float("nan"),
@@ -1233,27 +1270,73 @@ def _scene_numbers(ctx: Context, sc: Dict[str, Any], warm: int) -> Dict[str, Any
                      "part_ns": parts,
                      "hit_share": (sum(int(float(r["hit"])) == 1 for r in mine) / len(mine)) if mine else float("nan"),
                      "rung_hist": [sum(int(float(r["rung"])) == k for r in mine) for k in range(RUNGS)]}
-    gate_rows = {arm: STOP.gate_row(name, arms[arm]["median_ratio"], arms[arm]["ci_hi"],
-                                    [float(r["psnr_vs_full"]) for r in qrows if r["arm"] == arm], LEVEL_DB)
+    gate_rows = {arm: _gate_row(name, arms[arm]["median_ratio"], arms[arm]["ci_hi"],
+                                [float(r["psnr_vs_full"]) for r in qrows if r["arm"] == arm])
                  for arm in JUDGED}
     for arm in JUDGED:
         if arms[arm]["views"] != judged_n:
             gate_rows[arm]["all_views_at_level"] = 0.0  # a missing judged view never passes
-    for arm in JUDGED:
         mine_lost = [float(r["largest_lost_region_share"]) for r in qrows if r["arm"] == arm]
         arms[arm]["lost_median_share"] = SC.median(mine_lost) if mine_lost else float("nan")
         arms[arm]["lost_max_share"] = max(mine_lost) if mine_lost else float("nan")
-    twin_med = arms[TWIN]["median_ratio"]
-    twin_ok = STOP.check_twin(twin_med, float(CFG["twin_tolerance"]))
+    # Benefit over the constant (counted and stated, not criteria): rungs used on the judged views against const_best.
+    const_rung_of = {r["view_id"]: _rung_of_row(r, specs) for r in qrows if r["arm"] == CONST}
+    const_psn = {r["view_id"]: float(r["psnr_vs_full"]) for r in qrows if r["arm"] == CONST}
+    benefit: Dict[str, Any] = {}
+    for arm in JUDGED:
+        rows_a = [r for r in qrows if r["arm"] == arm]
+        rungs = [_rung_of_row(r, specs) for r in rows_a]
+        looser = sum(1 for r, k in zip(rows_a, rungs) if k > const_rung_of[r["view_id"]])
+        tighter = sum(1 for r, k in zip(rows_a, rungs) if k < const_rung_of[r["view_id"]])
+        benefit[arm] = {"rung_hist": [rungs.count(k) for k in range(RUNGS)], "distinct_rungs": len(set(rungs)),
+                        "views": len(rows_a), "looser": looser, "equal": len(rows_a) - looser - tighter,
+                        "tighter": tighter,
+                        "arm_ok_const_under": sum(1 for r in rows_a if const_psn[r["view_id"]] < LEVEL_DB
+                                                  and float(r["psnr_vs_full"]) >= LEVEL_DB)}
+    under = sorted(vid for vid, p in const_psn.items() if p < LEVEL_DB)
+    twin_ok = (STOP.check_twin(arms[TWIN]["base_median_ratio"], float(CFG["twin_tolerance"]))
+               and STOP.check_twin(arms[CONST_TWIN]["median_ratio"], float(CFG["twin_tolerance"])))
     truth = _slot_out(ctx, "truth", name)
     entries = int(pol["calibration"]["cache_entries"])
-    return {"scene": name, "judged_views": judged_n, "arms": arms, "gate_rows": gate_rows, "twin_median_ratio": twin_med,
+    return {"scene": name, "judged_views": judged_n, "arms": arms, "gate_rows": gate_rows,
+            "const_rung": int(pol["const_rung"]), "const_level": float(pol["const_level"]),
+            "benefit": benefit, "const_under_floor_views": under,
             "twin_ok": twin_ok, "per_view": {f"{k[0]}|{k[1]}": v for k, v in per_view.items()},
             "screenshots": q["screenshots"], "review_sheet": q["review_sheet"], "policy": pol,
             "policy_bytes": os.path.getsize(pol["policy"]), "cells_bytes": os.path.getsize(truth["cells_json"]),
             "cache_entries": entries, "cache_bytes": entries * CACHE_ENTRY_BYTES,
             "ladder_check": q.get("ladder_check"),
             "power_before": t["power_before"], "power_after": t["power_after"]}
+
+
+def _ratio_stats(rs: Sequence[float]) -> Tuple[float, float, float]:
+    """(median, lower and upper end of the seeded 95 % range) of per-view ratios; NaN when there are none."""
+    if not rs:
+        return float("nan"), float("nan"), float("nan")
+    lo, hi = STOP.split_bootstrap_ci(list(rs), resamples=int(CFG["timing"]["bootstrap_resamples"]),
+                                     seed=int(CFG["timing"]["bootstrap_seed"]),
+                                     alpha=float(CFG["timing"]["bootstrap_alpha"]))
+    return SC.median(rs), lo, hi
+
+
+def _gate_row(name: str, median: float, ci_hi: float, psnrs: Sequence[float]) -> Dict[str, Any]:
+    """One scene's row of the gate (decision 397): the median per-view ratio against const_best and the upper end of
+    its 95 % range both at or below GATE_RATIO_MAX, and every judged view at the floor. NaN is never a pass."""
+    m_ok = math.isfinite(median) and median <= GATE_RATIO_MAX
+    h_ok = math.isfinite(ci_hi) and ci_hi <= GATE_RATIO_MAX
+    return {"unit": name, "median_ratio_vs_const_ok": 1.0 if m_ok else 0.0,
+            "ci_upper_vs_const_ok": 1.0 if h_ok else 0.0,
+            "all_views_at_level": 1.0 if STOP.all_at_level(psnrs, LEVEL_DB) else 0.0}
+
+
+def _rung_of_row(r: Dict[str, str], specs: Dict[str, str]) -> int:
+    """The ladder rung a quality row used: its rung column, or for a fixed-level arm the rung of its level (cells at
+    0.03 is rung 0). -1 when the arm has no ladder level."""
+    rung = int(float(r.get("rung", -1) or -1))
+    if rung >= 0:
+        return rung
+    level = _spec_level(specs[r["arm"]])
+    return LADDER.index(level) if level is not None and level in LADDER else -1
 
 
 def _md_table(header: List[str], rows: List[List[str]]) -> List[str]:
@@ -1279,7 +1362,9 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
         "pins and decode hashes equal winner 220's and idea 219's": bool(source.get("pins_match")) and bool(source.get("decode_equal_219_220")),
         "new views at least 2 degrees from every reference view and between sets": views_ok,
         "reorder check (cell order against file order) at 60 dB or more": reorder_ok,
-        "base_twin: picture equal and time within 1.5 % of base_t03": twin_ok,
+        "base_twin and const_twin: picture equal and time within 1.5 % of their baselines": twin_ok,
+        "const_best at 30 dB or more on every judged view (else no fair constant: INCOMPLETE for the owner)":
+            all(not n["const_under_floor_views"] for n in numbers),
         "oracle_both at rung 0 equal to base_t03 on calib views": parity_ok,
         "Turbo before and after each timed stage": power_ok,
         "every stage ran (renders, parity, counts, C++ against the flat reference)": all(n["judged_views"] > 0 for n in numbers),
@@ -1288,12 +1373,15 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
     deciding_rows = [n["gate_rows"][DECIDING] for n in numbers]
     result = GATE_SPEC.evaluate(deciding_rows)
 
-    # reported_arms.json: the ratio of each arm against the deciding arm, per scene (median over the timed views)
+    # reported_arms.json: the gated baseline is const_best (decision 397); each arm's ratio against it, per scene
+    # (median over the timed views of the scene)
     report_arms: List[Dict[str, Any]] = []
     notes = {
         "full": "reference picture (the engine's stop level 0.0001); time reported",
-        "base_t03": "baseline: winner 220's arm (stop 0.03, no cells)",
-        "base_twin": "control: the baseline again",
+        "base_t03": "reported: winner 220's arm (stop 0.03, no cells); not a criterion",
+        "base_twin": "reported control: winner 220's arm again",
+        "const_best": "GATED baseline: the best constant stop level of the scene (chosen on calib views)",
+        "const_twin": "control: the best constant again",
         "frustum_t03": "reported: cells skipped by the exact box test against the frustum only",
         "cells": "judged: cache mask (model on a miss), stop 0.03",
         "level": "judged: stop level per view from the cache (model on a miss)",
@@ -1305,18 +1393,17 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
         per: Dict[str, float] = {}
         for n in numbers:
             pv = n["per_view"]
-            views_both = [k for k in pv if k.endswith("|" + DECIDING)]
             vals = []
-            for k in views_both:
+            for k in [k for k in pv if k.endswith("|" + CONST)]:
                 vid = k.split("|")[0]
-                a_key, d_key = f"{vid}|{arm}", f"{vid}|{DECIDING}"
-                if a_key in pv and pv[d_key] > 0:
-                    vals.append(pv[a_key] / pv[d_key])
+                a_key, g_key = f"{vid}|{arm}", f"{vid}|{CONST}"
+                if a_key in pv and pv[g_key] > 0:
+                    vals.append(pv[a_key] / pv[g_key])
             per[n["scene"]] = SC.median(vals) if vals else float("nan")
         report_arms.append({"name": arm, "ratio_vs_gated": per, "real_method": arm not in (FULL, "oracle_both"),
                             "winner": None, "note": notes.get(arm, "")})
-    RA.write_reported_arms(ctx.root, gated=DECIDING, arms=report_arms, written_by="flow",
-                           evidence="every arm timed on the same timed views in one run; ratio against the deciding arm "
+    RA.write_reported_arms(ctx.root, gated=CONST, arms=report_arms, written_by="flow",
+                           evidence="every arm timed on the same timed views in one run; ratio against const_best "
                                     "(median over the timed views of each scene)")
 
     # The summary text.
@@ -1325,8 +1412,9 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
     lines.append("")
     for n in numbers:
         g = n["arms"][DECIDING]
-        lines.append(f"- **{n['scene']}**: both is {_pct(g['saving_pct'])} faster than winner 220's arm base_t03 (median "
-                     f"per-view ratio {g['median_ratio']:.4f}, 95 % range {g['ci_lo']:.4f} to {g['ci_hi']:.4f}); "
+        lines.append(f"- **{n['scene']}**: best constant stop {n['const_level']:g} (rung {n['const_rung']}); both is "
+                     f"{_pct(g['saving_pct'])} faster than it (median per-view ratio {g['median_ratio']:.4f}, 95 % range "
+                     f"{g['ci_lo']:.4f} to {g['ci_hi']:.4f}; gate at or below {GATE_RATIO_MAX:g}); "
                      f"{g['counts'][LEVEL_KEY]} of {g['views']} judged views at {LEVEL_DB:g} dB or more (worst {g['worst_db']:.2f} dB)")
     lines.append("")
     lines.append("Validity: " + ", ".join(f"{k} {'yes' if v else ('NO' if v is False else 'not run')}"
@@ -1352,17 +1440,35 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
                          f"{n['policy_bytes'] / 1e6:.2f} MB, cells file {n['cells_bytes'] / 1e6:.2f} MB, cache "
                          f"{n['cache_entries']} entries = {n['cache_bytes'] / 1e6:.2f} MB")
     lines.append("")
+    lines.append("## Benefit over the best constant (counted and stated, not criteria)")
+    lines.append("")
+    lines.append("Best constant per scene: " + "; ".join(f"{n['scene']} stop {n['const_level']:g} (rung {n['const_rung']})"
+                                                       for n in numbers)
+                 + ". Do the scenes need different constants? "
+                 + ("yes" if len({n["const_rung"] for n in numbers}) > 1 else "no") + ".")
+    for n in numbers:
+        for arm in JUDGED:
+            b = n["benefit"][arm]
+            lines.append(f"- {n['scene']} {arm}: rungs used {b['rung_hist']} ({b['distinct_rungs']} distinct); "
+                         f"looser than const_best on {b['looser']} of {b['views']} judged views, equal on {b['equal']}, "
+                         f"tighter on {b['tighter']}; {b['arm_ok_const_under']} views where const_best is under "
+                         f"{LEVEL_DB:g} dB and the arm is at {LEVEL_DB:g} dB or more; const_best under the floor on "
+                         f"{len(n['const_under_floor_views'])} views")
+    lines.append("")
     lines.append("## Arms (per scene)")
     for n in numbers:
         lines.append("")
         lines.append(f"### {n['scene']}")
         body = []
+        specs_n = _specs(n["const_level"])
         for arm in ARM_NAMES:
             a = n["arms"][arm]
-            body.append([arm, SPEC_OF[arm], f"{a['median_ratio']:.4f}", f"{a['ci_lo']:.4f} to {a['ci_hi']:.4f}",
-                         _pct(a["saving_pct"]), f"{a['counts'][LEVEL_KEY]}/{a['views']}", f"{a['worst_db']:.2f}"])
-        lines += _md_table(["arm", "spec", "time ratio vs base_t03", "95 % range", "saving", f"at {LEVEL_DB:g} dB",
-                            "worst view dB"], body)
+            body.append([arm, specs_n[arm], f"{a['median_ratio']:.4f}", f"{a['ci_lo']:.4f} to {a['ci_hi']:.4f}",
+                         f"{a['base_median_ratio']:.4f}", _pct(a["saving_pct"]),
+                         f"{a['counts'][LEVEL_KEY]}/{a['views']}", f"{a['worst_db']:.2f}"])
+        lines += _md_table(["arm", "spec", "time ratio vs const_best", "95 % range", "time ratio vs base_t03", "saving",
+                            f"at {LEVEL_DB:g} dB", "worst view dB"], body)
+        lines.append("")
     lines.append("")
     lines.append("## Time by part (ms per frame and share, decide included; measured, reported)")
     for n in numbers:

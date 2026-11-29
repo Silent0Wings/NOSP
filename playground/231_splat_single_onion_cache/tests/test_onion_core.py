@@ -236,22 +236,43 @@ def test_rung_in_force_and_contrib_rules():
 
 
 def test_gate_row_two_legs():
-    """The two-baseline gate: pass needs all five legs; a fail on one leg is seen on that leg only; const_fair is a
-    note, not a leg."""
-    base = {"median_ratio": 0.9, "ci_hi": 0.95}
-    const = {"median_ratio": 0.97, "ci_hi": 0.99}
-    ok = OC.gate_row_two("truck", base, const, [31.0, 32.0], [31.0, 30.6], 30.0)
+    """The gate of decision 397: three legs against const_best (the median and the upper end at or below 1.015, every
+    judged view at 30 dB); the ratio against base_t03 is reported with no leg; const_fair is a note, not a leg."""
+    base = {"median_ratio": 1.02, "ci_hi": 1.05}
+    const = {"median_ratio": 1.0, "ci_hi": 1.015}
+    ok = OC.gate_row_two("truck", base, const, [31.0, 32.0], [31.0, 30.6], 30.0, 1.015)
     assert ok["pass"] == 1.0 and ok["const_fair"] == 1.0 and ok["const_views"] == 2
-    base_fail = OC.gate_row_two("truck", {"median_ratio": 1.02, "ci_hi": 0.95}, const, [31.0], [31.0], 30.0)
-    assert base_fail["pass"] == 0.0 and base_fail["median_ratio_below_1"] == 0.0
-    assert base_fail["median_ratio_vs_const_below_1"] == 1.0 and base_fail["ci_upper_vs_const_below_1"] == 1.0
-    const_fail = OC.gate_row_two("truck", base, {"median_ratio": 0.97, "ci_hi": 1.01}, [31.0], [31.0], 30.0)
-    assert const_fail["pass"] == 0.0 and const_fail["ci_upper_vs_const_below_1"] == 0.0
-    assert const_fail["ci_upper_below_1"] == 1.0
-    under = OC.gate_row_two("truck", base, const, [31.0], [29.9, 31.0], 30.0)
+    assert ok["median_ratio"] == 1.02 and ok["median_ratio_vs_const_at_most_limit"] == 1.0
+    assert ok["ci_upper_vs_const_at_most_limit"] == 1.0
+    slow = OC.gate_row_two("truck", base, {"median_ratio": 1.0151, "ci_hi": 1.0}, [31.0], [31.0], 30.0, 1.015)
+    assert slow["pass"] == 0.0 and slow["median_ratio_vs_const_at_most_limit"] == 0.0
+    assert slow["ci_upper_vs_const_at_most_limit"] == 1.0
+    upper = OC.gate_row_two("truck", base, {"median_ratio": 1.0, "ci_hi": 1.016}, [31.0], [31.0], 30.0, 1.015)
+    assert upper["pass"] == 0.0 and upper["ci_upper_vs_const_at_most_limit"] == 0.0
+    base_slow = OC.gate_row_two("truck", {"median_ratio": 3.0, "ci_hi": 3.0}, const, [31.0], [31.0], 30.0, 1.015)
+    assert base_slow["pass"] == 1.0 and base_slow["median_ratio"] == 3.0
+    under = OC.gate_row_two("truck", base, const, [31.0], [29.9, 31.0], 30.0, 1.015)
     assert under["const_fair"] == 0.0 and under["const_views_at_level"] == 1 and under["pass"] == 1.0
-    low_view = OC.gate_row_two("truck", base, const, [29.0], [31.0], 30.0)
+    low_view = OC.gate_row_two("truck", base, const, [29.0], [31.0], 30.0, 1.015)
     assert low_view["all_views_at_level"] == 0.0 and low_view["pass"] == 0.0
+    nan_row = OC.gate_row_two("truck", base, {"median_ratio": float("nan"), "ci_hi": 1.0}, [31.0], [31.0], 30.0, 1.015)
+    assert nan_row["pass"] == 0.0
+
+
+def test_pick_const_best():
+    """The best constant (decision 397): the largest rung at which every calib view holds 30.5 dB; a NaN fails; rung 0
+    failing is an error."""
+    assert OC.pick_const_best(np.full((3, 8), 31.0), 30.5) == 7
+    assert OC.pick_const_best(np.array([[31.0, 31.0, 31.0, 31.0], [32.0, 31.0, 31.0, 30.6]]), 30.5) == 3
+    one_low = np.array([[31.0] * 8, [31.0, 31.0, 31.0, 30.0, 29.0, 28.0, 27.0, 26.0]])
+    assert OC.pick_const_best(one_low, 30.5) == 2
+    assert OC.pick_const_best(np.array([[31.0, 31.0], [31.0, float("nan")]]), 30.5) == 0
+    try:
+        OC.pick_const_best(np.array([[30.0, 31.0]]), 30.5)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("a table with rung 0 under the bar was accepted")
 
 
 def test_ladder_policy_round_trip():

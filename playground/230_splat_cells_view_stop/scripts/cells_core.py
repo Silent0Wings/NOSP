@@ -293,6 +293,19 @@ def pick_tau(scores: Any, need: Any, in_frustum: Any, grid: Sequence[float]) -> 
     return 0.01, False
 
 
+def pick_const_best(psnr_table: Any, calib_db: float) -> int:
+    """The best constant rung of a scene (decision 397): the LARGEST rung r at which every calibration view has PSNR
+    >= calib_db. psnr_table is (calib views, rungs). A NaN counts as failing. Rung 0 failing on any view raises
+    ValueError: the constant is not fair there, and the flow stops INCOMPLETE."""
+    p = np.asarray(psnr_table, dtype=np.float64)
+    if p.ndim != 2 or p.shape[0] == 0 or p.shape[1] == 0:
+        raise ValueError("psnr_table must be (calib views, rungs) with at least one view and one rung")
+    ok = np.all(p >= float(calib_db), axis=0)  # a NaN compares False: it fails
+    if not bool(ok[0]):
+        raise ValueError("rung 0 (the stop guard level) is under the calibration bar on a calib view")
+    return int(np.nonzero(ok)[0].max())
+
+
 def pick_mask_family(rf: Dict[str, Any], gbt: Dict[str, Any]) -> str:
     """'rf_union' or 'gbt_cell' (2.5). Each dict holds 'clean', 'kept_share' (mean kept splat share), 'pre_blend_ms'
     (the scene's measured pre-blend time, from the truth log) and 'infer_ms' (the measured inference). Cost =
