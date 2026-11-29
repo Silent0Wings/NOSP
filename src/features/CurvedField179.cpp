@@ -1070,7 +1070,7 @@ bool CurvedField179::Load(const CurvedInputs183& in, std::string& error, const P
 
         // The views of the timed run (required: the path of the feature comes from them).
         if (progress) progress("views " + in.name, 0.2f);
-        const std::string viewsPath = render::ResolveAssetPath(dataroot::ResolveIdeaPath("183", in.viewsRel));
+        const std::string viewsPath = render::ResolveAssetPath(dataroot::ResolveIdeaPath(in.idea, in.viewsRel));
         if (viewsPath.empty()) throw std::runtime_error("held views missing: " + in.viewsRel + " (idea 183's recorded run)");
         s.views = ReadHeldViews(viewsPath);
 
@@ -1081,7 +1081,7 @@ bool CurvedField179::Load(const CurvedInputs183& in, std::string& error, const P
             s.LoadSine(in, cm);
         } else {
             if (progress) progress("atlas " + in.name, 0.4f);
-            const std::string atlasPath = render::ResolveAssetPath(dataroot::ResolveIdeaPath("183", in.atlasRel));
+            const std::string atlasPath = render::ResolveAssetPath(dataroot::ResolveIdeaPath(in.idea, in.atlasRel));
             if (atlasPath.empty()) {
                 s.whyNotField = "no atlas file (" + in.atlasRel + "): the whole mesh is drawn";
             } else {
@@ -1108,7 +1108,7 @@ bool CurvedField179::Load(const CurvedInputs183& in, std::string& error, const P
 
         // The widened stored mask (the same frame and units checks).
         if (progress) progress("widened mask " + in.name, 0.5f);
-        const std::string maskPath = render::ResolveAssetPath(dataroot::ResolveIdeaPath("183", in.maskRel));
+        const std::string maskPath = render::ResolveAssetPath(dataroot::ResolveIdeaPath(in.idea, in.maskRel));
         if (maskPath.empty()) {
             s.whyNotMask = "no widened mask file (" + in.maskRel + "): the whole mesh is drawn";
         } else {
@@ -1125,7 +1125,7 @@ bool CurvedField179::Load(const CurvedInputs183& in, std::string& error, const P
                 // A session's plain mask is widened here to the k of its equal.json; a missing or null k keeps the plain mask.
                 if (!in.equalRel.empty()) {
                     try {
-                        const std::string eqPath = render::ResolveAssetPath(dataroot::ResolveIdeaPath("183", in.equalRel));
+                        const std::string eqPath = render::ResolveAssetPath(dataroot::ResolveIdeaPath(in.idea, in.equalRel));
                         if (eqPath.empty()) throw std::runtime_error("no equal.json (" + in.equalRel + ")");
                         const int want = ReadWidenedK(eqPath);
                         if (want < 0) throw std::runtime_error("equal.json has no k that reaches the field's wrong pixels");
