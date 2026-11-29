@@ -38,6 +38,7 @@ MANIFEST = "MANIFEST.sha256"
 SKIPPED = "SKIPPED.sha256"
 DEPENDENCIES = "DEPENDENCIES.sha256"
 AT_REST = "AT_REST.md"
+DEPENDENCY_SKIPS: List[str] = []  # dependency files left out of the hashes by the last dependency_lines call
 SOURCE_SUFFIXES = {".py", ".cpp", ".hpp", ".h", ".cc", ".cmake", ".json", ".yaml", ".yml", ".ini", ".cfg", ".toml",
                    ".md", ".bat", ".sh", ".ps1"}
 OUTPUT_NAMES = {"_output", "outputs", "output", "results"}
@@ -85,6 +86,7 @@ def dependency_lines(repo: Path, depends_on: List[str]) -> List[str]:
     playground folder is recorded as before under "Runs with" and is not hashed (a note is printed): older records
     use names of folders that were renamed since."""
     rows = []
+    DEPENDENCY_SKIPS.clear()
     for dep in depends_on:
         folder = repo / "playground" / dep
         if not folder.is_dir():
@@ -95,6 +97,7 @@ def dependency_lines(repo: Path, depends_on: List[str]) -> List[str]:
             if not p.is_file() or SKIP_NAMES.intersection(rel.parts) or OUTPUT_NAMES.intersection(rel.parts):
                 continue
             if p.suffix not in SOURCE_SUFFIXES or p.stat().st_size > MAX_HASHED_BYTES:
+                DEPENDENCY_SKIPS.append(f"playground/{dep}/{rel.as_posix()}")
                 continue
             rows.append((f"playground/{dep}/{rel.as_posix()}", sha256_of(p)))
     return [f"{digest}  {path}" for path, digest in sorted(rows)]
@@ -178,7 +181,7 @@ def graduate(repo: Path, idea: str, evidence: str, confirms: Optional[str] = Non
         *relation,
         f"- **Evidence:** {evidence}",
         f"- **Runs with:** {depends} (tools or outputs this idea reads; they stay in playground/)",
-        *([f"- **Dependencies hashed:** {len(dep_lines)} files in {DEPENDENCIES}"] if dep_lines is not None else []),
+        *([f"- **Dependencies hashed:** {len(dep_lines)} files in {DEPENDENCIES}; {len(DEPENDENCY_SKIPS)} left out (not source, or over 5 MB)"] if dep_lines is not None else []),
         "",
         f"**Gate:** {verdict.get('gate')}", "",
         f"**Detail:** {verdict.get('detail')}", "",

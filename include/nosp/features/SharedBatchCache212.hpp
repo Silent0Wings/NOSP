@@ -96,6 +96,7 @@ public:
         std::string poolKey;                     ///< the mesh's entry in idea 166's scene manifest (rig centre, unit radius, sha256)
         std::string networkPath;                 ///< the mesh's X149NET1 network, repo-relative
         std::string networkSha256;               ///< the network's sha256 pin
+        std::size_t storeBytes = kStoreBytes;    ///< the byte budget of this set's answer store (a mixed scene shares one budget)
     };
     /// Uploads one set of copies of one mesh, with the same checks, GPU setup and counters as Load. Needs a window and
     /// render::gl::Load. False with \p error naming the first bad input (a missing file is named by its path).
@@ -181,6 +182,7 @@ private:
         std::string networkSha256;               ///< the network's pin (empty for a session: read from the manifest)
         std::string networkNote;                 ///< text after the network's name in its missing-file error
         bool session = false;                    ///< a session's network: its path and pin come from the session
+        std::size_t storeBytes = kStoreBytes;    ///< the byte budget of the answer store (Load always uses kStoreBytes)
     };
     /// The body shared by Load and LoadCopySet: reads the mesh, its manifest entry and its network, uploads the GPU
     /// buffers and sets up the store. Throws std::runtime_error with the first bad input.

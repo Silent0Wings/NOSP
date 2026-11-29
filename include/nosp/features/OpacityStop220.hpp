@@ -123,9 +123,7 @@ private:
     std::size_t maxTileKeys_ = 0;
 
     // Per-frame scratch, sized in Load and reused (never resized in RenderView).
-    std::vector<float> maxContribution_;     ///< per splat: the largest alpha * T it gave a pixel (kept as the tool keeps it)
     std::vector<std::uint32_t> survivors_;   ///< splat ids that passed the frustum and near tests
-    std::vector<float> survivorZNear_;       ///< their SplatViewZNear values (kept as the tool keeps them)
     std::vector<std::uint32_t> projId_;      ///< per projected splat: its id
     std::vector<float> projU_;               ///< per projected splat: screen x
     std::vector<float> projV_;               ///< per projected splat: screen y

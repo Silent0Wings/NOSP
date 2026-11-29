@@ -206,6 +206,10 @@ public:
     void LiveRows(std::vector<std::string>& rows) const override {
         const CurvedField179* m = Mesh();
         if (m == nullptr || mode_ == CurvedArm183::Whole) return;
+        if (!m->Usable(mode_)) {
+            rows.push_back("this mode is not available: " + m->WhyNot(mode_));
+            return;
+        }
         rows.push_back("rescorings: " + std::to_string(m->Rescorings(mode_)) + " of " + std::to_string(m->Frames(mode_)) +
                        " frames; frames drawn whole (outside the trained range): " + std::to_string(m->Fallbacks(mode_)));
         // No counted triangles yet (the first frames after load, or after N or M): the share would read 100 %.
