@@ -76,6 +76,11 @@ constexpr IdeaOption kIdeas[] = {
     { "183", "183 Curved occlusion field (one mesh)", "A curved field that skips the parts of one large statue the camera cannot see. Trained on the GPU, about 1 to 3 minutes.", true },
     { "212", "212 Batched shared cache (scene)", "Copies of one mesh share one hidden-part cache; the misses of a frame are answered by one GPU call. Trains on the GPU.", true },
     { "205", "205 Growth rule (tree update)", "Keeps a tree of moving boxes up to date with no network, under a 5 % quality limit. Prepares the tree and motion, then replays on the CPU.", true },
+    // Added 2026-11-29, greyed: their session scripts exist (tools/sessions_sandbox/ideas/x222.py, x223.py, x220.py) but have
+    // never been run, and features 222, 223 and 220 read only the recorded files so far (no session reader yet).
+    { "222", "222 Small sine field (one statue)", "Not available yet: the session script is written but not run, and the feature reads only the recorded statues. Its recorded run is under Winners.", false },
+    { "223", "223 Shadow rays with the learned surface", "Not available yet: the session script is written but not run, and the feature reads only the recorded statues. Its recorded run is under Winners.", false },
+    { "220", "220 Opacity stop (splat scenes)", "Not available yet: nothing is trained for it (the stop level is a setting). Its recorded scenes run under Winners.", false },
 };
 
 /// The finished idea a follow-up reuses (160 and 165 the 149 network, 62 the 56 classifier, 81 the 75 pick); empty for the rest.
