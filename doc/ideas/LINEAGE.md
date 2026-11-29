@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 219 ideas, 51 roots, 202 variant edges, 136 builds-on edges.
+Counts: 220 ideas, 51 roots, 203 variant edges, 139 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -273,6 +273,7 @@ graph LR
   n223["223 shadow rays small statues"]:::pass
   n224["224 drift picker guarded"]:::pass
   n225["225 drift picker confirm"]:::fail
+  n226["226 drift picker keep better"]:::notrun
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -475,6 +476,7 @@ graph LR
   n216 --> n223
   n217 --> n224
   n224 --> n225
+  n217 --> n226
 ```
 
 ## Nodes
@@ -691,7 +693,7 @@ graph LR
 | 214 growth rule longer motion | culling | PASS | 205 | - | A measurement: winner 205's growth rule against the engine rule and never rebuilding on longer motion (400 frames; drift that never returns, and cycles of growing amplitude). Winner 205 was timed on 32-frame motion that returns to its start. |
 | 215 constant splat cutoff timed | culling | PASS | 202 | 219 | A timed run of the splat pass with a plain constant depth cutoff against the full sort, on the CPU reference renderer. Idea 202's rerun showed that at loose quality levels a constant cutoff removes more sort keys than any learned arm (37.5 % at 90 % of views at 30 dB). |
 | 216 shadow ray surface timed | culling | FAIL | 183 | 223 | Any-hit shadow rays that use winner 183's learned surface from the light's side, timed on the GPU against plain shadow rays, with a shadow map as an extra arm. Idea 197's recount found the learned surface skips 12.7 to 19.2 % of shadow-ray tests with point lights (a count). |
-| 217 drift node picker | culling | FAIL | 205 | 221, 224 | A learned per-node rebuild picker for drifting motion, against winner 205's growth rule and a plain threshold retuned for drift. Idea 203's recount found room for a perfect picker on long drifting motion. |
+| 217 drift node picker | culling | FAIL | 205 | 221, 224, 226 | A learned per-node rebuild picker for drifting motion, against winner 205's growth rule and a plain threshold retuned for drift. Idea 203's recount found room for a perfect picker on long drifting motion. |
 | 218 sine field timed | culling | FAIL | 204, 183 | - | Idea 204's sine field as a timed variant of winner 183's curved occlusion surface, with a fair wrong-pixel match on fresh views. Idea 204's count read GO but its match slipped on held views and its GPU times were erratic. |
 | 219 constant splat cutoff real scenes | culling | FAIL | 215 | 220 | Idea 215's constant splat cutoff timed on four real captured scenes (0.9 to 3.1 million splats), with a reader for their .ksplat files. Idea 215 passed on one small object, and its worst views lost a visible far part. |
 | 220 opacity stop real scenes | culling | PASS | 219 | - | The opacity stop timed on four real captured scenes: a pixel stops blending once it is 97 % opaque, no depth cut. Idea 219's depth cut failed on real scenes, but its reported guard arm, which only stops a pixel once it is 97 % opaque, was 26 to 32 % faster at 37 dB or more. |
@@ -700,6 +702,7 @@ graph LR
 | 223 shadow rays small statues | culling | PASS | 216 | - | Shadow rays with the learned surface on statues up to about 1.1 million triangles, the size limit stated before the run. Idea 216 timed any-hit shadow rays that skip the tree walk where winner 183's learned surface says a point cannot be in shadow. |
 | 224 drift picker guarded | culling | PASS | 217 | 225 | The drift node picker with a safety net: every subtree rebuild is checked and a poor one is rebuilt again a few frames later. Ideas 217 and 221 were 8 to 11 % faster than the growth rule under drift with an equal or better tree at the median, but each failed on one mesh whose tree ended 5 to 8 % worse. |
 | 225 drift picker confirm | culling | FAIL | 224 | - | Confirmation of idea 224 (the drift picker with a rebuild check and retry) on three more fresh mesh draws, with and without the net. Idea 224 passed its four legs (6.2 % faster than the growth rule, the tree inside the limits), but the same picker without the net had the same tree on those meshes and was faster, and the picker had broken the worst-mesh limit on two earlier draws. |
+| 226 drift picker keep better | culling | not run | 217 | - | The drift node picker that keeps the old subtree when a rebuild comes out worse: the new subtree is built, its cost compared, and the old one put back if it was better. Five mesh draws (ideas 217, 221, 224, 225) showed the drift picker 5 to 11 % faster than the growth rule with an equal or better tree at the median, and on three of the five one mesh ending 5 to 17 % worse, because a rebuild on an unlucky frame builds a far w… |
 
 ## Failures by class
 
