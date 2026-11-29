@@ -1,13 +1,13 @@
 {
   "key": {
-    "fingerprint": "66d998f59af547e6",
+    "fingerprint": "275da76f9c97ea90",
     "tools": {
       "nosp_swap_scheduler.exe": "4c41df8ec5741c151d92e8f244e3c883942d2db63e15140a9976db5fc6753dc1",
-      "nosp_x178_swap_cost.exe": "a6e99c1c5a47d0e646f5e04bb2de602a78267ada2bda0a101ccb9b9dac48a737"
+      "nosp_x178_swap_cost.exe": "069e6487265551678b3cd72d3a2dbd565c46ed04524001440bf9807c90642900"
     },
     "cell": "bunny_great_circle_n16_a0.75",
-    "loads": "70fd0f42b22e8f5008eea80d10e7a5254308a571019f080702674dbae43d3763",
-    "rate": 80128.75010935508,
+    "loads": "c6b4a201f032186b13c978d998a08b2fbd4fb2665e5139a68c82e46db53b21bc",
+    "rate": 105676.29841109185,
     "heldout": 4
   },
   "outputs": {
@@ -15,10 +15,10 @@
     "free_dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\free\\schedule_lambda0.nospsws",
     "free_dump": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\free\\runs.csv",
     "free_gain_vs_whole_pct": -10.941795497659768,
-    "measured_dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\measured\\schedule_lambda0.180544.nospsws",
+    "measured_dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\measured\\schedule_lambda0.17576.nospsws",
     "measured_dump": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\measured\\runs.csv",
-    "lambda_unit_cost_per_ms": 443817.8461538462,
-    "lambda_multiplier": 0.18054422733055003,
+    "lambda_unit_cost_per_ms": 601253.8557732389,
+    "lambda_multiplier": 0.175759868142862,
     "gate1": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\gate1.json",
     "gate1_exit": 4
   }

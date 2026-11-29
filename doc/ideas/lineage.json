@@ -8,9 +8,9 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 222,
+  "ideas": 223,
   "roots": 51,
-  "variant_edges": 205,
+  "variant_edges": 206,
   "builds_on_edges": 146
  },
  "roots": [
@@ -3741,7 +3741,8 @@
     "build-169-one-fixed-sun"
    ],
    "children": [
-    "175_scene_combined"
+    "175_scene_combined",
+    "229_scene_shadow_fair_baseline"
    ]
   },
   {
@@ -5047,6 +5048,26 @@
    ],
    "backlog": [
     "idea-209-fixes"
+   ],
+   "children": []
+  },
+  {
+   "id": "229_scene_shadow_fair_baseline",
+   "number": 229,
+   "family": "culling",
+   "summary": "Winner 169's shadow tables timed against a per-group baseline that draws each object with one multi-draw. Winner 169's table arm draws each object with one indirect multi-draw, while its tuned per-group baseline issued one draw call per run of kept groups, so part of the recorded lead can be draw-call overhead of the baseline.",
+   "parent": "169_scene_shadow_tables",
+   "parent_source": "one_line",
+   "parents": [
+    "169_scene_shadow_tables"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_229_scene_shadow_fair_baseline.md"
+   ],
+   "backlog": [
+    "fair-retime-169"
    ],
    "children": []
   }
@@ -6806,6 +6827,11 @@
    "from": "213_batched_cache_mixed_scenes",
    "to": "228_many_copies_summary_fixes",
    "kind": "builds_on"
+  },
+  {
+   "from": "169_scene_shadow_tables",
+   "to": "229_scene_shadow_fair_baseline",
+   "kind": "variant"
   }
  ],
  "fail_class_counts": {

@@ -81,12 +81,12 @@
   "subcommand": "build",
   "threads": 16,
   "timings_s": {
-    "bucket": 1.8638135,
-    "cost_matrix": 0.1625038,
-    "rays": 0.0323472,
-    "save": 0.0027927,
-    "segmentation": 0.0002574,
-    "total": 2.0650338
+    "bucket": 1.6871291,
+    "cost_matrix": 0.1477827,
+    "rays": 0.0253762,
+    "save": 0.0027801,
+    "segmentation": 0.0001853,
+    "total": 1.8660559
   },
   "tool": "nosp_swap_scheduler"
 }

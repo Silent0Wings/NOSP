@@ -261,6 +261,7 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [226_drift_picker_keep_better](#226_drift_picker_keep_better): The drift node picker that keeps the old subtree when a rebuild comes out worse: the new subtree is built, its cost compared, and the old one put back if it was better.
 - [227_keep_better_known_bad](#227_keep_better_known_bad): Idea 226's keep-better rule replayed, untimed, on the draws where the drift picker broke the tree limit.
 - [228_many_copies_summary_fixes](#228_many_copies_summary_fixes): Idea 209's recorded rows re-scored, untimed, to print the per-path win counts its summary got wrong.
+- [229_scene_shadow_fair_baseline](#229_scene_shadow_fair_baseline): Winner 169's shadow tables timed against a per-group baseline that draws each object with one multi-draw.
 
 ## Ideas
 
@@ -9593,7 +9594,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\177_axis_split_near
 - **Verdict:** not run (lineage.json, from the full run). Family: Paths and scene-start buckets.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\178_path_swap_recheck\`
-- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-25T05:39:19+00:00
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-29T13:50:42+00:00
 - **Last full run:** not recorded
 - **Time (from run_all.bat's header):** not recorded
 
@@ -12275,3 +12276,59 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\228_many_copies_sum
 - other ideas named in its code (may be a comment): `209_many_copies_shared_cache_timed`, `211_shared_cache_non_blocking_batch`, `212_batched_cache_mean_frame`, `213_batched_cache_mixed_scenes`
 
 **Outputs:** `playground\_output\228_many_copies_summary_fixes\quick\` (smoke run) and `playground\_output\228_many_copies_summary_fixes\full\` (the verdict); numbered stage folders: `01_source`, `02_rescore`, `03_consistency`, `04_summary`; each mode also has `verdict.json` and `state.json`
+
+## 229_scene_shadow_fair_baseline
+
+**Winner 169's shadow tables timed against a per-group baseline that draws each object with one multi-draw.**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\229_scene_shadow_fair_baseline\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-29T14:20:42+00:00
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem this idea's own C++ tool (builds into build-variants, not into build\bin)
+playground\229_scene_shadow_fair_baseline\cpp\build_tool.bat
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\229_scene_shadow_fair_baseline\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\229_scene_shadow_fair_baseline\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\229_scene_shadow_fair_baseline\run_all.bat
+rem timed idea: the measured wrapper (hardware preflight, CPU load record)
+playground\run_measured.bat playground\229_scene_shadow_fair_baseline --quick
+playground\run_measured.bat playground\229_scene_shadow_fair_baseline
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\229_scene_shadow_fair_baseline\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\229_scene_shadow_fair_baseline -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [source_stage]: the pins; the scene sizes; idea 169's scene, path and mesh-table texts (read); the seeded suns
+2. `tables` [tables_stage]: the nine sun tables of idea 169: pinned and checked, never refilled
+3. `tool` [tool_stage]: the native tool at its pin; selfcheck, shadow order, mixed check, group hash, shadow pixels, fill check
+4. `estimate` [estimate_stage]: the plan of every run and the full-run minutes from the quick run's measured rates
+5. `timing` [timing_stage]: per run: the tool's scene mode (five arms, shuffled rounds, GPU timer queries) (timed: use run_measured)
+6. `score` [score_stage]: per-size gate cells, the A/A control, reported ratios, conditional cells, time by part
+7. `summary` [summary_stage]: gate_summary.md, reported_arms.json, breakdown.json and the GateSpec decision
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
+
+**Inputs:**
+- configs: `playground\229_scene_shadow_fair_baseline\configs\meshes_sun_tables.txt`, `playground\229_scene_shadow_fair_baseline\configs\scene_shadow_fair.json`
+- other ideas named in its code (may be a comment): `95_occlusion_mesh_size_tiers`, `101_occlusion_query_skip`, `166_real_scene_harness`, `169_scene_shadow_tables`
+
+**Outputs:** `playground\_output\229_scene_shadow_fair_baseline\quick\` (smoke run) and `playground\_output\229_scene_shadow_fair_baseline\full\` (the verdict); numbered stage folders: `01_source`, `02_tables`, `03_tool`, `04_estimate`, `05_timing`, `06_score`, `07_summary`; each mode also has `verdict.json` and `state.json`

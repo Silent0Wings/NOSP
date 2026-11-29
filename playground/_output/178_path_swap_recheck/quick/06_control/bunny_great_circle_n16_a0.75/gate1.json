@@ -38,37 +38,37 @@
       "sum_whole_path_J": 7477160.4
     },
     {
-      "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\measured\\schedule_lambda0.180544.nospsws",
-      "gain_greedy_vs_best_single": 0.20092768384839477,
-      "gain_lookup_vs_best_single": 0.25192387024424967,
-      "gain_vs_best_single": 0.25192387024424967,
-      "gain_vs_whole_path": -0.08438555823517713,
-      "lambda": 80128.75010935508,
-      "lambda_multiplier": 0.180544,
+      "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\measured\\schedule_lambda0.17576.nospsws",
+      "gain_greedy_vs_best_single": 0.20148742577944,
+      "gain_lookup_vs_best_single": 0.2524836121752947,
+      "gain_vs_best_single": 0.2524836121752947,
+      "gain_vs_whole_path": -0.08357417548652268,
+      "lambda": 105676.29841109185,
+      "lambda_multiplier": 0.17576,
       "pass": false,
       "regime": "R1HalfFrameTest",
       "runs": 1,
       "sum_best_single_J": 2200752.8000000003,
-      "sum_greedy_J": 1758560.6371731306,
-      "sum_lookup_J": 1646330.637173131,
-      "sum_oracle_J": 1646330.637173131,
+      "sum_greedy_J": 1757328.7835511055,
+      "sum_lookup_J": 1645098.7835511062,
+      "sum_oracle_J": 1645098.7835511062,
       "sum_whole_path_J": 1518215.2
     },
     {
-      "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\measured\\schedule_lambda0.180544.nospsws",
-      "gain_greedy_vs_best_single": 0.07954732777651652,
-      "gain_lookup_vs_best_single": 0.09479686946556742,
-      "gain_vs_best_single": 0.10656409523345689,
-      "gain_vs_whole_path": -0.16421681294250923,
-      "lambda": 80128.75010935508,
-      "lambda_multiplier": 0.180544,
+      "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\measured\\schedule_lambda0.17576.nospsws",
+      "gain_greedy_vs_best_single": 0.08006966601393073,
+      "gain_lookup_vs_best_single": 0.09530259156675291,
+      "gain_vs_best_single": 0.10672898172637202,
+      "gain_vs_whole_path": -0.1640019529550667,
+      "lambda": 105676.29841109185,
+      "lambda_multiplier": 0.17576,
       "pass": false,
       "regime": "R2Test",
       "runs": 4,
       "sum_best_single_J": 9743324.400000002,
-      "sum_greedy_J": 8968268.980320271,
-      "sum_lookup_J": 8819687.748692524,
-      "sum_oracle_J": 8705035.850747937,
+      "sum_greedy_J": 8963179.66942662,
+      "sum_lookup_J": 8814760.334204424,
+      "sum_oracle_J": 8703429.308158288,
       "sum_whole_path_J": 7477160.4
     }
   ],
@@ -81,28 +81,28 @@
   "skipped_runs": {
     "R1HalfFrameTest": {
       "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\free\\schedule_lambda0.nospsws": 0,
-      "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\measured\\schedule_lambda0.180544.nospsws": 0
+      "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\measured\\schedule_lambda0.17576.nospsws": 0
     },
     "R1NominalTrain": {
       "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\free\\schedule_lambda0.nospsws": 0,
-      "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\measured\\schedule_lambda0.180544.nospsws": 0
+      "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\measured\\schedule_lambda0.17576.nospsws": 0
     },
     "R2Test": {
       "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\free\\schedule_lambda0.nospsws": 0,
-      "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\measured\\schedule_lambda0.180544.nospsws": 0
+      "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\measured\\schedule_lambda0.17576.nospsws": 0
     },
     "R2Train": {
       "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\free\\schedule_lambda0.nospsws": 0,
-      "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\measured\\schedule_lambda0.180544.nospsws": 0
+      "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\measured\\schedule_lambda0.17576.nospsws": 0
     },
     "R2Val": {
       "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\free\\schedule_lambda0.nospsws": 0,
-      "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\measured\\schedule_lambda0.180544.nospsws": 0
+      "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\measured\\schedule_lambda0.17576.nospsws": 0
     }
   },
   "skipped_runs_source": {
     "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\free\\schedule_lambda0.nospsws": "label_summary",
-    "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\measured\\schedule_lambda0.180544.nospsws": "label_summary"
+    "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\measured\\schedule_lambda0.17576.nospsws": "label_summary"
   },
   "threshold": 0.01,
   "verdict": "NOTHING TO LEARN"

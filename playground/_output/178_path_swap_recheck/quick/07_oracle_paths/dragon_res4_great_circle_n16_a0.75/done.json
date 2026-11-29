@@ -1,13 +1,13 @@
 {
   "key": {
-    "fingerprint": "66d998f59af547e6",
+    "fingerprint": "275da76f9c97ea90",
     "tools": {
       "nosp_swap_scheduler.exe": "4c41df8ec5741c151d92e8f244e3c883942d2db63e15140a9976db5fc6753dc1",
-      "nosp_x178_swap_cost.exe": "a6e99c1c5a47d0e646f5e04bb2de602a78267ada2bda0a101ccb9b9dac48a737"
+      "nosp_x178_swap_cost.exe": "069e6487265551678b3cd72d3a2dbd565c46ed04524001440bf9807c90642900"
     },
     "cell": "dragon_res4_great_circle_n16_a0.75",
-    "loads": "f7ea128cd575492cdcd0c9b3d4833a3ccaf802f7685b8fe4568728120f8e73fc",
-    "rate": 78805.69173601193,
+    "loads": "dbc986ccdcbff54742ca5e5f535d29995475ef811c1121a1910b53990b6d8622",
+    "rate": 104238.36926580814,
     "heldout": 4
   },
   "outputs": {
@@ -15,10 +15,10 @@
     "free_dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\07_oracle_paths\\dragon_res4_great_circle_n16_a0.75\\free\\schedule_lambda0.nospsws",
     "free_dump": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\07_oracle_paths\\dragon_res4_great_circle_n16_a0.75\\free\\runs.csv",
     "free_gain_vs_whole_pct": -16.902281247261854,
-    "measured_dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\07_oracle_paths\\dragon_res4_great_circle_n16_a0.75\\measured\\schedule_lambda0.296752.nospsws",
+    "measured_dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\07_oracle_paths\\dragon_res4_great_circle_n16_a0.75\\measured\\schedule_lambda0.290054.nospsws",
     "measured_dump": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\07_oracle_paths\\dragon_res4_great_circle_n16_a0.75\\measured\\runs.csv",
-    "lambda_unit_cost_per_ms": 265560.5461731944,
-    "lambda_multiplier": 0.2967522580881276,
+    "lambda_unit_cost_per_ms": 359375.1519572089,
+    "lambda_multiplier": 0.29005447009374735,
     "gate1": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\07_oracle_paths\\dragon_res4_great_circle_n16_a0.75\\gate1.json",
     "gate1_exit": 0
   }

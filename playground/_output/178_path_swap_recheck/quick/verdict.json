@@ -6,34 +6,38 @@
   "passed": null,
   "total": null,
   "key_metrics": {
-    "cost_units_per_ms_bunny": 80128.75,
-    "fit_error_pct_bunny": 14.367,
-    "repeat_spread_pct_bunny": 0.705,
-    "traced_free_swap_bound_pct_bunny": 4.358,
-    "cost_units_per_ms_dragon_res4": 78805.692,
-    "fit_error_pct_dragon_res4": 13.535,
-    "repeat_spread_pct_dragon_res4": 1.191,
-    "traced_free_swap_bound_pct_dragon_res4": 5.417,
+    "cost_units_per_ms_bunny": 105676.298,
+    "fit_error_pct_bunny": 16.653,
+    "repeat_spread_pct_bunny": 3.071,
+    "affine_fit_error_pct_bunny": 5.439,
+    "ms_saved_converted_over_traced_bunny": 1.565,
+    "traced_free_swap_bound_pct_bunny": 4.111,
+    "cost_units_per_ms_dragon_res4": 104238.369,
+    "fit_error_pct_dragon_res4": 14.903,
+    "repeat_spread_pct_dragon_res4": 1.006,
+    "affine_fit_error_pct_dragon_res4": 8.067,
+    "ms_saved_converted_over_traced_dragon_res4": 1.382,
+    "traced_free_swap_bound_pct_dragon_res4": 5.234,
     "control_free_gain_same_path_pct": -0.0827,
     "control_free_gain_perturbed_pct": -10.9418,
     "decision_code": 1.0,
     "cells": 1.0,
     "max_free_gain_vs_whole_pct": -16.9023,
-    "max_measured_gain_vs_whole_pct": -22.3247,
+    "max_measured_gain_vs_whole_pct": -22.238,
     "open_cells": 0.0
   },
   "mode": "quick",
   "dataset": null,
   "report": null,
   "detail": "quick run: wiring only, never a result (the numbers above are not a decision)",
-  "finished_utc": "2026-11-25T05:39:19+00:00",
+  "finished_utc": "2026-11-29T13:50:42+00:00",
   "provenance": {
-    "flow_sha256": "229712337c9f30469b105b478638c85ea548127ded1145929fe25e342bbd2489",
-    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "flow_sha256": "59cf5cfc536a7719d34671b5ca942ac468a59bf6d715002207bdacbabab0e2d4",
+    "shared_sha256": "2bc8179a20c47f33f25702f998e8dc4f8cf5f4ae0524bb1f72e83f5bcece7543",
     "imported_sha256": {
       "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
     },
-    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_scoped_sha256": "9b56db20cfed7191df9389e0d31eda4b8b629816ef37052fb2ccd8976bd2d467",
     "shared_modules": [
       "flow_common.py",
       "gate_spec.py",
@@ -43,7 +47,7 @@
       "stages.py",
       "thermal.py"
     ],
-    "git_commit": "2821681cbd998051acacfd26a0b9ac5a21b91fb8",
+    "git_commit": "ae9b7e8dd04a5cb43189e6c723d5d668cb420441",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -66,7 +70,7 @@
           "driver": "31.0.21924.61"
         }
       ],
-      "power_plan": "Silent",
+      "power_plan": "Turbo",
       "battery_status": 2
     },
     "binaries": [
@@ -87,7 +91,7 @@
       },
       {
         "path": "build/bin/nosp_x178_swap_cost.exe",
-        "sha256": "a6e99c1c5a47d0e646f5e04bb2de602a78267ada2bda0a101ccb9b9dac48a737",
+        "sha256": "069e6487265551678b3cd72d3a2dbd565c46ed04524001440bf9807c90642900",
         "stage": "measure"
       },
       {
@@ -97,7 +101,7 @@
       },
       {
         "path": "build/bin/nosp_x178_swap_cost.exe",
-        "sha256": "a6e99c1c5a47d0e646f5e04bb2de602a78267ada2bda0a101ccb9b9dac48a737",
+        "sha256": "069e6487265551678b3cd72d3a2dbd565c46ed04524001440bf9807c90642900",
         "stage": "control"
       },
       {
@@ -107,7 +111,7 @@
       },
       {
         "path": "build/bin/nosp_x178_swap_cost.exe",
-        "sha256": "a6e99c1c5a47d0e646f5e04bb2de602a78267ada2bda0a101ccb9b9dac48a737",
+        "sha256": "069e6487265551678b3cd72d3a2dbd565c46ed04524001440bf9807c90642900",
         "stage": "oracle_paths"
       }
     ],
@@ -115,79 +119,79 @@
       {
         "name": "paths",
         "status": "ran",
-        "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
-        "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
-        "finished_utc": "2026-11-25T05:38:57+00:00"
+        "code_sha256": "66c9d9ece18f14426dfbd799c01ed7340cac9f14794bfdebffdc94e4d5c14991",
+        "resume_sha256": "a678b00312b877c0bfa037c75798919a867e7d0964d9d3beac18f0e60a180a63",
+        "finished_utc": "2026-11-29T13:50:21+00:00"
       },
       {
         "name": "build_control",
         "status": "ran",
-        "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
-        "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
-        "finished_utc": "2026-11-25T05:38:59+00:00"
+        "code_sha256": "66c9d9ece18f14426dfbd799c01ed7340cac9f14794bfdebffdc94e4d5c14991",
+        "resume_sha256": "a678b00312b877c0bfa037c75798919a867e7d0964d9d3beac18f0e60a180a63",
+        "finished_utc": "2026-11-29T13:50:23+00:00"
       },
       {
         "name": "build_first",
         "status": "ran",
-        "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
-        "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
-        "finished_utc": "2026-11-25T05:39:01+00:00"
+        "code_sha256": "66c9d9ece18f14426dfbd799c01ed7340cac9f14794bfdebffdc94e4d5c14991",
+        "resume_sha256": "a678b00312b877c0bfa037c75798919a867e7d0964d9d3beac18f0e60a180a63",
+        "finished_utc": "2026-11-29T13:50:25+00:00"
       },
       {
         "name": "build_paths",
         "status": "ran",
-        "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
-        "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
-        "finished_utc": "2026-11-25T05:39:01+00:00"
+        "code_sha256": "66c9d9ece18f14426dfbd799c01ed7340cac9f14794bfdebffdc94e4d5c14991",
+        "resume_sha256": "a678b00312b877c0bfa037c75798919a867e7d0964d9d3beac18f0e60a180a63",
+        "finished_utc": "2026-11-29T13:50:25+00:00"
       },
       {
         "name": "measure",
         "status": "ran",
-        "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
-        "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
-        "finished_utc": "2026-11-25T05:39:04+00:00"
+        "code_sha256": "66c9d9ece18f14426dfbd799c01ed7340cac9f14794bfdebffdc94e4d5c14991",
+        "resume_sha256": "a678b00312b877c0bfa037c75798919a867e7d0964d9d3beac18f0e60a180a63",
+        "finished_utc": "2026-11-29T13:50:28+00:00"
       },
       {
         "name": "control",
         "status": "ran",
-        "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
-        "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
-        "finished_utc": "2026-11-25T05:39:07+00:00"
+        "code_sha256": "66c9d9ece18f14426dfbd799c01ed7340cac9f14794bfdebffdc94e4d5c14991",
+        "resume_sha256": "a678b00312b877c0bfa037c75798919a867e7d0964d9d3beac18f0e60a180a63",
+        "finished_utc": "2026-11-29T13:50:30+00:00"
       },
       {
         "name": "oracle_paths",
         "status": "ran",
-        "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
-        "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
-        "finished_utc": "2026-11-25T05:39:10+00:00"
+        "code_sha256": "66c9d9ece18f14426dfbd799c01ed7340cac9f14794bfdebffdc94e4d5c14991",
+        "resume_sha256": "a678b00312b877c0bfa037c75798919a867e7d0964d9d3beac18f0e60a180a63",
+        "finished_utc": "2026-11-29T13:50:33+00:00"
       },
       {
         "name": "build_sweeps",
         "status": "ran",
-        "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
-        "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
-        "finished_utc": "2026-11-25T05:39:10+00:00"
+        "code_sha256": "66c9d9ece18f14426dfbd799c01ed7340cac9f14794bfdebffdc94e4d5c14991",
+        "resume_sha256": "a678b00312b877c0bfa037c75798919a867e7d0964d9d3beac18f0e60a180a63",
+        "finished_utc": "2026-11-29T13:50:33+00:00"
       },
       {
         "name": "measure_sweeps",
         "status": "ran",
-        "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
-        "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
-        "finished_utc": "2026-11-25T05:39:10+00:00"
+        "code_sha256": "66c9d9ece18f14426dfbd799c01ed7340cac9f14794bfdebffdc94e4d5c14991",
+        "resume_sha256": "a678b00312b877c0bfa037c75798919a867e7d0964d9d3beac18f0e60a180a63",
+        "finished_utc": "2026-11-29T13:50:33+00:00"
       },
       {
         "name": "oracle_sweeps",
         "status": "ran",
-        "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
-        "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
-        "finished_utc": "2026-11-25T05:39:10+00:00"
+        "code_sha256": "66c9d9ece18f14426dfbd799c01ed7340cac9f14794bfdebffdc94e4d5c14991",
+        "resume_sha256": "a678b00312b877c0bfa037c75798919a867e7d0964d9d3beac18f0e60a180a63",
+        "finished_utc": "2026-11-29T13:50:33+00:00"
       },
       {
         "name": "decision",
         "status": "ran",
-        "code_sha256": "264450c3634c13e56a37a45f8728a5d132161ebdaf7983c41636c10dab8719e5",
-        "resume_sha256": "975a5809c15dddabc9c0ca282f5673da0c7d1fe00399978026406bddf0d191f3",
-        "finished_utc": "2026-11-25T05:39:10+00:00"
+        "code_sha256": "66c9d9ece18f14426dfbd799c01ed7340cac9f14794bfdebffdc94e4d5c14991",
+        "resume_sha256": "a678b00312b877c0bfa037c75798919a867e7d0964d9d3beac18f0e60a180a63",
+        "finished_utc": "2026-11-29T13:50:33+00:00"
       }
     ],
     "gate_spec": {
