@@ -259,6 +259,7 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [224_drift_picker_guarded](#224_drift_picker_guarded): The drift node picker with a safety net: every subtree rebuild is checked and a poor one is rebuilt again a few frames later.
 - [225_drift_picker_confirm](#225_drift_picker_confirm): Confirmation of idea 224 (the drift picker with a rebuild check and retry) on three more fresh mesh draws, with and without the net.
 - [226_drift_picker_keep_better](#226_drift_picker_keep_better): The drift node picker that keeps the old subtree when a rebuild comes out worse: the new subtree is built, its cost compared, and the old one put back if it was better.
+- [227_keep_better_known_bad](#227_keep_better_known_bad): Idea 226's keep-better rule replayed, untimed, on the draws where the drift picker broke the tree limit.
 
 ## Ideas
 
@@ -12176,3 +12177,52 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\226_drift_picker_ke
 - other ideas named in its code (may be a comment): `184_refit_or_rebuild_reset`, `194_growth_rule_small_meshes`, `205_growth_rule_five_percent`, `214_growth_rule_longer_motion`, `217_drift_node_picker`, `221_drift_picker_cautious`, `224_drift_picker_guarded`, `225_drift_picker_confirm`
 
 **Outputs:** `playground\_output\226_drift_picker_keep_better\quick\` (smoke run) and `playground\_output\226_drift_picker_keep_better\full\` (the verdict); numbered stage folders: `01_source`, `02_meshes`, `03_motion`, `04_inference`, `05_timing`, `06_score`, `07_summary`; each mode also has `verdict.json` and `state.json`
+
+## 227_keep_better_known_bad
+
+**Idea 226's keep-better rule replayed, untimed, on the draws where the drift picker broke the tree limit.**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\227_keep_better_known_bad\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-29T01:59:00+00:00
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\227_keep_better_known_bad\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\227_keep_better_known_bad\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\227_keep_better_known_bad\run_all.bat
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\227_keep_better_known_bad\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\227_keep_better_known_bad -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [_stage]: pins, settings equal to idea 226's, arm specs, every motion file checked against the earlier idea's state file
+2. `replay` [_stage]: one untimed replay per draw and mesh, 10 arms; SAH sum per mesh and path
+3. `consistency` [_stage]: the replay must reproduce the tree cost on record in ideas 221, 224 and 225 (0.01 points)
+4. `score` [_stage]: per draw and family: tree cost per mesh, worst of the three seed models, worst path, keep counters
+5. `summary` [_stage]: the tree gate on the 4 gated draws (GateSpec), summary.md
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
+
+**Inputs:**
+- configs: `playground\227_keep_better_known_bad\configs\known_bad.json`
+- other ideas named in its code (may be a comment): `205_growth_rule_five_percent`, `217_drift_node_picker`, `221_drift_picker_cautious`, `224_drift_picker_guarded`, `225_drift_picker_confirm`, `226_drift_picker_keep_better`
+
+**Outputs:** `playground\_output\227_keep_better_known_bad\quick\` (smoke run) and `playground\_output\227_keep_better_known_bad\full\` (the verdict); numbered stage folders: `01_source`, `02_replay`, `03_consistency`, `04_score`, `05_summary`; each mode also has `verdict.json` and `state.json`

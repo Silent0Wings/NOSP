@@ -231,6 +231,7 @@ package "culling" {
   rectangle "224 drift picker guarded\n<size:9>PASS</size>" as n224 #2E7D32
   rectangle "225 drift picker confirm\n<size:9>FAIL</size>" as n225 #C62828
   rectangle "226 drift picker keep better\n<size:9>PASS</size>" as n226 #2E7D32
+  rectangle "227 keep better known bad\n<size:9>not run</size>" as n227 #FFFFFF
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828
@@ -585,4 +586,9 @@ n217 --> n226
 n221 ..> n226
 n224 ..> n226
 n225 ..> n226
+n226 --> n227
+n224 ..> n227
+n217 ..> n227
+n221 ..> n227
+n225 ..> n227
 @enduml

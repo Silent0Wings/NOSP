@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 220 ideas, 51 roots, 203 variant edges, 139 builds-on edges.
+Counts: 221 ideas, 51 roots, 204 variant edges, 143 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -274,6 +274,7 @@ graph LR
   n224["224 drift picker guarded"]:::pass
   n225["225 drift picker confirm"]:::fail
   n226["226 drift picker keep better"]:::pass
+  n227["227 keep better known bad"]:::notrun
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -477,6 +478,7 @@ graph LR
   n217 --> n224
   n224 --> n225
   n217 --> n226
+  n226 --> n227
 ```
 
 ## Nodes
@@ -702,7 +704,8 @@ graph LR
 | 223 shadow rays small statues | culling | PASS | 216 | - | Shadow rays with the learned surface on statues up to about 1.1 million triangles, the size limit stated before the run. Idea 216 timed any-hit shadow rays that skip the tree walk where winner 183's learned surface says a point cannot be in shadow. |
 | 224 drift picker guarded | culling | PASS | 217 | 225 | The drift node picker with a safety net: every subtree rebuild is checked and a poor one is rebuilt again a few frames later. Ideas 217 and 221 were 8 to 11 % faster than the growth rule under drift with an equal or better tree at the median, but each failed on one mesh whose tree ended 5 to 8 % worse. |
 | 225 drift picker confirm | culling | FAIL | 224 | - | Confirmation of idea 224 (the drift picker with a rebuild check and retry) on three more fresh mesh draws, with and without the net. Idea 224 passed its four legs (6.2 % faster than the growth rule, the tree inside the limits), but the same picker without the net had the same tree on those meshes and was faster, and the picker had broken the worst-mesh limit on two earlier draws. |
-| 226 drift picker keep better | culling | PASS | 217 | - | The drift node picker that keeps the old subtree when a rebuild comes out worse: the new subtree is built, its cost compared, and the old one put back if it was better. Five mesh draws (ideas 217, 221, 224, 225) showed the drift picker 5 to 11 % faster than the growth rule with an equal or better tree at the median, and on three of the five one mesh ending 5 to 17 % worse, because a rebuild on an unlucky frame builds a far w… |
+| 226 drift picker keep better | culling | PASS | 217 | 227 | The drift node picker that keeps the old subtree when a rebuild comes out worse: the new subtree is built, its cost compared, and the old one put back if it was better. Five mesh draws (ideas 217, 221, 224, 225) showed the drift picker 5 to 11 % faster than the growth rule with an equal or better tree at the median, and on three of the five one mesh ending 5 to 17 % worse, because a rebuild on an unlucky frame builds a far w… |
+| 227 keep better known bad | culling | not run | 226 | - | Idea 226's keep-better rule replayed, untimed, on the draws where the drift picker broke the tree limit. Idea 226 passed its gate on three fresh draws, but on those draws the plain picker also held every leg, so the run did not show the rule fixes the fault it was built for. |
 
 ## Failures by class
 
