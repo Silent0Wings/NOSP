@@ -4989,7 +4989,7 @@
     "224_drift_picker_guarded",
     "225_drift_picker_confirm"
    ],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_226_drift_picker_keep_better.md"
    ],

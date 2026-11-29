@@ -12125,11 +12125,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\225_drift_picker_co
 
 **The drift node picker that keeps the old subtree when a rebuild comes out worse: the new subtree is built, its cost compared, and the old one put back if it was better.**
 
-- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Verdict:** PASS (lineage.json, from the full run). Family: Occlusion and culling.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\226_drift_picker_keep_better\`
 - **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-29T00:14:20+00:00
-- **Last full run:** not recorded
+- **Last full run:** PASS (exit 0), finished 2026-11-29T01:07:45+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):
