@@ -12,8 +12,9 @@ cells_core (imported by path, read only).
   rung_in_force                       the level rung of each calib view's zone, for the contrib_eps renders
   ladder_policy                       a policy file with an empty cache, for the oracle renders (plan 3.7)
   pick_contrib_eps                    the contrib_eps rule of decision 396 (plan 2.B)
+  pick_const_best                     the best constant rung of a scene, the gated baseline (decision 397)
   hidden_contrib                      the cells hidden that had a contribution (plan 3.9)
-  gate_row_two                        the two-baseline gate row (plan 1 and 3.7)
+  gate_row_two                        the gate row against const_best (decision 397; plan 1 and 3.7)
   pick_net_tau, pick_zone_margin      the network and level calibration rules (plan 2.B)
   memory_mb                           the memory of the files and of the table (plan 3.7)
   write_onion, read_onion             the onion file of plan 3.4
@@ -420,6 +421,19 @@ def pick_contrib_eps(tried: Dict[Any, Any], calib_db: float) -> float:
     return 0.0
 
 
+def pick_const_best(psnr_table: Any, calib_db: float) -> int:
+    """The best constant rung of a scene (decision 397): the largest rung at which every calib view holds calib_db or
+    more. psnr_table is (calib views, rungs), read from the truth file of the calib views; a NaN counts as failing.
+    Rung 0 must hold: otherwise ValueError (the run then stops INCOMPLETE)."""
+    tab = np.asarray(psnr_table, dtype=np.float64)
+    if tab.ndim != 2 or tab.shape[0] == 0 or tab.shape[1] == 0:
+        raise ValueError("psnr_table must be a non-empty (calib views, rungs) table")
+    ok = np.all(tab >= float(calib_db), axis=0)
+    if not bool(ok[0]):
+        raise ValueError("rung 0 is under the calibration bar on a calib view")
+    return int(max(r for r in range(tab.shape[1]) if bool(ok[r])))
+
+
 def hidden_contrib(keep: Any, cellmax: Any) -> Tuple[np.ndarray, np.ndarray]:
     """Per view: (the count of skipped cells whose cellmax is above 0, the largest such cellmax; 0 when none).
     keep and cellmax are (views, cells)."""
@@ -435,38 +449,39 @@ def hidden_contrib(keep: Any, cellmax: Any) -> Tuple[np.ndarray, np.ndarray]:
     return count, largest
 
 
-def _below_one(x: Any) -> bool:
-    """True when x is a finite number below 1 (a missing or NaN value is not a pass)."""
+def _at_most(x: Any, limit: float) -> bool:
+    """True when x is a finite number at or below limit (a missing or NaN value is not a pass)."""
     try:
         v = float(x)
     except (TypeError, ValueError):
         return False
-    return v == v and v not in (float("inf"), float("-inf")) and v < 1.0
+    return v == v and v not in (float("inf"), float("-inf")) and v <= float(limit)
 
 
 def gate_row_two(unit: str, vs_base: Dict[str, Any], vs_const: Dict[str, Any], psnrs: Any, const_psnrs: Any,
-                 level_db: float) -> Dict[str, Any]:
-    """One scene's two-baseline gate row (decision 396). vs_base and vs_const hold 'median_ratio' and 'ci_hi' against
-    the first and the second baseline. The base leg uses idea 220's three legs (STOP.gate_row), with the judged view
-    PSNRs; the const leg checks the median and the upper range against the second baseline. pass is 1 when all five
-    legs hold. const_fair is 0 when a const view is under level_db: that is a validity note for the owner, not a leg."""
-    cells_ok = CC.STOP.gate_row(unit, vs_base["median_ratio"], vs_base["ci_hi"], psnrs, level_db)
+                 level_db: float, max_ratio: float) -> Dict[str, Any]:
+    """One scene's gate row (decision 397). vs_const holds 'median_ratio' and 'ci_hi' of the judged arm against the
+    gated baseline const_best; vs_base holds the same against winner 220's arm (base_t03), reported with no criterion.
+    pass is 1 when three legs hold: the median ratio and the upper end of its 95 % range against const_best are at or
+    below max_ratio, and every judged view is at level_db or more. const_fair is 0 when a const_best view is under
+    level_db: that is a validity note for the owner, not a leg."""
     cvals = [float(v) for v in np.asarray(const_psnrs, dtype=np.float64).reshape(-1)]
     const_views = len(cvals)
     const_at = sum(1 for v in cvals if v == v and v >= float(level_db))
     const_fair = const_views > 0 and all(v == v and v >= float(level_db) for v in cvals)
-    row = dict(cells_ok)
+    row: Dict[str, Any] = {"unit": unit}
     row["median_ratio"] = float(vs_base["median_ratio"])
     row["ci_hi"] = float(vs_base["ci_hi"])
     row["median_ratio_vs_const"] = float(vs_const["median_ratio"])
     row["ci_hi_vs_const"] = float(vs_const["ci_hi"])
-    row["median_ratio_vs_const_below_1"] = 1.0 if _below_one(vs_const["median_ratio"]) else 0.0
-    row["ci_upper_vs_const_below_1"] = 1.0 if _below_one(vs_const["ci_hi"]) else 0.0
+    row["median_ratio_vs_const_at_most_limit"] = 1.0 if _at_most(vs_const["median_ratio"], max_ratio) else 0.0
+    row["ci_upper_vs_const_at_most_limit"] = 1.0 if _at_most(vs_const["ci_hi"], max_ratio) else 0.0
+    row["all_views_at_level"] = 1.0 if CC.STOP.all_at_level(psnrs, level_db) else 0.0
+    row["max_ratio"] = float(max_ratio)
     row["const_views_at_level"] = const_at
     row["const_views"] = const_views
     row["const_fair"] = 1.0 if const_fair else 0.0
-    legs = ("median_ratio_below_1", "ci_upper_below_1", "all_views_at_level",
-            "median_ratio_vs_const_below_1", "ci_upper_vs_const_below_1")
+    legs = ("median_ratio_vs_const_at_most_limit", "ci_upper_vs_const_at_most_limit", "all_views_at_level")
     row["pass"] = 1.0 if all(row[leg] == 1.0 for leg in legs) else 0.0
     return row
 

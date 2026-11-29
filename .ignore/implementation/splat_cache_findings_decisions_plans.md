@@ -60,7 +60,7 @@ What follows from them:
 | (chat, 2026-11-29) | 231 uses ONE multi-dimensional onion cache: one key, one lookup, the entry holds the cell mask and the stop threshold. Owner: "yes". |
 | (chat, 2026-11-29) | Two separate models (stop threshold per view; cell mask), one shared cache. The small network arm is one network with two outputs. |
 
-The gate in force for both ideas:
+The gate BEFORE decision 397 (superseded; the gate in force is in section 7):
 > PASS when, on all four real scenes, the arm's median per-view frame time ratio against winner 220's arm (stop 0.03)
 > and the upper end of its 95 % range are below 1, and every judged view is at 30 dB or more against the full sort,
 > with the cache lookup and the model's inference time counted inside the frame time. A quality loss down to that
@@ -138,3 +138,39 @@ baseline: the constant stop 0.05; warm cache gated; cells that add very little m
   file header read with the wrong length, two missing arguments, a tie in a cross-check, file sizes passed as paths,
   two checks that did not know the quality-only arms, a quick check on write-back that was too narrow).
 - Source: `playground/_output/231_splat_single_onion_cache/quick/reports/summary.md`.
+
+## 7. Decisions 396 to 399 and the gate in force (2026-11-29, late evening)
+
+| Item | Decision (owner's, in `.ignore/owner_decisions.md`) |
+|---|---|
+| 396 | Idea 231, picks on its plan: warm cache reading is the gated one, cold reported; cells that add very little may be hidden too (threshold chosen on calibration views only); on a miss the two models answer first and write back, the always-safe layer is the last resort. Its "constant 0.05 as second baseline" is replaced by decision 397. |
+| 397 | Gate of 230 and 231 changed before any full run. Owner: "it doesn't need to beat 220, because 220 can't adapt to different scene while the new idea is capable of learning and adapting to views and configuration". Pick: FASTER OR EQUAL TO THE BEST CONSTANT. Winner 220's arm is timed and reported, not a criterion. |
+| 398 | Withdrawn (see 399): a free-roaming camera test for 231. |
+| 399 | Owner's correction: "by free view i meant center view but new random ones". The judged and timed views of 230 and 231 already are new seeded views that look at the scene centre, at least 2 degrees from every view the cache and models saw. Nothing is added. |
+| (chat) | Winner 220 is one fixed number (stop at 97 % opaque): no model, no cache, no partition. Confirmed to the owner. |
+| (chat) | The owner said "sure" to the timed full run of idea 230; it starts once the gate of 397 is in the flow and the quick run has gone through again. |
+
+The goal of the line, in the owner's words: "optimisation of spatial partition in spatial splat + caching for free
+view + inferred culling + inferred opacity threshold" (free view = new centre-looking views, decision 399).
+
+The gate in force (full text: `.ignore/implementation/splat_gate_397.md`):
+> PASS when, on all four real scenes, the judged arm's median per-view frame time ratio against the best constant stop
+> level of that scene (arm const_best) and the upper end of its 95 % range are at or below 1.015 (faster or equal,
+> within the 1.5 % stopwatch tolerance), and every judged view is at 30 dB or more against the full sort, with the
+> cache lookup and the model's inference time counted inside the frame time.
+
+- The best constant of a scene: the loosest stop level that keeps every calibration view at 30.5 dB or more, chosen on
+  calibration views only, before any timing.
+- Judged arm: `both` in idea 230; `onion` with a warm cache in idea 231.
+- Reported, not criteria: winner 220's arm, the full sort, the cold cache reading, the network arm, the plain cell
+  view test, quality given up (worst and median dB beside the baselines), memory in MB.
+- The benefit claimed, counted and stated: which stop levels the arm used per view and scene, how often looser or
+  tighter than the best constant, views where the constant falls under 30 dB while the arm holds it, and whether the
+  four scenes need different constants.
+- If the best constant itself falls under 30 dB on a judged view, the run ends INCOMPLETE for the owner to decide.
+
+State of the work:
+| Idea | Built | Gate of 397 in the flow | Quick run with it | Full run |
+|---|---|---|---|---|
+| 230 | yes | yes (2026-11-29) | pending | approved by the owner, not started |
+| 231 | yes | being written | pending | waits for the owner's OK |

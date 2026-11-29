@@ -11,39 +11,66 @@ CFG = json.loads((IDEA / "configs" / "splat_cells.json").read_text(encoding="utf
 REF220 = json.loads((PLAYGROUND / "220_opacity_stop_real_scenes" / "configs" / "opacity_stop.json").read_text(encoding="utf-8"))
 REF219 = json.loads((PLAYGROUND / "219_constant_splat_cutoff_real_scenes" / "configs" / "flow.json").read_text(encoding="utf-8"))
 
-# The owner's gate of 2026-11-29 (decisions 392 and 395), word for word.
+# The owner's gate of 2026-11-29 (decision 397, on top of 392 and 395), word for word.
 OWNER_GATE = (
-    "Idea 230 gate (owner's picks of 2026-11-29, decisions 392 and 395, fixed before any full run). PASS when, on all "
-    "four real scenes, the arm's median per-view frame time ratio against winner 220's arm (stop 0.03) and the upper end "
-    "of its 95 % range are below 1, and every judged view is at 30 dB or more against the full sort, with the cache "
-    "lookup and the model's inference time counted inside the frame time. A quality loss down to that floor and a larger "
-    "memory use do not fail the arm: both are measured and stated. The three arms are judged separately; the idea passes "
-    "if arm both passes; the other two are reported with their own pass or fail. Holes (wrongly hidden parts) are "
-    "reported only, never a criterion, but the 30 dB bar is a criterion."
+    "Idea 230 gate (owner's picks of 2026-11-29, decisions 392, 395 and 397, fixed before any full run). PASS when, on all "
+    "four real scenes, the arm's median per-view frame time ratio against the best constant stop level of that scene "
+    "(arm const_best) and the upper end of its 95 % range are at or below 1.015 (faster or equal, within the 1.5 % "
+    "stopwatch tolerance), and every judged view is at 30 dB or more against the full sort, with the cache lookup and the "
+    "model's inference time counted inside the frame time. The best constant of a scene is the loosest level of the "
+    "ladder that keeps every calibration view at 30.5 dB or more, chosen on calibration views only before any timing. "
+    "Winner 220's arm (stop 0.03) is timed and reported, not a criterion. A quality loss down to the floor and a larger "
+    "memory use do not fail the arm: both are measured and stated. The benefit the idea claims over a constant, adapting "
+    "to the view and the scene, is counted and stated. The three arms are judged separately; the idea passes if arm both "
+    "passes; the other two are reported with their own pass or fail. Holes (wrongly hidden parts) are reported only, never "
+    "a criterion, but the 30 dB bar is a criterion."
 )
 
 
 def test_arms_are_the_plan_arms():
     names = [a["name"] for a in CFG["arms"]]
-    assert names == ["full", "base_t03", "base_twin", "frustum_t03", "cells", "level", "both", "both_model",
-                     "oracle_both"]
+    assert names == ["full", "base_t03", "base_twin", "const_best", "const_twin", "frustum_t03", "cells", "level",
+                     "both", "both_model", "oracle_both"]
     assert len(set(names)) == len(names)
     specs = {a["name"]: a["spec"] for a in CFG["arms"]}
-    assert specs == {"full": "none", "base_t03": "stop:0.03", "base_twin": "stop:0.03", "frustum_t03": "frustum:0.03",
-                     "cells": "cells:0.03", "level": "level", "both": "both", "both_model": "both_model",
-                     "oracle_both": "oracle_both"}
+    assert specs == {"full": "none", "base_t03": "stop:0.03", "base_twin": "stop:0.03", "const_best": "const",
+                     "const_twin": "const", "frustum_t03": "frustum:0.03", "cells": "cells:0.03", "level": "level",
+                     "both": "both", "both_model": "both_model", "oracle_both": "oracle_both"}
 
 
 def test_roles_and_judged_arms():
     assert CFG["full_arm"] == "full"
-    assert CFG["baseline_arm"] == "base_t03"
+    assert CFG["gate_baseline_arm"] == "const_best"
+    assert CFG["const_twin_arm"] == "const_twin"
+    assert CFG["reported_baseline_arm"] == "base_t03"
     assert CFG["twin_arm"] == "base_twin"
     assert CFG["judged_arms"] == ["cells", "level", "both"]
     assert CFG["deciding_arm"] == "both"
-    assert set(CFG["reported_arms"]) == {"full", "frustum_t03", "both_model", "oracle_both"}
+    assert set(CFG["reported_arms"]) == {"full", "base_t03", "base_twin", "frustum_t03", "both_model", "oracle_both"}
     roles = {a["name"]: a["role"] for a in CFG["arms"]}
     assert "DECIDES" in roles["both"]
-    assert "BASELINE" in roles["base_t03"]
+    assert "BASELINE of the gate" in roles["const_best"]
+    assert "reported" in roles["base_t03"] and "not a criterion" in roles["base_t03"]
+
+
+def test_gate_ratio_threshold_is_1_015():
+    assert CFG["gate_ratio_max"] == 1.015
+    assert "1.015" in CFG["gate_text"]
+    assert "below 1," not in CFG["gate_text"] and "below 1 " not in CFG["gate_text"]  # the old strict rule
+
+
+def test_timing_estimates_grow_with_the_arms():
+    # two more timed arms: 11 arms against 9, so each timing estimate is raised by 11/9 (rounded)
+    old = {"time_bonsai": 600, "time_truck": 600, "time_garden": 1200, "time_stump": 840}
+    for name, base in old.items():
+        est = CFG["stages"][name]["estimate_seconds"]
+        assert abs(est - base * 11 / 9) <= 1, name
+        assert CFG["stages"][name]["timeout_seconds"] == 2 * est, name
+
+
+def test_gate_baseline_names_the_constant():
+    assert "const_best" in CFG["gate_baseline"]
+    assert "30.5" in CFG["gate_baseline"]
 
 
 def test_gate_text_is_the_owner_gate_word_for_word():
@@ -52,8 +79,8 @@ def test_gate_text_is_the_owner_gate_word_for_word():
 
 def test_gate_notes_record_the_loosening():
     notes = CFG["gate_notes"]
-    assert ("The first gate asked for 35 dB (decision 392); the owner loosened it to 30 dB on 2026-11-29 before any "
-            "full run (decision 395).") in notes
+    assert ("The first gate asked for 35 dB against winner 220 (decision 392); the owner loosened the bar to 30 dB on "
+            "2026-11-29 (decision 395).") in notes
 
 
 def test_gate_quantifier_phrase_is_in_the_gate_text():

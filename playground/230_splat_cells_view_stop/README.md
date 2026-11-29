@@ -54,30 +54,42 @@ pre-blend share times (1 - needed share). If the needed share inside the frustum
 under 1 %, and I say so before the long stages. If the median truck `L*` is rung 0, arm `level` cannot pass on
 truck, and I say so as well. The quick run prints the same two numbers for its trimmed scene.
 
-## The gate (owner's pick, decision 393, bar changed by decision 395)
+## The gate (owner's picks, decisions 392, 395 and 397)
 
-> PASS when, on all four real scenes, the arm's median per-view frame time ratio against winner 220's arm (stop 0.03)
-> and the upper end of its 95 % range are below 1, and every judged view is at 30 dB or more against the full sort,
-> with the cache lookup and the model's inference time counted inside the frame time. A quality loss down to that
-> floor and a larger memory use do not fail the arm: both are measured and stated. The three arms are judged
-> separately; the idea passes if arm both passes; the other two are reported with their own pass or fail. Holes
-> (wrongly hidden parts) are reported only, never a criterion, but the 30 dB bar is a criterion.
+> Idea 230 gate (owner's picks of 2026-11-29, decisions 392, 395 and 397, fixed before any full run). PASS when, on all
+> four real scenes, the arm's median per-view frame time ratio against the best constant stop level of that scene (arm
+> `const_best`) and the upper end of its 95 % range are at or below 1.015 (faster or equal, within the 1.5 % stopwatch
+> tolerance), and every judged view is at 30 dB or more against the full sort, with the cache lookup and the model's
+> inference time counted inside the frame time. The best constant of a scene is the loosest level of the ladder that
+> keeps every calibration view at 30.5 dB or more, chosen on calibration views only before any timing. Winner 220's arm
+> (stop 0.03) is timed and reported, not a criterion. A quality loss down to the floor and a larger memory use do not
+> fail the arm: both are measured and stated. The benefit the idea claims over a constant, adapting to the view and the
+> scene, is counted and stated. The three arms are judged separately; the idea passes if arm both passes; the other two
+> are reported with their own pass or fail. Holes (wrongly hidden parts) are reported only, never a criterion, but the
+> 30 dB bar is a criterion.
 
-The first gate asked for 35 dB (decision 392); the owner loosened it to 30 dB before any full run (decision 395).
+Why the baseline is a constant chosen per scene: the owner's words (decision 397) are "it doesn't need to beat 220,
+because 220 can't adapt to different scene while the new idea is capable of learning and adapting to views and
+configuration; judging it based on 220 isn't really fair". The pick was "Faster or equal to the best constant".
+
+History of the gate, for the record: the first gate asked for 35 dB against winner 220 (decision 392); the owner
+loosened the bar to 30 dB before any full run (decision 395); decision 397 replaced winner 220 as the baseline by the
+best constant of each scene, with 1.015 as the limit.
 
 Decided by `GateSpec`: **every** `scene`, minimum 4 unit(s), on the rows of arm `both`.
 
 | Criterion | Must be |
 |---|---|
-| `median_ratio_below_1` | `== 1` |
-| `ci_upper_below_1` | `== 1` |
-| `all_views_at_level` | `== 1` |
+| `median_ratio_vs_const_ok` | `== 1` (median ratio against `const_best` at or below 1.015) |
+| `ci_upper_vs_const_ok` | `== 1` (upper end of the 95 % range at or below 1.015) |
+| `all_views_at_level` | `== 1` (every judged view at 30 dB or more) |
 
 The rows of arms `cells` and `level` are computed with the same function. Their verdicts are written as "reported
 verdict: pass / fail" in the summary and in `reported_arms.json`. They are not the idea's verdict.
 
-Baseline: winner 220's arm `base_t03` (stop 0.03, no cells), timed in the same run, on the same views and the same
-tool.
+Baseline of the gate: arm `const_best`, the best constant stop level of the scene, timed in the same run on the same
+views. Arm `const_twin` is its control. The ratio against winner 220's arm `base_t03` is computed the same way and
+reported, with no criterion.
 
 ## Validity lines
 
@@ -91,7 +103,9 @@ A broken line is INCOMPLETE or ERROR, never a FAIL of the idea.
    file is written; the policy file's sha256 is recorded then and is unchanged at the quality and timing stages.
 3. Reorder check: `full` on the cell-ordered splats against `full` in file order is at 60 dB or more on 2 views
    (only exact depth ties can change). The engine's own Render equals the timed copy on `full` for every judged view.
-4. `base_twin`'s picture equals `base_t03`'s exactly, and its time is within 1.5 % of `base_t03`'s.
+4. `base_twin`'s picture equals `base_t03`'s exactly, and its time is within 1.5 % of `base_t03`'s. `const_twin`'s
+   picture equals `const_best`'s exactly, and its time is within 1.5 % of `const_best`'s. If `const_best` is under 30 dB
+   on any judged view of a scene, the run ends INCOMPLETE for the owner to decide: the constant was not a fair baseline.
 5. `oracle_both` at rung 0 mask check: with a view's own measured mask and stop 0.03 the picture equals `base_t03`'s
    exactly, checked on the calib views.
 6. Every render succeeded, with no tile key overflow; the view counts are complete; every timed frame is ok; the tile
@@ -106,8 +120,10 @@ A broken line is INCOMPLETE or ERROR, never a FAIL of the idea.
 | arm | spec | role |
 |---|---|---|
 | `full` | none | the reference picture (the engine's own stop level 0.0001); its time is reported |
-| `base_t03` | stop:0.03 | BASELINE: winner 220's arm |
-| `base_twin` | stop:0.03 | control: the baseline again |
+| `const_best` | const, filled in per scene as stop:level | BASELINE of the gate (decision 397): the loosest ladder rung that keeps every calibration view at 30.5 dB or more |
+| `const_twin` | const, as `const_best` | control: the best constant again |
+| `base_t03` | stop:0.03 | reported: winner 220's arm, timed and reported, not a criterion |
+| `base_twin` | stop:0.03 | reported control: winner 220's arm again |
 | `frustum_t03` | frustum:0.03 | reported: cells skipped only by an exact box test against the view frustum; no cache, no model |
 | `cells` | cells:0.03 | judged: cache mask (model on a miss), stop 0.03, AND the exact box test |
 | `level` | level | judged: stop level per view from the cache (model on a miss) |

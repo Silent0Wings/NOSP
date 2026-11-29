@@ -27,33 +27,53 @@ def test_arms_and_roles():
     names = [a["name"] for a in CFG["arms"]]
     assert len(names) == 11 and len(set(names)) == 11
     assert CFG["baseline_arm"] == "base_t03" and CFG["twin_arm"] == "base_twin"
-    assert CFG["second_baseline_arm"] == "const_t05" and CFG["second_twin_arm"] == "const_twin"
+    assert CFG["second_baseline_arm"] == "const_best" and CFG["second_twin_arm"] == "const_twin"
     assert CFG["judged_arms"] == ["onion"] and CFG["deciding_arm"] == "onion"
     spec = {a["name"]: a["spec"] for a in CFG["arms"]}
-    assert spec["base_t03"] == "stop:0.03" and spec["const_t05"] == "stop:0.05"
+    assert spec["base_t03"] == "stop:0.03" and spec["const_best"] == "const_best" and spec["const_twin"] == "const_best"
+    assert "const_t05" not in spec
 
 
 def test_timed_arms():
     timed = CFG["timed_arms"]
     assert len(timed) == 9 and len(set(timed)) == 9
     assert set(timed) <= {a["name"] for a in CFG["arms"]}
-    for needed in ("base_t03", "base_twin", "const_t05", "const_twin", "onion"):
+    for needed in ("base_t03", "base_twin", "const_best", "const_twin", "onion"):
         assert needed in timed
+    assert "const_t05" not in timed
+
+
+# The gate of decision 397, verbatim (.ignore/implementation/splat_gate_397.md). Also in the config and the README.
+GATE_231 = ("Idea 231 gate (owner's picks of 2026-11-29, decisions 394, 395, 396 and 397, fixed before any full run). "
+            "PASS when, on all four real scenes, the arm onion (warm cache)'s median per-view frame time ratio against "
+            "the best constant stop level of that scene (arm const_best) and the upper end of its 95 % range are at or "
+            "below 1.015 (faster or equal, within the 1.5 % stopwatch tolerance), and every judged view is at 30 dB or "
+            "more against the full sort, with the cache lookup and the model's inference time counted inside the frame "
+            "time. The best constant of a scene is the loosest level of the ladder that keeps every calibration view at "
+            "30.5 dB or more, chosen on calibration views only before any timing. Winner 220's arm (stop 0.03) is timed "
+            "and reported, not a criterion. A quality loss down to the floor and a larger memory use do not fail the "
+            "arm: both are measured and stated. The benefit the idea claims over a constant, adapting to the view and "
+            "the scene, is counted and stated. The cold cache reading and the other arms are reported. Holes (wrongly "
+            "hidden parts) are reported only, never a criterion, but the 30 dB bar is a criterion.")
 
 
 def test_gate_text_owner_sentences():
-    gate = CFG["gate_text"]
-    assert "PASS when, on all four real scenes" in gate
-    assert "30 dB or more" in gate
-    assert "winner 220's arm (stop 0.03)" in gate
-    assert "`const_t05`" in gate
-    assert "memory" in gate
+    assert CFG["gate_text"] == GATE_231
+    readme = (HERE / "README.md").read_text(encoding="utf-8")
+    assert GATE_231 in readme
+    assert "const_t05" not in CFG["gate_text"] and "const_t05" not in CFG["gate_baseline"]
+
+
+def test_gate_threshold_is_tolerance():
+    assert CFG["gate_max_ratio"] == 1.015
+    assert abs((1.0 + CFG["twin_tolerance"]) - CFG["gate_max_ratio"]) < 1e-12
 
 
 def test_gate_criteria_in_flow():
-    for crit in ("median_ratio_below_1", "ci_upper_below_1", "median_ratio_vs_const_below_1",
-                 "ci_upper_vs_const_below_1", "all_views_at_level"):
+    for crit in ("median_ratio_vs_const_at_most_limit", "ci_upper_vs_const_at_most_limit", "all_views_at_level"):
         assert f'"{crit}"' in RUN_FLOW, crit
+    for old in ("median_ratio_below_1", "ci_upper_below_1", "median_ratio_vs_const_below_1", "ci_upper_vs_const_below_1"):
+        assert f'Criterion("{old}"' not in RUN_FLOW, old
 
 
 def test_floor_and_calib():

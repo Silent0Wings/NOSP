@@ -3,7 +3,7 @@
 Plan: .ignore/implementation/plan_231_splat_single_onion_cache.md (sections 1, 2, 3.6 to 3.9, 5 and 7).
 
 Arms (configs/splat_onion.json): full (reference), base_t03 (winner 220's arm, BASELINE), base_twin (control),
-const_t05 (SECOND BASELINE, constant stop 0.05), const_twin (control), frustum_t03, both (idea 230's deciding arm),
+const_best (SECOND BASELINE, gated: the best constant stop level of each scene), const_twin (control), frustum_t03, both (idea 230's deciding arm),
 onion (JUDGED, decides), onion_cold, onion_net, no_layers.
 
 Stages (the engine numbers the output folders):
@@ -108,13 +108,15 @@ SCENE_NAMES: List[str] = [s["name"] for s in CFG["scenes"]]
 SETS: Tuple[str, ...] = ("train", "calib", "timed", "quality_only")
 PART_KEYS = ("decide_ns", "frustum_ns", "emit_ns", "sort_ns", "blend_ns")
 GATE = CFG["gate_text"]
+GATE_MAX_RATIO = float(CFG["gate_max_ratio"])  # 1 + the 1.5 % stopwatch tolerance (decision 397)
+PER_SCENE_SPEC = "const_best"  # the spec of both constant arms: stop:<level of the scene>, set by the policy stage
 KEY = CFG["key"]
 COST = CFG["cost_model"]
 
 GATE_SPEC = GateSpec(
     quantifier="every", unit="scene",
-    criteria=(Criterion("median_ratio_below_1", "==", 1), Criterion("ci_upper_below_1", "==", 1),
-              Criterion("median_ratio_vs_const_below_1", "==", 1), Criterion("ci_upper_vs_const_below_1", "==", 1),
+    criteria=(Criterion("median_ratio_vs_const_at_most_limit", "==", 1),
+              Criterion("ci_upper_vs_const_at_most_limit", "==", 1),
               Criterion("all_views_at_level", "==", 1)),
     quantifier_phrase=CFG["gate_quantifier_phrase"],
     min_units=len(SCENE_NAMES), model_scored=False,
@@ -122,7 +124,7 @@ GATE_SPEC = GateSpec(
 )
 
 _STAGE: Dict[str, float] = {"deadline": float("inf")}
-_SPEC_RE = re.compile(r"^(none|both|onion|onion_cold|onion_net|no_layers|oracle_both|(stop|frustum):[0-9.]+)$")
+_SPEC_RE = re.compile(r"^(none|both|onion|onion_cold|onion_net|no_layers|oracle_both|const_best|(stop|frustum):[0-9.]+)$")
 
 
 def limit(stage: str) -> float:
@@ -204,12 +206,23 @@ def _arm_problems(arms: Sequence[Dict[str, str]]) -> List[str]:
     return problems
 
 
-def _pairs(names: Optional[Sequence[str]] = None) -> List[Tuple[str, str]]:
-    """(name, spec) of the arms, in config order; only the named arms when names is given."""
+def _pairs(names: Optional[Sequence[str]] = None, const_spec: Optional[str] = None) -> List[Tuple[str, str]]:
+    """(name, spec) of the arms, in config order; only the named arms when names is given. The two constant arms
+    take the spec of their scene (stop:<level>, written by the policy stage): const_spec is that spec."""
     problems = _arm_problems(ARMS)
     if problems:
         raise fc.StepFailed("the arm list is broken: " + "; ".join(problems))
-    return [(a["name"], a["spec"]) for a in ARMS if names is None or a["name"] in names]
+    out: List[Tuple[str, str]] = []
+    for a in ARMS:
+        if names is not None and a["name"] not in names:
+            continue
+        spec = str(a["spec"])
+        if spec == PER_SCENE_SPEC:
+            if const_spec is None or not str(const_spec).startswith("stop:"):
+                raise fc.StepFailed(f"arm {a['name']} needs the constant spec of its scene (stop:<level>)")
+            spec = str(const_spec)
+        out.append((a["name"], spec))
+    return out
 
 
 def _arm_args(pairs: Sequence[Tuple[str, str]]) -> List[str]:
@@ -496,7 +509,7 @@ def body_source(ctx: Context) -> Dict[str, Any]:
     problems = _arm_problems(ARMS)
     if problems:
         raise fc.StepFailed("the arm list is broken: " + "; ".join(problems))
-    if JUDGED != ["onion"] or DECIDING != "onion" or BASE != "base_t03" or CONST != "const_t05":
+    if JUDGED != ["onion"] or DECIDING != "onion" or BASE != "base_t03" or CONST != "const_best":
         raise fc.StepFailed("the judged arm, the deciding arm or the baselines differ from plan section 1")
 
     headers: Dict[str, Any] = {}
@@ -1360,6 +1373,16 @@ def body_policy_slot(ctx: Context, slot: int) -> Dict[str, Any]:
     if not bool(in_dom.any()):
         raise fc.StepFailed(f"{name}: no calib view lies in the domain of the train views")
 
+    # the best constant of this scene (decision 397): the loosest rung at which every calib view holds 30.5 dB or more.
+    # Read from the raw truth file, so that a NaN stays a NaN (the capped values of _load_truth would turn it into 200).
+    raw_calib = np.array([[float(r[f"psnr_{i}"]) for i in range(RUNGS)]
+                          for r in _read_rows(Path(truth["truth"]["calib"]) / "truth.csv")], dtype=np.float64)
+    try:
+        cb_rung = int(OC.pick_const_best(raw_calib, CALIB_DB))
+    except ValueError as exc:
+        raise Incomplete(f"INCOMPLETE: {name}: no best constant ({exc}); the constant is not a fair baseline here") from exc
+    const_best = {"rung": cb_rung, "level": LADDER[cb_rung], "spec": f"stop:{LADDER[cb_rung]:.9g}"}
+
     # step 0: contrib_eps (calib views only)
     eps, eps_rec = _choose_contrib_eps(ctx, sc, views, work, tr, ca, cells, nbr_start, nbr, L_tr, dom)
     need_tr = CC.needed(tr["cellmax"], eps)
@@ -1532,7 +1555,7 @@ def body_policy_slot(ctx: Context, slot: int) -> Dict[str, Any]:
     print(f"  policy: {name}: contrib_eps {eps:g}, mask {family}, level {fam['family']} (zone margin {margin:.2f}), "
           f"network tau {net_tau:.2f}, onion entries {onion_entries}, calibration clean {cal_clean}", flush=True)
     return {f"policy_slot_{slot}": {
-        "scene": name, "cells": cells, "contrib_eps": eps, "contrib_eps_record": eps_rec,
+        "scene": name, "cells": cells, "const_best": const_best, "contrib_eps": eps, "contrib_eps_record": eps_rec,
         "policy": p230["policy"], "policy_sha256": p230["policy_sha256"],
         "model": str(model_path), "model_sha256": model_sha,
         "onion": str(onion_path), "onion_sha256": onion_sha,
@@ -1617,7 +1640,7 @@ def body_quality_slot(ctx: Context, slot: int) -> Dict[str, Any]:
     cells = int(pol["cells"])
     eps = float(pol["contrib_eps"])
     judged = views["judged"]
-    pairs = _pairs()
+    pairs = _pairs(None, pol["const_best"]["spec"])
     base = _scene_args(ctx, sc) + _cells_args(ctx)
 
     # the judged truth (untimed): per view the loosest passing rung and the cell maxima
@@ -1723,7 +1746,7 @@ def body_time_slot(ctx: Context, slot: int) -> Dict[str, Any]:
     pol = _slot_out(ctx, "policy", name)
     _files_unchanged(pol)
     work = ctx.stage_dir
-    pairs = _pairs(TIMED_NAMES)
+    pairs = _pairs(TIMED_NAMES, pol["const_best"]["spec"])
     timed = views["timed"]
     timing = work / f"timing_{name}.csv"
     overhead = work / f"overhead_{name}.txt"
@@ -1831,14 +1854,31 @@ def _scene_numbers(ctx: Context, sc: Dict[str, Any], warm: int) -> Dict[str, Any
     const_psn = arms[CONST]["psn"]
     gate_row = OC.gate_row_two(name, {"median_ratio": on["median_ratio"], "ci_hi": on["ci_hi"]},
                                {"median_ratio": on["const_median_ratio"], "ci_hi": on["const_ci_hi"]},
-                               on["psn"], const_psn, LEVEL_DB)
+                               on["psn"], const_psn, LEVEL_DB, GATE_MAX_RATIO)
     if on["views"] != judged_n:
         gate_row["all_views_at_level"] = 0.0  # a missing judged view never passes
     const_under = sum(1 for p in const_psn if p < LEVEL_DB)
+    # the benefit over the constant (decision 397, counted and stated, no criterion), on the judged views
+    cb_rung = int(pol["const_best"]["rung"])
+    on_rung = {int(r["view_id"]): int(float(r.get("rung") or -1)) for r in qrows if r["arm"] == DECIDING}
+    on_db = {int(r["view_id"]): float(r["psnr_vs_full"]) for r in qrows if r["arm"] == DECIDING}
+    cb_db = {int(r["view_id"]): float(r["psnr_vs_full"]) for r in qrows if r["arm"] == CONST}
+    judged_ids = sorted(on_rung)
+    rung_counts = [sum(1 for v in judged_ids if on_rung[v] == k) for k in range(RUNGS)]
+    benefit = {
+        "rung_counts": rung_counts,
+        "distinct_rungs": sum(1 for c in rung_counts if c > 0),
+        "looser": sum(1 for v in judged_ids if on_rung[v] > cb_rung),
+        "equal": sum(1 for v in judged_ids if on_rung[v] == cb_rung),
+        "tighter": sum(1 for v in judged_ids if on_rung[v] < cb_rung),
+        "const_under_arm_ok": sum(1 for v in judged_ids if cb_db[v] < LEVEL_DB and on_db[v] >= LEVEL_DB),
+        "judged": len(judged_ids),
+    }
     lost = {arm: {"median": SC.median([float(r["largest_lost_region_share"]) for r in qrows if r["arm"] == arm]),
                   "max": max([float(r["largest_lost_region_share"]) for r in qrows if r["arm"] == arm] or [float("nan")])}
             for arm in (DECIDING, CONST)}
-    return {"scene": name, "judged_views": judged_n, "arms": arms, "gate_row": gate_row,
+    return {"scene": name, "judged_views": judged_n, "arms": arms, "gate_row": gate_row, "benefit": benefit,
+            "const_rung": cb_rung, "const_level": float(pol["const_best"]["level"]),
             "twin_base_ratio": arms[TWIN]["median_ratio"], "twin_const_ratio": arms[CONST_TWIN]["const_median_ratio"],
             "const_under_db": const_under, "write_back": _write_back_seen(trows, zkey_of), "lost": lost,
             # a written entry read back in the warm quality pass (the warm pre-pass wrote it; the cold arm shows the model there)
@@ -1876,8 +1916,9 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
     parity_ok = all(bool(p["policy230"]["oracle_equal_base"]) for p in pols)
     l2_ok = all(any(c["route"] == "l2" and c["equal_base_picture"] is True for c in p["route_checks"]) for p in pols)
     const_ok = all(n["const_under_db"] == 0 for n in numbers)
-    const_notes = [f"const_t05 is not a fair baseline on {n['scene']}: {n['const_under_db']} of {n['judged_views']} views "
-                   f"under {LEVEL_DB:g} dB" for n in numbers if n["const_under_db"]]
+    const_notes = [f"const_best (stop {n['const_level']:g}) is not a fair baseline on {n['scene']}: "
+                   f"{n['const_under_db']} of {n['judged_views']} views under {LEVEL_DB:g} dB"
+                   for n in numbers if n["const_under_db"]]
     validity: Dict[str, Optional[bool]] = {
         "pins and decode hashes equal winner 220's and idea 219's, idea 230's files pinned":
             bool(source.get("pins_match")) and bool(source.get("decode_equal_219_220")),
@@ -1888,7 +1929,7 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
         "layer 2 route equal to base_t03 on calib views": l2_ok,
         "onion_cold picture equal to onion on every judged view": True,
         "Turbo before and after each timed stage": power_ok,
-        "const_t05 holds 30 dB on every judged view (validity note)": const_ok,
+        "const_best holds 30 dB on every judged view (validity note)": const_ok,
         "every stage ran (renders, parity, counts, C++ against the flat reference and numpy)":
             all(n["judged_views"] > 0 for n in numbers),
     }
@@ -1896,14 +1937,14 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
     deciding_rows = [n["gate_row"] for n in numbers]
     result = GATE_SPEC.evaluate(deciding_rows)
 
-    # reported_arms.json: the ratio of each arm against the deciding arm, per scene (median over the timed views)
+    # reported_arms.json: the ratio of each arm against the gated baseline const_best, per scene (median over the timed views)
     report_arms: List[Dict[str, Any]] = []
     notes = {
         "full": "reference picture (the engine's stop level 0.0001); time reported",
-        "base_t03": "baseline: winner 220's arm (stop 0.03, no cells)",
+        "base_t03": "reported, no criterion: winner 220's arm (stop 0.03, no cells)",
         "base_twin": "control: the baseline again",
-        "const_t05": "second baseline: constant stop 0.05, no cache, no model",
-        "const_twin": "control: the second baseline again",
+        "const_best": "GATED baseline: the best constant stop level of the scene (chosen on the calib views), no cache, no model",
+        "const_twin": "control: the gated baseline again",
         "frustum_t03": "reported, quality pass only: idea 230's box test of the cells",
         "both": "reported: idea 230's deciding arm (cache and box test)",
         "onion": "judged, DECIDES: single cache, trees on a miss, warm",
@@ -1918,7 +1959,7 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
         for n in numbers:
             pv = n["per_view"]
             vals = []
-            for k in [k for k in pv if k.endswith("|" + DECIDING)]:
+            for k in [k for k in pv if k.endswith("|" + CONST)]:
                 vid = k.split("|")[0]
                 a_key = f"{vid}|{arm}"
                 if a_key in pv and pv[k] > 0:
@@ -1926,23 +1967,24 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
             per[n["scene"]] = SC.median(vals) if vals else float("nan")
         report_arms.append({"name": arm, "ratio_vs_gated": per, "real_method": arm not in (FULL,),
                             "winner": None, "note": notes.get(arm, "")})
-    RA.write_reported_arms(ctx.root, gated=DECIDING, arms=report_arms, written_by="flow",
-                           evidence="every timed arm on the same timed views in one run; ratio against the deciding "
-                                    "arm (median over the timed views of each scene)")
+    RA.write_reported_arms(ctx.root, gated=CONST, arms=report_arms, written_by="flow",
+                           evidence="every timed arm on the same timed views in one run; ratio against the gated "
+                                    "baseline const_best (median over the timed views of each scene)")
 
     lines: List[str] = [f"# Idea 231: splats behind one onion cache ({ctx.mode} run)", ""]
     lines.append("## Deciding numbers (arm onion, the idea)")
     lines.append("")
     for n in numbers:
         g = n["arms"][DECIDING]
-        lines.append(f"- **{n['scene']}** against base_t03 (winner 220's arm): {_pct(g['saving_pct'])} faster "
-                     f"(median per-view ratio {g['median_ratio']:.4f}, 95 % range {g['ci_lo']:.4f} to {g['ci_hi']:.4f}).")
-        lines.append(f"- **{n['scene']}** against const_t05 (the constant 0.05): {_pct(g['const_saving_pct'])} faster "
-                     f"(median per-view ratio {g['const_median_ratio']:.4f}, 95 % range {g['const_ci_lo']:.4f} to "
-                     f"{g['const_ci_hi']:.4f}).")
+        lines.append(f"- **{n['scene']}** against const_best (the gated baseline, stop {n['const_level']:g}): "
+                     f"{_pct(g['const_saving_pct'])} faster (median per-view ratio {g['const_median_ratio']:.4f}, "
+                     f"95 % range {g['const_ci_lo']:.4f} to {g['const_ci_hi']:.4f}; gate limit {GATE_MAX_RATIO:.3f}).")
+        lines.append(f"- **{n['scene']}** against base_t03 (winner 220's arm, reported, no criterion): "
+                     f"{_pct(g['saving_pct'])} faster (median per-view ratio {g['median_ratio']:.4f}, "
+                     f"95 % range {g['ci_lo']:.4f} to {g['ci_hi']:.4f}).")
         lines.append(f"- **{n['scene']}** at {LEVEL_DB:g} dB: {g['counts'][LEVEL_KEY]} of {g['views']} judged views; "
                      f"worst {g['worst_db']:.2f} dB, median {g['median_db']:.2f} dB (base_t03 worst "
-                     f"{n['arms'][BASE]['worst_db']:.2f} dB, const_t05 worst {n['arms'][CONST]['worst_db']:.2f} dB).")
+                     f"{n['arms'][BASE]['worst_db']:.2f} dB, const_best worst {n['arms'][CONST]['worst_db']:.2f} dB).")
     lines.append("")
     lines.append("Validity: " + ", ".join(f"{k} {'yes' if v else ('NO' if v is False else 'not run')}"
                                           for k, v in validity.items()) + ".")
@@ -1981,8 +2023,8 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
         for arm in ARM_NAMES:
             a = n["arms"][arm]
             body.append([arm, SPEC_OF[arm], f"{a['median_ratio']:.4f}", f"{a['const_median_ratio']:.4f}",
-                         _pct(a["saving_pct"]), f"{a['counts'][LEVEL_KEY]}/{a['views']}", f"{a['worst_db']:.2f}"])
-        lines += _md_table(["arm", "spec", "ratio vs base_t03", "ratio vs const_t05", "saving vs base_t03",
+                         _pct(a["const_saving_pct"]), f"{a['counts'][LEVEL_KEY]}/{a['views']}", f"{a['worst_db']:.2f}"])
+        lines += _md_table(["arm", "spec", "ratio vs base_t03 (reported)", "ratio vs const_best (gated)", "saving vs const_best",
                             f"at {LEVEL_DB:g} dB", "worst view dB"], body)
     lines.append("")
     lines.append("## Time by part (ms per frame and share; measured, reported)")
@@ -2007,6 +2049,20 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
                      f"{_pct(100 * n['arms'][DECIDING]['hit_share'])}; rungs {n['arms'][DECIDING]['rung_hist']}; "
                      f"write-backs seen {n['write_back']}")
     lines.append("")
+    lines.append("## Benefit over the constant (counted and stated, no criterion)")
+    for n in numbers:
+        bf = n["benefit"]
+        j = max(1, bf["judged"])
+        lines.append(f"- {n['scene']}: const_best is rung {n['const_rung']} (stop {n['const_level']:g}); onion rungs on the "
+                     f"judged views {bf['rung_counts']}; distinct rungs {bf['distinct_rungs']}; onion looser than "
+                     f"const_best on {bf['looser']} of {bf['judged']} views ({_pct(100 * bf['looser'] / j)}), equal "
+                     f"{bf['equal']} ({_pct(100 * bf['equal'] / j)}), tighter {bf['tighter']} "
+                     f"({_pct(100 * bf['tighter'] / j)}); const_best under {LEVEL_DB:g} dB on "
+                     f"{bf['const_under_arm_ok']} judged views where onion holds {LEVEL_DB:g} dB or more.")
+    lines.append("- const_best level of each scene: " + ", ".join(f"{n['scene']} stop {n['const_level']:g}" for n in numbers)
+                 + ("; the scenes need different constants." if len({n['const_rung'] for n in numbers}) > 1
+                    else "; the scenes share one constant."))
+    lines.append("")
     lines.append("## Inference per part (CPU, microseconds, median; GPU forward reported)")
     for n in numbers:
         ns = n["policy"]["infer_ns_median"]
@@ -2017,7 +2073,8 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
     lines.append("## Calibration picks and calibration_clean")
     for n in numbers:
         p = n["policy"]
-        lines.append(f"- {n['scene']}: contrib_eps tried {json.dumps(p['contrib_eps_record'])}; mask {p['mask_family']}; "
+        lines.append(f"- {n['scene']}: const_best stop {p['const_best']['level']:g} (rung {p['const_best']['rung']}); "
+                     f"contrib_eps tried {json.dumps(p['contrib_eps_record'])}; mask {p['mask_family']}; "
                      f"level {p['level_family']} (margin {p['level_margin']:.2f}); net tau {p['net_tau']:.2f}; "
                      f"extras {p['extra']}; layers {p['layers']}; model_ok {p['model_ok']}; net_ok {p['net_ok']}; "
                      f"calibration_clean {p['calibration_clean']}")
@@ -2036,7 +2093,7 @@ def body_summary(ctx: Context) -> Dict[str, Any]:
     lines.append("## Lost parts (reported only, never a criterion)")
     for n in numbers:
         lines.append(f"- {n['scene']}: onion median lost share {_pct(100 * n['lost'][DECIDING]['median'])}, largest "
-                     f"{_pct(100 * n['lost'][DECIDING]['max'])}; const_t05 median {_pct(100 * n['lost'][CONST]['median'])}")
+                     f"{_pct(100 * n['lost'][DECIDING]['max'])}; const_best median {_pct(100 * n['lost'][CONST]['median'])}")
     lines.append("")
     lines.append("## Pictures to read before any result is accepted")
     for n in numbers:
