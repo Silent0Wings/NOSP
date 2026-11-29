@@ -97,6 +97,11 @@ public:
 
     /// The robust radius: the distance from the look-at point that holds 95 % of the opacity-weighted splats.
     [[nodiscard]] float RobustRadius() const noexcept { return robustRadius_; }
+    /// The centre of the loaded scene's bounding box (zero before a Load).
+    [[nodiscard]] ::Vector3 BoundsCentre() const noexcept {
+        return ::Vector3{ 0.5f * (cloud_.bounds.min.x + cloud_.bounds.max.x), 0.5f * (cloud_.bounds.min.y + cloud_.bounds.max.y),
+                          0.5f * (cloud_.bounds.min.z + cloud_.bounds.max.z) };
+    }
 
     /// The near clip distance of every view (nearFrac times the demo distance).
     [[nodiscard]] float NearDistance() const noexcept { return nearDist_; }

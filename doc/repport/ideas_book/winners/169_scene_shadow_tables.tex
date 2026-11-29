@@ -221,7 +221,7 @@ A/A control & within 0.18\,\% of 1 at every size; half-width at most 0.34\,\% \\
 \begin{itemize}
   \item With a fixed sun an object's row never changes between frames. So the gated arm is one stored list of casters per object. The lookup only does work in the moving-sun rows, which are reported only.
   \item The tuned per-group test is the weaker baseline: it is 26\,\% slower than drawing every caster, because a sun that covers the scene keeps every group. The binding comparison is against draw all casters (27 to 29\,\%).
-  \item Checked again on 2026-11-29 (idea \idearef{229}): with the tuned per-group baseline drawn as one multi-draw per object, the table is still 43 to 44\,\% faster (ratios 0.5641, 0.5717 and 0.5620 at 10, 40 and 160 objects). The multi-draw changes the baseline by nothing, so the recorded lead was not draw-call overhead.
+  \item Checked again on 2026-11-29 (idea \idearef{229}): with the tuned per-group baseline drawn as one multi-draw per object, the table is still 43 to 44\,\% faster (ratios 0.5641, 0.5717 and 0.5620 at 10, 40 and 160 objects). The multi-draw changes the baseline by 0.2,% or less, so the recorded lead was not draw-call overhead.
   \item The gain is what a per-object list saves in the shadow pass. A renderer that already culls shadow casters by another exact method is not measured.
   \item Only one scene and one sun direction set (three seeded suns). Near lights are not covered by these tables.
   \item The first full run (22:52, INCOMPLETE: a sample of 8 frames at 160 objects) was replaced by the repeat run. Its reading is item 196.

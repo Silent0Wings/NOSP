@@ -44,6 +44,7 @@ FULL_WORK = {"09": 1.0, "59": 1024 / 240, "47": 1.0, "61": 1024 / 240, "56": 1.0
 FOLLOW = {"160": ("149", "onion", 0.1, 0.2, "onion"), "165": ("149", "onion", 0.1, 0.2, "onion"),  # see X149_ONION_*
           "62": ("56", "rejitter", 0.7, 168.6, "mesh"),     # winner 62's score stage: 168.6 s on the bunny, 972 views, 3 seeds
           "81": ("75", "time", 0.3, 60.0, "mesh"),        # idea 80's timer, 50 repeats; the winner's units took 13 to 286 s
+          "191": ("75", "time", 0.3, 60.0, "mesh"),       # 191: 81 timed again in the fast power mode (the same timer and pick)
           "180": ("149", "two_layer", 0.2, 0.4, "onion")}  # winner 180's two-layer replay: Python per frame, the 149 network runs on a miss
 REUSE_SECONDS = {True: 0.05, False: 0.1}   # the copy of a base session: 0.01 to 0.13 s in every real session
 
@@ -238,6 +239,36 @@ X222_CANDIDATES, X222_CELL_TRIANGLES = 3, 64.0
 X222_QUICK_EPOCH_SHARE = 20.0 / 400.0
 # 220: no training; a file check and a read of the record (not recorded: allowances only).
 X220_SCENE_S, X220_LEVELS_S = 10.0, 1.0
+# 213 (mixed scene of finished 212 meshes): no training. Two stages, collect and scene; both are allowances, NOT measured
+# (no 213 session exists yet): 5 s each, said here so that a real run can replace them.
+X213_COLLECT_S, X213_SCENE_S = 30.0, 60.0   # measured 14 s in all for two 100k meshes (2026-11-29); nine large meshes are hashed and read, so these are generous
+# 223 (the shadow rays of 183's field, added 2026-11-29). x183_stages gives 371 s for the 345 944-triangle mesh, while the two real
+# 223 sessions of 2026-11-29 on that mesh took, per stage in seconds: full rig 1.28, labels 5.16, train 4.23, widen 0.31, check
+# 1.64 (12.6 s); quick rig 2.09, labels 2.70, train 2.14, widen 0.05, check 1.45 (8.4 s). The fit rests on two runs of one mesh:
+# rig and labels are scaled by the triangle count from that mesh, the other stages are taken as fixed.
+X223_REF_TRIS = 345944
+X223_FULL = {"rig": 1.28, "labels": 5.16, "train": 4.23, "widen": 0.31, "check": 1.64}
+X223_QUICK = {"rig": 2.09, "labels": 2.70, "train": 2.14, "widen": 0.05, "check": 1.45}
+X223_LARGE_TRIS = 871414
+X223_FULL_LARGE = {"rig": 2.5, "labels": 9.61, "train": 8.73, "widen": 0.59, "check": 2.47}   # a real 183 session on the dragon
+
+
+def x223_stages(quick: bool, tris: int) -> List[Dict[str, Any]]:
+    """The fitted 223 stages (X223_FULL or X223_QUICK, see above); 183's own x183_stages is not used for 223."""
+    if quick:
+        m = X223_QUICK
+        mesh = max(tris, 1) / X223_REF_TRIS
+        return [{"name": "rig", "seconds": m["rig"] * mesh}, {"name": "labels", "seconds": m["labels"] * mesh},
+                {"name": "train", "seconds": m["train"]}, {"name": "widen", "seconds": m["widen"]},
+                {"name": "check", "seconds": m["check"]}]
+    # Full run: every stage grows with the mesh. A line through the two real full sessions of 2026-11-29 (the 183 adapter):
+    # 345944 triangles (X223_FULL) and 871414 triangles (X223_FULL_LARGE); never below the smaller mesh's measured time.
+    out = []
+    for name in ("rig", "labels", "train", "widen", "check"):
+        lo, hi = X223_FULL[name], X223_FULL_LARGE[name]
+        slope = (hi - lo) / float(X223_LARGE_TRIS - X223_REF_TRIS)
+        out.append({"name": name, "seconds": max(0.25 * lo, lo + slope * (tris - X223_REF_TRIS))})
+    return out
 
 
 def x222_stages(quick: bool, tris: int, settings: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -280,17 +311,38 @@ def _mesh_scale(tris: int, ref: int) -> float:
     return max(1.0, math.sqrt(max(tris, 1) / ref)) if tris > ref else max(0.25, math.sqrt(max(tris, 1) / ref))
 
 
+# The full dataset stage of idea 75 (also the base of 81 and 191): 240 directions x 6 shells = 1440 views of 64 x 64 rays.
+# Measured 2026-11-29: 108.2 s on a 4968-triangle mesh, and 0.2 views a second on a 345944-triangle mesh (about 2 hours),
+# so the time is close to linear in the triangle count; the old model gave a fixed 1.1 s. Above about 165 thousand
+# triangles this stage alone passes one hour.
+X75_FULL_DATASET_FIXED_S, X75_FULL_DATASET_PER_TRI_S = 1.1, 108.2 / 4968.0
+
+
 def model(idea: str, quick: bool, tris: int, settings: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """The stages of one session, with the measured full dataset time of idea 75 put in (see the constants above)."""
+    out = _model(idea, quick, tris, settings)
+    if not quick and idea in ("75", "81", "191"):
+        for stage in out:
+            if stage["name"] == "dataset":
+                stage["seconds"] = max(stage["seconds"], X75_FULL_DATASET_FIXED_S + X75_FULL_DATASET_PER_TRI_S * tris)
+    return out
+
+
+def _model(idea: str, quick: bool, tris: int, settings: Dict[str, Any]) -> List[Dict[str, Any]]:
     out: List[Dict[str, Any]] = []
     if idea == "222":
         return x222_stages(quick, tris, settings)
     if idea == "223":
-        return x183_stages(quick, tris, settings)
+        return x223_stages(quick, tris)
     if idea == "220":
         return [{"name": "scene", "seconds": X220_SCENE_S}, {"name": "levels", "seconds": X220_LEVELS_S}]
-    if idea == "183":
-        return x183_stages(quick, tris, settings)
-    if idea == "212":
+    if idea == "213":
+        return [{"name": "collect", "seconds": X213_COLLECT_S}, {"name": "scene", "seconds": X213_SCENE_S}]
+    if idea in ("183", "190"):   # 190 is 183 timed again in the fast power mode: the same field
+        # Measured 2026-11-29: a real 190 session (the 183 adapter) on a 345944-triangle mesh took 18 s in all, where
+        # x183_stages predicted 371 s; 223 runs the same five stages, so its fitted stages are used (two runs, one mesh).
+        return x223_stages(quick, tris)
+    if idea in ("212", "209", "211"):   # 209 and 211 are 212's training and batched call
         return x212_stages(quick, tris, settings)
     if idea == "205":
         return x205_stages(quick, tris)
@@ -301,7 +353,7 @@ def model(idea: str, quick: bool, tris: int, settings: Dict[str, Any]) -> List[D
         if settings.get("base_session"):
             out.append({"name": "reuse", "seconds": REUSE_SECONDS[quick]})
         else:
-            out = model(base, quick, tris, settings)
+            out = _model(base, quick, tris, settings)
         ref = QUICK_REF_TRIS if quick else FULL_REF_TRIS
         sec = q if quick else full
         if kind == "onion":

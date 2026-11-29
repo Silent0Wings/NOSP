@@ -6,7 +6,8 @@
 // of the bunny.
 // Ideas that share a feature count as one: 09 and 59 are the recursive split predictor, 47 and 61 the hybrid root split,
 // 160 and 165 are 149's network with a cache, 62 is 56's classifier on re-jittered rays, 81 is 75's pick timed, 162 is
-// 146's table with the tuned baseline, 147 is 145's table with normal bins (one feature).
+// 146's table with the tuned baseline, 147 is 145's table with normal bins (one feature), 190 is 183's curved field timed,
+// 191 is 75's pick timed (as 81), 209 and 211 are 212's training and batched call.
 #pragma once
 
 #include <cstddef>

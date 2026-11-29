@@ -722,7 +722,7 @@ bool SharedBatchCache212::LoadCopySet(const CopySet212& set, std::string& error,
         in.meshLabel = set.meshPath;
         in.meshSha256 = set.meshSha256;
         in.poolKey = set.poolKey;
-        in.manifestRel = kManifestPath;
+        in.manifestRel = set.manifestPath.empty() ? std::string(kManifestPath) : set.manifestPath;
         in.networkRel = set.networkPath;
         in.networkSha256 = set.networkSha256;
         in.networkNote = " (the copy set's network)";

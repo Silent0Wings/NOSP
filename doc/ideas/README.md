@@ -10,13 +10,13 @@ This index covers all 223 ideas. Project overview: [root README](../../README.md
 
 | Status | Ideas |
 |---|---|
-| PASS | 85 |
-| FAIL | 99 |
+| PASS | 86 |
+| FAIL | 100 |
 | INCOMPLETE | 19 |
-| NOT RUN | 15 |
+| NOT RUN | 13 |
 | NOT IMPLEMENTED | 5 |
 
-**0 of the 203 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 205 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -179,7 +179,7 @@ Cached sets of trees chosen along a known path or once at scene start, with litt
 | 37 | [per_instance_view_bucket](../../playground/37_per_instance_view_bucket/README.md) | One shared bucket of 12 view-optimized trees; each instance picks by its own angle. | **FAIL** (0/6 units) | REVIEW | [folder](../../playground/37_per_instance_view_bucket/) | [plan](../../.ignore/implementation/plan_per_instance_view_bucket.md) |
 | 53 | [path_segment_swap_with_selector](../../playground/53_path_segment_swap_with_selector/README.md) | Idea 26's cached trees, with a per-view selector deciding when a swap pays off. | **FAIL** | OK | [folder](../../playground/53_path_segment_swap_with_selector/) | [plan](../../.ignore/implementation/plan_path_segment_swap_with_selector.md) |
 | 57 | [bucket_table_vs_sah](../../playground/57_bucket_table_vs_sah/README.md) | The bunny bucket-table lead, rerun untuned on three meshes it never saw and gated against SAH and the best single tree. | **FAIL** (2/3 units) | OK | [folder](../../playground/57_bucket_table_vs_sah/) | [plan](../../.ignore/implementation/plan_bucket_table_vs_sah.md) |
-| 17 | [_path_swap_recheck](../../playground/178_path_swap_recheck/README.md) | Idea 26's tree swaps along a camera path checked again: the real cost of a swap measured in ms, a large mesh and paths whose views really differ, the exact oracle only, no network. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/178_path_swap_recheck/) | [plan](../../.ignore/implementation/plan_178_path_swap_recheck.md) |
+| 17 | [_path_swap_recheck](../../playground/178_path_swap_recheck/README.md) | Idea 26's tree swaps along a camera path checked again: the real cost of a swap measured in ms, a large mesh and paths whose views really differ, the exact oracle only, no network. | **FAIL** (0/6 units) | not checked | [folder](../../playground/178_path_swap_recheck/) | [plan](../../.ignore/implementation/plan_178_path_swap_recheck.md) |
 | 18 | [_directional_buckets_clean_gate0](../../playground/186_directional_buckets_clean_gate0/README.md) | Idea 34's Gate 0 measured again with separate rays for building, choosing and scoring, and a builder that no longer leaves fat leaves where no build ray passed. | **FAIL** (0/1 units) | not checked | [folder](../../playground/186_directional_buckets_clean_gate0/) | [plan](../../.ignore/implementation/plan_186_directional_buckets_clean_gate0.md) |
 | 18 | [_fine_cell_view_bucket](../../playground/189_fine_cell_view_bucket/README.md) | Idea 37 measured again on fresh rays before any redesign: does a tree built for a direction still help on rays it never saw. | **PASS** (3/3 units) | not checked | [folder](../../playground/189_fine_cell_view_bucket/) | [plan](../../.ignore/implementation/plan_189_fine_cell_view_bucket.md) |
 
@@ -285,7 +285,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 22 | [_drift_picker_keep_better](../../playground/226_drift_picker_keep_better/README.md) | The drift node picker that keeps the old subtree when a rebuild comes out worse: the new subtree is built, its cost compared, and the old one put back if it was better. | **PASS** (3/3 units) | not checked | [folder](../../playground/226_drift_picker_keep_better/) | [plan](../../.ignore/implementation/plan_226_drift_picker_keep_better.md) |
 | 22 | [_keep_better_known_bad](../../playground/227_keep_better_known_bad/README.md) | Idea 226's keep-better rule replayed, untimed, on the draws where the drift picker broke the tree limit. | **FAIL** (3/4 units) | not checked | [folder](../../playground/227_keep_better_known_bad/) | [plan](../../.ignore/implementation/plan_227_keep_better_known_bad.md) |
 | 22 | [_many_copies_summary_fixes](../../playground/228_many_copies_summary_fixes/README.md) | Idea 209's recorded rows re-scored, untimed, to print the per-path win counts its summary got wrong. | **PASS** (2/2 units) | not checked | [folder](../../playground/228_many_copies_summary_fixes/) | [plan](../../.ignore/implementation/plan_228_many_copies_summary_fixes.md) |
-| 22 | [_scene_shadow_fair_baseline](../../playground/229_scene_shadow_fair_baseline/README.md) | Winner 169's shadow tables timed against a per-group baseline that draws each object with one multi-draw. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/229_scene_shadow_fair_baseline/) | [plan](../../.ignore/implementation/plan_229_scene_shadow_fair_baseline.md) |
+| 22 | [_scene_shadow_fair_baseline](../../playground/229_scene_shadow_fair_baseline/README.md) | Winner 169's shadow tables timed against a per-group baseline that draws each object with one multi-draw. | **PASS** (3/3 units) | not checked | [folder](../../playground/229_scene_shadow_fair_baseline/) | [plan](../../.ignore/implementation/plan_229_scene_shadow_fair_baseline.md) |
 | 21 | [_shadow_ray_surface_timed](../../playground/216_shadow_ray_surface_timed/README.md) | Any-hit shadow rays that use winner 183's learned surface from the light's side, timed on the GPU against plain shadow rays, with a shadow map as an extra arm. | **FAIL** (3/5 units) | not checked | [folder](../../playground/216_shadow_ray_surface_timed/) | [plan](../../.ignore/implementation/plan_216_shadow_ray_surface_timed.md) |
 | 21 | [_drift_node_picker](../../playground/217_drift_node_picker/README.md) | A learned per-node rebuild picker for drifting motion, against winner 205's growth rule and a plain threshold retuned for drift. | **FAIL** (0/1 units) | not checked | [folder](../../playground/217_drift_node_picker/) | [plan](../../.ignore/implementation/plan_217_drift_node_picker.md) |
 | 21 | [_sine_field_timed](../../playground/218_sine_field_timed/README.md) | Idea 204's sine field as a timed variant of winner 183's curved occlusion surface, with a fair wrong-pixel match on fresh views. | **FAIL** (1/5 units) | not checked | [folder](../../playground/218_sine_field_timed/) | [plan](../../.ignore/implementation/plan_218_sine_field_timed.md) |

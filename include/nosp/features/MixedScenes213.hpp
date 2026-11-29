@@ -69,11 +69,15 @@ public:
     /// \p meshNames (the nine mesh names, the stems of the scene's mesh files, in the scene's mesh order), the copy count, the
     /// scene's sha256 pin, and the mesh index of every copy. Then it sets up one SharedBatchCache212 per mesh. False with \p error
     /// naming the first bad input (a missing mesh or network file is named by its path). Needs a window and render::gl::Load.
+    /// With a session active for 213: the session's meshes (2 to 9, from 01_collect/meshes.json, each with its idea 212 session's
+    /// files) and its scene (02_scenes/S160 or S640) are read instead; \p meshNames and \p seed are then not used.
     [[nodiscard]] bool Load(const std::vector<std::string>& meshNames, std::uint32_t copies, std::uint32_t seed, std::string& error,
                             const ProgressFn& progress);
     /// Releases every mesh's cache and the scene's tables. Safe to call twice.
     void Unload();
     [[nodiscard]] bool Loaded() const noexcept { return loaded_; }
+    /// Meshes of the loaded scene: nine for the recorded scenes, 2 to 9 for a session (0 when not loaded).
+    [[nodiscard]] std::size_t MeshCount() const noexcept { return meshes_; }
 
     /// Sets the mode of every mesh's cache (batched cache or per-object frustum baseline).
     void SetMode(SharedBatchCache212::Mode m) noexcept;
@@ -108,7 +112,11 @@ public:
     [[nodiscard]] std::size_t ExtraBytes() const noexcept;
 
 private:
+    /// The session branch of Load: throws std::runtime_error with the first bad input (named by its path).
+    void LoadSession(bool big, const ProgressFn& progress);
+
     bool loaded_ = false;
+    std::size_t meshes_ = 0;                             ///< meshes of the loaded scene (kMeshes, or the session's count)
     SharedBatchCache212::Mode mode_ = SharedBatchCache212::Mode::Cache;
     Counts counts_;
     std::array<SharedBatchCache212, kMeshes> caches_;

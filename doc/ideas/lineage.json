@@ -3920,7 +3920,7 @@
    "builds_on": [
     "53_path_segment_swap_with_selector"
    ],
-   "status": "not run",
+   "status": "FAIL",
    "plans": [
     "plan_178_path_swap_recheck.md"
    ],
@@ -5062,7 +5062,7 @@
     "169_scene_shadow_tables"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_229_scene_shadow_fair_baseline.md"
    ],
@@ -6835,7 +6835,7 @@
   }
  ],
  "fail_class_counts": {
-  "failed": 118,
+  "failed": 119,
   "by_class": {
    "idea": 14,
    "model": 5,
@@ -6844,6 +6844,6 @@
    "gate_rule": 1,
    "invalid": 0
   },
-  "unclassified": 92
+  "unclassified": 93
  }
 }

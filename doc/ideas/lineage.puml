@@ -121,7 +121,7 @@ package "path" {
   rectangle "37 per instance view bucket\n<size:9>FAIL</size>" as n37 #C62828
   rectangle "53 path segment swap with selector\n<size:9>FAIL</size>" as n53 #C62828
   rectangle "57 bucket table vs sah\n<size:9>FAIL</size>" as n57 #C62828
-  rectangle "178 path swap recheck\n<size:9>not run</size>" as n178 #FFFFFF
+  rectangle "178 path swap recheck\n<size:9>FAIL</size>" as n178 #C62828
   rectangle "186 directional buckets clean gate0\n<size:9>FAIL</size>" as n186 #C62828
   rectangle "189 fine cell view bucket\n<size:9>PASS</size>" as n189 #2E7D32
 }
@@ -233,7 +233,7 @@ package "culling" {
   rectangle "226 drift picker keep better\n<size:9>PASS</size>" as n226 #2E7D32
   rectangle "227 keep better known bad\n<size:9>FAIL</size>" as n227 #C62828
   rectangle "228 many copies summary fixes\n<size:9>PASS</size>" as n228 #2E7D32
-  rectangle "229 scene shadow fair baseline\n<size:9>not run</size>" as n229 #FFFFFF
+  rectangle "229 scene shadow fair baseline\n<size:9>PASS</size>" as n229 #2E7D32
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828
