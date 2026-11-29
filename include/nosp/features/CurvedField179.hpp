@@ -48,6 +48,9 @@ struct CurvedInputs183 {
     /// Session only: "06_train/<mesh>/seed1337/equal.json". When set, maskRel is the session's plain stored mask and it is
     /// widened at load to the k that this file holds (widened_k); empty for the recorded, already widened mask.
     std::string equalRel;
+    /// Idea 222: the repo-relative sine network file (X218SIN2). When set, the Field arm scores the units with that network
+    /// and the atlas is not read; empty (the default): the atlas, as before.
+    std::string sineRel;
 };
 
 /// The two recorded meshes of idea 183 (dragon_res1 and armadillo), in menu order.

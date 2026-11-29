@@ -7,13 +7,17 @@ Graduates a winning playground idea: a frozen copy, with its full-run data, unde
   winning_ideas/<idea>/GRADUATION.md     where it came from, its verdict and integrity at copy time
   winning_ideas/<idea>/MANIFEST.sha256   sha256 of every copied file, relative to winning_ideas/
   playground/<idea>/GRADUATED.md         the marker left in the source; the source is not otherwise touched
+  winning_ideas/<idea>/DEPENDENCIES.sha256  with --depends-on: sha256 of each tracked source file of the dependency folders
 
 The copy is a record, never run: its scripts find _shared and _output relative to playground/. Re-run an
 idea from playground/. tests/lint/test_winning_ideas.py fails when a copy no longer matches its manifest.
 
+--at-rest writes only playground/<idea>/AT_REST.md (a marker for an idea at rest) and refuses a graduated folder.
+
 Usage (the training venv runs integrity.py's imports):
   tools/training/.venv/Scripts/python.exe -B tools/docs/graduate_idea.py <idea> --evidence "<text>"
       [--confirms <idea>] [--confirmed-by <idea>] [--depends-on <idea> ...]
+  tools/training/.venv/Scripts/python.exe -B tools/docs/graduate_idea.py <idea> --evidence "<text>" --at-rest
 """
 from __future__ import annotations
 
@@ -32,6 +36,12 @@ SKIP_NAMES = {"__pycache__", ".pytest_cache"}
 SKIP_SUFFIXES = {".pyc"}
 MANIFEST = "MANIFEST.sha256"
 SKIPPED = "SKIPPED.sha256"
+DEPENDENCIES = "DEPENDENCIES.sha256"
+AT_REST = "AT_REST.md"
+SOURCE_SUFFIXES = {".py", ".cpp", ".hpp", ".h", ".cc", ".cmake", ".json", ".yaml", ".yml", ".ini", ".cfg", ".toml",
+                   ".md", ".bat", ".sh", ".ps1"}
+OUTPUT_NAMES = {"_output", "outputs", "output", "results"}
+MAX_HASHED_BYTES = 5 * 1024 * 1024
 
 
 def sha256_of(path: Path) -> str:
@@ -69,6 +79,43 @@ def git_head(repo: Path) -> str:
     return done.stdout.strip() or "unknown"
 
 
+def dependency_lines(repo: Path, depends_on: List[str]) -> List[str]:
+    """sha256sum lines for the source files on disk of each dependency folder, sorted by repo-relative path.
+    Skips caches, output folders, non-source files and anything over MAX_HASHED_BYTES. A dependency name with no
+    playground folder is recorded as before under "Runs with" and is not hashed (a note is printed): older records
+    use names of folders that were renamed since."""
+    rows = []
+    for dep in depends_on:
+        folder = repo / "playground" / dep
+        if not folder.is_dir():
+            print(f"note: --depends-on {dep}: no playground folder at {folder}; recorded, not hashed")
+            continue
+        for p in folder.rglob("*"):
+            rel = p.relative_to(folder)
+            if not p.is_file() or SKIP_NAMES.intersection(rel.parts) or OUTPUT_NAMES.intersection(rel.parts):
+                continue
+            if p.suffix not in SOURCE_SUFFIXES or p.stat().st_size > MAX_HASHED_BYTES:
+                continue
+            rows.append((f"playground/{dep}/{rel.as_posix()}", sha256_of(p)))
+    return [f"{digest}  {path}" for path, digest in sorted(rows)]
+
+
+def mark_at_rest(repo: Path, idea: str, evidence: str, today: Optional[str] = None) -> Path:
+    """Writes AT_REST.md (date and one-line reason) in a playground idea folder and nothing else.
+    Refuses a folder that is graduated."""
+    source = repo / "playground" / idea
+    if not source.is_dir():
+        raise SystemExit(f"{idea}: no playground folder at {source}")
+    if (source / "GRADUATED.md").exists() or (repo / "winning_ideas" / idea).exists():
+        raise SystemExit(f"{idea}: already graduated; a graduated folder gets no at-rest marker")
+    if (source / AT_REST).exists():
+        raise SystemExit(f"{idea}: {AT_REST} already exists; it is not overwritten")
+    today = today or dt.date.today().isoformat()
+    reason = " ".join(evidence.split())
+    write_lf(source / AT_REST, [f"# At rest: {idea}", "", f"- **Date:** {today}", f"- **Reason:** {reason}", ""])
+    return source / AT_REST
+
+
 def graduate(repo: Path, idea: str, evidence: str, confirms: Optional[str] = None,
              confirmed_by: Optional[str] = None, depends_on: Optional[List[str]] = None,
              integrity: Callable[[Path, str], str] = integrity_summary,
@@ -96,6 +143,7 @@ def graduate(repo: Path, idea: str, evidence: str, confirms: Optional[str] = Non
     if (winners / idea).exists() or (winners / "_output" / idea).exists():
         raise SystemExit(f"{idea}: already graduated; a graduated copy is frozen")
 
+    dep_lines = dependency_lines(repo, sorted(set(depends_on))) if depends_on else None
     ignore = shutil.ignore_patterns(*SKIP_NAMES, *(f"*{s}" for s in SKIP_SUFFIXES))
     shutil.copytree(source, winners / idea, ignore=ignore)
     def ignore_run(folder: str, names: List[str]) -> set:
@@ -108,6 +156,8 @@ def graduate(repo: Path, idea: str, evidence: str, confirms: Optional[str] = Non
                      for name in skip_output for q in copied_files(run / name)]
     if skip_output:
         write_lf(winners / idea / SKIPPED, skipped_lines + [""])
+    if dep_lines is not None:
+        write_lf(winners / idea / DEPENDENCIES, dep_lines + [""])
 
     today = today or dt.date.today().isoformat()
     sha = commit(repo)
@@ -127,7 +177,9 @@ def graduate(repo: Path, idea: str, evidence: str, confirms: Optional[str] = Non
           if skip_output else []),
         *relation,
         f"- **Evidence:** {evidence}",
-        f"- **Runs with:** {depends} (tools or outputs this idea reads; they stay in playground/)", "",
+        f"- **Runs with:** {depends} (tools or outputs this idea reads; they stay in playground/)",
+        *([f"- **Dependencies hashed:** {len(dep_lines)} files in {DEPENDENCIES}"] if dep_lines is not None else []),
+        "",
         f"**Gate:** {verdict.get('gate')}", "",
         f"**Detail:** {verdict.get('detail')}", "",
         "## This is a frozen record", "",
@@ -160,7 +212,13 @@ def main(argv: Optional[List[str]] = None) -> int:
                                              "(written into GRADUATION.md); the owner's decision only")
     ap.add_argument("--skip-output", nargs="*", default=[],
                     help="top-level folders of the full run that are not copied (large weights); hashes go to SKIPPED.sha256")
+    ap.add_argument("--at-rest", action="store_true",
+                    help=f"only write {AT_REST} in the playground folder (a marker for an idea at rest); nothing else")
     a = ap.parse_args(argv)
+    if a.at_rest:
+        marker = mark_at_rest(REPO, a.idea, a.evidence)
+        print(f"marked at rest: {marker.relative_to(REPO).as_posix()}")
+        return 0
     out = graduate(REPO, a.idea, a.evidence, a.confirms, a.confirmed_by, a.depends_on,
                    owner_override=a.owner_override, skip_output=a.skip_output)
     print(f"graduated: {out.relative_to(REPO).as_posix()}")

@@ -138,6 +138,10 @@ struct FeatureInfo {
 [[nodiscard]] std::unique_ptr<SceneFeature> MakeCurvedField183();      // Feature183CurvedField.cpp
 [[nodiscard]] std::unique_ptr<SceneFeature> MakeSharedBatch212();      // Feature212SharedBatch.cpp
 [[nodiscard]] std::unique_ptr<SceneFeature> MakeGrowthRule205();       // Feature205GrowthRule.cpp
+[[nodiscard]] std::unique_ptr<SceneFeature> MakeMixedScenes213();      // Feature213MixedScenes.cpp
+[[nodiscard]] std::unique_ptr<SceneFeature> MakeOpacityStop220();      // Feature220OpacityStop.cpp
+[[nodiscard]] std::unique_ptr<SceneFeature> MakeSineField222();        // Feature222SineField.cpp
+[[nodiscard]] std::unique_ptr<SceneFeature> MakeShadowRays223();       // Feature223ShadowRays.cpp
 
 /// A "not built yet" entry for a winner whose step is not built yet: Load fails with "not built yet (step N)".
 [[nodiscard]] std::unique_ptr<SceneFeature> MakeNotBuiltFeature(const char* id, const char* title, const char* step);

@@ -86,6 +86,20 @@ public:
     /// uploads them. With a session active for 212, the session's files are read (see the .cpp). Needs a window and
     /// render::gl::Load. False with \p error naming the first bad input.
     [[nodiscard]] bool Load(const std::string& sceneName, std::string& error, const ProgressFn& progress);
+
+    /// One set of copies of one mesh (idea 213's mixed scenes hold nine such sets, one per mesh). Its files are checked as Load checks its own.
+    struct CopySet212 {
+        std::string name;                        ///< the set's name, for the messages (the mesh's name)
+        std::vector<scene::SceneObject> objects; ///< the copies (their transforms); each object's mesh index is not read
+        std::string meshPath;                    ///< the mesh's OBJ, repo-relative (render::ResolveAssetPath)
+        std::string meshSha256;                  ///< the mesh's sha256 (the scene's pin)
+        std::string poolKey;                     ///< the mesh's entry in idea 166's scene manifest (rig centre, unit radius, sha256)
+        std::string networkPath;                 ///< the mesh's X149NET1 network, repo-relative
+        std::string networkSha256;               ///< the network's sha256 pin
+    };
+    /// Uploads one set of copies of one mesh, with the same checks, GPU setup and counters as Load. Needs a window and
+    /// render::gl::Load. False with \p error naming the first bad input (a missing file is named by its path).
+    [[nodiscard]] bool LoadCopySet(const CopySet212& set, std::string& error, const ProgressFn& progress);
     void Unload();
 
     void SetMode(Mode m) noexcept { mode_ = m; }
@@ -153,6 +167,24 @@ private:
 
     bool TableFind(std::uint64_t key, std::int32_t& value) const noexcept;
     void TableSet(std::uint64_t key, std::uint32_t value) noexcept;
+    /// The inputs of UploadCopies: the copies and the files the upload reads (Load fills them from the recorded run or a session).
+    struct Upload {
+        std::string label;                       ///< the mesh's name, for the progress text
+        std::vector<scene::SceneObject> objects; ///< the copies (moved into the cache)
+        std::string meshPath;                    ///< the mesh's path, resolved by render::ResolveAssetPath
+        std::string meshLabel;                   ///< the mesh as the scene names it (for the messages)
+        std::string meshNote;                    ///< text after the mesh's name in its missing-file error
+        std::string meshSha256;                  ///< the pin of the mesh
+        std::string poolKey;                     ///< the mesh's entry in the scene manifest
+        std::string manifestRel;                 ///< the scene manifest, repo-relative
+        std::string networkRel;                  ///< the network, repo-relative (empty for a session: read from the manifest)
+        std::string networkSha256;               ///< the network's pin (empty for a session: read from the manifest)
+        std::string networkNote;                 ///< text after the network's name in its missing-file error
+        bool session = false;                    ///< a session's network: its path and pin come from the session
+    };
+    /// The body shared by Load and LoadCopySet: reads the mesh, its manifest entry and its network, uploads the GPU
+    /// buffers and sets up the store. Throws std::runtime_error with the first bad input.
+    void UploadCopies(Upload& in, const ProgressFn& progress);
     void ResetCaches();
     void ReleaseGl();
 

@@ -230,6 +230,24 @@ def x205_stages(quick: bool, tris: int) -> List[Dict[str, Any]]:
             {"name": "report", "seconds": 0.1}]
 
 
+# Ideas 222, 223 and 220 (added 2026-11-29; NOT yet measured on this machine).
+# 222: idea 218's recorded 2 x 32 training (configs/timed.json small_network: 90 s at 5406 cells, 470 s at 38276, one training),
+# a line through the two; cells taken as triangles / 64 (an assumption, not on record); three candidates on seed 1337.
+X222_ONE_FIXED_S, X222_ONE_PER_CELL_S = 27.5, 0.01156
+X222_CANDIDATES, X222_CELL_TRIANGLES = 3, 64.0
+X222_QUICK_EPOCH_SHARE = 20.0 / 400.0
+# 220: no training; a file check and a read of the record (not recorded: allowances only).
+X220_SCENE_S, X220_LEVELS_S = 10.0, 1.0
+
+
+def x222_stages(quick: bool, tris: int, settings: Dict[str, Any]) -> List[Dict[str, Any]]:
+    base = x183_stages(quick, tris, settings)            # rig, labels, train, widen, check
+    cells = max(1.0, tris / X222_CELL_TRIANGLES)
+    one = X222_ONE_FIXED_S + X222_ONE_PER_CELL_S * cells
+    share = X222_QUICK_EPOCH_SHARE if quick else 1.0
+    return [base[0], base[1], {"name": "train", "seconds": X222_CANDIDATES * one * share}, base[4]]
+
+
 # A stage's time limit: twice its estimate, never under TIMEOUT_FLOOR_S (a tool or a Python start is that long even for a
 # few-second stage). The runner stops a child tool that passes it (status failed, with the reason in session.json).
 TIMEOUT_FACTOR, TIMEOUT_FLOOR_S = 2.0, 30.0
@@ -264,6 +282,12 @@ def _mesh_scale(tris: int, ref: int) -> float:
 
 def model(idea: str, quick: bool, tris: int, settings: Dict[str, Any]) -> List[Dict[str, Any]]:
     out: List[Dict[str, Any]] = []
+    if idea == "222":
+        return x222_stages(quick, tris, settings)
+    if idea == "223":
+        return x183_stages(quick, tris, settings)
+    if idea == "220":
+        return [{"name": "scene", "seconds": X220_SCENE_S}, {"name": "levels", "seconds": X220_LEVELS_S}]
     if idea == "183":
         return x183_stages(quick, tris, settings)
     if idea == "212":

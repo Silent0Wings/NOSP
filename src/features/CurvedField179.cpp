@@ -18,6 +18,7 @@
 #include "nosp/features/CurvedField179.hpp"
 
 #include "nosp/features/DataRoot.hpp"
+#include "nosp/features/SineField222.hpp"
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/render/gl/GlApi.hpp"
 #include "nosp/spatial/TriangleClusterSet.hpp"
@@ -818,6 +819,11 @@ struct CurvedField179::Impl {
     bool maskUsable = false;
     std::string whyNotField;
     std::string whyNotMask;
+    // ---- the sine network (idea 222): when the inputs name one, the Field arm reads it and the atlas is not read
+    SineFile222 sine;
+    bool sineUsable = false;
+    std::vector<float> sineCam;  // H: the camera part of this frame (SineCameraPart222)
+    ViewTerms sineTerms;         // this frame's camera terms: the direction the scoring pass takes
     std::vector<float> theta;    // 4 + 2 D: the coefficients of this frame
     std::vector<float> weights;  // D + 2: the blended weight row of this frame
     std::uint32_t maskRow = 0;
@@ -829,7 +835,7 @@ struct CurvedField179::Impl {
 
     // ---- GPU
     unsigned int vao = 0, positions = 0, ebo = 0;
-    unsigned int unitsBuf = 0, tableBuf = 0, maskBuf = 0;
+    unsigned int unitsBuf = 0, tableBuf = 0, maskBuf = 0, sineNet = 0;
     unsigned int cmdWhole = 0, cmdField = 0, cmdMask = 0;
     unsigned int countBuf[3] = {};  ///< per arm (index = the arm): the two words the scoring pass sums (units, triangles)
     unsigned int ringBuf[kRing] = {}; ///< 2 words each: a copy of a count buffer, one per record
@@ -847,8 +853,9 @@ struct CurvedField179::Impl {
     CurvedCounts183 cached;        ///< the counts of that record
     std::uint64_t submitted = 0;
     std::uint32_t widenedK = 0;
-    unsigned int progField = 0, progMask = 0, progCopy = 0, progDraw = 0;
+    unsigned int progField = 0, progMask = 0, progCopy = 0, progDraw = 0, progSine = 0;
     int fieldFeatureCount = -1, fieldTau = -1, fieldTh = -1, fieldUnitCount = -1;
+    int sineCvLoc = -1, sineOm4 = -1, sinePb = -1, sineW0 = -1, sineTau = -1, sineUnitCount = -1;
     int maskRowBase = -1, maskUnitCount = -1;
     int copyWords = -1;
     int drawVp = -1, drawEye = -1, drawTint = -1;
@@ -860,7 +867,7 @@ struct CurvedField179::Impl {
         if (vao != 0) rlUnloadVertexArray(vao);
         if (positions != 0) rlUnloadVertexBuffer(positions);
         if (ebo != 0) rlUnloadVertexBuffer(ebo);
-        for (const unsigned int b : { unitsBuf, tableBuf, maskBuf, cmdWhole, cmdField, cmdMask }) {
+        for (const unsigned int b : { unitsBuf, tableBuf, maskBuf, sineNet, cmdWhole, cmdField, cmdMask }) {
             if (b != 0) rlUnloadShaderBuffer(b);
         }
         for (const unsigned int b : countBuf) {
@@ -869,14 +876,73 @@ struct CurvedField179::Impl {
         for (const unsigned int b : ringBuf) {
             if (b != 0) rlUnloadShaderBuffer(b);
         }
-        for (const unsigned int p : { progField, progMask, progCopy, progDraw }) {
+        for (const unsigned int p : { progField, progMask, progCopy, progDraw, progSine }) {
             if (p != 0) rlUnloadShaderProgram(p);
         }
         vao = positions = ebo = 0;
-        unitsBuf = tableBuf = maskBuf = cmdWhole = cmdField = cmdMask = 0;
+        unitsBuf = tableBuf = maskBuf = sineNet = cmdWhole = cmdField = cmdMask = 0;
         for (unsigned int& b : countBuf) b = 0;
         for (unsigned int& b : ringBuf) b = 0;
-        progField = progMask = progCopy = progDraw = 0;
+        progField = progMask = progCopy = progDraw = progSine = 0;
+    }
+
+    /// True when the Field arm runs: the atlas or, when the inputs name one, the sine network (never both).
+    bool FieldUsable() const noexcept { return atlasUsable || sineUsable; }
+
+    /// The Field arm from idea 222's sine network (CurvedInputs183::sineRel): reads it, checks it against this mesh (units,
+    /// centroid hash, frame) and runs its self-check. Any fault sets the Field arm's reason; the whole mesh is then drawn.
+    void LoadSine(const CurvedInputs183& in, const ClusteredMesh& cm) {
+        const std::string path = render::ResolveAssetPath(in.sineRel);
+        if (path.empty()) {
+            whyNotField = "no sine field file (" + in.sineRel + "): the whole mesh is drawn";
+            return;
+        }
+        std::string err;
+        if (!ReadSineField222(path, sine, err)) {
+            whyNotField = err + ": the whole mesh is drawn";
+            return;
+        }
+        const float centre[3] = { rig.x, rig.y, rig.z };
+        if (!SineMatchesFrame222(sine, units, centre, unit, err)) {
+            whyNotField = err + ": the whole mesh is drawn";
+            return;
+        }
+        if (sine.unitsCrc != CrcZlib(cm.centroids.data(), cm.centroids.size() * sizeof(float))) {
+            whyNotField = sine.path + ": made for other units (centroid hash): the whole mesh is drawn";
+            return;
+        }
+        if (!SineSelfCheck222(sine, err)) {
+            whyNotField = err + ": the whole mesh is drawn";
+            return;
+        }
+        sineCam.assign(sine.hidden, 0.0f);
+        sineUsable = true;
+    }
+
+    /// The scoring pass of the sine network (idea 222): one dispatch over every unit, writing the unit commands of the Field arm
+    /// and its counts. The camera part and the direction are set by Decide.
+    void RunSine() {
+        const int unitCount = static_cast<int>(units);
+        const std::uint32_t zero[2] = { 0u, 0u };
+        rlUpdateShaderBuffer(countBuf[1], zero, kCountBytes, 0);
+        rlBindShaderBuffer(unitsBuf, 0);
+        rlBindShaderBuffer(cmdField, 1);
+        rlBindShaderBuffer(sineNet, 2);
+        rlBindShaderBuffer(countBuf[1], 3);
+        rlEnableShader(progSine);
+        const float om4[4] = { static_cast<float>(sineTerms.omega[0]), static_cast<float>(sineTerms.omega[1]),
+                               static_cast<float>(sineTerms.omega[2]), sine.a };
+        const int cvVectors = static_cast<int>(sine.hidden / 4);
+        const float pb = sine.b0, w0 = sine.w0, tau = sine.tau;
+        rlSetUniform(sineCvLoc, sineCam.data(), RL_SHADER_UNIFORM_VEC4, cvVectors);
+        rlSetUniform(sineOm4, om4, RL_SHADER_UNIFORM_VEC4, 1);
+        rlSetUniform(sinePb, &pb, RL_SHADER_UNIFORM_FLOAT, 1);
+        rlSetUniform(sineW0, &w0, RL_SHADER_UNIFORM_FLOAT, 1);
+        rlSetUniform(sineTau, &tau, RL_SHADER_UNIFORM_FLOAT, 1);
+        rlSetUniform(sineUnitCount, &unitCount, RL_SHADER_UNIFORM_INT, 1);
+        rlComputeShaderDispatch((units + 63u) / 64u, 1, 1);
+        render::gl::api.MemoryBarrier(render::gl::kStorageBarrier | render::gl::kCommandBarrier);
+        rlDisableShader();
     }
 
     /// The scoring pass of this frame's atlas coefficients: one dispatch over every unit.
@@ -1008,29 +1074,35 @@ bool CurvedField179::Load(const CurvedInputs183& in, std::string& error, const P
         if (viewsPath.empty()) throw std::runtime_error("held views missing: " + in.viewsRel + " (idea 183's recorded run)");
         s.views = ReadHeldViews(viewsPath);
 
-        // The atlas: a missing or wrong file leaves the field arm to draw the whole mesh (counted), with the reason shown.
-        if (progress) progress("atlas " + in.name, 0.4f);
-        const std::string atlasPath = render::ResolveAssetPath(dataroot::ResolveIdeaPath("183", in.atlasRel));
-        if (atlasPath.empty()) {
-            s.whyNotField = "no atlas file (" + in.atlasRel + "): the whole mesh is drawn";
+        // The Field arm: idea 222's sine network when the inputs name one (the atlas is then not read), else the atlas. A
+        // missing or wrong file leaves the field arm to draw the whole mesh (counted), with the reason shown.
+        if (!in.sineRel.empty()) {
+            if (progress) progress("sine field " + in.name, 0.4f);
+            s.LoadSine(in, cm);
         } else {
-            try {
-                AtlasModel a = ParseAtlas(ReadAll(atlasPath), in.atlasRel);
-                if (a.U != s.units) {
-                    throw std::runtime_error("made for " + std::to_string(a.U) + " units, the mesh has " + std::to_string(s.units));
+            if (progress) progress("atlas " + in.name, 0.4f);
+            const std::string atlasPath = render::ResolveAssetPath(dataroot::ResolveIdeaPath("183", in.atlasRel));
+            if (atlasPath.empty()) {
+                s.whyNotField = "no atlas file (" + in.atlasRel + "): the whole mesh is drawn";
+            } else {
+                try {
+                    AtlasModel a = ParseAtlas(ReadAll(atlasPath), in.atlasRel);
+                    if (a.U != s.units) {
+                        throw std::runtime_error("made for " + std::to_string(a.U) + " units, the mesh has " + std::to_string(s.units));
+                    }
+                    if (a.unitsCrc != CrcZlib(cm.centroids.data(), cm.centroids.size() * sizeof(float))) {
+                        throw std::runtime_error("made for other units (centroid hash)");
+                    }
+                    const float tol = kFrameTolerance * std::max(1.0f, s.unit);
+                    if (std::fabs(a.centre.x - s.rig.x) > tol || std::fabs(a.centre.y - s.rig.y) > tol ||
+                        std::fabs(a.centre.z - s.rig.z) > tol || std::fabs(a.radius - s.unit) > tol) {
+                        throw std::runtime_error("made for another frame (centre or radius)");
+                    }
+                    s.atlas = std::move(a);
+                    s.atlasUsable = true;
+                } catch (const std::exception& e) {
+                    s.whyNotField = std::string(e.what()) + ": the whole mesh is drawn";
                 }
-                if (a.unitsCrc != CrcZlib(cm.centroids.data(), cm.centroids.size() * sizeof(float))) {
-                    throw std::runtime_error("made for other units (centroid hash)");
-                }
-                const float tol = kFrameTolerance * std::max(1.0f, s.unit);
-                if (std::fabs(a.centre.x - s.rig.x) > tol || std::fabs(a.centre.y - s.rig.y) > tol ||
-                    std::fabs(a.centre.z - s.rig.z) > tol || std::fabs(a.radius - s.unit) > tol) {
-                    throw std::runtime_error("made for another frame (centre or radius)");
-                }
-                s.atlas = std::move(a);
-                s.atlasUsable = true;
-            } catch (const std::exception& e) {
-                s.whyNotField = std::string(e.what()) + ": the whole mesh is drawn";
             }
         }
 
@@ -1103,6 +1175,11 @@ bool CurvedField179::Load(const CurvedInputs183& in, std::string& error, const P
             s.theta.assign(4 + 2 * std::size_t{ s.atlas.D }, 0.0f);
             s.weights.assign(std::size_t{ s.atlas.D } + 2, 0.0f);
         }
+        if (s.sineUsable) {
+            const std::vector<float> net = SineGpuNet222(s.sine);
+            s.sineNet = rlLoadShaderBuffer(static_cast<unsigned int>(net.size() * sizeof(float)), net.data(), RL_STATIC_DRAW);
+            if (s.sineNet == 0) throw std::runtime_error("GPU buffer creation failed for the sine network");
+        }
         if (s.maskUsable) {
             s.maskBuf = rlLoadShaderBuffer(static_cast<unsigned int>(s.mask.bits.size() * sizeof(std::uint32_t)), s.mask.bits.data(),
                                            RL_STATIC_DRAW);
@@ -1128,6 +1205,16 @@ bool CurvedField179::Load(const CurvedInputs183& in, std::string& error, const P
         s.drawVp = rlGetLocationUniform(s.progDraw, "uVp");
         s.drawEye = rlGetLocationUniform(s.progDraw, "uEye");
         s.drawTint = rlGetLocationUniform(s.progDraw, "uTint");
+        if (s.sineUsable) {
+            const std::string width = "#define HIDDEN " + std::to_string(s.sine.hidden) + "\n";
+            s.progSine = MakeCompute(SineScoreShader222(), width.c_str());
+            s.sineCvLoc = rlGetLocationUniform(s.progSine, "cv");
+            s.sineOm4 = rlGetLocationUniform(s.progSine, "om4");
+            s.sinePb = rlGetLocationUniform(s.progSine, "pb");
+            s.sineW0 = rlGetLocationUniform(s.progSine, "w0");
+            s.sineTau = rlGetLocationUniform(s.progSine, "tau");
+            s.sineUnitCount = rlGetLocationUniform(s.progSine, "unitCount");
+        }
 
         s.readScratch.assign(5 * std::size_t{ s.units }, 0u);
         if (progress) progress("ready " + in.name, 1.0f);
@@ -1147,7 +1234,7 @@ bool CurvedField179::Usable(CurvedArm183 arm) const noexcept {
     if (!impl_) return false;
     switch (arm) {
     case CurvedArm183::Whole: return true;
-    case CurvedArm183::Field: return impl_->atlasUsable;
+    case CurvedArm183::Field: return impl_->FieldUsable();
     case CurvedArm183::WidenedMask: return impl_->maskUsable;
     }
     return false;
@@ -1211,7 +1298,7 @@ void CurvedField179::Decide(CurvedArm183 arm, Vector3 eyeRay) {
     ++z.frames;
     const V3 eye = FromRaylib(eyeRay);
     const bool field = arm == CurvedArm183::Field;
-    if (!(field ? s.atlasUsable : s.maskUsable)) {
+    if (!(field ? s.FieldUsable() : s.maskUsable)) {
         s.fallback = true;
         ++z.fallbacks;
         return;
@@ -1220,7 +1307,17 @@ void CurvedField179::Decide(CurvedArm183 arm, Vector3 eyeRay) {
     if (z.valid && InsideZone(eye, z.eye, s.rig)) return;
 
     const ViewTerms t = TermsOf(s.rig, s.unit, eye);
-    if (field) {
+    if (field && s.sineUsable) {
+        // The sine network's distance shells (its own range, as the tool's SineInside): outside them the whole mesh.
+        if (t.rho < double(s.sine.rhoMin) - double(kShellMargin) || t.rho > double(s.sine.rhoMax) + double(kShellMargin)) {
+            z.valid = false;
+            s.fallback = true;
+            ++z.fallbacks;
+            return;
+        }
+        SineCameraPart222(s.sine, t.omega, t.rho, s.sineCam.data());
+        s.sineTerms = t;
+    } else if (field) {
         if (!InsideShells(s.atlas, t.rho)) {
             // Outside the trained distance shells: the whole mesh. The zone cache holds nothing for this camera.
             z.valid = false;
@@ -1252,7 +1349,13 @@ void CurvedField179::DrawArm(CurvedArm183 arm, const CurvedDraw183& view) {
         return;
     }
     if (arm == CurvedArm183::Field) {
-        if (s.rescoring) s.RunField();
+        if (s.rescoring) {
+            if (s.sineUsable) {
+                s.RunSine();
+            } else {
+                s.RunField();
+            }
+        }
         s.DrawList(s.cmdField, static_cast<int>(s.units), view);
     } else {
         if (s.rescoring) s.RunMask();
@@ -1332,11 +1435,16 @@ std::size_t CurvedField179::ExtraBytes() const noexcept {
     // GPU: the unit records, the two command lists, the ring of copies, the table of the field and the mask's bits.
     std::size_t bytes = units * (sizeof(UnitGpu) + kCommandBytes * 2) + 8 * (std::size_t{ kRing } + 3);  // counts: ring + 2 buffers + 1 spare
     if (s.atlasUsable) bytes += units * std::size_t{ s.atlas.D } * sizeof(std::uint32_t);
+    if (s.sineUsable) bytes += SineGpuVec4Count222(s.sine.hidden) * 4 * sizeof(float);  // the sine network's GPU copy
     bytes += s.mask.bits.size() * sizeof(std::uint32_t);
     // CPU: the models (the table's source, the anchors and the weights), the scratch and the read-back buffer.
     bytes += (s.atlas.G.size() + s.atlas.H.size() + s.atlas.S.size() + s.atlas.Phi.size() + s.atlas.anchors.size() +
               s.atlas.weights.size() + s.theta.size() + s.weights.size()) * sizeof(float);
     bytes += (s.mask.anchors.size()) * sizeof(float);
+    if (s.sineUsable) {
+        bytes += (s.sine.W0.size() + s.sine.B0.size() + s.sine.W1.size() + s.sine.B1.size() + s.sine.W2.size() + s.sineCam.size()) *
+                 sizeof(float);
+    }
     bytes += s.readScratch.capacity() * sizeof(std::uint32_t) + s.xn.size() * sizeof(float);
     return bytes;
 }
