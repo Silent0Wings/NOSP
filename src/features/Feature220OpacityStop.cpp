@@ -4,8 +4,12 @@
 // N loads the next scene (a short stall on the big scenes). The view path is a demo: the record's demo camera, then one slow
 // turn about the scene's up axis (the record's judged views are not a path).
 //   M: next stop level   N: next scene
+// With a session active for 220 (interactive mode: the user's own .ksplat, copied into the session folder as mesh.obj), the
+// feature loads that one scene only: N does nothing, and the camera turns about the scene's robust radius (the core's, computed
+// about the look-at point kOwnLookAt).
 // Numbers are live and illustrative; the recorded result is in the feature's limit and in idea 220's GRADUATION.md.
 #include "nosp/features/SceneFeature.hpp"
+#include "nosp/features/DataRoot.hpp"
 #include "nosp/features/OpacityStop220.hpp"
 #include "nosp/render/MeshAsset.hpp"
 
@@ -18,6 +22,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
+#include <fstream>
 #include <memory>
 #include <span>
 #include <string>
@@ -39,6 +45,11 @@ constexpr std::size_t kKeysPerSplat = 2;
 constexpr std::size_t kKeyBytes = 24;          ///< bytes per sort key held by the core (keys, slots, and their scratch)
 constexpr std::size_t kScratchBytesPerSplat = 40; ///< bytes per splat in the core's per-splat scratch arrays
 constexpr Color kBackground{ 18, 20, 24, 255 }; ///< the GUI's background colour (GuiRunning.cpp)
+constexpr std::size_t kMaxTileKeysOwn = 40000000; ///< sort key bound of a session scene: the core's default; a larger view fails at render
+constexpr float kOwnDistanceOfRadius = 2.0f;      ///< a session scene's camera distance from its look-at point, in robust radii
+constexpr ::Vector3 kOwnLookAt{ 0.0f, 0.0f, 0.0f }; ///< a session scene's look-at point (the core computes its radius about it)
+constexpr ::Vector3 kOwnDemoPos{ 0.0f, 0.0f, 1.0f }; ///< a session scene's demo position, one unit from the look-at point (sets the near distance)
+constexpr ::Vector3 kOwnUp{ 0.0f, -1.0f, 0.0f };     ///< a session scene's up axis (the usual splat-capture up, y down)
 
 /// One scene: its file and the record's camera (configs/opacity_stop.json; the quick scene is bonsai's camera).
 struct SceneSpec {
@@ -84,10 +95,9 @@ constexpr std::array<StopLevel, 6> kStopLevels{ {
     return std::max(kMinTileKeys, kKeysPerSplat * splats);
 }
 
-/// The record's demo camera of scene \p s at orbit frame \p frame: the demo offset turned about the up axis, one turn per path.
-[[nodiscard]] Camera3D OrbitCamera(const SceneSpec& s, std::size_t frame) noexcept {
-    const Vector3 axis = Vector3Normalize(s.up);
-    const Vector3 offset = Vector3Subtract(s.demoPos, s.lookAt);
+/// The camera of frame \p frame of one slow turn: \p offset (camera minus look-at point) turned about \p up, one turn per path.
+[[nodiscard]] Camera3D TurnCamera(::Vector3 lookAt, ::Vector3 offset, ::Vector3 up, std::size_t frame) noexcept {
+    const Vector3 axis = Vector3Normalize(up);
     const float a = 2.0f * kPi * static_cast<float>(frame) / static_cast<float>(kOrbitFrames);
     const float c = std::cos(a);
     const float sn = std::sin(a);
@@ -95,12 +105,17 @@ constexpr std::array<StopLevel, 6> kStopLevels{ {
     const Vector3 turned = Vector3Add(Vector3Add(Vector3Scale(offset, c), Vector3Scale(Vector3CrossProduct(axis, offset), sn)),
                                       Vector3Scale(axis, Vector3DotProduct(axis, offset) * (1.0f - c)));
     Camera3D cam{};
-    cam.position = Vector3Add(s.lookAt, turned);
-    cam.target = s.lookAt;
-    cam.up = s.up;
+    cam.position = Vector3Add(lookAt, turned);
+    cam.target = lookAt;
+    cam.up = up;
     cam.fovy = kFovyDeg;
     cam.projection = CAMERA_PERSPECTIVE;
     return cam;
+}
+
+/// The record's demo camera of scene \p s at orbit frame \p frame: the demo offset turned about the up axis, one turn per path.
+[[nodiscard]] Camera3D OrbitCamera(const SceneSpec& s, std::size_t frame) noexcept {
+    return TurnCamera(s.lookAt, Vector3Subtract(s.demoPos, s.lookAt), s.up, frame);
 }
 
 class OpacityStopFeature220 final : public SceneFeature {
@@ -124,9 +139,11 @@ public:
                "view at 35 dB or more (CPU, one thread); the app is a demo, so its own numbers are illustrative.";
     }
 
-    /// Finds the scenes on disk (missing ones are skipped with a reason) and loads the first that loads.
+    /// Finds the scenes on disk (missing ones are skipped with a reason) and loads the first that loads; with a session for 220,
+    /// loads the session's own scene only.
     bool Load(const scene::WinnerScene& /*scene*/, std::string& error, const ProgressFn& progress) override {
         Unload();
+        if (dataroot::ActiveFor("220")) return LoadSession(error, progress);
         for (std::size_t k = 0; k < kScenes.size(); ++k) {
             if (nosp::render::ResolveAssetPath(std::string(kScenes[k].file)).empty()) {
                 AddSkipped(kScenes[k].name, "file not found");
@@ -138,14 +155,7 @@ public:
             error = "no 220 scene found: " + skipped_;
             return false;
         }
-        rgba_.assign(static_cast<std::size_t>(kViewSize) * kViewSize * 4, 0);
-        const Image image{ rgba_.data(), kViewSize, kViewSize, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8 };
-        texture_ = LoadTextureFromImage(image);
-        if (texture_.id == 0) {
-            error = "220: could not create the picture texture";
-            Unload();
-            return false;
-        }
+        if (!MakePicture(error)) return false;
         for (std::size_t slot = 0; slot < available_.size(); ++slot) {
             if (progress) progress(std::string("220 ") + kScenes[available_[slot]].name, static_cast<float>(slot) / static_cast<float>(available_.size()));
             std::string err;
@@ -175,6 +185,7 @@ public:
         sceneName_.clear();
         maxTileKeys_ = 0;
         slot_ = 0;
+        ownScene_ = false;
         stats_ = FrameStats{};
     }
 
@@ -190,7 +201,7 @@ public:
             level_ = (level_ + 1) % kStopLevels.size();
             UpdateTitle();
         }
-        if (IsKeyPressed(KEY_N) && available_.size() > 1) NextScene();
+        if (IsKeyPressed(KEY_N) && !ownScene_ && available_.size() > 1) NextScene();
         if (!core_.Loaded()) return;
         std::string err;
         if (!core_.RenderView(camera, kViewSize, kViewSize, kStopLevels[level_].level,
@@ -234,7 +245,7 @@ public:
     /// The demo camera of frame \p frame of the path.
     bool CameraAt(std::size_t frame, Camera3D& out) const noexcept override {
         if (!core_.Loaded() || frame >= kOrbitFrames) return false;
-        out = OrbitCamera(kScenes[available_[slot_]], frame);
+        out = ownScene_ ? OwnCamera(frame) : OrbitCamera(kScenes[available_[slot_]], frame);
         return true;
     }
 
@@ -267,6 +278,89 @@ public:
     }
 
 private:
+    /// Reserves the picture buffer and creates its texture; false with \p error when the texture cannot be made.
+    bool MakePicture(std::string& error) {
+        rgba_.assign(static_cast<std::size_t>(kViewSize) * kViewSize * 4, 0);
+        const Image image{ rgba_.data(), kViewSize, kViewSize, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8 };
+        texture_ = LoadTextureFromImage(image);
+        if (texture_.id == 0) {
+            error = "220: could not create the picture texture";
+            Unload();
+            return false;
+        }
+        return true;
+    }
+
+    /// Loads the active session's own scene (the user's file, copied as the session's mesh.obj); a missing or malformed file fails here.
+    bool LoadSession(std::string& error, const ProgressFn& progress) {
+        const std::string path = dataroot::ResolveMeshPath("220", std::string());
+        if (path.empty()) {
+            error = "the 220 session has no scene file";
+            return false;
+        }
+        if (nosp::render::ResolveAssetPath(path).empty()) {
+            error = "the 220 session's scene file is missing: " + path;
+            return false;
+        }
+        if (!MakePicture(error)) return false;
+        if (progress) progress("220 own scene", 0.0f);
+        std::string err;
+        if (!LoadOwnScene(path, err)) {
+            error = err;
+            std::printf("[NOSP] 220 session scene not loaded: %s\n", err.c_str());
+            Unload();
+            return false;
+        }
+        ownScene_ = true;
+        loadError_.clear();
+        UpdateTitle();
+        if (progress) progress("220 ready", 1.0f);
+        return true;
+    }
+
+    /// Loads the session's scene into the core with the record's settings, and renders its first turn view once.
+    bool LoadOwnScene(const std::string& path, std::string& error) {
+        OpacityStopLoadOptions options;
+        options.scenePath = path;
+        options.lookAt = kOwnLookAt;
+        options.demoPos = kOwnDemoPos;
+        options.maxTileKeys = OwnTileKeysFor(path);
+        if (!core_.Load(options, error)) return false;
+        // The scene need not sit at the origin: load once to learn its bounds, then again about their centre, so the
+        // radius and the view are taken about the scene itself (main session, 2026-11-29).
+        ownLookAt_ = core_.BoundsCentre();
+        options.lookAt = ownLookAt_;
+        options.demoPos = Vector3Add(ownLookAt_, kOwnDemoPos);
+        core_.Unload();
+        if (!core_.Load(options, error)) return false;
+        std::string probe;
+        if (!core_.RenderView(OwnCamera(0), kViewSize, kViewSize, kStopLevels[level_].level,
+                              std::span<std::uint8_t>(rgba_.data(), rgba_.size()), counters_, ms_, probe)) {
+            core_.Unload();
+            error = "your scene: the first view failed (" + probe + ")";
+            return false;
+        }
+        maxTileKeys_ = options.maxTileKeys;
+        sceneName_ = "your own scene";
+        return true;
+    }
+
+    /// The camera of frame \p frame of the loaded session scene: its robust radius sets the distance from the look-at point.
+    [[nodiscard]] Camera3D OwnCamera(std::size_t frame) const noexcept {
+        const float distance = kOwnDistanceOfRadius * core_.RobustRadius();
+        return TurnCamera(ownLookAt_, ::Vector3{ distance, 0.0f, 0.0f }, kOwnUp, frame);
+    }
+
+    /// The sort key bound of a session scene: two keys per splat (the count is read from the header, bytes 16 to 19), at least the
+    /// floor and at most the core's default. A view that needs more fails at render time with the core's error.
+    [[nodiscard]] static std::size_t OwnTileKeysFor(const std::string& path) {
+        std::uint32_t splats = 0;
+        std::array<char, 4> count{};
+        std::ifstream in(path, std::ios::binary);
+        if (in.seekg(16) && in.read(count.data(), 4)) std::memcpy(&splats, count.data(), 4);
+        return std::min(MaxTileKeysFor(splats), kMaxTileKeysOwn);
+    }
+
     /// Loads scene \p k into the core and renders its first demo view once: a view that does not fit the key bound fails here.
     bool LoadScene(std::size_t k, std::string& error) {
         const SceneSpec& s = kScenes[k];
@@ -323,6 +417,7 @@ private:
     std::vector<std::size_t> available_;        ///< indices into kScenes of the files found on disk
     std::string skipped_;                       ///< the scenes that were skipped, with their reasons
     std::string loadError_;                     ///< why the last scene switch failed (empty when none)
+    ::Vector3 ownLookAt_{ 0.0f, 0.0f, 0.0f };   ///< a session scene's look-at point: the centre of its bounds
     std::string viewError_;                     ///< why the last view failed (empty when none)
     static constexpr unsigned kPanelEvery = 15; ///< frames between two rebuilds of the panel text
     unsigned panelAge_ = 0;                     ///< frames since Load, for the panel rebuild
@@ -334,6 +429,7 @@ private:
     std::size_t maxTileKeys_ = 0;               ///< the sort key bound of the loaded scene
     std::size_t slot_ = 0;                      ///< position in available_ of the loaded scene
     std::size_t level_ = 0;                     ///< index into kStopLevels
+    bool ownScene_ = false;                     ///< true when the loaded scene is the active session's own file
     OpacityStopCounters counters_{};            ///< counts of the last view
     OpacityStopFrameMs ms_{};                   ///< milliseconds by part of the last view
     FrameStats stats_{};                        ///< what Stats() returns

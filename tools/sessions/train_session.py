@@ -53,7 +53,7 @@ SHARED = REPO / "playground" / "_shared"
 WINNERS = REPO / "winning_ideas"
 PYRUN = HERE / "pyrun.py"
 SESSIONS = REPO / "sessions"
-IDEAS = ("09", "59", "47", "61", "56", "75", "149", "160", "165", "62", "81", "14", "157", "146", "162", "145", "147", "125", "168", "174", "169", "171", "175", "164", "180", "183", "212", "205", "222", "223", "220")
+IDEAS = ("09", "59", "47", "61", "56", "75", "149", "160", "165", "62", "81", "14", "157", "146", "162", "145", "147", "125", "168", "174", "169", "171", "175", "164", "180", "183", "212", "205", "222", "223", "220", "190", "191", "209", "211", "213")
 
 EXIT_DONE, EXIT_FAILED, EXIT_USAGE, EXIT_CANCELLED = 0, 1, 2, 3
 
@@ -76,7 +76,10 @@ def sha256_file(path: Path) -> str:
 
 
 def count_triangles(path: Path) -> int:
-    """Faces of an OBJ, fan-triangulated (a face with n corners is n - 2 triangles)."""
+    """Faces of an OBJ, fan-triangulated (a face with n corners is n - 2 triangles). A splat scene (.ksplat, idea 220)
+    has no triangles and is binary: it is not read here."""
+    if str(path).lower().endswith(".ksplat"):
+        return 0
     total = 0
     with open(path, "r", encoding="utf-8", errors="replace") as f:
         for line in f:
@@ -393,8 +396,8 @@ def load_idea_module(idea: str):
         from ideas import x160 as mod
     elif idea == "62":
         from ideas import x62 as mod
-    elif idea == "81":
-        from ideas import x81 as mod
+    elif idea in ("81", "191"):
+        from ideas import x81 as mod   # 191 is 81 timed again in the fast power mode: the same adapter and base-session rule
     elif idea == "14":
         from ideas import x14 as mod
     elif idea == "157":
@@ -415,10 +418,12 @@ def load_idea_module(idea: str):
         from ideas import x164 as mod
     elif idea == "180":
         from ideas import x160 as mod   # 180 is a mode of the 160 adapter (winner 180's two-layer rule on 160's cache)
-    elif idea == "183":
-        from ideas import x183 as mod
-    elif idea == "212":
-        from ideas import x212 as mod
+    elif idea in ("183", "190"):
+        from ideas import x183 as mod   # 190 is 183 timed again in the fast power mode: the same curved field
+    elif idea in ("212", "209", "211"):
+        from ideas import x212 as mod   # 209 and 211 are 212's training and batched call (timed, median frames)
+    elif idea == "213":
+        from ideas import x213 as mod   # 213: a mixed scene of finished 212 meshes (ideas/x213.py, written by another worker)
     elif idea == "205":
         from ideas import x205 as mod
     elif idea == "222":
@@ -445,7 +450,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--seeds", default=None, help="comma-separated training seeds (default 1337; 56 uses its recorded 1337,7,42)")
     p.add_argument("--quick", action="store_true", help="the winners' smoke sizes: minutes, not a real model")
     p.add_argument("--base-session", default=None,
-                   help="160, 165, 62, 81: the finished session of the base idea to reuse (default: the newest on this mesh)")
+                   help="160, 165, 62, 81, 191: the finished session of the base idea to reuse (default: the newest on this mesh)")
     p.add_argument("--sessions-dir", default=None, help="where base sessions are looked for (default sessions/)")
     p.add_argument("--anchors", type=int, default=None, help="165: stored answers K of the onion cache, 1 to 64 (default 4)")
     p.add_argument("--zone-deg", type=float, default=None, help="165: zone of a stored answer in degrees, above 0 to 8 (default 4)")

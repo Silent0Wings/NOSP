@@ -9591,11 +9591,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\177_axis_split_near
 
 **Idea 26's tree swaps along a camera path checked again: the real cost of a swap measured in ms, a large mesh and paths whose views really differ, the exact oracle only, no network.**
 
-- **Verdict:** not run (lineage.json, from the full run). Family: Paths and scene-start buckets.
+- **Verdict:** FAIL (lineage.json, from the full run). Family: Paths and scene-start buckets.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\178_path_swap_recheck\`
 - **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-29T13:50:42+00:00
-- **Last full run:** not recorded
+- **Last full run:** FAIL (exit 4), finished 2026-11-29T15:16:37+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):
@@ -12281,11 +12281,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\228_many_copies_sum
 
 **Winner 169's shadow tables timed against a per-group baseline that draws each object with one multi-draw.**
 
-- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Verdict:** PASS (lineage.json, from the full run). Family: Occlusion and culling.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\229_scene_shadow_fair_baseline\`
 - **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-29T14:20:42+00:00
-- **Last full run:** not recorded
+- **Last full run:** PASS (exit 0), finished 2026-11-29T14:41:01+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):

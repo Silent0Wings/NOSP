@@ -91,10 +91,11 @@ public:
     struct CopySet212 {
         std::string name;                        ///< the set's name, for the messages (the mesh's name)
         std::vector<scene::SceneObject> objects; ///< the copies (their transforms); each object's mesh index is not read
-        std::string meshPath;                    ///< the mesh's OBJ, repo-relative (render::ResolveAssetPath)
+        std::string meshPath;                    ///< the mesh's OBJ, repo-relative or absolute (render::ResolveAssetPath)
         std::string meshSha256;                  ///< the mesh's sha256 (the scene's pin)
         std::string poolKey;                     ///< the mesh's entry in idea 166's scene manifest (rig centre, unit radius, sha256)
-        std::string networkPath;                 ///< the mesh's X149NET1 network, repo-relative
+        std::string manifestPath;                ///< the scene manifest holding poolKey, repo-relative or absolute; "" = idea 166's recorded manifest
+        std::string networkPath;                 ///< the mesh's X149NET1 network, repo-relative or absolute
         std::string networkSha256;               ///< the network's sha256 pin
         std::size_t storeBytes = kStoreBytes;    ///< the byte budget of this set's answer store (a mixed scene shares one budget)
     };

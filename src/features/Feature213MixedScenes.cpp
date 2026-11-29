@@ -10,6 +10,7 @@
 //
 // Keys: M switches the picture between the batched cache and the frustum arm; N switches between 160 and 640 copies.
 #include "nosp/features/SceneFeature.hpp"
+#include "nosp/features/DataRoot.hpp"
 #include "nosp/features/MixedScenes213.hpp"
 #include "nosp/features/PlainPipeline.hpp"
 #include "nosp/features/SharedBatchCache212.hpp"
@@ -24,6 +25,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <filesystem>
 #include <memory>
 #include <string>
 #include <vector>
@@ -74,7 +76,7 @@ public:
     const char* Id() const noexcept override { return "213"; }
     const char* Title() const noexcept override { return title_.c_str(); }
     const char* Summary() const noexcept override {
-        return "Copies of nine different meshes share one scene, and each mesh has its own batched hide-mask cache; the record "
+        return "Copies of several different meshes share one scene (nine in the record, two to nine in a session), and each mesh has its own batched hide-mask cache; the record "
                "measured 0.41 to 0.50 of live culling's mean frame time at 160 and 640 copies (the app's own numbers are illustrative).";
     }
     const char* Limit() const noexcept override {
@@ -201,7 +203,7 @@ public:
                       static_cast<unsigned long long>(c.heldHits));
         rows.emplace_back(buf);
         std::snprintf(buf, sizeof buf, "answers: %llu this frame over %zu meshes (at most 16 each); mean over %zu frames: %.1f",
-                      static_cast<unsigned long long>(c.answers), MixedScenes213::kMeshes, answers_.count, answers_.Mean());
+                      static_cast<unsigned long long>(c.answers), mixed_.MeshCount(), answers_.count, answers_.Mean());
         rows.emplace_back(buf);
         std::snprintf(buf, sizeof buf, "copies drawn whole: %llu this frame; served by an answer: %llu",
                       static_cast<unsigned long long>(c.whole), static_cast<unsigned long long>(c.served));
@@ -218,10 +220,13 @@ private:
     /// Loads the path and the copies named by big_ (160 or 640); resets the panel's windows. False with the error.
     bool Reload(std::string& error, const ProgressFn& progress) {
         ResetPanel();
-        const char* pathRel = big_ ? kPath640 : kPath160;
-        const std::string pathPath = render::ResolveAssetPath(pathRel);
-        if (pathPath.empty()) {
-            error = std::string("camera path file missing: ") + pathRel;
+        // A session for 213 (interactive mode): its own camera path (02_scenes); else the recorded walk-through.
+        const bool session = dataroot::ActiveFor("213");
+        const std::string pathRel = session ? std::string("02_scenes/") + (big_ ? "S640" : "S160") + ".mix_1.path.txt"
+                                            : std::string(big_ ? kPath640 : kPath160);
+        const std::string pathPath = session ? dataroot::ResolveIdeaPath("213", pathRel) : render::ResolveAssetPath(pathRel);
+        if (pathPath.empty() || (session && !std::filesystem::is_regular_file(pathPath))) {
+            error = "camera path file missing: " + (pathPath.empty() ? pathRel : pathPath);
             return false;
         }
         std::string why;
@@ -240,7 +245,7 @@ private:
     /// The frustum test time of all the caches in the last Decide, in microseconds.
     double KeepUsSum() const noexcept {
         double total = 0.0;
-        for (std::size_t m = 0; m < MixedScenes213::kMeshes; ++m) total += mixed_.Cache(m).KeepUs();
+        for (std::size_t m = 0; m < mixed_.MeshCount(); ++m) total += mixed_.Cache(m).KeepUs();
         return total;
     }
 

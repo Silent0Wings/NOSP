@@ -4,11 +4,15 @@
 // meshes (fix A and fix B of idea 213). No allocation per frame: the per-copy vectors are sized in Load and only written later.
 #include "nosp/features/MixedScenes213.hpp"
 
+#include "nosp/features/DataRoot.hpp"
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/spatial/DatasetProvenance.hpp" // ComputeSha256Hex
 
+#include <nlohmann/json.hpp>
+
 #include <algorithm>
 #include <cstdint>
+#include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <span>
@@ -23,6 +27,9 @@ constexpr const char* kScene160 = "playground/_output/209_many_copies_shared_cac
 constexpr const char* kScene640 = "playground/_output/213_batched_cache_mixed_scenes/full/02_scenes/S640_mixed/S640_mixed.scene.txt";
 constexpr const char* kPin160 = "f65b76e1aef55983907d40f216a8fc6b1da5be2453b9c331a755a1091c41ecbd";
 constexpr const char* kPin640 = "4d51d1950d948de2c6a3738570f2a0c5ff4a81c221663273382ca6887d242682";
+constexpr const char* kSessionIdea = "213";                ///< the idea a session of this feature is made for
+constexpr const char* kSessionCollect = "01_collect/meshes.json"; ///< the session's mesh list (x213.py's collect stage)
+constexpr const char* kSessionPoolKey = "mesh";            ///< the pool key of each idea 212 session's manifest (x212.py)
 
 /// One mesh's network (repo-relative path and its sha256 pin), in the scene's mesh order. Winner 213's configs/many_copies_timed.json
 /// "networks": T100k_1 takes idea 209's retrained network, the other eight take idea 149's originals, seed 1337 (as the pins there).
@@ -80,6 +87,13 @@ bool MixedScenes213::Load(const std::vector<std::string>& meshNames, std::uint32
     try {
         const bool big = copies == 640;
         if (!big && copies != 160) throw std::runtime_error("a mixed scene has 160 or 640 copies, not " + std::to_string(copies));
+        if (dataroot::ActiveFor(kSessionIdea)) {
+            // a session of 213 (interactive mode): its own meshes and scene, in place of the recorded ones
+            LoadSession(big, progress);
+            loaded_ = true;
+            if (progress) progress("ready", 1.0f);
+            return true;
+        }
         const std::uint32_t wantSeed = big ? kSeed640 : kSeed160;
         if (seed != wantSeed) {
             throw std::runtime_error("the layout seed of the " + std::to_string(copies) + "-copy mixed scene is " +
@@ -134,6 +148,7 @@ bool MixedScenes213::Load(const std::vector<std::string>& meshNames, std::uint32
 
         // One cache per mesh: its copies in scene order, its mesh (the scene's pin), its manifest entry (rig, unit) and its network.
         // The first input that is missing or differs stops the load, and the error names its file.
+        meshes_ = kMeshes;
         for (std::size_t m = 0; m < kMeshes; ++m) {
             SharedBatchCache212::CopySet212 copySet;
             copySet.name = names_[m];
@@ -163,6 +178,127 @@ bool MixedScenes213::Load(const std::vector<std::string>& meshNames, std::uint32
     }
 }
 
+void MixedScenes213::LoadSession(bool big, const ProgressFn& progress) {
+    namespace fs = std::filesystem;
+    const std::string sizeName = big ? "S640" : "S160";
+    const std::uint32_t copies = big ? 640u : 160u;
+
+    // 01_collect/meshes.json: the session's meshes, and for each the idea 212 session folder and its three files.
+    const std::string collectPath = dataroot::ResolveIdeaPath(kSessionIdea, kSessionCollect);
+    if (collectPath.empty() || !fs::is_regular_file(collectPath)) {
+        throw std::runtime_error("collect file missing: " + (collectPath.empty() ? std::string(kSessionCollect) : collectPath));
+    }
+    nlohmann::json doc;
+    try {
+        std::ifstream in(collectPath);
+        doc = nlohmann::json::parse(in);
+    } catch (const std::exception& e) {
+        throw std::runtime_error("cannot read " + collectPath + ": " + e.what());
+    }
+    if (!doc.is_object() || !doc.contains("meshes") || !doc["meshes"].is_array()) {
+        throw std::runtime_error("the collect file has no meshes list: " + collectPath);
+    }
+    const nlohmann::json& listed = doc["meshes"];
+    if (listed.size() < 2 || listed.size() > kMeshes) {
+        throw std::runtime_error("the session has " + std::to_string(listed.size()) + " meshes; 2 to " + std::to_string(kMeshes) +
+                                 " are allowed (" + collectPath + ")");
+    }
+    meshes_ = listed.size();
+
+    std::vector<SharedBatchCache212::CopySet212> sets(meshes_);
+    for (std::size_t m = 0; m < meshes_; ++m) {
+        const nlohmann::json& e = listed[m];
+        const std::string name = e.value("name", std::string());
+        if (name.empty()) throw std::runtime_error("mesh " + std::to_string(m) + " of the session has no name (" + collectPath + ")");
+        const fs::path folder = fs::path(e.value("session", std::string())).lexically_normal();
+        if (!dataroot::InsideSessionsRoot(folder.string())) {
+            throw std::runtime_error("mesh " + name + ": its session folder is not inside the sessions root: " + folder.string());
+        }
+        {
+            // The folder must be a finished session of idea 212 (a hand-edited list cannot point at another idea's files).
+            dataroot::Session base;
+            std::string why;
+            if (!dataroot::ReadSession(folder.string(), base, why)) {
+                throw std::runtime_error("mesh " + name + ": its session cannot be read (" + why + ")");
+            }
+            if (base.idea != "212" || base.status != "done") {
+                throw std::runtime_error("mesh " + name + ": its session is not a finished session of idea 212: " + folder.string());
+            }
+        }
+        // A file of the mesh's session: its name must stay inside the folder, and it must exist (else the load stops, named).
+        auto fileOf = [&](const char* key) -> std::string {
+            const std::string rel = e.value(key, std::string());
+            const fs::path joined = (folder / rel).lexically_normal();
+            if (rel.empty() || !dataroot::PathStrictlyInside(joined.string(), folder.string())) {
+                throw std::runtime_error("mesh " + name + ": the " + key + " file name is not allowed: " + rel);
+            }
+            if (!fs::is_regular_file(joined)) {
+                throw std::runtime_error("mesh " + name + ": the " + key + " file is missing (its idea 212 session may be deleted): " +
+                                         joined.string());
+            }
+            return joined.string();
+        };
+        SharedBatchCache212::CopySet212& set = sets[m];
+        set.name = name;
+        set.meshPath = fileOf("mesh");
+        set.meshSha256 = e.value("mesh_sha256", std::string());
+        set.poolKey = kSessionPoolKey;
+        set.manifestPath = fileOf("manifest");
+        set.networkPath = fileOf("network");
+        set.networkSha256 = e.value("network_sha256", std::string());
+        set.storeBytes = SharedBatchCache212::kStoreBytes / meshes_; // one store budget shared by the session's meshes
+        names_[m] = name;
+    }
+
+    // The scene file (02_scenes): the mesh lines name each mesh (stem and sha256 checked), the copies name their mesh.
+    const std::string sceneRel = "02_scenes/" + sizeName + ".scene.txt";
+    const std::string scenePath = dataroot::ResolveIdeaPath(kSessionIdea, sceneRel);
+    if (scenePath.empty() || !fs::is_regular_file(scenePath)) {
+        throw std::runtime_error("scene file missing: " + (scenePath.empty() ? sceneRel : scenePath));
+    }
+    scene::SceneFile file;
+    std::string why;
+    if (!scene::ReadSceneFile(scenePath, file, why)) throw std::runtime_error(why);
+    if (file.meshPaths.size() != meshes_ || file.meshSha256.size() != meshes_) {
+        throw std::runtime_error(scenePath + " names " + std::to_string(file.meshPaths.size()) + " meshes, not " +
+                                 std::to_string(meshes_));
+    }
+    if (file.objects.size() != copies) throw std::runtime_error(scenePath + " does not hold " + std::to_string(copies) + " copies");
+    for (std::size_t m = 0; m < meshes_; ++m) {
+        const std::string stem = StemOf(file.meshPaths[m]);
+        if (stem != names_[m]) throw std::runtime_error("mesh " + std::to_string(m) + " of the scene is " + stem + ", not " + names_[m]);
+        if (file.meshSha256[m] != sets[m].meshSha256) throw std::runtime_error("mesh " + names_[m] + " has another sha256 in " + scenePath);
+    }
+
+    // Each copy's mesh; the copies of every mesh in scene order (the order of that mesh's cache).
+    copyMesh_.assign(copies, 0u);
+    keptFlag_.assign(copies, std::uint8_t{ 0 });
+    for (auto& copiesOf : globalOf_) {
+        copiesOf.clear();
+        copiesOf.reserve(copies);
+    }
+    for (std::size_t g = 0; g < file.objects.size(); ++g) {
+        const std::uint32_t m = file.objects[g].mesh;
+        if (m >= meshes_) throw std::runtime_error(scenePath + " names mesh " + std::to_string(m) + " for copy " + std::to_string(g));
+        copyMesh_[g] = m;
+        globalOf_[m].push_back(static_cast<std::uint32_t>(g));
+    }
+    for (std::size_t m = 0; m < meshes_; ++m) {
+        if (globalOf_[m].empty()) throw std::runtime_error("mesh " + names_[m] + " has no copy in " + scenePath);
+        sets[m].objects.reserve(globalOf_[m].size());
+        for (const std::uint32_t g : globalOf_[m]) sets[m].objects.push_back(file.objects[g]);
+    }
+
+    // One cache per mesh, from its session's mesh, manifest and network (each checked by the cache's own loader).
+    for (std::size_t m = 0; m < meshes_; ++m) {
+        std::string meshError;
+        if (!caches_[m].LoadCopySet(sets[m], meshError, ProgressFn{})) {
+            throw std::runtime_error("mesh " + names_[m] + ": " + meshError);
+        }
+        if (progress) progress("mesh " + names_[m], 0.2f + 0.7f * static_cast<float>(m + 1) / static_cast<float>(meshes_));
+    }
+}
+
 void MixedScenes213::Unload() {
     for (SharedBatchCache212& c : caches_) c.Unload();
     for (auto& n : names_) n.clear();
@@ -170,6 +306,7 @@ void MixedScenes213::Unload() {
     copyMesh_.clear();
     keptFlag_.clear();
     counts_ = Counts{};
+    meshes_ = 0;
     loaded_ = false;
 }
 
@@ -182,7 +319,7 @@ void MixedScenes213::Decide(const Camera3D& camera, float aspect) {
     if (!loaded_) return;
     counts_ = Counts{};
     std::fill(keptFlag_.begin(), keptFlag_.end(), std::uint8_t{ 0 });
-    for (std::size_t m = 0; m < kMeshes; ++m) {
+    for (std::size_t m = 0; m < meshes_; ++m) {
         SharedBatchCache212& c = caches_[m];
         c.Decide(camera, aspect);
         const SharedBatchCache212::Counts& k = c.LastCounts();
@@ -201,14 +338,14 @@ void MixedScenes213::Decide(const Camera3D& camera, float aspect) {
 
 void MixedScenes213::Submit() {
     if (!loaded_) return;
-    for (SharedBatchCache212& c : caches_) c.Submit();
+    for (std::size_t m = 0; m < meshes_; ++m) caches_[m].Submit();
 }
 
 MixedScenes213::Live MixedScenes213::SubmitWhole() {
     Live total;
     if (!loaded_) return total;
-    for (SharedBatchCache212& c : caches_) {
-        const Live l = c.SubmitWhole();
+    for (std::size_t m = 0; m < meshes_; ++m) {
+        const Live l = caches_[m].SubmitWhole();
         total.groups += l.groups;
         total.triangles += l.triangles;
     }
@@ -218,8 +355,8 @@ MixedScenes213::Live MixedScenes213::SubmitWhole() {
 MixedScenes213::Live MixedScenes213::ReadBackLagged() {
     Live total;
     if (!loaded_) return total;
-    for (SharedBatchCache212& c : caches_) {
-        const Live l = c.ReadBackLagged();
+    for (std::size_t m = 0; m < meshes_; ++m) {
+        const Live l = caches_[m].ReadBackLagged();
         total.groups += l.groups;
         total.triangles += l.triangles;
     }

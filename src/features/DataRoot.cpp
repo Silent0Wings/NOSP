@@ -26,7 +26,10 @@ std::string_view FeatureOf(std::string_view idea) noexcept {
     if (idea == "147") return "145"; // 147 draws 145's table with normal bins (one feature)
     if (idea == "62") return "56";
     if (idea == "81") return "75";
+    if (idea == "191") return "75"; // 191 is 81 timed again in the fast power mode: 75's pick
     if (idea == "180") return "149"; // 180 is a mode of feature 149 (two-layer onion beside 160 and 165)
+    if (idea == "190") return "183"; // 190 is 183 timed again in the fast power mode: 183's curved field
+    if (idea == "209" || idea == "211") return "212"; // 209 and 211 are 212's training and batched call (timed, median frames)
     return idea;
 }
 

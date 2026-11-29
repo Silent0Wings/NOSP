@@ -56,6 +56,7 @@ constexpr IdeaOption kIdeas[] = {
     { "62", "62 Classifier, re-jittered rays", "56's classifier on fresh rays. Reuses a 56 session, else trains one.", true },
     { "75", "75 Nearest-neighbour root split", "Each view takes the best of 153 root splits from its neighbours.", true },
     { "81", "81 Root split timed", "75's pick timed against SAH. Reuses a 75 session, else builds one.", true },
+    { "191", "191 Root split timed, fast power mode", "81 timed again in the fast power mode: the same picker as 81 on your mesh (needs a finished 75 session). Minutes on a small mesh; the 75 session takes over an hour above about 165 thousand triangles.", true },
     { "149", "149 GPU visibility", "A network hides the parts you cannot see, on the GPU.", true },
     { "160", "160 GPU visibility, onion cache", "149's network, one stored answer. Reuses a 149 session, else trains one.", true },
     { "165", "165 Configurable onion cache", "149's network, K stored answers and a zone. Reuses a 149 session, else trains one.", true },
@@ -73,14 +74,18 @@ constexpr IdeaOption kIdeas[] = {
     { "164", "164 Tiled lights", "Light lists per screen tile from a pose table, 128 lights around your mesh. The table is built when opened (about 440 MB).", true },
     { "157", "157 Grid classifier", "A network picks the root plane of the tree from 21 directions and 25 offsets.", true },
     { "180", "180 Two-layer onion (149 mode)", "149's onion cache with a second layer that runs the network ahead of the camera. Reuses a 149 session, else trains one.", true },
-    { "183", "183 Curved occlusion field (one mesh)", "A curved field that skips the parts of one large statue the camera cannot see. Trained on the GPU, about 1 to 3 minutes.", true },
+    { "183", "183 Curved occlusion field (one mesh)", "A curved field that skips the parts of one large statue the camera cannot see. Trained on the GPU, under a minute on a mesh of up to a million triangles.", true },
+    { "190", "190 Curved occlusion field, fast power mode", "183 timed again in the fast power mode: trains the same curved field as 183 on your mesh.", true },
     { "212", "212 Batched shared cache (scene)", "Copies of one mesh share one hidden-part cache; the misses of a frame are answered by one GPU call. Trains on the GPU.", true },
+    { "209", "209 Shared cache, timed (scene)", "The shared cache that 212 improves: uses the same training as 212; the app runs 212's batched call.", true },
+    { "211", "211 Batched cache, median frames (scene)", "212 judged on median frames: the same training and the same batched call as 212.", true },
+    { "213", "213 Mixed scene of trained meshes (scene)", "A mixed scene built from the meshes you trained with 212 (two to nine finished 212 sessions). Nothing is trained.", true },
     { "205", "205 Growth rule (tree update)", "Keeps a tree of moving boxes up to date with no network, under a 5 % quality limit. Prepares the tree and motion, then replays on the CPU.", true },
-    // Added 2026-11-29. 222 and 223 train in a session and their features read it (first real sessions run 2026-11-29);
-    // 220 trains nothing, so it stays greyed.
+    // Added 2026-11-29. 222 and 223 train in a session and their features read it (first real sessions run 2026-11-29).
+    // 220 trains nothing: the app only runs a splat scene file with six stop levels.
     { "222", "222 Small sine field (one statue)", "A 5 KB sine network that skips the parts of one statue the camera cannot see, in place of 183's stored field. Trained on the GPU.", true },
     { "223", "223 Shadow rays with the learned surface", "Trains the curved surface of one statue (as 183 does), then skips the shadow rays it already answers. Trained on the GPU.", true },
-    { "220", "220 Opacity stop (splat scenes)", "Not available yet: nothing is trained for it (the stop level is a setting). Its recorded scenes run under Winners.", false },
+    { "220", "220 Opacity stop (splat scenes)", "Pick a splat scene file (.ksplat): the app runs it with six stop levels. Nothing is trained.", true },
 };
 
 /// The finished idea a follow-up reuses (160 and 165 the 149 network, 62 the 56 classifier, 81 the 75 pick); empty for the rest.
@@ -88,7 +93,7 @@ constexpr IdeaOption kIdeas[] = {
 const char* BaseIdeaOf(const std::string& idea) {
     if (idea == "160" || idea == "165" || idea == "180") return "149";
     if (idea == "62") return "56";
-    if (idea == "81") return "75";
+    if (idea == "81" || idea == "191") return "75";
     if (idea == "162") return "146";
     if (idea == "147" || idea == "125" || idea == "168" || idea == "174") return "145";
     if (idea == "171" || idea == "175") return "149";
@@ -113,13 +118,16 @@ std::string IdeaLineOf(const IdeaOption& idea, const std::vector<std::pair<std::
     return idea.line;
 }
 
-/// The feature that shows an idea: the confirmations 59 and 61 run in 09's and 47's feature.
+/// The feature that shows an idea: the confirmations 59 and 61 run in 09's and 47's feature; 190 in 183's, 191 in 75's
+/// (as 81), 209 and 211 in 212's; 213 and 220 have their own.
 std::string FeatureOfIdea(const std::string& idea) {
     if (idea == "59") return "09";
     if (idea == "61") return "47";
     if (idea == "160" || idea == "165" || idea == "180") return "149";
+    if (idea == "190") return "183";
     if (idea == "62") return "56";
-    if (idea == "81") return "75";
+    if (idea == "81" || idea == "191") return "75";
+    if (idea == "209" || idea == "211") return "212";
     if (idea == "162") return "146";
     if (idea == "147") return "145";
     return idea;
