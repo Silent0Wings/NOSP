@@ -197,3 +197,7 @@ The flow programs against the tool as built, not against the plan's draft:
 - The tournament with several variants (A+B+C, rule 2's "omit the worst") needs the sibling
   ideas 11/12 to collect; the flow already accepts several collection directories
   (`tournament_stage(dirs=...)`) and the rules are implemented generically.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: the README does not record whether the PNG gradient maps were produced in the 2026-11-05 full run. The plots need matplotlib, which the training venv does not have, so the flow falls back to text tables unless `NOSP_PLOT_PY` points to another interpreter. The 2026-10-09 PASS is void and is not a result.

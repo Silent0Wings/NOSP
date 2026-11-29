@@ -1,0 +1,58 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 194: The Growth Rule on Small Meshes (No Network)
+
+package "Stage 1: fresh meshes and prepare" {
+    rectangle "<b>Meshes</b>\n8 kept fresh merged meshes, 90k to 121k triangles\nidea 184's pool, seeds 20261901 to 20261903" as meshes
+    rectangle "<b>Prepare</b>\nidea 79 tool, groups.csv must equal idea 184's pin" as prep
+}
+
+package "Stage 2: paths and threshold" {
+    rectangle "<b>Motion</b>\n32 new paths (ids 32 to 63)\nsynthetic, idea 118 construction" as motion
+    rectangle "<b>Calibrate</b>\ntau chosen once on 4 calibration paths\ntau = 3, the loosest value of the grid" as calib
+}
+
+package "Stage 3: timing (CPU, Turbo, 60 rounds)" {
+    rectangle "<b>Arms</b>\ngrowth rule, engine rule, always-refit, interval\nno network, so no inference" as arms
+    rectangle "<b>A/A control</b>\nengine rule timed twice, within 0.33 %" as aa
+}
+
+rectangle "<b>Gate (2 % quality limit)</b>\ntime ratio below 1 and CI upper below 1\nSAH ratio at most 1.02" as gate #DCFCE7
+
+rectangle "<b>FAIL at its 2 % limit, LOSER at that limit</b>\ntime 0.32 of engine rule (68 % faster, CI upper 0.35)\nSAH 4.9 % above engine rule (limit 2 %)\n<b>Deciding number: SAH 4.9 % above the engine rule, limit 2 %</b>\nOwner 2026-11-26: kept as idea 205 at a 5 % limit" as verdict #FEE2E2
+
+rectangle "<b>Reported, not gated</b>\nrebuilds 65 % of engine frame, 13 % of growth frame\nT250k 0.22 and T500k 0.18 time, trees 7.6 % and 13.4 % worse\nthe quality fault is the 4-path calibration" as report #FEF3C7
+
+meshes --> prep
+prep --> motion
+motion --> calib
+calib --> arms
+arms --> aa
+aa --> gate
+gate --> verdict
+arms ..> report
+
+@enduml

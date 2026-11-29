@@ -109,3 +109,7 @@ These come from 40 views at 16×16 rays, depth 3; labeling took 168 s.
 - The 5-epoch models (28–32 train views) score meanEta between −0.59 and −0.45, worse than the best fixed tree.
 - `crosscheck_08` was printed as not run at the time; it now runs (see the full results above).
 - **Run length:** a full run (1000 views, 64×64 rays) would make labeling take many hours. That is extrapolated from the quick rate, not measured. Ask before running.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: the comparison with idea 09's recursive predictor is still open, as the result above says. Trees deeper than 3 were not tested. The full-run labeling time is extrapolated from the quick rate and was not measured.

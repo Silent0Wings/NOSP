@@ -54,3 +54,7 @@ of 72 % from idea 184 was at threshold 1.2, where the growth rule rebuilds far m
 `playground/_output/203_graph_network_node_decisions/count/`.**
 
 Result (recount): **RECOUNT 2026-11-27 (owner's chat; a count, no network; first count kept in count/): ratio grid filled to 15 points, and two long motions from idea 214 added (400 frames, 12 test meshes, 8 paths). A perfect picker avoids 46.6 % of the growth rule's rebuilt nodes on the short motion, 76.9 % on drift, 68.0 % on growing motion (medians, tree no worse). Bound on update time saved before the picker's own inference (a model from 205's and 214's time split, not a measurement): 6.9 % short, 23.2 % drift, 5.9 % growing. Owner's pick (decision 340): build the graph network for drifting motion only (idea-203-drift-network). Output: playground/_output/203_graph_network_node_decisions/recount/full/recount.json.**
+
+## Added 2026-11-29 (documentation check)
+
+How to run: none. This folder has no flow (the Flow line says not written yet) and no `run_all.bat`. The count is made by `scripts/oracle_count.py`, named in the Condition section above, and the recount's output is under `playground/_output/203_graph_network_node_decisions/recount/`.

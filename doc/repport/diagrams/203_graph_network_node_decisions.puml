@@ -1,0 +1,53 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 203: Graph Network over the Tree for Per-Node Rebuild Decisions
+
+package "Stage 1: condition check" {
+    rectangle "<b>Condition (plan 203)</b>\nbuild the network only if a best-possible arm\nis clearly ahead of the growth rule at the same tree quality\nno flow was written; no network built" as cond
+    rectangle "<b>Replay</b>\nidea 184's tool as pinned by winner 205\nscripts/oracle_count.py, nothing edited" as replay
+}
+
+package "Stage 2: count and recount" {
+    rectangle "<b>First count</b>\n8 calibration meshes, 32 paths each\ngrowth rule at threshold 2.5\nratio grid 1.02 to 3.0 (gaps at 2.0 to 3.0)" as first
+    rectangle "<b>Recount</b>\nratio grid filled to 15 points\ntwo long motions from idea 214 (400 frames, 12 meshes, 8 paths)" as recount
+}
+
+package "Stage 3: bound on time" {
+    rectangle "<b>Bound</b>\nrebuilds are a share of the update time (winner 205)\nbound before the picker's own inference\na model from 205 and 214 times, not a measurement" as bound
+}
+
+rectangle "<b>Gate</b>\nno gate declared in code\nthe plan's condition is read by the owner" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: closed unbuilt (first count); recount decides the owner's pick</b>\nfirst count: a perfect picker avoids 35 % of rebuilt nodes at a tree no worse\nrecount, medians: 46.6 % short motion, 76.9 % drift, 68.0 % growing\nupdate time saved, bound: 6.9 % short, 23.2 % drift, 5.9 % growing\nowner's pick (decision 340): graph network for drifting motion only" as verdict #FEF3C7
+
+cond --> replay
+replay --> first
+first --> recount
+recount --> bound
+bound --> gate
+gate --> verdict
+
+@enduml

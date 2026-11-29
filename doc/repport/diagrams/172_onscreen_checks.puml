@@ -1,0 +1,50 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 172: On-Screen Checks (Check Only, No Gate)
+
+package "Stage 1: copy the winners' code (task A)" {
+    rectangle "<b>Tool</b>\ncopy of idea 165's tool (149 arms plus configurable onion)\nthe winners are read, not changed or run for timing" as copy
+    rectangle "<b>Arms checked</b>\nv3 (winner 149), v2 (winner 160), onion4 (winner 165)\none mesh per tier, seed 1337 networks read only" as arms
+}
+
+package "Stage 2: pixel readback (untimed)" {
+    rectangle "<b>Drawn-pixels check</b>\neach arm's draw call rendered into an id buffer\ncompared with the arm's own list and with the exact reference" as pixels
+}
+
+package "Stage 3: harness baselines (task B)" {
+    rectangle "<b>Harness check</b>\ncopy of idea 166's scene tool\ndraw_all, obj_frustum, obj_frustum_pyr\nwrong mesh, wrongly dropped, id image equality" as harness
+    rectangle "<b>Negative controls</b>\nshifted list (control shift_labels)\nswapped mesh binding" as controls
+}
+
+rectangle "<b>Results on record (check only)</b>\nwinners 149, 160, 165: 0 differing frames of 1,152\na shifted list is caught in 128 of 128 frames\nwrongly hidden: 0.5 to 1.2 % of parts, 0.01 to 0.04 % of pixels\nharness: 0 objects with a wrong mesh, a swapped binding caught (265 objects)\nthe pyramid arm dropped no object in these windows, so its drops are not tested" as results #FEF3C7
+
+copy --> arms
+arms --> pixels
+pixels --> harness
+harness --> controls
+controls --> results
+
+@enduml

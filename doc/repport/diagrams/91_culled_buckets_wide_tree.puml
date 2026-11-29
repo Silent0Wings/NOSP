@@ -1,0 +1,55 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 91: Idea 89's Kept Meshes Traced With tinybvh's BVH8_CPU
+
+package "Stage 1: pins, build and inputs" {
+    rectangle "<b>Pins</b>\nidea 79's geometry checked against buckets.json\nsha256 of the tool and the imported scripts" as pins
+    rectangle "<b>Build</b>\nBVH8_CPU tool, pinned, self check\na rebuilt tool that no longer matches ends INCOMPLETE" as build
+    rectangle "<b>Inputs</b>\nidea 89's 35 gated meshes\nnetwork-arm kept triangles per far cap view\nhole shares recorded by idea 89" as inputs
+}
+
+package "Stage 2: time, per mesh" {
+    rectangle "<b>Arms</b>\nBVH8_CPU over the network arm's kept triangles\nBVH8_CPU over the full mesh (full8)\nno two arms of one tree back to back" as arms
+}
+
+package "Stages 3 and 4" {
+    rectangle "<b>Score</b>\nnet8 / full8 per mesh, worst of 3 seeds\nbootstrap CI over whole directions\nA/A control of two full-mesh trees" as score
+    rectangle "<b>Gate</b>\nat least 31 of 35 meshes:\nratio < 1 and CI upper < 1\nhole limit 10 % on every mesh (strict reading)" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nnet8 / full8 median 0.993 (third run)\nbelow 1 on 32 of 35 meshes\n4 meshes above the 10 % hole limit" as report #FEF3C7
+
+rectangle "<b>Verdict: INCOMPLETE three times, recorded BLOCKED</b>\nthird run on a quiet machine: 2 of 35 per-mesh A/A controls failed\nunder the strict hole reading the verdict would be FAIL\nowner decision on the hole reading still open" as verdict #FEF3C7
+
+pins --> build
+build --> inputs
+inputs --> arms
+arms --> score
+score --> gate
+score ..> report
+gate --> verdict
+
+@enduml

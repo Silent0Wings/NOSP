@@ -1,0 +1,140 @@
+\ideaheader{\detokenize{213_batched_cache_mixed_scenes}}{Idea 213: Batched shared cache on mixed scenes}{\verdictWin}{Culling}{caching}{GPU}{speed}{Idea \idearef{212}'s batched shared cache, timed again on scenes of nine different meshes. On mean frame time it is faster than live culling and winner \idearef{168}'s tables, and slightly faster than the fixed shared cache.}
+
+\paragraph{Why this idea exists.} Idea \idearef{209}'s shared cache gave wrong plans and wrong holes on mixed scenes. The cause was a buffer of the wrong size, reused across meshes of different sizes, and a replay that used one table for all meshes. Ideas \idearef{209}, \idearef{211} and \idearef{212} were gated on scenes of copies of one mesh, so their mixed-scene figures for that arm are not valid. This idea fixes both faults in its own copy and times the batch on mixed scenes.
+
+\starsummary{Ideas \idearef{209}, \idearef{211} and \idearef{212} were gated on one mesh. Their shared arm was faulty on mixed scenes (a buffer of the wrong size, one table for all meshes).}{Gate fixed before the run, at 160 and 640 objects of nine meshes: the batch's mean frame time must be below live culling and winner \idearef{168}'s tables, faster or equal to the fixed shared cache (limit 1.015), and no path may be slower than live culling.}{Full timed run in Turbo, alone, with 27 new camera paths per scene and three model seeds. The batch was checked for parity with the replay, frame by frame.}{PASS 2 of 2. Against live culling 50 \% and 59 \% less mean frame time, against the tables 33 \% and 44 \% less, against the fixed shared cache 3.7 \% and 7.4 \% less.}
+
+\begin{winnercard}
+  \cardrow{Objective}{Mean frame time of the batched shared cache (\texttt{shared\_batch}). Lower is better.}
+  \cardrow{Task}{Input: a camera view of a scene of many objects, nine different meshes. Output: the picture, with the copies whose masks are cached not recomputed.}
+  \cardrow{Success criterion (as graduated)}{For each size (160 and 640 objects): the median over 27 paths of the batch's ratio is below 1.015 against the fixed shared cache, and below 1 against live culling and against winner \idearef{168}'s tables, each with a 95 \% upper end below the same limit; and the worst path is below 1 against live culling. Worst of the 3 model seeds.}
+  \cardrow{Intended use}{Mixed scenes of several meshes of different sizes, on one GPU (NVIDIA GeForce RTX 3080 Laptop GPU).}
+  \cardrow{Out of scope}{Single-mesh scenes (see idea \idearef{211}); non-uniform scale (the record covers moved and rotated objects with uniform scale only); other GPUs; picture checks (the tool has no picture mode).}
+  \cardrow{Baseline}{The fixed shared cache (idea \idearef{209}'s cache with one GPU call per answer), live culling (the faster live arm per size on pooled mean frame time) and winner \idearef{168}'s stored tables. The same run and the same camera paths.}
+  \cardrow{Comparison protocol}{Scenes S160\_mixed and S640\_mixed (nine meshes); 27 new camera paths per scene; seeds 1337, 2024 and 7; caches primed with 64 frames; Turbo power plan; AMD Ryzen 9 5900HS, NVIDIA GeForce RTX 3080 Laptop GPU (verdict.json).}
+  \cardrow{Trained where}{Nothing is trained here. T100k\_1 uses idea \idearef{209}'s retrained network; the other eight meshes use idea \idearef{149}'s original networks.}
+  \cardrow{Inferred where}{GPU only. One batched call per mesh among a frame's misses: 2.1 batched calls per frame at 160 objects and 4.4 at 640 (decision 330). No CPU inference arm.}
+  \cardrow{Train--run mismatch}{\notrecorded{}}
+  \cardrow{Ablation evidence}{The fixed shared cache is the reported baseline. The batch's median frame is 0.980 and 1.000 of it (a tie at 640), so the gain at 640 comes from the removed slow frames.}
+  \cardrow{Reproduce}{\texttt{playground/213\_batched\_cache\_mixed\_scenes/run\_all.bat} (full run; the winner folder is a frozen copy).}
+\end{winnercard}
+
+\subsection*{Mechanism}
+The batch works as in idea \idearef{212}, on mixed scenes. Each object looks up its mesh's cache table. The misses of a frame are collected, and they are sent to the network as one batched GPU call per mesh. The answers become cache entries, and their masks are used in the same frame. Two faults were fixed first (\Cref{fig:w213-1}).
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=2.2cm] (in) {object in view};
+  \node[nosp/cpu, text width=2.9cm, right=of in] (look) {table lookup for its own mesh};
+  \node[nosp/gate, text width=2.0cm, right=of look] (hit) {entry covers the eye?};
+  \node[nosp/cpu, text width=2.6cm, right=of hit] (draw) {draw the entry's list};
+  \node[nosp/data, text width=2.0cm, right=of draw] (out) {picture};
+  \node[nosp/cpu, text width=2.9cm, below=of hit] (miss) {collect the misses of the frame};
+  \node[nosp/gpu, text width=2.9cm, below=of miss] (batch) {one batched call per mesh on the GPU};
+  \node[nosp/model, text width=2.6cm, right=of batch] (cache) {new entries in the cache of that mesh};
+  \draw[nosp/arrow] (in) -- (look); \draw[nosp/arrow] (look) -- (hit);
+  \draw[nosp/arrow] (hit) -- node[above, font=\scriptsize] {yes} (draw);
+  \draw[nosp/arrow] (hit) -- node[right, font=\scriptsize] {no} (miss);
+  \draw[nosp/arrow] (draw) -- (out);
+  \draw[nosp/arrow] (miss) -- (batch); \draw[nosp/arrow] (batch) -- (cache);
+  \draw[nosp/arrow] (cache.east) -| (draw.south);
+\end{tikzpicture}
+\caption{213 at run time. The table and the entries belong to one mesh. The timed frame includes the batched call.}\label{fig:w213-1}
+\end{figure}
+
+\subsection*{How it works}
+Fix A: a freed GPU buffer keeps the capacity it was sized for, and an answer reuses only a buffer of the same capacity. Fix B: in the replay, the shared arm's table belongs to the copy's own mesh, as in the tool. Single-mesh behaviour is unchanged (\texttt{x213\_shared.hpp}, \texttt{timed\_core.py}).
+
+\subsection*{Visual}
+Schematic: the repository has no picture of this idea, and the tool has no picture mode. The figure above shows the steps, not measured values. Correctness rests on the parity hashes and on the hole counts. The measured frame times are in \Cref{tab:w213-1}.
+
+\subsection*{Model}
+Nothing is trained in this idea. T100k\_1 uses idea \idearef{209}'s retrained network, and the other eight meshes use idea \idearef{149}'s original networks, one per mesh and model seed. Their architecture is \notrecorded{} in the files I read.
+
+\subsection*{Test gate}
+\Cref{fig:w213-2} shows the gate.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=3.0cm] (arms) {arms: batch, fixed shared cache, live culling, tables of 168 (baselines)};
+  \node[nosp/gpu, text width=3.0cm, right=of arms] (runs) {160 and 640 objects, 27 new paths, 3 seeds, timed rounds in Turbo};
+  \node[nosp/gate, text width=3.0cm, right=of runs] (crit) {mean-frame median and 95 \% upper end below the limits, worst path below live};
+  \node[nosp/pass, text width=1.8cm, above right=3mm and 6mm of crit] (pass) {PASS};
+  \node[nosp/fail, text width=1.8cm, below right=3mm and 6mm of crit] (fail) {FAIL};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (pass); \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{213 gate. The A/A control (the whole-mesh draw twice) must be within 1.5 \%, and the batch must match the shared cache's hashes exactly.}\label{fig:w213-2}
+\end{figure}
+The gate, as recorded: at 160 and 640 objects, the mean frame time of the batch, against the fixed shared cache below 1.015 (faster or equal), against live culling and winner \idearef{168}'s tables below 1, the median over paths and the 95 \% upper end, worst of the 3 seeds; and the worst path below 1 against live culling. The gate was fixed before the run (owner's choice ``Your variant rule''). The verdict file still carries the word PROPOSED in its notes; decision 330 and the graduation record say PASS.
+
+\subsection*{Results against the baselines}
+\Cref{tab:w213-1} gives the recorded numbers. Ratios below 1 mean the batch is faster. Each ratio gives the median over paths and, in brackets, the 95 \% upper end.
+\begin{table}[H]\centering\small
+\caption{213 on mixed scenes, Turbo, full run, 27 paths, worst of 3 seeds. A/A control 0.998 to 1.000 on mean and median at both sizes. Batch parity: 0 hash differences on both scenes.}\label{tab:w213-1}
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
+Comparison (batch, mean frame time) & 160 objects & 640 objects \\\midrule
+Against the fixed shared cache (limit 1.015) & 0.963 (0.989) & 0.926 (0.990) \\
+Against live culling & 0.50 (0.52) & 0.41 (0.47) \\
+Against winner 168's tables & 0.67 (0.70) & 0.56 (0.66) \\
+Worst path against live culling & 0.91 & 0.59 \\
+Median frame, batch against the fixed shared cache & 0.980 & 1.000 \\
+Paths faster than live culling, mean frame & 27 of 27 & 27 of 27 \\
+Paths faster than winner 168's tables, mean frame & 27 of 27 & 27 of 27 \\
+Paths faster than the fixed shared cache, mean frame & 23 of 27 & 23 of 27 \\
+\midrule
+Pooled mean frame (\textmu s): drawing whole & 3447 & 13839 \\
+Pooled mean frame (\textmu s): live frustum & 1483 & 5588 \\
+Pooled mean frame (\textmu s): tables of 168 & 1098 & 4166 \\
+Pooled mean frame (\textmu s): a cache per copy & 684 & 4680 \\
+Pooled mean frame (\textmu s): fixed shared cache & 675 & 3320 \\
+Pooled mean frame (\textmu s): batch & 638 & 1928 \\
+99th percentile of host time per frame, shared cache & 70 \textmu s & 33.3 ms \\
+99th percentile of host time per frame, batch & 96 \textmu s & 0.31 ms \\
+Wrongly hidden pixels (reported), batch & 0.80 \% & 0.81 \% \\
+Wrongly hidden pixels (reported), tables of 168 & 4.4 \% & 2.2 \% \\
+\bottomrule\end{tabularx}
+\end{table}
+Sources of the table: decision 330 (all rows), and \texttt{GRADUATION.md}. The 99th percentile and hole rows are reported, not gated.
+
+\Cref{tab:w213-2} shows where the batch's time goes and how often the cache answers.
+\begin{table}[H]\centering\small
+\caption{213, batch arm: time by part and cache use, per frame, Turbo, full run.}\label{tab:w213-2}
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
+Measure & 160 objects & 640 objects \\\midrule
+GPU time per frame & 551 \textmu s & 1491 \textmu s \\
+Share of host time: decision (lookups, ranking) & 75 \% & 82 \% \\
+Share of host time: draw & 13 \% & 13 \% \\
+Share of host time: network call & 0.5 \% & 0.3 \% \\
+Answers per frame, batched calls per frame & 4.75 in 2.1 & 10.25 in 4.4 \\
+Hit rate & 78 \% & 66 \% \\
+Objects drawn whole & 8 \% & 17 \% \\
+\bottomrule\end{tabularx}
+\end{table}
+Sources: decision 330.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item Mean frame time is the gate. On the median frame the batch ties the fixed shared cache (0.980 and 1.000). At 640 objects the gain comes from the removed slow frames: the shared cache's 99th percentile host time is 33.3 ms, the batch's is 0.31 ms. At 160 objects there are no slow frames to remove, and the batch's 99th percentile is higher (96 against 70 \textmu s).
+  \item Against the fixed shared cache the margin is small: 3.7 \% and 7.4 \% less mean frame time. Its limit allows a 1.5 \% tolerance, so this leg passes as faster or equal, and the record says so.
+  \item Holes (wrongly hidden pixels) are measured in an untimed pass, on one path per scene. They are reported only. The batch equals the shared cache in every distance band.
+  \item No screenshots: the tool has no picture mode.
+  \item The shared arm at 640 objects made 36 buffer allocations inside its timed samples (the batch made none). This is a small cost on the baseline's side, which I did not remove.
+  \item The hit rate is lower than on single-mesh scenes (85 \%), so more objects are drawn whole.
+  \item Turbo power plan, run alone, one GPU. Objects moved and rotated, uniform scale only.
+  \item The winner folder's README card still says ``not run''. It was written before the run. The graduation record and decision 330 say PASS.
+\end{itemize}
+
+\subsection*{Cost}
+\begin{itemize}[nosep]
+  \item Full run, Turbo: the timing stage took 4430.4 s (about 74 minutes). The parity stage took 36.3 s, the scene stage 6.0 s, and the score stage 1.2 s (\texttt{state.json}).
+  \item The written estimate for the timing stage is \notrecorded{} in the files I read.
+  \item Training: none. Quick run: a wiring check only; no quick verdict is recorded.
+\end{itemize}
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{winning_ideas/213_batched_cache_mixed_scenes/GRADUATION.md}{PASS 2 of 2; gate fixed before the run; mean-frame ratios and upper ends; worst path; A/A; parity 0 differences; graduation integrity OK}
+  \src{winning_ideas/213_batched_cache_mixed_scenes/README.md}{the two faults and fixes A and B; scenes, paths and networks; stages; the not-measured list (screenshots, holes per path). Its status card says ``Not run'' (written before the run)}
+  \src{playground/_output/213_batched_cache_mixed_scenes/full/verdict.json}{verdict PASS 2 of 2; finished 2026-11-27 08:52:59 UTC; power plan Turbo; hardware; networks per mesh; notes field still says PROPOSED}
+  \src{playground/_output/213_batched_cache_mixed_scenes/full/state.json}{stage times (timing 4430.4 s, parity 36.3 s, scenes 6.0 s, score 1.2 s); parity 0 frames differing on both scenes; layout seed 20261127; path seeds 11091 to 13099}
+  \src{.ignore/owner_decisions.md}{item 330 (result, all numbers in this section); item 322 (standing rule that a variant beating its parent in a new benefit is gated faster or equal)}
+\end{itemize}

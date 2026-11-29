@@ -1,0 +1,60 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 180: Two-Layer Prefetch on the Onion Cache (layer 2 runs ahead of the camera)
+
+package "Stage 1: source and rule" {
+    rectangle "<b>Source</b>\nnetworks and held-out views of idea 149\nwinner 160's onion copy, 9 meshes, 3 tiers\nlayer 1: answers now as the winners do" as source
+    rectangle "<b>Rule simulation (step 1, counts only)</b>\nthe two-layer rule cut network runs by 74.9 %\non winner 160's own path and by 30.3 %\non the 0.5 degree per frame path" as rule
+}
+
+package "Stage 2: tool, split, paths, tune" {
+    rectangle "<b>Tool</b>\ncopy of the onion cache of winners 160 and 165\nat most one prefetch per frame, none in a layer-1 network frame\nevery prefetch counted in the frame that issues it" as tool
+    rectangle "<b>Views and paths</b>\nheld-out views, own path and 0.5 degree per frame path\nsettings frozen before timing: lead 1, share 0.5, margin 0.1" as paths
+}
+
+package "Stage 3: timing, every cost inside" {
+    rectangle "<b>Arms</b>\ntwo160: the improved two-layer rule (gated)\nV2: winner 160 setting, same tool and run\nwhole-mesh draw\nlive_b: A/A control (first seed)" as arms
+    rectangle "<b>Reported arms</b>\ntwo160_v1, v2_opt, pf158, two165\nprofile and breakdown per stage" as extra #FEF3C7
+}
+
+package "Stage 4: score and gate" {
+    rectangle "<b>Gate per tier (option A, confirmed 2026-11-24)</b>\nown path vs V2 below 1, and vs whole draw below 1\n0.5 degree path vs V2 below 1\nmedian over meshes, CI upper below 1, worst of 3 seeds" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nwrongly hidden parts, spikes (p95, p99), hit rate\nwasted prefetches, the other paths" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: PASS, 3 of 3 tiers (full run, verdict.json)</b>\nWorst tier, own path: vs V2 0.8852 (T500k, upper 0.8862),\nvs whole 0.6005 (T250k, upper 0.6105)\n0.5 degree path vs V2 0.7467 (T500k, upper 0.7531)" as verdict #DCFCE7
+
+source --> rule
+rule --> tool
+tool --> paths
+paths --> arms
+arms --> gate
+gate --> verdict
+arms ..> extra
+gate ..> report
+
+@enduml

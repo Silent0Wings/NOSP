@@ -121,3 +121,7 @@ reports/             results (tracked)
 ```
 
 Outputs live under `playground/_output/08_depth_and_plane_predictor/<mode>/`.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: Model 3 was never trained, exported or evaluated, because G1 stopped the flow. The per-view depth gain of 0.318 % was measured on 0 shells, and 2 are required. The G2 gate was not tested. The runtime `DepthPlanePredictor` is not used by this flow.

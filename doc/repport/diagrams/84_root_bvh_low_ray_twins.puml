@@ -1,0 +1,55 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 84: Every Tree Timed as Two Copies at 32 Rays
+
+package "Stage 1: build and control" {
+    rectangle "<b>Tool</b>\nidea 80's timer, unchanged and pinned\nno new C++" as tool
+    rectangle "<b>A/A control</b>\ntwo copies of SAH, plain and the picked tree\nhalf-width at most 0.5 %, ratio within 0.25 % of 1" as aa
+}
+
+package "Stage 2: time at 32 rays per side" {
+    rectangle "<b>Symmetric design</b>\ntwo copies each of SAH, plain and the pick\na tree's time is the sum of its two copies" as sym
+    rectangle "<b>Idea 82 design</b>\nre-timed in the same session as a reported unit\nonly the SAH tree has two copies" as one
+}
+
+package "Stages 3 and 4" {
+    rectangle "<b>Score</b>\npick / SAH per mesh\nbootstrap CI over whole directions" as score
+    rectangle "<b>Gate</b>\nevery mesh, at least 3:\nratio vs SAH < 1 and CI upper < 1" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nsymmetric design at 16, 64 and 128 rays\n(0.970 to 0.990)\nidea 82 design: 0.996, 0.999, 1.000" as report #FEF3C7
+
+rectangle "<b>Verdict: PASS 3/3</b>\npick / SAH: bunny 0.979, dragon_res4 0.972,\ndragon_res3 0.980, every CI upper below 1\nthe idea 82 failures came from the one-twin timing" as verdict #DCFCE7
+
+tool --> aa
+aa --> sym
+sym --> one
+one --> score
+score --> gate
+score ..> report
+gate --> verdict
+
+@enduml

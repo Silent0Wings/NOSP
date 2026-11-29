@@ -1,0 +1,60 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 114: Mouse Picking That Tests the Likely-Hit Tree Node First
+
+package "Stage 1: source and tool" {
+    rectangle "<b>Source</b>\nidea 96's 9 merged meshes\nidea 89's held-out far cap views (shells 2, 4 and 8)" as src
+    rectangle "<b>Tool</b>\ncpp/ standalone CPU timer\n512 pixel rays per view, exact closest hit" as tool
+}
+
+package "Stage 2: tree and hints" {
+    rectangle "<b>Tree</b>\nidea 100's tree over idea 79's groups\nnode boxes recomputed from the leaves' triangles" as tree
+    rectangle "<b>Hints</b>\nidea 100's trained node network (one per mesh and seed)\nkeep probability per node, run offline per cap view" as hints
+}
+
+package "Stage 3: pick" {
+    rectangle "<b>Arms</b>\nlearned child order (seeds) vs standard near-first walk\nstandard walk timed twice (A/A)\nconst and camera-distance rules: reported, not gated" as pick
+}
+
+package "Stages 4 and 5" {
+    rectangle "<b>Score</b>\nper tier: median learned / standard walk\nCI upper over whole directions, 10000 resamples" as score
+    rectangle "<b>Guards</b>\nBLOCKED if the keep output is the same on every view,\nflips nothing, or the baseline hits nothing" as guards
+}
+
+rectangle "<b>Gate</b>\nevery tier, 3 meshes minimum\nmedian < 1 and CI upper < 1\nA/A half-width at most 0.5 %, ratio within 0.25 % of 1" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: INCOMPLETE, recorded BLOCKED</b>\nfull run, verdict.json finished 2026-11-17, hardware record VALID\nthe pooled A/A control failed at T500k (median 1.0011, half-width 0.526 %)\nreported, not a verdict: learned / standard walk 1.0490 (CI upper 1.0741) T100k,\n1.0230 (1.0352) T250k, 1.0105 (1.0190) T500k\nDeciding number: not a verdict. The learned pick is reported 4.9 % slower at T100k." as verdict #FEF3C7
+
+src --> tool
+tool --> tree
+tree --> hints
+hints --> pick
+pick --> score
+score --> guards
+guards --> gate
+gate --> verdict
+
+@enduml

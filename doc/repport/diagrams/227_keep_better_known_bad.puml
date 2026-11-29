@@ -1,0 +1,55 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 227: Keep-Better Replayed, Untimed, on the Draws Where the Picker Broke the Tree Limit
+
+package "Stage 1: source and draws" {
+    rectangle "<b>Source</b>\nspecs taken from idea 226's arm builder\nsettings equal to idea 226's (threshold 0.4055, 400 frames)" as source
+    rectangle "<b>Draws (4 gated, 6 in all, 72 meshes)</b>\nidea 217's held draw, idea 221's held draw\nidea 225's draw A and draw C\nheld motion read by path" as draws
+}
+
+package "Stage 2: replay (untimed, deterministic tree cost)" {
+    rectangle "<b>Replay</b>\none untimed tool call per draw and mesh\nall 10 arms, 120 s per call\nno training, no stopwatch" as replay
+    rectangle "<b>Arms</b>\ngrowth (reference)\nnonet_s1337, nonet_s2024, nonet_s7 (plain picker)\nkeep_s1337, keep_s2024, keep_s7 (gated)\nnet_s1337, net_s2024, net_s7 (retry net)" as arms
+}
+
+package "Stage 3: consistency and score" {
+    rectangle "<b>Consistency</b>\nper-mesh numbers of ideas 221, 224, 225 reproduced\nlargest difference 0.0 points" as consistency
+    rectangle "<b>Gate (decision 375)</b>\neach gated draw: tree at most 1 % worse at median\nno mesh more than 3 % worse (worst of 3 seeds)" as gate #FEF3C7
+}
+
+rectangle "<b>Reported, not gated</b>\nidea 224's draw -7.79 %, -1.02 %; idea 225's draw B -8.27 %, -1.14 %\nworst path HC3_T100k_1, path 0: +133 % with or without keep-better" as report #FEF3C7
+
+rectangle "<b>Recorded verdict (full run 2026-11-28)</b>\nFAIL, 3 of 4 gated draws (all 4 needed)\nDeciding number: draw C mesh HC2_T100k_3 still +8.17 % against the growth rule (limit 3 %)\nPassing draws, median tree against growth rule: idea 217 -4.43 %, idea 221 -9.99 %, idea 225 draw A -3.75 %" as verdict #FEE2E2
+
+source --> draws
+draws --> replay
+replay --> arms
+arms --> consistency
+consistency --> gate
+gate --> verdict
+arms ..> report
+
+@enduml

@@ -1,0 +1,56 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 200: Many Copies of One Mesh, One Shared Onion Cache (the count)
+
+package "Stage 1: source and scenes" {
+    rectangle "<b>Source</b>\nfiles from ideas 149, 165 and 166 checked against pins\nfrozen zone and shells of idea 165" as src
+    rectangle "<b>Scenes</b>\nidea 166 layouts S10, S40, S160\nsingle-mesh scenes (all copies T100k_1)\n640-copy layout, 9 camera paths x 600 frames" as scenes
+}
+
+package "Stage 2: count (first and second)" {
+    rectangle "<b>Replays</b>\nper-copy cache vs shared cache\nlookups, hits, network calls per frame\nzones 2, 4, 8, 16 deg; capacity unbounded, 64, 4\n6048 replays in the first count" as cnt
+    rectangle "<b>Second count</b>\ndistance-aware zone (2 deg near, up to 32 deg far)\nbudget of 1, 4 or 16 answers per frame\nscreen-weighted holes\n9576 replays in all" as lod
+}
+
+package "Stage 3: holes and GPU" {
+    rectangle "<b>Holes</b>\n400 sampled cache answers per scene and zone\ncompared with a render at the actual view\nwrongly hidden share of visible parts" as holes
+    rectangle "<b>GPU inference</b>\nbatch 1, 4, 16, 64 on CUDA\nreported only, time not gated" as gpu
+}
+
+rectangle "<b>Gate</b>\nvalidity only, six criteria: pins, finished, lookups equal kept,\nhit rate in 0 to 1, answers within budget, split identity\nPASS means the count is valid, never a win" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: PASS (9576 of 9576 replays valid), measurement only</b>\n640 copies, sharing: 3.17 network calls per frame against 4.79 for one cache per copy (34 % fewer)\ndistance-aware zone: 1.62 calls per frame against 3.17 for the fixed 2 deg zone (49 % fewer)\nwrongly hidden pixels at 640 copies: 0.6 to 0.7 % (screen-weighted)\nno frame time measured" as verdict #FEF3C7
+
+src --> scenes
+scenes --> cnt
+cnt --> lod
+lod --> holes
+cnt --> gpu
+holes --> gate
+gpu ..> gate
+gate --> verdict
+
+@enduml

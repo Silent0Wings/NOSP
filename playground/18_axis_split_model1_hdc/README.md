@@ -43,3 +43,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 **Run:** `run_all.bat` (full) or `run_all.bat --quick` (bunny smoke, never a result).
 
 **Gate:** identical to idea 01 (declared before this run; rule 4).
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: the SAH baseline is the project SAH, which equals tinybvh here. Its source is an external benchmark folder that is not in the repository, so that baseline is not reproduced here.

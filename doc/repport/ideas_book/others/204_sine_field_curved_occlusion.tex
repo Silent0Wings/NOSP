@@ -1,0 +1,89 @@
+\ideaheader{204\string_sine\string_field\string_curved\string_occlusion}{Idea 204: Sine-activated field for the curved occlusion surface}{\verdictMeasurement}{gradient}{measurement}{CPU+GPU}{none}{A count, not a winner: on 4 of 5 statues a small sine network skips 9.3 to 15.2 points more triangles than winner 183's atlas, and its GPU pass is at most 2 times the atlas's; the recorded PASS must not be graduated.}
+
+\subsection*{Mechanism}
+Winner 183 hides the hidden parts of a statue with an atlas: one weight set per anchor view, blended for the camera, and scored for every cell in one GPU pass. This idea replaces the atlas with one small sine network per mesh. The network takes a cell centre and the camera and gives one value. A cell is hidden when that value is below a threshold. The field starts from idea 179's planar term and training adjusts it.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {cell centre and\\camera position};
+  \node[nosp/model, right=of in] (net) {sine network plus\\planar term (a, b0)};
+  \node[nosp/gpu, right=of net] (sc) {value per cell\\(one GPU pass)};
+  \node[nosp/cpu, right=of sc] (out) {hidden if below\\the threshold};
+  \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (sc); \draw[nosp/arrow] (sc) -- (out);
+\end{tikzpicture}
+\caption{204 at run time: the sine field replaces the atlas as the scorer of cells. The scoring pass is timed on the GPU and on the CPU.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} no picture of this idea exists in the repository. The figure above is the sketch.
+
+\subsection*{Model}
+One sine-activated network per mesh, trained on the GPU only. The network reads seven inputs: the normalised cell centre, the camera direction and the log distance of the camera. It has two sine layers of 64 units in the chosen size. Two trainable scalars, the planar pair, start at 1 and 0, so the field starts as idea 179's planar term. The nine candidates per mesh differ in layer size, first-layer frequency (10 or 30) and learning rate. They are chosen on inner validation views only, and the winner is then trained on seeds 1337, 2024 and 7. The chosen settings were 2 by 64 with frequency 10 on four statues and frequency 30 on thai\_statue\_2m5, all at learning rate 0.0003. Each fit ran up to 400 epochs.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (d) {winner 183's record\\(views, labels, atlases)};
+  \node[nosp/model, right=of d] (l) {nine candidates per mesh\\chosen on validation views};
+  \node[nosp/gpu, right=of l] (f) {train on the GPU\\seeds 1337, 2024, 7};
+  \node[nosp/model, right=of f] (e) {export per mesh};
+  \node[nosp/cpu, right=of e] (r) {scoring and inference\\(counted, not frame times)};
+  \draw[nosp/arrow] (d) -- (l); \draw[nosp/arrow] (l) -- (f); \draw[nosp/arrow] (f) -- (e); \draw[nosp/arrow] (e) -- (r);
+\end{tikzpicture}
+\caption{204 training: the networks are trained on the GPU from winner 183's record, then scored and timed.}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {atlas of 183 and\\sine field, five statues};
+  \node[nosp/data, right=of a] (b) {three seeds each\\read on held views};
+  \node[nosp/cpu, right=of b] (c) {threshold matched on\\validation views};
+  \node[nosp/gate, right=of c] (g) {at least 4 of 5 statues:\\gain 5 points or more and\\cost 2 times or less};
+  \node[nosp/pass, above right=4mm and 6mm of g] (p) {recorded PASS (4 of 5),\\a count, not a winner};
+  \node[nosp/fail, below right=4mm and 6mm of g] (q) {happy\_buddha fails on cost};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
+  \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
+\end{tikzpicture}
+\caption{204 gate: at least 4 of the 5 statues must pass both criteria on the worst of the three seeds.}
+\end{figure}
+
+The gate, as recorded: at least 4 of the 5 statues (armadillo, happy\_buddha, lucy\_2m5, thai\_statue\_2m5, dragon\_res1). At equal wrongly hidden pixels, matched on the inner validation views and read on the held views, the sine field skips at least 5 percentage points more triangles than the atlas (worst of the 3 seeds), and its GPU device pass is at most 2 times the atlas's. A count, not a winner: a PASS here must not be graduated.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{204 against winner 183's atlas. Gain is the worst of the three seeds in points of triangles skipped, read on held views. Cost is the GPU device pass for one camera, sine divided by atlas, lower is better.}
+\begin{tabularx}{\linewidth}{@{}lXXX@{}}\toprule
+Statue & Gain (worst seed) & GPU cost ratio (one camera) & Result \\\midrule
+armadillo & 9.3 points & 1.45 & pass \\
+happy\_buddha & 8.6 points & 3.62 & fail (cost) \\
+lucy\_2m5 & 15.2 points & 0.13 & pass \\
+thai\_statue\_2m5 & 11.4 points & 0.13 & pass \\
+dragon\_res1 & 11.0 points & 0.23 & pass \\
+\bottomrule\end{tabularx}
+\end{table}
+
+The inference times, one camera, were 1450 to 22686 \textmu s on the CPU for the sine field, against 1256 to 5968 \textmu s for the atlas. Per camera in a batch of 16 on the GPU, the sine pass takes 2.4 to 7.6 times the atlas's time. The stated limit T500k\_1 (3.0 \% of triangles skipped in idea 179's record) is reported and not counted.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item A count, not a winner. The recorded PASS is not graduated.
+  \item The match on validation views does not hold on the held views. There the sine field has more wrong pixels: median 0.1 to 0.3 \% against 0.0 to 0.1 \% for the atlas, and 95th percentile up to 3.7 \% against at most 1.0 \%. Matched on the held views instead (a description only), the gain is 0.6 to 9.2 points and reaches 5 points only on lucy\_2m5 and thai\_statue\_2m5, on 2 of 3 seeds each.
+  \item The one-camera GPU times are erratic (atlas 283 to 4827 \textmu s across statues, sine 410 to 4212), so the cost ratios are not reliable.
+  \item All 15 fits listed in the summary stopped at the 400 epoch cap, not by early stopping. After training, the convergence guard was replaced on the owner's pick (decision 343): the validation loss fell 0.026 to 0.054 \% over the last 20 epochs, against a limit of 0.5 \%. The trained networks were reused by re-marking the training record by hand; the training code was unchanged.
+  \item Setup: on lucy\_2m5 at width 64 the 8 GB card was full, so each batch of 64 views was passed in pieces of 32 with summed gradients. This was my choice.
+  \item No frame was timed. The times come from the training library.
+  \item Hidden parts: wrongly hidden pixels are reported above and are not a pass criterion.
+\end{itemize}
+
+\subsection*{Cost}
+Training took 23675 seconds (about 6.6 hours), which is 99.6 \% of the run. Scoring took 25 seconds (0.1 \%), inference on the CPU 69 seconds (0.3 \%) and inference on the GPU 4.6 seconds (0.0 \%). Frame time is \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 204: gate note, the verdict PASS 4 of 5, the cost and gain numbers, the convergence guard note}
+  \src{playground/_output/204_sine_field_curved_occlusion/full/verdict.json}{verdict PASS, 4 of 5 statues, the gate and its criteria}
+  \src{playground/_output/204_sine_field_curved_occlusion/full/05_summary/summary.md}{tables A to F: gains, wrong pixels, held-view matching, selection, stop reasons, inference, time breakdown}
+  \src{.ignore/implementation/plan_204_sine_field_curved_occlusion.md}{the plan and the question of the count}
+  \src{playground/204_sine_field_curved_occlusion/README.md}{the field, the inputs and the design (its status line is older than the catalog entry)}
+  \src{.ignore/owner_decisions.md}{items 333 (the count rule) and 343 (the convergence guard)}
+\end{itemize}

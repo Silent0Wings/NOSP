@@ -1,0 +1,121 @@
+\ideaheader{\detokenize{211_shared_cache_non_blocking_batch}}{Idea 211: Shared cache with one batched network call per frame}{\verdictWin}{Culling}{caching}{GPU}{speed}{Winner \idearef{209}'s shared cache, with a frame's cache misses sent as one batched GPU call instead of up to 16 separate calls. It removes the slow frames. On the median frame it ties \idearef{209}.}
+
+\paragraph{Verdict history first.} The gate was fixed before the run. Under that gate this idea FAILED: 0 of 2 scene sizes passed (owner's decision 319). The owner then changed one leg of the gate after the run, from ``below idea 209's shared cache'' to ``faster or equal to idea 209's shared cache'', where equal means within the 1.5 \% stopwatch tolerance (decision 321). The same recorded numbers then pass 2 of 2, and the owner graduated the idea on that changed gate. The graduation record also says the integrity check is REVIEW: the source, tool, parity and timing stages were resumed across a code change under the cosmetic override, and the owner decides whether the run may pass. The README card in the winner folder still shows the FAIL, because it was written before the owner's change.
+
+\paragraph{The slow frames.} Idea \idearef{209}'s shared cache is slow on some camera paths. Its gate used the median frame, and the median does not show those frames. On two of its losing paths at 640 copies, the host spent most of the frame waiting on up to 16 separate network calls (decision 318). One batched call per frame removes that wait.
+
+\starsummary{Idea \idearef{209}'s shared cache loses to live culling on some camera paths, where the host waits on up to 16 separate network calls in one frame. This idea sends a frame's misses as one batched GPU call.}{Gate fixed before the run, at 160 and 640 copies of one mesh: the batch must be below the shared cache, live culling and winner \idearef{168}'s stored tables on the median frame, with the 95 \% upper end below 1.}{Full timed run in Turbo, alone, on idea \idearef{209}'s 27 camera paths, with three model seeds and an A/A control. I also report the mean frame time, which the gate did not use.}{FAIL under the gate fixed before the run (0 of 2). The batch tied the shared cache on the median (0.971 and 0.998). Under the owner's changed first leg: PASS 2 of 2.}
+
+\begin{winnercard}
+  \cardrow{Objective}{Frame time of the batched arm (\texttt{shared\_batch}). Lower is better.}
+  \cardrow{Task}{Input: a camera view of many copies of one mesh (T100k\_1). Output: the picture, with the copies that are hidden not drawn.}
+  \cardrow{Success criterion (as graduated)}{At 160 and at 640 copies: the median over the 27 paths of the batch's ratio to the shared cache is below 1.015, and its 95 \% upper end is below 1.015; the same against live culling and against winner \idearef{168}'s tables, with limit 1. Worst of the 3 model seeds.}
+  \cardrow{Success criterion (fixed before the run)}{The same, with limit 1 against the shared cache. Under this criterion the idea FAILED.}
+  \cardrow{Intended use}{Single large mesh, many copies, one GPU (NVIDIA GeForce RTX 3080 Laptop GPU).}
+  \cardrow{Out of scope}{Mixed scenes (reported only, and the masks differ on the mixed scene); the read-back variant \texttt{shared\_async} (slower); other GPUs.}
+  \cardrow{Baseline}{Idea \idearef{209}'s shared cache (one GPU call per answer), live culling (the faster of the per-object frustum test and the frustum test with the depth pyramid), and winner \idearef{168}'s stored tables. The same run and the same camera paths.}
+  \cardrow{Comparison protocol}{27 camera paths; seeds 1337, 2024 and 7; 5 warm-up and 20 timed rounds; caches primed with 64 frames; 10000 bootstrap resamples; Turbo power plan; AMD Ryzen 9 5900HS, NVIDIA GeForce RTX 3080 Laptop GPU (verdict.json, config).}
+  \cardrow{Trained where}{Nothing is trained here. The networks are idea \idearef{209}'s retrained networks for T100k\_1, from its run 2 export (\texttt{state.json}).}
+  \cardrow{Inferred where}{GPU only. One batched call per frame when there are misses. The call is inside the timed frame, and it is 0.4 \% and 0.3 \% of the host time (decision 319). No CPU inference arm.}
+  \cardrow{Train--run mismatch}{\notrecorded{}}
+  \cardrow{Ablation evidence}{The fence arm (answers adopted in a later frame) is 27 \% and 24 \% slower than the plain batch. A budget of 4 answers per frame does not help (decision 319).}
+  \cardrow{Reproduce}{\texttt{playground/211\_shared\_cache\_non\_blocking\_batch/run\_all.bat} (full run, after the pins are set; the winner folder is a frozen copy).}
+\end{winnercard}
+
+\subsection*{Mechanism}
+Idea \idearef{209} looks up each copy's hide mask in a shared cache. A miss used to cost its own GPU call. Here the frame's misses are collected, at most 16, and sent to the network as one batched GPU call. The answers become new cache entries, and the masks are used in the same frame. The lookups do not change.
+\Cref{fig:w211-1} shows the steps.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=2.2cm] (in) {copy in view};
+  \node[nosp/cpu, text width=2.9cm, right=of in] (look) {held entry, then table lookup};
+  \node[nosp/gate, text width=2.0cm, right=of look] (hit) {entry covers the eye?};
+  \node[nosp/cpu, text width=2.6cm, right=of hit] (draw) {draw the entry's list};
+  \node[nosp/data, text width=2.0cm, right=of draw] (out) {picture};
+  \node[nosp/cpu, text width=2.9cm, below=of hit] (miss) {collect the frame's misses (at most 16)};
+  \node[nosp/gpu, text width=2.9cm, below=of miss] (batch) {one batched network call on the GPU};
+  \node[nosp/model, text width=2.6cm, right=of batch] (cache) {new entries in the shared cache};
+  \draw[nosp/arrow] (in) -- (look); \draw[nosp/arrow] (look) -- (hit);
+  \draw[nosp/arrow] (hit) -- node[above, font=\scriptsize] {yes} (draw);
+  \draw[nosp/arrow] (hit) -- node[right, font=\scriptsize] {no} (miss);
+  \draw[nosp/arrow] (draw) -- (out);
+  \draw[nosp/arrow] (miss) -- (batch); \draw[nosp/arrow] (batch) -- (cache);
+  \draw[nosp/arrow] (cache.east) -| (draw.south);
+\end{tikzpicture}
+\caption{211 at run time. Misses are sent in one call per frame. The timed frame includes the call.}\label{fig:w211-1}
+\end{figure}
+
+\subsection*{Visual}
+Schematic: the repository has no picture of this idea. The figure above shows the steps, not measured values. The measured frame times are in \Cref{tab:w211-1}.
+
+\subsection*{Model}
+The model is idea \idearef{209}'s retrained network for T100k\_1, one per model seed (1337, 2024 and 7). Nothing is trained in this idea. Its architecture is \notrecorded{} in the files I read. The network is run on the GPU and answers the cache misses. The record for the full run lists the same three networks as idea \idearef{209}'s run 2 export.
+
+\subsection*{Test gate}
+\Cref{fig:w211-2} shows the test gate, as it was fixed before the run.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=3.0cm] (arms) {arms: batch, shared cache (209), live culling, tables of 168 (baselines)};
+  \node[nosp/gpu, text width=3.0cm, right=of arms] (runs) {160 and 640 copies, 27 paths, 3 seeds, timed rounds in Turbo};
+  \node[nosp/gate, text width=3.0cm, right=of runs] (crit) {median and 95 \% upper end below the limit, at both sizes};
+  \node[nosp/pass, text width=1.8cm, above right=3mm and 6mm of crit] (pass) {PASS};
+  \node[nosp/fail, text width=1.8cm, below right=3mm and 6mm of crit] (fail) {FAIL};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (pass); \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{211 gate. The first leg (against the shared cache) decided the fixed-gate verdict: its upper end was 1.002 at 160 copies.}\label{fig:w211-2}
+\end{figure}
+The gate as fixed before the run: for each size, the median over paths and the 95 \% upper end of the batch's ratio must be below 1 against the shared cache, against live culling and against winner \idearef{168}'s tables (worst of the 3 seeds). The gate as graduated: the first leg has limit 1.015 (faster or equal), and the other two keep limit 1 (decision 321). Holes and wins are reported only.
+
+\subsection*{Results against the baselines}
+\Cref{tab:w211-1} gives the recorded numbers. Ratios are below 1 when the batch is faster. Each cell gives the median and the 95 \% upper end in brackets.
+\begin{table}[H]\centering\small
+\caption{211 against its baselines, Turbo, full run, 27 paths. The first row is the leg that decided the verdict.}\label{tab:w211-1}
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
+Comparison & 160 copies & 640 copies \\\midrule
+Batch against shared cache, idea 209 (ratio, upper end) & 0.971 (1.002) & 0.998 (1.001) \\
+Batch against live culling (ratio, upper end) & 0.36 (0.40) & 0.30 (0.34) \\
+Batch against winner 168's tables (ratio, upper end) & 0.46 (0.57) & 0.39 (0.44) \\
+Batch against a cache per copy (reported) & 0.973 (1.000) & 1.004 (upper end \notrecorded{}) \\
+\midrule
+Mean frame, pooled, shared cache (\textmu s) & 636 & 2020 \\
+Mean frame, pooled, batch (\textmu s) & 209 & 551 \\
+99th percentile of host time per frame, shared cache & 14.4 ms & 48.5 ms \\
+99th percentile of host time per frame, batch & 0.83 ms & 2.69 ms \\
+Paths slower than live culling on mean frames, shared cache & 13 of 27 & 13 of 27 \\
+Paths slower than live culling on mean frames, batch & 0 of 27 & 0 of 27 \\
+Paths slower than live culling on median frames, shared cache & 4 of 27 & 6 of 27 \\
+Paths slower than live culling on median frames, batch & 1 of 27 & 0 of 27 \\
+A/A control (whole against whole) & 1.00002 & 1.00005 \\
+\bottomrule\end{tabularx}
+\end{table}
+Sources of the table: the first four rows and the A/A control are from decision 319 and \texttt{GRADUATION.md}. The pooled means, the 99th percentiles and the path counts are from decision 319, recomputed from the raw timing rows. The A/A control is given as recorded in decision 319 for the two sizes.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item The verdict depends on the owner's changed gate. Under the gate fixed before the run the idea is a FAIL, 0 of 2. The record calls this an exception to the rule that a gate is never changed after its run, and applies it to this idea only (decision 321).
+  \item The batch's gain is in the slow frames. On the median frame it ties idea \idearef{209} (0.971 and 0.998). The 99th percentile host time falls from 14.4 and 48.5 ms to 0.83 and 2.69 ms.
+  \item The integrity check is REVIEW in the graduation record (resumed stages under the cosmetic override). The owner decides whether it may pass.
+  \item Single mesh only (T100k\_1). The mixed scene was reported only, and its masks differ from the shared cache's. Idea \idearef{213} re-times the batch on mixed scenes.
+  \item Holes (wrongly hidden parts) for the batch arm are not measured separately. They are reported, not gated.
+  \item The read-back variant \texttt{shared\_async} is 27 \% and 24 \% slower than the plain batch, as expected once no read-back exists.
+  \item Idea \idearef{209}'s own gate used the median too. On mean frames its arm loses to live culling on 13 of 27 paths at each size. This is for the owner to put to idea \idearef{209} (decision 320).
+  \item Turbo power plan, run alone, one GPU. The 99th percentile is over the timed rounds' sample means, not over single frames.
+\end{itemize}
+
+\subsection*{Cost}
+\begin{itemize}[nosep]
+  \item Full run, Turbo: the timing stage took 3524.1 s (about 59 minutes). The parity stage took 13.9 s and the score stage 2.2 s (\texttt{state.json}).
+  \item The flow's written estimate for timing was 90 minutes. The config calls that a guess, not a measurement.
+  \item Training: none in this idea. Quick run: \notrecorded{}.
+\end{itemize}
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{winning_ideas/211_shared_cache_non_blocking_batch/GRADUATION.md}{graduated on the owner's changed gate; PASS 2/2 under it; integrity REVIEW; the numbers of the table; frozen record}
+  \src{winning_ideas/211_shared_cache_non_blocking_batch/README.md}{abstract; FAIL 0/2 card under the gate fixed before the run; mechanism; stages; the medians and the mean-frame findings}
+  \src{winning_ideas/211_shared_cache_non_blocking_batch/configs/many_copies_timed.json}{batch budget 16; seeds 1337, 2024, 7; 5 warm-up and 20 timed rounds; prime 64 frames; 10000 bootstrap resamples; Turbo and RTX 3080 required; estimate basis}
+  \src{playground/_output/211_shared_cache_non_blocking_batch/full/verdict.json}{verdict PASS 2 of 2 under the changed gate (limit 1.015 on the shared leg); finished 2026-11-27 03:55 UTC; power plan Turbo; hardware; integrity provenance}
+  \src{playground/_output/211_shared_cache_non_blocking_batch/full/state.json}{stage times: timing 3524.1 s, parity 13.9 s, score 2.2 s}
+  \src{.ignore/owner_decisions.md}{items 318 (diagnosis, 2026-11-26), 319 (FAIL under the fixed gate, the numbers), 320 (owner's choices, the dated note on idea 209), 321 (the owner's changed first leg, PASS 2 of 2), 322 (the standing rule for gates)}
+\end{itemize}

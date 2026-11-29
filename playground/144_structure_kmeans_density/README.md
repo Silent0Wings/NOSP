@@ -190,3 +190,7 @@ Tests (pure, no tool, no run):
 ## Results
 
 None. Not run.
+
+## Added 2026-11-29 (documentation check)
+
+Part (d) gives only the count. The card records FAIL 1/3 on the full run of 2026-11-17 (owner_decisions item 79). The Results line in the body reads None (not run), which predates that record. The per-mesh ratios are not recorded in this README, so the deciding number is not recorded here.

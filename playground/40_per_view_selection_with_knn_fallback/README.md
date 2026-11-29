@@ -104,3 +104,7 @@ playground\40_per_view_selection_with_knn_fallback\run_all.bat            rem fu
 ## Results
 
 Full run, 2026-11-07: **FAIL**, 0/6 units (`verdict.json`). The policy chose the global best entrant on every held-out view, so the selector and kNN tiers never fired in the scored result. A quick run never reaches a tier: its calibration folds are smaller than the 99 views `fit_gate.py` needs, so it only proves the wiring. The tests cover the tiers on fixtures.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: no trained idea 14 selector exists, as the "Read this first" section says. The selector predictor is an open sub-task that idea 46 builds, so its result is not measured in this folder.

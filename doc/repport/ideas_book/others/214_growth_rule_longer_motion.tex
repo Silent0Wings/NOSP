@@ -1,0 +1,101 @@
+\ideaheader{214\string_growth\string_rule\string_longer\string_motion}{Idea 214: The growth rule against never rebuilding, on longer motion}{\verdictMeasurement}{Culling}{measurement}{CPU}{none}{A measurement, not a win: over 400 frames, never rebuilding gets much worse, and the growth rule's tree is above its 5 \% limit in some frame bins of both motion kinds.}
+
+\subsection*{Mechanism}
+Winner \idearef{205} showed that the growth rule is about 60 \% faster than the engine rule, with a tree 2.6 \% worse. Its motion was only 32 frames long. Never rebuilding was faster still, with a tree 4.1 \% worse on those short paths. This idea asks what happens on longer motion: 400 frames, with two kinds of motion. The threshold stays at the frozen value of 205, tau = 2.5.
+Each frame, every box of the tree is refitted to the moving group. The growth rule then rebuilds only the top-five-level subtrees whose box area has grown past tau times its area at the last rebuild. Everything runs on the CPU. No rays are cast.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data, text width=2.4cm] (in) {moving groups, one frame};
+  \node[nosp/cpu, text width=2.4cm, right=of in] (ref) {refit every box};
+  \node[nosp/gate, text width=2.6cm, right=of ref] (chk) {top subtree box grew past tau times its last area?};
+  \node[nosp/cpu, text width=2.4cm, right=of chk] (reb) {rebuild that subtree};
+  \node[nosp/cpu, text width=2.4cm, right=of reb] (out) {tree for this frame};
+  \draw[nosp/arrow] (in) -- (ref); \draw[nosp/arrow] (ref) -- (chk);
+  \draw[nosp/arrow] (chk) -- node[above, font=\scriptsize]{yes} (reb);
+  \draw[nosp/arrow] (reb) -- (out);
+  \draw[nosp/arrow] (chk.south) -- ++(0,-8mm) -| node[pos=.75, below, font=\scriptsize]{no} (out.south);
+\end{tikzpicture}
+\caption{214 at run time, for the growth arm. Every step is on the CPU; there is no network.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} no picture of this idea exists in the repository. The sketch shows the two motion kinds over 400 frames. Drift is a straight line that never returns. Growing repeats the same sine motion in 32-frame cycles, and each cycle is larger than the one before. Not to scale.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[scale=0.85]
+  \draw[->] (0,0) -- (6.4,0) node[right, font=\scriptsize]{frame};
+  \draw[->] (0,0) -- (0,2.8) node[above, font=\scriptsize]{offset};
+  \draw[gray!70, thick] (0,0.2) -- (6,2.4);
+  \draw[thick] (0,0.2) -- (0.6,1.0) -- (1.2,0.2) -- (1.8,1.2) -- (2.4,0.2) -- (3.0,1.4) -- (3.6,0.2) -- (4.2,1.6) -- (4.8,0.2) -- (5.4,1.8) -- (6.0,0.2);
+  \node[font=\scriptsize, anchor=west] at (3.2,2.5) {drift (grey line)};
+  \node[font=\scriptsize, anchor=west] at (3.2,-0.7) {growing (black), larger cycles};
+\end{tikzpicture}
+\caption{Schematic: the two motion kinds of 214. Not to scale.}
+\end{figure}
+
+\subsection*{Model}
+No model is trained. No network is used, so no inference is timed. The only setting is the growth threshold tau = 2.5, taken unchanged from 205 and not tuned here.
+Meshes: the 12 test meshes of 205 (F1 to F4, three T100k meshes each). Their trees and groups tables are read from 205's frozen output. These meshes were already read by 205's gate, so they are not fresh meshes. Paths: 8 seeded paths per mesh and motion kind, 400 frames each. Motion: drift (the slab translates along its own direction and never returns; about 7.9 scene sizes over 400 frames) and growing (205's sine motion, 12 full cycles and a last partial one, with the amplitude rising from 1x to 3x).
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data, text width=3.0cm] (a) {arms: engine rule, growth rule, never rebuilding, rebuild every 8 frames};
+  \node[nosp/cpu, text width=3.0cm, right=of a] (r) {12 meshes, 8 paths per kind, 400 frames, timed};
+  \node[nosp/cpu, text width=2.8cm, right=of r] (v) {A/A control: engine rule timed twice};
+  \node[nosp/gate, text width=2.6cm, right=of v] (g) {pins match and rows complete?};
+  \node[nosp/pass, above right=4mm and 6mm of g] (p) {PASS = valid measurement};
+  \node[nosp/fail, below right=4mm and 6mm of g] (q) {INCOMPLETE if the control is outside 1.5 \%};
+  \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (v); \draw[nosp/arrow] (v) -- (g);
+  \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
+\end{tikzpicture}
+\caption{214 gate: validity only. The numbers are reported and never decide.}
+\end{figure}
+
+The gate, as recorded: a measurement only. On every mesh and motion kind the pinned tool, trees and groups tables must be unchanged, and each timed file must have the header and row count the design states. PASS means the measurement is valid, never a win. A failed A/A control ends the run INCOMPLETE.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{214 against the engine rule, full run of 2026-11-27. Time is the pooled update time per frame, against the engine rule (95 \% range by bootstrap over whole paths). SAH is the tree's SAH sum, against the engine rule, over frames 1 to 32 and 201 to 400.}
+\begin{tabularx}{\linewidth}{@{}lXXXX@{}}\toprule
+Motion, arm & Meshes & Training & Inference & Result \\\midrule
+Drift, engine rule (baseline) & 12 meshes, 8 paths each, 400 frames & none & none & reference; 30.24 \textmu s per frame \\
+Drift, growth rule (tau 2.5) & same & none & none & time 0.74 (0.73 to 0.75); SAH 1.18 in frames 1 to 32, 1.00 in frames 201 to 400 \\
+Drift, never rebuilding & same & none & none & time 0.49 (0.48 to 0.51); SAH 1.52 in frames 1 to 32, 30.81 in frames 201 to 400 \\
+Drift, rebuild every 8 frames (reported) & same & none & none & time 2.12 (2.04 to 2.20); SAH 0.99 to 1.00 \\
+Growing, engine rule (baseline) & same & none & none & reference; 38.60 \textmu s per frame \\
+Growing, growth rule (tau 2.5) & same & none & none & time 0.44 (0.34 to 0.57); SAH 1.05 in frames 1 to 32, 1.06 in frames 201 to 400 \\
+Growing, never rebuilding & same & none & none & time 0.39 (0.30 to 0.50); SAH 1.09 in frames 1 to 32, 1.56 in frames 201 to 400 \\
+Growing, rebuild every 8 frames (reported) & same & none & none & time 1.85 (1.39 to 2.37); SAH 1.00 to 1.06 \\
+\bottomrule\end{tabularx}
+\end{table}
+
+The A/A control (the engine rule timed twice) gave 1.0066 on drift and 1.0061 on growing, both within the 1.5 \% limit. The summary also reads the growth rule against the 5 \% limit in each frame bin. On drift it is above 5 \% in frames 1 to 100 and within it after frame 100. On growing it is above 5 \% in frames 1 to 32 and 201 to 400.
+Never rebuilding gets worse over the run on both kinds. Its tree is 1.52 times the engine's in frames 1 to 32 on drift and 30.81 times in frames 201 to 400.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item A measurement. The recorded verdict file says PASS, which means only that the measurement is valid. Nothing here is a win for any rule.
+  \item The meshes are idea \idearef{205}'s small test meshes, already read by 205's gate. They are not fresh meshes.
+  \item The motion is synthetic. The drift kind has translation only, no turn. The group boxes are cubes of side sqrt(area), not triangle boxes.
+  \item No rays were traced. The traversal line is a model only: the rule pays while a frame's traversal is under 299 \textmu s on drift and under 407 \textmu s on growing. Triangles are not in the tool's tree.
+  \item The threshold tau = 2.5 was not tuned for longer motion.
+  \item Time per frame by frame bin was not measured, because the timed blocks cover whole paths.
+  \item Hidden parts: \notrecorded. The idea does not claim any pixel result.
+\end{itemize}
+
+\subsection*{Cost}
+Stage times on record (the summary's elapsed table): source 0.0 s, motion 14.6 s, timing 460.9 s, score 1.0 s. The summary stage time is \notrecorded. The design estimated about 79 minutes in all, with 70 minutes for the timing stage. The recorded timing stage was much shorter than that estimate.
+Part that decided the time: the refit. On drift the refit is 65 \% of the growth rule's frame (13.27 of 20.40 \textmu s), and the subtree rebuilds are 30 \% (6.16 \textmu s). On growing the refit is 88 \% of the growth rule's frame and the rebuilds are 9 \%. For the engine rule the rebuilds are 38 \% of the frame on drift and 48 \% on growing.
+Training: none. Inference on the CPU or the GPU: none, not applicable (no network).
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 214: abstract, status PASS (measurement valid), gate note, the numbers of the full run}
+  \src{playground/214_growth_rule_longer_motion/README.md}{arms, motion kinds, the stage estimates, the model line, what is not measured}
+  \src{playground/214_growth_rule_longer_motion/configs/longer_motion.json}{pins, seeds 96 to 103, cycle and amplitude settings}
+  \src{playground/_output/214_growth_rule_longer_motion/full/verdict.json}{verdict PASS, 1 of 1 units; the gate criteria pins\_match and rows\_complete}
+  \src{playground/_output/214_growth_rule_longer_motion/full/05\_summary/summary.md}{SAH per frame bin, update time ratios with ranges, the A/A control, the rebuilds, time by part, the model line, stage times}
+  \src{.ignore/owner_decisions.md}{item 331 (the measurement-only gate, decided by a stand-in reader)}
+\end{itemize}

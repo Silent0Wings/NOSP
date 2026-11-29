@@ -1,0 +1,94 @@
+\ideaheader{196\string_mip\string_residency\string_fair\string_baseline}{Idea 196: Mip residency re-timed against a fair baseline}{\verdictFail}{culling}{inference}{CPU}{speed}{Idea 192's learned decision re-timed against a previous-frame feedback baseline written for speed, with identical decisions. Idea 192 loses this gate.}
+
+\subsection*{Mechanism}
+In idea 192's timed run, the plan step cost more for the feedback baseline than for the learned arm, on the same code. The feedback baseline used 64-bit scores with many ties and a comparison sort. So part of 192's margin might come from a slow baseline and not from the method. I could not tell that from 192's record, so I timed it.
+The baseline here is \texttt{feedback\_fast}. It has the same score and the same plan rule as 192's feedback. Its scores are float32, and when a view has at most 64 distinct scores, the plan is built by counting entries into buckets instead of sorting. Before any timing, the tool checks that every plan of \texttt{feedback\_fast} equals 192's feedback plan, row by row. The learned arm is unchanged.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {two previous\\camera poses};
+  \node[nosp/cpu, right=of in] (feat) {features and scores\\(float32 for the baseline)};
+  \node[nosp/model, right=of feat] (plan) {plan within 1 \%\\budget (bucket step)};
+  \node[nosp/cpu, right=of plan] (stall) {stall uploads\\(counted in the gate)};
+  \draw[nosp/arrow] (in) -- (feat); \draw[nosp/arrow] (feat) -- (plan); \draw[nosp/arrow] (plan) -- (stall);
+\end{tikzpicture}
+\caption{196 at run time, the baseline arm: the same plan rule as 192's feedback, with a fast plan step. Every step runs on the CPU.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} no picture of this idea exists in the repository. The figure above is the sketch.
+
+\subsection*{Model}
+The learned arm is idea 192's stored network: a small MLP with a hidden size of 64, with its weights loaded from 192's stored files (pinned by sha256 in the config). Nothing is trained in this idea. Inference is native float32 on the CPU. The baseline has no model.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (d) {idea 192's stored\\weights (pinned)};
+  \node[nosp/cpu, right=of d] (f) {native float32 forward\\(CPU)};
+  \node[nosp/cpu, right=of f] (p) {decision: features,\\forward, plan};
+  \node[nosp/data, right=of p] (r) {timed decision\\plus stall};
+  \draw[nosp/arrow] (d) -- (f); \draw[nosp/arrow] (f) -- (p); \draw[nosp/arrow] (p) -- (r);
+\end{tikzpicture}
+\caption{196 timed arm: no training. The learned arm runs its stored network on the CPU, as 192 does.}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[node distance=4mm and 6mm]
+  \node[nosp/data] (arms) {learned arm (3 model seeds),\\feedback\_fast (and its twin), feedback, oracle};
+  \node[nosp/cpu, right=of arms] (runs) {27 coarse runs, 9 meshes,\\60 timed rounds, 7 arms};
+  \node[nosp/cpu, right=of runs] (ctl) {A/A control within 1.5 \%\\(ratio and half-width)};
+  \node[nosp/gate, right=of ctl] (gate) {every tier: ratio median\\and top of range below 1};
+  \node[nosp/pass, right=of gate] (pass) {PASS};
+  \node[nosp/fail, below=of pass] (fail) {FAIL: 0 of 3 tiers};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (ctl);
+  \draw[nosp/arrow] (ctl) -- (gate); \draw[nosp/arrow] (gate) -- (pass);
+  \draw[nosp/arrow] (gate) -- (fail);
+\end{tikzpicture}}
+\caption{196 gate: idea 192's gate with the baseline replaced by \texttt{feedback\_fast}. It must pass in all three tiers.}
+\end{figure}
+
+The gate, as recorded: the learned decision plus its stall uploads, against \texttt{feedback\_fast}, must have a pooled ratio below 1 and a 95 \% confidence upper end below 1, in every tier. The A/A control (\texttt{feedback\_fast} timed against its twin) must be within 1.5 \% on the ratio and on the half-width. The run was on the RTX 3080 Laptop with the laptop on mains, in the Turbo power plan. The result: FAIL, 0 of 3 tiers.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{196 against the fast feedback baseline. Ratio is the learned decision plus stall over \texttt{feedback\_fast}, per view (higher is slower). Lower than 1 is needed to pass.}
+\begin{tabularx}{\linewidth}{@{}lXlXX@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+\texttt{feedback\_fast} (baseline, timed twice as the A/A control) & 9 meshes, coarse path & none & none (plan step only, CPU) & A/A 0.9999, 1.0014, 1.0002 at T100k, T250k, T500k; half-width at most 0.18 \% \\
+Learned (idea 192), decision plus stall, gated & 9 meshes, 3 model seeds & stored, not retrained & native float32, CPU & 2.03 (CI 2.00 to 2.25), 2.99 (2.93 to 3.10), 3.32 (3.26 to 3.44): FAIL \\
+Feedback (192's baseline) over \texttt{feedback\_fast} (reported) & same & none & none & 2.31, 3.21, 4.06 times faster \\
+Learned over 192's original feedback (reported) & same & same & same & 0.891, 0.893, 0.806 (192's record: 0.889, 0.868, 0.808) \\
+Learned, total with prefetch, over \texttt{feedback\_fast} (reported) & same & same & same & 2.7, 4.3 and 4.2 times \\
+\bottomrule\end{tabularx}
+\end{table}
+
+The gate is FAIL in all three tiers. Against the fast baseline, idea 192's learned decision plus stall is 2.03 times slower at T100k, 2.99 times at T250k and 3.32 times at T500k. The rewrite of the baseline made it 2.31, 3.21 and 4.06 times faster, with identical decisions. In the same rounds, the learned arm against 192's original feedback read 0.891, 0.893 and 0.806. That repeats 192's record, so the measurement holds. The win that 192 showed came from the baseline's code, not from the learned rule.
+
+Time by part, per view, learned against \texttt{feedback\_fast}, in microseconds: the decision 27.9 against 11.9 at T100k, 83.6 against 24.4 at T250k and 195.8 against 50.0 at T500k. Inside the decision, the plan step was 15.0 against 10.4, 62.0 against 21.5 and 173.4 against 44.4, and the network forward was 6.4, 14.5 and 30.4 (the baseline has none). Stall uploads were 1.7 against 3.0, 3.8 against 8.8 and 4.3 against 12.1. The part that decides is the decision. The network forward alone costs more than all the stall time it saves (1.3, 5.0 and 7.9 microseconds), so no faster plan step for the learned arm can turn this around on this metric.
+
+Implementation check: the learned arm keeps 192's comparison sort. A bucket step for it would need rounded scores, which is an approximation counted in idea 195. The idea 196 record says that even at the fast baseline's plan cost the learned arm stays about a third slower; I did not recompute that number here. On the GPU, one view per call took about 300 \textmu s (192's count), which is worse.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item The gated number is decision plus stall uploads on one laptop. The GL uploads were replayed per round. It is not a frame time.
+  \item What the metric does not capture: a stall is also a frame with a missing texture level. This gate counts only its upload time.
+  \item Prefetch is reported and does not decide the gate.
+  \item Synthetic textures, and a centre-only visibility test, as in idea 113.
+  \item Nothing here changes idea 192. It is a check of 192, not a method of its own, and it is not graduated.
+  \item Hidden parts: \notrecorded.
+\end{itemize}
+
+\subsection*{Cost}
+The timed stage took 5580.3 seconds, about 93 minutes. The README gave an estimate of 30 to 45 minutes, which was too low. The parity stage took 36 seconds. The part that decided the result was the decision (the plan step and the network forward), not the stall uploads.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 196: gate note, the FAIL 0 of 3, the ratios, the A/A controls, the part times}
+  \src{playground/196_mip_residency_fair_baseline/README.md}{the baseline's definition, the stages, the run conditions}
+  \src{playground/196_mip_residency_fair_baseline/configs/fair_baseline.json}{pins of the stored network files and of the config}
+  \src{playground/_output/196_mip_residency_fair_baseline/full/verdict.json}{verdict FAIL, 0 of 3 passed; key metrics per tier; finish times}
+  \src{playground/_output/196_mip_residency_fair_baseline/full/07_summary/gate_summary.md}{the gate table with A/A controls, the reported ratios, the breakdown by part, the power plan readings}
+  \src{playground/_output/196_mip_residency_fair_baseline/full/state.json}{stage durations (timing stage 5580.3 seconds)}
+  \src{.ignore/owner_decisions.md}{items 289 (the fair re-time proposed), 290 (192 un-graduated), 294 (the result)}
+\end{itemize}

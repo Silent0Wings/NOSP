@@ -1,0 +1,63 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 118: A Learned Refit-or-Rebuild Decision per Tree Node
+
+package "Stage 1: tree and tool" {
+    rectangle "<b>Tree</b>\nidea 100's build_tree over idea 95's groups\ngroup boxes are cubes of side sqrt(area)" as tree
+    rectangle "<b>Tool</b>\nnosp_x118, standalone, one thread\nsteady clock, one block per path and arm" as tool
+}
+
+package "Stage 2: motion and network" {
+    rectangle "<b>Motion</b>\nsplit_motion_paths, 24 per mesh, 32 frames\n12 train, 4 calibration, 8 held out and timed" as motion
+    rectangle "<b>Train</b>\nbagged logistic network, 5 features per candidate node\ncandidates are inner nodes at depth 4 or less" as train
+    rectangle "<b>Guard</b>\nlearned arm must rebuild some, not all, frames\ndegenerate runs are BLOCKED" as guard
+}
+
+package "Stage 3: timing and score" {
+    rectangle "<b>Timing</b>\nbaseline, baseline_b (A/A), learned per seed\nconstant ablations: always refit, always rebuild, every 8 frames" as timing
+    rectangle "<b>Score</b>\nworst of 3 seeds per mesh\nmedian over meshes, joint path bootstrap CI" as score
+}
+
+rectangle "<b>Baseline</b>\nusual engine rule: refit every frame,\nrebuild when SAH sum grew past 1.2 times" as baseline #E2E8F0
+
+rectangle "<b>Gate (redesigned, tagged for owner)</b>\nevery tier, at least 3 meshes\nmedian time ratio vs baseline under 1\nCI upper under 1\nmedian SAH ratio at most 1\nA/A half-width at most 0.5 %" as gate #DCFCE7
+
+rectangle "<b>Reported, not gated</b>\nconstant ablations, SAH sum vs fresh rebuild" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: BLOCKED (2026-11-15)</b>\nThe card status reads INCOMPLETE\nDeciding number: the A/A control fails at T100k,\nmedian 1.0041, half-width 0.537 % (limit 0.5 %)\nReported only: learned / baseline 2.25 at T100k\n(CI upper 2.88); SAH ratio 0.98-1.03" as verdict #FEE2E2
+
+tree --> motion
+tool --> timing
+motion --> train
+train --> guard
+guard --> timing
+baseline --> timing
+timing --> score
+score --> gate
+score ..> report
+gate --> verdict
+
+@enduml

@@ -1,0 +1,61 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 149: GPU-Resident Visibility, Four Variants, Best One Judged
+
+package "Stage 1: source and tool" {
+    rectangle "<b>Source</b>\npins, then idea 101's meshes and held-out views\nread, not re-run" as source
+    rectangle "<b>Tool</b>\nidea 149's tool at its pin, then its self-check" as tool
+}
+
+package "Stage 2: labels and networks (GPU)" {
+    rectangle "<b>Labels</b>\nexact visible parts per training camera\non the GPU, pixel counts per part" as labels
+    rectangle "<b>Train, export, guard</b>\nnetworks on the GPU (all and occ kinds)\nFP32 weights, X149NET1 format, sha256\nguard: shader logits vs torch on a sample" as train
+}
+
+package "Stage 3: estimate and timing" {
+    rectangle "<b>Timing</b>\nwhole mesh; live culls (twice, A/A)\nV1 every frame; V2 onion cache; V3 table by cell;\nV4 exact tests with occlusion from cache\nhost decide and submit counted in the frame" as timing
+}
+
+package "Stage 4: score" {
+    rectangle "<b>Ratios</b>\nbest of V1 to V4 per tier, judged on the same data\nvs live culls and vs whole mesh\n95 % bootstrap CI over directions" as score
+}
+
+rectangle "<b>Arms</b>\nlive, live_b (baseline culls, A/A)\nwhole (reference draw)\nv1, v2, v3, v4 (reported beside the best)" as arms #FEF3C7
+
+rectangle "<b>Gate (declared 2026-11-18)</b>\nevery tier: best variant's frame below both\nthe three live culls and the whole mesh\nCI upper below 1 against each baseline\nholes reported only" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: PASS 3/3, best V3 in every tier</b>\nfull run 2026-11-19, timing 'middle' (256 frames per sample)\ndeciding number: V3 vs live culls, median\nT100k 82.9 % faster, T250k 68.7 %, T500k 67.3 %\nCI upper vs live 0.1790, 0.3185, 0.3341\nV3 vs whole mesh, median: 36.5 %, 37.2 %, 51.8 % faster\nCI upper vs whole 0.6636, 0.6402, 0.4937\nA/A ratio 0.9996 to 0.9999\nno network beats the per-part prior (reported, flagged)" as verdict #DCFCE7
+
+source --> tool
+tool --> labels
+labels --> train
+train --> timing
+timing --> score
+score --> gate
+gate --> verdict
+arms ..> timing
+
+@enduml

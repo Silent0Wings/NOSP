@@ -123,3 +123,7 @@ Tests: `ctest --test-dir build -L x41` runs the C++ suite and `tests/` (pytest).
 ## Results
 
 Full run, 2026-11-05: **FAIL**, stopped at the pre-check. The measured-residual upper bound (M3 / M0) was 0.99576, 0.99956 and 0.99509 on seeds 1337, 7 and 42, none under the 0.99 bar. The flow stops there by its own rule, so M1 and M2 were not trained and the verdict has no passed/total.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: the true residual error is not available at inference, so the residual used here is computed from geometry and is not measured per node. The gate was not measured past the pre-check.

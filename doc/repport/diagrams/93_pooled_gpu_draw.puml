@@ -1,0 +1,55 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 93: One Pooled Statistic for the GPU Draw Question
+
+package "Stage 1: pins and inputs" {
+    rectangle "<b>Pins</b>\nidea 92's flow, core, config and tool\npooled_core.py, sha256 pinned" as pins
+    rectangle "<b>Inputs</b>\nidea 92's inputs stage, reused\n35 gated meshes, masks\none shared set of 36 cap directions" as inputs
+}
+
+package "Stage 2: tool and draw" {
+    rectangle "<b>Tool</b>\nidea 92's tool at its pin, no rebuild\n--self-check run" as tool
+    rectangle "<b>Draw</b>\nidea 92's draw stage, N = 512 per timer query\nRTX 3080, order seed 20261123 (fresh timing)\ntwo draws of one mesh never back to back" as draw
+}
+
+package "Stages 3 and 4" {
+    rectangle "<b>Score</b>\nworst of 3 seeds per mesh\nmedian over the 35 meshes\njoint whole-direction CI (10000 resamples)\npooled A/A control (full_b / full)" as score
+    rectangle "<b>Gate</b>\nmedian net / back-face < 1\nCI upper < 1\nA/A half-width at most 0.5 %\nratio within 0.25 % of 1, 35 meshes" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nper mesh below 1 on 28 of 35 (0.153 to 1.004)\nwithout the 4 hole meshes: 0.955\nhole shares of idea 89 as raw data" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: PASS</b>\nfull run 2026-11-12, hardware record VALID\ndeciding number: median 0.982, CI upper 0.985\npooled A/A 0.9999 (half-width 0.023 %)\nnothing graduated (owner's call)" as verdict #DCFCE7
+
+pins --> inputs
+inputs --> tool
+tool --> draw
+draw --> score
+score --> gate
+gate --> verdict
+score ..> report
+
+@enduml

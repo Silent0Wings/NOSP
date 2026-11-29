@@ -89,3 +89,9 @@ configs/               Idea configuration (cross_mesh.yaml)
 
 - **Report:** `playground/_output/17_cross_mesh_generalization/full/05_summary/lomo_summary.md`
 - **Verdict:** `playground/_output/17_cross_mesh_generalization/full/verdict.json`
+
+## Added 2026-11-29 (documentation check)
+
+How to run: `run_all.bat` is the A-to-Z entry point (see Layout). The README does not list a `--quick` or `--full` option.
+
+Not verified: this is a zero-shot test on 5 meshes only, and no other mesh set was tested. The cost ratio of 1.05 is reported per fold and is not gated. The README records no quick-run result.

@@ -1,0 +1,104 @@
+\ideaheader{195\string_mip\string_residency\string_lookahead}{Idea 195: Mip residency with look-ahead prefetch (the count)}{\verdictMeasurement}{culling}{inference}{CPU, GPU batch timed}{speed}{A count, with no timing, of how many bytes and stalls several upload rules would produce on idea 192's stored network. It is a measurement, not a win.}
+
+\subsection*{Mechanism}
+Idea 192 has fewer stalls than previous-frame feedback, but it uploads 4 to 5 times more texture bytes. So with the upload time counted it is slower. I wanted to know whether a rule on top of 192's network could cut those prefetch uploads. I counted, with no timing, how many bytes and stalls each rule would cause, against 192 and against feedback. I also counted the quality loss of the rules that accept a texture one level off.
+The network scores ran on CUDA when it was available, and the look-ahead votes used a numpy copy on the CPU. The batch of predicted views that the owner suggested (CPU for the current view, GPU for a batch of later views) is one arm. Its batch was timed only as inference, not in the count.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {192's stored network\\and texture seeds};
+  \node[nosp/cpu, right=of in] (sc) {network scores\\per view};
+  \node[nosp/model, right=of sc] (rule) {one rule per arm\\(prefetch, hold, hysteresis)};
+  \node[nosp/cpu, right=of rule] (plan) {plan within\\1 \% byte budget};
+  \node[nosp/data, right=of plan] (acc) {bytes, stalls,\\quality loss (counted)};
+  \draw[nosp/arrow] (in) -- (sc); \draw[nosp/arrow] (sc) -- (rule);
+  \draw[nosp/arrow] (rule) -- (plan); \draw[nosp/arrow] (plan) -- (acc);
+\end{tikzpicture}
+\caption{195 at run time, as counted: every arm runs the network on each view and counts bytes. No frame time is measured.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} no picture of this idea exists in the repository. The figure above is the sketch.
+
+\subsection*{Model}
+No model is trained here. Every arm uses idea 192's stored network: a small MLP with a hidden size of 64, trained on GPU in idea 192. Its three texture seeds (20280100, 20280200, 20280300) are the ones idea 192 already read, so this count is not a test on fresh views. The settings of the tuned arms were chosen on the path that 192's networks were trained on, so those settings are optimistic.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (d) {9 meshes\\3 tiers};
+  \node[nosp/model, right=of d] (n) {192's stored networks\\(no retraining)};
+  \node[nosp/cpu, right=of n] (t) {tuning: 16 settings\\per tuned arm};
+  \node[nosp/gpu, right=of t] (g) {batch scores on CUDA\\(inference only)};
+  \node[nosp/cpu, right=of g] (c) {counted run\\on the coarse path};
+  \draw[nosp/arrow] (d) -- (n); \draw[nosp/arrow] (n) -- (t);
+  \draw[nosp/arrow] (t) -- (g); \draw[nosp/arrow] (g) -- (c);
+\end{tikzpicture}
+\caption{195 counting: the stored networks are read, tuned on the training path and counted. Nothing is trained.}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {eight arms, each beside\\feedback and 192 (parity)};
+  \node[nosp/cpu, right=of a] (b) {27 coarse runs\\9 meshes, 3 texture seeds, 3 model seeds};
+  \node[nosp/gate, right=of b] (g) {valid?\\every pinned file matches};
+  \node[nosp/pass, above right=4mm and 6mm of g] (p) {PASS = valid count\\not a win};
+  \node[nosp/fail, below right=4mm and 6mm of g] (q) {not PASS if a pin differs};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (g);
+  \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
+\end{tikzpicture}
+\caption{195 gate: the only criterion is that every run's pinned files match their pins. Bytes and stalls are reported, not gated.}
+\end{figure}
+
+The gate, as recorded: PASS means only that the count is valid. It never means that any arm wins. The bytes, the stop rules, the quality losses and the timings are reported in the detail, never in the verdict. The run passed 27 of 27 units.
+
+\subsection*{Results against the baselines}
+Bytes and stalls are shown as a share of feedback (the previous-frame plan). Three tiers: T100k, T250k and T500k, which are texture budgets of about 93, 232 and 465 textures.
+\begin{table}[H]\centering\small
+\caption{195 count against feedback and 192. Charged bytes and stall bytes, each as a share of feedback. Counted, not timed.}
+\begin{tabularx}{\linewidth}{@{}lXlXX@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Feedback (previous-frame plan, reference) & 9 meshes, 3 texture seeds, 3 model seeds & none & not timed & 85.2, 165.8, 331.7 MB charged; stalls 52.3, 106.0, 227.2 MB \\
+Idea 192's network as it is (learned\_192) & same & stored, not retrained & not timed & bytes 4.25, 4.79, 4.67; stalls 0.38, 0.27, 0.23 \\
+Level hysteresis, P = 4 & same & none & not timed & bytes 0.97, 0.84, 0.82; stalls 0.76, 0.61, 0.67 \\
+Level hysteresis, P = 2 & same & none & not timed & bytes 1.17, 1.01, 0.96; stalls 0.74, 0.48, 0.54 \\
+Averaged scores, alpha 0.3 & same & none & not timed & bytes 1.14, 1.37, 1.33; stalls 0.38, 0.22, 0.24 \\
+Hold for 8 views & same & none & not timed & bytes 1.69, 1.78, 1.83; stalls 0.52, 0.46, 0.44 \\
+Nearest level in place of a stall & same & none & not timed & bytes 4.21, 4.79, 4.66; stalls 0.27, 0.18, 0.16; 5.8, 8.8, 16.6 MB served one level off \\
+Confident-only prefetch, t = 0.5 & same & none & not timed & bytes 1.60, 1.69, 1.78; stalls 1.82, 1.90, 1.89 \\
+Look-ahead with boosted scores & same & none & not timed & bytes 2.51, 2.70, 2.77; stalls 0.51, 0.36, 0.34 \\
+\bottomrule\end{tabularx}
+\end{table}
+
+The stop rule of the plan says go only if an arm's total charged bytes are below 192's in every tier and its stall bytes are at most feedback's in every tier. By that rule the go arms are hold for 2, 4 and 8 views, the averaged scores, both hysteresis arms, nearest level and the boosted look-ahead. Only hysteresis with P = 4 is below feedback on both total charged bytes and stall bytes in every tier. This is a rule for the next, timed step, not a win. Nothing here is graduated.
+
+The nearest-level arm has about the same bytes as 192. Its quality loss is counted separately: 5.8, 8.8 and 16.6 MB were served one level off at T100k, T250k and T500k. The hysteresis arms count the stalls of their own misses as charged, so their quality loss is a would-be loss.
+
+Two arms tested nothing and are not findings. At a 1 \% budget the base plan always fills the budget, so the strict look-ahead vote and feedback plus extras equal 192 and feedback exactly.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item A measurement. PASS means the count is valid. No arm is called a win, and nothing is graduated.
+  \item Bytes and calls, not time. Upload time and frame time were not measured in this step.
+  \item The texture seeds were already read by idea 192, so this is not a test on fresh views.
+  \item The settings were tuned on the path that 192's networks were trained on, so they are optimistic.
+  \item The look-ahead idea could not work on this path. The constant-velocity guess of the next views was off by 61 degrees at the median (95th percentile 138). The camera walk is jumpy, so this is the wrong test condition for look-ahead. It is not evidence against the idea.
+  \item Every arm still runs the network on every view. That costs 6 to 30 \textmu s per view, more than the upload time the best arm saves. So on a time metric against the fast feedback baseline, none of these arms wins unless the network is skipped on most views (see idea 196).
+  \item GPU batch inference for the two-copy arm: about 300 to 317 \textmu s per call whatever the size (306 \textmu s per view at batch 1, 79 \textmu s per view at batch 4). This was timed as inference only.
+  \item Confident-only prefetch had 1.8 to 2.9 times feedback's stalls. It is worse.
+  \item Hidden parts: \notrecorded. The idea does not claim any pixel result.
+\end{itemize}
+
+\subsection*{Cost}
+The count took about 5 minutes on the laptop, for 9 meshes, 3 texture seeds and 3 model seeds on the coarse path. The README's estimates were about 65 seconds for the count and about 280 seconds for the tuning; they were written before the run and are not the measured times. Inference on the GPU is recorded only for the batch described above, and it is inference time, not frame time.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 195: gate note with the count numbers, the stop rule, the 61-degree look-ahead error, the GPU batch times}
+  \src{playground/195_mip_residency_lookahead/README.md}{the arms, the stop rule, the tuning grid, the timing estimates and what the count does not say}
+  \src{playground/195_mip_residency_lookahead/configs/lookahead.json}{meshes, tiers, seeds, tuning grid, stage estimates}
+  \src{playground/_output/195_mip_residency_lookahead/full/verdict.json}{verdict PASS, 27 of 27 units; the stop-go key metrics}
+  \src{playground/_output/195_mip_residency_lookahead/full/06_summary/gate_summary.md}{the table of bytes, stalls and quality loss per arm and tier; the stop rule read-out}
+  \src{playground/_output/195_mip_residency_lookahead/full/05_gpu_infer/gpu_infer.json}{batch inference times on the RTX 3080 Laptop GPU}
+  \src{.ignore/owner_decisions.md}{items 288 (the owner's two-copy idea), 295 (the count and its numbers), 289 and 294 (the fair re-time of 192, idea 196)}
+\end{itemize}

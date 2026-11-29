@@ -108,3 +108,7 @@ playground\44_per_view_selection_top_k_rerank\run_all.bat            rem full ru
 ## Results
 
 Full run, 2026-11-07: **FAIL**, stopped at the pre-check. On the cap-holdout folds no arm reached 0.985 of the global best even with a perfect choice and the estimate charged (charged oracle 1.0009-1.0067 for the best arm), so the flow stopped before scoring. The estimate is 16 x 16 rays, as the verdict records. The verdict has no passed/total.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: the reranking arms were not run, because the flow stopped at the pre-check. No trained idea 14 selector exists, so the top-3 proposal is not measured.

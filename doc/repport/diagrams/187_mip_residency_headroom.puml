@@ -1,0 +1,56 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 187: Untimed Headroom Count for Loser 113
+
+package "Stage 1: inputs and validity" {
+    rectangle "<b>Source</b>\npins, idea 113 setup values\ndirection ids checked against the data" as source
+    rectangle "<b>Recheck</b>\nneed masks recomputed from stored poses and patches\ncompared exactly" as recheck
+}
+
+package "Stage 2: count (CPU, untimed)" {
+    rectangle "<b>Count</b>\nprevious-frame feedback (113 rule) against oracle\n1 % byte budget, scored views from the third\n9 meshes, budget binding flag" as count
+    rectangle "<b>Fresh seeds</b>\n5 fresh texture seeds on the stored poses\nfeedback and oracle, reported" as fresh
+}
+
+package "Stage 3: score" {
+    rectangle "<b>Score</b>\ntier medians over 3 meshes each\n95 % bootstrap over direction ids" as score
+}
+
+rectangle "<b>Gate (validity only)</b>\nneed masks equal on every mesh\n1 % budget binds on every mesh" as gate #DCFCE7
+
+rectangle "<b>PASS = the count is valid, never a win</b>\nroom: T100k 17.3 %, T250k 13.2 %, T500k 20.1 %\nabove 2 % in every tier, so the rule reads ROOM\n<b>Deciding number: 9 of 9 meshes valid</b>" as verdict #DCFCE7
+
+rectangle "<b>Reported, not gated</b>\nfresh seeds 12.9 to 23.4 %\n113's networks reach 9.2 to 11.5 points of that room\nbytes only, prefetch not charged" as report #FEF3C7
+
+source --> recheck
+recheck --> count
+count --> fresh
+fresh --> score
+score --> gate
+gate --> verdict
+score ..> report
+
+@enduml

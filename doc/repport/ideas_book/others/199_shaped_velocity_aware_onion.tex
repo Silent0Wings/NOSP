@@ -1,0 +1,92 @@
+\ideaheader{199\string_shaped\string_velocity\string_aware\string_onion}{Idea 199: Shaped, velocity-aware onion cache (a count, not a win)}{\verdictMeasurement}{culling}{measurement}{CPU+GPU}{none}{A count, never a win: a cached visibility answer with a shaped validity region does not beat an evenly widened zone. The count is valid. Its go rule reads NO GO twice, and the owner closed the idea (decision 342).}
+
+\subsection*{Mechanism}
+Winner 180 keeps, for each cached camera pose (anchor), a visible-parts answer. The answer is reused while the camera stays inside a round zone of 2 degrees and half a distance shell. Idea 199 asks whether that zone should be a shape instead. Each anchor gets six measured reaches (toward, away, left, right, up, down, in the anchor's view frame). A plane test then decides whether a cached answer still holds. The test adds hysteresis (a leave scale) and a momentum lead point. I measured the reaches and replayed the regions on winner 180's held paths. Nothing is trained and nothing is timed.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {cached anchor pose\\(visible-parts answer)};
+  \node[nosp/gpu, right=of a] (r) {six reaches per anchor\\(probe ladder)};
+  \node[nosp/model, right=of r] (p) {plane test, hysteresis,\\momentum lead};
+  \node[nosp/cpu, right=of p] (h) {hit: reuse the answer\\miss: ask the network};
+  \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (p); \draw[nosp/arrow] (p) -- (h);
+\end{tikzpicture}
+\caption{199 at run time (sketch): the plane test replaces winner 180's round zone. The count runs these steps offline, on recorded paths.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} no picture of this idea exists in the repository. The figure above is the sketch.
+
+\subsection*{Model}
+No model is trained. The stored answers come from idea 149's network, run in infer mode with three seeds (1337, 2024 and 7). Each mesh has 36 anchors. The nine meshes fall in three size tiers (T100k, T250k and T500k), three meshes each. The truth comes from idea 149's label tool.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {9 meshes, 3 seeds\\36 anchors per mesh};
+  \node[nosp/gpu, right=of a] (b) {probes, truth,\\stored answers, reaches};
+  \node[nosp/cpu, right=of b] (c) {replay on winner 180's\\held paths, 3 speeds};
+  \node[nosp/gate, right=of c] (g) {valid?};
+  \node[nosp/pass, above right=4mm and 6mm of g] (p) {PASS: the count\\is valid};
+  \node[nosp/box, below right=4mm and 6mm of g] (q) {go rule read-out:\\NO GO (reported only)};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
+  \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
+\end{tikzpicture}
+\caption{199 gate: the validity gate decides the verdict. The go rule is read out beside it and never decides.}
+\end{figure}
+
+The gate, as recorded: for every run (one per mesh and seed), the pins match, every replay path is replayed on all of its frames for every arm, the labels and the stored answers cover every pose the flow asked for, and every wrongly hidden share lies between 0 and 1. The go rule (the median sideways over radial reach ratio must be at least 2 in every size tier, worst seed) is reported and never decides the verdict.
+
+\subsection*{Results against the baselines}
+The go rule first. The ratio is the median over anchors of the sideways reach over the radial reach, at the 1-point margin. It must reach 2 in every tier.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Size tier & Worst seed median ratio (seed) & Go rule \\\midrule
+T100k & 0.422 (seed 1337) & NO GO \\
+T250k & 0.300 (seed 1337) & NO GO \\
+T500k & 0.375 (seed 7) & NO GO \\
+\bottomrule\end{tabularx}
+\caption{199: lopsidedness of the reaches (recount with the wider ladder, 2026-11-27). The reaches are capped at the ladder ends, so the ratio is an upper bound. It is not a measurement of the shape.}
+\end{table}
+
+The replay on winner 180's held paths compares the shaped arms with the 2-degree zone, winner 180's own rule and evenly widened zones. Hit rates are shown at 0.125, 0.5 and 2 degrees per frame, for T100k, T250k and T500k. Holes are the stale wrongly hidden share against the network's own share on the same frames.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Winner 180 rule, 2-degree zone with its prefetch (\texttt{winner180\_rule}) & 9 meshes & none & not timed & Hit rate 0.984 / 0.976 / 0.953 (T100k); 0.984 / 0.977 / 0.953 (T250k); 0.984 / 0.976 / 0.953 (T500k). Holes at 2 degrees: 0.00 points above the network's own. \\
+2-degree zone, capacity 4, no prefetch (\texttt{zone2deg\_cap4}) & 9 meshes & none & not timed & Hit rate 0.875 / 0.608 / 0.000 (T100k); 0.875 / 0.608 / 0.000 (T250k); 0.875 / 0.607 / 0.000 (T500k). \\
+Shaped plane test, leave scale 1.0 (\texttt{shaped}) & 9 meshes & none & not timed & Hit rate 0.984 / 0.980 / 0.922 (T100k); 0.984 / 0.972 / 0.894 (T250k); 0.984 / 0.976 / 0.905 (T500k). Holes at 2 degrees: 0.25, 0.12 and 0.13 points above the network's own. \\
+Shaped plane test, leave scale 1.2 (\texttt{shaped\_leave1.2}) & 9 meshes & none & not timed & Hit rate 0.984 / 0.981 / 0.931 (T100k); 0.984 / 0.973 / 0.909 (T250k); 0.984 / 0.977 / 0.920 (T500k). Holes at 2 degrees: 0.47, 0.18 and 0.35 points above the network's own. \\
+Evenly widened zone, the largest grid zone whose holes are at most the shaped arm's (\texttt{even\_wide\_\_shaped}) & 9 meshes & none & not timed & Hit rate at 2 degrees per frame: 0.938 (T100k, zone 64 degrees); 0.910 (T250k, zone 48 degrees); 0.910 (T500k, zone 48 degrees). \\
+\bottomrule\end{tabularx}
+\caption{199 against its baselines on winner 180's held paths (untimed replay). The even-zone row picks the zone per tier and speed. The momentum-lead arms are in the record and show the same hit rates within 0.01.}
+\end{table}
+
+The shaped arms do not beat the widened even zone. At 2 degrees per frame the shaped arms hit 0.894 to 0.931 of frames, and the widened even zone hits 0.910 to 0.938. Both need more holes than the network's own answer, and winner 180's own rule hits 0.953 with no extra holes.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item A count. PASS means the count is valid. It never means that a method wins. Idea 199 is closed as a second NO GO (decision 342).
+  \item The reaches are capped at the ladder ends. The away reach passed the largest step on 81 to 100 \% of anchors, and the toward reach sits at its geometric ceiling on every anchor. So the ratio is an upper bound, and the true away reach is larger than measured.
+  \item The first count, with the shorter ladder (sideways to 0.32 and away to 1.28), gave a ratio of 0.33 in every tier and seed. That value came from the ladder ends, not from the shape. The first count is kept in \texttt{playground/\_output/199\_shaped\_velocity\_aware\_onion/full\_run1}.
+  \item Frame time was not measured. A wider zone's effect on frame time is not known.
+  \item Holes are weighted by screen pixels on idea 149's label tool, for one object, not a full scene. Holes are reported here, never a pass criterion.
+  \item The margins 0.5, 1 and 2 points, the probe ladder and its ends, the capacity of 4 and the cautious reading of capped reaches are my own choices. Winner 165's tuned zone is 4 degrees. This count uses winner 180's 2-degree zone at capacity 4.
+  \item Not verified: the flow's last rewrite and four crash fixes made during the work were not audited.
+  \item Hidden parts: \notrecorded. The count makes no pixel claim beyond the holes above.
+\end{itemize}
+
+\subsection*{Cost}
+The recount took about 13.5 minutes (the stage times add to 808 seconds). The replay took 570.3 seconds, about 71 \% of the total. Truth took 107.8 seconds and anchors 113.3 seconds. The probes took 10.3 seconds, the reaches 5.9 seconds, and the source and summary stages 0.1 seconds each. The part that decided the run time is the replay. The first count's replay took 473 seconds for 14 arms, and the run estimate was 600 seconds. Inference on the CPU and GPU is \notrecorded per arm: the tool calls were timed only (label calls 9.3 to 15.8 seconds, infer calls 2.5 to 4.9 seconds).
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 199: one line, gate note (count rule decided by a stand-in reader, decision 332; recount NO GO; 27 of 27 runs valid)}
+  \src{playground/199_shaped_velocity_aware_onion/README.md}{definitions, ladder, replay arms, settings, first count and recount notes}
+  \src{playground/_output/199_shaped_velocity_aware_onion/full/verdict.json}{verdict PASS, 27 of 27 runs, finished 2026-11-27}
+  \src{playground/_output/199_shaped_velocity_aware_onion/full/reports/summary.md}{go rule per tier, replay table, stage times, tool call times}
+  \src{playground/_output/199_shaped_velocity_aware_onion/full_run1}{first count, kept as the record of the shorter ladder}
+  \src{.ignore/owner_decisions.md}{items 298 (idea 200 found the wider zone), 332 (count rule), 342 (idea 199 closed)}
+\end{itemize}

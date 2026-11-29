@@ -1,0 +1,60 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 117: A Learned Search Radius per Cell for Nearby-Object Queries
+
+package "Stage 1: build and queries" {
+    rectangle "<b>Tool</b>\nnosp_x117, standalone CPU tool\n--self-check, --mode labels, --mode timing" as tool
+    rectangle "<b>Grid and paths</b>\nuniform grid over idea 96's 9 meshes\n64 query paths of 200 steps (split test)" as grid
+    rectangle "<b>Labels</b>\nneeded reach per cell from the train paths" as labels
+}
+
+package "Stage 2: network and guard" {
+    rectangle "<b>Train</b>\npinball loss, one reach per cell\nnetwork reads each grid cell" as train
+    rectangle "<b>Guard</b>\nlearned reach must decide something\non 18 of 27 mesh-seed pairs it keeps\nthe full radius on every path: BLOCKED" as guard #FEE2E2
+}
+
+package "Stage 3: timing and score" {
+    rectangle "<b>Timing</b>\n5 warm-up and 20 timed rounds, one thread\nexact query timed twice (A/A)\nlearned query per seed" as timing
+    rectangle "<b>Score</b>\nworst of 3 seeds per mesh\nmedian over meshes, joint bootstrap CI" as score
+}
+
+rectangle "<b>Gate (declared)</b>\nevery tier, at least 3 meshes\nmedian ratio vs exact radius query under 1\nCI upper under 1\nA/A half-width at most 0.5 %" as gate #DCFCE7
+
+rectangle "<b>Reported, not gated</b>\nconstant and distance rule ablations\nper-cell quantile table\ncells scanned, objects tested, missed neighbours" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: BLOCKED (2026-11-15)</b>\nThe card status reads INCOMPLETE; the guard ended the run\nDeciding number: 18 of 27 mesh-seed pairs keep everything\nNo timing verdict. Quick pair (wiring only) gave 0.76, not a result" as verdict #FEE2E2
+
+tool --> timing
+grid --> labels
+labels --> train
+train --> guard
+guard --> timing
+timing --> score
+score --> gate
+score ..> report
+gate --> verdict
+
+@enduml

@@ -75,3 +75,9 @@ A draw call costs CPU time and a state change. A tree node drawn as one batch al
 ## Gate (redesigned, [ambigious] [need revision])
 
 The sentence is in plan section 2 and in `GATE` in `scripts/learned_node_batching_core.py`.
+
+## Added 2026-11-29 (documentation check)
+
+Part (b) was missing. Run `run_all.bat` for the full run (idea 96's nine merged meshes, one gate row per tier), `run_all.bat --quick` for a smoke run (wiring only, never a verdict) and `run_all.bat --list` for the stages.
+
+Result on record: none. The card's current status is Not run. The card's note records BLOCKED on 2026-11-14, before any run, by the owner's choice. No deciding number exists.

@@ -1,0 +1,56 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 220: Opacity Stop at 0.03 on Four Real Captured Scenes
+
+package "Stage 1: source and views" {
+    rectangle "<b>Source</b>\nidea 219's tool and scene files, pinned by sha256\ndecode hashes equal idea 219's\nTurbo before and after each timed stage" as source
+    rectangle "<b>Views</b>\nper scene: 32 timed and 64 quality-only views\nnew seeds 22001 to 22004\nat least 2 degrees from every view of idea 219" as views
+}
+
+package "Stage 2: quality (per scene)" {
+    rectangle "<b>Quality</b>\nPSNR of every stop arm against full\nfull_twin picture equals full exactly\n96 judged views per scene" as quality
+}
+
+package "Stage 3: timing (per scene)" {
+    rectangle "<b>Time</b>\nfull sort at the engine's stop level 0.0001 (baseline)\nstop at 0.03 (gated), plus 0.01, 0.02, 0.05, 0.10\nfull_twin control, shuffled rounds" as time
+}
+
+package "Stage 4: gate" {
+    rectangle "<b>Gate, in each of 4 scenes</b>\nmedian per-view time ratio stop_t03 / full < 1\n95 % upper end over views < 1\nall 96 judged views at 35 dB or more" as gate #DCFCE7
+}
+
+rectangle "<b>Recorded verdict: PASS 4 of 4 scenes (winner)</b>\nfull run 2026-11-28\nbonsai 25.46 % faster, 96 of 96 views at 35 dB+\ntruck 32.25 %, garden 30.40 %, stump 28.61 %\ndeciding number: stump, upper end 0.7220\nlowest worst view: truck, 37.00 dB" as verdict #DCFCE7
+
+rectangle "<b>Reported, not gated</b>\n0.01: 18.9 to 24.9 % faster, all views 47 dB or more\n0.02: 22.9 to 29.5 % faster, all views 40.8 dB or more\n0.05: 29.6 to 36.1 % faster, under 35 dB on three scenes\n0.10: 35.6 to 41.1 % faster, worst views 25.9 to 32.5 dB" as report #FEF3C7
+
+source --> views
+views --> quality
+quality --> time
+time --> gate
+gate --> verdict
+verdict ..> report
+
+@enduml

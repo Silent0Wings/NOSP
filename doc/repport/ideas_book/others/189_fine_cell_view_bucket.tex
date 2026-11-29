@@ -1,0 +1,87 @@
+\ideaheader{189\string_fine\string_cell\string_view\string_bucket}{Idea 189: Fine cells with fallback, stage 0 only (fresh-ray check)}{\textcolor{nospWin}{\textbf{PASS}} \textit{(valid measurement, not a win, not graduated)}}{path}{measurement}{CPU}{speed}{Idea 37's per-direction trees are measured again on rays they never saw. The gain holds on one mesh only, so the finer-cell redesign was not built.}
+
+\subsection*{Mechanism}
+Idea 37 keeps twelve cached trees, one for each view direction, and each tree is chosen and scored on the same rays. So its gain of 8 to 14 \% at a tree's own direction was never tested on new rays. I rebuilt those trees exactly, then measured the gain on fresh rays. I also rebuilt them honestly, with separate rays for building, choosing and scoring. Last, I measured how fast the gain falls as the view moves away from the tree's direction. The whole check runs on the CPU and uses no network.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 10mm]
+  \node[nosp/data] (in) {view direction\\(12 normals)};
+  \node[nosp/cpu, right=of in] (tree) {per-direction tree\\(from idea 37 or rebuilt)};
+  \node[nosp/cpu, right=of tree] (ray) {ray cost on fresh rays\\against static SAH};
+  \node[nosp/gate, right=of ray] (stop) {stop rule};
+  \draw[nosp/arrow] (in) -- (tree); \draw[nosp/arrow] (tree) -- (ray); \draw[nosp/arrow] (ray) -- (stop);
+\end{tikzpicture}
+\caption{189 at run time: each direction's tree is scored on rays it never saw. All steps run on the CPU.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} no picture of this idea exists in the repository. The figure above is the sketch.
+
+\subsection*{Model}
+No model is trained. The trees are idea 37's structure: twelve per-direction trees, each chosen from 72 candidates, with the static SAH tree as the fallback. Three meshes from idea 37 are used: bunny, high\_depth\_complexity and curved\_torus. Ray sets are jitter seeds of the same view workload: seed 0 for idea 37's build set, seed 1 for building, seed 2 for choosing, and seeds 3 to 10 for scoring. The tool checks that no ray is shared between these sets. The tool is a C++ program. The Python flow only runs it and does the arithmetic.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (d) {idea 37's three meshes\\and its bucket records};
+  \node[nosp/cpu, right=of d] (s) {seed plan: build, choose,\\score ray sets};
+  \node[nosp/cpu, right=of s] (f) {fidelity rebuild\\(must equal record)};
+  \node[nosp/cpu, right=of f] (h) {honest rebuild and\\offset scoring};
+  \node[nosp/model, right=of h] (o) {report: gains, half-gain\\angle, cells on SAH};
+  \draw[nosp/arrow] (d) -- (s); \draw[nosp/arrow] (s) -- (f); \draw[nosp/arrow] (f) -- (h); \draw[nosp/arrow] (h) -- (o);
+\end{tikzpicture}
+\caption{189 measurement: rebuilds and scores on the CPU. Nothing is trained.}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {three meshes, 12 normals\\each};
+  \node[nosp/cpu, right=of a] (b) {measure 1: idea 37's trees\\on fresh rays};
+  \node[nosp/cpu, right=of b] (c) {measure 2 and 3: honest\\rebuild, offsets 2 to 20 degrees};
+  \node[nosp/gate, right=of c] (g) {validity gate};
+  \node[nosp/pass, above right=4mm and 6mm of g] (p) {PASS = valid\\measurement};
+  \node[nosp/fail, below right=4mm and 6mm of g] (q) {FAIL if a check breaks};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
+  \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
+\end{tikzpicture}
+\caption{189 gate: the validity checks decide the verdict. The stop rule is reported only.}
+\end{figure}
+
+The gate, as recorded: for every mesh, the fidelity rebuild equals idea 37's record, the three ray sets share no ray, and parity with brute force holds with hits counted. Stop rule, also recorded: a mesh counts when its own honest gain is at least 5 \% and its half-gain angle is at least 5 degrees. The idea continues only if at least 2 of 3 meshes count. The stop rule does not decide the verdict.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{189 against idea 37's recorded gains. Ray cost against static SAH; a positive gain means the tree is cheaper.}
+\begin{tabularx}{\linewidth}{@{}lXXXX@{}}\toprule
+Arm & Meshes & Training & Inference & Result \\\midrule
+Idea 37's trees as built, fresh rays (measure 1) & bunny & none (trees built on CPU) & none & 7.5 \% worse (idea 37 recorded 13.7 \% better, overfit) \\
+Honest rebuild, all 12 directions (measure 2) & bunny & CPU, separate rays & none & 0 \%: every direction picks SAH \\
+Idea 37's trees as built, fresh rays (measure 1) & curved\_torus & none (trees built on CPU) & none & 2.3 \% better (idea 37 recorded 8.1 \%) \\
+Honest rebuild (measure 2) & curved\_torus & CPU, separate rays & none & 3.1 \% better; half gone by 11 degrees off; negative at 20 degrees \\
+Idea 37's trees as built, fresh rays (measure 1) & high\_depth\_complexity & none (trees built on CPU) & none & 5.9 \% better (idea 37 recorded 7.7 \%) \\
+Honest rebuild (measure 2) & high\_depth\_complexity & CPU, separate rays & none & 6.6 \% better; still 6.0 \% at 20 degrees \\
+\bottomrule\end{tabularx}
+\end{table}
+
+Count of meshes that pass the stop rule: 1 of 3 (high\_depth\_complexity). The idea needed 2 of 3, so it stops. The redesign with finer cells was not built.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item A measurement. PASS means only that the check is valid. Nothing here is a win or graduated.
+  \item The one mesh with a real and wide gain is high\_depth\_complexity, a 192-triangle synthetic mesh.
+  \item Only idea 37's three known meshes were used. The one unseen mesh that the plan asks for is not in stage 0.
+  \item Scene rays are not measured. The ray audit covers the normal directions at grid 32; offset directions are not audited.
+  \item No network, so no inference timing. Real frame time is not recorded.
+  \item Hidden parts: \notrecorded. The idea does not claim any pixel result.
+\end{itemize}
+
+\subsection*{Cost}
+The full stage 0 took 34 seconds on the CPU. The plan estimated about 2 minutes. Tree builds are about two thirds of the 34 seconds: the fidelity builds take 35 \% and the honest builds about a third. Scoring takes the rest. Part that decided the result: the fresh-ray check on the tree builds, not inference. Inference on the GPU is \notrecorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 189\_fine\_cell\_view\_bucket: gate note, stop rule, the three meshes, the 34 seconds and the time split}
+  \src{playground/189_fine_cell_view_bucket/README.md}{question, seed plan, measures 1 to 3, verdict and stop rule, stages}
+  \src{playground/189_fine_cell_view_bucket/configs/cells.json}{seeds, grids, offsets, stop-rule numbers, stage limits}
+  \src{playground/_output/189_fine_cell_view_bucket/full/verdict.json}{verdict PASS, 3 of 3 units}
+\end{itemize}

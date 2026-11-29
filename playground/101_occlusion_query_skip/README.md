@@ -77,3 +77,7 @@ for every size tier of idea 95, on idea 96's 9 merged meshes, on idea 89's held-
 
     playground\101_occlusion_query_skip\cpp\build_tool.bat
     playground\101_occlusion_query_skip\run_all.bat --quick
+
+## Added 2026-11-29 (documentation check)
+
+How to run (the full run is missing from the Run section above): `playground\101_occlusion_query_skip\run_all.bat` with no argument is the full run, and it is the entry point per the Files section.

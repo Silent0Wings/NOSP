@@ -173,3 +173,7 @@ The export and training commands use the flow's interpreter (`fc.PY`, which the 
 ## Latest result
 
 Full run 2026-11-05: **FAIL**, exit 4, stopped at Gate 1. At the headline lambda 1 (great circle, H = 8, K = 5, N = 64), the oracle beats the best single tree by 10.90 % (R1) and 9.96 % (R2), but is 4.60 % (R1) and 5.01 % (R2) worse than the whole-path tree. Lambda 0 is the only passing lambda, and it cannot authorize training. When a run exists, its numbers go here with the mode, the power state and the verdict, and only full-mode results count.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: Gate 2 was not run and no Model 5 was trained, because Gate 1 passed only at lambda 0 (the control). The N sweep over {32, 64, 128} is not part of this flow, as the decisions table says.

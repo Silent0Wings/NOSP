@@ -66,3 +66,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 run_all.bat          A-to-Z entry point
 scripts/run_flow.py  the flow: dataset -> trajectory -> train_lut -> verify_lut -> probe -> budget -> summary
 ```
+
+## Added 2026-11-29 (documentation check)
+
+How to run: `run_all.bat` is the A-to-Z entry point. This folder's `run_all.bat` has no `--quick` or `--full` option.
+
+Not verified: the flow trains on an azimuth sort of the views, not on a real camera path (owner decision of 2026-11-05), so the verdict says nothing about a real path. The external path benchmark folder was never created. The latency criterion keeps the best of 5 runs; the mean of the recorded runs is 0.0205 ms, above the 0.02 ms budget.

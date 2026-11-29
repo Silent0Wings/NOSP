@@ -1,0 +1,61 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 139: Instance Culling with a Camera-Cell Keep Table in Place of the Network
+
+package "Stage 1: source and tool" {
+    rectangle "<b>source</b>\nidea 111's recorded full run, read by path\nidea 96's 9 merged meshes, idea 79 training poses" as src
+    rectangle "<b>tool</b>\nnosp_x139_instance_table (cpp/, own target)\nWindows API, AVX2, fp precise" as tool
+}
+
+package "Stage 2: build the table (training data)" {
+    rectangle "<b>build</b>\nidea 111's network in one batched call\n16 x 16 octahedral cells x 6 training shells\n3 x 3 samples per cell: KEEP, DROP or TEST\nunsure cells from the held far tenth" as build
+}
+
+package "Stage 3: timing (same rounds per view)" {
+    rectangle "<b>Gated arm: table</b>\ncamera cell lookup, then keep list without a test\ntest list by bounding sphere\nempty, unsure or out-of-range cells: test every instance" as table
+    rectangle "<b>Baseline</b>\nCPU bounding-sphere test of every instance\nagainst the six frustum planes" as base
+    rectangle "<b>Reported arms</b>\nlogistic model in C++, idea 111's MLP as float32,\ntraining-views-only table, geometry-filled table\nonly the cull pass is timed" as rep #FEF3C7
+}
+
+package "Stage 4: score and gate" {
+    rectangle "<b>score</b>\npooled CPU time of the cull pass per tier\n95 % bootstrap CI over whole directions" as score
+    rectangle "<b>Gate, every size tier (min 3 units)</b>\nmedian ratio vs baseline below 1\nCI upper below 1\nA/A: CI half-width at most 0.5 %" as gate #DCFCE7
+}
+
+rectangle "<b>Verdict PASS 3/3 (full run 2026-11-17, record VALID)</b>\ntable / baseline cull: 0.4904 (CI upper 0.4971) T100k\n0.4870 (CI upper 0.4940) T250k, 0.4925 (CI upper 0.4979) T500k\nwrong drops 0.46 to 0.55 %\nA recorded pass, not a win for the network: the geometry-filled\ntable is faster (0.4606 to 0.4623) with fewer wrong drops (0.1 %)" as verdict #FEF3C7
+
+src --> tool
+tool --> build
+build --> table
+build --> base
+build --> rep
+table --> score
+base --> score
+rep ..> score
+score --> gate
+gate --> verdict
+
+@enduml

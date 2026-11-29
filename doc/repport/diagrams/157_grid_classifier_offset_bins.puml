@@ -1,0 +1,61 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 157: Grid Classifier with 21 x 25 Offset Bins (decision on the CPU, native)
+
+package "Stage 1: data" {
+    rectangle "<b>Source, dataset, pca dataset, split</b>\nbunny views, 1000 views, shared datasets\nidea 16's 30 view features" as data
+    rectangle "<b>Geometry features and estimate</b>\nfeatures from the scene\nrow counts and minutes, printed before training" as feat
+}
+
+package "Stage 2: train and export (GPU)" {
+    rectangle "<b>train_bins</b>\n2 SiLU layers of 128, 21 normal logits, 21 x 25 bin logits\ntwo arms per seed on CUDA (RTX 3080 Laptop)\nseeds 1337, 2024, 7" as train
+    rectangle "<b>export_onnx and guard</b>\nONNX export; weights file sha256 recorded\nweights file vs ONNX max abs diff checked" as export
+}
+
+package "Stage 3: decision latency (CPU, native)" {
+    rectangle "<b>latency</b>\nfeatures + network + decode, one thread, batch 1\nnative AVX2 + FMA; scalar fallback tested\nmean and p99 per decision" as lat
+}
+
+package "Stage 4: predict, eval, verdict" {
+    rectangle "<b>predict and eval</b>\nAA-SAH, PCA (3 axes x 25 offsets), exhaustive oracle\nsame held-out views for every arm\n95 % delta-method range per ratio" as eval
+}
+
+rectangle "<b>Arms</b>\ngrid_21x25 (one joint softmax, as idea 130)\noffset_bins (the model, gated)\nconstant most-common class (ablation)\nidea 130's finished run (read, not re-run)" as arms #FEF3C7
+
+rectangle "<b>Gate (accepted 2026-11-18)</b>\nevery seed: nosp / AA-SAH <= 1 and nosp / PCA <= 1\nCI upper < 1 for both\nlatency mean < 100 us, p99 < 20 us\nworst of 3 seeds decides" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: PASS 3/3 seeds</b>\nfull run 2026-11-19, hardware record VALID\ndeciding number (worst seed): nosp / AA-SAH 0.9910, CI upper 0.9934\nnosp / PCA 0.9612, CI upper 0.9632\ndecision latency mean 1.512 us, p99 1.994 us (limit 20 us)\nfallback used: no; PASS earned" as verdict #DCFCE7
+
+data --> feat
+feat --> train
+train --> export
+export --> lat
+lat --> eval
+eval --> gate
+gate --> verdict
+arms ..> eval
+
+@enduml

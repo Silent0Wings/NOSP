@@ -1,0 +1,60 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 143: Idea 65's Structure Table on More Meshes (not run)
+
+package "Stage 1: inputs" {
+    rectangle "<b>Inputs</b>\nidea 72's pose lists and costs, 9 meshes\nmesh sha256 and pins checked" as inputs
+}
+
+package "Stage 2: headroom, first" {
+    rectangle "<b>Headroom</b>\nper mesh and split: ceiling vs best single\ntraining views mark no_headroom above 0.97" as headroom
+}
+
+package "Stage 3: score" {
+    rectangle "<b>Table sized by density</b>\ncandidates: 1 to 8 cells per side, 1 to 6 bands\nfit on training views, score on held-out views\nfallback: best single (fewer than 12 views)" as score
+}
+
+package "Stage 4: timing and summary" {
+    rectangle "<b>Timing</b>\nidea 141's tool, native lookup ns\nparity with the Python lookup" as timing
+    rectangle "<b>Summary</b>\ngate_summary.md, headroom, sizes, path shares" as summary
+}
+
+rectangle "<b>Baselines and reported arms</b>\nbest single structure (same training views)\ndefault SAH and per-view ceiling beside it\nidea 65's fixed 96-cell table, not gated" as baseline #FEF3C7
+
+rectangle "<b>Gate</b>\nevery mesh x split (18 units)\ninterleaved with headroom: table / best single <= 0.97\nno headroom and cap_holdout: <= 1.0\nowner proposal accepted, item 64" as gate #E0F2FE
+
+rectangle "<b>Verdict: NOT RUN</b>\ncoded only, never run\nat rest 2026-11-18 (item 138)\nheld until the structure time check (idea 156)\nrecorded note: at most 0.34 % to gain in time" as verdict #FEF3C7
+
+inputs --> headroom
+headroom --> score
+score --> timing
+timing --> summary
+score --> baseline
+baseline ..> gate
+gate ..> verdict
+summary ..> verdict
+
+@enduml

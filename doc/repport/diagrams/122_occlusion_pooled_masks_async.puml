@@ -1,0 +1,60 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 122: Pooled Region Masks Now, the Exact Mask One Frame Later
+
+package "Stage 1: source, tool and tree" {
+    rectangle "<b>Source</b>\nidea 96 inputs, idea 95 prepare record\nidea 100's networks and taus (idea 136's usable ones)" as source
+    rectangle "<b>Tool</b>\nnosp_x122, C++ tool, built by build_tool.bat\nself-check before any timing" as tool
+    rectangle "<b>Tree</b>\nidea 100's tree over idea 79's group centroids\nremovable flags" as tree
+}
+
+package "Stage 2: pool and paths" {
+    rectangle "<b>Pool</b>\n100 region centres per mesh (fixed seed)\n100 region masks per seed, union of 7 camera points" as pool
+    rectangle "<b>Paths</b>\n8 camera paths of 240 frames (idea 99's, seed 20261299)" as paths
+}
+
+package "Stage 3: timing and score" {
+    rectangle "<b>Timing</b>\nfull, backface (baseline), backface_b (A/A)\nper seed: pooled_async, pooled_only, exact_now\n64 draws per timer query, frame = max(CPU, GPU)" as timing
+    rectangle "<b>Score</b>\nworst of 3 seeds per mesh\nmedian over meshes, joint path bootstrap CI\nnetwork-must-decide guard" as score
+}
+
+rectangle "<b>Gate (redesigned, tagged for owner)</b>\nevery tier, at least 3 meshes\nmedian frame-time ratio vs back-face under 1\nCI upper under 1\nA/A half-width at most 0.5 %" as gate #DCFCE7
+
+rectangle "<b>Reported, not gated</b>\ndistance rule (budget-matched 1.92-2.25)\nmemory 0.60 of the mesh\nfull mesh; UNEARNED marks" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: FAIL (0 of 3 tiers, 2026-11-17)</b>\nDeciding number: pooled + async / back-face\n1.6292 (CI upper 1.7437) at T100k,\n1.2885 (1.3851) at T250k, 1.1682 (1.2006) at T500k\nEarlier run 2026-11-14: guard INCOMPLETE, timing reported only\nA/A passed (ratio 0.9999-1.0002)" as verdict #FEE2E2
+
+source --> tool
+tool --> tree
+tree --> pool
+pool --> paths
+paths --> timing
+timing --> score
+score --> gate
+score ..> report
+gate --> verdict
+
+@enduml

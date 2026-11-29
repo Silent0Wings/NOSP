@@ -1,0 +1,56 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 213: Batched Shared Cache in Mixed Scenes of Nine Meshes
+
+package "Stage 1: fixes and scenes" {
+    rectangle "<b>Fixes</b>\nA: GL buffers reused only at the same capacity (tool)\nB: one table per mesh in the replay (Python)\nsingle-mesh behaviour unchanged" as fixes
+    rectangle "<b>Scenes</b>\nS160_mixed (idea 209's, pinned)\nS640_mixed (new layout seed), nine meshes\n27 new camera paths per scene" as scenes
+}
+
+package "Stage 2: tool and parity" {
+    rectangle "<b>Parity</b>\nshared against the corrected replay, every frame\nbatch is the same sequence as shared\n0 hash differences required on every scene" as parity
+}
+
+package "Stage 3: timing" {
+    rectangle "<b>Timing</b>\nTurbo before and after, alone\nbatch arm, shared (fixed), live (faster of two),\ntables of idea 168, 3 model seeds\nA/A control 0.998 to 1.000" as timing
+}
+
+package "Stages 4 and 5: score and gate" {
+    rectangle "<b>Gate (owner's 'Your variant rule')</b>\nmean frame time, 160 and 640 objects\nvs shared below 1.015 (faster or equal)\nvs live and vs tables below 1\nworst path vs live below 1" as gate #DCFCE7
+}
+
+rectangle "<b>Recorded verdict: PASS 2 of 2 sizes (winner)</b>\nfull run 2026-11-27, Turbo, run alone\ndeciding number: against the fixed shared arm,\n0.963 (upper 0.989) at 160; 0.926 (0.990) at 640\nagainst live: 0.50 and 0.41; against tables: 0.67 and 0.56\nslowest path against live: 0.91 and 0.59" as verdict #DCFCE7
+
+rectangle "<b>Reported, not gated</b>\nmedian frame: batch vs shared 0.980 and 1.000\n99th percentile host time: shared 33.3 ms, batch 0.31 ms (640)\nwrongly hidden pixels: batch 0.80 % and 0.81 %\nno screenshots: correctness rests on hashes and hole counts" as report #FEF3C7
+
+fixes --> scenes
+scenes --> parity
+parity --> timing
+timing --> gate
+gate --> verdict
+verdict ..> report
+
+@enduml

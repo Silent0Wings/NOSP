@@ -113,3 +113,7 @@ Python only: no C++ target. Needs `nosp_hier_datagen.exe`, `nosp_pred_eval.exe` 
 ## Results
 
 Full run, 2026-11-05: **FAIL**, 0/3 seeds. The curriculum's pooled cost was 1.0032, 1.0008 and 1.0000 of the control's (bar 0.99). Its worst-decile cost was 1.0054, 1.0025 and 1.0018 of the control's (bar 0.97). Both arms cost 1.017-1.024 x SAH, reported and not gated.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: the numbers quoted from the 01 to 06 baselines are the recorded outputs of those ideas, not measurements made here.

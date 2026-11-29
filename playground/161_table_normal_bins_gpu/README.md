@@ -81,3 +81,7 @@ Todo entry: `table-normal-bins-all-gpu`. Plan: to be written with the pre-check.
 
 The triangles drawn do not change, so the only gain is the removed CPU test, and a compute pass costs more than
 that. Details: `.ignore/implementation/plan_table_normal_bins_gpu.md` sections 5 to 9.
+
+## Added 2026-11-29 (documentation check)
+
+How to run: none yet. This folder has no flow (the Flow line says not written yet) and no `run_all.bat`, so nothing can be run until the build step under Steps is done.

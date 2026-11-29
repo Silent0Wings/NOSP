@@ -74,3 +74,7 @@ for every size tier of idea 95, on idea 96's 9 merged meshes under a GPU budget 
     playground\105_occlusion_streaming_prefetch\run_all.bat
 
 Tests (pure, no binaries): `python -m unittest discover playground/105_occlusion_streaming_prefetch/tests`
+
+## Added 2026-11-29 (documentation check)
+
+Part (e) was missing. Not verified: the integrity check reads "not checked" (2026-11-09). Both full runs ended BLOCKED on the pooled A/A control (2026-11-13: T100k and T500k failed; 2026-11-14: T250k failed), so the prefetch result is not read under a passing control. The 2026-11-13 hardware record is INVALID (foreign load); the 2026-11-14 record is VALID. Nothing was run for this check.

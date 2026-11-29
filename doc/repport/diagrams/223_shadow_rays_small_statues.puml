@@ -1,0 +1,58 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 223: Shadow Rays with the Learned Surface on Statues up to 1.1 Million Triangles
+
+package "Stage 1: source and training" {
+    rectangle "<b>Source</b>\npins of reused files and of idea 216's tool\nsize limit: 1.1 million triangles, ERROR above\nTurbo, mains power, RTX 3080" as source
+    rectangle "<b>Train new (GPU only)</b>\nlucy_1m and thai_statue_1m (decimated)\nidea 179's stages, winner 183's drive, seeds 1337, 2024, 7\nfile hashes written and checked later" as train
+}
+
+package "Stage 2: views, truth and verify" {
+    rectangle "<b>Views and truth</b>\n36 fresh views per statue, 3 moving lights\ncameras at least 5 degrees from held views\nfloor 200000 rays per light" as views
+    rectangle "<b>Verify</b>\nGPU answers equal the CPU walk\nray floor per light, view checks, A/A controls" as verify
+}
+
+package "Stage 3: timing" {
+    rectangle "<b>Timing</b>\nsurface arm (scored once per frame for 3 lights)\nbaseline: plain any-hit walk, stop at first hit\nany_hit_b as the A/A control" as timing
+}
+
+package "Stage 4: gate (at least 4 of 5 statues)" {
+    rectangle "<b>Gate</b>\nsurface / any_hit median, largest over 3 seeds, < 1\nsurface / any_hit 95 % upper end, largest over seeds, < 1" as gate #DCFCE7
+}
+
+rectangle "<b>Recorded verdict: PASS 5 of 5 statues (winner)</b>\nfull run 2026-11-28, 12 min\nmedian ratio, upper end:\narmadillo 0.9480 (0.9645); dragon 0.8704 (0.8921)\nhappy_buddha 0.8731 (0.9145); lucy_1m 0.9339 (0.9548)\nthai_statue_1m 0.9695 (0.9873), the weakest pass" as verdict #DCFCE7
+
+rectangle "<b>Reported, not gated</b>\nwrongly shadowed lit points 0.08 to 0.49 %\nscoring pass 3.1 to 5.4 % of the frame\nshadow maps at 4096 are 49 to 63 % faster, with more errors\nnothing above 1.1 million triangles is claimed" as report #FEF3C7
+
+source --> train
+train --> views
+views --> verify
+verify --> timing
+timing --> gate
+gate --> verdict
+verdict ..> report
+
+@enduml

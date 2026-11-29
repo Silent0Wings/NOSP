@@ -72,3 +72,7 @@ kept before the gate is measured.
 - **Plan:** [`plan_occlusion_node_pruning_cap_usable.md`](../../.ignore/implementation/plan_occlusion_node_pruning_cap_usable.md)
 
 Run: `run_all.bat` (full), `run_all.bat --quick` (smoke, never a verdict), `run_all.bat --list`.
+
+## Added 2026-11-29 (documentation check)
+
+Part (e) was missing. The Status line (coded 2026-11-16, not built, not run) and the Latest result line (none) predate the PASS record on the card. Nothing was run for this check. The PASS 3/3 record is the card's: 0.9691 (CI upper 0.9725) at T100k, 0.9009 (0.9037) at T250k, 0.8193 (0.8302) at T500k, against back-face. The card gives its date as 2026-11-17 in the status line and 2026-11-16 in the note; both are kept as the card has them.

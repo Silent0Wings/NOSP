@@ -1,0 +1,51 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 193: Splat Cutoff Trade-off Curve (Measurement on Idea 185)
+
+package "Stage 1: inputs" {
+    rectangle "<b>Source</b>\nidea 185 files and modules, pinned\nidea 185 record sums, 309 test views" as source
+    rectangle "<b>Predictions</b>\nraw cutoffs from idea 185's network (ONNX, CPU, batch 1)\n4 arms x 8 safety margins, one CSV each" as preds
+}
+
+package "Stage 2: measure" {
+    rectangle "<b>Eval</b>\n32 evaluator runs of 309 views\nno training, counted sort keys" as eval
+    rectangle "<b>Breakdown</b>\nfeature build 1119 us, rewritten to 10.8 us\nnetwork CPU 17.9 us, GPU 379 us (batch 1)\npose table lookup 20.2 us" as bd
+}
+
+rectangle "<b>Validity gate (measurement only)</b>\npins match, all 309 views scored\nno-cutoff and oracle sums equal idea 185's" as gate #DCFCE7
+
+rectangle "<b>PASS = the curve is valid, never a win</b>\nat 40 dB for every view: scalar 17.1 %, grid 18.0 %, table 14.7 %, constant 0 %\nwith 90 % of views at 30 dB a constant cutoff removes 27.9 %\n<b>Deciding number: network leads the table only by 1 to 3 points near lossless</b>" as verdict #DCFCE7
+
+rectangle "<b>Reported, not gated</b>\none mesh, counted keys, no time claim\nsplat pass not timed\nthe 309 test views were already read twice" as report #FEF3C7
+
+source --> preds
+preds --> eval
+eval --> bd
+eval --> gate
+gate --> verdict
+bd ..> report
+
+@enduml

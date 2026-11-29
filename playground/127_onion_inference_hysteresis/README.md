@@ -109,3 +109,9 @@ Idea 100's tree walk is part of the reference answer; the tool times it apart (w
 ## Latest result
 
 None. Not built, not run. Tests: `PYTHONDONTWRITEBYTECODE=1 python -m pytest -q -p no:cacheprovider playground/127_onion_inference_hysteresis/tests`.
+
+## Added 2026-11-29 (documentation check)
+
+Part (b) was missing. Run `run_all.bat` for the full run (pins, host networks, the C++ timing tool; INCOMPLETE until they are filled and built), `run_all.bat --quick` for a smoke run (one network, one seed, two short paths; wiring only, never a verdict) and `run_all.bat --list` for the stages.
+
+Result on record: INCOMPLETE on the full run of 2026-11-17. The card says the numbers are unknown (owner_decisions item 92), so the deciding number is not recorded.

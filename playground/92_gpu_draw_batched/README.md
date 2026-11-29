@@ -78,3 +78,7 @@ Every pin in `configs/batched.json` holds its sha256; a rebuilt tool must be re-
 ## What this does not say
 
 **Status: INCOMPLETE three times, recorded BLOCKED (2026-11-11).** The third run was on a quiet machine: the A/A control still failed on 3 tiny lowpoly meshes, one of them in every run (a steady 0.3 % between two uploads). Earlier: After the fresh-uploads fix the A/A control failed on 1 of 35 meshes (half-width 0.513 % against 0.5 %; run 1: 9 meshes; idea 87: 33). No mesh was submission-bound. Reported, not a verdict: the network kept mesh draws at 0.986 x the back-face kept mesh at the median (worst seed), below 1 on 32 of 35, CI upper below 1 on 25 of 35. See the plan's execution log.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: the Radeon iGPU was not measured in this idea (no `draw_igpu` stage, and the build keeps only the discrete-GPU exports). The A/A control did not pass on every mesh in the third run (3 tiny lowpoly meshes), so the verdict stays BLOCKED and the gate was not read as a verdict. Counted cost and ray costs are not part of this result.

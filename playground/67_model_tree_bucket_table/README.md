@@ -72,4 +72,8 @@ Reported, not gated: each seed's ratio, the model's own tree per view against SA
 - The Ct and Ci of every dataset must be 1.0 and 1.2, as in idea 60.
 - `--dataset` is refused: this flow needs one dataset per mesh.
 
+## Added 2026-11-29 (documentation check)
+
+How to run (missing from the body above): `playground\67_model_tree_bucket_table\run_all.bat` is the full run, 1024 views x 64 rays per mesh, 3 seeds, 120 epochs. `playground\67_model_tree_bucket_table\run_all.bat --quick` is a smoke run for wiring only, never a verdict. Both are listed in the script's own header.
+
 **Outcome (2026-11-08):** old verdict none; new verdict **FAIL 1/3**, pooled merged / SAH: bunny 1.01287 (fail), dragon_res4 0.99007 (pass), dragon_res3 0.99876 (CI upper 1.00057, fail). The stored-tree table beat the model's own per-view tree by 0.6-1.1 % on every mesh. Details: `.ignore/implementation/plan_merge_ideas_66_70.md`.

@@ -1,0 +1,55 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 94: Pooled Wide-Tree Traversal Timing
+
+package "Stage 1: pins and tool" {
+    rectangle "<b>Pins</b>\nidea 91's flow and idea 93's pooled_core.py\nloaded by path, sha256 pinned" as pins
+    rectangle "<b>Tool</b>\nidea 91's tool at its pin, --self-check\nno rebuild" as tool
+}
+
+package "Stage 2: inputs and check" {
+    rectangle "<b>Inputs</b>\nidea 91's inputs stage, reused\n35 gated meshes, masks" as inputs
+    rectangle "<b>Check</b>\nat least 35 meshes in full mode\none shared set of cap directions" as check
+}
+
+package "Stages 3 and 4" {
+    rectangle "<b>Time</b>\ntinybvh BVH8_CPU over the network kept triangles\nvs one BVH8_CPU over the full mesh\nsame views and rays, order seed 20261124" as time
+    rectangle "<b>Score and gate</b>\nmedian over 35 meshes of worst-seed net8 / full8 < 1\nCI upper < 1 (10000 resamples)\nA/A half-width at most 0.5 %, ratio within 0.25 % of 1" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nper mesh below 1 on 29 of 35 (0.970 to 1.008)\nback8 / full8 0.996\nhole shares of idea 89 as raw data" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: PASS</b>\nfull run 2026-11-12, hardware record VALID\ndeciding number: median 0.9935, CI upper 0.9948\npooled A/A 1.0000 (half-width 0.033 %)\nnothing graduated (owner's call)" as verdict #DCFCE7
+
+pins --> tool
+tool --> inputs
+inputs --> check
+check --> time
+time --> gate
+gate --> verdict
+time ..> report
+
+@enduml

@@ -1,0 +1,60 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 128: Idea 71 with Direction-Cell Keying Instead of k-Means
+
+package "Stage 1: inputs and cost table" {
+    rectangle "<b>Inputs</b>\nidea 65's pose lists and cached datasets\nbunny, dragon_res4, dragon_res3, checked by sha256 and counts" as inputs
+    rectangle "<b>Cost table</b>\ndefault SAH first, then seven entrants\n(idea 71's clean_table, loaded by path)" as table
+}
+
+package "Stage 2: keying and split" {
+    rectangle "<b>Keying</b>\nview unit direction only, 4 cells per side\n96 cells (idea 65's cell_index)" as keying
+    rectangle "<b>Split</b>\nselector_core folds: interleaved (reported)\ncap_holdout (gated)" as split
+    rectangle "<b>Pick table</b>\neach cell keeps its lowest pooled column\nempty cell takes nearest filled cell's column" as pick
+}
+
+package "Stage 3: score and summary" {
+    rectangle "<b>Score</b>\nheld-out view pays its cell's column cost\nbest single: lowest pooled training cost" as score
+    rectangle "<b>Summary</b>\none row per mesh, gate_summary" as summary
+}
+
+rectangle "<b>Gate (declared 2026-11-15, item 36)</b>\nevery mesh, one value per mesh\npooled direction-cell pick / best single under 1\nCI upper under 1" as gate #DCFCE7
+
+rectangle "<b>Reported, not gated</b>\ntable and best single vs SAH, per-view ceiling\ncells used, views per cell, idea 71's k-means arm\nmemory of table and entrants not counted" as report #FEF3C7
+
+rectangle "<b>Status: not run; no verdict</b>\nCoded and audited; quick runs prove wiring only\nNo numbers recorded for the gate" as verdict #E2E8F0
+
+inputs --> table
+table --> keying
+keying --> split
+split --> pick
+pick --> score
+score --> summary
+summary --> gate
+score ..> report
+gate --> verdict
+
+@enduml

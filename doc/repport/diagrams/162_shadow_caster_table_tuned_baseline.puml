@@ -1,0 +1,61 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 162: Idea 146's Pose Table against a Tuned Flat Frustum Test and the Whole Mesh
+
+package "Stage 1: source and tool" {
+    rectangle "<b>Source</b>\nidea 109's meshes, poses and labels\nidea 146's training labels and poses (pinned)" as source
+    rectangle "<b>Tool</b>\nidea 162's tool at its pin, --self-check\nAVX2 and scalar kernels keep the same boxes" as tool
+}
+
+package "Stage 2: room pre-check" {
+    rectangle "<b>Room</b>\nbaseline guard and margin printed first\noracle vs tuned light frustum, in frame cost" as room
+}
+
+package "Stage 3: estimate, poses, labels, table" {
+    rectangle "<b>Poses, labels, table</b>\ntraining poses per mesh and seed\nheld-out labels checked against idea 109's\ncell lists from the training poses" as table
+}
+
+package "Stage 4: draw and score" {
+    rectangle "<b>Draw</b>\nAVX2 tuned test: structure-of-arrays, plane-outer, branchless\nframe = GPU pass + CPU decision + CPU hand-off\nsame rounds for every arm" as draw
+    rectangle "<b>Ratios</b>\ntable / tuned flat, table / whole mesh\npooled, worst of 3 seeds, 95 % bootstrap CI" as score
+}
+
+rectangle "<b>Arms</b>\ntable (gated)\nfrustum_tuned (gated baseline)\nfull (gated baseline, whole mesh, no decision)\nidea 146's scalar flat loop and box tree (reported)" as arms #FEF3C7
+
+rectangle "<b>Gate (declared 2026-11-18)</b>\nevery tier (T100k, T250k, T500k), at least 3 meshes\ntable below tuned flat AND below whole mesh\nCI upper below 1 against each\nA/A within 0.25 % of 1; renderer RTX 3080\nholes reported only" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: PASS 3/3</b>\nfull run 2026-11-19, hardware record VALID\ndeciding number: median table / tuned flat\nT100k 0.6726, T250k 0.6132, T500k 0.5368\nCI upper 0.7066, 0.6414, 0.5536\nmedian table / whole mesh: 0.5419, 0.4936, 0.4167\nCI upper 0.5681, 0.5235, 0.4387\nA/A ratio 0.9994 to 1.0000" as verdict #DCFCE7
+
+source --> tool
+tool --> room
+room --> table
+table --> draw
+draw --> score
+score --> gate
+gate --> verdict
+arms ..> draw
+
+@enduml

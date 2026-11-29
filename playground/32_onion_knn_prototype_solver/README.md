@@ -156,3 +156,7 @@ python -m pytest tests\playground\test_onion_knn_prototype_solver.py
 ## Results
 
 Full run, 2026-11-05: **FAIL, 0/6 units pass** (exit 4). The worst unit had a non-flat hit rate of 0.0 (limit 0.35), and the worst path skip gain was -80.33 pp (limit 10 pp). The summary is `playground/_output/32_onion_knn_prototype_solver/full/06_gate/reports/knn_prototype_summary.md`. The external benchmark copy named in Stage 06 is not in the repository.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: the order seeds are deterministic per toolchain only, because `std::shuffle` is implementation-defined, as the README notes. The owner confirmed the two path readings on 2026-11-10, after the full run.

@@ -1,0 +1,64 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 216: Shadow Rays with the Learned Surface, Timed on the GPU
+
+package "Stage 1: source and tool" {
+    rectangle "<b>Source</b>\nseeds checked against ideas 179, 183, 190, 197, 204\nTurbo read before and after each timed stage" as source
+    rectangle "<b>Tool</b>\nany-hit shadow walk and the masked walk\nscoring pass on the GPU (vertex stage)\nGPU answers equal the CPU walk" as tool
+}
+
+package "Stage 2: views, lights and truth" {
+    rectangle "<b>Views</b>\n36 fresh cameras per statue, 3 seeds\n3 point lights per frame, filled frame\nzoom fitted per statue (240 000 rays target)" as views
+    rectangle "<b>Truth</b>\nray counts per light, cropped share\nstops if median under 200 000 rays" as truth
+    rectangle "<b>Verify</b>\nreadback answers equal the walk\n0 rays differ" as verify
+}
+
+package "Stage 3: timing (GPU, 5 statues)" {
+    rectangle "<b>Arms</b>\nany_hit (gate denominator) and its A/A twin\nsurface (gated): one scoring pass per frame, then masked walks\nsurface_per_light, surface_static, best_possible, stored_mask\nshadow_map_1024, 2048, 4096 (reported)" as arms
+    rectangle "<b>Profile</b>\nhost step, scoring pass, shadow dispatch\nper frame, microseconds" as profile
+}
+
+package "Stage 4: quality and summary" {
+    rectangle "<b>Quality</b>\nlit points wrongly shadowed (reported)\nshots read by eye" as quality
+    rectangle "<b>Gate (owner's option A, decision 345)</b>\nsurface faster than any_hit on at least 4 of 5 statues\nlargest median and largest 95 % upper end below 1 (3 seeds)" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nsurface_static 9.2 to 19.7 % faster on all five\nshadow maps 27 to 63 % faster, 0.23 to 0.42 % wrong\nlimit: thai statue at the largest zoom" as report #FEF3C7
+
+rectangle "<b>Recorded verdict (full run 2026-11-28)</b>\nFAIL, 3 of 5 statues (4 needed)\nPass: armadillo 0.9481, happy_buddha 0.9015, dragon 0.8917 (medians)\nDeciding number: lucy 0.9777 (upper end 1.0251) and thai statue 0.9784 (upper end 1.0364)" as verdict #FEE2E2
+
+source --> tool
+tool --> views
+views --> truth
+truth --> verify
+verify --> arms
+arms --> profile
+profile --> quality
+quality --> gate
+gate --> verdict
+arms ..> report
+
+@enduml

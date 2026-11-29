@@ -106,3 +106,7 @@ These numbers assume the per-call costs above and the stated view counts; neithe
 - `configs/lookahead.json`: meshes, tiers, seeds, the tuning grid, the approximation parameters, pins (empty until the main session fills them), stage estimates and timeouts.
 - `configs/weights_pins.json`: sha256 of each stored network file the flow loads (empty until filled).
 - `tests/test_lookahead_core.py`: toy tests for each rule, exactness of the plan step, parity of the accounting, text checks.
+
+## Added 2026-11-29 (documentation check)
+
+How to run: `playground\195_mip_residency_lookahead\run_all.bat --quick` is the smoke run (wiring only, never a result). `run_all.bat` with no flag runs the full count. `run_all.bat --describe-gate` prints the declarations and runs nothing. The launcher starts `scripts/run_flow.py`.

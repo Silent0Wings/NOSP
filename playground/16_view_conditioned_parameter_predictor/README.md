@@ -62,3 +62,9 @@ scripts/run_flow.py  the flow: dataset -> pca_dataset -> geometry_features -> tr
 scripts/oriented_bunny.py  pure pieces (icosphere normals, snapping, features, targets, training); tests in tests/
 (outputs)            results & five_baseline_report.md in playground/_output/16_view_conditioned_parameter_predictor/<mode>/ (not in the code folder)
 ```
+
+## Added 2026-11-29 (documentation check)
+
+How to run: `run_all.bat` is the A-to-Z entry point (see Layout). The README does not list a `--quick` or `--full` option.
+
+Not verified: the median baseline is `not_implemented`, so the five-baseline comparison is incomplete. The exported ONNX stays under `playground/_output` and was not added to `assets/neural/`. The earlier PASS is void.

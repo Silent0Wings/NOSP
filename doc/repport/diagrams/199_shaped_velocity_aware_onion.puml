@@ -1,0 +1,56 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 199: Shaped, Velocity-Aware Onion Cache (the count)
+
+package "Stage 1: source and probes" {
+    rectangle "<b>Source</b>\npins checked (empty pin = INCOMPLETE)\nidea 165 capacity 4, idea 180 winner store\nidea 149 tool arguments" as src
+    rectangle "<b>Probes</b>\n36 anchors per mesh, 12 path points\n6 reaches per anchor, ladder to 2.56\nwinner 180 trace on each held path" as probes
+}
+
+package "Stage 2: truth and reaches" {
+    rectangle "<b>Truth and anchors</b>\nidea 149 tool, labels mode (truth)\nidea 149 tool, infer mode, 3 seeds\n9 meshes, 27 runs" as truth
+    rectangle "<b>Reaches</b>\nshares, raw and guarded reaches\ncapped and censored flags\nmargins 0.5, 1 and 2 points (1 is the gate)" as reaches
+}
+
+package "Stage 3: replay and summary" {
+    rectangle "<b>Replay</b>\nwinner 180 rule (2 deg zone, 2.0 shells)\nzone 2 deg at capacity 4 (LRU)\nshaped arms, momentum lead, even zones 3 to 64 deg\nspeeds 0.125, 0.5 and 2 deg per frame" as replay
+    rectangle "<b>Go rule</b>\nmedian sideways over radial reach ratio\nat least 2 in every tier (worst seed)" as rule
+}
+
+rectangle "<b>Gate</b>\nvalidity only: pins, finished, covered, shares in unit\nPASS means the count is valid, never a win" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: PASS (27 of 27 runs valid), rule reads NO GO</b>\nfirst count: ratio 0.33 in every tier, set by the ladder ends\nwider ladder: worst-seed ratio 0.42, 0.30 and 0.38 (needs 2)\nshaped region matches an even zone of 24 to 32 deg\nclosed on the owner's pick (decision 342)" as verdict #FEF3C7
+
+src --> probes
+probes --> truth
+truth --> reaches
+reaches --> replay
+replay --> rule
+rule --> verdict
+probes --> gate
+gate ..> verdict
+
+@enduml

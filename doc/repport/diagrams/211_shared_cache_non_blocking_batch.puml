@@ -1,0 +1,58 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 211: Shared Cache with a Batched Network Call per Frame
+
+package "Stage 1: source and tool" {
+    rectangle "<b>Source</b>\npins of the tool and of idea 209's files\nidea 209's run-2 scenes, paths, networks (read only)" as source
+    rectangle "<b>Tool</b>\nnosp_x211_many_copies built at its pin\nbatch_selfcheck and shared_selfcheck: failures = 0" as tool
+}
+
+package "Stage 2: parity" {
+    rectangle "<b>Parity</b>\nshared against the Python replay, every frame\nbatch arm is the same sequence as shared\nbatch masks equal idea 209's masks on gated scenes" as parity
+}
+
+package "Stage 3: timing" {
+    rectangle "<b>Timing</b>\nTurbo before and after, alone\nbatch arm, shared (209), live culling,\ntables of idea 168, 3 model seeds\nA/A control 1.00002 and 1.00005" as timing
+}
+
+package "Stages 4 and 5: score and gate" {
+    rectangle "<b>Score</b>\nmedian over 27 paths of the ratio\n95 % upper end, worst seed\nwins per path from the raw rows" as score
+    rectangle "<b>Gate (owner's 'Beat 209, live and tables')</b>\nat 160 and 640 copies, each below 1:\nvs shared, vs live, vs tables (median and upper end)" as gate #DCFCE7
+}
+
+rectangle "<b>Recorded verdict: PASS 2 of 2 sizes (graduated)</b>\nfirst gate (strictly faster than idea 209): FAIL 0 of 2\nowner's decision 321 after the run: faster or equal (limit 1.015)\ndeciding number: against shared, median 0.971\n(upper 1.002) at 160; 0.998 (1.001) at 640: a tie\nlive 0.36 and 0.30; tables 0.46 and 0.39 (both pass)" as verdict #FEE2E2
+
+rectangle "<b>Reported, not gated</b>\nmean frame time vs live: batch loses on no path (worst 0.48 and 0.41)\n209's arm loses to live on 13 of 27 paths at each size\n99th percentile host time: 14.4 and 48.5 ms (209) against 0.83 and 2.69 ms\ngate not loosened; mean-frame gate is idea 212" as report #FEF3C7
+
+source --> tool
+tool --> parity
+parity --> timing
+timing --> score
+score --> gate
+gate --> verdict
+verdict ..> report
+
+@enduml

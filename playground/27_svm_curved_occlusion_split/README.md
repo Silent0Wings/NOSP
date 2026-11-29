@@ -103,3 +103,9 @@ build trees.
 ## Status
 
 Full run (2026-11-05): FAIL. The flow stopped early at gate G1c: the curved fit did not beat the planar depth oracle by the required margin on every mesh (bunny failed), so G2c was never reached. See the card above.
+
+## Added 2026-11-29 (documentation check)
+
+How to run: `run_all.bat --quick` (smoke run, never a result) and `run_all.bat` (full run). The README itself does not list these flags.
+
+Not verified: G2c and the phases U2 to U4 were not reached, so the deployed field's results and the query, bench, occluder and envelope results are not measured. Two checks are not implemented: G2c-5 (temporal popping on rings) and S_lossless. The integrity review of 2026-11-09 noted that the planar oracle is nested in the model's choices.

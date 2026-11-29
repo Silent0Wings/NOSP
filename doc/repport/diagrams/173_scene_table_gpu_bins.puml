@@ -1,0 +1,55 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 173: Upper Limit of a GPU Bin Test in the Scene (Step 1)
+
+package "Stage 1: tool and self-checks" {
+    rectangle "<b>Tool</b>\nidea 168's tool plus an oracle arm\nno network in the tool or the flow" as tool
+    rectangle "<b>Self-checks</b>\nmixed-mesh check: 0 differing\noracle check: 0 differing ranges of 139,638\n0 differing pixels against the bins arm" as checks
+}
+
+package "Stage 2: arms (timed in shuffled rounds)" {
+    rectangle "<b>Baselines</b>\ndraw_all, obj_frustum\nA/A twin: obj_frustum_b" as base
+    rectangle "<b>t145 and t147</b>\nstored table (idea 145), and the table with\nidea 147's bin test on the host, per kept object" as arms
+    rectangle "<b>t147_oracle (upper limit only)</b>\nbin ranges computed before the clock\nnot a method: it knows the camera path" as oracle #FEF3C7
+}
+
+package "Stage 3: score" {
+    rectangle "<b>Ratios</b>\noracle against t145, median over walk-through paths\nworst of seeds 1337, 2024 and 7\n95 % bootstrap upper end" as score
+}
+
+rectangle "<b>Decision rule (measurement only)</b>\nroom for GPU bins: at least 2 % faster than t145\nat every scene size, with the upper end below 1\nNo winner can come out of this step" as rule #FEF3C7
+
+rectangle "<b>Verdict on record: INCOMPLETE (by design)</b>\noracle against t145, median: 0.8968 at S10, 0.9020 at S40, 0.9009 at S160\nupper end: 0.9051 at S10, 0.9214 at S40, 0.9071 at S160\nThese numbers fall under the rule's 0.98 and 1 lines, about 10 % faster.\nStep 2 (idea 174) was built on this upper limit." as verdict #FEF3C7
+
+tool --> checks
+checks --> base
+base --> arms
+arms --> oracle
+oracle --> score
+score --> rule
+rule --> verdict
+
+@enduml

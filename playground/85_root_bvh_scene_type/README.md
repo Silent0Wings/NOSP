@@ -62,3 +62,7 @@ Declared in the [plan](../../.ignore/implementation/plan_root_bvh_scene_type.md)
 - A PASS is about the whole method. The plain bvh-index table says how much of it is the pick.
 - Category labels come from tags and are approximate, and all views are exterior.
 - The three categories share one single-object group, so their comparisons are not independent.
+
+## Added 2026-11-29 (documentation check)
+
+Result: INCOMPLETE after four full timings, with no gate read. The deciding number is not recorded, because no gate statistic was computed. The one-control-per-type follow-up is idea 88.

@@ -1,0 +1,56 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 201: A Radial Basis Network as the Per-View Tree Picker
+
+package "Stage 1: pins and fresh views" {
+    rectangle "<b>Pins</b>\nsha256 of every imported and stored file\nempty pin = INCOMPLETE, changed pin = ERROR" as pins
+    rectangle "<b>Fresh cap views</b>\n36 new directions x 6 shells = 216 per mesh\nat least 13 deg from every training view\nleak check, counted by idea 188's tool" as fresh
+}
+
+package "Stage 2: train and compare" {
+    rectangle "<b>Train (CUDA only)</b>\nradial basis network, K = 32, 64, 128, 256\n3 seeds, K chosen on the inner cap rows\n108 fits, none at the step cap" as train
+    rectangle "<b>Reference arms</b>\nidea 75 frozen kNN\nkNN refitted on the same views\nkNN fitted on all rows plus dense\nidea 188's stored network, linear model" as small
+}
+
+package "Stage 3: export, time and score" {
+    rectangle "<b>Latency (native CPU)</b>\nRBF full blend and top-8 shortcut\nkNN lookup on the same queries\nGPU forward reported only" as latency
+    rectangle "<b>Score</b>\ncost / default SAH, pooled over views\npaired bootstrap over whole directions\noracle reported beside it" as score
+}
+
+rectangle "<b>Gate A (idea 188's rule, unchanged)</b>\nclaim mesh high_depth_complexity: every seed below the lowest kNN,\nbootstrap upper end below 0, at least 30 % of the gap closed\nother 8 meshes: every seed at most 0.2 points above the kNN\nmust hold on all 9 meshes" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: FAIL (1 of 9 units), loser</b>\nclaim mesh: best table 0.934, oracle 0.824, network worst seed 0.996\nnetwork closes none of the gap to the oracle\nstored size 125 to 159 KB, about 10 times smaller than the table (the one win)\ncorrection: the tree family is tested in idea 207" as verdict #FEF3C7
+
+pins --> fresh
+fresh --> train
+fresh --> small
+train --> latency
+small --> score
+latency --> score
+score --> gate
+gate --> verdict
+
+@enduml

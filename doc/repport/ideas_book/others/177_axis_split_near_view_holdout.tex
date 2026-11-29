@@ -7,7 +7,30 @@ The split uses geometry only. Every other direction gets its angle to the neares
 The model and the loss are idea 22's. Training runs on the GPU. Inference is timed on the CPU, one view per call.
 Costs are counted, as in idea 56, and no speed claim is made. Idea 22 is not changed.
 
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (d) {view directions\\(822 trained, 259 validation)};
+  \node[nosp/box, right=of d] (f) {angle to the nearest\\trained view (geometry only)};
+  \node[nosp/gpu, right=of f] (n) {idea 22's network\\(trained on the GPU)};
+  \node[nosp/cpu, right=of n] (c) {one view per call\\(inference on the CPU)};
+  \draw[nosp/arrow] (d) -- (f); \draw[nosp/arrow] (f) -- (n); \draw[nosp/arrow] (n) -- (c);
+\end{tikzpicture}
+\caption{177 at run time: the network is idea 22's, trained on the GPU and timed on the CPU, one view per call. Idea 22 is unchanged.}
+\end{figure}
+
 \subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {8 seeds\\near views (under 6 deg)};
+  \node[nosp/model, right=of a] (b) {three bars: eta at least 0.85;\\cheaper than the best fixed plane;\\cheaper than SAH};
+  \node[nosp/cpu, right=of b] (c) {counted cost against\\SAH and the lookup};
+  \node[nosp/gate, right=of c] (g) {gate};
+  \node[nosp/fail, right=of g] (q) {FAIL: 0 of 8 seeds\\(eta 0.798 to 0.832)};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g); \draw[nosp/arrow] (g) -- (q);
+\end{tikzpicture}
+\caption{177 gate: every seed must meet all three bars on the near views. All eight fail the quality bar.}
+\end{figure}
+
 The owner confirmed the gate on 2026-11-24, before the run. It applies to every seed (8 seeds). On the near views, meaning test directions closer than 6 degrees to a trained one, it needs three things:
 \begin{itemize}[nosep]
   \item the quality measure eta at least 0.85;

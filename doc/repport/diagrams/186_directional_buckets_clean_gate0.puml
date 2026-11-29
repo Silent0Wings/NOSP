@@ -1,0 +1,62 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 186: Directional Buckets, Clean Gate 0
+
+package "Stage 1: build and self-check" {
+    rectangle "<b>Build</b>\nnosp_x186_dsb_gate0 in build-variants/x186\nidea 34 sources compiled in place, read only" as build
+    rectangle "<b>Self-check</b>\nreplay of idea 34 stored costs\nalpha 0, leaf 4 equals the default SAH tree\nclosest hit against brute force" as selfchk
+}
+
+package "Stage 2: three pose sets" {
+    rectangle "<b>P_B (seed 1001)</b>\nbuilds the candidate trees" as pb
+    rectangle "<b>P_S (seed 3003)</b>\nselects the build settings\nazimuth offset 17.5 degrees" as ps
+    rectangle "<b>P_E (seed 2002)</b>\nscores the chosen trees\nidea 34 P_E" as pe
+}
+
+package "Stage 3: arms (counted work)" {
+    rectangle "<b>Arm G (gated)</b>\nkMin 64, cold regions split to leaf size\nselected on P_S, scored on P_E" as armg
+    rectangle "<b>Reported arms</b>\nR1 idea 34 builder, R2 kMin 16\nC_LEAF and C_ALL controls" as armr
+}
+
+package "Stage 4: gate and summary" {
+    rectangle "<b>Gate 0 (idea 34's, unchanged)</b>\npooled ray cost at least 5 % below static SAH\non P_E, decided by idea 34's own tool on 42 rows" as gate
+}
+
+rectangle "<b>FAIL, LOSER</b>\narm G is 3.15 % below static SAH on held-out rays (bar 5 %)\nper scene 2.4 to 4.4 %; idea 34 recorded 1.05 %\n<b>Deciding number: 3.15 % against the 5 % bar</b>" as verdict #FEE2E2
+
+rectangle "<b>Reported, not gated</b>\nselection share 1.1 points, builder fix 1.0 point\none best leaf per scene: 0.04 %\none tree for all six faces: 0.63 %\nbuilding trees 66 % of run time" as report #FEF3C7
+
+build --> selfchk
+selfchk --> pb
+pb --> ps
+ps --> pe
+pe --> armg
+pe --> armr
+armg --> gate
+gate --> verdict
+armr ..> report
+
+@enduml

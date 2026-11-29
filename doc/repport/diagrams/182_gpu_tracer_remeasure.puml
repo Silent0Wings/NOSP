@@ -1,0 +1,55 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 182: GPU Tracer and the Tree Winners Re-Measured
+
+package "Stage 1: tracer (compute shader)" {
+    rectangle "<b>Layouts</b>\nn32 (timed, CPU kernel's own walk)\nn64 and wide4 (reported arms)" as layouts
+    rectangle "<b>Frame</b>\none compute dispatch, closest hit\npersistent buffers, a tree switch is one uniform\nno read-back or sync inside the timed frame" as frame
+}
+
+package "Stage 2: checks against the CPU tracer" {
+    rectangle "<b>Parity</b>\nGPU picture, distances and test counts equal the CPU kernel's\n33 CPU layouts: 0 failures\n198 GPU rows: 0 differ (RTX 3080)" as parity
+    rectangle "<b>Rebuilt winner trees</b>\nwinners 75/81, 56/62, 47, 61, 14 reproduce recorded costs\nwinners 09 and 59 not feasible (no traversal to replay)" as rebuild
+}
+
+package "Stage 3: timed run (fair-timing rules)" {
+    rectangle "<b>Timing</b>\n1920 x 1080, shuffled rounds, A/A control\ntwo copies of the default SAH tree" as timing
+    rectangle "<b>Per-winner table</b>\nrecorded gain holds, shrinks, is gone or reverses on the GPU\nthe result; never a criterion" as table
+}
+
+rectangle "<b>Gate (owner 2026-11-25, measurement only)</b>\nA/A within 0.25 % of 1, half-width at most 0.5 %\npicture rows differing: 0, baseline parity: 0\nVALID means the measurement is valid, not that a tree is faster" as gate #DCFCE7
+
+rectangle "<b>Verdict on record: PASS (30 of 30 units, full run 2026-11-25)</b>\nper-winner numbers are in the full run's gate summary, not copied here\nThe README body still says NOT RUN: a conflict, not resolved here" as verdict #DCFCE7
+
+layouts --> frame
+frame --> parity
+parity --> rebuild
+rebuild --> timing
+timing --> table
+table --> gate
+gate --> verdict
+
+@enduml

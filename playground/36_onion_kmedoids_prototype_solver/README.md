@@ -109,3 +109,7 @@ Requires `build\bin\nosp_onion_kmedoids.exe` and `build\bin\nosp_knn_prototype.e
 ## Results
 
 Full run, 2026-11-05: **FAIL, 0/6 units pass** (exit 4). The worst unit had a non-flat hit rate of 0.0 (limit 0.35), and the worst path skip gain was -80.33 pp (limit 10 pp). The chosen solvers had a mean of 368.5 prototypes. The summary is `playground/_output/36_onion_kmedoids_prototype_solver/full/06_gate/reports/kmedoids_prototype_summary.md`.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: the README records the full run only, and the quick run proves wiring, not a result. Idea 32 is called and not edited, so its calibration is not measured again here.

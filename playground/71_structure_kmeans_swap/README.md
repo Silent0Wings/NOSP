@@ -62,6 +62,10 @@ Written in `.ignore/implementation/plan_merge_ideas_66_70.md`, idea 71 (round 12
 
 Quick mode: every 5th direction of each shell, 8 clusters and 200 resamples. It is wiring only.
 
+## Added 2026-11-29 (documentation check)
+
+How to run (missing from the body above): `playground\71_structure_kmeans_swap\run_all.bat` is the full run. It reads idea 65's recorded per-view costs for the bunny, dragon_res4 and dragon_res3, and needs idea 65's full outputs and the cached v1000 datasets. `playground\71_structure_kmeans_swap\run_all.bat --quick` is a smoke run for wiring only, never a verdict. No build tool is run by this flow.
+
 ## What the recorded ceiling says
 
 Idea 65 recorded per-view ceilings of 0.9965 for dragon_res4 and 0.9934 for dragon_res3 on unseen directions (cap_holdout). These are idea 65's per-view ceiling over its seven entrants, divided by tinybvh. They exclude the default SAH column, so they are not the ratio this gate uses.

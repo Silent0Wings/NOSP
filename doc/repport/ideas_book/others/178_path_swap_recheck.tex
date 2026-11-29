@@ -1,0 +1,85 @@
+\ideaheader{178\string_path\string_swap\string_recheck}{Idea 178: Path swap re-check with measured swap cost}{\verdictNotRun}{path}{measurement}{GPU upload timed only}{none}{Idea 26 said no with a swap price that was chosen, not measured. This re-check measures the real price on a big mesh before any verdict. It is built, not run.}
+
+\subsection*{Mechanism}
+Idea 26 moved the tree used for a camera path from one tree to another along the path. It answered "no" from one bunny run. The swap price in that run was chosen, not measured. This idea measures the price. A new tool times the ray work of each tree on each path segment. It also times the load of a tree, warm and cold, and the upload of its buffers to the GPU. The oracle from idea 26 then picks the best schedule of trees, first at no swap cost and then at the measured cost.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {camera paths\\(5 paths)};
+  \node[nosp/cpu, right=of in] (trees) {trees per bucket\\(one whole-path tree, five single trees)};
+  \node[nosp/cpu, right=of trees] (time) {timed ray work\\and swap ms};
+  \node[nosp/cpu, right=of time] (orc) {exact oracle\\at lambda 0 and at the measured cost};
+  \draw[nosp/arrow] (in) -- (trees); \draw[nosp/arrow] (trees) -- (time); \draw[nosp/arrow] (time) -- (orc);
+\end{tikzpicture}
+\caption{178 at run time: the trees are built on the CPU, the ray work and the swap cost are timed, and the oracle prices the schedules. Only the buffer upload touches the GPU.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} no picture of this idea exists in the repository, because the runs have not been made.
+
+\subsection*{Model}
+No model is trained and nothing is inferred. The trees are built by idea 26's builder. The tree builds, ray traces and the oracle run on the CPU. The GPU is used only to time a buffer upload. The mesh for the claim is dragon\_res1 (871,414 triangles). The bunny is a control only.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (d) {dragon\_res1 and bunny\\(control)};
+  \node[nosp/cpu, right=of d] (p) {five paths at 64 segments\\(quick run: one path)};
+  \node[nosp/cpu, right=of p] (m) {measure: ray work in ms,\\swap ms (warm, cold, GPU upload)};
+  \node[nosp/model, right=of m] (l) {labels: oracle schedule\\at the measured price};
+  \draw[nosp/arrow] (d) -- (p); \draw[nosp/arrow] (p) -- (m); \draw[nosp/arrow] (m) -- (l);
+\end{tikzpicture}
+\caption{178 flow, stage by stage. The stages that time the machine are the two measure stages.}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {oracle schedule against\\the whole-path tree};
+  \node[nosp/gate, right=of a] (g) {gain at 2 \% and 5 \%\\on every dragon\_res1 cell?};
+  \node[nosp/fail, above right=4mm and 6mm of g] (c) {CLOSE for good\\(free-swap gain under 2 \%)};
+  \node[nosp/pass, right=of g] (o) {OPEN stage 2\\(needs a second OK)};
+  \node[nosp/fail, below right=4mm and 6mm of g] (r) {AT REST\\(back to the owner)};
+  \draw[nosp/arrow] (a) -- (g);
+  \draw[nosp/arrow] (g) -- (c); \draw[nosp/arrow] (g) -- (o); \draw[nosp/arrow] (g) -- (r);
+\end{tikzpicture}
+\caption{178 gate: the decision rule as recorded. PASS means OPEN stage 2. FAIL means CLOSE or AT REST.}
+\end{figure}
+
+The gate, as recorded: CLOSE for good if the free-swap gain is under 2 \% on every dragon\_res1 cell. OPEN stage 2 only if, at the measured swap cost, some dragon\_res1 cell gains at least 5 \% over both the whole-path tree and the best single tree, with the low end of its 95 \% range at least 2 \%, and the ms saved above the total swap ms. Anything between is at rest. The owner confirmed this rule on 2026-11-24.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{178 against its baselines. No full run exists, so no number for this idea is on record. The only result on record is a quick wiring run, which ended INCOMPLETE.}
+\begin{tabularx}{\linewidth}{@{}lXXX@{}}\toprule
+Arm & Meshes & Training & Result \\\midrule
+Oracle at no swap cost (free-swap gain) & dragon\_res1 & none & \notrecorded \\
+Oracle at the measured swap cost & dragon\_res1 & none & \notrecorded \\
+Whole-path tree (baseline) & dragon\_res1 & none & \notrecorded \\
+Best single tree (baseline) & dragon\_res1 & none & \notrecorded \\
+Bunny control against idea 26's record & bunny & none & \notrecorded \\
+\bottomrule\end{tabularx}
+\end{table}
+
+For reference only, idea 26's own control numbers are on record in the README: 1.72 \% gain on the same path and 0.90 \% on perturbed paths, both with a chosen swap price. The new re-check has not confirmed them.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item Not run. Status: built with 76 small tests; no full run and no verdict. The quick run ended INCOMPLETE and is wiring only.
+  \item The oracle is an upper limit on its own segment grid. A close is safe; an open is not yet a win.
+  \item At most five trees per bucket (the tool's limit). More trees might gain more; not tested.
+  \item Ideas 26 and 53 are not changed. Idea 53 inherited idea 26's FAIL.
+  \item No GPU inference is involved. The GPU upload time ends at \texttt{glFinish}, so a driver may still delay part of the copy.
+  \item Hidden parts: \notrecorded. The idea does not claim any pixel result.
+\end{itemize}
+
+\subsection*{Cost}
+The quick run is estimated at about 4 minutes. The full run is estimated at about 4 to 7 hours (about 1.5 to 3 hours if the free-swap gain is under 1 \% everywhere). The runs wait for the owner's OK, so no time is recorded. The stages that time the machine need a quiet machine. Inference cost: \notrecorded, since no network is used.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 178: decision rule, status BUILT, NOT RUN, 76 small tests}
+  \src{playground/178\_path\_swap\_recheck/README.md}{question, flow, quick and full runs, estimates, limits, deviations}
+  \src{playground/178\_path\_swap\_recheck/configs/gate.yaml}{the decision rule and its criteria}
+  \src{playground/178\_path\_swap\_recheck/configs/recheck.json}{recheck settings}
+  \src{playground/\_output/178\_path\_swap\_recheck/quick/verdict.json}{quick wiring run: INCOMPLETE, not a result}
+\end{itemize}

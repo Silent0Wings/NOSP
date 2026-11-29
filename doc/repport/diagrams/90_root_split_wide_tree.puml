@@ -1,0 +1,55 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 90: Idea 75's Root Split Over a BVH8_CPU Under Each Side
+
+package "Stage 1: build and picks" {
+    rectangle "<b>Build</b>\nnosp_x90_split_timer, built by cpp/build_tool.bat\ntinybvh BVH8_CPU, pinned sha256" as build
+    rectangle "<b>Picks</b>\nidea 81's picks stage (idea 76's kNN)\nchecked against idea 75's ratio\na rejected pick is a separate plain copy" as picks
+}
+
+package "Stage 2: time, per mesh" {
+    rectangle "<b>Arms</b>\nsah, plain8 and plain8_b (two built copies)\nsplit8: the picked plane, one BVH8_CPU per side" as arms
+    rectangle "<b>Views</b>\ncap_holdout views, 64 x 64 rays\narm order shuffled each round" as views
+}
+
+package "Stages 3 and 4" {
+    rectangle "<b>Score</b>\nsplit8 / plain8 per mesh\nbootstrap CI over whole directions\nA/A control of two plain8 trees" as score
+    rectangle "<b>Gate</b>\nat least 8 of 9 meshes:\nratio vs plain8 < 1 and CI upper < 1" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nsplit8 is slower on all 9 meshes\n1.06 to 1.66 x plain8 (median 1.27)" as report #FEF3C7
+
+rectangle "<b>Verdict: INCOMPLETE twice, recorded BLOCKED</b>\nA/A control of two plain8 trees over the 0.25 % limit\non 2 meshes (1.0025 and 1.0026), after the fresh-copies fix\nno verdict is read" as verdict #FEF3C7
+
+build --> picks
+picks --> arms
+arms --> views
+views --> score
+score --> gate
+score ..> report
+gate --> verdict
+
+@enduml

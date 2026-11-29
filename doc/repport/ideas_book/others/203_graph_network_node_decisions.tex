@@ -1,0 +1,73 @@
+\ideaheader{203\string_graph\string_network\string_node\string_decisions}{Idea 203: Graph network for per-node rebuild decisions}{\verdictRest}{gradient}{measurement}{CPU}{none}{A count, not a build: a perfect picker of tree-node rebuilds would avoid 76.9 \% of the rebuilt nodes on drifting motion, and the network is not built; the owner picked the drift case to build later.}
+
+\subsection*{Mechanism}
+The tree's top 31 nodes are rebuilt when the tree grows too far from its ideal shape. The growth rule decides this per node at a threshold of 2.5. Idea 184 scored each node on its own features, and the results swung from 0.30 to 1.56 against the growth rule. So the plan was a small graph network that lets each node's score see its parent and children. Before building it, I counted how much a perfect picker could gain at all. The picker is an oracle: it knows the best node choice, and the count measures the rebuilds it would avoid and the tree quality it keeps.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {camera paths and\\meshes (winner 205 set)};
+  \node[nosp/cpu, right=of in] (g) {growth rule\\(threshold 2.5)};
+  \node[nosp/cpu, right=of g] (o) {oracle picker\\(best possible, ratios 1.02 to 4.0)};
+  \node[nosp/cpu, right=of o] (r) {rebuilt nodes and\\tree quality};
+  \draw[nosp/arrow] (in) -- (g); \draw[nosp/arrow] (g) -- (o); \draw[nosp/arrow] (o) -- (r);
+\end{tikzpicture}
+\caption{203 as counted: the oracle replays the growth rule's tree decisions and is compared with it. No network runs. Everything is on the CPU and untimed.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} no picture of this idea exists in the repository. The figure above is the sketch.
+
+\subsection*{Model}
+No model is trained. The count uses no network. The graph network of the plan is not built, so no training data, epochs or device apply.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {growth rule and\\oracle arms};
+  \node[nosp/data, right=of a] (b) {first count: 8 meshes, 32 paths\\recount: 32 mesh runs\\(8 short, 12 drift, 12 growing)};
+  \node[nosp/cpu, right=of b] (c) {rebuilds avoided and\\tree no worse};
+  \node[nosp/gate, right=of c] (g) {best possible clearly\\ahead?};
+  \node[nosp/fail, above right=4mm and 6mm of g] (q) {first count: not clearly ahead, closed unbuilt};
+  \node[nosp/pass, below right=4mm and 6mm of g] (p) {recount: drift case picked\\to build later};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
+  \draw[nosp/arrow] (g) -- (q); \draw[nosp/arrow] (g) -- (p);
+\end{tikzpicture}
+\caption{203 gate: the plan builds the network only if a best-possible arm is clearly ahead of the growth rule at the same tree quality.}
+\end{figure}
+
+The gate, as recorded: the plan builds the network only if a best-possible arm is clearly ahead of the growth rule at the same tree quality. The first count closed the idea unbuilt on that rule, by my reading of it. The recount was a second count, and the owner's pick followed it.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{203: the oracle against the growth rule at threshold 2.5. Rebuilds avoided is the median over meshes with the tree no worse. Update time bound is a bound worked out from winner 205's record, not a measurement.}
+\begin{tabularx}{\linewidth}{@{}lXXXX@{}}\toprule
+Motion & Meshes & Rebuilds avoided (median) & Update time bound & Result \\\midrule
+Growth rule at 2.5 (baseline) & all & none (reference) & not recorded & reference \\
+Short, first count & 8 calibration meshes, 32 paths & 35 \% & about 5 \% & closed unbuilt \\
+Short, recount & 8 meshes & 46.6 \% & 6.9 \% & count only \\
+Drift, 400 frames & 12 meshes, 8 paths & 76.9 \% & 23.2 \% & owner picked this case to build later \\
+Growing, 400 frames & 12 meshes, 8 paths & 68.0 \% & 5.9 \% & count only \\
+\bottomrule\end{tabularx}
+\end{table}
+
+The first count's rebuilt-node share is per mesh 0, 0, 0, 34, 36, 39, 48 and 60 \%. In the first count, at no more rebuilt nodes the perfect picker improves the tree by 0.18 \% (median, largest 2.1 \%). The idea's own inference cost is not recorded, because no network was built. Idea 184's per-node network took 0.46 \textmu s per frame, about 3 \% of an update.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item A count, not a build. Nothing is trained, timed or graduated, and no network was tried.
+  \item The update time figures are bounds from winner 205's time split (and idea 214's for the long motions), not measurements.
+  \item The first count used a ratio grid with no point between 2.0 and 3.0, so three meshes read 0 \% for that reason. The recount filled the grid to 15 points.
+  \item The oracle is a best possible picker, so a trained picker would do less.
+  \item Hidden parts: \notrecorded. The idea does not claim any pixel result.
+\end{itemize}
+
+\subsection*{Cost}
+The first count ran in 163 seconds. The recount's run times are 373 seconds (short), 1156 seconds (drift) and 1222 seconds (growing). Inference on the CPU and on the GPU is \notrecorded, because no network was built.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 203: gate note, first count and recount numbers, the owner's pick}
+  \src{playground/203_graph_network_node_decisions/README.md}{the plan's condition, the count's setup, what is not measured (its status line is older than the catalog entry)}
+  \src{.ignore/implementation/plan_203_graph_network_node_decisions.md}{the design of the graph network and the condition before any build}
+  \src{playground/_output/203_graph_network_node_decisions/recount/full/recount.json}{medians per motion, bound on update time, run seconds, the 32 mesh runs}
+\end{itemize}

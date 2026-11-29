@@ -92,3 +92,7 @@ The radial basis pick is timed as one unit: the feature build from the raw direc
 ## What this does not say
 
 Nothing is measured yet. The flow has not been run; the tool has not been built; no pins are filled. The fit uses idea 188's dense views and counts. The fresh views are new directions in the same region, not an independent scene. Traversal is not timed here.
+
+## Added 2026-11-29 (documentation check)
+
+How to run: build idea 188's counting tool first (its `cpp\build_tool.bat`, output `build-variants\x188`), then this idea's tool (`cpp\build_tool.bat`, output `build-variants\x201`). `run_all.bat --quick` runs the three smallest meshes as a wiring check and ends INCOMPLETE (exit 3). `run_all.bat` with no flag runs the full flow.

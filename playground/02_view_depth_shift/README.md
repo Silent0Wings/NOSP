@@ -80,3 +80,9 @@ Data: 6000 views (1000 directions × 6 distance shells, 64×64 rays), camera-to-
 
 - 240 views: G1 FAIL. Mean headroom of the best camera-to-far station is −0.919 % (pooled −1.725 %); the narrow band's stored mean is −1.029 %. The axis oracle reaches +3.72 %, and the view-depth oracle beats it on only 5/240 views. 77.8 % of stations are one-sided.
 - The post-G1 stages run (`--only`). Many predictions land on one-sided stations and are scored as the SAH fallback (ratio exactly 1).
+
+## Added 2026-11-29 (documentation check)
+
+How to run: `run_all.bat` with no flag is the full run; `run_all.bat --quick` is the smoke run (wiring only, not a result).
+
+Not verified: the 2026-11-05 run stopped at G1, so the training, prediction, evaluation and baseline stages were never run at full scale. The quick run ran the post-G1 stages only as a smoke test. The integrity check (2026-11-09) flagged one grandfathered rule-9 hit.

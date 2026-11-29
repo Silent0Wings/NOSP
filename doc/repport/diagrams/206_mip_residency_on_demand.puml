@@ -1,0 +1,56 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 206: Texture Level Prefetch, Network Run Only After Camera Motion (the count)
+
+package "Stage 1: source and labels" {
+    rectangle "<b>Source</b>\npins checked\nidea 192 stored networks, idea 195 hysteresis P, idea 196 times\nnew path seeds: 20280600 plus mesh index" as src
+    rectangle "<b>Labels</b>\n27 meshes, 3 texture seeds, 3 model seeds\ncoarse paths and slow paths (each step cut into 8 views)\ntuning walk: idea 195's walk" as labels
+}
+
+package "Stage 2: tune and count" {
+    rectangle "<b>Tune</b>\ngrid of trigger settings on the tuning walks only\ntheta 20 to 90 deg, distance 10 to 100 %\n(slow: theta 1 to 16 deg, distance 0.5 to 4 %)" as tune
+    rectangle "<b>Count</b>\nfeedback, every-view network, hysteresis arms\non-demand arms (network only when camera moved)\nbytes, stalls, decision cost, coverage check" as cnt
+}
+
+package "Stage 3: summary" {
+    rectangle "<b>Costs</b>\ndecision cost from idea 196's recorded times\nnetwork 6.5 / 14.7 / 30.6 us per view\nhysteresis step not timed: lower bounds" as costs
+    rectangle "<b>GPU inference</b>\nscores on the GPU, timed, reported only" as gpu
+}
+
+rectangle "<b>Gate</b>\nvalidity only: pins match, no unneeded view has a changed plan\nPASS means the count is valid, never a win" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: PASS (51 of 51 units), not ahead of feedback</b>\ncoarse new paths, upload bytes as a share of feedback (T100k / T250k / T500k)\nnetwork every view: 2.55 / 3.53 / 2.79\nhysteresis P4: 1.24 / 1.47 / 1.56\non-demand with P4 (runs on 26 to 47 % of views): 1.17 / 1.52 / 1.50\nthe rule needs below 1 on all three\nclosed as a count, no timed build" as verdict #FEF3C7
+
+src --> labels
+labels --> tune
+tune --> cnt
+cnt --> costs
+cnt --> gpu
+costs --> gate
+gpu ..> gate
+gate --> verdict
+
+@enduml

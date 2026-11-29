@@ -1,0 +1,57 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 87: GPU Draw Time of Idea 79's Kept Meshes
+
+package "Stage 1: pins, build and inputs" {
+    rectangle "<b>Pins</b>\nsha256 of idea 79's compiled files\nand of the Python files used" as pins
+    rectangle "<b>Build</b>\nraylib tool, self check\nmissing toolchain ends the run" as build
+    rectangle "<b>Inputs</b>\nidea 89's 35 gated meshes\nnetwork masks for 3 seeds\nfar cap views, shells 2, 4, 8" as inputs
+}
+
+package "Stage 2: draw on the RTX 3080" {
+    rectangle "<b>Draws</b>\nfull mesh twice (full, full_b)\nexact back-face cut\none network cut per seed\nno two draws of one mesh back to back" as draw
+    rectangle "<b>iGPU draws</b>\nRadeon iGPU, reported only" as igpu #FEF3C7
+}
+
+package "Stages 3 and 4" {
+    rectangle "<b>Score</b>\nnetwork / back-face draw time per mesh\nworst of 3 seeds, CI over directions\nA/A control of two full-mesh uploads" as score
+    rectangle "<b>Gate</b>\nevery gated mesh, at least 5:\nratio vs back-face < 1, CI upper < 1\nA/A within 0.25 % of 1, half-width 0.5 % or less" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nkept triangles per arm, upload times\niGPU ratios\nnot a shader or fill-rate test" as report #FEF3C7
+
+rectangle "<b>Verdict: INCOMPLETE, recorded BLOCKED</b>\nA/A control failed on 33 of 35 meshes\nhalf-widths up to 5.6 % against 0.5 %\nrun also under foreign load\nthe 0.19 to 1.00 ratios are not a result" as verdict #FEF3C7
+
+pins --> build
+build --> inputs
+inputs --> draw
+draw --> score
+draw ..> igpu
+score --> gate
+score ..> report
+gate --> verdict
+
+@enduml

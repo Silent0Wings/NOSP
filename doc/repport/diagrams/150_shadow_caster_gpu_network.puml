@@ -1,0 +1,67 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 150: Shadow Caster Culling with a Live Network on the GPU (quick FAIL, no full run)
+
+package "Stage 1: source, tool and room" {
+    rectangle "<b>Source</b>\nidea 109's meshes, groups, held-out light poses\n9 merged meshes, pins checked" as source
+    rectangle "<b>Tool</b>\nshader equals the CPU reference to 4.5e-7\n--self-check and --gpu-self-check" as tool
+    rectangle "<b>Room (pre-check)</b>\nexact visible set (oracle) vs CPU frustum\nunder 2 % in a tier: INCOMPLETE" as room
+}
+
+package "Stage 2: poses, labels, training" {
+    rectangle "<b>Poses and labels</b>\n4096 training light poses per mesh\nlabels: which groups own a shadow texel" as labels
+    rectangle "<b>Train on the GPU</b>\nnetwork 5-128-128, one output per group\nweights kept in a GPU buffer" as train
+}
+
+package "Stage 3: masks and draw" {
+    rectangle "<b>Masks</b>\nkeep probability per group on the GPU\ntau, constant keep list, holes" as masks
+    rectangle "<b>Draw (timed)</b>\nper frame: one compute pass per network layer (3),\none cull pass (keep AND light frustum), indirect multi-draw\nCPU arms: frustum (box tests), frustum_gpu" as draw
+}
+
+package "Stage 4: score and summary" {
+    rectangle "<b>Score</b>\npooled A/A control, worst-seed ratios, CI\nper-decision p50 / p95 / p99" as score
+    rectangle "<b>Summary</b>\ngate decision, gate_summary.md" as summary
+}
+
+rectangle "<b>Reported, not gated</b>\nholes on held-out poses, kept shares\noracle, network size ladder, frame cost split" as report #FEF3C7
+
+rectangle "<b>Gate (proposed 2026-11-18, owner to confirm)</b>\nper tier: median ratio vs CPU frustum < 1, CI upper < 1\nmedian ratio vs GPU frustum < 1, CI upper < 1\nconstant keep list at least as fast: PASS is unearned" as gate #DCFCE7
+
+rectangle "<b>Verdict: no full run</b>\nquick smoke run only: FAIL (wiring check, never a verdict)\nre-run on T100k_1: live GPU network 3.7 times slower\nthan the GPU frustum test, 7.1 times slower than the CPU one" as verdict #FEE2E2
+
+source --> tool
+tool --> room
+room --> labels
+labels --> train
+train --> masks
+masks --> draw
+draw --> score
+score --> summary
+draw ..> report
+summary --> gate
+gate ..> verdict
+
+@enduml

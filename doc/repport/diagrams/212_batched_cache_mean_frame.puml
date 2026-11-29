@@ -1,0 +1,58 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 212: Batched Shared Cache, Gated on Mean Frame Time
+
+package "Stage 1: source and scenes" {
+    rectangle "<b>Source</b>\npins of the tool and of idea 209's inputs (empty: INCOMPLETE)\nidea 209's run-2 scenes and networks, read only" as source
+    rectangle "<b>Scenes</b>\n27 new camera paths per scene (nine kinds of idea 166)\nseed offsets 8090, 9090, 10090\nrefused if a seed equals idea 209's" as scenes
+}
+
+package "Stage 2: tool and parity" {
+    rectangle "<b>Tool</b>\nnosp_x212_many_copies at its pin\nbatch_selfcheck and shared_selfcheck: failures = 0" as tool
+    rectangle "<b>Parity</b>\nshared and batch plans against the Python replay\nbatch is the same sequence as shared\nholes measured on warm caches (reported)" as parity
+}
+
+package "Stage 3: timing" {
+    rectangle "<b>Timing</b>\nTurbo before and after\nbatch arm, shared (209), live (faster of two),\ntables of idea 168; GPU inference only\nA/A control within 1.5 %" as timing
+}
+
+package "Stages 4 and 5: score and gate" {
+    rectangle "<b>Gate (fixed before the run)</b>\nmean frame time at 160 and 640 copies\nvs shared, vs live, vs tables: median and upper end < 1\nworst path vs live < 1, worst of 3 seeds" as gate #DCFCE7
+}
+
+rectangle "<b>Recorded verdict: PASS 2 of 2 sizes (winner)</b>\nfull run 2026-11-26, 27 new camera paths per scene\nmean frame time, worst of 3 seeds, at 160 and 640 copies:\nagainst idea 209's cache 0.31 and 0.33 (upper ends 0.49)\nagainst live culling 0.40 and 0.33 (upper 0.42, 0.35)\nagainst winner 168's tables 0.54 and 0.45 (upper 0.56, 0.48)" as verdict #DCFCE7
+
+rectangle "<b>Context</b>\nidea 211 is the batch arm on median frames (a tie with idea 209 there)\nthis variant keeps the method and changes only the gate" as report #FEF3C7
+
+source --> scenes
+scenes --> tool
+tool --> parity
+parity --> timing
+timing --> gate
+gate --> verdict
+verdict ..> report
+
+@enduml

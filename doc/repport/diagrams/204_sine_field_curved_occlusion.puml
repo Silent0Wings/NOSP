@@ -1,0 +1,52 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 204: Sine-Activated Field for the Curved Occlusion Surface (the count)
+
+package "Stage 1: source and train" {
+    rectangle "<b>Source</b>\nwinner 183's full record (views, labels, atlas)\nsha256 pins, idea 179 modules called unchanged\n5 statues from gate.yaml" as src
+    rectangle "<b>Train (CUDA only)</b>\nfield: a * eta + b0 - o(cell, camera)\nSIREN network o, 9 candidates per statue\nselected on inner validation views only\nseeds 1337, 2024, 7; max 400 epochs" as train
+}
+
+package "Stage 2: score and inference" {
+    rectangle "<b>Score</b>\nthreshold matched on validation views\nread on held views (worst of 3 seeds)\nreproduction: atlas arm equals 183's record" as score
+    rectangle "<b>Inference</b>\nGPU device pass, one camera, batch 1 (gated)\nCPU whole calls (reported only)\nhost preparation timed separately" as inf
+}
+
+rectangle "<b>Arms</b>\nwinner 183 atlas, at its own threshold\nsine field, matched on validation views\n(matched on held views: description only)" as arms #FEF3C7
+
+rectangle "<b>Gate (count rule)</b>\nat least 4 of 5 statues, both must hold:\nskips at least 5 points more triangles than the atlas\nGPU pass at most 2 times the atlas" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: COUNT, GO on 4 of 5 statues (never a winner)</b>\nskipped triangles over the atlas: 9.3, 8.6, 15.2, 11.4, 11.0 points\nhappy_buddha fails cost: GPU pass 3.62 times the atlas\nheld-view wrong pixels worse than the atlas (median 0.1 to 0.3 % against 0.0 to 0.1 %)\nGPU times erratic: cost ratios not trusted\nnot verified: no frame timed" as verdict #FEF3C7
+
+src --> train
+train --> score
+score --> inf
+arms .. score
+score --> gate
+inf --> gate
+gate --> verdict
+
+@enduml

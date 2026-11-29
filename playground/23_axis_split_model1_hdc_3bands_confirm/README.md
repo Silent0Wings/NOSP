@@ -48,3 +48,9 @@ From the review of the ideas whose full run passed (`.ignore/review/passing_idea
 - Confirmation on 8 more fresh seeds: idea 63.
 
 **Outcome (2026-11-07):** confirmation idea 63 (8 fresh seeds, same gate) **FAILED 6/8**. This PASS does not reproduce on fresh seeds.
+
+## Added 2026-11-29 (documentation check)
+
+How to run: `run_all.bat` (full) and `run_all.bat --quick` (bunny smoke run, never a result).
+
+Not verified: the fresh-seed run is recorded only as FAILED 6/8 (2026-11-07), without per-seed values. The review section says per-seed cap results shift with floating-point rounding.

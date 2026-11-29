@@ -1,0 +1,53 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 191: Winner 81 Timed Again in Turbo
+
+package "Stage 1: guard and inputs" {
+    rectangle "<b>Guard</b>\npower plan must read Turbo before the run\nread again after the timing" as guard
+    rectangle "<b>Inputs</b>\n81's frozen picks and arms, checked against its manifest\ntool binary: sha256 equal to 81's verdict\n26 poses files pinned by sha256" as inputs
+}
+
+package "Stage 2: timing" {
+    rectangle "<b>Timing commands</b>\n26 commands rebuilt from 81's code\neach checked against the frozen timing.csv\n216 held-out views, 64 rays, warm-up 20, 50 rounds" as timing
+}
+
+package "Stages 3 and 4" {
+    rectangle "<b>Parity</b>\ncounted columns equal the record exactly\nno training, no picks stage run again" as parity
+    rectangle "<b>Gate (81's, unchanged)</b>\nevery one of 26 meshes:\npick / default SAH ratio < 1\n95 % upper end < 1\nA/A: within 0.25 %, half-width at most 0.5 %" as gate #DCFCE7
+}
+
+rectangle "<b>Recorded verdict: PASS 26 of 26</b>\nfull run 2026-11-25, about 20 minutes, Turbo\nworst CI upper end 0.9905, A/A within 0.23 %\npick 1.4 to 87.4 % faster than default SAH\nwinner 81 holds in Turbo (a confirmation)" as verdict #FEF3C7
+
+rectangle "<b>Not in the gate</b>\n81 recorded no hash of its poses files\nintegrity review flag: 216 views < 256\n(accepted by the owner at graduation)" as notes #FEF3C7
+
+guard --> inputs
+inputs --> timing
+timing --> parity
+parity --> gate
+gate --> verdict
+verdict ..> notes
+
+@enduml

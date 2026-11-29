@@ -62,3 +62,7 @@ There is no native timing stage and no C++ tool. Pick times are in idea 207, and
 ## Stages
 
 pins, fresh_cap, extra, small, train, score, summary.
+
+## Added 2026-11-29 (documentation check)
+
+How to run: `run_all.bat --quick` runs the three smallest meshes as a wiring check and ends INCOMPLETE (exit 3). `run_all.bat` with no flag runs the full flow. The flow needs idea 188's counting tool (`build-variants\x188`, built by folder 188's `cpp\build_tool.bat`), and the forest is fitted by `scripts/fit_trees.py` in `tools\tabular\.venv`.

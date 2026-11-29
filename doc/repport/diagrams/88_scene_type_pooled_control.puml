@@ -1,0 +1,53 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 88: Idea 85's Question With One A/A Control per Scene Type
+
+package "Stage 1: copy the record" {
+    rectangle "<b>Meshes and picks</b>\nidea 85's 48 meshes, costs and picks\ncopied after sha256 check, not re-measured" as copy
+    rectangle "<b>Timing</b>\nidea 80's tool and idea 81's stages, own order seed\nevery arm on its own tree copy" as timing
+}
+
+package "Stage 2: control" {
+    rectangle "<b>Pooled A/A control</b>\nper type: median of its 8 meshes' A/A ratios\nwithin 0.25 % of 1, CI half-width at most 0.5 %\nall six types must pass, else INCOMPLETE" as aa #FEF3C7
+}
+
+package "Stages 3 and 4" {
+    rectangle "<b>Score</b>\nper-mesh figures kept and reported\nno per-mesh stop" as score
+    rectangle "<b>Gate per category</b>\nmedian pick / SAH over the type's meshes\ndivided by the single-object median\nCI upper < 1" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nidea 75's pick vs SAH on each type\nlisted per mesh" as report #FEF3C7
+
+rectangle "<b>Verdict: FAIL 0/3</b>\npooled control passed on all six types\narchitecture 0.952 (CI upper 1.002)\nclutter 1.012 (CI upper 1.034)\ninterior 0.981 (CI upper 1.008)\npick beats SAH on every type: 0.926 to 0.985" as verdict #FEE2E2
+
+copy --> timing
+timing --> aa
+aa --> score
+score --> gate
+score ..> report
+gate --> verdict
+
+@enduml

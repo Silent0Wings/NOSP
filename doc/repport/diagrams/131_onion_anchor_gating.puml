@@ -1,0 +1,55 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 131: Onion Anchors That Serve Stored Answers Inside Measured Envelopes
+
+package "Stage 1: build (untimed, GPU)" {
+    rectangle "<b>source and anchors</b>\nthree host networks: idea 56, 100 (via 136), 106\n192 anchors: 6 shells x 32 directions per mesh" as anchors
+    rectangle "<b>envelopes</b>\n40 probe rays per bin, 16 azimuth bins\nradius and view marches, conformal lower bound" as env
+    rectangle "<b>reference and guard</b>\nevery-frame answers on held-out paths\ndegenerate-layer guard on calibration paths" as ref
+}
+
+package "Stage 2: timing (live, GPU compute tool)" {
+    rectangle "<b>Per frame, onion arm</b>\nanchor lookup and envelope test on every frame\nhit: stored answer served, no inference\nmiss: network runs, next anchor prefetched" as onion
+    rectangle "<b>Arms timed beside it</b>\nevery, every_b, anchors_iso, nearest, fixed8\nwindow overhead subtracted, 8 decisions per window" as arms
+}
+
+package "Stage 3: score and summary" {
+    rectangle "<b>score</b>\npooled ratio per network, worst seed\n95 % bootstrap CI over whole paths\nfidelity: served answer equals every-frame answer\nA/A control: two every-frame arms" as score
+    rectangle "<b>Gate, every network (3 units)</b>\nmedian ratio vs every-frame below 0.5\nCI upper below 0.5\nfidelity share at least 0.97" as gate #DCFCE7
+}
+
+rectangle "<b>Verdict: none (not run)</b>\nquick smoke run only, INCOMPLETE (wiring check, never a verdict)\nquick-run cache hit rates 41 %, 4 %, 0 %; about 50 % needed on all three\nAT REST 2026-11-18 (owner)" as verdict #FEE2E2
+
+anchors --> env
+env --> ref
+ref --> onion
+ref --> arms
+onion --> score
+arms --> score
+score --> gate
+gate --> verdict
+
+@enduml

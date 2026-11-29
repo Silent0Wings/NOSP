@@ -76,3 +76,7 @@ pins, fresh_cap, train, small, export, latency, score, summary. There is no GPU 
 ## What this does not say
 
 Nothing has been run. The tool is not built, the pins are empty, and the timing numbers do not exist yet. The stage time estimates are planned figures, not measurements.
+
+## Added 2026-11-29 (documentation check)
+
+How to run: build idea 188's counting tool (its `cpp\build_tool.bat`, output `build-variants\x188`) and this idea's tool (`cpp\build_tool.bat`, output `build-variants\x207`) first. `run_all.bat --quick` runs the three smallest meshes as a wiring check and ends INCOMPLETE (exit 3). `run_all.bat` with no flag runs the full flow. The trees are fitted by `scripts/fit_trees.py` in `tools\tabular\.venv`.

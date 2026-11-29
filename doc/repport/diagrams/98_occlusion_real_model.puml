@@ -1,0 +1,55 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 98: The Occlusion Mesh on One Real Model
+
+package "Stage 1: model and recipe" {
+    rectangle "<b>Model</b>\none Objaverse 1.0 scan, CC-BY\n290476 triangles, closed share 1.0\nchosen by seed 20261249, sha256 in configs" as model
+    rectangle "<b>Recipe</b>\nidea 95's recipe: datagen, labels,\ntraining and masks, 3 seeds\nidea 85 and idea 79 stages" as recipe
+}
+
+package "Stage 2: draw" {
+    rectangle "<b>Draw</b>\nidea 92's tool on the RTX 3080\nN = 512 draws per timer query\ntwo draws of one mesh never back to back" as draw
+    rectangle "<b>Arms and baselines</b>\nnetwork kept mesh (idea 89)\nexact back-face kept mesh (baseline)\nfull mesh, and A/A of two uploads" as arms
+}
+
+package "Stages 3 and 4" {
+    rectangle "<b>Score</b>\nworst of 3 seeds, summed over the far cap views\nwhole-direction CI (10000 resamples)\npooled A/A control, same statistic" as score
+    rectangle "<b>Gate</b>\nnetwork / back-face < 1\nCI upper < 1\nA/A half-width at most 0.5 %\nratio within 0.25 % of 1" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nnetwork / full 0.936 to 0.942\nidea 89's worst-view hole share 1.7 %" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: PASS</b>\nfull run 2026-11-13, hardware record VALID\ndeciding number: worst-seed network /\nexact back-face GPU time 0.9595\n(CI 0.9569 to 0.9621), A/A 1.0002" as verdict #DCFCE7
+
+model --> recipe
+recipe --> draw
+draw --> arms
+arms --> score
+score --> gate
+gate --> verdict
+score ..> report
+
+@enduml

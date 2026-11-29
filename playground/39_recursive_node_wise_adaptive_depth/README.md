@@ -109,3 +109,7 @@ Tests: `ctest --test-dir build -L x39` runs the C++ suite and `tests/` (pytest).
 ## Results
 
 Full run, 2026-11-05: **FAIL, exit 4, stopped at the pre-check.** The oracle stop policy gained 0.382 % at a node cap of 7 and 0.566 % at a node cap of 15, against the 2 % needed at cap 15. The verdict is `playground/_output/39_recursive_node_wise_adaptive_depth/full/verdict.json`. No `reports/` summary exists, because the flow stopped before the summary stage.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: the adaptive vs fixed-depth gate was not measured, because the pre-check stopped the flow. No model was trained. The owner note says the pre-check could not pass as built, and no new run is made.

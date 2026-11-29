@@ -1,0 +1,55 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 96: Size Tiers With All Nine Merged Meshes
+
+package "Stage 1: source and inputs" {
+    rectangle "<b>Source</b>\nidea 95's finished run read, not re-run\n9 merged meshes, 27 trained masks (9 x 3 seeds)\nall pinned in configs/all_meshes.json" as source
+    rectangle "<b>Inputs</b>\nidea 95's inputs stage, without the demotion\nevery merged mesh with closed share at least 50 %\nhole shares reported only" as inputs
+}
+
+package "Stage 2: tool and draw" {
+    rectangle "<b>Draw tool</b>\nidea 92's tool at its pin, --self-check\nRTX 3080 named in the header" as drawtool
+    rectangle "<b>Draw and check</b>\nN = 512 draws per timer query\nnetwork kept mesh and exact back-face arm\nidea 95's order seed 20261246, 6 GB VRAM check" as draw
+}
+
+package "Stages 3 and 4" {
+    rectangle "<b>Score</b>\nper tier: worst-seed net / back-face GPU time\nmedian over the tier's 3 meshes\njoint whole-direction CI, pooled A/A per tier" as score
+    rectangle "<b>Gate</b>\nper tier: median < 1, CI upper < 1\nA/A half-width at most 0.5 %\nratio within 0.25 % of 1" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nidea 89's worst-view hole shares of the network arm\n1.0 % to 3.1 %\nidea 93's per-mesh figures" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: PASS</b>\nfull run 2026-11-13, hardware record VALID\ndeciding number: pooled network / back-face\n0.479 (CI upper 0.486) at T100k\n0.690 (0.700) at T250k, 0.664 (0.670) at T500k\npooled A/A half-width at most 0.06 %" as verdict #DCFCE7
+
+source --> inputs
+inputs --> drawtool
+drawtool --> draw
+draw --> score
+score --> gate
+gate --> verdict
+score ..> report
+
+@enduml

@@ -4,10 +4,32 @@
 The sphere of view directions is cut into n regions (6, 14, 26 or 62). For each region one tree is built ahead of time, from the triangles a camera in that region can see.
 At run time the tree of the nearest region is picked, and camera rays are traced through it. Winner 75 is different: its trees differ only in the root plane and keep every triangle.
 
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (s) {view directions\\(sphere cut into n regions)};
+  \node[nosp/box, right=of s] (t) {one tree per region,\\only the triangles seen from it};
+  \node[nosp/box, right=of t] (p) {run time: the tree of the\\nearest region};
+  \node[nosp/cpu, right=of p] (r) {camera rays traced\\(counted tests, not time)};
+  \draw[nosp/arrow] (s) -- (t); \draw[nosp/arrow] (t) -- (p); \draw[nosp/arrow] (p) -- (r);
+\end{tikzpicture}
+\caption{181 at run time: the tree of the nearest region is picked and camera rays are traced through it. Only step 1 was built, and its tests were counted on the CPU.}
+\end{figure}
+
 \subsection*{What was done}
 Only step 1 was built. It counts box tests and triangle tests on the CPU, for 256 held-out views per mesh. Counted tests are not time.
 The GPU arm was not built. Nothing was timed and there is no verdict.
 The plan's early stop was set at a counted gain of 5 \%. It fired on both small meshes, and the owner then ran an extra check on the large dragon.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {counted gain at 26 regions\\(bunny and dragon\_res4)};
+  \node[nosp/gate, right=of a] (g) {under 5 \%\\on both?};
+  \node[nosp/box, right=of g] (s) {early stop: work ends,\\owner rests the idea (item 262)};
+  \draw[nosp/arrow] (a) -- (g); \draw[nosp/arrow] (g) -- node[font=\scriptsize, above] {yes} (s);
+\end{tikzpicture}
+\caption{181 early stop: step 1 stops when the counted gain at 26 regions is under 5 \% on both small meshes. This is a stop, not a verdict.}
+\end{figure}
 
 \subsection*{Result}
 The gain is the drop in counted tests against the better whole-mesh tree, at 26 regions (+ means fewer tests).

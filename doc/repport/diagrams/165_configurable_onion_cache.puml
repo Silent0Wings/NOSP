@@ -1,0 +1,60 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 165: Configurable Onion Cache (winner 160's onion, tuned)
+
+package "Stage 1: build and pins" {
+    rectangle "<b>Tool</b>\nidea 149 source, onion path added\n--anchors K, --zone-deg, --search linear or bucket\n--protocol view or tour\nbuilt into build-variants/x165, pinned" as tool
+    rectangle "<b>Host rule</b>\nonion_rule.py mirrors the tool\ntool_replay.py checks network runs per view\nfloat32 edge cases reported as differences" as rule
+}
+
+package "Stage 2: split and tune" {
+    rectangle "<b>Held-out views</b>\nidea 149's held rows, 108 per mesh\n9 meshes in 3 size tiers (T100k, T250k, T500k)" as held
+    rectangle "<b>Tuning views</b>\n24 random directions, at least 5 degrees\nfrom every held-out view\nsettings frozen before any timing" as tune
+}
+
+package "Stage 3: timing, every cost counted" {
+    rectangle "<b>Arms</b>\ntuned onion (per-view protocol)\nwinner 160 setting V2, same tool\nwhole-mesh draw\ntour protocol reported beside" as arms
+    rectangle "<b>Controls</b>\nworst of 3 seeds per mesh\nA/A control within 0.25 % of 1\nRTX 3080 renderer required" as aa
+}
+
+package "Stage 4: score and gate" {
+    rectangle "<b>Gate per tier (declared)</b>\nmedian vs V2 below 1, CI upper below 1\nmedian vs whole-mesh draw below 1, CI upper below 1\nall 3 tiers must pass" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nwrongly reused parts (holes), tour protocol,\nspikes, the two-layer arm (not scored)" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: PASS, 3 of 3 tiers (full run 2026-11-19)</b>\nHardware record INVALID: foreign load 8.5 % at sample 26, limit 8 %\nDeciding numbers, worst tier, per-view protocol:\nmedian vs V2 0.8790 (T500k), median vs whole 0.5973 (T250k)" as verdict #DCFCE7
+
+rule ..> tool
+tool --> held
+held --> tune
+tune --> arms
+arms --> aa
+aa --> gate
+gate --> verdict
+gate ..> report
+
+@enduml

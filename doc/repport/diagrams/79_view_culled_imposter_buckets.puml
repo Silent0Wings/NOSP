@@ -1,0 +1,64 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 79: View-Culled Imposter Buckets
+
+package "Stage 1: pins and prepare" {
+    rectangle "<b>Pins</b>\nsha256 of the imported files of ideas 73, 75, 78" as pins
+    rectangle "<b>Prepare</b>\nclosed share per mesh\n50 % closed or more is gated, else beside" as prep
+}
+
+package "Stage 2: buckets and labels" {
+    rectangle "<b>Buckets</b>\n32 directions x shells 2, 4, 8 = 96 balls per mesh\none full-mesh fallback tree" as buckets
+    rectangle "<b>Groups and veto</b>\ntriangles binned by normal, cut in Morton runs of 64\nonly closed, outward-facing parts may be removed" as groups
+    rectangle "<b>Labels</b>\n64 poses per ball, 64 x 64 rays each\nmeasured share of hit rays per group" as labels
+}
+
+package "Stage 3: network and trees" {
+    rectangle "<b>Network</b>\none small model per mesh, 3 seeds\nten view-relative inputs" as net
+    rectangle "<b>Trees</b>\nBuildCountedBvhIndex over the kept triangles" as trees
+}
+
+package "Stage 4: score and gate" {
+    rectangle "<b>Score</b>\ncounted cost, Ct 1.0 and Ci 1.2\nholes counted ray by ray" as score
+    rectangle "<b>Gate</b>\nevery gated mesh, at least 5, worst of 3 seeds:\nratio vs SAH < 1, CI upper < 1,\nbeats bvh-index, best fixed plane, back-face arm,\nholes at most 10 %" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nnear shells use the fallback tree\nrun time and tree memory not charged" as report #FEF3C7
+
+rectangle "<b>Verdict: INCOMPLETE, closed 2026-11-18</b>\nfull run 2026-11-11 stopped at prepare:\n3 of idea 72's 9 meshes are closed enough, floor 5\nsuperseded by idea 89 (FAIL 24/35)" as verdict #FEE2E2
+
+pins --> prep
+prep --> buckets
+buckets --> groups
+groups --> labels
+labels --> net
+net --> trees
+trees --> score
+score --> gate
+score ..> report
+gate --> verdict
+
+@enduml

@@ -1,0 +1,57 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 100: Camera-Driven Node Pruning Over a Tree
+
+package "Stage 1: source, tool and tree" {
+    rectangle "<b>Source</b>\nidea 96's and idea 95's finished runs\nread, not re-run; pinned in configs/node_pruning.json" as source
+    rectangle "<b>Tool and tree</b>\ntool --self-check (x100 build)\nbinary tree over idea 79's group centroids\nmedian split, built once per mesh" as tree
+}
+
+package "Stage 2: labels, train and masks" {
+    rectangle "<b>Labels</b>\nvisible groups per training pose\nrays per pose, held-out views (holes only)" as labels
+    rectangle "<b>Train</b>\nMLP: 5 inputs, widths 256 x 3, one logit per node\nseeds 1337, 2024, 7; tau drops at most 0.1 %\nof visible groups on the held-out tenth" as train
+    rectangle "<b>Masks</b>\nper held-out far cap view: timed ONNX inference\n(reported), tree walk, removal rows" as masks
+}
+
+package "Stages 3 and 4" {
+    rectangle "<b>Draw</b>\nidea 92's draw with two arms: the network's kept\nnodes, then back-face at the camera point;\nbaseline: back-face at the camera point alone" as draw
+    rectangle "<b>Score and gate</b>\nper tier: worst-seed network / back-face\nmedian over 3 meshes < 1, CI upper < 1\nA/A half-width at most 0.5 %" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\ninference 80 to 370 microseconds per view (CPU)\nthe walk tests 60 to 90 % of the nodes\nholes 0.07 % to 0.5 % of the visible groups" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: PASS, 3 of 3 tiers</b>\nfull run 2026-11-13\ndeciding number: network / back-face at the\ncamera point 0.9686 (CI upper 0.9720) at T100k\n0.9004 (0.9034) at T250k, 0.8195 (0.8301) at T500k" as verdict #DCFCE7
+
+source --> tree
+tree --> labels
+labels --> train
+train --> masks
+masks --> draw
+draw --> gate
+gate --> verdict
+masks ..> report
+
+@enduml

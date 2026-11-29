@@ -1,0 +1,58 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 169: Scene Shadow Tables (one fixed far sun, per-object caster tables)
+
+package "Stage 1: source and sun tables" {
+    rectangle "<b>Source</b>\nscene of idea 166: 10, 40 or 160 objects\nnine meshes, one fixed sun\n29 pins in the config" as source
+    rectangle "<b>Sun tables</b>\nnine tables filled once on the GPU\n16 x 16 octahedral cells per mesh\nuntimed, pinned by sha256" as tables
+}
+
+package "Stage 2: tool checks" {
+    rectangle "<b>Tool</b>\nmixed-mesh check: 0 differing\nshadow map drawn forward and reversed: identical\nshadow map: 0 differing texels for the full arms" as tool
+}
+
+package "Stage 3: timing, shadow pass only" {
+    rectangle "<b>Arms</b>\nt_sun: the stored row's casters (gated)\nshadow_all: every caster drawn whole\ngrp_frustum_tuned: idea 162's tuned test\ngrp_frustum_tuned_b is the A/A twin" as arms
+    rectangle "<b>Controls</b>\nworst of three suns (seeds 1337, 2024, 7)\nA/A within 0.25 % of 1, half-width at most 0.5 %\nRTX 3080 renderer required" as aa
+}
+
+package "Stage 4: score and gate" {
+    rectangle "<b>Gate per scene size (declared)</b>\nS10, S40 and S160, fixed sun\nt_sun below grp_frustum_tuned AND below shadow_all\nmedian and CI upper below 1, all 3 sizes must pass" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nwrongly dropped casters and differing texels\nmoving sun at 0.1 and 1.0 degrees per frame" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: PASS, 3 of 3 sizes (full run 2026-11-20)</b>\nWorst size, fixed sun: median vs shadow_all 0.7339 (S160),\nmedian vs grp_frustum_tuned 0.5802 (S40)\nS10: 0.7148 and 0.5667; hardware record VALID" as verdict #DCFCE7
+
+source --> tables
+tables --> tool
+tool --> arms
+arms --> aa
+aa --> gate
+gate --> verdict
+gate ..> report
+
+@enduml

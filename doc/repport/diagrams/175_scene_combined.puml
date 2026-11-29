@@ -1,0 +1,56 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 175: Scene Combined (scene winners 169, 171 and 168 in one shaded frame)
+
+package "Stage 1: source and pins" {
+    rectangle "<b>Source</b>\nscene of idea 166: 10, 40 or 160 objects\nfixed sun, nine meshes\n128 pins in the config" as source
+}
+
+package "Stage 2: tool checks" {
+    rectangle "<b>Frame checks (untimed)</b>\nevery arm's camera list and caster list: 0 differing\ncaster list independent of the camera: 0 differing\n1,356 off-screen casters still drawn into the sun map\nshading check: 0 differing pixels against the frustum arm" as checks
+}
+
+package "Stage 3: timing, every cost inside" {
+    rectangle "<b>Frame</b>\nshadow pass with the caster table (winner 169)\ncamera pass with the cache (171) or table (168)\nsamples the shadow map, so the frame is shaded" as frame
+    rectangle "<b>Arms</b>\ncomb_a: winner 171 cache with 169\ncomb_b: winner 168 table with 169\nplain: per-object frustum and all casters\nall_all: draw everything in both passes\nsingle winners reported beside" as arms
+}
+
+package "Stage 4: score and gate" {
+    rectangle "<b>Gate per combined arm (declared)</b>\nat S10, S40 and S160, walk-through mix, fixed sun\nwhole frame below plain AND below all_all\nmedian and CI upper below 1, worst of 3 seeds" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nwrongly hidden parts and pixels, dropped casters\nshadow bias is constant and untuned (limit)" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: PASS, 2 of 2 arms (full run 2026-11-20)</b>\ncomb_a: median vs plain 0.6998 (upper 0.7261),\nvs all_all 0.6065 (upper 0.6249)\ncomb_b: median vs plain 0.7629, vs all_all 0.6516\nhardware record VALID" as verdict #DCFCE7
+
+source --> checks
+checks --> frame
+frame --> arms
+arms --> gate
+gate --> verdict
+gate ..> report
+
+@enduml

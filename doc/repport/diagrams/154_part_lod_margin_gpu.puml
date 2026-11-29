@@ -1,0 +1,65 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 154: Part Level of Detail with Margin Labels and a GPU Network (quick FAIL, no full run)
+
+package "Stage 1: source and tool" {
+    rectangle "<b>Source</b>\nidea 124's failure read, idea 96's and 95's runs\n9 merged meshes, idea 89's held-out cap views" as source
+    rectangle "<b>Tool</b>\n--self-check and GPU check\n2436 shader decisions equal the CPU reference" as tool
+}
+
+package "Stage 2: poses, labels, best case" {
+    rectangle "<b>Poses and labels</b>\n3.7 times the poses of idea 124\nmargin labels at 43-46 dB\nthe distance rule's labels" as labels
+    rectangle "<b>Best case first</b>\nfull, distance rule and best-case levels\nflow stops if the best case cannot win" as best
+}
+
+package "Stage 3: train, calibrate, draw" {
+    rectangle "<b>Train and calibrate</b>\nlevel network on the GPU\ntau, tau_drop, network-must-decide guard" as train
+    rectangle "<b>Draw (timed)</b>\nnetwork compute pass sets a level per group\nlevels written to indirect draw commands\ndistance rule on the same GPU path" as draw
+}
+
+package "Stage 4: score and summary" {
+    rectangle "<b>Score</b>\n40 dB floor, A/A control, pooled worst-seed ratios\nCI, time per decision, holes, PSNR" as score
+    rectangle "<b>Summary</b>\ngate_summary.md" as summary
+}
+
+rectangle "<b>Reported, not gated</b>\nholes and answer differences\nfull mesh and best case as reference" as report #FEF3C7
+
+rectangle "<b>Gate (proposed, owner to confirm)</b>\nper tier: network frame time / distance rule < 1, CI upper < 1\nnetwork below the whole mesh\n40 dB floor: a view under it counts at the whole mesh's time" as gate #DCFCE7
+
+rectangle "<b>Verdict: no full run</b>\nquick smoke run only: FAIL (wiring check, never a verdict)\nat rest: re-run on T100k_1, live network 7 times slower\nthan the distance rule (one decision 170 us)\nbest possible labels were 27 % faster: a table is idea 159" as verdict #FEE2E2
+
+source --> tool
+tool --> labels
+labels --> best
+best --> train
+train --> draw
+draw --> score
+score --> summary
+draw ..> report
+summary --> gate
+gate ..> verdict
+
+@enduml

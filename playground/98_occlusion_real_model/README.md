@@ -59,3 +59,9 @@ An Objaverse 1.0 scan, uid `1ff792eefa5a4658ade10af2a0ec07a5` ("Scan 2022-06-06T
 
     playground\98_occlusion_real_modelun_all.bat --quick
     playgroundun_measured.bat 98_occlusion_real_model
+
+## Added 2026-11-29 (documentation check)
+
+How to run (the Run lines above have broken command text, so the commands are repeated here): `playground\98_occlusion_real_model\run_all.bat --quick` is the smoke run, and `playground\run_measured.bat 98_occlusion_real_model` is the recorded run.
+
+Not verified: this is one model (uid 1ff792eefa5a4658ade10af2a0ec07a5), so the result does not show that other real models behave the same. The draw is on the RTX 3080 only.

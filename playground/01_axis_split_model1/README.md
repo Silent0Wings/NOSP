@@ -80,3 +80,7 @@ Exit code: **0 PASS / 4 FAIL / 1 ERROR** (see `../PLAYGROUND_RULES.md`). The
 Shared engine code (`tools/training/nosp_train/`, `dataset_preprocessor.py`,
 the C++ tools in `build/bin/`) is used in place, not copied: it is shared by
 every idea.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: the 2026-11-05 re-run is recorded only as FAIL 0/6 (`verdict.json`). The result table above is from the 2026-10-09 run, and this file does not restate the 2026-11-05 numbers. The integrity check (2026-11-09) flagged one grandfathered rule-9 hit in an imported tools module. The backlog items `m2-rerun-on-bunny` and `model1-multidistance-accuracy-collapse` are listed but not resolved here.

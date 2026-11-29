@@ -1,0 +1,60 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 121: One Mesh on the GPU with a Predicted 1/0 Mask per Spatial Cell
+
+package "Stage 1: source and tree" {
+    rectangle "<b>Source</b>\npins of ideas 96, 95 and 100\nidea 100's networks (idea 136's usable ones)" as source
+    rectangle "<b>Tool</b>\nnosp_x121 (placeholder name), built by build_tool.bat\n--self-check before any draw" as tool
+    rectangle "<b>Tree</b>\nbinary tree over idea 79's group centroids\nremovable flags per cell" as tree
+}
+
+package "Stage 2: mask and guards" {
+    rectangle "<b>Mask</b>\nidea 100's recorded tau, network walk per cap view\n1/0 per cell, non-removable cells always 1" as mask
+    rectangle "<b>Guards</b>\npooled hole share above 10 x idea 100's budget: BLOCKED\nmask same on every view, keeps or drops all: BLOCKED" as guards
+}
+
+package "Stage 3: draw and score" {
+    rectangle "<b>Draw</b>\narms full, full_b (A/A), mask_seedS,\ncopies_seedS, backface_point\n512 draws per timer query, RTX 3080" as draw
+    rectangle "<b>Score</b>\nworst of 3 seeds per mesh\nmedian over meshes, joint direction bootstrap CI" as score
+}
+
+rectangle "<b>Gate (declared by owner, tagged for owner)</b>\nevery tier, at least 3 meshes\nmedian ratio vs backface_point under 1\nCI upper under 1\nA/A half-width at most 0.5 %" as gate #DCFCE7
+
+rectangle "<b>Reported, not gated</b>\nmasked vs full mesh, memory vs 1.10 x mesh\ncopies, draw ranges, inference time, ablations" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: FAIL (0 of 3 tiers, 2026-11-17)</b>\nDeciding number: masked / backface_point\n1.0897 (CI upper 1.0946) at T100k,\n1.1764 (1.1880) at T250k, 1.1213 (1.1407) at T500k\nA/A passed (ratio 1.0000-1.0001)" as verdict #FEE2E2
+
+source --> tool
+tool --> tree
+tree --> mask
+mask --> guards
+guards --> draw
+draw --> score
+score --> gate
+score ..> report
+gate --> verdict
+
+@enduml

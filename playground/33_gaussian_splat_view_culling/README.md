@@ -166,3 +166,7 @@ reimplemented and tested there, not copied here.
 ## Status
 
 Full run (2026-11-06): **FAIL** at the deciding gate (`06_summary`, G2/G3). G1 headroom passed: both the scalar and the grid family removed at least 25% of the frustum-surviving splats and tile keys on average. Neither head met all five G2/G3 criteria (0/2 pass). See the card above for the gate, and `playground/_output/33_gaussian_splat_view_culling/full/reports/summary.md` for the numbers.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: the gate thresholds are marked PROPOSED in `configs/gate.json`. The README gives the full run's result (FAIL, 0/2 heads), but the five G2/G3 numbers are in the summary file and are not restated here.

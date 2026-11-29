@@ -1,0 +1,64 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 185: Splat Cutoff Retry at Matched Quality
+
+package "Stage 1: data and splits" {
+    rectangle "<b>Dataset</b>\nidea 33 splat_dataset.csv, read only\nsha256 checked against the pin" as data
+    rectangle "<b>Splits</b>\ndirection-grouped: test 309, calibration 309,\nselection 306, train 612 views" as splits
+}
+
+package "Stage 2: baselines and features" {
+    rectangle "<b>Features</b>\n30 inputs, same margin rule for every arm\npole caveat: not fully pole-safe" as feats
+    rectangle "<b>Baselines</b>\nconstant per shell, teleport, pose table\nsame margin procedure (level 0.995)" as base
+}
+
+package "Stage 3: train and calibrate (GPU, then CPU)" {
+    rectangle "<b>Train</b>\n5 tau x 3 seeds = 15 pinball fits on the GPU\nselection picks one fit\nrun 2: training cap raised to 5000 steps" as train
+    rectangle "<b>Calibrate and export</b>\nmargin from calibration residuals\nONNX on the CPU, parity 1e-5" as calib
+}
+
+package "Stage 4: evaluate (C++ renders)" {
+    rectangle "<b>Evaluator</b>\n309 test views, 256 by 256 pixels\nno cutoff, constant, teleport, table, network\ncounted tile keys, no time claim" as eval
+}
+
+rectangle "<b>Gate A (one network arm, any)</b>\n99 % of views at 40 dB or more, none below 35 dB\nat least 15 % keys removed against no cutoff\nat least 5 % fewer keys than each baseline" as gate #DCFCE7
+
+rectangle "<b>FAIL, LOSER</b> (0 of 2 network arms)\nrun 2: scalar removes 11.8 % of keys, grid 8.9 %\nboth 100 % of views at 40 dB (worst 42.5 dB)\n<b>Deciding number: 11.8 % removed against the 15 % bar</b>" as verdict #FEE2E2
+
+rectangle "<b>Reported, not gated</b>\npose table removes 13.4 % (worst view 40.4 dB)\nabout 1 % of views set the margin\nfeature build 1.2 ms, ONNX 18 us per pose on CPU" as report #FEF3C7
+
+data --> splits
+splits --> feats
+splits --> base
+feats --> train
+base --> calib
+train --> calib
+calib --> eval
+eval --> gate
+gate --> verdict
+eval ..> report
+
+@enduml

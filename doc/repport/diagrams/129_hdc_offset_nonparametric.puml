@@ -1,0 +1,57 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 129: Idea 21's Offset with a Train-Chosen Constant and Two Non-Parametric Arms
+
+package "Stage 1: data and split" {
+    rectangle "<b>Shared dataset cache</b>\nhdc mesh, idea 21's split per seed\neight seeds: 1337, 2024, 7, 11, 23, 42, 99, 314" as data
+}
+
+package "Stage 2: fit each arm on training views only" {
+    rectangle "<b>const_train (reported ablation)</b>\ncell finite on every training view\nmean of cost / sahCost picks the constant" as const
+    rectangle "<b>knn_offset (gated)</b>\nmean target of the k nearest training views\nk from 1 to 16, chosen on the validation fold" as knn
+    rectangle "<b>gbdt_offset (gated)</b>\nhand-written numpy booster\non the pose features" as gbdt
+}
+
+package "Stage 3: predict and evaluate" {
+    rectangle "<b>predict_arms and eval_arms</b>\nnosp_eval per arm, seed and split\nidea 21's ResMLP is read, never decides" as eval
+}
+
+package "Stage 4: gate" {
+    rectangle "<b>Gate, every gated arm</b>\ninterleaved split passes on all seeds\ncap holdout eta of the worst seed above 0.514\nat or below const_train: recorded unearned" as gate #DCFCE7
+}
+
+rectangle "<b>Verdict FAIL 0/2 (full run 2026-11-18, record VALID)</b>\nknn_offset cap eta 0.4148 (needs above 0.514)\ngbdt_offset cap eta nan, interleaved pass 0\nconst_train cap eta -0.4136\nAT REST 2026-11-18 (owner)" as verdict #FEE2E2
+
+data --> const
+data --> knn
+data --> gbdt
+const --> eval
+knn --> eval
+gbdt --> eval
+eval --> gate
+gate --> verdict
+
+@enduml

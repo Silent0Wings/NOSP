@@ -1,0 +1,55 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 176: Box Tests for Sun Shadow Rays in the Scene (Count Only)
+
+package "Stage 1: scenes and suns" {
+    rectangle "<b>Scenes</b>\nidea 166's S10, S40 and S160 layouts\nnine meshes of idea 95" as scenes
+    rectangle "<b>Suns</b>\nthree fixed suns of winner 169" as suns
+}
+
+package "Stage 2: fit and trees" {
+    rectangle "<b>Fit</b>\n240 directions x 2 shells per mesh\n64 x 64 rays per view" as fit
+    rectangle "<b>Two-level tree</b>\none tree per object in object frame\none top tree over the object boxes\nroot split picked once per object and sun" as tree
+    rectangle "<b>Tree arms</b>\nsah_default, bvh_index, best_panel, rule75_sun" as arms
+}
+
+package "Stage 3: count (CPU, no timing)" {
+    rectangle "<b>Rays</b>\n60,000 shadow rays per scene size and sun\n60 % on sun-facing surfaces, 40 % on the ground\nbox tests, node visits and triangle tests counted" as rays
+}
+
+rectangle "<b>Reported result</b>\nrule75_sun against best_panel (strongest baseline): -0.23 %\nrange -0.29 to -0.17 %\nagainst the plain tree: +0.45 %, against the default tree: +4.61 %" as result #FEF3C7
+
+rectangle "<b>Verdict on record: AT REST</b>\nno gate; owner item 206\nunder the 2 % line, so the topic rests\nthe winners are read, not changed" as verdict #FEF3C7
+
+scenes --> suns
+suns --> fit
+fit --> tree
+tree --> arms
+arms --> rays
+rays --> result
+result --> verdict
+
+@enduml

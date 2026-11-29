@@ -121,3 +121,7 @@ Baseline: the binned build with its own time and the same upload counted, same v
 ## Log
 
 - 2026-11-17, owner request: idea created as the fixed variant of idea 140 (strong binned baseline with a room pre-check; a camera-pose table with conservative lists; whole cost counted). Implementation only.
+
+## Added 2026-11-29 (documentation check)
+
+Part (b) was missing. Run `run_all.bat` for the full run (idea 140's full run: nine merged meshes, three seeds, one gate row per tier), `run_all.bat --quick` for a smoke run (idea 140's quick run, one seed, a small table; wiring only, never a verdict) and `run_all.bat --list` for the stages.

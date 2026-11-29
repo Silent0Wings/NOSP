@@ -1,0 +1,62 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 134: Idea 100's Node Network, Retrained When It Decides Nothing
+
+package "Stage 1: source and tool" {
+    rectangle "<b>source</b>\nidea 96 and idea 95 finished runs, read\nthis idea's pins and idea 100's pins" as src
+    rectangle "<b>tool</b>\nidea 100's tool at its pin\n--self-check before use" as tool
+}
+
+package "Stage 2: tree and labels" {
+    rectangle "<b>tree and labels</b>\nidea 79's groups, node_core.build_tree\nvisible groups of training poses and held-out far cap views" as tree
+}
+
+package "Stage 3: train with the usable-network rule" {
+    rectangle "<b>train (per mesh and seed)</b>\nseed S, then up to 3 retries from a fixed list\n(1337 to 1338, 1339, 1340; 2024 to 2025, 2026, 2027; 7 to 8, 9, 10)\ntau set on far held-out poses (idea 100's rule)" as train
+    rectangle "<b>usable-network guard</b>\non the seed's own validation views:\ndegenerate if it keeps or drops everything,\nis the same on every view, or puts over 90 % on one mask" as guard
+}
+
+package "Stage 4: masks, draw, score" {
+    rectangle "<b>masks and draw</b>\nidea 100's masks stage\n512 draws per timer query, 20 timed rounds\nRTX 3080 only" as draw
+    rectangle "<b>score</b>\npooled A/A control, pooled worst-seed ratio\njoint CI over whole directions" as score
+}
+
+package "Stage 5: gate" {
+    rectangle "<b>Gate, every size tier (min 3 units)</b>\nmedian ratio vs back-face below 1\nCI upper below 1\nholes reported only" as gate #DCFCE7
+}
+
+rectangle "<b>Verdict PASS 3/3 (full run; the card dates it 2026-11-16, record VALID)</b>\nT100k: 0.9688 (CI upper 0.9723)\nT250k: 0.9002 (CI upper 0.9032)\nT500k: 0.8193 (CI upper 0.8301)\nA recorded pass, not a win for the family:\nthe usable-network rule never fired; T100k_1 seed 1337 kept\n(tau 2.59e-06, keeps every cell)" as verdict #FEF3C7
+
+src --> tool
+tool --> tree
+tree --> train
+train --> guard
+guard --> draw
+draw --> score
+score --> gate
+gate --> verdict
+
+@enduml

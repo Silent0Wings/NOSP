@@ -140,3 +140,7 @@ From the review of the ideas whose full run passed (`.ignore/review/passing_idea
 - Gate-design flaw: the no-rollback baseline costs 1.027-1.030 x SAH and a fixed collapse-the-root rule (the SAH tree) also passes; against SAH the learned arm gained only 0.04-0.07 %. Confirmation against SAH: idea 60.
 
 **Outcome (2026-11-07):** re-run with 120 epochs, **PASS 3/3** again (0.9756-0.9791). Confirmation idea 60 (baseline SAH) **FAILED 0/3**, learned / SAH 0.9997-1.0000: the margin is the fixed collapse-to-SAH rule, not the learned head.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: the PASS 3/3 is the 120-epoch re-run of 2026-11-07. The Review section of the same file records the confirmation idea 60 (baseline SAH) as FAILED 0/3.

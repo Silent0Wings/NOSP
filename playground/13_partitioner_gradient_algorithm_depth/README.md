@@ -129,3 +129,9 @@ No build is needed: the flow drives `build\bin\nosp_partitioner_gradient.exe` as
 ## Results
 
 Full run 2026-11-05 (`playground/_output/13_partitioner_gradient_algorithm_depth/full/verdict.json`): FAIL. Gate D clears on neither workload, so nothing was trained. Against SAH (pooled), W_ray has a pair oracle of 0.000 % and best fixed rungs of 0.000 %. W_cull has a pair oracle of 24.269 % and best fixed rungs of 23.460 %, with 1 of 6 levels reaching 1 %. Two neighbouring ideas suggest little headroom, but neither is this idea's measurement: idea 39's oracle stop gain was 0.566 % and idea 52's oracle per-cell depth net gain was -11.28 %, both at their own pre-checks.
+
+## Added 2026-11-29 (documentation check)
+
+How to run: `run_all.bat --quick` runs the smoke mode, which proves the wiring only. `run_all.bat --list` lists the stages. The full run is `run_all.bat` with no flag.
+
+Not verified: the stages after Gate D were not built, so the Model 5 gate was never measured. The flow stops before training, as the status above says.

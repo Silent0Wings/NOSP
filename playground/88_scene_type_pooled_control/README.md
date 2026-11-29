@@ -58,3 +58,7 @@ Declared in the [plan](../../.ignore/implementation/plan_scene_type_pooled_contr
 - A pooled control can hide one biased mesh inside its type's median. Each mesh's own A/A figures are listed in the report.
 - A bootstrap of a median over 8 meshes is coarse.
 - Category labels come from tags and are approximate, all views are exterior, and the three categories share one single-object group.
+
+## Added 2026-11-29 (documentation check)
+
+How to run (missing from the body above): `playground\88_scene_type_pooled_control\run_all.bat` is the full run, idea 85's 48 picks and poses, 8 per type, on the cap_holdout views. `playground\88_scene_type_pooled_control\run_all.bat --quick` is one mesh per type with 5 timed rounds, wiring only, never a verdict. Both are listed in the script's own header.

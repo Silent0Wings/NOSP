@@ -1,0 +1,53 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 192: Timed Retry of Loser 113
+
+package "Stage 1: count (untimed, GPU training)" {
+    rectangle "<b>Labels</b>\nneed masks per mesh (9), texture seed (3), path (2)\ncoarse path = 113's stored walk" as labels
+    rectangle "<b>Train (GPU only)</b>\n3 model seeds stacked, Adam, early stop\nno CUDA ends BLOCKED" as train
+    rectangle "<b>Count</b>\nlearned, feedback at 1 % budget, oracle\ncharged upload bytes 4.8 to 5.3 times feedback's\ncap of 1.5 broken" as count
+}
+
+package "Stage 2: timed retry (Turbo, coarse path)" {
+    rectangle "<b>Timing</b>\n60 timed rounds, 9 meshes x 3 model seeds x 3 texture seeds\ndecision plus stall per view\nA/A control limit 1.5 %" as timing
+    rectangle "<b>Score</b>\nmedian per view, worst of 9 per mesh, median of 3 meshes\n95 % bootstrap over 36 direction ids" as score
+}
+
+rectangle "<b>Gate A (no upload cap)</b>\nratio below 1 and CI upper below 1 in every tier" as gate #DCFCE7
+
+rectangle "<b>PASS as recorded, graduation withdrawn, LOSER on evidence</b>\nratio T100k 0.889, T250k 0.868, T500k 0.808 (CI upper 0.916, 0.880, 0.815)\nfair re-time (idea 196): 2.03, 2.99, 3.32 times SLOWER\n<b>Deciding number: 2.03 to 3.32 times slower against fast feedback</b>" as verdict #FEF3C7
+
+rectangle "<b>Reported, not gated</b>\nprefetch 4 to 5 times feedback's bytes\nwith prefetch time added: 35, 42, 26 % slower\nnetwork forward 6.4, 14.3, 30.2 us on CPU" as report #FEF3C7
+
+labels --> train
+train --> count
+count --> timing
+timing --> score
+score --> gate
+gate --> verdict
+score ..> report
+
+@enduml

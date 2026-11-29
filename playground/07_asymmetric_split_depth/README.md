@@ -77,3 +77,9 @@ verdict).
 run_all.bat          A-to-Z entry point (executes scripts/run_flow.py)
 scripts/run_flow.py  the flow: sweep -> summary (verdict computed by the C++ sweep)
 ```
+
+## Added 2026-11-29 (documentation check)
+
+How to run: `run_all.bat` runs the flow (`scripts/run_flow.py`). This folder's `run_all.bat` has no `--quick` or `--full` option, and the README gives no separate quick command.
+
+Not verified: no model was trained from this experiment's budgets, which the README hands to idea 08. The README says the training splits of the earlier flow were identical and cannot be trusted, so no model result from them is claimed.

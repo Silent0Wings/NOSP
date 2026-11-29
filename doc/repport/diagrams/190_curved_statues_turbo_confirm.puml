@@ -1,0 +1,50 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 190: Winner 183 Re-timed in Turbo (same tool, meshes and views)
+
+package "Stage 1: guard and inputs" {
+    rectangle "<b>Power guard</b>\nthe flow refuses to start unless the plan reads Turbo\nthe flow read Turbo for this run" as guard
+    rectangle "<b>Inputs</b>\ntrained fields, stored masks and held-out views of 183\nread from the frozen output, checked against its manifest\ntool binary from the winner's verdict" as inputs
+}
+
+package "Stage 2: timing (re-time only)" {
+    rectangle "<b>Arms</b>\nfield: the gate's arm\nwhole: whole-mesh draw\nwhole_b: A/A twin of whole\nthe 15 timing commands of 183's full run" as arms
+    rectangle "<b>Stored masks</b>\nreported beside the field, never gated" as masks #FEF3C7
+}
+
+package "Stage 3: gate" {
+    rectangle "<b>Gate, winner 183's option A, unchanged</b>\nfield faster than the whole-mesh draw\non at least 4 of 5 large self-hiding meshes\nworst of 3 seeds, 95 % upper end below 1" as gate #DCFCE7
+}
+
+rectangle "<b>Recorded verdict: PASS, 5 of 5 meshes in Turbo (full re-time, 38 minutes)</b>\nTurbo field / whole median: armadillo 0.8645, happy_buddha 0.7821,\nlucy_2m5 0.8599, thai_statue_2m5 0.8318, dragon_res1 0.8223\nWorst mesh lucy_2m5: 0.8599, upper end 0.8826\nSilent record of 183 for comparison: 16.6 % to 24.4 % faster\nA/A control within 0.014 %" as verdict #DCFCE7
+
+guard --> inputs
+inputs --> arms
+arms --> gate
+gate --> verdict
+arms ..> masks
+
+@enduml

@@ -100,3 +100,11 @@ for every size tier of idea 95, on idea 96's 9 merged meshes, on idea 89's held-
 
 Nothing has been built or run. The pins in `configs/node_lod.json` are empty, so the flow ends INCOMPLETE until the main
 session fills them. The gate was declared by the owner in round 50, before any run.
+
+## Added 2026-11-29 (documentation check)
+
+How to run (the full run is missing from the Run section above): `playground\102_occlusion_node_lod\run_all.bat` with no argument is the full run.
+
+The sentence above, that nothing has been built or run, is out of date. The status and the card record a full run on 2026-11-13 (FAIL, 0/3 tiers) and five re-times, the last on a VALID hardware record. The card is the current record, as the README's own header line says.
+
+Not verified: the distance-only rule is the denominator, and the network decided at the root only, so the claim of a level per node was not tested. The earlier re-time records were INVALID; re-time 5 is the VALID one.

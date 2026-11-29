@@ -152,3 +152,7 @@ A full run also copies the summary to `.ignore/benchmark_results/knn_active_labe
 ## Result
 
 Full run, 2026-11-05: **FAIL, 0/5 pool subsets pass** (exit 4). The gate needs at least 4 of 5. Mean gap to full-pool was 13.66 pp (limit 2 pp), and mean lead over fibonacci-uniform was -5.19 pp (needs at least 5 pp). The summary is `playground/_output/30_knn_active_labelling/full/09_gate/active_labelling_summary.md`.
+
+## Added 2026-11-29 (documentation check)
+
+Not verified: the downstream Model 1 arm is a report that never decides the verdict, so it is not a result here.

@@ -1,0 +1,58 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 222: Small Sine Field File against Winner 183's Atlas Field
+
+package "Stage 1: source and views" {
+    rectangle "<b>Source</b>\nidea 218's tool and 15 exported models, pinned\nnothing trained or exported again\nTurbo before and after timing" as source
+    rectangle "<b>Views</b>\nfresh quality (256) and timed (108) views per statue\nseeds 202622270 and 202622220 (plus index)\ncollision rule: 0.05 degrees and 0.05 log distance" as views
+}
+
+package "Stage 2: fresh checks and parity" {
+    rectangle "<b>Fresh checks (reported)</b>\nskipped triangles and wrong pixels\nof the atlas and the sine field" as fresh
+    rectangle "<b>Parity</b>\nthe tool's sine arm against numpy\n0 cells differ of up to 310000" as parity
+}
+
+package "Stage 3: timing" {
+    rectangle "<b>Timing</b>\nwinner 183's frame, GPU timer\n5 arms: whole, whole_b, field, field_b, sine\nshuffled rounds, 3 seeds, worst seed counts\ninference runs in the frame on the GPU" as timing
+}
+
+package "Stage 4: gate (at least 4 of 5 statues)" {
+    rectangle "<b>Gate</b>\nsine / field median <= 1.015 and upper end <= 1.015\nsine / whole median < 1 and upper end < 1\nsine file smaller than the atlas file" as gate #DCFCE7
+}
+
+rectangle "<b>Recorded verdict: PASS 4 of 5 statues (winner)</b>\nfull run 2026-11-28, 43 min\nfails: armadillo, upper end 1.0220 (median 1.0091)\npassing: happy_buddha 0.9894, lucy 0.9577,\nthai_statue 0.9745, dragon 0.9980 (upper 1.0121)\nfile 5448 bytes against 1879140 (345 times smaller)" as verdict #DCFCE7
+
+rectangle "<b>Reported, not gated</b>\nsine is 13.8 to 22.9 % faster than the whole draw\nskipped triangles 0.9 to 3.4 points fewer on three statues\nwrongly hidden cells 7 to 12 at the median, both arms\ncontrols within 0.03 % on every statue" as report #FEF3C7
+
+source --> views
+views --> fresh
+fresh --> parity
+parity --> timing
+timing --> gate
+gate --> verdict
+verdict ..> report
+
+@enduml

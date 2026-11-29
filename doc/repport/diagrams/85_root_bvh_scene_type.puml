@@ -1,0 +1,53 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 85: Do Scene Types Gain More From Idea 75's Pick?
+
+package "Stage 1: meshes and picks" {
+    rectangle "<b>Meshes</b>\n8 new meshes per scene type, pinned manifest\n24 new single-object meshes\n(8 each organic, thin, lowpoly)" as meshes
+    rectangle "<b>Costs and picks</b>\nidea 78's recipe, idea 76's lookup\ntuned on training rows only" as picks
+}
+
+package "Stage 2: time" {
+    rectangle "<b>Timing</b>\nidea 80's tool and idea 81's stages\nevery arm on its own tree copy\ncap_holdout views" as timing
+}
+
+package "Stages 3 and 4" {
+    rectangle "<b>Per-mesh A/A control</b>\nhalf-width at most 0.5 %, ratio within 0.25 % of 1\non every mesh, else the run stops" as aa #FEF3C7
+    rectangle "<b>Gate per category</b>\nmedian pick / SAH over the type's meshes\ndivided by the single-object median\nCI upper < 1" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nthe same statistic against plain bvh-index" as report #FEF3C7
+
+rectangle "<b>Verdict: INCOMPLETE after four full timings</b>\nthe per-mesh A/A control failed on 2 to 11 of 48 meshes each time\ndifferent meshes each time, so no gate was read\nidea 88 re-times the picks with a pooled control" as verdict #FEF3C7
+
+meshes --> picks
+picks --> timing
+timing --> aa
+aa --> gate
+timing ..> report
+gate --> verdict
+
+@enduml

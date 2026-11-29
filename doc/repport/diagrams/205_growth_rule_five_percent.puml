@@ -1,0 +1,60 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 205: The Growth Rule on Small Meshes, 5 % Quality Limit
+
+package "Stage 1: sources and meshes" {
+    rectangle "<b>Source</b>\npins and one tool self-check\nidea 184's CPU tool, engine rule = baseline" as source
+    rectangle "<b>Meshes</b>\nfresh calibration meshes (seeds 20261921 to 20261923)\nfresh test meshes (seeds 20261911 to 20261914)\n80k to 130k triangles, no shared member lists" as meshes
+}
+
+package "Stage 2: prepare, tree, motion" {
+    rectangle "<b>Prepare and trees</b>\nidea 79's prepare mode per mesh\ntrees built for every kept mesh" as prepare
+    rectangle "<b>Motion</b>\nidea 118's synthetic construction\ncalibration paths 0 to 31\ntest paths 64 to 95" as motion
+}
+
+package "Stage 3: calibrate (before the test)" {
+    rectangle "<b>Choose tau</b>\ngrid 1.05 to 6.0, 11 values\nmedian over calibration meshes\nlowest time ratio with median SAH <= 1.04\nchosen tau 2.5, frozen before the test" as calib #FEF3C7
+}
+
+package "Stage 4: timing and score" {
+    rectangle "<b>Timing</b>\nengine rule against growth rule (tau 2.5)\nCPU, 60 timed rounds per mesh\nper mesh A/A within 1.5 %" as timing
+    rectangle "<b>Gate</b>\nmedian time ratio < 1\n95 % CI upper end < 1\nmedian SAH ratio <= 1.05" as gate #DCFCE7
+}
+
+rectangle "<b>Recorded verdict: PASS 1 of 1</b>\nfull run 2026-11-26, Turbo, run alone\ndeciding number: time ratio 0.402 (60 % faster),\nCI upper 0.433; tree 2.6 % worse at the median\nno network, so no inference is timed" as verdict #FEF3C7
+
+rectangle "<b>Reported, not gated</b>\n4 of 12 meshes above 5 % tree loss on their own\nnever rebuilding: 73 % faster, tree 4.1 % worse\nshort timed blocks (2.1 to 5 ms) waived by the owner" as report #FEF3C7
+
+source --> meshes
+meshes --> prepare
+prepare --> motion
+motion --> calib
+calib --> timing
+timing --> gate
+gate --> verdict
+verdict ..> report
+
+@enduml

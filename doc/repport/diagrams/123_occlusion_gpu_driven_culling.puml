@@ -1,0 +1,62 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 123: Learned Culling Delegated to the GPU
+
+package "Stage 1: source, tool and tree" {
+    rectangle "<b>Source</b>\npins of ideas 96, 95 and 100\nrecorded labels, networks, config" as source
+    rectangle "<b>Tool</b>\nnosp_x123, raylib at GL 4.3, built by build_tool.bat\nself-check; exits 5 (BLOCKED) below GL 4.3" as tool
+    rectangle "<b>Tree</b>\nbinary tree over idea 79's group centroids\nancestor lists and removable flags" as tree
+}
+
+package "Stage 2: network on the GPU" {
+    rectangle "<b>Weights</b>\nidea 100's ONNX MLP exported to float32\nchecked against CUDA batch" as weights
+    rectangle "<b>Masks</b>\none CUDA batch per mesh and seed\ntau by idea 100's rule; constant and distance ablations\nhole share reported" as masks
+    rectangle "<b>Guards</b>\nnetwork decides nothing: degenerate\nhole share above 10 x idea 100's budget" as guards
+}
+
+package "Stage 3: draw and score" {
+    rectangle "<b>Draw</b>\nGPU-driven pass, backface_point, full mesh\nGL_TIME_ELAPSED, 64 repeats per query" as draw
+    rectangle "<b>Score</b>\nworst of 3 seeds per mesh\nmedian over meshes, joint direction bootstrap CI" as score
+}
+
+rectangle "<b>Gate (declared, tagged for owner)</b>\nevery tier, at least 3 meshes\nmedian time ratio vs backface_point under 1\nCI upper under 1\nmemory at most 1.10 x full mesh\nupload at most 256 bytes per frame\nA/A half-width at most 0.5 %" as gate #DCFCE7
+
+rectangle "<b>Reported, not gated</b>\nGPU pass vs full mesh, CPU mask upload arm\ncompute passes alone, ablations\nagreement with idea 100's ONNX output" as report #FEF3C7
+
+rectangle "<b>Status: not run</b>\nNo full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict)\nNo numbers recorded for the gate" as verdict #E2E8F0
+
+source --> tool
+tool --> tree
+tree --> weights
+weights --> masks
+masks --> guards
+guards --> draw
+draw --> score
+score --> gate
+score ..> report
+gate --> verdict
+
+@enduml

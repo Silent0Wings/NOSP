@@ -1,0 +1,63 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 148: Tiled Light Lists, Binned Baseline and a Pose Table (INCOMPLETE)
+
+package "Stage 1: source and tool" {
+    rectangle "<b>Source</b>\nidea 140 read only (pinned)\n9 merged meshes, 128 point lights" as source
+    rectangle "<b>Tool</b>\nbinned build equals brute force pair for pair\nself-check on about 10.9 million random pairs" as tool
+}
+
+package "Stage 2: pre-check (room)" {
+    rectangle "<b>Brute, binned, binned_b, oracle</b>\nsame held-out views, interleaved rounds\nroom = 1 - oracle / binned\nunder 2 % in a tier: INCOMPLETE" as precheck
+}
+
+package "Stage 3: table and timing" {
+    rectangle "<b>Pose table</b>\nkey: 82 944 cells (8 x 8 x 6 bands x 6 x 6)\nconservative lists, lights grown by movement\nmiss: binned build (gated arm)" as table
+    rectangle "<b>Timing</b>\ntable arm vs binned build\nupload to two GL buffers counted\nA/A control: CI half-width <= 0.5 %" as timing
+}
+
+package "Stage 4: verify and score" {
+    rectangle "<b>Verify</b>\nmissed (tile, light) pairs on held-out views\nhit share and memory per mesh" as verify
+    rectangle "<b>Score</b>\nmedian over meshes, per tier, bootstrap CI" as score
+}
+
+rectangle "<b>Reported, not gated</b>\nsecond arm: miss runs idea 140's small network\nbrute / binned ratio, list growth, shading not timed" as report #FEF3C7
+
+rectangle "<b>Gate (declared 2026-11-17, owner to confirm)</b>\nper tier: median ratio vs binned < 1\nCI upper < 1, missed pairs <= 0" as gate #DCFCE7
+
+rectangle "<b>Verdict: INCOMPLETE (recorded BLOCKED)</b>\nfull run 2026-11-18 (verdict.json)\ntable serves 33.02 %, 33.64 %, 32.41 % of held-out views\n(T100k, T250k, T500k), under the 50 % limit\nthe gate's ratios are not read in this verdict" as verdict #FEF3C7
+
+source --> tool
+tool --> precheck
+precheck --> table
+table --> timing
+timing --> verify
+verify --> score
+timing ..> report
+score --> gate
+gate ..> verdict
+
+@enduml

@@ -1,0 +1,57 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 89: Idea 79's Culled Buckets on Every Closed Mesh on Disk
+
+package "Stage 1: sources" {
+    rectangle "<b>Mesh pool</b>\nidea 72's 9 meshes and 72 Objaverse meshes\nof ideas 78 and 85: 81 meshes" as pool
+    rectangle "<b>Closed share</b>\n39 of 81 meshes at least 50 % closed\n4 demoted for back-face holes\n35 gated" as closed
+}
+
+package "Stage 2: idea 79's stages, unchanged" {
+    rectangle "<b>Pins and prepare</b>\nsha256 of every mesh, dataset and matrix" as pins
+    rectangle "<b>Buckets, labels, network, trees</b>\nthe same recipe as idea 79" as recipe
+    rectangle "<b>Score</b>\ncounted cost only, camera rays only" as score
+}
+
+package "Stages 3 and 4" {
+    rectangle "<b>Shells</b>\nhit rays per far shell, reported only" as shells #FEF3C7
+    rectangle "<b>Gate</b>\nevery gated mesh, at least 5, worst of 3 seeds:\nratio vs SAH, bvh-index, best fixed plane,\nback-face < 1, CI upper < 1, holes at most 10 %" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\npanel figures of idea 72's meshes\nthe Objaverse panel has two stand-in members" as report #FEF3C7
+
+rectangle "<b>Verdict: FAIL 24/35</b>\nnetwork arm beats SAH on 34 of 35 (median 0.961)\nbeats exact back-face culling by only 1.7 % at the median\n11 meshes fail, mostly large interiors and small meshes over the hole limit" as verdict #FEE2E2
+
+pool --> closed
+closed --> pins
+pins --> recipe
+recipe --> score
+score --> shells
+score --> gate
+score ..> report
+gate --> verdict
+
+@enduml

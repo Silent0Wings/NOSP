@@ -1,0 +1,118 @@
+\ideaheader{220\string_opacity\string_stop\string_real\string_scenes}{Idea 220: The opacity stop on real captured scenes, timed}{\verdictWin}{Splat rendering}{none}{CPU}{speed}{On four real captured scenes, a pixel stops blending at 97 \% opaque. The frame then draws 25.46 to 32.25 \% faster than the full sort, with every fresh judged view at 35 dB or more.}
+
+\paragraph{Limits first.} This win is for the CPU reference renderer, one thread, on four real scenes at 512 $\times$ 512. It is not a GPU result. The stop level 0.03 is a known knob of splat renderers, not a new method. What this idea adds is a measured, gated setting for these scenes. At this level most views of one scene fall below 40 dB (only 22 of 96 hold on truck), so the 35 dB floor is the number that decides.
+
+\starsummary{Idea \idearef{219} cut each splat's depth on real scenes. That failed. Its reported guard arm, which stops a pixel once it is 97 \% opaque, was 26 to 32 \% faster at 37 dB or more.}{Check whether the stop at 0.03 is faster than the full sort on all four scenes, with every fresh judged view at 35 dB or more. The gate was fixed before the first full run (owner's decision 358).}{The flow used fresh views: 32 timed and 64 quality-only views per scene, all at least 2 degrees from idea \idearef{219}'s views. It timed the gated arm and four other stop levels against the full sort, with a control of the full sort run twice.}{PASS 4 of 4. The gated arm was 25.46, 32.25, 30.40 and 28.61 \% faster on bonsai, truck, garden and stump. All 96 judged views of every scene were at 35 dB or more.}
+
+\begin{winnercard}
+  \cardrow{Objective}{Frame time of the stop at 0.03 (arm \texttt{stop\_t03}), against the full sort at the engine's own stop level (0.0001). Lower is better.}
+  \cardrow{Task}{Input: a camera view of a real captured scene. Output: the picture of the scene, with each pixel stopped once its remaining light is below 0.03.}
+  \cardrow{Success criterion}{In every one of the 4 scenes: the median per-view frame time ratio is below 1, the upper end of its 95 \% bootstrap range over views is below 1, and every one of the 96 judged views is at 35 dB or more against the full sort.}
+  \cardrow{Intended use}{Real captured splat scenes (bonsai, truck, garden, stump) drawn by the CPU reference renderer, one thread, from new views.}
+  \cardrow{Out of scope}{A GPU renderer; a tuned or multi-thread CPU renderer; flicker between frames; views from inside the scene; scenes with higher-order colour.}
+  \cardrow{Baseline}{The full sort at the engine's own stop level (0.0001), timed on the same views of the same scene. A control of the full sort run twice (\texttt{full\_twin}) gives the noise floor.}
+  \cardrow{Comparison protocol}{Four scenes; 512 $\times$ 512; 32 timed and 64 quality-only views per scene, seeds 22001 and 22002; 4 timed repeats with 1 warm-up; order seed 22003; bootstrap 2000 resamples, seed 22004. Power plan Turbo, read before and after each timed stage. CPU model: \notrecorded{}.}
+  \cardrow{Trained where}{Not trained. The run has no network and no training.}
+  \cardrow{Inferred where}{No inference on any device. The CPU renders each frame itself.}
+  \cardrow{Train--run mismatch}{Not applicable: there is no model.}
+  \cardrow{Ablation evidence}{Four other stop levels (0.01, 0.02, 0.05, 0.10) timed and judged on the same views (\Cref{tab:w220-2}).}
+  \cardrow{Reproduce}{\texttt{playground\textbackslash 220\string_opacity\string_stop\string_real\string_scenes\textbackslash run\string_all.bat --full} (full run, about 96 minutes; it needs idea \idearef{219}'s built tool and scene files). The quick run is a wiring check only.}
+\end{winnercard}
+
+\subsection*{Mechanism}
+A splat renderer blends the splats that cover a pixel, from the front to the back. Normally the blend goes on until the pixel is almost fully opaque. Here, a pixel stops blending once its remaining light is below the stop level. At 0.03 that is a pixel 97 \% opaque. No depth cut is made, and no new C++ code was written. The steps run on the CPU, one thread.
+\Cref{fig:w220-1} shows the run-time steps.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data, text width=2.2cm] (in) {camera view};
+  \node[nosp/cpu, text width=2.7cm, right=of in] (sort) {frustum, project and sort the splats};
+  \node[nosp/cpu, text width=2.7cm, right=of sort] (blend) {blend front to back, stop at remaining light 0.03};
+  \node[nosp/data, text width=2.2cm, right=of blend] (out) {picture};
+  \draw[nosp/arrow] (in) -- (sort); \draw[nosp/arrow] (sort) -- (blend); \draw[nosp/arrow] (blend) -- (out);
+\end{tikzpicture}
+\caption{220 at run time: every step runs on the CPU. The stop only changes the blend.}\label{fig:w220-1}
+\end{figure}
+
+\subsection*{How it works}
+The timed frame has four parts: frustum, projection and emit, sort, and blend. The stop changes only the blend. In the record, the frustum, projection and sort take the same time in both arms. The blend is 87.8 to 91.2 \% of the full frame and is the only part that shrinks.
+
+\subsection*{Architecture}
+The renderer is idea \idearef{219}'s tool, called by its path. Its sha256 is pinned in the config. The scene files are pinned by sha256 as well. The four scenes have 866,002 (bonsai), 1,214,167 (truck), 3,135,539 (garden) and 3,060,987 (stump) splats.
+
+\subsection*{Visual}
+No picture of this idea is in the winner copy, so none is shown here. The review sheets and screenshots stay in \texttt{playground/\_output}. I read the review sheets of bonsai and truck on the record: no visible change at 0.03. At 0.10 there are swirl marks on the white walls.
+
+\subsection*{Model}
+No model is trained. There is no network and no inference.
+
+\subsection*{Test gate}
+\Cref{fig:w220-2} shows the test gate.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=3.0cm] (arms) {arms: the full sort (baseline), a control, the stop at 0.03 (gated), four other stop levels (reported)};
+  \node[nosp/gpu, text width=3.0cm, right=of arms] (runs) {4 scenes, 96 fresh judged views each, timed rounds on the same views};
+  \node[nosp/gate, text width=3.0cm, right=of runs] (crit) {median ratio below 1, 95 \% upper end below 1, all views at 35 dB or more, in every scene};
+  \node[nosp/pass, text width=1.8cm, above right=3mm and 6mm of crit] (pass) {PASS};
+  \node[nosp/fail, text width=1.8cm, below right=3mm and 6mm of crit] (fail) {FAIL};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (pass); \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{220 gate, gate A in every scene. Validity lines come first: a broken one is INCOMPLETE, never a FAIL.}\label{fig:w220-2}
+\end{figure}
+The gate, as recorded: in every one of the four scenes, the stop at 0.03 is faster than the full sort (the median per-view ratio below 1 and the upper end of its 95 \% range below 1), and every one of the 96 judged views is at 35 dB or more. The gated arm is fixed at stop:0.03 for all scenes, with no tuning and no per-scene choice (owner's decision 358). The validity lines all held: pins and decode hashes equal to idea \idearef{219}'s, new views at least 2 degrees from idea \idearef{219}'s, the control within 1.5 \% of the full sort, and Turbo before and after each timed stage.
+
+\subsection*{Results against the baselines}
+\Cref{tab:w220-1} gives the gated arm per scene. \Cref{tab:w220-2} gives the saving of all five stop levels per scene. Both are from the full run of 2026-11-28.
+\begin{table}[H]\centering\small
+\caption{220, gated arm \texttt{stop\_t03} against the full sort, per scene. ``Faster by'' is 100 minus the median ratio. The 95 \% range is of the median ratio. The control (the full sort twice) gave 0.9987, 1.0004, 1.0017 and 0.9998.}\label{tab:w220-1}
+\begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}\toprule
+Scene & Time ratio & 95 \% range & Faster by & Views at 35 dB & Worst view \\\midrule
+Bonsai & 0.7454 & 0.7317 to 0.7486 & 25.46 \% & 96 of 96 & 39.51 dB \\
+Truck & 0.6775 & 0.6707 to 0.6898 & 32.25 \% & 96 of 96 & 37.00 dB \\
+Garden & 0.6960 & 0.6916 to 0.7061 & 30.40 \% & 96 of 96 & 39.51 dB \\
+Stump & 0.7139 & 0.7001 to 0.7220 & 28.61 \% & 96 of 96 & 43.93 dB \\
+\bottomrule\end{tabularx}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{220, all stop levels, faster by (per cent) against the full sort, per scene. Only \texttt{stop\_t03} is gated. The other levels are reported.}\label{tab:w220-2}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}\toprule
+Arm & Bonsai & Truck & Garden & Stump \\\midrule
+\texttt{stop\_t01} (level 0.01) & 18.92 \% & 24.91 \% & 22.82 \% & 20.94 \% \\
+\texttt{stop\_t02} (level 0.02) & 22.93 \% & 29.46 \% & 27.21 \% & 25.55 \% \\
+\texttt{stop\_t03} (level 0.03, gated) & 25.46 \% & 32.25 \% & 30.40 \% & 28.61 \% \\
+\texttt{stop\_t05} (level 0.05) & 29.56 \% & 36.09 \% & 33.52 \% & 32.25 \% \\
+\texttt{stop\_t10} (level 0.10) & 35.56 \% & 41.06 \% & 38.89 \% & 37.90 \% \\
+\bottomrule\end{tabularx}
+\end{table}
+Sources of the tables: the full run summary (\texttt{playground/\_output/220\string_opacity\string_stop\string_real\string_scenes/full/reports/summary.md}) and the graduation record. The quality of the gated arm is also on record: 91, 22, 89 and 96 of 96 views at 40 dB, and 96 of 96 at 35 dB in each scene.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item The win is for the CPU reference renderer, one thread, on four real scenes. It is not measured on a GPU, on a tuned or multi-thread CPU renderer, or on views from inside a scene.
+  \item The 35 dB floor holds for the gated level. At 40 dB only 22 of 96 views hold on truck, so the level is set by the 35 dB floor, not by a high quality bar.
+  \item Stop level 0.05 is faster still (29.56 to 36.09 \%), but it drops under 35 dB on bonsai (93 of 96 views at 35 dB), truck (26 of 96) and garden (93 of 96). The worst view on truck is 32.28 dB. It is not gated and not a winner.
+  \item Stop level 0.10 is faster again (35.56 to 41.06 \%), but its views fall to 0 to 27 of 96 at 35 dB. It is reported only.
+  \item Lost regions are reported, never a criterion. No lost region was recorded on any view of any arm.
+  \item Only the four scenes of idea \idearef{219} were tested, with one stop level for all of them. Scenes with higher-order colour were not covered.
+  \item The quick run is a wiring check. It is INCOMPLETE by design and is not a result.
+\end{itemize}
+
+\subsection*{Cost}
+\begin{itemize}[nosep]
+  \item Full run, 2026-11-28: 96 minutes in all. Quality 49 minutes, timing 44 minutes, views 3 minutes.
+  \item Estimate before the run: about 96 minutes, after correcting the plan's 50 minutes from idea \idearef{219}'s measured frames.
+  \item Stage limits are twice the estimates.
+  \item Quick run: a wiring check only (INCOMPLETE, exit 3 by design).
+\end{itemize}
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{winning_ideas/220_opacity_stop_real_scenes/README.md}{abstract; the gate and its validity lines; the arms; the views and seeds; the stage limits and the full-run time; the result paragraph with per-scene numbers and time by part}
+  \src{winning_ideas/220_opacity_stop_real_scenes/GRADUATION.md}{verdict PASS 4 of 4; the gate text; the frozen record; the evidence line}
+  \src{winning_ideas/220_opacity_stop_real_scenes/configs/opacity_stop.json}{arms and the gated arm stop:0.03; scene pins; view counts and seeds; quality level 35 dB; stage limits; gate text}
+  \src{winning_ideas/220_opacity_stop_real_scenes/scripts/stop_core.py}{stop level, guard floor, the three gate legs, the bootstrap wrapper}
+  \src{winning_ideas/220_opacity_stop_real_scenes/scripts/run_flow.py}{stage list; the validity lines; the gate spec (every scene, minimum 4)}
+  \src{playground/_output/220_opacity_stop_real_scenes/full/reports/summary.md}{deciding numbers per scene; arms tables with views at 40, 35 and 30 dB; worst views}
+  \src{.ignore/owner_decisions.md}{decision 358 (the gate, the gated arm and the level, as recorded)}
+\end{itemize}

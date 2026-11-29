@@ -1,0 +1,59 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 164: Tiled Light Lists with a Wide Pose Table (no network)
+
+package "Stage 1: source and tool" {
+    rectangle "<b>Source</b>\nidea 140's recorded scene (idea 106's files)\n128 point lights, held-out far cap views" as source
+    rectangle "<b>Tool</b>\nthis idea's tool at its pin\n--self-check, poles included" as tool
+}
+
+package "Stage 2: guard and estimate" {
+    rectangle "<b>Guard and estimate</b>\nfull mode stops unless the quick estimate is 3 hours or less\nestimate: about 87 minutes for the full run (from idea 148's record)\nRTX 3080 and AC power checked" as guard
+}
+
+package "Stage 3: time" {
+    rectangle "<b>Layouts and arms</b>\ntable_wide (gated): pose key, lookup or binned build\nbinned (gated baseline): boundary planes, per-tile lists\nplain (gated baseline): every tile over all 128 lights\nbinned_b (A/A), oracle, table_16x4x4, table_narrow148 (reported)" as time
+}
+
+package "Stage 4: verify and score" {
+    rectangle "<b>Verify and score</b>\ntable keys checked against Python's\nmissed (tile, light) pairs must be zero\ntable served on at least 50 % of held-out views\nratios vs binned and vs plain, 95 % bootstrap CI" as score
+}
+
+rectangle "<b>Reported, not gated</b>\n16 x 4 x 4 layout, narrow idea 148 table\nexact lists (oracle), table memory, list growth, cold calls\nper-tile loop stands in for shading" as report #FEF3C7
+
+rectangle "<b>Gate (declared 2026-11-19)</b>\nevery tier: table below binned AND below plain\nmedian and CI upper below 1 against each\nmissed pairs <= 0; table served on at least 50 % of views\nA/A within 0.25 % of 1, half-width at most 0.5 %" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: PASS 3/3 (the record marks it unearned: the table lists hold 359 to 379 % more pairs than the exact lists)</b>\nfull run 2026-11-19, hardware record VALID\ndeciding number: median table / binned\nT100k 0.5620, T250k 0.5754, T500k 0.5798\nCI upper 0.6098, 0.6213, 0.6317\nmedian table / plain: 0.1300, 0.1333, 0.1351\nCI upper 0.1410, 0.1443, 0.1470\nmissed pairs: 0 in every tier; A/A ratio 0.9997 to 1.0005" as verdict #DCFCE7
+
+source --> tool
+tool --> guard
+guard --> time
+time --> score
+score --> gate
+gate --> verdict
+time ..> report
+
+@enduml

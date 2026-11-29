@@ -1,0 +1,62 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 127: Onion Inference Hysteresis
+
+package "Stage 1: source, tool and paths" {
+    rectangle "<b>Source</b>\npins of host states and norm stats\nthree networks: idea 56, idea 100, idea 106" as source
+    rectangle "<b>Tool</b>\nC++ timing tool, ONNX Runtime only\nmeasured thread count; self-check" as tool
+    rectangle "<b>Paths</b>\nheld-out and training paths per network,\nmesh and seed; speeds 0.01, 0.03, 0.09 rad" as paths
+}
+
+package "Stage 2: reference, calibrate and guard" {
+    rectangle "<b>Reference</b>\nthe host's every-frame answers on every path\n106 exported to ONNX, checked vs torch below 1e-5" as reference
+    rectangle "<b>Calibrate</b>\n16-bin validity envelope per network, mesh, seed\nfitted on training pairs only; isotropic ablation" as calibrate
+    rectangle "<b>Guard</b>\nconstant answers: CONSTANT_ANSWERS, unearned\nlayer that never or always reuses: INCOMPLETE" as guard
+}
+
+package "Stage 3: timing and score" {
+    rectangle "<b>Timing</b>\nevery_frame, every_frame_b (A/A), hysteresis,\nhysteresis_iso, fixed_interval, drift_budget\nreplayed at the middle speed" as timing
+    rectangle "<b>Score</b>\nworst seed per mesh, median over meshes\njoint path bootstrap; fidelity from reference" as score
+}
+
+rectangle "<b>Gate (PROPOSED on card, declared 2026-11-15 in note)</b>\nevery network\nmedian and CI upper of time ratio under 0.5\nfidelity at least 0.97 of frames\nA/A half-width at most 0.5 %" as gate #DCFCE7
+
+rectangle "<b>Reported, not gated</b>\nskip rate, fidelity per frame, stale streaks\nend-to-end frame time, lookup + miss inference" as report #FEF3C7
+
+rectangle "<b>Recorded verdict: INCOMPLETE (2026-11-17)</b>\nFull run, hardware record VALID\nDeciding number: not recorded (owner_decisions item 92)" as verdict #FEF3C7
+
+source --> tool
+tool --> paths
+paths --> reference
+reference --> calibrate
+calibrate --> guard
+guard --> timing
+timing --> score
+score --> gate
+score ..> report
+gate --> verdict
+
+@enduml

@@ -4,8 +4,31 @@
 A large mesh is cut into units of 64 triangles. For each camera position a curved surface says which units to draw and which to skip.
 The field keeps one weight set per anchor view, all fitted on the GPU. At run time the weights of the three nearest anchors are blended for the camera. No network is called.
 
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (m) {large mesh\\(units of 64 triangles)};
+  \node[nosp/gpu, right=of m] (f) {curved field: one weight set\\per anchor view (fitted on the GPU)};
+  \node[nosp/box, right=of f] (b) {blend the three\\nearest anchors};
+  \node[nosp/data, right=of b] (u) {units to draw\\and units to skip};
+  \draw[nosp/arrow] (m) -- (f); \draw[nosp/arrow] (f) -- (b); \draw[nosp/arrow] (b) -- (u);
+\end{tikzpicture}
+\caption{179 at run time: the blended field says which units to draw for a camera position. No network is called.}
+\end{figure}
+
 \subsection*{Status}
 The owner put idea 179 at rest on 2026-11-25 (decision items 260 and 262). There is no full run and no verdict. The two quick runs were wiring checks, and their numbers are never a result. Rest is not a fail: the gate was never timed.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {12 large meshes};
+  \node[nosp/model, right=of a] (b) {field faster than the whole-mesh\\draw on 8 of 12 meshes};
+  \node[nosp/gate, right=of b] (g) {gate};
+  \node[nosp/box, above right=4mm and 6mm of g] (r) {not timed:\\no PASS, no FAIL};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (g); \draw[nosp/arrow] (g) -- (r);
+\end{tikzpicture}
+\caption{179 gate: the 8-of-12 gate was declared but never timed, so the idea has no verdict.}
+\end{figure}
 
 \subsection*{Conditionally good}
 The owner's point is that algorithms like SAH also fail on flat-featured models. That does not make them bad, only conditionally good. The same holds here.

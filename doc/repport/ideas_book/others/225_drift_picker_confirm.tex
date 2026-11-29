@@ -1,0 +1,82 @@
+\ideaheader{225\string_drift\string_picker\string_confirm}{Idea 225: Confirmation of idea 224, the drift picker with a safety net, on three fresh draws}{\verdictFail}{culling}{build rule}{CPU}{speed}{The drift picker with its check-and-retry net, timed on three new mesh draws. It was faster than the growth rule on every draw, but on draw C one mesh ended 10.30 \% worse, over the 3 \% limit, so it fails.}
+
+\subsection*{Mechanism}
+Idea 224 passed its four legs on one draw of 12 fresh meshes. Its own record shows two doubts. The same picker without the net had the same tree on those meshes, and the picker had broken the worst-mesh limit on two earlier draws. So I confirmed 224 on three new draws, with nothing changed and nothing picked again.
+The picker updates the tree while the camera drifts. When a subtree is rebuilt, the net reads the subtree's cost before and after the rebuild. A poor rebuild is rebuilt again a few frames later, at most three times. Inference runs on the CPU inside the frame.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {drift camera path};
+  \node[nosp/cpu, right=of in] (feat) {inputs and picker\\(CPU, in the frame)};
+  \node[nosp/cpu, right=of feat] (reb) {rebuild subtree};
+  \node[nosp/gate, right=of reb] (net) {net: cost\\worse?};
+  \node[nosp/cpu, below=of net] (retry) {rebuild again,\\at most 3 times};
+  \node[nosp/data, right=of net] (out) {tree for the frame};
+  \draw[nosp/arrow] (in) -- (feat); \draw[nosp/arrow] (feat) -- (reb);
+  \draw[nosp/arrow] (reb) -- (net); \draw[nosp/arrow] (net) -- node[above, font=\scriptsize] {no} (out);
+  \draw[nosp/arrow] (net) -- node[right, font=\scriptsize] {yes} (retry);
+\end{tikzpicture}
+\caption{225 at run time: the picker with the net. All steps run on the CPU.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} no picture of this run exists in the repository. The figure above is the sketch.
+
+\subsection*{Model}
+No model is trained here. The picker is idea 217's \texttt{mlp\_ratio\_h8\_k0} at 0.4055, in three seed models (1337, 2024 and 7), fitted in idea 217 and used by path. The net is set to M = 0.1, K = 32, R = 3, as read from idea 224's count record. Nothing is picked in this idea.
+Inference runs on the CPU inside the frame. On draw A, in the profile pass of the worst seed model, the inputs took 0.61 \textmu s and the model 0.31 \textmu s per frame. The net's two cost reads took 0.20 \textmu s more. Idea 217 measured the GPU at 267 \textmu s or more per call, so the CPU is the right place.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {picker with the net,\\growth rule, engine rule};
+  \node[nosp/data, right=of a] (b) {3 draws of 12 fresh meshes\\(held paths 16 each)};
+  \node[nosp/cpu, right=of b] (c) {timed, A/A control\\on each draw};
+  \node[nosp/gate, right=of c] (g) {gate C,\\four legs};
+  \node[nosp/pass, above right=4mm and 6mm of g] (p) {PASS: all 3 draws};
+  \node[nosp/fail, below right=4mm and 6mm of g] (q) {FAIL: 2 of 3 draws};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
+  \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
+\end{tikzpicture}
+\caption{225 gate: every draw must hold all four legs for the picker with the net, worst of the three seed models.}
+\end{figure}
+
+The gate, as recorded: on every draw of the 3 draws, the picker with the net, worst of the three seed models, must be faster than the growth rule (median and 95 \% range end below 1), below the engine rule's time, have a tree at most 1 \% worse at the median and no mesh more than 3 \% worse, and hold the control within 1.5 \%. The picker without the net is reported with the same legs and never decides.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{225 against the growth rule (time ratio: lower is faster). Tree columns are the tree cost against the growth rule. The rows without the net are reported only.}
+\begin{tabularx}{\linewidth}{@{}lXXXXX@{}}\toprule
+Draw and arm & Time over growth (median) & 95 \% range end & Tree median & Tree worst mesh & Result \\\midrule
+A, with net (gate) & 0.9457 & 0.9672 & -1.13 \% & +0.84 \% & pass \\
+B, with net (gate) & 0.9426 & 0.9695 & -1.42 \% & +1.55 \% & pass \\
+C, with net (gate) & 0.9369 & 0.9592 & -2.40 \% & +10.30 \% & fail (tree leg) \\
+A, without net (reported) & 0.9247 & 0.9411 & -1.13 \% & +6.04 \% & fail (tree leg) \\
+B, without net (reported) & 0.9133 & 0.9353 & -1.45 \% & +1.55 \% & pass \\
+C, without net (reported) & 0.8992 & 0.9225 & -2.70 \% & +16.97 \% & fail (tree leg) \\
+\bottomrule\end{tabularx}
+\end{table}
+
+Controls (the engine rule timed twice) were 0.9916, 0.9943 and 0.9931, all inside the limit. The gated arm is faster than the growth rule on every draw, and its tree is better at the median on every draw. It fails on draw C only because one mesh is 10.30 \% worse. Verdict: FAIL, 2 of 3 draws (all 3 needed). Idea 224 stays a recorded pass that is not a winner.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item The net does not bound the worst mesh. Pooled over the 36 meshes, 2 are more than 3 \% worse with the net and 3 without it.
+  \item The net's repairs were few: 2 to 7 of 37 to 66 marked rebuilds per model and draw. A retry with the same builder mostly builds the same poor tree.
+  \item Rays are not traced. The tree cost (SAH sum) stands in for traversal cost.
+  \item Drift only, and T100k meshes only. The draws are new groupings of the same source models, not new source models.
+  \item The time-by-part table shows the profile pass of draw A only.
+  \item Hidden parts: \notrecorded. The idea does not claim any pixel result.
+\end{itemize}
+
+\subsection*{Cost}
+The full run took 38 minutes: timing 2086.6 seconds (about 35 minutes), meshes 124.8 seconds, motion 15.8 seconds, inference 2.0 seconds and score 22.2 seconds. The run was expected to take 40 to 45 minutes. The part that decided the time on draw A was the subtree rebuilds: 4.66 \textmu s per frame with the net against 6.72 \textmu s for the growth rule. The net itself cost 0.20 \textmu s per frame (0.9 \%). Inference on the CPU is recorded above. Inference on the GPU is quoted from idea 217, not measured here.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 225: gate note, FAIL 2 of 3 draws, the per-draw numbers, the net's counters, run time}
+  \src{playground/225\_drift\_picker\_confirm/README.md}{the question, the three draws and their seeds, the arms, the gate, the net's settings}
+  \src{playground/_output/225\_drift\_picker\_confirm/full/verdict.json}{verdict FAIL, 2 of 3 passed; per-draw key metrics; controls; stage times}
+  \src{playground/_output/225\_drift\_picker\_confirm/full/07\_summary/summary.md}{per-draw tables with and without the net; worst paths; counters; time by part; pooled 36 meshes}
+  \src{.ignore/owner_decisions.md}{items 370 (the confirmation of idea 224) and 377 (the line is closed with the record)}
+\end{itemize}

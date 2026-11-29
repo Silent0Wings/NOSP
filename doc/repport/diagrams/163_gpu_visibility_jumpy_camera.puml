@@ -1,0 +1,62 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 163: Visibility Caches Under a Jumpy Camera
+
+package "Stage 1: tool and same-as-149 check" {
+    rectangle "<b>Tool</b>\ncopy of idea 149's tool\none added option: --path-file (eye per frame)\nself-check ok on the RTX 3080" as tool
+    rectangle "<b>Same-as-149 check</b>\nT100k_1, two views, idea 149's own path\nequal counts for live, V2 and V3 (13 columns)" as same
+}
+
+package "Stage 2: camera paths (six settings)" {
+    rectangle "<b>Turn speed, no jump</b>\n0.125, 0.5 and 2 degrees per frame" as smooth
+    rectangle "<b>Jumps</b>\n0.125 and 0.5 degrees per frame, jump every 16 frames\n0.125 degrees per frame, jump every 4 frames" as jumps
+    rectangle "<b>Views</b>\nnine merged meshes (idea 96)\n108 held-out far cap views each\nnetworks of idea 149 read, not trained" as views
+}
+
+package "Stage 3: timing (every cost inside the frame)" {
+    rectangle "<b>Arms</b>\nlive baseline, V2 (onion cache), V3 (cell table)\nGPU timer queries, 5 warm-up and 20 timed rounds\narm order shuffled in each round" as arms
+}
+
+package "Stage 4: score and gate" {
+    rectangle "<b>Score</b>\ngain of V2 and V3 against the whole mesh\n95 % bootstrap ranges, beside the pre-check\nA/A control per tier" as score
+    rectangle "<b>Gate (usability only)</b>\nper tier, at least 3 units\nA/A within 0.25 % of 1, half-width at most 0.5 %\nrows missing: 0" as gate #DCFCE7
+}
+
+rectangle "<b>Verdict on record: PASS (usability)</b>\n3 of 3 tiers usable, full run 2026-11-19\naa_abs_error 0.0014 at T100k, 0.0012 at T250k, 0.000438 at T500k\nNo pass or fail on the cache: the gains are reported, not gated" as verdict #DCFCE7
+
+rectangle "<b>Reported, not gated</b>\ncache gains per setting and tier, hit rates\nbreak-even runs per frame, p50 / p95 / p99" as report #FEF3C7
+
+tool --> same
+same --> smooth
+smooth --> jumps
+jumps --> views
+views --> arms
+arms --> score
+score --> gate
+gate --> verdict
+score ..> report
+
+@enduml

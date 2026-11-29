@@ -1,0 +1,92 @@
+\ideaheader{219\string_constant\string_splat\string_cutoff\string_real\string_scenes}{Idea 219: The constant splat cutoff of idea 215 on real captured scenes}{\verdictFail}{culling}{build rule}{CPU}{speed}{A single constant depth cut skips the far splats of a captured scene; no cut held the quality level in any of the four scenes, so nothing is gated.}
+
+\subsection*{Mechanism}
+Idea 215 passed on one small object. Here I ask whether a plain constant depth cut still makes the frame faster on real captured scenes. Each frame, the cut depth is a constant $t$ turned into a view depth: $(d - R) + t \times 2R$. Here $d$ is the camera's distance to the scene's look-at point and $R$ is the scene's robust radius. Splats farther than that depth are not sorted or blended. The rest of the frame is unchanged. The frame runs on the CPU, one thread.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {camera distance $d$\\and the constant $t$};
+  \node[nosp/cpu, right=of in] (cut) {cut depth\\$(d-R)+t\times 2R$};
+  \node[nosp/cpu, right=of cut] (keys) {project and emit\\tile keys (far keys cut)};
+  \node[nosp/cpu, right=of keys] (sort) {radix sort};
+  \node[nosp/cpu, right=of sort] (blend) {blend (89 to 91 \% of\\the full frame)};
+  \draw[nosp/arrow] (in) -- (cut); \draw[nosp/arrow] (cut) -- (keys);
+  \draw[nosp/arrow] (keys) -- (sort); \draw[nosp/arrow] (sort) -- (blend);
+\end{tikzpicture}
+\caption{219 at run time: the cut removes far keys before the sort and the blend. The sort is about 3 \% of the full frame, so only skipped blends can pay.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} the figure above is the sketch. The review sheets for the four scenes (bonsai, truck, garden, stump) are at \texttt{.ignore/review/idea219\string_review\string_SCENE.png}. They are not reproduced here.
+
+\subsection*{Model}
+No model is trained. There is no network, no inference, and no learned cut. The constants are read from views: five candidates per scene are tuned on separate tuning views (32 per scene) and frozen before any judged or timed view is rendered. The candidates, from deep to cautious, are \texttt{const\_p25}, \texttt{const\_p50}, \texttt{const\_p75}, \texttt{const\_p90} and \texttt{const\_floor}.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (d) {tuning views (32 per scene)\\not judged};
+  \node[nosp/cpu, right=of d] (t) {sweep the cut depth\\on each tuning view};
+  \node[nosp/model, right=of t] (f) {freeze five constants\\per scene};
+  \node[nosp/cpu, right=of f] (q) {judged views: 96 per scene\\(32 timed, 64 quality-only)};
+  \node[nosp/cpu, right=of q] (r) {render, count the quality\\and time the frame};
+  \draw[nosp/arrow] (d) -- (t); \draw[nosp/arrow] (t) -- (f); \draw[nosp/arrow] (f) -- (q); \draw[nosp/arrow] (q) -- (r);
+\end{tikzpicture}
+\caption{219 tuning and freezing: the constant is fixed on tuning views before any judged or timed view is read.}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {full sort, control twin,\\constant candidates, stop\_t03};
+  \node[nosp/data, right=of a] (b) {4 scenes, 32 timed views\\and 96 judged views each};
+  \node[nosp/cpu, right=of b] (c) {frame time ratio to the full sort\\(4 repeats, first dropped)};
+  \node[nosp/gate, right=of c] (g) {every scene:\\faster, 90 \% at 30 dB,\\none under 25 dB?};
+  \node[nosp/pass, above right=4mm and 6mm of g] (p) {PASS};
+  \node[nosp/fail, below right=4mm and 6mm of g] (q) {FAIL: 0 of 4 scenes};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
+  \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
+\end{tikzpicture}
+\caption{219 gate: all four scenes must pass. A scene with no constant that holds on the tuning views fails.}
+\end{figure}
+
+The gate, as recorded: in every scene (bonsai, truck, garden, stump), the best passing constant must be faster than the full sort (the median per-view frame time ratio and the upper end of its 95 \% range below 1), at least 90 \% of the judged views must be at 30 dB or more, and no judged view may be under 25 dB. A scene where no constant holds on the tuning views fails. The reported guard \texttt{stop\_t03} is not gated.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{219 per scene. Full-sort frame times are the medians of the full sort. Savings are against the full sort.}
+\begin{tabularx}{\linewidth}{@{}lXXXX@{}}\toprule
+Arm & bonsai & truck & garden & stump \\\midrule
+Full sort, median frame (baseline) & 723 ms & 699 ms & 1332 ms & 996 ms \\
+Best constant at 30 dB, per view (keys removed) & 0.0 \% & 0.0 \% & 0.3 \% & 0.0 \% \\
+Cautious fifth candidate \texttt{const\_floor} & no constant holds & no constant holds & 0.39 \% faster; 79.2 \% of judged views at 30 dB; worst view 18.95 dB & 1.29 \% faster; 68.8 \% of judged views at 30 dB; worst view 18.46 dB \\
+Opacity guard \texttt{stop\_t03} (reported, no depth cut) & 25.8 \% faster & 31.9 \% faster & 30.2 \% faster & 28.4 \% faster \\
+Scene result (gate) & FAIL & FAIL & FAIL & FAIL \\
+\bottomrule\end{tabularx}
+\end{table}
+
+On every tuning view the first cut tried (the farthest station, removing about 4 to 6 \% of the tile keys) already drops the picture to 16 to 25 dB. The farthest splats of a captured scene are its visible background (street, houses, hedges). The stop guard \texttt{stop\_t03} reached every judged view at 36.98 dB or more, with no part lost. Control: the full twin is within 0.14 \% of the full sort, and the constant-inf arm equals the full sort.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item One-thread CPU reference renderer at 512 $\times$ 512. No GPU renderer, no many-thread renderer, no 1024 $\times$ 1024.
+  \item Orbit views round the demo look-at point, 32 timed and 96 judged views per scene. Not moving cameras.
+  \item 24 stations in the cut search. Cuts smaller than the first station were not tried; they could save under about 4 \% of the keys.
+  \item The failure is in the scenes: the visible far parts are lost at any cut that saves time. The setup was checked (parity with the engine, control twin, Turbo before and after).
+  \item The cautious candidate that exists (garden and stump) is faster by under 1.3 \% and has worst views of 18.46 and 18.95 dB. It is not a pass.
+  \item Hidden parts: \notrecorded. The picture quality is measured against the full sort, not against the photographs.
+\end{itemize}
+
+\subsection*{Cost}
+The estimate in the README for the full run is about 5 hours of machine time. The actual full-run time is \notrecorded. The four quality stages are about 2.2 hours of heavy work, the four tune stages about 1.2 hours, and the four timed stages about 1.3 hours (estimates from the config).
+
+Time by part (full sort, median frame): the blend is 89 to 91 \% of the frame, the sort 3 \%. So only skipping blends can pay. The part that decided the result was the scene, not the timing: no cut held the quality level. Inference: none. No network runs in this idea.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 219: status FAIL 0 of 4, the gate note, the per-scene numbers}
+  \src{playground/219_constant_splat_cutoff_real_scenes/README.md}{question, gate, candidates, arms, stages, time estimate, result paragraph}
+  \src{playground/219_constant_splat_cutoff_real_scenes/configs/flow.json}{arms, stage estimates, views per scene, the 384 by 384 switch}
+  \src{playground/_output/219_constant_splat_cutoff_real_scenes/full/verdict.json}{verdict FAIL, passed 0 of 4; the stop\_t03 ratios per scene}
+  \src{playground/_output/219_constant_splat_cutoff_real_scenes/full/reports/summary.md}{per-scene tables, the validity lines, the cut search}
+  \src{.ignore/owner_decisions.md}{items 351 and 352 (the gate and the five candidates)}
+\end{itemize}

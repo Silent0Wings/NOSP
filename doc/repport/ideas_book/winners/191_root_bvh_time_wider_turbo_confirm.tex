@@ -1,0 +1,131 @@
+\ideaheader{\detokenize{191_root_bvh_time_wider_turbo_confirm}}{Idea 191: Winner 81 timed again in Turbo}{\verdictWin}{Splits}{inference}{CPU}{speed}{Winner \idearef{81}'s per-view root split pick is timed again with the laptop in Turbo. It is faster than the default SAH tree on all 26 meshes.}
+
+\paragraph{Limits first.} This is a confirmation of winner \idearef{81}, not a new method, and nothing is trained here. The gain is uneven: 1.4 to 87.4 \% per mesh. The run used 216 held-out views per mesh, while the gate spec asks for 256; the integrity check at graduation flagged this as REVIEW. Only traversal is timed, on one thread, on one laptop.
+
+\starsummary{Winner \idearef{81}'s timing sweep was recorded in the Performance power mode. Its result had never been seen in Turbo, the mode of the later winners' records.}{Does the pick still beat the default SAH tree on every one of the 26 meshes in Turbo? Gate: winner 81's, unchanged.}{I re-timed the same picks and arms, read from winner 81's frozen output and checked against its manifest. The 26 timing commands were rebuilt from winner 81's code and checked against the frozen timing headers. The flow refuses to start unless the power plan reads Turbo, and it reads the plan again after the timing.}{PASS 26 of 26. The pick was 1.4 to 87.4 \% faster than the default SAH tree, and each mesh landed within about 1 point of its Performance record. The worst upper end of the 95 \% interval was 0.9905.}
+
+\begin{winnercard}
+  \cardrow{Objective}{Traversal time of the per-view pick, against the default SAH tree, pooled over views. Lower is better.}
+  \cardrow{Task}{Input: a mesh and a held-out view direction. Output: a traversal of the mesh's tree, with the tree chosen for that view by the pick.}
+  \cardrow{Success criterion}{On every one of the 26 meshes: the pooled median time of the pick / the pooled median time of the default SAH tree is below 1, and the upper end of its 95 \% bootstrap interval over whole directions is below 1. The A/A control (two copies of the default SAH tree) must have a half-width of at most 0.5 \% and a ratio within 0.25 \% of 1 on every mesh, else INCOMPLETE.}
+  \cardrow{Intended use}{Single static meshes of the kinds in winner \idearef{81}'s set (small meshes, low-poly, architecture, interior, clutter, organic), traversed on one CPU thread, in Turbo.}
+  \cardrow{Out of scope}{Build time (the trees are prebuilt and builds are outside every timed loop); a GPU traversal; memory; moving cameras.}
+  \cardrow{Baseline}{The default SAH tree, timed on the same held-out views and rays in the same rounds.}
+  \cardrow{Comparison protocol}{26 meshes; 216 held-out views per mesh; 64 rays; warm-up 20 and 50 timed rounds; order seed 20261110. Hardware: AMD Ryzen 9 5900HS, power plan Turbo before and after the timing.}
+  \cardrow{Trained where}{No training. The picks were fixed by winner \idearef{75}'s method and read from winner \idearef{81}'s frozen output.}
+  \cardrow{Inferred where}{\notrecorded{} for the device of the pick. Its per-view cost (kNN fit and predict, 0.0825 to 0.1234 ms per view) is reported in winner 81's record, not gated.}
+  \cardrow{Train--run mismatch}{\notrecorded{}}
+  \cardrow{Ablation evidence}{Reported only: the plain bvh-index arm and the kNN timings are in winner 81's record; this idea's gate does not use them.}
+  \cardrow{Reproduce}{\texttt{playground\textbackslash 191\_root\_bvh\_time\_wider\_turbo\_confirm\textbackslash run\_all.bat} (full re-time, about 20 minutes; the \texttt{--quick} run ends INCOMPLETE by design).}
+\end{winnercard}
+
+\subsection*{Mechanism}
+Winner \idearef{81} times winner \idearef{75}'s root split pick against the default SAH tree. For each view, the pick chooses one root split from the candidate root splits, and the traversal then runs on that tree. The default SAH tree is the baseline. Both trees are prebuilt, so the timed loop contains traversal only.
+\Cref{fig:w191-1} shows the steps.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[nosp/data, text width=2.6cm] (in) {frozen picks and arms of winner 81 (checked)};
+  \node[nosp/cpu, text width=2.4cm, right=of in] (guard) {power guard: plan must read Turbo};
+  \node[nosp/cpu, text width=2.8cm, right=of guard] (t) {timed traversal: pick and default SAH, 64 rays, 50 rounds};
+  \node[nosp/cpu, text width=2.3cm, right=of t] (g) {gate on 26 meshes};
+  \node[nosp/data, text width=2.2cm, right=of g] (out) {PASS or FAIL};
+  \draw[nosp/arrow] (in) -- (guard); \draw[nosp/arrow] (guard) -- (t);
+  \draw[nosp/arrow] (t) -- (g); \draw[nosp/arrow] (g) -- (out);
+\end{tikzpicture}
+\caption{191 at run time: the traversal is timed on one CPU thread.}\label{fig:w191-1}
+\end{figure}
+
+\subsection*{How it works}
+The pick is idea \idearef{75}'s rule: a k-nearest-neighbour choice of the root split for each view. The commands of the 26 timing runs are rebuilt by a script from winner 81's sweep record, because winner 81 kept no command log. Each rebuilt command is checked against the frozen timing header of its mesh. The counted columns of the rebuilt runs equal the record exactly.
+
+\subsection*{Architecture}
+Not applicable: the pick is a rule over prebuilt trees, and no network is involved.
+
+\subsection*{Visual}
+No picture. The result is a set of timings, and no run picture is part of this gate.
+
+\subsection*{Model}
+No model is trained. The pick's per-view cost is reported in winner 81's record only.
+
+\subsection*{Test gate}
+\Cref{fig:w191-2} shows the test gate.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[nosp/data, text width=3.0cm] (arms) {arms: the pick, the default SAH tree (baseline), a second copy of the default SAH tree (A/A)};
+  \node[nosp/cpu, text width=3.0cm, right=of arms] (runs) {26 meshes, 216 held-out views, 64 rays, 50 timed rounds};
+  \node[nosp/gate, text width=3.0cm, right=of runs] (crit) {ratio below 1 and CI upper below 1 on every mesh};
+  \node[nosp/pass, text width=1.8cm, above right=3mm and 6mm of crit] (pass) {PASS};
+  \node[nosp/fail, text width=1.8cm, below right=3mm and 6mm of crit] (fail) {FAIL};
+  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
+  \draw[nosp/arrow] (crit) -- (pass); \draw[nosp/arrow] (crit) -- (fail);
+\end{tikzpicture}
+\caption{191 gate, winner 81's, unchanged. The A/A control must be clean (half-width at most 0.5 \%, ratio within 0.25 \% of 1) before the gate is read.}\label{fig:w191-2}
+\end{figure}
+The gate, as recorded: for every mesh in the pre-listed set of 26 meshes, on the held-out unseen directions, the pooled median time of the pick divided by the pooled median time of the default SAH tree is below 1, and the upper end of its 95 \% bootstrap interval is below 1. The A/A control must have a half-width of at most 0.5 \% and a ratio within 0.25 \% of 1 on every mesh. Owner decision (2026-11-25): re-time approved, and the three checks on the poses files accepted.
+
+\subsection*{Results against the baselines}
+\Cref{tab:w191-1} gives the result per mesh in Turbo, beside the Performance record of winner 81. Ratios are pick divided by the default SAH tree; ``faster by'' is 100 minus the ratio. All 26 meshes pass.
+\begin{table}[H]\centering\small
+\caption{191 per mesh, Turbo against winner 81's Performance record. The Turbo upper end is the 95 \% upper end of the ratio. All 26 meshes pass in Turbo.}\label{tab:w191-1}
+\begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}\toprule
+Mesh & Triangles & Turbo ratio & Turbo: faster by & Turbo: upper end & Record ratio (Performance) \\\midrule
+high\_depth\_complexity & 192 & 0.9552 & 4.5 \% & 0.9625 & 0.9574 \\
+lowpoly\_9750bf6006a340988972e718f2c262f7 & 576 & 0.9782 & 2.2 \% & 0.9843 & 0.9774 \\
+curved\_torus & 768 & 0.9531 & 4.7 \% & 0.9550 & 0.9523 \\
+lowpoly\_08f98aacb6dd4fe2944db7d93624d12b & 1,864 & 0.9856 & 1.4 \% & 0.9905 & 0.9855 \\
+suzane\_lvl\_1 & 1,968 & 0.9641 & 3.6 \% & 0.9688 & 0.9640 \\
+thin\_de99909c8ede482dbd0e081936c97247 & 2,000 & 0.9272 & 7.3 \% & 0.9333 & 0.9272 \\
+lowpoly\_c789ae2785584256873929f3fd2621a2 & 2,276 & 0.9788 & 2.1 \% & 0.9807 & 0.9787 \\
+clutter\_1060361948a049489e30ecfd98d0fcb0 & 3,008 & 0.9119 & 8.8 \% & 0.9184 & 0.9123 \\
+uneven\_detail\_scene & 5,776 & 0.9452 & 5.5 \% & 0.9478 & 0.9541 \\
+thin\_718f759b61924936997ef0dc0ba0d7a2 & 6,208 & 0.9703 & 3.0 \% & 0.9724 & 0.9710 \\
+architecture\_d541383370f147bfbbd4930152b15c14 & 10,816 & 0.7722 & 22.8 \% & 0.7755 & 0.7722 \\
+interior\_64566aa3646e4b5e87ec45e7e2775def & 11,757 & 0.9593 & 4.1 \% & 0.9668 & 0.9606 \\
+organic\_ce566539ee7c4e2dabe5767154a1cbfc & 13,332 & 0.9520 & 4.8 \% & 0.9549 & 0.9518 \\
+interior\_e6113364a9ce4495876a15af3e021606 & 13,518 & 0.9498 & 5.0 \% & 0.9524 & 0.9494 \\
+clutter\_cbc1a5745e7b4c2a959eae202d4e08a3 & 16,062 & 0.9609 & 3.9 \% & 0.9626 & 0.9609 \\
+clutter\_ddc4513b011945ca996952bd1ff3204a & 20,408 & 0.7342 & 26.6 \% & 0.7394 & 0.7340 \\
+organic\_fa01dd548d3e4164bce483005d5c1f49 & 24,148 & 0.9360 & 6.4 \% & 0.9407 & 0.9351 \\
+interior\_8160094ef724462d80ad46660461f5d1 & 25,292 & 0.8247 & 17.5 \% & 0.8345 & 0.8253 \\
+architecture\_c0fb4f8dfd284602971dce611ebf04ec & 29,561 & 0.9604 & 4.0 \% & 0.9625 & 0.9616 \\
+architecture\_870f1367c3bd4f5fb2256513cd40402f & 32,462 & 0.9057 & 9.4 \% & 0.9106 & 0.9069 \\
+thin\_5c833c5c09034a46b928f6fbef3f9999 & 43,420 & 0.9707 & 2.9 \% & 0.9734 & 0.9706 \\
+interior\_3791a3b9092f42de8fd2cd197fa8d34c & 45,114 & 0.9128 & 8.7 \% & 0.9236 & 0.9136 \\
+clutter\_17364d5099134979b6e54df14195d851 & 51,120 & 0.8058 & 19.4 \% & 0.8198 & 0.8046 \\
+thin\_84d49dc0a9214b17ad48eda985f80dea & 73,598 & 0.9800 & 2.0 \% & 0.9837 & 0.9771 \\
+architecture\_db92d31d66a24188a6ce2edf806f36a8 & 82,574 & 0.1255 & 87.4 \% & 0.1308 & 0.1328 \\
+organic\_cefd12d475764ecd9b21c6abdb77d7eb & 86,328 & 0.9598 & 4.0 \% & 0.9620 & 0.9604 \\
+\bottomrule\end{tabularx}
+\end{table}
+Sources of the table: the Turbo columns are from this idea's gate summary; the record column is from winner 81's record as this idea's verdict and gate summary state it.
+
+The A/A control is clean on all 26 meshes. The largest error from 1 is 0.23 \% (high\_depth\_complexity), and the largest half-width is 0.28 \% (lowpoly\_08f98aacb6dd4fe2944db7d93624d12b). Both are within the limits of 0.25 \% and 0.5 \%.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item Winner 81 is a timing result on these 26 meshes only. The gain is not even: 1.4 \% on one mesh and 87.4 \% on architecture\_db92 (ratio 0.1255). 19 of the 26 meshes sit between 2 and 9 \% faster.
+  \item The gate spec asks for at least 256 held-out views per mesh. The run used 216 (units: 216 views). The integrity check at graduation flagged this as REVIEW (216 views less than 256). The result stands as recorded.
+  \item Winner 81 kept no hash of its poses files. Today's hashes are pinned, and the counted parity of the rebuilt commands stands in for them. The owner accepted this.
+  \item Timing covers traversal only, on one thread and one laptop. Trees are prebuilt; builds are outside every timed loop.
+  \item Power mode: the record was taken in Performance, and each mesh's Turbo ratio is within about 1 point of its record ratio. Nothing else was changed.
+  \item No hole measure is part of this gate; holes are \notrecorded{}.
+  \item Graduated as a confirmation of winner 81 (owner: anything that wins graduates). It is not a new method.
+\end{itemize}
+
+\subsection*{Cost}
+\begin{itemize}[nosep]
+  \item Full re-time, Turbo: finished 2026-11-25, about 20 minutes. Stage times in the verdict: timing 1,196.1 s; parity 0.2 s; gate 0.3 s.
+  \item The README estimated about 21 minutes; the flow refuses above 45 minutes of projected time.
+  \item Training: none.
+  \item Quick run: 2 meshes, 5 timed rounds; a wiring check only, not a result. Its time is \notrecorded{}.
+\end{itemize}
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{winning_ideas/191_root_bvh_time_wider_turbo_confirm/GRADUATION.md}{verdict PASS 26/26; confirms winner 81; A/A within 0.23 \%, half-width at most 0.28 \%; the poses hashes; integrity REVIEW (216 views less than 256); record taken in Performance}
+  \src{winning_ideas/191_root_bvh_time_wider_turbo_confirm/README.md}{what is the same as winner 81; 64 rays, warm-up 20, 50 timed rounds, order seed 20261110; the command rebuild; the gate verdicts; run times}
+  \src{winning_ideas/_output/191_root_bvh_time_wider_turbo_confirm/full/verdict.json}{PASS 26 of 26; tool sha256; power plan Turbo before and after the timing; record power plan Performance; views 216 and gate spec 256}
+  \src{winning_ideas/_output/191_root_bvh_time_wider_turbo_confirm/full/gate_summary.md}{per-mesh Turbo ratios, upper ends and A/A checks; winner 81 record ratios and upper ends beside them}
+  \src{winning_ideas/81_root_bvh_time_wider/README.md}{the timing sweep this idea re-times; the gate; the Performance record of its sweep}
+  \src{doc/ideas/catalog.json}{idea 191 card: gate note, owner decision of 2026-11-25 (re-time approved; poses checks accepted; A/A rule); the record of the kNN fit and predict per view}
+\end{itemize}

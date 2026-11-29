@@ -1,0 +1,98 @@
+\ideaheader{216\string_shadow\string_ray\string_surface\string_timed}{Idea 216: Shadow rays with the learned surface, timed on the GPU}{\verdictFail}{culling}{inference}{CPU+GPU}{speed (not reached)}{Winner 183's learned surface, scored once per frame for three point lights, is 2 to 11 \% faster at the median than plain shadow rays on the worst seed of all five statues. On lucy and the thai statue the 95 \% upper end crosses 1, so the gate fails.}
+
+\subsection*{Mechanism}
+Winner 183 hides cells of 64 triangles from a camera with a learned surface. Idea 197 found that the same surface, seen from a point light, hides cells from the light, so their shadow rays can be skipped. This idea times that on the GPU. One frame is three point lights. The surface is scored once for the three lights, then the plain any-hit shadow walk runs only on the cells the surface kept. The scoring pass is counted inside the timed frame. Its time is part of the result.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {camera and\\3 point lights};
+  \node[nosp/cpu, right=of in] (host) {host step:\\view terms, blend};
+  \node[nosp/gpu, right=of host] (score) {one scoring pass\\for the 3 lights};
+  \node[nosp/gpu, right=of score] (walk) {any-hit walk on\\the kept cells};
+  \node[nosp/data, right=of walk] (out) {shadow answer\\per ray};
+  \draw[nosp/arrow] (in) -- (host); \draw[nosp/arrow] (host) -- (score);
+  \draw[nosp/arrow] (score) -- (walk); \draw[nosp/arrow] (walk) -- (out);
+\end{tikzpicture}
+\caption{216 at run time. The scoring pass and the shadow walk run on the GPU inside the timed frame. The host step runs on the CPU.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} the run pictures of this idea are in the run folder, not in the book. The sketch shows a statue, three lights and the shadow rays that the surface keeps.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[scale=0.9]
+  \draw[gray!60, fill=gray!10] (0,0) ellipse (1.4 and 1.0);
+  \foreach \a in {0,40,...,320} { \fill[nospData] (\a:1.4) circle (1.6pt); }
+  \foreach \a in {20,140,260} { \draw[nospGpu, thick, -{Stealth[length=2mm]}] (\a:3.0) -- (\a:1.5); }
+  \foreach \a in {20,140,260} { \node[font=\scriptsize] at (\a:3.3) {light}; }
+  \fill[nospWin] (-2.6,-1.8) circle (2pt); \node[font=\scriptsize, right] at (-2.5,-1.8) {cells kept by the surface};
+  \fill[nospRest] (-2.6,-2.3) circle (2pt); \node[font=\scriptsize, right] at (-2.5,-2.3) {cells skipped};
+\end{tikzpicture}
+\caption{Schematic: three point lights and a statue. Not to scale.}
+\end{figure}
+
+\subsection*{Model}
+No model is trained here. The learned surface is winner 183's model: three model fields and stored masks per statue, read and pinned. The shadow map arms are a depth pass from the light with one compare per pixel, with no model. The scoring pass runs on the GPU. The walk runs on the GPU.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {any-hit baseline\\and the surface arm};
+  \node[nosp/cpu, right=of a] (b) {36 fresh views per statue,\\3 seeds, 20 timed rounds};
+  \node[nosp/model, right=of b] (c) {ratio per frame (3 lights),\\median and 95 \% range};
+  \node[nosp/gate, right=of c] (g) {at least 4\\of 5 statues?};
+  \node[nosp/pass, above right=4mm and 6mm of g] (p) {PASS};
+  \node[nosp/fail, below right=4mm and 6mm of g] (q) {FAIL: 3 of 5};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
+  \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
+\end{tikzpicture}
+\caption{216 gate: a statue counts when its largest median and its largest upper end over the seeds are both below 1.}
+\end{figure}
+
+The gate, as recorded: faster than plain any-hit shadow rays on at least 4 of 5 statues (owner's option A, decision 345). Wrongly shadowed lit points are reported only.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{216 against plain any-hit shadow rays. Ratios are time per frame of 3 lights against the any-hit walk (lower is better). Result for the surface arm: worst seed, median (95 \% upper end).}
+\begin{tabularx}{\linewidth}{@{}lXXXX@{}}\toprule
+Arm & Statues & Training & Inference & Result \\\midrule
+any\_hit (baseline) & 5 & none & none & reference, ratio 1 \\
+surface (gated, one scoring pass per frame) & 5 & none & GPU, scoring pass inside the frame & FAIL, 3 of 5 statues (see below) \\
+surface\_per\_light (first version, reported) & 5 & none & GPU, one pass per light & \notrecorded \\
+surface\_static (reported) & 5 & none & none, scored outside timing & 9.2 to 19.7 \% faster; every upper end below 1 (0.8769 to 0.9348) \\
+best\_possible (reported ceiling) & 5 & none & none, built outside timing & 14.8 to 33.5 \% faster \\
+stored\_mask (idea 179 mask of winner 183, reported) & 5 & none & none & 19 to 52 \% faster; 3.1 to 29.5 \% of lit points wrongly shadowed \\
+shadow map 4096 (reported) & 5 & none & GPU depth pass & 27 to 63 \% faster than any ray arm; 0.23 to 0.42 \% of lit points wrongly shadowed \\
+any\_hit run twice (control) & 5 & none & none & 0.9990 to 1.0004; all clean \\
+\bottomrule\end{tabularx}
+\end{table}
+
+The surface arm per statue, worst seed, median (95 \% upper end): armadillo 0.9481 (0.9708), pass; happy\_buddha 0.9015 (0.9240), pass; dragon (dragon\_res1) 0.8917 (0.9270), pass; lucy 0.9777 (1.0251), fail; thai statue 0.9784 (1.0364), fail. The surface is faster than plain any-hit rays at the median on every statue. On lucy and the thai statue the upper end crosses 1. Verdict: FAIL, 3 of 5 statues (4 needed).
+
+Owner's pick (decision 362, 2026-11-28): closed as a loser. No cached or static-light variant was made.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item Point lights only, at 3 to 12 bounding radii (the gated set). Lights outside that range were not verified.
+  \item Five statues only. More than one statue and a moving statue were not verified.
+  \item The scoring pass decides the result. It is 10.7 \% of the frame on lucy and 15.8 \% on the thai statue, and on the thai statue it costs about what it saves (break-even 0.87 to 1.05).
+  \item Wrongly shadowed lit points of the surface arm: 0.22 to 0.38 \%, and 2.66 to 2.97 \% on the thai statue (reported, not a pass criterion).
+  \item The thai statue sat at the largest zoom (2.0). 45 \% of its picture was cut off.
+  \item Directional lights, area lights, soft shadows and cascades were not tested.
+  \item A lint run overlapped the first seconds of the timed stage. The controls on the armadillo stayed clean (1.0004).
+\end{itemize}
+
+\subsection*{Cost}
+The full run took about 30 minutes: 21 minutes of timing (70 \%) and 9 minutes untimed. My rough estimate for the timing stage was about 85 minutes, and the untimed stages about 55 minutes. The run was shorter than the estimate. A first attempt stopped before timing, because the thai statue was 0.3 \% under the ray floor after three zoom counts. Five zoom counts were allowed after that.
+Inference: the scoring pass on the GPU takes 55 \textmu s for the three lights of a frame on the armadillo. The same scoring on the CPU (AVX2) takes 135 \textmu s per light, so the GPU is the right place for it. Inference on the CPU is therefore not the chosen path.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{playground/216_shadow_ray_surface_timed/README.md}{the card: status, gate, arms, the cost split and the inference device}
+  \src{playground/216_shadow_ray_surface_timed/configs/gate.yaml}{gate text and criteria}
+  \src{playground/216_shadow_ray_surface_timed/configs/timed.json}{loads, lights, rounds, seeds, arms}
+  \src{playground/_output/216_shadow_ray_surface_timed/full/verdict.json}{verdict FAIL, 3 of 5 statues; the five worst-seed ratios}
+  \src{playground/_output/216_shadow_ray_surface_timed/full/10_summary/summary.json}{summary of the arms and the statues}
+  \src{playground/_output/216_shadow_ray_surface_timed/full/07_profile/profile_shares.json}{time by part and the scoring share per statue}
+  \src{.ignore/owner_decisions.md}{items 345 (gate), 347 (frame and filled view), 362 (closed as a loser)}
+\end{itemize}

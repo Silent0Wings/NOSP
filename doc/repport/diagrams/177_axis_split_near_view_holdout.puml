@@ -1,0 +1,57 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 177: Axis-Split Model 1 on Views Near the Trained Ones
+
+package "Stage 1: dataset and split (geometry only)" {
+    rectangle "<b>Dataset</b>\none lattice per mesh: 4000 directions x 6 distances\n64 x 64 rays, shared cache" as dataset
+    rectangle "<b>Split</b>\nabout 1000 trained directions, six 20-degree holes\nevery other direction gets its angle to the nearest trained one\nbands 0-3, 3-6, 6-15 and over 15 degrees" as split
+    rectangle "<b>Headroom check</b>\noracle against the best fixed plane per band\nunder 1 % in the near bands: FAIL before training" as headroom
+}
+
+package "Stage 2: train (GPU only) and predict" {
+    rectangle "<b>Train</b>\n8 seeds, idea 22's model and loss\nearly stop: at least 60 epochs, mean of the last 5 values\nweights after 200 epochs kept beside it" as train
+    rectangle "<b>Predict</b>\nexported graphs pick a split plane per view\nplus the best fixed plane and the nearest-view lookup" as predict
+}
+
+package "Stage 3: score and time" {
+    rectangle "<b>Score</b>\nnosp_pred_eval traces every pick\nSAH traced on the same views and rays" as score
+    rectangle "<b>Inference time (CPU)</b>\none view per call, one thread\nreported, no speed claim" as infer
+}
+
+rectangle "<b>Gate (owner, 2026-11-24 option 1)</b>\nfor each of 8 seeds, near views only (under 6 degrees):\neta at least 0.85\nupper end of model / best fixed plane below 1\nupper end of model / SAH below 1" as gate #DCFCE7
+
+rectangle "<b>Verdict on record: FAIL 0 of 8</b>\nfull run 2026-11-25, 44 minutes\neta 0.798 to 0.832 against the 0.85 line\nmodel / SAH 0.9555 to 0.9574 (both ends pass)\nthe nearest-view lookup has eta 0.976 there\nBunny and dragon_res3 not run" as verdict #FEE2E2
+
+split --> dataset
+dataset --> headroom
+headroom --> train
+train --> predict
+predict --> score
+score --> infer
+infer --> gate
+gate --> verdict
+
+@enduml

@@ -106,3 +106,7 @@ minutes): the quick mesh has 1160 triangles and a timed unit costs more on a lar
 1. Rebuild the tool (`cpp/build_tool.bat`), then re-fill the pins: `python .ignore/context/tools/pin_config.py
    playground/126_free_view_predictive_masks/configs/free_view.json`.
 2. Run `tests/test_free_view.py`; run `run_all.bat --quick` before any full run.
+
+## Added 2026-11-29 (documentation check)
+
+Part (e) was missing. Not verified: no full run has been made, so the gate's numbers do not exist. The predicted pose is within tolerance on about 0.2 % of frames (from the stopped 2026-11-17 run), so the predictive arm mostly draws its fallback. The GPU version built on 2026-11-18 has its self-checks and tests passing, but its timed behaviour is not measured. The card's estimate for a full run is 6.7 h against a 6 h budget.

@@ -1,0 +1,63 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 158: Onion as a Low-Latency GPU Inference Layer (quick INCOMPLETE, no full run)
+
+package "Stage 1: source and tool" {
+    rectangle "<b>Source</b>\nwinner 125 read only (its camera path, fixed mask)\nidea 109's group map, idea 131's anchors" as source
+    rectangle "<b>Tool</b>\nall arms built, self-check passes\nunit tests pass, integrity OK" as tool
+}
+
+package "Stage 2: reference and anchors" {
+    rectangle "<b>Reference</b>\nevery-frame answers on the path (GPU)\nposes.bin and ref.bin" as reference
+    rectangle "<b>Anchors and envelopes</b>\nanchor answers stored in GPU buffers\nidea 131's probe rays and conformal envelopes" as anchors
+}
+
+package "Stage 3: timing" {
+    rectangle "<b>Timing arms (one frame per window)</b>\nwhole, fixed mask, every-frame network\nlive cache (125 on the GPU)\nonion_pf0 and onion_pf1 (prefetch)\nwarm-up 5, 20 rounds, map check first" as timing
+}
+
+package "Stage 4: score and summary" {
+    rectangle "<b>Score</b>\nper tier: onion vs each of four baselines\nworst seed per mesh, path bootstrap, A/A\nhit shares, holes (reported only)" as score
+    rectangle "<b>Summary</b>\ngate_summary.md (quick runs write it, no verdict)" as summary
+}
+
+rectangle "<b>Reported, not gated</b>\nholes and answer differences\np50 / p95 / p99 per decision\nthe fixed mask hides holes and is not gated" as report #FEF3C7
+
+rectangle "<b>Gate (declared 2026-11-18, standard gate)</b>\nonion frame time below EACH of four baselines\nmedian ratio < 1 and CI upper end < 1\nA/A control must hold" as gate #DCFCE7
+
+rectangle "<b>Verdict: INCOMPLETE (quick run only)</b>\nquick run 2026-11-18, T100k_1, valid record\nonion 6.2 times slower than the whole mesh\nonion 8.6 times slower than the fixed mask\nno cache hits; at rest by the no-room rule" as verdict #FEF3C7
+
+source --> tool
+tool --> reference
+reference --> anchors
+anchors --> timing
+timing --> score
+score --> summary
+timing ..> report
+summary --> gate
+gate ..> verdict
+
+@enduml

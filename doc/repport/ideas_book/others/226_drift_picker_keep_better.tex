@@ -1,0 +1,91 @@
+\ideaheader{226\string_drift\string_picker\string_keep\string_better}{Idea 226: The drift picker that keeps the old subtree when a rebuild comes out worse}{\verdictPassNotGraduated}{culling}{build rule}{CPU}{speed; tree quality}{When a subtree rebuild comes out worse, the old subtree is put back on the spot. On three new draws it was faster than the growth rule with a better tree on every draw. It is not clean and not a winner, so the owner decides.}
+
+\subsection*{Mechanism}
+Five mesh draws (ideas 217, 221, 224 and draws A, B and C of idea 225) showed the drift picker 5 to 11 \% faster than the growth rule, with an equal or better tree at the median. On three of the five, one mesh ended 5 to 17 \% worse. The cause is on record: on one path a rebuild lands on an unlucky frame, and the new subtree is far worse than the one it replaces. Idea 224's net rebuilt again later, and that rarely repaired it.
+So I tested a rule with no parameter. Before a rebuild, the old subtree is copied aside. The new subtree is built and its cost is compared with the old one. If the new cost is higher, the old subtree is copied back. A rebuild can therefore never make a subtree's cost worse on the frame it happens.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[nosp/data] (in) {rebuild frame};
+  \node[nosp/cpu, right=of in] (old) {read old cost,\\copy old subtree aside};
+  \node[nosp/cpu, right=of old] (new) {rebuild subtree,\\read new cost};
+  \node[nosp/gate, right=of new] (g) {new cost\\higher?};
+  \node[nosp/fail, above right=4mm and 6mm of g] (rej) {copy old back\\(rejected)};
+  \node[nosp/pass, below right=4mm and 6mm of g] (acc) {keep new subtree};
+  \draw[nosp/arrow] (in) -- (old); \draw[nosp/arrow] (old) -- (new); \draw[nosp/arrow] (new) -- (g);
+  \draw[nosp/arrow] (g) -- node[above, font=\scriptsize] {yes} (rej);
+  \draw[nosp/arrow] (g) -- node[below, font=\scriptsize] {no} (acc);
+\end{tikzpicture}
+\caption{226 at run time: the keep-better rule on each rebuild frame. All steps run on the CPU and are inside the timed number.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} no picture of this run exists in the repository. The figure above is the sketch.
+
+\subsection*{Model}
+No model is trained here, and nothing is picked. The picker is idea 217's \texttt{mlp\_ratio\_h8\_k0} at 0.4055, in three seed models (1337, 2024 and 7), used by path. The keep-better rule has no parameter: the comparison is a plain comparison of the subtree's cost before and after the rebuild. The tool is a copy of idea 224's tool with the rule added.
+Inference runs on the CPU inside the frame. On draw A, in the profile pass of the worst seed model, the inputs took 0.60 \textmu s and the model 0.31 \textmu s per frame. The keep-better reads and copies cost 0.32 \textmu s more. Idea 217 measured the GPU at 267 \textmu s or more per call, so the CPU is the right place.
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {picker with keep-better,\\growth rule, engine rule};
+  \node[nosp/data, right=of a] (b) {3 draws of 12 fresh meshes\\(held paths 16 each)};
+  \node[nosp/cpu, right=of b] (c) {timed, A/A control\\on each draw};
+  \node[nosp/gate, right=of c] (g) {gate C,\\four legs};
+  \node[nosp/pass, above right=4mm and 6mm of g] (p) {PASS: all 3 draws};
+  \node[nosp/fail, below right=4mm and 6mm of g] (q) {FAIL on any draw};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
+  \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
+\end{tikzpicture}
+\caption{226 gate: every draw must hold all four legs for the picker with keep-better, worst of the three seed models.}
+\end{figure}
+
+The gate, as recorded: on every draw of the 3 draws, the picker with keep-better, worst of the three seed models, must be faster than the growth rule (median and 95 \% range end below 1), below the engine rule's time, have a tree at most 1 \% worse at the median and no mesh more than 3 \% worse, and hold the control within 1.5 \%. The picker without keep-better and the picker with idea 224's retry net are reported with the same legs and never decide.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{226 against the growth rule (time ratio: lower is faster). Tree columns are the tree cost against the growth rule. The rows without keep-better and with the retry net are reported only.}
+\begin{tabularx}{\linewidth}{@{}lXXXXX@{}}\toprule
+Draw and arm & Time over growth (median) & 95 \% range end & Tree median & Tree worst mesh & Result \\\midrule
+A, keep-better (gate) & 0.9354 & 0.9553 & -3.77 \% & -1.52 \% & pass \\
+B, keep-better (gate) & 0.9457 & 0.9653 & -4.32 \% & -0.86 \% & pass \\
+C, keep-better (gate) & 0.9413 & 0.9600 & -5.92 \% & +0.59 \% & pass \\
+A, no keep-better (reported) & 0.9176 & 0.9366 & -2.50 \% & -0.51 \% & pass \\
+B, no keep-better (reported) & 0.9202 & 0.9432 & -1.86 \% & +2.55 \% & pass \\
+C, no keep-better (reported) & 0.9232 & 0.9392 & -1.77 \% & +1.35 \% & pass \\
+A, retry net (reported) & 0.9351 & 0.9532 & -2.50 \% & -0.51 \% & pass \\
+B, retry net (reported) & 0.9396 & 0.9702 & -2.05 \% & +2.55 \% & pass \\
+C, retry net (reported) & 0.9494 & 0.9697 & -1.73 \% & +1.22 \% & pass \\
+\bottomrule\end{tabularx}
+\end{table}
+
+Controls (the engine rule timed twice) were 0.9974, 0.9975 and 0.9989, half-widths under 0.01. The gate holds on all three draws. Verdict: PASS, 3 of 3 draws. It is held ungraduated as not clean: the owner decides.
+The reason it is not clean: on these three draws the picker without keep-better also holds every leg, and so does the retry net. So this run shows that keep-better is safe and gives a better tree. It does not show that keep-better is needed, because the draws where the plain picker broke the worst-mesh limit were not run with it. The growth rule with keep-better is 3.7 to 4.2 \% slower than the plain growth rule, and its tree is better at the median.
+Keep-better judged 3150 to 3400 rebuilds per model and draw and rejected 8.2 to 10.6 \% of them. The builder's fresh subtree was worse than the refit one about one time in ten.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item Known-bad replay (idea 227, 2026-11-28): FAIL, 3 of 4 draws. Keep-better brings the worst meshes of idea 221's draw (+5.04 \% to -1.84 \%) and of idea 225's draw A (+6.04 \% to -0.42 \%) inside the limit. One mesh of idea 225's draw C stays +8.17 \% worse than the growth rule's tree (+16.97 \% with the plain picker).
+  \item Keep-better does not promise the worst-mesh limit. The old subtree keeps degrading until a later rebuild is accepted.
+  \item Pooled over the 36 meshes, none is more than 3 \% worse for any of the three families.
+  \item Rays are not traced. The tree cost (SAH sum) stands in for traversal cost.
+  \item Drift only, and T100k meshes only. The draws are new groupings of the same source models.
+  \item The wasted build of a rejected rebuild is an estimate: the build time is taken as proportional to the nodes built.
+  \item Keep-better costs 1.8 to 2.5 points of time against the plain picker, in exchange for the better tree.
+  \item Hidden parts: \notrecorded. The idea does not claim any pixel result.
+\end{itemize}
+
+\subsection*{Cost}
+The full run took 48 minutes: timing 2693.5 seconds (about 45 minutes), meshes 148.6 seconds, motion 17.0 seconds, inference 2.0 seconds, score 31.2 seconds. Time by part on draw A (profile pass, per frame): the growth rule 23.90 \textmu s, the picker with keep-better 21.57 \textmu s, the plain picker 20.76 \textmu s. The part that decided is the subtree rebuilds: 4.56 \textmu s against 6.96 \textmu s. Keep-better's own reads and copies cost 0.32 \textmu s (1.5 \%), and about 0.71 \textmu s of the rebuild time is thrown away in rejected builds (an estimate). Inference on the CPU is recorded above. Inference on the GPU is quoted from idea 217, not measured here.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 226: gate note, PASS 3 of 3 held ungraduated, the per-draw numbers, the known-bad replay, run time}
+  \src{playground/226\_drift\_picker\_keep\_better/README.md}{the question, the rule, the arms, the three draws, the replay result, the owner's closing of the line}
+  \src{playground/226\_drift\_picker\_keep\_better/cpp/src/nosp\_x226\_drift\_picker.cpp}{the keep-better rule as added to idea 224's tool}
+  \src{playground/226\_drift\_picker\_keep\_better/configs/keep\_better.json}{pins, including the tool's sha256 and idea 225's pins}
+  \src{playground/\_output/226\_drift\_picker\_keep\_better/full/verdict.json}{verdict PASS, 3 of 3 passed; per-draw key metrics; controls; stage times}
+  \src{playground/\_output/226\_drift\_picker\_keep\_better/full/07\_summary/summary.md}{per-draw tables for keep-better, no keep-better, retry net and growth with keep-better; counters; time by part; pooled 36 meshes}
+  \src{.ignore/owner_decisions.md}{items 373 (the rule is chosen) and 377 (the drift picker line is closed with the record)}
+\end{itemize}
