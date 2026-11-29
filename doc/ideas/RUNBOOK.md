@@ -10398,7 +10398,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\192_mip_residency_t
 **Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
 
 **Inputs:**
-- configs: `playground\192_mip_residency_timed_retry\configs\mip_residency_timed_retry.json`
+- configs: `playground\192_mip_residency_timed_retry\configs\cpu_network_work.json`, `playground\192_mip_residency_timed_retry\configs\mip_residency_timed_retry.json`
 - other ideas named in its code (may be a comment): `113_mip_residency_prefetch`, `187_mip_residency_headroom`
 
 **Outputs:** `playground\_output\192_mip_residency_timed_retry\quick\` (smoke run) and `playground\_output\192_mip_residency_timed_retry\full\` (the verdict); numbered stage folders: `01_?`; each mode also has `verdict.json` and `state.json`
@@ -10450,7 +10450,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\193_splat_cutoff_tr
 **Gate, as declared:** Idea 193 validity gate (measurement only). Validity: for every evaluator run (one per arm and margin), the pins match, the run finished with every test view scored (309 on the full run), and its no-cutoff (b0_frustum) and oracle key sums equal idea 185's record. The curve (removal, shares at 40, 35 and 30 dB, worst and mean PSNR) and the matched-quality read are reported in the detail and the key metrics and never decide the verdict.
 
 **Inputs:**
-- configs: `playground\193_splat_cutoff_tradeoff_curve\configs\curve.json`
+- configs: `playground\193_splat_cutoff_tradeoff_curve\configs\cpu_network_work.json`, `playground\193_splat_cutoff_tradeoff_curve\configs\curve.json`
 - other ideas named in its code (may be a comment): `33_gaussian_splat_view_culling`, `185_splat_cutoff_matched_quality`
 
 **Outputs:** `playground\_output\193_splat_cutoff_tradeoff_curve\quick\` (smoke run) and `playground\_output\193_splat_cutoff_tradeoff_curve\full\` (the verdict); numbered stage folders: `01_source`, `02_predictions`, `03_eval`, `04_breakdown`, `05_summary`; each mode also has `verdict.json` and `state.json`
@@ -10876,7 +10876,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\201_rbf_tree_picker
 **Gate, as declared:** idea 201, gate A (idea 188's gate A, plan section 8; rule unchanged), on FRESH held-out cap views (new directions in the cap, not the views idea 188 read twice): on high_depth_complexity, the reference is the lowest cap ratio of three kNNs: idea 75's frozen kNN, the kNN refitted on the same views (train minus inner cap, plus dense), and the kNN fitted on all training rows plus dense, each with the same tuned k, beta and lam. Every one of the three seeds of the radial basis network must have pooled cost / pooled default SAH cost below that reference, the 95 % paired bootstrap upper end of (picker minus reference) over whole directions below 0, and at least 30 % of the reference-to-oracle gap closed. On each of the other eight meshes every seed must be no more than 0.2 points above that reference. This must hold for every mesh of the nine.
 
 **Inputs:**
-- configs: `playground\201_rbf_tree_picker\configs\rbf.json`
+- configs: `playground\201_rbf_tree_picker\configs\cpu_network_work.json`, `playground\201_rbf_tree_picker\configs\rbf.json`
 - other ideas named in its code (may be a comment): `56_classifier_vs_sah`, `69_classifier_onion_cache`, `72_baseline_panel`, `73_direction_distance_table`, `75_root_split_bvh_index`, `76_fair_knn_lookup`, `81_root_bvh_time_wider`, `188_root_bvh_network_picker`
 
 **Outputs:** `playground\_output\201_rbf_tree_picker\quick\` (smoke run) and `playground\_output\201_rbf_tree_picker\full\` (the verdict); numbered stage folders: `01_pins`, `02_fresh_cap`, `03_train`, `04_small`, `05_export`, `06_latency`, `07_gpu_infer`, `08_score`, `09_summary`; each mode also has `verdict.json` and `state.json`
@@ -10929,7 +10929,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\202_convolutional_s
 **Gate, as declared:** Idea 202 validity gate (measurement only). Validity: for every evaluator run (one per arm and margin), the pins match, the run finished with every test view scored (309 on the full run), and its no-cutoff (b0_frustum) and oracle key sums equal idea 185's record. The curve (removal, shares at 40, 35 and 30 dB, worst and mean PSNR) and the matched-quality read are reported in the detail and the key metrics and never decide the verdict.
 
 **Inputs:**
-- configs: `playground\202_convolutional_splat_cutoff\configs\flow.json`
+- configs: `playground\202_convolutional_splat_cutoff\configs\cpu_network_work.json`, `playground\202_convolutional_splat_cutoff\configs\flow.json`
 - other ideas named in its code (may be a comment): `33_gaussian_splat_view_culling`, `185_splat_cutoff_matched_quality`, `193_splat_cutoff_tradeoff_curve`
 
 **Outputs:** `playground\_output\202_convolutional_splat_cutoff\quick\` (smoke run) and `playground\_output\202_convolutional_splat_cutoff\full\` (the verdict); numbered stage folders: `01_source`, `02_train`, `03_export`, `04_eval`, `05_breakdown`, `06_summary`; each mode also has `verdict.json` and `state.json`
@@ -11021,7 +11021,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\204_sine_field_curv
 **Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
 
 **Inputs:**
-- configs: `playground\204_sine_field_curved_occlusion\configs\sine.json`, `playground\204_sine_field_curved_occlusion\configs\source_pins.json`
+- configs: `playground\204_sine_field_curved_occlusion\configs\cpu_network_work.json`, `playground\204_sine_field_curved_occlusion\configs\sine.json`, `playground\204_sine_field_curved_occlusion\configs\source_pins.json`
 - other ideas named in its code (may be a comment): `179_curved_occlusion_large_meshes`, `183_curved_occlusion_statues`
 
 **Outputs:** `playground\_output\204_sine_field_curved_occlusion\quick\` (smoke run) and `playground\_output\204_sine_field_curved_occlusion\full\` (the verdict); numbered stage folders: `01_source`, `02_train`, `03_score`, `04_inference`, `05_summary`; each mode also has `verdict.json` and `state.json`
@@ -11688,7 +11688,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\217_drift_node_pick
 **Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
 
 **Inputs:**
-- configs: `playground\217_drift_node_picker\configs\drift_picker.json`
+- configs: `playground\217_drift_node_picker\configs\cpu_network_work.json`, `playground\217_drift_node_picker\configs\drift_picker.json`
 - other ideas named in its code (may be a comment): `100_occlusion_node_pruning`, `118_refit_or_rebuild`, `184_refit_or_rebuild_reset`, `194_growth_rule_small_meshes`, `203_graph_network_node_decisions`, `205_growth_rule_five_percent`, `214_growth_rule_longer_motion`
 
 **Outputs:** `playground\_output\217_drift_node_picker\quick\` (smoke run) and `playground\_output\217_drift_node_picker\full\` (the verdict); numbered stage folders: `01_source`, `02_meshes`, `03_motion`, `04_ceiling`, `05_dump`, `06_train_trees`, `07_train_networks`, `08_second_round`, `09_count`, `10_inference`, `11_timing`, `12_score`, `13_summary`; each mode also has `verdict.json` and `state.json`

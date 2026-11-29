@@ -1,0 +1,9 @@
+{
+  "_note": "Declarations for tests/lint/test_no_cpu_network_work.py (PLAYGROUND_RULES section 14), added 2026-11-29 by the main session. This file is read by the lint only; no flow reads it, and nothing in the idea's run changes.",
+  "cpu_network_work": [
+    {
+      "where": "scripts/train_rbf.py",
+      "why": "trains on CUDA only: the function refuses any device record that is not cuda or that has cpu_fallback, and checks torch.cuda.is_available(), before a tensor is made; the lint looks for the name resolve_device, which this file does not use"
+    }
+  ]
+}

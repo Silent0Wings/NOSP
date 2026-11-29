@@ -1,0 +1,9 @@
+{
+  "_note": "Declarations for tests/lint/test_no_cpu_network_work.py (PLAYGROUND_RULES section 14), added 2026-11-29 by the main session. This file is read by the lint only; no flow reads it, and nothing in the idea's run changes.",
+  "cpu_network_work": [
+    {
+      "where": "scripts/picker_models.py",
+      "why": "the networks train on CUDA only: refuse_cpu_training_env and require_cuda (cuda, no cpu_fallback) run before a tensor is made; the lint looks for the name resolve_device, which this file does not use"
+    }
+  ]
+}

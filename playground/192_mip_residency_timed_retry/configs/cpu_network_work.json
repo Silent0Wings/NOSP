@@ -1,0 +1,9 @@
+{
+  "_note": "Declarations for tests/lint/test_no_cpu_network_work.py (PLAYGROUND_RULES section 14), added 2026-11-29 by the main session. This file is read by the lint only; no flow reads it, and nothing in the idea's run changes.",
+  "cpu_network_work": [
+    {
+      "where": "scripts/train_gpu.py",
+      "why": "torch.set_num_threads(1) is set only around a reported CPU batch-1 latency of the trained network (one thread, restored after); training itself runs on CUDA"
+    }
+  ]
+}
