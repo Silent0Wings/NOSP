@@ -23,9 +23,9 @@
   "calibration_level_note": "Stricter than 33's 0.99, as the plan requires. Fixed before the run; not tuned on any result. With 309 calibration views this level makes the margin the largest calibration residual, so one outlier decides it.",
   "infer": {"warmup": 50},
   "cpu_network_work": [
-    {"stage": "train", "what": "selection-view scores of the 15 fits (torch, CPU); picks the fit only, not live"},
-    {"stage": "calibrate_export", "what": "calibration pass, ONNX parity and test predictions (ONNX Runtime, batch 1); the cutoff feeds the CPU culling"},
-    {"stage": "infer_cost", "what": "single-pose latency of the deployed ONNX, and with the feature build (ONNX Runtime, batch 1)"}
+    {"stage": "train", "what": "selection-view scores of the 15 fits (torch, CPU); picks the fit only, not live", "where": "scripts/train_pinball.py", "why": "selection-view scores of the 15 fits (torch, CPU); picks the fit only, not live"},
+    {"stage": "calibrate_export", "what": "calibration pass, ONNX parity and test predictions (ONNX Runtime, batch 1); the cutoff feeds the CPU culling", "where": "scripts/calibrate.py", "why": "calibration pass, ONNX parity and test predictions (ONNX Runtime, batch 1); the cutoff feeds the CPU culling"},
+    {"stage": "infer_cost", "what": "single-pose latency of the deployed ONNX, and with the feature build (ONNX Runtime, batch 1)", "where": "scripts/run_flow.py", "why": "single-pose latency of the deployed ONNX, and with the feature build (ONNX Runtime, batch 1)"}
   ],
   "stages": {
     "dataset_check":    {"estimate_seconds": 5,   "timeout_seconds": 60,   "device": "CPU"},

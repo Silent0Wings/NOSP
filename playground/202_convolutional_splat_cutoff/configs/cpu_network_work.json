@@ -1,0 +1,13 @@
+{
+  "_note": "Declarations for tests/lint/test_no_cpu_network_work.py (PLAYGROUND_RULES section 14), added 2026-11-29 by the main session. This file is read by the lint only; no flow reads it, and nothing in the idea's run changes.",
+  "cpu_network_work": [
+    {
+      "where": "scripts/export_predict.py",
+      "why": "the ONNX session helper lists CUDA first with the CPU provider as ONNX Runtime's fallback entry; the callers choose the provider"
+    },
+    {
+      "where": "scripts/run_flow.py",
+      "why": "ONNX Runtime on the CPU for the parity check against torch, the calibration pass and the reported CPU latency rows of the exported head (batch 1 and batched); training runs on CUDA"
+    }
+  ]
+}

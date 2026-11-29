@@ -1,0 +1,9 @@
+{
+  "_note": "Declarations for tests/lint/test_no_cpu_network_work.py (PLAYGROUND_RULES section 14), added 2026-11-29 by the main session. This file is read by the lint only; no flow reads it, and nothing in the idea's run changes.",
+  "cpu_network_work": [
+    {
+      "where": "scripts/run_flow.py",
+      "why": "ONNX Runtime on the CPU for the single-pose latency of the deployed network (its cutoff feeds CPU culling, so the CPU is where the answer is used); the other session lists CUDA first with the CPU provider only as ONNX Runtime's fallback entry; training runs on CUDA"
+    }
+  ]
+}

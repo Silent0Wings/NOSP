@@ -1,0 +1,9 @@
+{
+  "_note": "Declarations for tests/lint/test_no_cpu_network_work.py (PLAYGROUND_RULES section 14), added 2026-11-29 by the main session. This file is read by the lint only; no flow reads it, and nothing in the idea's run changes.",
+  "cpu_network_work": [
+    {
+      "where": "scripts/sine_core.py",
+      "why": "trains on CUDA only: require_cuda raises for any other device record and refuse_cpu_training_env ends the flow, before a tensor is made; the lint looks for the name resolve_device, which this file does not use"
+    }
+  ]
+}
