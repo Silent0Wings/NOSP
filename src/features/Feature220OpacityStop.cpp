@@ -205,6 +205,7 @@ public:
         stats_.trianglesDrawn = 0;
         stats_.decideUs = ms_.totalMs * 1000.0; // the CPU render is the decision and the picture both
         stats_.gpuUs = -1.0;                    // no GPU timer: the render is on the CPU
+        if (panelAge_++ % kPanelEvery == 0) RebuildPanel(); // text is built here a few times a second, never every frame
     }
 
     /// Uploads the picture and draws it, square, centred in the window.
@@ -243,19 +244,26 @@ public:
             if (!loadError_.empty()) rows.push_back(loadError_);
             return;
         }
+        // The rows were formatted by RebuildPanel (every kPanelEvery frames); nothing is formatted here.
+        rows.insert(rows.end(), panelRows_.begin(), panelRows_.end());
+        if (!viewError_.empty()) rows.push_back("view failed: " + viewError_);
+    }
+
+    /// Formats the three live rows into panelRows_ (their storage is reused: assign keeps each string's capacity).
+    void RebuildPanel() {
         std::array<char, 110> line{};
+        if (panelRows_.size() != 3) panelRows_.assign(3, std::string());
         std::snprintf(line.data(), line.size(), "pixel blends this view: %llu; splats the stop skipped: %llu; pixels stopped: %u",
                       static_cast<unsigned long long>(counters_.pixelBlends),
                       static_cast<unsigned long long>(counters_.skippedByStop), static_cast<unsigned>(counters_.pixelsStopped));
-        rows.emplace_back(line.data());
+        panelRows_[0].assign(line.data());
         std::snprintf(line.data(), line.size(), "sort keys %llu of %llu allowed; splats after the frustum test: %u",
                       static_cast<unsigned long long>(counters_.tileKeys), static_cast<unsigned long long>(maxTileKeys_),
                       static_cast<unsigned>(counters_.splatsAfterFrustum));
-        rows.emplace_back(line.data());
+        panelRows_[1].assign(line.data());
         std::snprintf(line.data(), line.size(), "ms by part (CPU, one thread): setup %.1f, project %.1f, sort %.1f, blend %.1f",
                       ms_.setupMs, ms_.projectEmitMs, ms_.sortMs, ms_.blendMs);
-        rows.emplace_back(line.data());
-        if (!viewError_.empty()) rows.push_back("view failed: " + viewError_);
+        panelRows_[2].assign(line.data());
     }
 
 private:
@@ -316,6 +324,9 @@ private:
     std::string skipped_;                       ///< the scenes that were skipped, with their reasons
     std::string loadError_;                     ///< why the last scene switch failed (empty when none)
     std::string viewError_;                     ///< why the last view failed (empty when none)
+    static constexpr unsigned kPanelEvery = 15; ///< frames between two rebuilds of the panel text
+    unsigned panelAge_ = 0;                     ///< frames since Load, for the panel rebuild
+    std::vector<std::string> panelRows_;        ///< the live rows as last formatted
     std::string sceneName_;                     ///< the loaded scene's name
     std::string title_ = "220 opacity stop (real scenes)"; ///< the title Title() returns (rebuilt only on a key press)
     std::vector<std::uint8_t> rgba_;            ///< the picture: 512 x 512 RGBA8, reserved in Load

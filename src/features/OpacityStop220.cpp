@@ -574,9 +574,7 @@ bool OpacityStop220::Load(const OpacityStopLoadOptions& options, std::string& er
     maxW_ = options.maxWidth;
     maxH_ = options.maxHeight;
     maxTileKeys_ = options.maxTileKeys;
-    maxContribution_.assign(limit, 0.0f);
     survivors_.assign(limit, 0u);
-    survivorZNear_.assign(limit, 0.0f);
     projId_.assign(limit, 0u);
     projU_.assign(limit, 0.0f);
     projV_.assign(limit, 0.0f);
@@ -600,9 +598,7 @@ void OpacityStop220::Unload() {
     maxW_ = 0;
     maxH_ = 0;
     maxTileKeys_ = 0;
-    maxContribution_ = {};
     survivors_ = {};
-    survivorZNear_ = {};
     projId_ = {};
     projU_ = {};
     projV_ = {};
@@ -656,7 +652,6 @@ bool OpacityStop220::RenderView(const ::Camera3D& camera, int width, int height,
         rgba[p * 4 + 2] = 0;
         rgba[p * 4 + 3] = 255;
     }
-    std::fill_n(maxContribution_.begin(), n, 0.0f);
 
     const ViewBasis vb = MakeViewBasis(camera);
     const ::Vector3 camPos = camera.position;
@@ -671,8 +666,6 @@ bool OpacityStop220::RenderView(const ::Camera3D& camera, int width, int height,
             continue;
         }
         survivors_[nSurv] = static_cast<std::uint32_t>(i);
-        // The per-splat near depth is computed as the tool computes it for every non-cut arm, so the timing matches.
-        survivorZNear_[nSurv] = nosp::render::SplatViewZNear(cloud_, i, camPos, camFwd);
         ++nSurv;
     }
     out.splatsAfterFrustum = static_cast<std::uint32_t>(nSurv);
@@ -832,9 +825,6 @@ bool OpacityStop220::RenderView(const ::Camera3D& camera, int width, int height,
                         cr += c.x * contribution;
                         cg += c.y * contribution;
                         cb += c.z * contribution;
-                        if (contribution > maxContribution_[id]) {
-                            maxContribution_[id] = contribution;
-                        }
                         T *= (1.0f - alpha);
                         if (T < stopT) {
                             ++stopped;

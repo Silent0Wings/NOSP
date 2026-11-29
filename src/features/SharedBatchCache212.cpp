@@ -376,7 +376,10 @@ std::string WithNetDefines(const char* source, const Network212& n) {
 unsigned int BuildCompute(const std::string& source, const char* what) {
     const unsigned int shader = rlLoadShader(source.c_str(), RL_COMPUTE_SHADER);
     const unsigned int program = shader != 0 ? rlLoadShaderProgramCompute(shader) : 0;
-    if (program == 0) throw std::runtime_error(std::string(what) + " failed to build (see the log above)");
+    if (program == 0) {
+        if (shader != 0) rlUnloadShader(shader); // error path only: the compiled object is not left behind
+        throw std::runtime_error(std::string(what) + " failed to build (see the log above)");
+    }
     return program;
 }
 
@@ -665,7 +668,7 @@ void SharedBatchCache212::UploadCopies(Upload& in, const ProgressFn& progress) {
     if (progress) progress("answer store", 0.8f);
     if (parts_ == 0) throw std::runtime_error("the mesh has no groups");
     const std::size_t perSlot = std::size_t{ kCommandBytes } * parts_;
-    slots_ = std::clamp<std::size_t>(kStoreBytes / perSlot, kMinSlots, kMaxSlots);
+    slots_ = std::clamp<std::size_t>(in.storeBytes / perSlot, kMinSlots, kMaxSlots);
     commandBytes_ = perSlot * slots_;
     counterBytes_ = 2 * sizeof(std::uint32_t) * slots_; // groups, then triangles
     const std::vector<std::uint32_t> zeros(2 * slots_, 0u);
@@ -723,6 +726,7 @@ bool SharedBatchCache212::LoadCopySet(const CopySet212& set, std::string& error,
         in.networkRel = set.networkPath;
         in.networkSha256 = set.networkSha256;
         in.networkNote = " (the copy set's network)";
+        in.storeBytes = set.storeBytes;
         UploadCopies(in, progress);
         return true;
     } catch (const std::exception& e) {

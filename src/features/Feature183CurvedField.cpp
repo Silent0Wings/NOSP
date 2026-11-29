@@ -153,7 +153,11 @@ public:
         const CurvedCounts183 counts = field.ReadBackLagged();
         stats_.groupsDrawn = static_cast<std::size_t>(counts.units);
         stats_.trianglesDrawn = counts.triangles;
-        UpdateTitle();
+        const bool fallback = field.LastFallback();
+        if (fallback != lastFallback_) { // the title text is rebuilt only when it changes, never every frame
+            lastFallback_ = fallback;
+            UpdateTitle();
+        }
     }
 
     const FrameStats& Stats() const noexcept override { return stats_; }
@@ -181,6 +185,10 @@ public:
     void LiveRows(std::vector<std::string>& rows) const override {
         const CurvedField179* m = Mesh();
         if (m == nullptr || mode_ == CurvedArm183::Whole) return;
+        if (!m->Usable(mode_)) {
+            rows.push_back("this mode is not available: " + m->WhyNot(mode_));
+            return;
+        }
         rows.push_back("rescorings: " + std::to_string(m->Rescorings(mode_)) + " of " + std::to_string(m->Frames(mode_)) +
                        " frames; frames drawn whole (outside the trained range): " + std::to_string(m->Fallbacks(mode_)));
         // No counted triangles yet (the first frames after load, or after N or M): the share would read 100 %.
@@ -228,6 +236,7 @@ private:
     CurvedArm183 mode_ = CurvedArm183::Field;
     std::size_t mesh_ = 0;
     bool loaded_ = false;
+    bool lastFallback_ = false;      ///< the fallback state the title was last built for
     std::string title_ = "183 curved field";
     FrameStats stats_{};
     FrameStats baseStats_{};

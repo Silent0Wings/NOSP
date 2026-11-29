@@ -70,8 +70,8 @@ def recorded_numbers(text: str) -> Dict[str, Dict[str, Dict[str, float]]]:
         rows = {m.group(1): {"time_ratio": float(m.group(2)), "range_low": float(m.group(3)),
                              "range_high": float(m.group(4)), "saving_percent": float(m.group(5))}
                 for m in ARM_ROW.finditer(body)}
-        if not rows:
-            raise StageFailed(f"summary.md: no arm rows for {scene.strip()}")
+        if len(rows) != 6:  # full blend and the five stop levels
+            raise StageFailed(f"summary.md: {len(rows)} arm rows for {scene.strip()}, 6 expected")
         out[scene.strip()] = rows
     return out
 

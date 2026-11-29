@@ -144,6 +144,9 @@ bool MixedScenes213::Load(const std::vector<std::string>& meshNames, std::uint32
             copySet.poolKey = names_[m];
             copySet.networkPath = kNetworks[m].path;
             copySet.networkSha256 = kNetworks[m].sha256;
+            // One store budget for the whole scene, shared by the meshes (a full store per mesh kept about 563 MB of GPU
+            // buffers; the cache still holds at least kMinSlots answers per mesh).
+            copySet.storeBytes = SharedBatchCache212::kStoreBytes / kMeshes;
             std::string meshError;
             if (!caches_[m].LoadCopySet(copySet, meshError, ProgressFn{})) {
                 throw std::runtime_error("mesh " + names_[m] + ": " + meshError);

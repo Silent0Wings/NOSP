@@ -293,13 +293,18 @@ public:
             s.points[i].normal = flip ? Vector3{ -n.x, -n.y, -n.z } : n;
         }
 
+        // One arm per frame: only the shown arm is walked. Both arms run on a refresh frame (every kBaselineEvery223
+        // frames, and on the first frame) so the plain baseline of the panel stays current, and while the check is on.
+        const bool refresh = check_ || !haveBoth_ || (frameNo_ % kBaselineEvery223 == 0);
+        ++frameNo_;
+        const ShadowArms223 arms = refresh ? ShadowArms223::Both
+                                           : (arm_ == ShadowArm223::Surface ? ShadowArms223::SurfaceOnly : ShadowArms223::PlainOnly);
         const auto t0 = std::chrono::steady_clock::now();
         CellScorer223* scorer = core.CpuScorer();
         frameOk_ = scorer != nullptr &&
                    core.RunFrame(std::span<const Vector3>(lights_, kShadowLightsPerFrame223), std::span<const ShadowPoint223>(s.points),
                                  *scorer, check_, frame_,
-                                 ShadowArms223::Both); // both arms every frame: the panel compares the shown arm with the
-                                                       // plain baseline measured in the same frame, as feature 183 does
+                                 arms);
         camera_ = camera;
         ran_ = true;
         if (!frameOk_) return;
@@ -325,17 +330,30 @@ public:
         const ShadowCounts223& c = frame_.counts;
         const ShadowTimes223& tm = frame_.times;
         const bool surface = arm_ == ShadowArm223::Surface;
+        // Each arm's numbers are kept from the last frame that walked it.
+        if (arms != ShadowArms223::SurfaceOnly) {
+            plainRays_ = c.raysPlain;
+            plainUs_ = tm.plainTraceUs;
+        }
+        if (arms != ShadowArms223::PlainOnly) {
+            surfaceRays_ = c.raysSurface;
+            raysSkipped_ = c.skipped;
+            cellsKept_ = c.cellsKept;
+            scoringUs_ = tm.scoringUs;
+            surfaceUs_ = tm.surfaceTraceUs;
+        }
+        if (arms == ShadowArms223::Both) haveBoth_ = true;
         stats_ = FrameStats{};
         stats_.objectsTotal = static_cast<std::size_t>(c.points);
-        stats_.objectsKept = static_cast<std::size_t>(surface ? c.raysSurface : c.raysPlain);
-        stats_.groupsDrawn = static_cast<std::size_t>(c.cellsKept);
+        stats_.objectsKept = static_cast<std::size_t>(surface ? surfaceRays_ : plainRays_);
+        stats_.groupsDrawn = static_cast<std::size_t>(cellsKept_);
         stats_.trianglesDrawn = s.triangles;
-        stats_.decideUs = surface ? tm.scoringUs + tm.surfaceTraceUs : tm.plainTraceUs;
+        stats_.decideUs = surface ? scoringUs_ + surfaceUs_ : plainUs_;
         baseStats_ = FrameStats{};
         baseStats_.objectsTotal = static_cast<std::size_t>(c.points);
-        baseStats_.objectsKept = static_cast<std::size_t>(c.raysPlain);
+        baseStats_.objectsKept = static_cast<std::size_t>(plainRays_);
         baseStats_.trianglesDrawn = s.triangles;
-        baseStats_.decideUs = tm.plainTraceUs;
+        baseStats_.decideUs = plainUs_;
     }
 
     void Submit() override {
@@ -382,18 +400,19 @@ public:
         }
         const bool surface = arm_ == ShadowArm223::Surface;
         const ShadowCounts223& c = frame_.counts;
-        const ShadowTimes223& tm = frame_.times;
         rows.push_back(std::string("arm shown: ") +
                        (surface ? "surface (hidden cells get no ray)" : "plain any-hit (every facing point walks)"));
-        rows.push_back("rays traced: " + std::to_string(surface ? c.raysSurface : c.raysPlain) + " of " + std::to_string(c.facing) +
+        rows.push_back("rays traced: " + std::to_string(surface ? surfaceRays_ : plainRays_) + " of " + std::to_string(c.facing) +
                        " facing points");
-        rows.push_back(surface ? "rays skipped (hidden cells, no ray): " + std::to_string(c.skipped)
+        rows.push_back(surface ? "rays skipped (hidden cells, no ray): " + std::to_string(raysSkipped_)
                                : std::string("rays skipped: not used by the plain arm"));
         rows.push_back(c.checked ? "wrong skips: " + std::to_string(c.wrongSkips) + " (check on; reported only)"
                                  : std::string("wrong skips: not checked (K turns the check on)"));
-        rows.push_back("microseconds: scoring " + Whole223(tm.scoringUs) + ", plain walks " + Whole223(tm.plainTraceUs) +
-                       ", surface walks " + Whole223(tm.surfaceTraceUs));
+        rows.push_back("microseconds: scoring " + Whole223(scoringUs_) + ", plain walks " + Whole223(plainUs_) +
+                       ", surface walks " + Whole223(surfaceUs_));
+        rows.push_back("one arm is walked per frame; the other arm's numbers are from its last refresh (every 30 frames)");
         rows.push_back(paused_ ? std::string("lights: paused (L resumes)") : std::string("lights: moving (L pauses)"));
+        if (!skipped_.empty()) rows.push_back("statues not loaded: " + skipped_);
     }
 
 private:
@@ -417,6 +436,11 @@ private:
     float time_ = 0.0f;              ///< seconds of light motion (wrapped at one orbit)
     Vector3 lights_[kShadowLightsPerFrame223]{};
     ShadowFrame223 frame_{};
+    static constexpr unsigned kBaselineEvery223 = 30; ///< frames between two refreshes of the arm that is not shown
+    unsigned frameNo_ = 0;           ///< frames since Load
+    bool haveBoth_ = false;          ///< both arms have been walked at least once since Load
+    std::uint64_t plainRays_ = 0, surfaceRays_ = 0, raysSkipped_ = 0, cellsKept_ = 0; ///< each arm's counts from its last walk
+    double plainUs_ = 0.0, scoringUs_ = 0.0, surfaceUs_ = 0.0;                    ///< each arm's times from its last walk
     FrameStats stats_{};
     FrameStats baseStats_{};
     Camera3D camera_{};              ///< the frame's camera, kept by Decide for Submit

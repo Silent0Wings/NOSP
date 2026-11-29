@@ -113,3 +113,12 @@ def test_the_list_itself_never_enters_the_key():
     a, _ = resume_config({"x": 1}, "None", ["a"])
     b, _ = resume_config({"x": 1, "resume_ignore_keys": []}, "None", ["a"])
     assert a == b
+
+
+def test_the_pipeline_run_uses_resume_config():
+    """Wiring: Pipeline.run builds its resume key from resume_config and not from an inline dict of the raw params."""
+    import inspect
+    import pipeline as _p
+    src = inspect.getsource(_p.Pipeline.run)
+    assert "resume_config(p," in src
+    assert '"params": p' not in src

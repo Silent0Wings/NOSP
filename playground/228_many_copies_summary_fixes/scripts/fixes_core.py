@@ -69,7 +69,10 @@ def frame_table(entries: Sequence[Tuple[str, int, str, Mapping[str, float]]]) ->
     """(size, seed, path, arm medians) -> size -> seed -> path -> arm medians."""
     out: Dict[str, Dict[int, Dict[str, Dict[str, float]]]] = {}
     for size, seed, path, med in entries:
-        out.setdefault(size, {}).setdefault(int(seed), {})[path] = dict(med)
+        slot = out.setdefault(size, {}).setdefault(int(seed), {})
+        if path in slot:
+            raise ValueError(f"two recorded runs for size {size}, seed {seed}, path {path}")
+        slot[path] = dict(med)
     return out
 
 

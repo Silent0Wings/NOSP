@@ -1135,6 +1135,7 @@ bool CurvedField179::Load(const CurvedInputs183& in, std::string& error, const P
                         s.whyNotMask = std::string(e.what()) + ": the plain stored mask (k = 1) is drawn in this mode";
                     }
                 }
+                if (in.equalRel.empty() && in.widenedK > 0) s.widenedK = static_cast<std::uint32_t>(in.widenedK); // a recorded mask's k
                 s.mask = std::move(k);
                 s.maskUsable = true;
             } catch (const std::exception& e) {

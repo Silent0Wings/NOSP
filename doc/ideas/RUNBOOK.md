@@ -12236,7 +12236,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\227_keep_better_kno
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\228_many_copies_summary_fixes\`
 - **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-29T07:28:24+00:00
-- **Last full run:** PASS (exit 0), finished 2026-11-29T07:42:06+00:00
+- **Last full run:** PASS (exit 0), finished 2026-11-29T09:02:22+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):
