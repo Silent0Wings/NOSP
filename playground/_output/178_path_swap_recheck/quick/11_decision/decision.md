@@ -2,34 +2,36 @@
 
 **Rule (owner, 2026-11-24):** Stage 1 decision rule (owner, 2026-11-24, option 1): CLOSE for good if the free-swap gain (lambda 0, the upper limit) is under 2 % on every dragon_res1 cell. OPEN stage 2 (PASS) only if, at the measured swap cost, some dragon_res1 cell gains at least 5 % over both the whole-path tree and the best single tree, with the low end of its 95 % range at least 2 %, and the ms saved above the total swap ms. Anything between is at rest and goes back to the owner (FAIL, with the reason). Gain = pooled cost of the oracle schedule against the baseline on the perturbed held-out runs; the bunny is a control only.
 
-**Decision: AT_REST** -- 'ms per cost unit' is not one number on dragon_res4 (fit error 13.5 %), so gains in cost units do not stand for ms; traced-ms upper limit on the great circle: 5.42 % (the rule alone would say CLOSE); the owner decides
+**Decision: AT_REST** -- 'ms per cost unit' is not one number on dragon_res4 (fit error 14.9 %), so gains in cost units do not stand for ms; traced-ms upper limit on the great circle: 5.23 % (the rule alone would say CLOSE); the owner decides
 
-Mesh: `dragon_res4`. One ms of ray work = 78806 cost units (fit error 13.5 %, repeats differ by 1.2 %). Upper limit in traced ms on the great circle: 5.42 %.
+Mesh: `dragon_res4`. One ms of ray work = 104238 cost units (fit error 14.9 %, repeats differ by 1.0 %). Upper limit in traced ms on the great circle: 5.23 %.
+
+Fit check (reported, not part of the rule): one number through zero, error 14.9 %; with a constant per frame added, error 8.07 % (the constant is -8.51 % of the ms; a negative constant means expensive segments cost more ms per cost unit, not a fixed cost per ray). The whole-path tree runs -13.36 % ms per cost unit against the schedulable trees. Same free-swap schedule on the great circle: 6.30 % gain in cost units, 5.23 % in traced ms; the converted ms saved are 1.38 x the traced ms saved (1.00 = cost units stand for ms).
 
 Gains are in % of the baseline's pooled cost on the held-out runs. "priced" = swaps charged at the measured warm load. "not run" = the free-swap gain is under the close line, so a priced gain can only be smaller.
 
 | cell | free vs whole-path % | free vs best single % | priced vs whole-path % | priced vs best single % | low end of 95 % range | ms saved per path | swap ms per path (warm) | (cold) | (warm + GPU upload) | swaps per path | warm load ms |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| dragon_res4_great_circle_n16_a0.75 | -16.90 | 11.12 | -22.32 | 6.99 | -23.52 | -4.79 | 0.97 | 0.87 | 1.31 | 1.75 | 0.56 |
+| dragon_res4_great_circle_n16_a0.75 | -16.90 | 11.12 | -22.24 | 7.06 | -23.42 | -3.62 | 0.72 | 0.77 | 0.95 | 1.75 | 0.41 |
 
 Limits: at most 5 trees per bucket (the tool's limit); the oracle is an upper limit on its own segment grid, so a close is safe and an open is not yet a win; ray work is timed on one thread with the counted traversal.
 
 ## Cost breakdown: where the ms go (quick run: wiring level, small mesh)
 
-Reported only; no part of the rule. Per path = the mean over the held-out runs. Ray ms are the oracle's cost units converted at the mesh's one rate (fit error: bunny 14.4 %, dragon_res4 13.5 %), not traced. Swap ms are the measured median per tree times the schedule's swaps. Schedule: the oracle at the measured swap cost (priced) where it was run, else at free swaps. Shares are of ray work + tree load (warm) + GPU upload, the path with every swap paid on the frame. The last two columns are the upper limit: the cheaper of the two baselines against the oracle with free swaps.
+Reported only; no part of the rule. Per path = the mean over the held-out runs. Ray ms are the oracle's cost units converted at the mesh's one rate (fit error: bunny 16.7 %, dragon_res4 14.9 %), not traced. Swap ms are the measured median per tree times the schedule's swaps. Schedule: the oracle at the measured swap cost (priced) where it was run, else at free swaps. Shares are of ray work + tree load (warm) + GPU upload, the path with every swap paid on the frame. The last two columns are the upper limit: the cheaper of the two baselines against the oracle with free swaps.
 
 | cell | segments | frames | schedule | ray ms per path: whole-path tree | best single tree | oracle schedule | ray ms per segment | ray ms per frame | swaps per path | tree load ms per path (warm) | (cold) | GPU upload ms per path | ms per swap (warm + upload) | swap ms per segment | share: ray traversal % | tree load % | GPU upload % | most a free, perfectly predicted swap saves: ms per path | % of the baseline |
 |---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| dragon_res4_great_circle_n16_a0.75 | 16 | 675 | priced | 25.81 | 33.94 | 30.59 | 1.912 | 0.0453 | 1.75 | 0.97 | 0.87 | 0.33 | 0.748 | 0.082 | 95.9 | 3.1 | 1.0 | -4.36 | -16.9 |
+| dragon_res4_great_circle_n16_a0.75 | 16 | 675 | priced | 19.51 | 25.66 | 23.13 | 1.446 | 0.0343 | 1.75 | 0.72 | 0.77 | 0.23 | 0.541 | 0.059 | 96.1 | 3.0 | 0.9 | -3.30 | -16.9 |
 
-The largest cost is ray traversal: 95.9 % of a path's ms (swapping, with the load and the GPU upload paid on the frame, is at most 4.1 %, 1.31 ms per path, on dragon_res4_great_circle_n16_a0.75); a free, perfectly predicted swap could save nothing: even at no swap cost the best schedule traces 4.36 ms more per path (16.9 %) than the whole-path tree, on dragon_res4_great_circle_n16_a0.75, the best cell.
+The largest cost is ray traversal: 96.1 % of a path's ms (swapping, with the load and the GPU upload paid on the frame, is at most 3.9 %, 0.95 ms per path, on dragon_res4_great_circle_n16_a0.75); a free, perfectly predicted swap could save nothing: even at no swap cost the best schedule traces 3.30 ms more per path (16.9 %) than the whole-path tree, on dragon_res4_great_circle_n16_a0.75, the best cell.
 
 Traced ms of the whole-path tree on the nominal path (`ray_work.csv`, one thread, the counted traversal): a direct timing, no conversion. The split between box tests and triangle tests is an estimate from a two-term fit over every tree and segment (ms = a x box tests + b x triangle tests); "not recorded" = the measurement was made before the tool wrote the two counts.
 
 | measured cell | traced ms per path | per segment | per frame | slowest segment (ms, % of the path) | best tree of every segment, ms per path | box tests per path | triangle tests per path | box tests: % of the cost units | est. % of the ms | est. ns per box test | per triangle test | two-term fit error % |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| bunny_great_circle_n16_a0.75 | 16.57 | 1.036 | 0.0230 | segment 5: 1.223, 7.4 % | 15.85 | not recorded | not recorded | not recorded | not recorded | not recorded | not recorded | not recorded |
-| dragon_res4_great_circle_n16_a0.75 | 15.84 | 0.990 | 0.0220 | segment 5: 1.106, 7.0 % | 14.98 | not recorded | not recorded | not recorded | not recorded | not recorded | not recorded | not recorded |
+| bunny_great_circle_n16_a0.75 | 12.32 | 0.770 | 0.0171 | segment 5: 0.911, 7.4 % | 11.81 | 1,303,794 | 179,179 | 85.8 | 79.8 | 7.3 | 13.5 | 5.1 |
+| dragon_res4_great_circle_n16_a0.75 | 11.83 | 0.740 | 0.0164 | segment 5: 0.844, 7.1 % | 11.21 | 1,240,228 | 147,646 | 87.5 | 83.2 | 7.9 | 13.4 | 6.3 |
 
 ### Projection (not a measurement): the next tree prepared in the background
 
@@ -37,9 +39,9 @@ What the priced gain would be if the load ran on a background thread ahead of ti
 
 | cell | measured: load on the frame, gain % (whole-path / best single) | on-frame swap ms per path | load + GPU upload on the frame, gain % | on-frame ms | PROJECTED: load in the background, upload on the frame, gain % | on-frame ms | PROJECTED: all prepared, activation free, gain % | load ms per path moved to the background |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| dragon_res4_great_circle_n16_a0.75 | -22.32 / 6.99 | 0.97 | -23.62 / 6.01 | 1.31 | -19.84 / 8.88 | 0.33 | -16.90 / 11.12 | 2.48 |
+| dragon_res4_great_circle_n16_a0.75 | -22.24 / 7.06 | 0.72 | -23.40 / 6.18 | 0.95 | -19.71 / 8.98 | 0.23 | -16.90 / 11.12 | 1.84 |
 
-Best cell for a background load: dragon_res4_great_circle_n16_a0.75. Against the whole-path tree the projected gain is -16.90 % at most (measured with the load on the frame: -22.32 %), so a perfect background load is worth at most 5.42 points there.
+Best cell for a background load: dragon_res4_great_circle_n16_a0.75. Against the whole-path tree the projected gain is -16.90 % at most (measured with the load on the frame: -22.24 %), so a perfect background load is worth at most 5.34 points there.
 
 ### Fairness check: the whole-path tree as one more candidate
 

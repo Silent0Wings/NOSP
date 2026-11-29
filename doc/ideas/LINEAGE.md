@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 222 ideas, 51 roots, 205 variant edges, 146 builds-on edges.
+Counts: 223 ideas, 51 roots, 206 variant edges, 146 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -276,6 +276,7 @@ graph LR
   n226["226 drift picker keep better"]:::pass
   n227["227 keep better known bad"]:::fail
   n228["228 many copies summary fixes"]:::pass
+  n229["229 scene shadow fair baseline"]:::notrun
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -481,6 +482,7 @@ graph LR
   n217 --> n226
   n226 --> n227
   n209 --> n228
+  n169 --> n229
 ```
 
 ## Nodes
@@ -651,7 +653,7 @@ graph LR
 | 166 real scene harness | culling | PASS | 95 | 167, 168, 169, 171 | A real scene for the winners: 10, 40 and 160 instanced objects (2.3, 9.2 and 38 million triangles), seeded walk-through camera paths, per-object frustum and depth-pyramid baselines, and a control. Every winner so far was measured on one object with mostly smooth cameras. |
 | 167 scene visibility caches | culling | PASS | 166, 149, 160, 165 | 171, 200 | Idea 166's scene with idea 149's table (V3), idea 160's onion (V2) and idea 165's tuned onion (4 anchors, 4 degrees), one cache per object in its own frame; the network on a miss. The three visibility caches that won on one object are tested in the owner's real scene: 10, 40 and 160 instanced objects. |
 | 168 scene stored tables | culling | PASS | 145, 147, 166 | 175, 209, 212 | The stored tables of winners 145 and 147 used per object inside idea 166's scene: one table per mesh, looked up with the camera in the object's own frame; no network. Second group of the owner's real scene test. |
-| 169 scene shadow tables | culling | PASS | 166 | 175 | Shadow-caster tables per object in idea 166's scene under one far sun: each object draws into the sun's shadow map only the groups its table lists for the sun's direction in its own frame. Third group of the owner's real scene test. |
+| 169 scene shadow tables | culling | PASS | 166 | 175, 229 | Shadow-caster tables per object in idea 166's scene under one far sun: each object draws into the sun's shadow map only the groups its table lists for the sun's direction in its own frame. Third group of the owner's real scene test. |
 | 171 scene visibility caches fixed | culling | PASS | 167, 149, 166 | 175 | Idea 167 rebuilt with its tool fault fixed: idea 149's three per-mesh caches (v3, v2, onion4) run per object of idea 166's scene and are judged apart against per-object frustum culling and draw-everything. Idea 167's pass was invalid: its cull pass read another mesh's part table for every object. |
 | 172 onscreen checks | culling | not run | 149, 160, 165 | - | An untimed check, in a copy, of what the cache winners 149, 160 and 165 and the scene harness's baselines really put on screen, against what their lists say. Idea 167 failed because its tool drew every object from another mesh's part table, which one-mesh self-checks could not see. |
 | 173 scene table gpu bins | culling | INCOMPLETE | 147 | - | An upper-limit measurement for moving winner 147's normal-bin test off the processor in the scene: the bin ranges are prepared outside the clock, to see what a GPU bin test could gain at most. In winner 168's scene run the arm with winner 147's normal bins lost badly because its bin test runs on the processor for every kept object. |
@@ -709,6 +711,7 @@ graph LR
 | 226 drift picker keep better | culling | PASS | 217 | 227 | The drift node picker that keeps the old subtree when a rebuild comes out worse: the new subtree is built, its cost compared, and the old one put back if it was better. Five mesh draws (ideas 217, 221, 224, 225) showed the drift picker 5 to 11 % faster than the growth rule with an equal or better tree at the median, and on three of the five one mesh ending 5 to 17 % worse, because a rebuild on an unlucky frame builds a far w… |
 | 227 keep better known bad | culling | FAIL | 226 | - | Idea 226's keep-better rule replayed, untimed, on the draws where the drift picker broke the tree limit. Idea 226 passed its gate on three fresh draws, but on those draws the plain picker also held every leg, so the run did not show the rule fixes the fault it was built for. |
 | 228 many copies summary fixes | culling | PASS | 209 | - | Idea 209's recorded rows re-scored, untimed, to print the per-path win counts its summary got wrong. Idea 209's summary prints that its shared cache is faster on 0 of 27 paths against live culling, because it looks up an arm named live while the recorded rows name it live_frustum. |
+| 229 scene shadow fair baseline | culling | not run | 169 | - | Winner 169's shadow tables timed against a per-group baseline that draws each object with one multi-draw. Winner 169's table arm draws each object with one indirect multi-draw, while its tuned per-group baseline issued one draw call per run of kept groups, so part of the recorded lead can be draw-call overhead of the baseline. |
 
 ## Failures by class
 

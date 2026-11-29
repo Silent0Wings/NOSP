@@ -5,7 +5,11 @@
   "bucket": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\02_build_control\\bunny_great_circle_n16_a0.75\\bucket.nospswb",
   "cold_available": true,
   "cold_method": "FILE_FLAG_NO_BUFFERING read of the tree's bytes (Windows file cache bypassed) + rebuild",
-  "cost_units_per_ms_all_trees": 82057.8106089256,
+  "cost_unit_weights": {
+    "box_test": 1.0,
+    "triangle_test": 1.2
+  },
+  "cost_units_per_ms_all_trees": 108524.71842138724,
   "frames": 720,
   "gl_renderer": "AMD Radeon(TM) Graphics",
   "gpu_measured": true,
@@ -19,50 +23,50 @@
   "ray_work_trees": [
     {
       "cost_units": 2817308.4000000004,
-      "path_total_max_ms": 35.69709999999999,
-      "path_total_median_ms": 35.6734,
-      "path_total_min_ms": 35.3829,
-      "sum_of_segment_median_ms": 35.5643,
+      "path_total_max_ms": 27.042499999999997,
+      "path_total_median_ms": 26.857900000000004,
+      "path_total_min_ms": 26.7384,
+      "sum_of_segment_median_ms": 26.8181,
       "tree": 0
     },
     {
       "cost_units": 2456478.0,
-      "path_total_max_ms": 29.9324,
-      "path_total_median_ms": 29.9048,
-      "path_total_min_ms": 29.773100000000003,
-      "sum_of_segment_median_ms": 29.741300000000003,
+      "path_total_max_ms": 22.6734,
+      "path_total_median_ms": 22.3609,
+      "path_total_min_ms": 22.3423,
+      "sum_of_segment_median_ms": 22.383900000000008,
       "tree": 1
     },
     {
       "cost_units": 2203660.4,
-      "path_total_max_ms": 25.846700000000002,
-      "path_total_median_ms": 25.722,
-      "path_total_min_ms": 25.6569,
-      "sum_of_segment_median_ms": 25.680300000000003,
+      "path_total_max_ms": 19.4823,
+      "path_total_median_ms": 19.4132,
+      "path_total_min_ms": 19.2522,
+      "sum_of_segment_median_ms": 19.378400000000003,
       "tree": 2
     },
     {
       "cost_units": 2407355.6,
-      "path_total_max_ms": 30.2309,
-      "path_total_median_ms": 30.1944,
-      "path_total_min_ms": 29.976599999999994,
-      "sum_of_segment_median_ms": 29.962600000000002,
+      "path_total_max_ms": 23.4699,
+      "path_total_median_ms": 23.0725,
+      "path_total_min_ms": 22.584200000000003,
+      "sum_of_segment_median_ms": 22.947600000000005,
       "tree": 3
     },
     {
       "cost_units": 2678501.9999999995,
-      "path_total_max_ms": 34.196799999999996,
-      "path_total_median_ms": 34.1376,
-      "path_total_min_ms": 34.089099999999995,
-      "sum_of_segment_median_ms": 34.0901,
+      "path_total_max_ms": 26.102299999999996,
+      "path_total_median_ms": 26.058600000000002,
+      "path_total_min_ms": 25.7773,
+      "sum_of_segment_median_ms": 25.911,
       "tree": 4
     },
     {
       "cost_units": 1518808.8000000003,
-      "path_total_max_ms": 16.711900000000004,
-      "path_total_median_ms": 16.594399999999997,
-      "path_total_min_ms": 16.575300000000002,
-      "sum_of_segment_median_ms": 16.5735,
+      "path_total_max_ms": 12.691199999999998,
+      "path_total_median_ms": 12.473699999999997,
+      "path_total_min_ms": 12.4064,
+      "sum_of_segment_median_ms": 12.320499999999997,
       "tree": 5
     }
   ],
