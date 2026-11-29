@@ -1595,8 +1595,9 @@ int main(int argc, char** argv) {
             candLog << "candidate,band,azimuth_deg,elevation_deg,distance,boxes,fog_share,filled_share,result\n";
         }
         std::uint64_t state = o.seed ^ 0xA0761D6478BD642Full;
-        // Three times the views needed; candidate j belongs to band j mod (number of bands).
-        const std::size_t total = std::max<std::size_t>(3 * o.count, nBands);
+        // Up to twenty times the views needed (avoid sets from ideas 219, 220 and earlier sets reject over half of
+        // random candidates before the clutter guard); candidate j belongs to band j mod (number of bands).
+        const std::size_t total = std::max<std::size_t>(20 * o.count, nBands);
         std::size_t accepted = 0;
         const double cosMin = std::cos(o.minAngleDeg * kPi / 180.0);
         for (std::size_t j = 0; j < total && accepted < o.count; ++j) {

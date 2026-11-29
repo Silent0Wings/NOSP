@@ -2,7 +2,7 @@
   "_comment": "Idea 230 settings (.ignore/implementation/plan_230_splat_cells_view_stop.md, sections 1, 3.9 and 7; the owner's answers of 2026-11-29 are the defaults). Splat cells (a balanced k-d split, depth 12, 4096 cells) and a per-view stop level chosen from a stored cache with small tree models as fall-back, on top of winner 220 (the constant stop 0.03). FIXED BEFORE ANY RUN: the scenes and their cameras (copied from idea 220), the arms, the ladder, the view seeds, id bases and counts, the calibration grids, the gate text. Winner 220, idea 219 and playground/_shared are read only.",
   "gate_status": "DECLARED, not run. Judged arms: cells, level, both. The idea passes if arm both passes (owner's pick). cells and level are reported with their own pass or fail.",
   "tool": "build-variants/x230/bin/nosp_x230_splat_cells.exe",
-  "tool_sha256": "32300641dc001fc3c02147f1d81739976456e672f3952aeb76609cc58e144a93",
+  "tool_sha256": "d3b582506ac7c836115caffa3627430a48420c064027dab8ee06c53524a99115",
   "_tool_note": "Filled by the main session after the build (the sha256 of the built exe). Empty means unpinned: the source stage ends INCOMPLETE, never a run on an unknown tool.",
   "tabular_python": "tools/tabular/.venv/Scripts/python.exe",
   "tabular_versions": {"scikit-learn": "1.6.1", "lightgbm": "4.6.0"},
