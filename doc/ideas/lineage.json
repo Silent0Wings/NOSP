@@ -8,10 +8,10 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 221,
+  "ideas": 222,
   "roots": 51,
-  "variant_edges": 204,
-  "builds_on_edges": 143
+  "variant_edges": 205,
+  "builds_on_edges": 146
  },
  "roots": [
   "01_axis_split_model1",
@@ -4638,7 +4638,8 @@
    ],
    "children": [
     "211_shared_cache_non_blocking_batch",
-    "212_batched_cache_mean_frame"
+    "212_batched_cache_mean_frame",
+    "228_many_copies_summary_fixes"
    ]
   },
   {
@@ -5022,6 +5023,30 @@
    ],
    "backlog": [
     "idea-226-known-bad-replay"
+   ],
+   "children": []
+  },
+  {
+   "id": "228_many_copies_summary_fixes",
+   "number": 228,
+   "family": "culling",
+   "summary": "Idea 209's recorded rows re-scored, untimed, to print the per-path win counts its summary got wrong. Idea 209's summary prints that its shared cache is faster on 0 of 27 paths against live culling, because it looks up an arm named live while the recorded rows name it live_frustum.",
+   "parent": "209_many_copies_shared_cache_timed",
+   "parent_source": "one_line",
+   "parents": [
+    "209_many_copies_shared_cache_timed"
+   ],
+   "builds_on": [
+    "211_shared_cache_non_blocking_batch",
+    "212_batched_cache_mean_frame",
+    "213_batched_cache_mixed_scenes"
+   ],
+   "status": "PASS",
+   "plans": [
+    "plan_228_many_copies_summary_fixes.md"
+   ],
+   "backlog": [
+    "idea-209-fixes"
    ],
    "children": []
   }
@@ -6760,6 +6785,26 @@
   {
    "from": "225_drift_picker_confirm",
    "to": "227_keep_better_known_bad",
+   "kind": "builds_on"
+  },
+  {
+   "from": "209_many_copies_shared_cache_timed",
+   "to": "228_many_copies_summary_fixes",
+   "kind": "variant"
+  },
+  {
+   "from": "211_shared_cache_non_blocking_batch",
+   "to": "228_many_copies_summary_fixes",
+   "kind": "builds_on"
+  },
+  {
+   "from": "212_batched_cache_mean_frame",
+   "to": "228_many_copies_summary_fixes",
+   "kind": "builds_on"
+  },
+  {
+   "from": "213_batched_cache_mixed_scenes",
+   "to": "228_many_copies_summary_fixes",
    "kind": "builds_on"
   }
  ],

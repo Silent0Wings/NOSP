@@ -1,7 +1,7 @@
 """Replay smoke of a NOSP tree (the stage, an MSI extract, or the repo): every runnable winner's feature is loaded
 on its recorded data and run for a few frames with a screenshot, the way the menu does it (--gui-smoke).
 
-The 16 features cover the 24 winners (59 runs in 09's feature, 61 in 47's, 62 in 56's, 81 in 75's, 160 and 165 in
+The first 16 features cover the first 24 winners (59 runs in 09's feature, 61 in 47's, 62 in 56's, 81 in 75's, 160 and 165 in
 149's, 147 in 145's, 162 in 146's). Also photographs the Training dependencies screen.
 
 Usage: python -I tools/package/smoke_replay.py --root TREE [--cwd DIR] --shots DIR [--features 09,47] [--timeout 300]
@@ -19,7 +19,7 @@ import sys
 import time
 from pathlib import Path
 
-FEATURES = ["plain", "168", "171", "174", "145", "149", "125", "169", "146", "175", "164", "09", "47", "56", "75", "157", "14", "183", "212", "205"]
+FEATURES = ["plain", "168", "171", "174", "145", "149", "125", "169", "146", "175", "164", "09", "47", "56", "75", "157", "14", "183", "212", "205", "213", "220", "222", "223"]
 SCREENS = ["start", "deps"]
 
 
