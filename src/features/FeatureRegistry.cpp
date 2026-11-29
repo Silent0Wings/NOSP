@@ -79,7 +79,8 @@ RecordedResult RecordedFor(std::string_view id) noexcept {
                  "end), 54 to 58 % faster than drawing everything (item 182)." };
     if (id == "169")
         return { "speed (shadow pass)",
-                 "Recorded: the shadow pass 27 to 29 % faster than drawing all casters (item 198)." };
+                 "Recorded: the shadow pass 27 to 29 % faster than drawing all casters (item 198); 43 to 44 % faster than a "
+                 "per-group test drawn as one multi-draw per object (idea 229, item 385)." };
     if (id == "175")
         return { "speed (whole shaded frame)",
                  "Recorded: the whole frame 30 % faster than the plain pipeline (27 % at the careful end), 12 to 15 % "
