@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "gated": "const_best",
+  "written_by": "flow",
+  "evidence": "every timed arm on the same timed views in one run; ratio against the reference const_best (median over the timed views of each scene)",
+  "arms": [
+    {
+      "name": "full",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.28143101970101
+      },
+      "real_method": false,
+      "winner": null,
+      "note": "reference picture (full sort); time reported"
+    },
+    {
+      "name": "base_t03",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.0807364036445486
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "reported: winner 220's arm (stop 0.03)"
+    },
+    {
+      "name": "base_twin",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.0829221335935988
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "control: the baseline again"
+    },
+    {
+      "name": "const_best",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.0
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "reference of the ratios: winner 231's best constant stop level of the scene"
+    },
+    {
+      "name": "const_twin",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 0.9999678831517691
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "control: the constant again"
+    },
+    {
+      "name": "onion",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 0.9856908447905095
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "winner 231's judged arm as it ran (warm, its own onion file)"
+    },
+    {
+      "name": "miss_trees",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.0031474511266323
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "the two tree models answer and store inside every timed frame (a miss on every frame)"
+    },
+    {
+      "name": "read_trees",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.0052466440123935
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "the next frame of the pair reads the entry miss_trees stored"
+    },
+    {
+      "name": "miss_net",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.0186554281488116
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "the network answers and stores inside every timed frame (a miss on every frame)"
+    },
+    {
+      "name": "read_net",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.0192406684943531
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "the next frame of the pair reads the network's entry"
+    }
+  ]
+}

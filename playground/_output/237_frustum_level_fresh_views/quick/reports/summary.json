@@ -1,0 +1,125 @@
+{
+  "validity": {
+    "pins of the tool, the parent scripts, the scene files and winner 232's outputs equal their pins": true,
+    "winner 232's policy file equals its recorded sha256": true,
+    "rebuilt cells file equals winner 232's cells file (sha256)": true,
+    "decode radius equals winner 232's decode report": true,
+    "replay on winner 232's own judged views equals its rows (PSNR, hit, rung)": true,
+    "fresh views: full count, unique ids, equal per band, 2 degrees from every avoided list": false,
+    "every quality row ok, full equals the engine, const_best and frustum_level at their floors": true,
+    "review pictures written (the main session reads them before the result is accepted)": true
+  },
+  "broken": [
+    "fresh views: full count, unique ids, equal per band, 2 degrees from every avoided list"
+  ],
+  "gate_rows": [
+    {
+      "unit": "bonsai_trimmed",
+      "share_at_level": 1.0,
+      "all_views_at_level": 1,
+      "worst_db": 37.1972767
+    }
+  ],
+  "scenes": [
+    {
+      "scene": "bonsai_trimmed",
+      "judged": {
+        "views": 6,
+        "at_level": 6,
+        "worst_db": 37.1972767,
+        "median_db": 38.63800415,
+        "room_db": 7.197276700000003,
+        "under": []
+      },
+      "const": {
+        "views": 6,
+        "at_level": 6,
+        "worst_db": 34.4982909,
+        "median_db": 35.9794213,
+        "room_db": 4.498290900000001,
+        "under": []
+      },
+      "holds": 0,
+      "hits": {
+        "hit": {
+          "views": 0,
+          "worst_db": NaN,
+          "median_db": NaN
+        },
+        "miss": {
+          "views": 6,
+          "worst_db": 37.1972767,
+          "median_db": 38.63800415
+        },
+        "hit_share": 0.0
+      },
+      "rungs": {
+        "histogram": {
+          "0": 0,
+          "6": 6
+        },
+        "distinct": 1,
+        "looser": 0,
+        "equal": 0,
+        "tighter": 6
+      },
+      "under": [],
+      "gate_row": {
+        "unit": "bonsai_trimmed",
+        "share_at_level": 1.0,
+        "all_views_at_level": 1,
+        "worst_db": 37.1972767
+      },
+      "arm_floor": {
+        "full": {
+          "views": 6,
+          "at_level": 6,
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "room_db": 170.0
+        },
+        "const_best": {
+          "views": 6,
+          "at_level": 6,
+          "worst_db": 34.4982909,
+          "median_db": 35.9794213,
+          "room_db": 4.498290900000001
+        },
+        "frustum_level": {
+          "views": 6,
+          "at_level": 6,
+          "worst_db": 37.1972767,
+          "median_db": 38.63800415,
+          "room_db": 7.197276700000003
+        }
+      },
+      "const_level": 0.2,
+      "const_rung": 7,
+      "record": {},
+      "seed_used": 23701,
+      "seeds_failed": [],
+      "smallest": {
+        "avoided": 2.359610718221407,
+        "measure_only": {}
+      },
+      "nearer": {
+        "avoided": 0
+      },
+      "min_angle_deg": 2.0,
+      "sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\quick\\02_views\\views_bonsai_trimmed.png",
+      "review_sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\quick\\03_quality_bonsai\\review_bonsai_trimmed.png",
+      "screenshots": [
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\quick\\03_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_frustum_level_worst_view70003_full_arm_difference.png",
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\quick\\03_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_frustum_level_median_view70000_full_arm_difference.png",
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\quick\\03_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_best_const_worst_view70003_full_arm_difference.png"
+      ],
+      "cells_equal": true,
+      "replay_equal": true,
+      "render_ok": true,
+      "decode_equal": true,
+      "fresh_ok": false,
+      "total": 6
+    }
+  ],
+  "verdict": "FAIL"
+}

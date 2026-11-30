@@ -1,0 +1,144 @@
+{
+  "_comment": "Idea 237 settings (.ignore/implementation/plan_237_frustum_level_fresh_views.md, sections 3.1 and 6). A CHECK of winner 232 on fresh views: quality only, no stopwatch. Reuses idea 230's tool read-only, winner 232's frozen outputs (pinned) and 232's cells file rule. Nothing is fitted, calibrated or re-chosen here. It does not graduate and changes nothing in winner 232.",
+  "gate_status": "DECLARED, not run. Judged arm: frustum_level (winner 232's deciding arm). Baseline reported: const_best. Quality only.",
+  "tool": "build-variants/x230/bin/nosp_x230_splat_cells.exe",
+  "tool_sha256": "d3b582506ac7c836115caffa3627430a48420c064027dab8ee06c53524a99115",
+  "parent_scripts": "playground/230_splat_cells_view_stop/scripts",
+  "parent_pins": {
+    "playground/230_splat_cells_view_stop/scripts/cells_core.py": "4a50507d19d2d06698bfb7e9058602b2bc8f7921d9af8d05217df784f7e1d3b4"
+  },
+  "parent_output": {
+    "full": "playground/_output/232_splat_frustum_cells_view_stop/full",
+    "quick": "playground/_output/232_splat_frustum_cells_view_stop/quick"
+  },
+  "parent_output_pins": {
+    "bonsai": {"policy": "f5e39f0b9f4b6708c39db8f6f2ce34a6337db3c9d81e88d4b1d826cc61bfde4e", "cells_json": "e065e9a228668077fbf3df8027b0a5be21d105ba3a1ce0054ffdb8f332c50a13", "quality_csv": "3d9d57ce8e9119f3a4df964c01a201f13e233e91671c55c7ce544fd31c9ee17c", "judged_csv": "a9f37715e53e620303ccf9b0d84c4b27b0b775d27959e9e4de04b65d06c8699f", "timed_csv": "91cbe1a65daccda83246d2fd464dcf1fe731141b28991910fa5b92e7c74ec55c", "decode_report": "1d4889cca538bbc5567dbc754b6aad615f0890f9d917c8c07129ec54445dceac"},
+    "truck": {"policy": "b62bc189f8b2726e6706ad087eecb23a216c35b068777758771419861caffaab", "cells_json": "ddc57474c6cabe46bb5aff955501cb70b3c421dc55629f5ba660d27a7f989b6d", "quality_csv": "d52e4974c424b109489ab7c6876861d1ffc54e120b5e3cc11b24f7b5d72c009f", "judged_csv": "9c92594c2495219b914f16fc0be7cec91dc90f13a5a467f1a420fe93787ce468", "timed_csv": "ba7a2f97303ca8b7b2de4cef51db010ef0904741eef3925b68fa284ef65a836a", "decode_report": "cd0d92b515d98ae00b8c87b2b02723d650ab49d75be6e177450e1fae3cbf4252"},
+    "garden": {"policy": "3e688c17bb176d6bfb02cd47a7478c74471d710bee0917ca4da98a2d8a667e15", "cells_json": "6d0162ff07e8f49aa7dd826cbb26338ac1e8f199a917154b8b60292f1c941193", "quality_csv": "bd0f2b44881a976d60c1b1529c48f70b852324d86f1896922e165449b0a6534a", "judged_csv": "ee395abc514cbd4ae17577f73a4e50da6409ebc87f8edf077a27c32a7df0ee6e", "timed_csv": "262133f003bb250a13a9ae6e43602d7fb61fe763a26289029ab87f86541cd11f", "decode_report": "fc3e1d8d28068711f03bfb59c99f5286d91f51d9b05730096039e2c8f8d6bbef"},
+    "stump": {"policy": "e4cc5d43ba5ee5af31102bd8d86618467593805fdaa575455534a101d0414748", "cells_json": "df9c640ff6a18f4cff3ac316008d6f1a0ceaf34f478b90d3086f2bec4f753ed2", "quality_csv": "e6fa3c9953c4a9ee9c61c39af85584f2efdf0abd352d4bc1af7f3271481e3449", "judged_csv": "eec73b524e9df2d01fb05a0ae63de0426980d4eb35e96e4ca84e78fcc55c9aea", "timed_csv": "8b441c25a867662459a327660ae808fc78a1c935b00b1bf812d10ed712e60034", "decode_report": "a702d8e72e9e5b6a63ada3ca22ca96060aef5364be3b4a20e04f4165a29c06ed"}
+  },
+  "parent_record": {
+    "_comment": "Winner 232's recorded numbers (its full run summary, reports/summary.json, deciding arm frustum_level, 96 judged views per scene). Read only, for the report beside the new numbers.",
+    "bonsai": {"const_level": 0.065, "const_rung": 3, "worst_db": 30.6355304, "median_db": 32.448001649999995, "hit_share": 0.8125, "judged_views": 96},
+    "truck": {"const_level": 0.05, "const_rung": 2, "worst_db": 30.3613024, "median_db": 32.2500196, "hit_share": 0.875, "judged_views": 96},
+    "garden": {"const_level": 0.08, "const_rung": 4, "worst_db": 30.4476762, "median_db": 31.51479235, "hit_share": 0.84375, "judged_views": 96},
+    "stump": {"const_level": 0.1, "const_rung": 5, "worst_db": 30.6319941, "median_db": 33.31900295, "hit_share": 0.84375, "judged_views": 96}
+  },
+  "scenes": [
+    {
+      "name": "bonsai",
+      "file": "external/splat_scenes/markkellogg/bonsai/bonsai.ksplat",
+      "sha256": "50398710b49871c9435c1c096f02b5ac9fa7ae2fae6ded1023538d066d850345",
+      "splats": 866002,
+      "up": [0.01933, -0.7583, -0.65161],
+      "position": [1.54163, 2.68515, -6.37228],
+      "look_at": [0.45622, 1.95338, 1.51278]
+    },
+    {
+      "name": "truck",
+      "file": "external/splat_scenes/markkellogg/truck/truck.ksplat",
+      "sha256": "e8ed0a5cc03fe7d91c5cea7a53c72e0f3a8bdd805157bee24def1ab059b23654",
+      "splats": 1214167,
+      "up": [0.0, -1.0, -0.17],
+      "position": [-5.0, -1.0, -1.0],
+      "look_at": [-1.72477, 0.05395, -0.00147]
+    },
+    {
+      "name": "garden",
+      "file": "external/splat_scenes/markkellogg/garden/garden.ksplat",
+      "sha256": "657430e0ce7d3662b2dcc333ba729b9aa8613ddb5522efe6f995311e2275b55f",
+      "splats": 3135539,
+      "up": [0.0, -1.0, -0.54],
+      "position": [-3.15634, -0.16946, -0.51552],
+      "look_at": [1.52976, 2.27776, 1.65898]
+    },
+    {
+      "name": "stump",
+      "file": "external/splat_scenes/markkellogg/stump/stump.ksplat",
+      "sha256": "60a9ed81c97ae7cedcac81e5cab05eae31b9081b1366ff4ef3b24579e85b739d",
+      "splats": 3060987,
+      "up": [0.0, -1.0, -1.0],
+      "position": [-3.3816, 1.96931, -1.7189],
+      "look_at": [-0.04979, 1.37519, 1.13443]
+    }
+  ],
+  "quick_scene": {
+    "name": "bonsai_trimmed",
+    "file": "external/splat_scenes/markkellogg/bonsai/bonsai_trimmed.ksplat",
+    "sha256": "161922dd7b5667ad1881ca3105e183d4da3b2f2fc4595c9e129fd772542cae43",
+    "splats": 175745,
+    "up": [0.01933, -0.7583, -0.65161],
+    "position": [1.54163, 2.68515, -6.37228],
+    "look_at": [0.45622, 1.95338, 1.51278]
+  },
+  "decode_confirmed": {
+    "bonsai": "a7b432c71e49c374134fad803f7fdb83588b96810d9d3d59176823297fc1d9d2",
+    "truck": "b3a6618a26448ee62122ce7a2939bd3d45ecf24073415450f5aeca1b22589728",
+    "garden": "f55eddba9e9a8e537b952290bc4a4368ea533ee4ae8bbf2829db0201a22d6d44",
+    "stump": "683b6dc7c91027724fee93f1edbdf562857021aa2f4144784293d91af988db5f",
+    "bonsai_trimmed": "585eefe473b2c7ed18a34a39062f3873899c2eb0b18ec08fa6541419ca1f79a5"
+  },
+  "res": 512,
+  "cells_depth": 12,
+  "ladder": [0.03, 0.04, 0.05, 0.065, 0.08, 0.10, 0.15, 0.20],
+  "max_tile_keys": 40000000,
+  "sanity": {
+    "min_rot_length_in_range_share": 0.999,
+    "max_median_scale_frac_of_radius": 0.1
+  },
+  "views": {
+    "bands": [0.7, 1.0, 1.4],
+    "elev_band_deg": 10.0,
+    "elev_min_deg": 8.0,
+    "min_angle_deg": 2.0,
+    "fresh": {"count": 192, "seeds": [23701, 23702, 23703], "id_base": 70000, "set": "fresh"},
+    "guard": {"res": 128, "fog_share": 0.05, "fog_depth_frac": 0.15, "min_filled_share": 0.7, "max_boxes": 3},
+    "avoid": [
+      {"idea": "219", "views_root": "playground/_output/219_constant_splat_cutoff_real_scenes/full/04_views", "view_sets": ["tuning", "timed", "quality_only"]},
+      {"idea": "220", "views_root": "playground/_output/220_opacity_stop_real_scenes/full/02_views", "view_sets": ["timed", "quality_only"]},
+      {"idea": "232", "views_root": "playground/_output/232_splat_frustum_cells_view_stop/full/02_views", "view_sets": ["train", "calib", "timed", "quality_only"]},
+      {"idea": "230", "views_root": "playground/_output/230_splat_cells_view_stop/full/02_views", "view_sets": ["timed", "quality_only"]},
+      {"idea": "231", "views_root": "playground/_output/231_splat_single_onion_cache/full/02_views", "view_sets": ["timed", "quality_only"]}
+    ],
+    "measure_only": [
+      {"idea": "230", "views_root": "playground/_output/230_splat_cells_view_stop/full/02_views", "view_sets": ["train", "calib"]},
+      {"idea": "231", "views_root": "playground/_output/231_splat_single_onion_cache/full/02_views", "view_sets": ["train", "calib"]}
+    ]
+  },
+  "arms": [
+    {"name": "full", "spec": "none", "role": "reference picture (full sort)"},
+    {"name": "const_best", "spec": "const", "role": "232's gated baseline, reported beside the arm"},
+    {"name": "frustum_level", "spec": "both", "role": "JUDGED: 232's deciding arm, with 232's policy file unchanged"}
+  ],
+  "full_arm": "full",
+  "const_arm": "const_best",
+  "judged_arm": "frustum_level",
+  "replay": {"worst_views": 4, "first_timed_views": 4, "tolerance_db": 1e-6},
+  "quality": {"level_db": 30.0, "bad_level": 0.1, "max_failed_pictures": 12},
+  "gate_option": "A",
+  "gate_min_share": 1.0,
+  "gate_quantifier_phrase": "on all four real scenes",
+  "gate_text": "Idea 237 gate (a check of winner 232, decision 404, fixed before any full run). PASS when, on all four real scenes, every fresh view of arm frustum_level is at 30 dB or more against the full sort. The fresh views are 192 per scene, new seeded centre-looking views at least 2 degrees from every view winner 232 was fitted, calibrated or judged on, from every view ideas 230 and 231 were judged on and from the lists of ideas 219 and 220. Quality only: no time is measured and none is claimed. The best constant (arm const_best) is rendered on the same views and reported, not a criterion. The result does not graduate and does not change winner 232: a FAIL adds a caveat line to 232's pages. Holes (wrongly hidden parts) are reported only.",
+  "gate_baseline": "232's best constant stop level of each scene (arm const_best), as recorded in winner 232's state: rendered on the same fresh views and reported, not a criterion",
+  "gate_notes": "Decision 404 (2026-11-30): a check of winner 232 on fresh views at 2 degrees or more from every view it was fitted or judged on. Quality only, no stopwatch. The tool, the policy file, the constants and the cells are winner 232's, pinned by sha256; nothing is fitted or re-chosen here.",
+  "quick": {
+    "scene": "bonsai_trimmed",
+    "reference_scene": "bonsai",
+    "res": 256,
+    "cells_depth": 8,
+    "fresh": 6,
+    "replay_worst": 1,
+    "replay_first": 1,
+    "guard": {"res": 128, "fog_share": 0.05, "fog_depth_frac": 0.15, "min_filled_share": 0.05, "max_boxes": 3},
+    "_note": "Wiring only. Ends INCOMPLETE (exit 3) by design; it proves nothing about the floor."
+  },
+  "stages": {
+    "source": {"estimate_seconds": 30, "timeout_seconds": 60, "device": "CPU (pins, header checks, winner 232 state read, power plan recorded only)"},
+    "views": {"estimate_seconds": 400, "timeout_seconds": 800, "device": "CPU (decode per scene, emitted view lists, untimed guard renders at 128 x 128)"},
+    "quality_bonsai": {"estimate_seconds": 500, "timeout_seconds": 1000, "device": "CPU, one thread, untimed (replay, fresh views, pictures)"},
+    "quality_truck": {"estimate_seconds": 490, "timeout_seconds": 980, "device": "CPU, one thread, untimed (as quality_bonsai)"},
+    "quality_garden": {"estimate_seconds": 880, "timeout_seconds": 1760, "device": "CPU, one thread, untimed (as quality_bonsai)"},
+    "quality_stump": {"estimate_seconds": 620, "timeout_seconds": 1240, "device": "CPU, one thread, untimed (as quality_bonsai)"},
+    "summary": {"estimate_seconds": 30, "timeout_seconds": 60, "device": "CPU"}
+  }
+}

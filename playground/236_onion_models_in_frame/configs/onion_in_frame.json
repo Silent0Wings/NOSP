@@ -1,0 +1,160 @@
+{
+  "_comment": "Idea 236 settings (.ignore/implementation/plan_236_onion_models_in_frame.md, sections 1.2 to 1.6, 3.1, 3.4 and 6, and the In force paragraph). A CHECK of winner 231 (decision 404, item 1): winner 231's onion cache, its two tree models and its network, timed INSIDE a frame, with a write-back read on a second visit. Winner 231 is read only: its library sources are compiled by path and pinned, and its stored outputs are read and pinned. Nothing here graduates or changes winner 231.",
+  "gate_status": "DECLARED, not run. Reported only (the In force paragraph of the plan): no arm passes or fails a speed criterion; the verdict is PASS when every validity line holds on all four scenes. Built, not run.",
+  "tool": "build-variants/x236/bin/nosp_x236_onion_frame.exe",
+  "tool_sha256": "5f0d671bc177795abcb5c671b5c6a9c3d506329fbb1de8816f367e0cac0c896b",
+  "_tool_note": "Filled by the main session after the build. Empty means unpinned: the source stage ends INCOMPLETE.",
+  "parent_scripts": "playground/231_splat_single_onion_cache/scripts",
+  "parent_pins": {
+    "playground/231_splat_single_onion_cache/scripts/onion_core.py": "b347ae7cf4d94c29a3ce9f6370ccb82a6fe0963d127300d05501c36ef66e4f7b",
+    "playground/230_splat_cells_view_stop/scripts/cells_core.py": "4a50507d19d2d06698bfb7e9058602b2bc8f7921d9af8d05217df784f7e1d3b4",
+    "playground/231_splat_single_onion_cache/cpp/src/x231_cells.cpp": "a174b765a9860ba58cef640c6b524856fd20cd79490162953aec3ee86733ab45",
+    "playground/231_splat_single_onion_cache/cpp/src/x231_cells.hpp": "2c28b6ddd618a0e6a3d2429396f98d7be2953936b2a9c9d498d078e6512cf5da",
+    "playground/231_splat_single_onion_cache/cpp/src/x231_ksplat.cpp": "93e0275975b35b67f93742d1a1e7438291105400e5193fe10fe6e5aa6cde5fcb",
+    "playground/231_splat_single_onion_cache/cpp/src/x231_ksplat.hpp": "eda3d8c6885962c997a890b2876a021e05add467c487df1178470b8bf6d8af41",
+    "playground/231_splat_single_onion_cache/cpp/src/x231_net.cpp": "8ed2fbb5e82adfcad6a74dc0bca8254838c041d235986a96f4c4a98e19344425",
+    "playground/231_splat_single_onion_cache/cpp/src/x231_net.hpp": "0dec64a6a48e13d68fd2eebb70def25dac0f8fd786895b7e1d32978a8beddd21",
+    "playground/231_splat_single_onion_cache/cpp/src/x231_onion.cpp": "47605054d2f5dbc602adeb1fbbc5ac56816770d4ff36fcab6c0f8c9e053043c0",
+    "playground/231_splat_single_onion_cache/cpp/src/x231_onion.hpp": "8c0350d15cb113ca61151380113f9ce88fd70d85fa9fc52c34ef7e9490aaf3de",
+    "playground/231_splat_single_onion_cache/cpp/src/x231_policy.cpp": "31458326df6bf446b52be023a3f52a05a48bda40a296a26a8469423003132ccd",
+    "playground/231_splat_single_onion_cache/cpp/src/x231_policy.hpp": "e716627423f0a50c6cefa35f04e32db5d11676c0c1b247d11ab217b834abb6ac",
+    "playground/231_splat_single_onion_cache/cpp/src/x231_raster.cpp": "57d4a6ec6ed95d0ada25b98baed7c28e7cc1b57ad3039525f02823fc7be688ee",
+    "playground/231_splat_single_onion_cache/cpp/src/x231_raster.hpp": "2f59200e4be60308347c193505ef12dae9779e0059766057b0b9a580b2c646c7"
+  },
+  "_parent_note": "sha256 of the two Python files and the twelve x231 library files this idea compiles or imports by path. Empty means unpinned: the source stage ends INCOMPLETE. Filled by the main session.",
+  "parent_manifest": "winning_ideas/231_splat_single_onion_cache/MANIFEST.sha256",
+  "parent_output": {
+    "full": "playground/_output/231_splat_single_onion_cache/full",
+    "quick": "playground/_output/231_splat_single_onion_cache/quick"
+  },
+  "parent_output_pins": {
+    "bonsai": {"timed_views": "27d52cad9afee0ca4b3b79d535fb1710e3f35802c16f4614d8aa5fb4b43cc42f", "onion": "967277233eb2c04101b21b8b77f3a4caed12be1ee24014671f82ff70a9719a33", "model": "75b3b59e66d96537816d7454510ab55ccfa81fac9b0fa94388c0264ffd7bada3", "net": "3e9d0dbf768757d978c55f7c8cb0d1f35373e4e5fe80fc7f90585bf1514e1a5c", "quality_csv": "c18404cf35946fb37f8680a247b47c40d1d9ff221de7ac172800ee67ad729456", "truth_csv": "6ddac0f5a7490b9e83da031555c125ad50b77796807b1bf66d6c00c679fddbbf", "cells_json": "e065e9a228668077fbf3df8027b0a5be21d105ba3a1ce0054ffdb8f332c50a13"},
+    "truck": {"timed_views": "7aafe7a578a56765f74234f103f2150f0c1ac4abffdca81a9c3220f7299414f7", "onion": "b09b57566b58e807ae0782a2b9c00115ec52aac9c718694ab325a3bf9ea0062e", "model": "43f9f2c6861499321b36dd95c2a9ad376a3d4f81fb9068663008f0b007ec0f2c", "net": "e618f11b63f76215923fd5886d5202230de654a1b68124b005046adfe2bcde62", "quality_csv": "4832cab2abb55930df19d84156a327b77427169cb86a6759b260b8ce627eccac", "truth_csv": "719f4b2726635860ae3fe7d68cff2e0d81db75bdd547cb1a7048eab42d99b1b7", "cells_json": "ddc57474c6cabe46bb5aff955501cb70b3c421dc55629f5ba660d27a7f989b6d"},
+    "garden": {"timed_views": "1d612905273454bbc3bb7e6b129e1c38548285ea279a055702e717a0e6c1e27d", "onion": "8111b181e1b30d5ac1eeaefa041d6b425e45aa7e066f567bacd027c5aa6f48b9", "model": "c3a38943b36898b5654f24ece90dc18cae017578af618424ea1f409aed76fa9b", "net": "2af97bf9dea142ae9a5cf0ec81481772022a6f81a132d2fc0de9856d27c0dcf5", "quality_csv": "96d03d7a920e56d70f974ce3ac65b64b3ae5af43dd3d121d7a7de4b21c57529d", "truth_csv": "5f9304b8fc2e1011c4092a2feb7f8a59e1ae38ca9137d0bff10eb4b5793086c8", "cells_json": "6d0162ff07e8f49aa7dd826cbb26338ac1e8f199a917154b8b60292f1c941193"},
+    "stump": {"timed_views": "8fb42273f5b03c8c5421780bfa2b66dc9d84bbda3d4734844152959e513623b4", "onion": "b79b7ecb1c50a0b9ff6c014cce0473d360d9607c21b06100356f81125a1cf126", "model": "773c0324d390cc086c6ca107cff0dd5297aadc6c7ccd801960780936ab12a28c", "net": "ffdbb70a3161035ae9a751a1b7642e215904043e44aae3e787c9335b96b4b7cc", "quality_csv": "be836cb704bb64573e52682468854937625e4fc80916c14661b65345f8130872", "truth_csv": "cdf254647b2482030b76b90f1a8ca07cafcb132748726db9a0f6c6d710dafbb4", "cells_json": "df9c640ff6a18f4cff3ac316008d6f1a0ceaf34f478b90d3086f2bec4f753ed2"}
+  },
+  "_parent_output_note": "Pins of the stored outputs of winner 231's full run (empty means unpinned). Full run only; quick mode uses the sha256 that the parent's quick state.json recorded.",
+  "parent_record": {
+    "bonsai": {"const_level": 0.065, "const_rung": 3, "onion_ratio_vs_const": 0.9669, "onion_cold_ratio_vs_const": 0.9646},
+    "truck": {"const_level": 0.05, "const_rung": 2, "onion_ratio_vs_const": 0.9803, "onion_cold_ratio_vs_const": 0.9848},
+    "garden": {"const_level": 0.08, "const_rung": 4, "onion_ratio_vs_const": 1.0027, "onion_cold_ratio_vs_const": 1.0004},
+    "stump": {"const_level": 0.10, "const_rung": 5, "onion_ratio_vs_const": 0.9765, "onion_cold_ratio_vs_const": 0.9721}
+  },
+  "_parent_record_note": "Winner 231's recorded best constant (level and rung) and its onion ratios against const_best, as recorded in plan 1.8 of idea 236. Read only, for the reported lines.",
+  "scenes": [
+    {
+      "name": "bonsai",
+      "file": "external/splat_scenes/markkellogg/bonsai/bonsai.ksplat",
+      "sha256": "50398710b49871c9435c1c096f02b5ac9fa7ae2fae6ded1023538d066d850345",
+      "splats": 866002,
+      "up": [0.01933, -0.7583, -0.65161],
+      "position": [1.54163, 2.68515, -6.37228],
+      "look_at": [0.45622, 1.95338, 1.51278]
+    },
+    {
+      "name": "truck",
+      "file": "external/splat_scenes/markkellogg/truck/truck.ksplat",
+      "sha256": "e8ed0a5cc03fe7d91c5cea7a53c72e0f3a8bdd805157bee24def1ab059b23654",
+      "splats": 1214167,
+      "up": [0.0, -1.0, -0.17],
+      "position": [-5.0, -1.0, -1.0],
+      "look_at": [-1.72477, 0.05395, -0.00147]
+    },
+    {
+      "name": "garden",
+      "file": "external/splat_scenes/markkellogg/garden/garden.ksplat",
+      "sha256": "657430e0ce7d3662b2dcc333ba729b9aa8613ddb5522efe6f995311e2275b55f",
+      "splats": 3135539,
+      "up": [0.0, -1.0, -0.54],
+      "position": [-3.15634, -0.16946, -0.51552],
+      "look_at": [1.52976, 2.27776, 1.65898]
+    },
+    {
+      "name": "stump",
+      "file": "external/splat_scenes/markkellogg/stump/stump.ksplat",
+      "sha256": "60a9ed81c97ae7cedcac81e5cab05eae31b9081b1366ff4ef3b24579e85b739d",
+      "splats": 3060987,
+      "up": [0.0, -1.0, -1.0],
+      "position": [-3.3816, 1.96931, -1.7189],
+      "look_at": [-0.04979, 1.37519, 1.13443]
+    }
+  ],
+  "_scenes_note": "Copied from winner 231's configs/splat_onion.json (test_config checks equality).",
+  "quick_scene": {
+    "name": "bonsai_trimmed",
+    "file": "external/splat_scenes/markkellogg/bonsai/bonsai_trimmed.ksplat",
+    "sha256": "161922dd7b5667ad1881ca3105e183d4da3b2f2fc4595c9e129fd772542cae43",
+    "splats": 175745,
+    "up": [0.01933, -0.7583, -0.65161],
+    "position": [1.54163, 2.68515, -6.37228],
+    "look_at": [0.45622, 1.95338, 1.51278]
+  },
+  "decode_confirmed": {
+    "bonsai": "a7b432c71e49c374134fad803f7fdb83588b96810d9d3d59176823297fc1d9d2",
+    "truck": "b3a6618a26448ee62122ce7a2939bd3d45ecf24073415450f5aeca1b22589728",
+    "garden": "f55eddba9e9a8e537b952290bc4a4368ea533ee4ae8bbf2829db0201a22d6d44",
+    "stump": "683b6dc7c91027724fee93f1edbdf562857021aa2f4144784293d91af988db5f",
+    "bonsai_trimmed": "585eefe473b2c7ed18a34a39062f3873899c2eb0b18ec08fa6541419ca1f79a5"
+  },
+  "res": 512,
+  "cells_depth": 12,
+  "ladder": [0.03, 0.04, 0.05, 0.065, 0.08, 0.10, 0.15, 0.20],
+  "max_tile_keys": 40000000,
+  "arms": [
+    {"name": "full", "spec": "none", "role": "reference picture (full sort); the tool needs it first; time reported"},
+    {"name": "base_t03", "spec": "stop:0.03", "role": "reported: winner 220's arm (stop 0.03); time reported, not a criterion"},
+    {"name": "base_twin", "spec": "stop:0.03", "role": "control: the baseline again; time within 1.5 % of base_t03, picture equal"},
+    {"name": "const_best", "spec": "const_best", "role": "baseline of the gate: winner 231's recorded best constant stop level of each scene (spec per scene: stop:<level>)"},
+    {"name": "const_twin", "spec": "const_best", "role": "control: the best constant again; time within 1.5 % of const_best, picture equal"},
+    {"name": "onion", "spec": "onion", "role": "reference: winner 231's judged arm as it ran (warm, with winner 231's own onion file)"},
+    {"name": "miss_trees", "spec": "miss_trees", "role": "the zone has no entry; the two tree models answer inside the frame and the answer is stored inside the frame"},
+    {"name": "read_trees", "spec": "read_trees", "role": "second visit: the next frame of the pair reads the entry that miss_trees stored"},
+    {"name": "miss_net", "spec": "miss_net", "role": "as miss_trees, with the network as the answer"},
+    {"name": "read_net", "spec": "read_net", "role": "as read_trees, for the network's entry"}
+  ],
+  "pairs": [
+    {"name": "trees", "miss": "miss_trees", "read": "read_trees"},
+    {"name": "net", "miss": "miss_net", "read": "read_net"}
+  ],
+  "full_arm": "full",
+  "baseline_arm": "base_t03",
+  "twin_arm": "base_twin",
+  "const_arm": "const_best",
+  "const_twin_arm": "const_twin",
+  "warm_arm": "onion",
+  "deciding_arm": "miss_trees",
+  "screenshot_arms": ["onion", "miss_trees", "miss_net"],
+  "gate_option": "A",
+  "gate_text": "Idea 236 gate (In force, the owner's goal of 2026-11-30, decision 404): the GATE is option 'reported only': the run is a measurement and is VALID when the twin controls and the picture checks hold; no arm passes or fails a speed criterion; the verdict is PASS when every validity line holds on all four scenes, and the summary still prints, per scene, whether miss_trees is at or below 1.015 against const_best, as a reported line with no criterion. The idea is a check, never graduates, and nothing of winner 231 is edited.",
+  "gate_quantifier_phrase": "on all four scenes",
+  "gate_max_ratio": 1.015,
+  "_gate_max_ratio_note": "1 + twin_tolerance (the 1.5 % stopwatch tolerance). Used only for the reported lines, never as a pass or fail of an arm.",
+  "gate_baseline": "the best constant stop level of each scene (arm const_best, the level recorded by winner 231 and carried in parent_record); the reported ratios are taken against it, with no criterion",
+  "gate_notes": "Plan point P1 default C is replaced by the In force paragraph: option A, reported only. The cost of a miss (miss_trees against read_trees, miss_net against read_net) and the twin controls are reported lines at the same 1.015 limit, with no pass or fail. Holes (wrongly hidden parts) are reported only. The tree and network pairs are validity lines first: a run whose pairs do not hold is INCOMPLETE, not FAIL.",
+  "quality": {"level_db": 30.0, "bad_level": 0.1, "replay_tolerance_db": 1e-6},
+  "twin_tolerance": 0.015,
+  "timing": {
+    "repeats": 4,
+    "warm_repeats": 1,
+    "order_seed": 23605,
+    "_order_note": "The order seed of a scene is 23605 plus its slot (0 to 3).",
+    "bootstrap_resamples": 2000,
+    "bootstrap_seed": 23606,
+    "bootstrap_alpha": 0.05
+  },
+  "quick": {"scene": "bonsai_trimmed", "res": 256, "cells_depth": 8, "repeats": 2},
+  "stages": {
+    "source": {"estimate_seconds": 30, "timeout_seconds": 60, "device": "CPU (pins, parent files, reused outputs, power plan)"},
+    "miss_files": {"estimate_seconds": 10, "timeout_seconds": 20, "device": "CPU (Python, writes one miss file per scene)"},
+    "quality_bonsai": {"estimate_seconds": 200, "timeout_seconds": 400, "device": "CPU, one thread, untimed (pictures, PSNR, screenshots)"},
+    "quality_truck": {"estimate_seconds": 200, "timeout_seconds": 400, "device": "CPU, one thread, untimed (pictures, PSNR, screenshots)"},
+    "quality_garden": {"estimate_seconds": 350, "timeout_seconds": 700, "device": "CPU, one thread, untimed (pictures, PSNR, screenshots)"},
+    "quality_stump": {"estimate_seconds": 250, "timeout_seconds": 500, "device": "CPU, one thread, untimed (pictures, PSNR, screenshots)"},
+    "time_bonsai": {"estimate_seconds": 630, "timeout_seconds": 1260, "device": "CPU, one thread, Turbo plan (ten arms, timed)"},
+    "time_truck": {"estimate_seconds": 610, "timeout_seconds": 1220, "device": "CPU, one thread, Turbo plan (ten arms, timed)"},
+    "time_garden": {"estimate_seconds": 1120, "timeout_seconds": 2240, "device": "CPU, one thread, Turbo plan (ten arms, timed)"},
+    "time_stump": {"estimate_seconds": 790, "timeout_seconds": 1580, "device": "CPU, one thread, Turbo plan (ten arms, timed)"},
+    "summary": {"estimate_seconds": 30, "timeout_seconds": 60, "device": "CPU"},
+    "_stage_note": "Plan section 6. The estimates sum to 4220 s (about 70 minutes): 3150 s timed, 1070 s untimed. Limits are twice the estimates. The network runs on the CPU at answer time; no stage trains a model."
+  }
+}
