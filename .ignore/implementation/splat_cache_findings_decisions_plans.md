@@ -1,7 +1,7 @@
 # Splat line (ideas 230 and 231): findings, decisions and plans
 
 Written 2026-11-29 on the owner's request ("cache findings, decisions and plans as md files"). Kept current by the
-main session. Idea 230 (FAIL 3/4) and Idea 232 (PASS 4/4) have recorded full-run verdicts (2026-11-30); Idea 231's pre-run fixes are committed (`13f815396`) and its full run is launching now.
+main session. Ideas 230 (FAIL 3/4), 232 (PASS 4/4), and 231 (PASS 4/4) all have recorded full-run verdicts (2026-11-30).
 
 ## 1. Findings
 
@@ -173,7 +173,7 @@ State of the work:
 | Idea | Built | Gate of 397 in the flow | Quick run with it | Full run |
 |---|---|---|---|---|
 | 230 | yes | yes (2026-11-29) | yes (2026-11-29) | FAIL 3/4 (exit 4, 2026-11-30) |
-| 231 | yes | yes (2026-11-29) | yes (2026-11-29; pre-run fixes `13f815396`) | launching now (2026-11-30) |
+| 231 | yes | yes (2026-11-29) | yes (2026-11-29; fixes `13f815396`, `5ae723a56`) | **PASS 4/4 (exit 0, 2026-11-30)** |
 | 232 | yes (2026-11-30) | yes (2026-11-29) | yes (2026-11-30) | **PASS 4/4 (exit 0, 2026-11-30)** |
 
 ## 8. Idea 230 full run (2026-11-30): FAIL 3 of 4 (exit 4)
@@ -207,3 +207,19 @@ Source: `playground/_output/232_splat_frustum_cells_view_stop/full/reports/summa
 - Memory (policy + cells + cache): bonsai 0.71 MB, truck 1.56 MB, garden 1.51 MB, stump 1.66 MB.
 - Adaptivity: 3 distinct rungs on bonsai/truck (looser than `const_best` on 93/96 and 72/96 views), 2 distinct rungs on garden/stump (looser on 3/96 and 34/96 views); all 4 scenes needed different constants (`0.065`, `0.05`, `0.08`, `0.10`).
 - Offline truth + policy time: 49.8 min. Graduation review waits until after Idea 231 finishes.
+
+## 10. Idea 231 full run (2026-11-30): PASS 4 of 4 (exit 0)
+
+Source: `playground/_output/231_splat_single_onion_cache/full/reports/summary.md` and `verdict.json` (commit `5ae723a56`, Turbo, 512 x 512 one-thread CPU reference renderer, `NOSP_THERMAL_GUARD=1`). All validity checks passed; all 4 review sheets (`review_bonsai.png`, `review_truck.png`, `review_garden.png`, `review_stump.png`) visually confirmed clean with `0.00 %` lost parts.
+
+| Scene | `const_best` | `onion` ratio vs `const_best` (95 % CI) | Saving vs `const_best` | Saving vs winner 220 | `onion` >= 30 dB (worst, median) | Timed routes (hits) | `both` saving vs `const_best` | Memory (MB) |
+|---|---|---|---|---|---|---|---|---|
+| bonsai | 0.065 (rung 3) | 0.9669 (0.9656 to 0.9709) | 3.31 % | 10.96 % | 96/96 (32.36, 34.53 dB) | l0: 48, l1: 48 (100 %) | 6.51 % | 6.284 MB |
+| truck | 0.05 (rung 2) | 0.9803 (0.9763 to 0.9908) | 1.97 % | 6.84 % | 96/96 (32.94, 34.78 dB) | written: 96 (100 %) | 3.15 % | 4.211 MB |
+| garden | 0.08 (rung 4) | 1.0027 (0.9980 to 1.0045) | -0.27 % | 10.91 % | 96/96 (32.29, 33.33 dB) | l0: 51, l1: 45 (100 %) | 1.97 % | 5.011 MB |
+| stump | 0.10 (rung 5) | 0.9765 (0.9507 to 0.9788) | 2.35 % | 15.58 % | 96/96 (34.49, 35.86 dB) | l1: 96 (100 %) | 3.84 % | 5.084 MB |
+
+- Offline truth + policy time: 212.4 min. `contrib_eps = 0` on all 4 scenes; `calibration_clean = False` on all 4 scenes (`calib_eps_*` worst `29.96 to 30.43 dB < 30.5 dB`, `truck` dropped `l0`+`l1`, `stump` dropped `l0`).
+- Section 11 graduation review (both held for owner confirmation):
+  - **Idea 232 (`frustum_level`, PASS 4/4):** `frustum_level_model` (`real_method: true`, cache off) edges `frustum_level` by `0.13 %` to `0.45 %` on 3/4 scenes (`0.9337`, `0.9349`, `0.9541`, `0.9318`).
+  - **Idea 231 (`onion`, PASS 4/4):** `both` (Idea 230's cache + exact frustum box test, `real_method: true`) beats `onion` on 4/4 scenes (`0.9349`, `0.9685`, `0.9803`, `0.9616`), and `garden` (`1.0027`) passes only within the 1.5 % tolerance.
