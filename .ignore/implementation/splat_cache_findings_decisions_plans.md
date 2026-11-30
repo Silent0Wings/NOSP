@@ -174,6 +174,7 @@ State of the work:
 |---|---|---|---|---|
 | 230 | yes | yes (2026-11-29) | yes (2026-11-29) | FAIL 3/4 (exit 4, 2026-11-30) |
 | 231 | yes | yes (2026-11-29) | yes (2026-11-29) | waits for the owner's OK |
+| 232 | yes (2026-11-30) | yes (2026-11-29) | yes (2026-11-30) | waits for the owner's OK |
 
 ## 8. Idea 230 full run (2026-11-30): FAIL 3 of 4 (exit 4)
 

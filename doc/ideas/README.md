@@ -4,19 +4,19 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 223 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 226 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
 | Status | Ideas |
 |---|---|
 | PASS | 86 |
-| FAIL | 100 |
+| FAIL | 101 |
 | INCOMPLETE | 19 |
-| NOT RUN | 13 |
+| NOT RUN | 15 |
 | NOT IMPLEMENTED | 5 |
 
-**0 of the 205 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 206 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -297,6 +297,9 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 18 | [_curved_occlusion_statues](../../playground/183_curved_occlusion_statues/README.md) | Idea 179's curved occlusion field tried on four large statues with complex, self-hiding features (Lucy, Happy Buddha, Armadillo, Thai Statue): does the dragon pattern hold? | **PASS** (5/5 units), [graduated](../../winning_ideas/183_curved_occlusion_statues/GRADUATION.md) | not checked | [folder](../../playground/183_curved_occlusion_statues/) | [plan](../../.ignore/implementation/plan_183_curved_occlusion_statues.md) |
 | 15 | [_part_lod_table](../../playground/159_part_lod_table/README.md) | Idea 154's level of detail per part taken from a table by camera region, as idea 145 stores answers, with no network at run time. | **FAIL** | not checked | [folder](../../playground/159_part_lod_table/) | [plan](../../.ignore/implementation/plan_part_lod_table.md) |
 | 16 | [_table_normal_bins_gpu](../../playground/161_table_normal_bins_gpu/README.md) | Idea 147's table plus normal bins with the row lookup, the bin test and the draw commands all done on the GPU; the CPU only starts the frame. | Not implemented | not checked | [folder](../../playground/161_table_normal_bins_gpu/) | [plan](../../.ignore/implementation/plan_table_normal_bins_gpu.md) |
+| 23 | [_splat_cells_view_stop](../../playground/230_splat_cells_view_stop/README.md) | Idea 220's splat opacity stop extended with 4096 3D cells and a per-view zone cache plus tree models for cell mask and stop level. | **FAIL** (3/4 units) | not checked | [folder](../../playground/230_splat_cells_view_stop/) | [plan](../../.ignore/implementation/plan_230_splat_cells_view_stop.md) |
+| 23 | [_splat_single_onion_cache](../../playground/231_splat_single_onion_cache/README.md) | Idea 230's cell mask and per-view stop level placed behind one multi-dimensional onion cache with no exact cell frustum test. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/231_splat_single_onion_cache/) | [plan](../../.ignore/implementation/plan_231_splat_single_onion_cache.md) |
+| 23 | [_splat_frustum_cells_view_stop](../../playground/232_splat_frustum_cells_view_stop/README.md) | Idea 230's exact 3D cell frustum culling and per-view stop level without the cached in-frustum cell mask or mask models. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/232_splat_frustum_cells_view_stop/) | [plan](../../.ignore/implementation/plan_232_splat_frustum_cells_view_stop.md) |
 
 ## Keeping this current
 
