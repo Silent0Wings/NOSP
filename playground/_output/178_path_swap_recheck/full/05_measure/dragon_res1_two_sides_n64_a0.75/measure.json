@@ -1,0 +1,17 @@
+{
+  "K": 5,
+  "N": 64,
+  "allow_battery": false,
+  "bucket": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\full\\04_build_paths\\dragon_res1_two_sides_n64_a0.75\\bucket.nospswb",
+  "cold_available": true,
+  "cold_method": "FILE_FLAG_NO_BUFFERING read of the tree's bytes (Windows file cache bypassed) + rebuild",
+  "gl_renderer": "AMD Radeon(TM) Graphics",
+  "gpu_measured": true,
+  "gpu_method": "glBufferData of the node buffer and the index buffer (two new buffers) + glFinish",
+  "power_ac_line_status": 1,
+  "ray_work_measured": false,
+  "reps": 31,
+  "subcommand": "measure",
+  "threads": 1,
+  "tool": "nosp_x178_swap_cost"
+}

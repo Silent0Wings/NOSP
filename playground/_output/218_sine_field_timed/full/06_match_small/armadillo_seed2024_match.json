@@ -1,0 +1,43 @@
+{
+ "atlas_match_stats": {
+  "max": 0.023776988248155235,
+  "median": 0.0007475753252462428,
+  "p95": 0.004149846101731744,
+  "views": 512
+ },
+ "atlas_tau": -1.1124918460845947,
+ "match": {
+  "atlas_median": 0.0007475753252462428,
+  "atlas_p95": 0.004149846101731744,
+  "candidate_index": 142,
+  "candidates": 512,
+  "hides_nothing": false,
+  "match_views": 512,
+  "sine_max": 0.003131640756067554,
+  "sine_median": 0.0007385730764386786,
+  "sine_p95": 0.0018523646202753727,
+  "tau": -1.0562035090302768
+ },
+ "mesh": "armadillo",
+ "network_set": "small",
+ "reference_2x64": {
+  "match": {
+   "atlas_median": 0.0007475753252462428,
+   "atlas_p95": 0.004149846101731744,
+   "candidate_index": 165,
+   "candidates": 512,
+   "hides_nothing": false,
+   "match_views": 512,
+   "sine_max": 0.0038524398785897735,
+   "sine_median": 0.0007331920217142024,
+   "sine_p95": 0.0018753613588835879,
+   "tau": -1.0021541242263556
+  },
+  "sine_tau": -1.0021541242263556
+ },
+ "rule": "the largest sine threshold on the match views for which BOTH the median and the 95th percentile of the sine wrong-pixel shares are at most the atlas's (the atlas keeps its own threshold); the owner's pick, decision 345",
+ "seed": 2024,
+ "sine_tau": -1.0562035090302768,
+ "view_seed": 202621870,
+ "views": 512
+}

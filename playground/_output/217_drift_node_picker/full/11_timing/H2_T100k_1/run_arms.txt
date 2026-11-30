@@ -1,0 +1,12 @@
+baseline=baseline
+baseline_b=baseline
+growth=growth:2.5
+tau_drift=growth:2.5
+picker_s1337=rf:C:/Users/Gica/Github_Clones/NOSP-/playground/_output/217_drift_node_picker/full/08_second_round/round2/rf/rf_ratio_t2_d4/seed1337.bin:0.640516547
+picker_s2024=rf:C:/Users/Gica/Github_Clones/NOSP-/playground/_output/217_drift_node_picker/full/08_second_round/round2/rf/rf_ratio_t2_d4/seed2024.bin:0.640516547
+picker_s7=rf:C:/Users/Gica/Github_Clones/NOSP-/playground/_output/217_drift_node_picker/full/08_second_round/round2/rf/rf_ratio_t2_d4/seed7.bin:0.640516547
+gbt=gbt:C:/Users/Gica/Github_Clones/NOSP-/playground/_output/217_drift_node_picker/full/08_second_round/round2/gbt/gbt_ratio_t8_l4_r30/seed1337.bin:0.405465108
+mlp=mlp:C:/Users/Gica/Github_Clones/NOSP-/playground/_output/217_drift_node_picker/full/08_second_round/round2/mlp/mlp_ratio_h8_k0/seed1337.bin:0.638897142
+gnn=gnn:C:/Users/Gica/Github_Clones/NOSP-/playground/_output/217_drift_node_picker/full/08_second_round/round2/gnn/gnn_ratio_h8_k1/seed1337.bin:0.189878339
+perfect=replay:C:/Users/Gica/Github_Clones/NOSP-/playground/_output/217_drift_node_picker/full/11_timing/H2_T100k_1/oracle_roots_oracle.bin
+always_refit=always_refit

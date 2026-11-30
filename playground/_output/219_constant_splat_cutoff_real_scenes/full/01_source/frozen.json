@@ -1,0 +1,242 @@
+{
+  "arms": [
+    {
+      "name": "full",
+      "spec": "none",
+      "role": "baseline: no cutoff, full sort"
+    },
+    {
+      "name": "full_lean",
+      "spec": "lean",
+      "role": "reported: the full sort without the per-splat near-depth call that only a cutoff needs (same image)"
+    },
+    {
+      "name": "full_twin",
+      "spec": "none",
+      "role": "control: noise floor, must be within 1.5 % of full"
+    },
+    {
+      "name": "const_inf",
+      "spec": "inf",
+      "role": "control: the cutoff code path, nothing removed; picture equal to full"
+    },
+    {
+      "name": "const_floor",
+      "spec": "const",
+      "role": "tuned constant, most cautious (decision 352): every tuning view at 25 dB or more and 90 % at 30 dB; a gate candidate, else reported"
+    },
+    {
+      "name": "const_p90",
+      "spec": "const",
+      "role": "tuned constant, cautious (90 % of the tuning views allow it at 30 dB); a gate candidate, else reported"
+    },
+    {
+      "name": "const_p75",
+      "spec": "const",
+      "role": "tuned constant, deeper; a gate candidate, else reported"
+    },
+    {
+      "name": "const_p50",
+      "spec": "const",
+      "role": "tuned constant, the median (idea 215's style); a gate candidate, else reported"
+    },
+    {
+      "name": "const_p25",
+      "spec": "const",
+      "role": "tuned constant, deep; a gate candidate, else reported"
+    },
+    {
+      "name": "stop_t03",
+      "spec": "stop:0.03",
+      "role": "reported guard: no depth cut; a pixel stops when 97 % opaque"
+    }
+  ],
+  "scenes": [
+    {
+      "name": "bonsai",
+      "file": "external/splat_scenes/markkellogg/bonsai/bonsai.ksplat",
+      "sha256": "50398710b49871c9435c1c096f02b5ac9fa7ae2fae6ded1023538d066d850345",
+      "splats": 866002,
+      "up": [
+        0.01933,
+        -0.7583,
+        -0.65161
+      ],
+      "position": [
+        1.54163,
+        2.68515,
+        -6.37228
+      ],
+      "look_at": [
+        0.45622,
+        1.95338,
+        1.51278
+      ]
+    },
+    {
+      "name": "truck",
+      "file": "external/splat_scenes/markkellogg/truck/truck.ksplat",
+      "sha256": "e8ed0a5cc03fe7d91c5cea7a53c72e0f3a8bdd805157bee24def1ab059b23654",
+      "splats": 1214167,
+      "up": [
+        0.0,
+        -1.0,
+        -0.17
+      ],
+      "position": [
+        -5.0,
+        -1.0,
+        -1.0
+      ],
+      "look_at": [
+        -1.72477,
+        0.05395,
+        -0.00147
+      ]
+    },
+    {
+      "name": "garden",
+      "file": "external/splat_scenes/markkellogg/garden/garden.ksplat",
+      "sha256": "657430e0ce7d3662b2dcc333ba729b9aa8613ddb5522efe6f995311e2275b55f",
+      "splats": 3135539,
+      "up": [
+        0.0,
+        -1.0,
+        -0.54
+      ],
+      "position": [
+        -3.15634,
+        -0.16946,
+        -0.51552
+      ],
+      "look_at": [
+        1.52976,
+        2.27776,
+        1.65898
+      ]
+    },
+    {
+      "name": "stump",
+      "file": "external/splat_scenes/markkellogg/stump/stump.ksplat",
+      "sha256": "60a9ed81c97ae7cedcac81e5cab05eae31b9081b1366ff4ef3b24579e85b739d",
+      "splats": 3060987,
+      "up": [
+        0.0,
+        -1.0,
+        -1.0
+      ],
+      "position": [
+        -3.3816,
+        1.96931,
+        -1.7189
+      ],
+      "look_at": [
+        -0.04979,
+        1.37519,
+        1.13443
+      ]
+    }
+  ],
+  "gate_level": {
+    "name": "q30_90_floor25",
+    "psnr_db": 30.0,
+    "share": 0.9,
+    "floor_db": 25.0
+  },
+  "twin_tolerance": 0.015,
+  "views": {
+    "bands": [
+      0.7,
+      1.0,
+      1.4
+    ],
+    "elev_band_deg": 10.0,
+    "elev_min_deg": 8.0,
+    "min_angle_deg": 2.0,
+    "tuning": {
+      "count": 32,
+      "seed": 21901,
+      "id_base": 0
+    },
+    "timed": {
+      "count": 32,
+      "seed": 21902,
+      "id_base": 1000
+    },
+    "quality_only": {
+      "count": 64,
+      "seed": 21903,
+      "id_base": 2000
+    },
+    "guard": {
+      "res": 128,
+      "fog_share": 0.05,
+      "fog_depth_frac": 0.15,
+      "min_filled_share": 0.7,
+      "max_boxes": 3
+    }
+  },
+  "tune": {
+    "stations": 24,
+    "floor_db": 30.0,
+    "sweep_floor_db": 25.0,
+    "_sweep_note": "The oracle sweep runs down to sweep_floor_db (it stops at the first station under it), so the oracle cut at 25 dB can be read as well as at 30, 35 and 40 dB. The percentile constants are tuned at floor_db (30 dB).",
+    "report_levels_db": [
+      25.0,
+      30.0,
+      35.0,
+      40.0
+    ],
+    "floor_constant": {
+      "name": "const_floor",
+      "floor_db": 25.0,
+      "share_db": 30.0,
+      "share": 0.9
+    },
+    "_floor_constant_note": "Decision 352: a fifth, more cautious candidate. The deepest t at which every tuning view stays at 25 dB or more and at least 90 % stay at 30 dB: the larger of the largest finite oracle t at 25 dB and the t that 90 % of the tuning views allow at 30 dB.",
+    "percentiles": {
+      "const_p90": 0.9,
+      "const_p75": 0.75,
+      "const_p50": 0.5,
+      "const_p25": 0.25
+    },
+    "t_pad": 1e-06,
+    "oracle_low_removal_pct": 10.0
+  },
+  "timing": {
+    "repeats": 4,
+    "warm_repeats": 1,
+    "order_seed": 21904,
+    "_order_note": "The arms of each (view, repeat) run in a seeded shuffled order inside the tool (SplitMix64 from order_seed plus the scene's index, the view index and the repeat). A rerun gives the same order.",
+    "bootstrap_resamples": 2000,
+    "bootstrap_seed": 21905,
+    "bootstrap_alpha": 0.05
+  },
+  "quality": {
+    "bad_level": 0.1,
+    "part_lost_region_share": 0.005,
+    "db_levels": [
+      40.0,
+      35.0,
+      30.0,
+      25.0
+    ],
+    "bunny_215": "Idea 215 on the bunny (50 000 splats, 256 x 256): const_d05 25.75 % faster, 819 of 894 fresh views at 30 dB or more (91.61 %), worst view 25.2 dB."
+  },
+  "decode_reading": {
+    "rot_order": "wxyz",
+    "colour_bytes": "display"
+  },
+  "res": 512,
+  "res_switch": {
+    "threshold_s": 3.5,
+    "fallback_res": 384,
+    "use_fallback": false,
+    "pilot_frame_s": 1.43,
+    "pilot_scene": "garden"
+  },
+  "near_frac_of_demo_distance": 0.02,
+  "key_reserve_factor": 3.0,
+  "key_reserve_floor": 10000000,
+  "no_gate_rule": "No fallback (decision 352): a scene where no finite candidate holds the quality level on the tuning views has no gated arm and counts as a FAIL of the idea in that scene; its reported arms are still timed."
+}

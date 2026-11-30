@@ -1,0 +1,538 @@
+{
+  "fingerprint": "55e86714e0f07a8c",
+  "config_fingerprint": "9b59c6d93a860f3d",
+  "stages": {
+    "source": {
+      "outputs": {
+        "pins_checked": 35,
+        "seeds_checked": {
+          "held": [
+            20262401,
+            20262402,
+            20262403,
+            20262404,
+            20262405,
+            20262406
+          ],
+          "quick": [
+            20262411
+          ]
+        },
+        "seconds_source": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "8ee3881bf6aafa8c48f7c1e413c6b29537fbb1237e063d3c00fee60a9348d18c",
+      "resume_sha256": "9ba5dc580a3d727e46508d39244d7eecd22ee98215b2f21f1b20d021d1938eb9",
+      "finished_utc": "2026-11-28T22:22:09+00:00",
+      "binaries": []
+    },
+    "meshes": {
+      "outputs": {
+        "held": [
+          "H1_T100k_1",
+          "H1_T100k_3",
+          "H2_T100k_1",
+          "H2_T100k_2",
+          "H3_T100k_1",
+          "H3_T100k_2",
+          "H3_T100k_3",
+          "H4_T100k_1",
+          "H4_T100k_2",
+          "HS1_T100k_1",
+          "HS1_T100k_2",
+          "HS1_T100k_3"
+        ],
+        "held_info": {
+          "H1_T100k_1": {
+            "tree": "02_meshes/tree/H1_T100k_1/tree.bin",
+            "groups": "02_meshes/prepare/batch1/H1_T100k_1/groups.csv",
+            "triangles": 90319,
+            "members": [
+              "clutter_1060361948a049489e30ecfd98d0fcb0",
+              "interior_e6113364a9ce4495876a15af3e021606",
+              "thin_5c833c5c09034a46b928f6fbef3f9999",
+              "interior_c58a848ec15f4179a6258bac5a922ed1",
+              "interior_64566aa3646e4b5e87ec45e7e2775def"
+            ]
+          },
+          "H1_T100k_3": {
+            "tree": "02_meshes/tree/H1_T100k_3/tree.bin",
+            "groups": "02_meshes/prepare/batch1/H1_T100k_3/groups.csv",
+            "triangles": 104910,
+            "members": [
+              "interior_c2651a434cff49e0a2e41a3828d38a89",
+              "interior_8160094ef724462d80ad46660461f5d1",
+              "organic_ca3ca69b0fdf496dac1f9a9cfb830c90"
+            ]
+          },
+          "H2_T100k_1": {
+            "tree": "02_meshes/tree/H2_T100k_1/tree.bin",
+            "groups": "02_meshes/prepare/batch1/H2_T100k_1/groups.csv",
+            "triangles": 106060,
+            "members": [
+              "architecture_870f1367c3bd4f5fb2256513cd40402f",
+              "thin_84d49dc0a9214b17ad48eda985f80dea"
+            ]
+          },
+          "H2_T100k_2": {
+            "tree": "02_meshes/tree/H2_T100k_2/tree.bin",
+            "groups": "02_meshes/prepare/batch1/H2_T100k_2/groups.csv",
+            "triangles": 110845,
+            "members": [
+              "lowpoly_9750bf6006a340988972e718f2c262f7",
+              "lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593",
+              "interior_c2651a434cff49e0a2e41a3828d38a89",
+              "architecture_31ef4e67a388429398846816a0556d7e",
+              "interior_e6113364a9ce4495876a15af3e021606",
+              "lowpoly_c789ae2785584256873929f3fd2621a2",
+              "interior_f910a53a1f674b089d01d3b382efc6dc"
+            ]
+          },
+          "H3_T100k_1": {
+            "tree": "02_meshes/tree/H3_T100k_1/tree.bin",
+            "groups": "02_meshes/prepare/batch1/H3_T100k_1/groups.csv",
+            "triangles": 121944,
+            "members": [
+              "interior_8160094ef724462d80ad46660461f5d1",
+              "thin_de99909c8ede482dbd0e081936c97247",
+              "organic_6fb9ded6d2694346abd221051987707f",
+              "interior_660b7c0022424891b548547bdd530ac9"
+            ]
+          },
+          "H3_T100k_2": {
+            "tree": "02_meshes/tree/H3_T100k_2/tree.bin",
+            "groups": "02_meshes/prepare/batch1/H3_T100k_2/groups.csv",
+            "triangles": 126823,
+            "members": [
+              "architecture_e5b1cdbc006f45928ed3b3d4b4043304",
+              "thin_5c833c5c09034a46b928f6fbef3f9999",
+              "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+              "interior_e6113364a9ce4495876a15af3e021606",
+              "clutter_6a7665623afa428a9cbed7e9187cb86d"
+            ]
+          },
+          "H3_T100k_3": {
+            "tree": "02_meshes/tree/H3_T100k_3/tree.bin",
+            "groups": "02_meshes/prepare/batch1/H3_T100k_3/groups.csv",
+            "triangles": 81067,
+            "members": [
+              "clutter_8019ed6efcaf4425a7d8db0c3b2be78e"
+            ]
+          },
+          "H4_T100k_1": {
+            "tree": "02_meshes/tree/H4_T100k_1/tree.bin",
+            "groups": "02_meshes/prepare/batch1/H4_T100k_1/groups.csv",
+            "triangles": 124975,
+            "members": [
+              "interior_c58a848ec15f4179a6258bac5a922ed1",
+              "interior_8160094ef724462d80ad46660461f5d1",
+              "clutter_8019ed6efcaf4425a7d8db0c3b2be78e"
+            ]
+          },
+          "H4_T100k_2": {
+            "tree": "02_meshes/tree/H4_T100k_2/tree.bin",
+            "groups": "02_meshes/prepare/batch1/H4_T100k_2/groups.csv",
+            "triangles": 83800,
+            "members": [
+              "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+              "interior_f910a53a1f674b089d01d3b382efc6dc",
+              "interior_64566aa3646e4b5e87ec45e7e2775def",
+              "architecture_e5b1cdbc006f45928ed3b3d4b4043304"
+            ]
+          },
+          "HS1_T100k_1": {
+            "tree": "02_meshes/tree/HS1_T100k_1/tree.bin",
+            "groups": "02_meshes/prepare/batch2/HS1_T100k_1/groups.csv",
+            "triangles": 91493,
+            "members": [
+              "clutter_6a7665623afa428a9cbed7e9187cb86d",
+              "interior_c2651a434cff49e0a2e41a3828d38a89"
+            ]
+          },
+          "HS1_T100k_2": {
+            "tree": "02_meshes/tree/HS1_T100k_2/tree.bin",
+            "groups": "02_meshes/prepare/batch2/HS1_T100k_2/groups.csv",
+            "triangles": 112512,
+            "members": [
+              "lowpoly_9668b2004b8847b28232eab6d1f22068",
+              "interior_8160094ef724462d80ad46660461f5d1",
+              "organic_cefd12d475764ecd9b21c6abdb77d7eb"
+            ]
+          },
+          "HS1_T100k_3": {
+            "tree": "02_meshes/tree/HS1_T100k_3/tree.bin",
+            "groups": "02_meshes/prepare/batch2/HS1_T100k_3/groups.csv",
+            "triangles": 80890,
+            "members": [
+              "thin_c4809405c7f54c85aa3ed910a8f8b33d",
+              "interior_e6113364a9ce4495876a15af3e021606",
+              "architecture_870f1367c3bd4f5fb2256513cd40402f",
+              "lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593",
+              "interior_8160094ef724462d80ad46660461f5d1"
+            ]
+          }
+        },
+        "seconds_meshes": 47.9
+      },
+      "seconds": 47.9,
+      "metrics": {},
+      "code_sha256": "8ee3881bf6aafa8c48f7c1e413c6b29537fbb1237e063d3c00fee60a9348d18c",
+      "resume_sha256": "9ba5dc580a3d727e46508d39244d7eecd22ee98215b2f21f1b20d021d1938eb9",
+      "finished_utc": "2026-11-28T22:22:57+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+          "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+          "stage": "meshes"
+        }
+      ]
+    },
+    "motion": {
+      "outputs": {
+        "motions": {
+          "H1_T100k_1": {
+            "held": {
+              "file": "03_motion/H1_T100k_1/held.bin",
+              "paths": 16,
+              "first_id": 162,
+              "frames": 400
+            }
+          },
+          "H1_T100k_3": {
+            "held": {
+              "file": "03_motion/H1_T100k_3/held.bin",
+              "paths": 16,
+              "first_id": 162,
+              "frames": 400
+            }
+          },
+          "H2_T100k_1": {
+            "held": {
+              "file": "03_motion/H2_T100k_1/held.bin",
+              "paths": 16,
+              "first_id": 162,
+              "frames": 400
+            }
+          },
+          "H2_T100k_2": {
+            "held": {
+              "file": "03_motion/H2_T100k_2/held.bin",
+              "paths": 16,
+              "first_id": 162,
+              "frames": 400
+            }
+          },
+          "H3_T100k_1": {
+            "held": {
+              "file": "03_motion/H3_T100k_1/held.bin",
+              "paths": 16,
+              "first_id": 162,
+              "frames": 400
+            }
+          },
+          "H3_T100k_2": {
+            "held": {
+              "file": "03_motion/H3_T100k_2/held.bin",
+              "paths": 16,
+              "first_id": 162,
+              "frames": 400
+            }
+          },
+          "H3_T100k_3": {
+            "held": {
+              "file": "03_motion/H3_T100k_3/held.bin",
+              "paths": 16,
+              "first_id": 162,
+              "frames": 400
+            }
+          },
+          "H4_T100k_1": {
+            "held": {
+              "file": "03_motion/H4_T100k_1/held.bin",
+              "paths": 16,
+              "first_id": 162,
+              "frames": 400
+            }
+          },
+          "H4_T100k_2": {
+            "held": {
+              "file": "03_motion/H4_T100k_2/held.bin",
+              "paths": 16,
+              "first_id": 162,
+              "frames": 400
+            }
+          },
+          "HS1_T100k_1": {
+            "held": {
+              "file": "03_motion/HS1_T100k_1/held.bin",
+              "paths": 16,
+              "first_id": 162,
+              "frames": 400
+            }
+          },
+          "HS1_T100k_2": {
+            "held": {
+              "file": "03_motion/HS1_T100k_2/held.bin",
+              "paths": 16,
+              "first_id": 162,
+              "frames": 400
+            }
+          },
+          "HS1_T100k_3": {
+            "held": {
+              "file": "03_motion/HS1_T100k_3/held.bin",
+              "paths": 16,
+              "first_id": 162,
+              "frames": 400
+            }
+          }
+        },
+        "motion_bytes": 3002726544.0,
+        "seconds_motion": 5.2
+      },
+      "seconds": 5.2,
+      "metrics": {},
+      "code_sha256": "8ee3881bf6aafa8c48f7c1e413c6b29537fbb1237e063d3c00fee60a9348d18c",
+      "resume_sha256": "9ba5dc580a3d727e46508d39244d7eecd22ee98215b2f21f1b20d021d1938eb9",
+      "finished_utc": "2026-11-28T22:23:03+00:00",
+      "binaries": []
+    },
+    "count": {
+      "outputs": {
+        "count": "04_count/count.json",
+        "count_report": "04_count/count.md",
+        "net": {
+          "margin": 0.1,
+          "gap": 32,
+          "retries": 3
+        },
+        "go": true,
+        "wiring_only": false,
+        "seconds_count": 24.9
+      },
+      "seconds": 24.9,
+      "metrics": {},
+      "code_sha256": "8ee3881bf6aafa8c48f7c1e413c6b29537fbb1237e063d3c00fee60a9348d18c",
+      "resume_sha256": "9ba5dc580a3d727e46508d39244d7eecd22ee98215b2f21f1b20d021d1938eb9",
+      "finished_utc": "2026-11-28T22:23:27+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x224/bin/nosp_x224_drift_picker.exe",
+          "sha256": "961a4fd0c0df7acd91d0bd6b3bb431be64ceb1c23ba7898f83936b05b81b7bf1",
+          "stage": "count"
+        }
+      ]
+    },
+    "inference": {
+      "outputs": {
+        "inference": "05_inference/inference.json",
+        "seconds_inference": 1.5
+      },
+      "seconds": 1.5,
+      "metrics": {},
+      "code_sha256": "8ee3881bf6aafa8c48f7c1e413c6b29537fbb1237e063d3c00fee60a9348d18c",
+      "resume_sha256": "9ba5dc580a3d727e46508d39244d7eecd22ee98215b2f21f1b20d021d1938eb9",
+      "finished_utc": "2026-11-28T22:23:29+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x224/bin/nosp_x224_drift_picker.exe",
+          "sha256": "961a4fd0c0df7acd91d0bd6b3bb431be64ceb1c23ba7898f83936b05b81b7bf1",
+          "stage": "inference"
+        }
+      ]
+    },
+    "timing": {
+      "outputs": {
+        "timed": {
+          "H1_T100k_1": {
+            "timing": "06_timing/H1_T100k_1/run_timing.csv",
+            "update": "06_timing/H1_T100k_1/run_update.csv",
+            "profile": "06_timing/H1_T100k_1/run_profile.csv",
+            "fallback": "06_timing/H1_T100k_1/run_fallback.csv",
+            "totals": "06_timing/H1_T100k_1/run_totals.csv"
+          },
+          "H1_T100k_3": {
+            "timing": "06_timing/H1_T100k_3/run_timing.csv",
+            "update": "06_timing/H1_T100k_3/run_update.csv",
+            "profile": "06_timing/H1_T100k_3/run_profile.csv",
+            "fallback": "06_timing/H1_T100k_3/run_fallback.csv",
+            "totals": "06_timing/H1_T100k_3/run_totals.csv"
+          },
+          "H2_T100k_1": {
+            "timing": "06_timing/H2_T100k_1/run_timing.csv",
+            "update": "06_timing/H2_T100k_1/run_update.csv",
+            "profile": "06_timing/H2_T100k_1/run_profile.csv",
+            "fallback": "06_timing/H2_T100k_1/run_fallback.csv",
+            "totals": "06_timing/H2_T100k_1/run_totals.csv"
+          },
+          "H2_T100k_2": {
+            "timing": "06_timing/H2_T100k_2/run_timing.csv",
+            "update": "06_timing/H2_T100k_2/run_update.csv",
+            "profile": "06_timing/H2_T100k_2/run_profile.csv",
+            "fallback": "06_timing/H2_T100k_2/run_fallback.csv",
+            "totals": "06_timing/H2_T100k_2/run_totals.csv"
+          },
+          "H3_T100k_1": {
+            "timing": "06_timing/H3_T100k_1/run_timing.csv",
+            "update": "06_timing/H3_T100k_1/run_update.csv",
+            "profile": "06_timing/H3_T100k_1/run_profile.csv",
+            "fallback": "06_timing/H3_T100k_1/run_fallback.csv",
+            "totals": "06_timing/H3_T100k_1/run_totals.csv"
+          },
+          "H3_T100k_2": {
+            "timing": "06_timing/H3_T100k_2/run_timing.csv",
+            "update": "06_timing/H3_T100k_2/run_update.csv",
+            "profile": "06_timing/H3_T100k_2/run_profile.csv",
+            "fallback": "06_timing/H3_T100k_2/run_fallback.csv",
+            "totals": "06_timing/H3_T100k_2/run_totals.csv"
+          },
+          "H3_T100k_3": {
+            "timing": "06_timing/H3_T100k_3/run_timing.csv",
+            "update": "06_timing/H3_T100k_3/run_update.csv",
+            "profile": "06_timing/H3_T100k_3/run_profile.csv",
+            "fallback": "06_timing/H3_T100k_3/run_fallback.csv",
+            "totals": "06_timing/H3_T100k_3/run_totals.csv"
+          },
+          "H4_T100k_1": {
+            "timing": "06_timing/H4_T100k_1/run_timing.csv",
+            "update": "06_timing/H4_T100k_1/run_update.csv",
+            "profile": "06_timing/H4_T100k_1/run_profile.csv",
+            "fallback": "06_timing/H4_T100k_1/run_fallback.csv",
+            "totals": "06_timing/H4_T100k_1/run_totals.csv"
+          },
+          "H4_T100k_2": {
+            "timing": "06_timing/H4_T100k_2/run_timing.csv",
+            "update": "06_timing/H4_T100k_2/run_update.csv",
+            "profile": "06_timing/H4_T100k_2/run_profile.csv",
+            "fallback": "06_timing/H4_T100k_2/run_fallback.csv",
+            "totals": "06_timing/H4_T100k_2/run_totals.csv"
+          },
+          "HS1_T100k_1": {
+            "timing": "06_timing/HS1_T100k_1/run_timing.csv",
+            "update": "06_timing/HS1_T100k_1/run_update.csv",
+            "profile": "06_timing/HS1_T100k_1/run_profile.csv",
+            "fallback": "06_timing/HS1_T100k_1/run_fallback.csv",
+            "totals": "06_timing/HS1_T100k_1/run_totals.csv"
+          },
+          "HS1_T100k_2": {
+            "timing": "06_timing/HS1_T100k_2/run_timing.csv",
+            "update": "06_timing/HS1_T100k_2/run_update.csv",
+            "profile": "06_timing/HS1_T100k_2/run_profile.csv",
+            "fallback": "06_timing/HS1_T100k_2/run_fallback.csv",
+            "totals": "06_timing/HS1_T100k_2/run_totals.csv"
+          },
+          "HS1_T100k_3": {
+            "timing": "06_timing/HS1_T100k_3/run_timing.csv",
+            "update": "06_timing/HS1_T100k_3/run_update.csv",
+            "profile": "06_timing/HS1_T100k_3/run_profile.csv",
+            "fallback": "06_timing/HS1_T100k_3/run_fallback.csv",
+            "totals": "06_timing/HS1_T100k_3/run_totals.csv"
+          }
+        },
+        "timed_arms": [
+          "baseline",
+          "baseline_twin",
+          "growth",
+          "picker_s1337",
+          "picker_s2024",
+          "picker_s7",
+          "nonet_s1337",
+          "nonet_s2024",
+          "nonet_s7",
+          "ref217_net",
+          "growth_net",
+          "perfect"
+        ],
+        "pickers": [
+          "picker_s1337",
+          "picker_s2024",
+          "picker_s7"
+        ],
+        "nonet_arms": [
+          "nonet_s1337",
+          "nonet_s2024",
+          "nonet_s7"
+        ],
+        "other_arms": [
+          "ref217_net",
+          "growth_net"
+        ],
+        "net_arms": [
+          "picker_s1337",
+          "picker_s2024",
+          "picker_s7",
+          "ref217_net",
+          "growth_net"
+        ],
+        "power": {
+          "before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          }
+        },
+        "rows_complete": true,
+        "seconds_timing": 829.9
+      },
+      "seconds": 829.9,
+      "metrics": {},
+      "code_sha256": "8ee3881bf6aafa8c48f7c1e413c6b29537fbb1237e063d3c00fee60a9348d18c",
+      "resume_sha256": "9ba5dc580a3d727e46508d39244d7eecd22ee98215b2f21f1b20d021d1938eb9",
+      "finished_utc": "2026-11-28T22:37:19+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x224/bin/nosp_x224_drift_picker.exe",
+          "sha256": "961a4fd0c0df7acd91d0bd6b3bb431be64ceb1c23ba7898f83936b05b81b7bf1",
+          "stage": "timing"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "scores": "07_score/scores.json",
+        "stats": "stats.json",
+        "seconds_score": 6.8
+      },
+      "seconds": 6.8,
+      "metrics": {
+        "time_vs_growth_med": 0.938435308,
+        "time_vs_growth_hi": 0.961037973,
+        "time_vs_engine_med": 0.659643257,
+        "tree_vs_growth_med_pct": -1.825293486,
+        "tree_vs_growth_max_mesh_pct": 0.075719894,
+        "aa_ratio": 1.001614321,
+        "aa_half_width": 0.005695173
+      },
+      "code_sha256": "8ee3881bf6aafa8c48f7c1e413c6b29537fbb1237e063d3c00fee60a9348d18c",
+      "resume_sha256": "9ba5dc580a3d727e46508d39244d7eecd22ee98215b2f21f1b20d021d1938eb9",
+      "finished_utc": "2026-11-28T22:37:26+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 1,
+          "total": 1,
+          "report": "08_summary/summary.md",
+          "detail": "every run must satisfy faster_than_growth == 1 and below_engine_time == 1 and tree_within_tolerance == 1 and aa_control_ok == 1: 1/1 pass; Gate C with four legs (decision 358), unchanged from idea 221. Held paths of fresh meshes; the gated arm is idea 221's picker with the safety net, (M, K) picked on validation meshes and paths by a rule fixed before the run."
+        },
+        "seconds_summary": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "8ee3881bf6aafa8c48f7c1e413c6b29537fbb1237e063d3c00fee60a9348d18c",
+      "resume_sha256": "9ba5dc580a3d727e46508d39244d7eecd22ee98215b2f21f1b20d021d1938eb9",
+      "finished_utc": "2026-11-28T22:37:26+00:00",
+      "binaries": []
+    }
+  }
+}

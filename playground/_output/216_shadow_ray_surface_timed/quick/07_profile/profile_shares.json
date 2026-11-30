@@ -1,0 +1,142 @@
+{
+ "parts_us": {
+  "any_hit": {
+   "host_step": 6.05,
+   "shadow_dispatches": 1976.832
+  },
+  "any_hit_wall": {
+   "finish_to_finish": 2038.9
+  },
+  "any_hit_b": {
+   "host_step": 5.4,
+   "shadow_dispatches": 1975.808
+  },
+  "any_hit_b_wall": {
+   "finish_to_finish": 2021.7
+  },
+  "surface": {
+   "host_step": 25.9,
+   "scoring_passes": 57.344,
+   "shadow_dispatches": 1589.248
+  },
+  "surface_wall": {
+   "finish_to_finish": 1723.75
+  },
+  "surface_per_light": {
+   "host_step": 35.0,
+   "scoring_passes": 165.376,
+   "shadow_dispatches": 1585.152
+  },
+  "surface_per_light_wall": {
+   "finish_to_finish": 1831.15
+  },
+  "surface_static": {
+   "host_step": 5.5,
+   "shadow_dispatches": 1574.912
+  },
+  "surface_static_wall": {
+   "finish_to_finish": 1616.1
+  },
+  "best_possible": {
+   "host_step": 5.5,
+   "shadow_dispatches": 1522.176
+  },
+  "best_possible_wall": {
+   "finish_to_finish": 1562.5
+  },
+  "stored_mask": {
+   "host_step": 5.6,
+   "shadow_dispatches": 1347.584
+  },
+  "stored_mask_wall": {
+   "finish_to_finish": 1393.0
+  },
+  "shadow_map_1024": {
+   "host_step": 27.75,
+   "depth_passes": 310.272,
+   "compare_passes": 88.064
+  },
+  "shadow_map_1024_wall": {
+   "finish_to_finish": 537.2
+  },
+  "shadow_map_2048": {
+   "host_step": 27.75,
+   "depth_passes": 430.592,
+   "compare_passes": 100.352
+  },
+  "shadow_map_2048_wall": {
+   "finish_to_finish": 640.9
+  },
+  "shadow_map_4096": {
+   "host_step": 32.9,
+   "depth_passes": 951.296,
+   "compare_passes": 107.008
+  },
+  "shadow_map_4096_wall": {
+   "finish_to_finish": 1195.8
+  },
+  "surface_host_detail": {
+   "terms_shell_test_nearest_anchors_blend_per_light": 2.0,
+   "coefficients_per_light": 0.9
+  },
+  "scoring_on_cpu": {
+   "avx2_score_and_pack_per_light": 153.5
+  },
+  "scoring_pass_alone": {
+   "compute_dispatch_frame_lights": 57.344,
+   "vertex_stage_frame_lights": 51.2,
+   "compute_dispatch_one_light": 48.128
+  }
+ },
+ "shares_pct": {
+  "any_hit": {
+   "host_step": 0.30511144889105857,
+   "shadow_dispatches": 99.69488855110895
+  },
+  "any_hit_b": {
+   "host_step": 0.2725609829962326,
+   "shadow_dispatches": 99.72743901700376
+  },
+  "surface": {
+   "host_step": 1.5485873773985168,
+   "scoring_passes": 3.428656160986122,
+   "shadow_dispatches": 95.02275646161537
+  },
+  "surface_per_light": {
+   "host_step": 1.9602044885322436,
+   "scoring_passes": 9.262022214157382,
+   "shadow_dispatches": 88.77777329731038
+  },
+  "surface_static": {
+   "host_step": 0.3480105187761166,
+   "shadow_dispatches": 99.6519894812239
+  },
+  "best_possible": {
+   "host_step": 0.36002398414323455,
+   "shadow_dispatches": 99.63997601585677
+  },
+  "stored_mask": {
+   "host_step": 0.41383876841582523,
+   "shadow_dispatches": 99.58616123158417
+  },
+  "shadow_map_1024": {
+   "host_step": 6.512769722544275,
+   "depth_passes": 72.81910224696422,
+   "compare_passes": 20.668128030491495
+  },
+  "shadow_map_2048": {
+   "host_step": 4.96694075826839,
+   "depth_passes": 77.07116954898387,
+   "compare_passes": 17.961889692747732
+  },
+  "shadow_map_4096": {
+   "host_step": 3.015018273393426,
+   "depth_passes": 87.17856606097486,
+   "compare_passes": 9.806415665631723
+  }
+ },
+ "scoring_pass_frame_vertex_us": 51.2,
+ "scoring_pass_frame_compute_us": 57.344,
+ "scoring_pass_one_light_compute_us": 48.128,
+ "scoring_one_light_on_cpu_us": 153.5
+}

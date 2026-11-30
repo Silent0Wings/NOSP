@@ -1,0 +1,16 @@
+growth=growth:2.5
+oracle_0=oracle:1.02
+oracle_1=oracle:1.05
+oracle_2=oracle:1.1
+oracle_3=oracle:1.2
+oracle_4=oracle:1.35
+oracle_5=oracle:1.5
+oracle_6=oracle:1.75
+oracle_7=oracle:2
+oracle_8=oracle:2.2
+oracle_9=oracle:2.4
+oracle_10=oracle:2.6
+oracle_11=oracle:2.8
+oracle_12=oracle:3
+oracle_13=oracle:3.5
+oracle_14=oracle:4

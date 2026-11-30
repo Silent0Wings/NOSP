@@ -1,0 +1,53 @@
+{
+ "cpu": {
+  "nonet_s1337": {
+   "inputs": 0.6058749999999999,
+   "p50": 0.1625,
+   "p95": 0.1671875,
+   "p99": 0.271875
+  },
+  "nonet_s2024": {
+   "inputs": 0.608375,
+   "p50": 0.1625,
+   "p95": 0.16875,
+   "p99": 0.278125
+  },
+  "nonet_s7": {
+   "inputs": 0.605375,
+   "p50": 0.25,
+   "p95": 0.2640625,
+   "p99": 0.346875
+  }
+ },
+ "gpu_quoted": {
+  "rf": {
+   "calls": 500,
+   "batch1_p50_us": 1051.6000002098735,
+   "batch1_p95_us": 1153.650000469497,
+   "batch1_p99_us": 1274.7620000664028,
+   "batched_frames": 4096,
+   "batched_us_per_frame": 1.5423828125804562,
+   "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  },
+  "gbt": {
+   "calls": 500,
+   "batch1_p50_us": 811.400001111906,
+   "batch1_p95_us": 891.2050004255433,
+   "batch1_p99_us": 972.1780005747859,
+   "batched_frames": 4096,
+   "batched_us_per_frame": 3.7117309572565205,
+   "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  },
+  "mlp": {
+   "calls": 500,
+   "batch1_p50_us": 266.84999920689734,
+   "batch1_p95_us": 296.02000013255747,
+   "batch1_p99_us": 340.2390012524846,
+   "batched_frames": 4096,
+   "batched_us_per_frame": 0.33331298832095513,
+   "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  }
+ },
+ "gpu_source": "playground/_output/217_drift_node_picker/full/10_inference/inference.json",
+ "power_changed": false
+}

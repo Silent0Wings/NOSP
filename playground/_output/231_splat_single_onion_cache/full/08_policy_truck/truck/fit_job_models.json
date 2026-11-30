@@ -1,0 +1,42 @@
+{
+  "truth_dir_train": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\04_truth_truck\\truck\\truth_train",
+  "truth_dir_calib": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\04_truth_truck\\truck\\truth_calib",
+  "ladder": [
+    0.03,
+    0.04,
+    0.05,
+    0.065,
+    0.08,
+    0.1,
+    0.15,
+    0.2
+  ],
+  "level_db": 30.0,
+  "slack_db": 0.25,
+  "eps": 0.0,
+  "seed": 23107,
+  "sizes": {
+    "level_rf_trees": 200,
+    "level_rf_depth": 8,
+    "level_gbt_trees": 200,
+    "level_gbt_leaves": 15,
+    "level_gbt_rate": 0.05,
+    "mask_rf_union_trees": 16,
+    "mask_rf_union_features": 4,
+    "mask_gbt_cell_trees": 60,
+    "mask_gbt_cell_leaves": 31,
+    "mask_gbt_cell_rate": 0.1,
+    "mask_gbt_cell_rows": 1500000,
+    "mask_rf_leaf_sizes": [
+      2,
+      4,
+      8
+    ]
+  },
+  "require_versions": {
+    "scikit-learn": "1.6.1",
+    "lightgbm": "4.6.0"
+  },
+  "out_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\08_policy_truck\\truck\\models",
+  "result": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\08_policy_truck\\truck\\models\\result.json"
+}

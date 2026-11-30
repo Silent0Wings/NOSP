@@ -1,0 +1,15 @@
+{
+ "device": "cuda",
+ "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+ "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+ "params": 137857,
+ "rows_fit": 326,
+ "rows_held": 58,
+ "steps_run": 4000,
+ "best_step": 3992,
+ "val_loss": 0.12367574125528336,
+ "seconds": 18.972081600000003,
+ "sha256": "3e9d0dbf768757d978c55f7c8cb0d1f35373e4e5fe80fc7f90585bf1514e1a5c",
+ "parity_max": 1.52587890625e-05,
+ "gpu_forward_us_median": 381.45000000078255
+}

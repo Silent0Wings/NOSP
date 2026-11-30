@@ -1,0 +1,164 @@
+[
+ {
+  "mesh": "T100k_1",
+  "seed": 1337,
+  "covered": 1,
+  "shares_in_unit": 1
+ },
+ {
+  "mesh": "T100k_1",
+  "seed": 2024,
+  "covered": 1,
+  "shares_in_unit": 1
+ },
+ {
+  "mesh": "T100k_1",
+  "seed": 7,
+  "covered": 1,
+  "shares_in_unit": 1
+ },
+ {
+  "mesh": "T100k_2",
+  "seed": 1337,
+  "covered": 1,
+  "shares_in_unit": 1
+ },
+ {
+  "mesh": "T100k_2",
+  "seed": 2024,
+  "covered": 1,
+  "shares_in_unit": 1
+ },
+ {
+  "mesh": "T100k_2",
+  "seed": 7,
+  "covered": 1,
+  "shares_in_unit": 1
+ },
+ {
+  "mesh": "T100k_3",
+  "seed": 1337,
+  "covered": 1,
+  "shares_in_unit": 1
+ },
+ {
+  "mesh": "T100k_3",
+  "seed": 2024,
+  "covered": 1,
+  "shares_in_unit": 1
+ },
+ {
+  "mesh": "T100k_3",
+  "seed": 7,
+  "covered": 1,
+  "shares_in_unit": 1
+ },
+ {
+  "mesh": "T250k_1",
+  "seed": 1337,
+  "covered": 1,
+  "shares_in_unit": 1
+ },
+ {
+  "mesh": "T250k_1",
+  "seed": 2024,
+  "covered": 1,
+  "shares_in_unit": 1
+ },
+ {
+  "mesh": "T250k_1",
+  "seed": 7,
+  "covered": 1,
+  "shares_in_unit": 1
+ },
+ {
+  "mesh": "T250k_2",
+  "seed": 1337,
+  "covered": 1,
+  "shares_in_unit": 1
+ },
+ {
+  "mesh": "T250k_2",
+  "seed": 2024,
+  "covered": 1,
+  "shares_in_unit": 1
+ },
+ {
+  "mesh": "T250k_2",
+  "seed": 7,
+  "covered": 1,
+  "shares_in_unit": 1
+ },
+ {
+  "mesh": "T250k_3",
+  "seed": 1337,
+  "covered": 1,
+  "shares_in_unit": 1
+ },
+ {
+  "mesh": "T250k_3",
+  "seed": 2024,
+  "covered": 1,
+  "shares_in_unit": 1
+ },
+ {
+  "mesh": "T250k_3",
+  "seed": 7,
+  "covered": 1,
+  "shares_in_unit": 1
+ },
+ {
+  "mesh": "T500k_1",
+  "seed": 1337,
+  "covered": 1,
+  "shares_in_unit": 1
+ },
+ {
+  "mesh": "T500k_1",
+  "seed": 2024,
+  "covered": 1,
+  "shares_in_unit": 1
+ },
+ {
+  "mesh": "T500k_1",
+  "seed": 7,
+  "covered": 1,
+  "shares_in_unit": 1
+ },
+ {
+  "mesh": "T500k_2",
+  "seed": 1337,
+  "covered": 1,
+  "shares_in_unit": 1
+ },
+ {
+  "mesh": "T500k_2",
+  "seed": 2024,
+  "covered": 1,
+  "shares_in_unit": 1
+ },
+ {
+  "mesh": "T500k_2",
+  "seed": 7,
+  "covered": 1,
+  "shares_in_unit": 1
+ },
+ {
+  "mesh": "T500k_3",
+  "seed": 1337,
+  "covered": 1,
+  "shares_in_unit": 1
+ },
+ {
+  "mesh": "T500k_3",
+  "seed": 2024,
+  "covered": 1,
+  "shares_in_unit": 1
+ },
+ {
+  "mesh": "T500k_3",
+  "seed": 7,
+  "covered": 1,
+  "shares_in_unit": 1
+ }
+]

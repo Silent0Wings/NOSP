@@ -1,0 +1,42 @@
+{
+ "pins_checked": 30,
+ "draws": {
+  "225C": {
+   "label": "idea 225 draw C",
+   "gated": true,
+   "meshes": [
+    "HC1_T100k_1",
+    "HC1_T100k_2"
+   ],
+   "path_ids": [
+    212,
+    227
+   ],
+   "tree": {
+    "HC1_T100k_1": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HC1_T100k_1/tree.bin",
+    "HC1_T100k_2": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HC1_T100k_2/tree.bin"
+   },
+   "motion": {
+    "HC1_T100k_1": "playground/_output/225_drift_picker_confirm/full/03_motion/C/HC1_T100k_1/held.bin",
+    "HC1_T100k_2": "playground/_output/225_drift_picker_confirm/full/03_motion/C/HC1_T100k_2/held.bin"
+   }
+  }
+ },
+ "arms": [
+  "growth",
+  "nonet_s1337",
+  "nonet_s2024",
+  "nonet_s7",
+  "keep_s1337",
+  "keep_s2024",
+  "keep_s7",
+  "net_s1337",
+  "net_s2024",
+  "net_s7"
+ ],
+ "net": [
+  0.1,
+  32,
+  3
+ ]
+}

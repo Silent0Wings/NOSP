@@ -1,0 +1,160 @@
+{
+  "idea": "229_scene_shadow_fair_baseline",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "PASS when at every scene size (S10, S40, S160), worst of the 3 seeded suns, the table arm t_sun's shadow-pass time is below grp_frustum_tuned_md AND below shadow_all: median ratio below 1 and the 95 % bootstrap upper end below 1 against each. The A/A control (grp_frustum_tuned_md against its twin grp_frustum_tuned_md_b) within 1.5 %. Wrongly dropped casters are reported only. grp_frustum_tuned (the old baseline) is reported beside the gate, never gated. Plan section 3 (owner's pick, decision 384).",
+  "passed": null,
+  "total": null,
+  "key_metrics": {},
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "quick run: wiring, the A/A control and the measured rates only; a quick run is never a result",
+  "finished_utc": "2026-11-29T14:20:42+00:00",
+  "provenance": {
+    "flow_sha256": "61aabac8990ca15b9702752785dcc0047ca2b54296c0482ef84ad65dbb4e4d8b",
+    "shared_sha256": "2bc8179a20c47f33f25702f998e8dc4f8cf5f4ae0524bb1f72e83f5bcece7543",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "9b56db20cfed7191df9389e0d31eda4b8b629816ef37052fb2ccd8976bd2d467",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "ae9b7e8dd04a5cb43189e6c723d5d668cb420441",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x229/bin/nosp_x229_scene_shadow_fair.exe",
+        "sha256": "6bed4dadd55ffa189a5fb1fc377a561debf9e5ea5ba8be2d368f4160ac7a84f1",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x229/bin/nosp_x229_scene_shadow_fair.exe",
+        "sha256": "6bed4dadd55ffa189a5fb1fc377a561debf9e5ea5ba8be2d368f4160ac7a84f1",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "3cc4b0d7ac7a760cef14147715bfbbfd8f5b659e6d854fb834eb06f91de3dc7c",
+        "resume_sha256": "de703f59933c4606ef5e5bb3f7e1800aa4780fdaf302fb8628843cead72c4770",
+        "finished_utc": "2026-11-29T14:19:38+00:00"
+      },
+      {
+        "name": "tables",
+        "status": "ran",
+        "code_sha256": "3cc4b0d7ac7a760cef14147715bfbbfd8f5b659e6d854fb834eb06f91de3dc7c",
+        "resume_sha256": "de703f59933c4606ef5e5bb3f7e1800aa4780fdaf302fb8628843cead72c4770",
+        "finished_utc": "2026-11-29T14:19:38+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "3cc4b0d7ac7a760cef14147715bfbbfd8f5b659e6d854fb834eb06f91de3dc7c",
+        "resume_sha256": "de703f59933c4606ef5e5bb3f7e1800aa4780fdaf302fb8628843cead72c4770",
+        "finished_utc": "2026-11-29T14:20:14+00:00"
+      },
+      {
+        "name": "estimate",
+        "status": "ran",
+        "code_sha256": "3cc4b0d7ac7a760cef14147715bfbbfd8f5b659e6d854fb834eb06f91de3dc7c",
+        "resume_sha256": "de703f59933c4606ef5e5bb3f7e1800aa4780fdaf302fb8628843cead72c4770",
+        "finished_utc": "2026-11-29T14:20:14+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "3cc4b0d7ac7a760cef14147715bfbbfd8f5b659e6d854fb834eb06f91de3dc7c",
+        "resume_sha256": "de703f59933c4606ef5e5bb3f7e1800aa4780fdaf302fb8628843cead72c4770",
+        "finished_utc": "2026-11-29T14:20:33+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "3cc4b0d7ac7a760cef14147715bfbbfd8f5b659e6d854fb834eb06f91de3dc7c",
+        "resume_sha256": "de703f59933c4606ef5e5bb3f7e1800aa4780fdaf302fb8628843cead72c4770",
+        "finished_utc": "2026-11-29T14:20:34+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "3cc4b0d7ac7a760cef14147715bfbbfd8f5b659e6d854fb834eb06f91de3dc7c",
+        "resume_sha256": "de703f59933c4606ef5e5bb3f7e1800aa4780fdaf302fb8628843cead72c4770",
+        "finished_utc": "2026-11-29T14:20:34+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "scene size",
+      "criteria": [
+        {
+          "metric": "med_shadow_all",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "hi_shadow_all",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "med_grp_frustum_tuned_md",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "hi_grp_frustum_tuned_md",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "at every scene size",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "grp_frustum_tuned_md (the fair per-group baseline: the tuned per-group light-frustum test with one multi-draw per object) and shadow_all (every caster drawn whole), same tool, same device path, every cost of the table arm inside the timed frame",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 9,
+      "min_seeds_full": 3,
+      "notes": "a size passes when, with a fixed sun, the median over the timed rounds of the frame-time ratio is below 1 and the 95 % bootstrap upper end is below 1 against each gate baseline, worst of the three suns. The A/A control gates the whole run (INCOMPLETE), not a size. Holes are reported, never a criterion. Moving-sun rows are conditional only.",
+      "describe": "every scene size: med_shadow_all < 1 and hi_shadow_all < 1 and med_grp_frustum_tuned_md < 1 and hi_grp_frustum_tuned_md < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 1
+    },
+    "predictions": []
+  }
+}

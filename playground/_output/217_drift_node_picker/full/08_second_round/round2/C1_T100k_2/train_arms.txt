@@ -1,0 +1,4 @@
+own_rf=rf:C:/Users/Gica/Github_Clones/NOSP-/playground/_output/217_drift_node_picker/full/06_train_trees/round1/rf/rf_choice_t8_d6/seed1337.bin:0.5
+own_gbt=gbt:C:/Users/Gica/Github_Clones/NOSP-/playground/_output/217_drift_node_picker/full/06_train_trees/round1/gbt/gbt_choice_t32_l8_r30/seed1337.bin:0.5
+own_mlp=mlp:C:/Users/Gica/Github_Clones/NOSP-/playground/_output/217_drift_node_picker/full/07_train_networks/round1/mlp/mlp_choice_h8_k0/seed1337.bin:0
+own_gnn=gnn:C:/Users/Gica/Github_Clones/NOSP-/playground/_output/217_drift_node_picker/full/07_train_networks/round1/gnn/gnn_choice_h16_k2/seed1337.bin:0

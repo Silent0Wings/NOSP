@@ -1,0 +1,23 @@
+[
+  {
+    "stage": "truth",
+    "mesh": "T100k_1",
+    "mode": "labels",
+    "rows": 1092,
+    "seconds": 3.99
+  },
+  {
+    "stage": "truth",
+    "mesh": "T250k_1",
+    "mode": "labels",
+    "rows": 1091,
+    "seconds": 4.25
+  },
+  {
+    "stage": "truth",
+    "mesh": "T500k_1",
+    "mode": "labels",
+    "rows": 1092,
+    "seconds": 4.88
+  }
+]

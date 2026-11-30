@@ -1,0 +1,926 @@
+{
+  "fingerprint": "5b5f143f547eb12c",
+  "config_fingerprint": "85be99c95d25ce80",
+  "stages": {
+    "source": {
+      "outputs": {
+        "source": {
+          "scenes": {
+            "S160_single": {
+              "scene": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.scene.txt",
+              "M": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.M.npy",
+              "mesh_of": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.mesh_of.npy",
+              "paths": {
+                "mix_1_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.mix_1_o5090.path.txt",
+                "mix_2_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.mix_2_o5090.path.txt",
+                "mix_3_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.mix_3_o5090.path.txt",
+                "mix_4_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.mix_4_o5090.path.txt",
+                "slow_5_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.slow_5_o5090.path.txt",
+                "slow_6_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.slow_6_o5090.path.txt",
+                "fast_7_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.fast_7_o5090.path.txt",
+                "fast_8_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.fast_8_o5090.path.txt",
+                "inplace_9_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.inplace_9_o5090.path.txt",
+                "mix_1_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.mix_1_o6090.path.txt",
+                "mix_2_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.mix_2_o6090.path.txt",
+                "mix_3_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.mix_3_o6090.path.txt",
+                "mix_4_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.mix_4_o6090.path.txt",
+                "slow_5_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.slow_5_o6090.path.txt",
+                "slow_6_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.slow_6_o6090.path.txt",
+                "fast_7_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.fast_7_o6090.path.txt",
+                "fast_8_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.fast_8_o6090.path.txt",
+                "inplace_9_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.inplace_9_o6090.path.txt",
+                "mix_1_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.mix_1_o7090.path.txt",
+                "mix_2_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.mix_2_o7090.path.txt",
+                "mix_3_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.mix_3_o7090.path.txt",
+                "mix_4_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.mix_4_o7090.path.txt",
+                "slow_5_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.slow_5_o7090.path.txt",
+                "slow_6_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.slow_6_o7090.path.txt",
+                "fast_7_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.fast_7_o7090.path.txt",
+                "fast_8_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.fast_8_o7090.path.txt",
+                "inplace_9_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.inplace_9_o7090.path.txt"
+              },
+              "eyes": {
+                "mix_1_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.mix_1_o5090.eyes.npy",
+                "mix_2_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.mix_2_o5090.eyes.npy",
+                "mix_3_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.mix_3_o5090.eyes.npy",
+                "mix_4_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.mix_4_o5090.eyes.npy",
+                "slow_5_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.slow_5_o5090.eyes.npy",
+                "slow_6_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.slow_6_o5090.eyes.npy",
+                "fast_7_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.fast_7_o5090.eyes.npy",
+                "fast_8_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.fast_8_o5090.eyes.npy",
+                "inplace_9_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.inplace_9_o5090.eyes.npy",
+                "mix_1_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.mix_1_o6090.eyes.npy",
+                "mix_2_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.mix_2_o6090.eyes.npy",
+                "mix_3_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.mix_3_o6090.eyes.npy",
+                "mix_4_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.mix_4_o6090.eyes.npy",
+                "slow_5_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.slow_5_o6090.eyes.npy",
+                "slow_6_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.slow_6_o6090.eyes.npy",
+                "fast_7_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.fast_7_o6090.eyes.npy",
+                "fast_8_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.fast_8_o6090.eyes.npy",
+                "inplace_9_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.inplace_9_o6090.eyes.npy",
+                "mix_1_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.mix_1_o7090.eyes.npy",
+                "mix_2_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.mix_2_o7090.eyes.npy",
+                "mix_3_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.mix_3_o7090.eyes.npy",
+                "mix_4_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.mix_4_o7090.eyes.npy",
+                "slow_5_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.slow_5_o7090.eyes.npy",
+                "slow_6_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.slow_6_o7090.eyes.npy",
+                "fast_7_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.fast_7_o7090.eyes.npy",
+                "fast_8_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.fast_8_o7090.eyes.npy",
+                "inplace_9_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.inplace_9_o7090.eyes.npy"
+              },
+              "skipped": {},
+              "copies": 160,
+              "names": [
+                "T100k_1"
+              ],
+              "kind": "single"
+            },
+            "S640_single": {
+              "scene": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.scene.txt",
+              "M": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.M.npy",
+              "mesh_of": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.mesh_of.npy",
+              "paths": {
+                "mix_1_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.mix_1_o5090.path.txt",
+                "mix_2_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.mix_2_o5090.path.txt",
+                "mix_3_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.mix_3_o5090.path.txt",
+                "mix_4_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.mix_4_o5090.path.txt",
+                "slow_5_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.slow_5_o5090.path.txt",
+                "slow_6_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.slow_6_o5090.path.txt",
+                "fast_7_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.fast_7_o5090.path.txt",
+                "fast_8_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.fast_8_o5090.path.txt",
+                "inplace_9_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.inplace_9_o5090.path.txt",
+                "mix_1_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.mix_1_o6090.path.txt",
+                "mix_2_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.mix_2_o6090.path.txt",
+                "mix_3_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.mix_3_o6090.path.txt",
+                "mix_4_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.mix_4_o6090.path.txt",
+                "slow_5_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.slow_5_o6090.path.txt",
+                "slow_6_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.slow_6_o6090.path.txt",
+                "fast_7_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.fast_7_o6090.path.txt",
+                "fast_8_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.fast_8_o6090.path.txt",
+                "inplace_9_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.inplace_9_o6090.path.txt",
+                "mix_1_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.mix_1_o7090.path.txt",
+                "mix_2_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.mix_2_o7090.path.txt",
+                "mix_3_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.mix_3_o7090.path.txt",
+                "mix_4_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.mix_4_o7090.path.txt",
+                "slow_5_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.slow_5_o7090.path.txt",
+                "slow_6_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.slow_6_o7090.path.txt",
+                "fast_7_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.fast_7_o7090.path.txt",
+                "fast_8_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.fast_8_o7090.path.txt",
+                "inplace_9_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.inplace_9_o7090.path.txt"
+              },
+              "eyes": {
+                "mix_1_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.mix_1_o5090.eyes.npy",
+                "mix_2_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.mix_2_o5090.eyes.npy",
+                "mix_3_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.mix_3_o5090.eyes.npy",
+                "mix_4_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.mix_4_o5090.eyes.npy",
+                "slow_5_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.slow_5_o5090.eyes.npy",
+                "slow_6_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.slow_6_o5090.eyes.npy",
+                "fast_7_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.fast_7_o5090.eyes.npy",
+                "fast_8_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.fast_8_o5090.eyes.npy",
+                "inplace_9_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.inplace_9_o5090.eyes.npy",
+                "mix_1_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.mix_1_o6090.eyes.npy",
+                "mix_2_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.mix_2_o6090.eyes.npy",
+                "mix_3_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.mix_3_o6090.eyes.npy",
+                "mix_4_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.mix_4_o6090.eyes.npy",
+                "slow_5_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.slow_5_o6090.eyes.npy",
+                "slow_6_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.slow_6_o6090.eyes.npy",
+                "fast_7_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.fast_7_o6090.eyes.npy",
+                "fast_8_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.fast_8_o6090.eyes.npy",
+                "inplace_9_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.inplace_9_o6090.eyes.npy",
+                "mix_1_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.mix_1_o7090.eyes.npy",
+                "mix_2_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.mix_2_o7090.eyes.npy",
+                "mix_3_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.mix_3_o7090.eyes.npy",
+                "mix_4_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.mix_4_o7090.eyes.npy",
+                "slow_5_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.slow_5_o7090.eyes.npy",
+                "slow_6_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.slow_6_o7090.eyes.npy",
+                "fast_7_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.fast_7_o7090.eyes.npy",
+                "fast_8_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.fast_8_o7090.eyes.npy",
+                "inplace_9_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.inplace_9_o7090.eyes.npy"
+              },
+              "skipped": {},
+              "copies": 640,
+              "names": [
+                "T100k_1"
+              ],
+              "kind": "single"
+            },
+            "S160_mixed": {
+              "scene": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.scene.txt",
+              "M": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.M.npy",
+              "mesh_of": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.mesh_of.npy",
+              "paths": {
+                "mix_1_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.mix_1_o5090.path.txt",
+                "mix_2_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.mix_2_o5090.path.txt",
+                "mix_3_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.mix_3_o5090.path.txt",
+                "mix_4_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.mix_4_o5090.path.txt",
+                "slow_5_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.slow_5_o5090.path.txt",
+                "slow_6_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.slow_6_o5090.path.txt",
+                "fast_7_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.fast_7_o5090.path.txt",
+                "fast_8_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.fast_8_o5090.path.txt",
+                "inplace_9_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.inplace_9_o5090.path.txt",
+                "mix_1_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.mix_1_o6090.path.txt",
+                "mix_2_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.mix_2_o6090.path.txt",
+                "mix_3_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.mix_3_o6090.path.txt",
+                "mix_4_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.mix_4_o6090.path.txt",
+                "slow_5_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.slow_5_o6090.path.txt",
+                "slow_6_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.slow_6_o6090.path.txt",
+                "fast_7_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.fast_7_o6090.path.txt",
+                "fast_8_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.fast_8_o6090.path.txt",
+                "inplace_9_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.inplace_9_o6090.path.txt",
+                "mix_1_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.mix_1_o7090.path.txt",
+                "mix_2_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.mix_2_o7090.path.txt",
+                "mix_3_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.mix_3_o7090.path.txt",
+                "mix_4_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.mix_4_o7090.path.txt",
+                "slow_5_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.slow_5_o7090.path.txt",
+                "slow_6_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.slow_6_o7090.path.txt",
+                "fast_7_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.fast_7_o7090.path.txt",
+                "fast_8_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.fast_8_o7090.path.txt",
+                "inplace_9_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.inplace_9_o7090.path.txt"
+              },
+              "eyes": {
+                "mix_1_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.mix_1_o5090.eyes.npy",
+                "mix_2_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.mix_2_o5090.eyes.npy",
+                "mix_3_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.mix_3_o5090.eyes.npy",
+                "mix_4_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.mix_4_o5090.eyes.npy",
+                "slow_5_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.slow_5_o5090.eyes.npy",
+                "slow_6_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.slow_6_o5090.eyes.npy",
+                "fast_7_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.fast_7_o5090.eyes.npy",
+                "fast_8_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.fast_8_o5090.eyes.npy",
+                "inplace_9_o5090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.inplace_9_o5090.eyes.npy",
+                "mix_1_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.mix_1_o6090.eyes.npy",
+                "mix_2_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.mix_2_o6090.eyes.npy",
+                "mix_3_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.mix_3_o6090.eyes.npy",
+                "mix_4_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.mix_4_o6090.eyes.npy",
+                "slow_5_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.slow_5_o6090.eyes.npy",
+                "slow_6_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.slow_6_o6090.eyes.npy",
+                "fast_7_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.fast_7_o6090.eyes.npy",
+                "fast_8_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.fast_8_o6090.eyes.npy",
+                "inplace_9_o6090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.inplace_9_o6090.eyes.npy",
+                "mix_1_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.mix_1_o7090.eyes.npy",
+                "mix_2_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.mix_2_o7090.eyes.npy",
+                "mix_3_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.mix_3_o7090.eyes.npy",
+                "mix_4_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.mix_4_o7090.eyes.npy",
+                "slow_5_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.slow_5_o7090.eyes.npy",
+                "slow_6_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.slow_6_o7090.eyes.npy",
+                "fast_7_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.fast_7_o7090.eyes.npy",
+                "fast_8_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.fast_8_o7090.eyes.npy",
+                "inplace_9_o7090": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.inplace_9_o7090.eyes.npy"
+              },
+              "skipped": {},
+              "copies": 160,
+              "names": [
+                "T100k_1",
+                "T100k_2",
+                "T100k_3",
+                "T250k_1",
+                "T250k_2",
+                "T250k_3",
+                "T500k_1",
+                "T500k_2",
+                "T500k_3"
+              ],
+              "kind": "mixed"
+            }
+          },
+          "networks": {
+            "1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\04_export\\T100k_1\\seed1337_all.x149net",
+            "2024": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\04_export\\T100k_1\\seed2024_all.x149net",
+            "7": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\04_export\\T100k_1\\seed7_all.x149net"
+          },
+          "network_sha256": {
+            "1337": "f3c16afc80e69357c79067351ae4126b33cdd4971383a5095afc43e3e66a42dd",
+            "2024": "67f8ea459e7710ba2cc7ba916d3d64e70632f112e98e59b2852c3ea5f85b92e9",
+            "7": "acaea2f7b14edc18fcde7b3d0d49ef0a651f1a16290996285189eaf92db01d91"
+          },
+          "pins_checked": 239,
+          "meshes_checked": 9
+        }
+      },
+      "seconds": 0.2,
+      "metrics": {},
+      "code_sha256": "4a0cfe7cba587626c2c96bb58f2a726fde62e37f954226fb75dae7a606f21073",
+      "resume_sha256": "ccacd530aaa6e23749b70030a1b3bb4126595a56413dff9c183a92e899e03ddc",
+      "finished_utc": "2026-11-27T02:22:13+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "tool": {
+          "batch_self_check_log": "02_tool/batch_selfcheck.log",
+          "shared_self_check_log": "02_tool/shared_selfcheck.log"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "4a0cfe7cba587626c2c96bb58f2a726fde62e37f954226fb75dae7a606f21073",
+      "resume_sha256": "ccacd530aaa6e23749b70030a1b3bb4126595a56413dff9c183a92e899e03ddc",
+      "finished_utc": "2026-11-27T02:22:13+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x211/bin/nosp_x211_many_copies.exe",
+          "sha256": "95f4879bd3ba86d909490bdd81df031a466241f9532e3f4b4b594668a98399dd",
+          "stage": "tool"
+        }
+      ]
+    },
+    "parity": {
+      "outputs": {
+        "parity": {
+          "per_scene": {
+            "S160_single": {
+              "shared": {
+                "frames": 60,
+                "frames_differing": 0,
+                "replay_total": {
+                  "kept": 4681,
+                  "hits": 4421,
+                  "held_hits": 4421,
+                  "misses": 260,
+                  "answered": 106,
+                  "whole": 154,
+                  "calls": 85,
+                  "batches": 27,
+                  "entries_end": 85,
+                  "bytes_end": 4080
+                }
+              }
+            },
+            "S640_single": {
+              "shared": {
+                "frames": 60,
+                "frames_differing": 0,
+                "replay_total": {
+                  "kept": 12617,
+                  "hits": 11672,
+                  "held_hits": 11672,
+                  "misses": 945,
+                  "answered": 214,
+                  "whole": 731,
+                  "calls": 114,
+                  "batches": 10,
+                  "entries_end": 114,
+                  "bytes_end": 5472
+                }
+              }
+            },
+            "S160_mixed": {
+              "shared": {
+                "frames": 60,
+                "frames_differing": 58,
+                "replay_total": {
+                  "kept": 4779,
+                  "hits": 4465,
+                  "held_hits": 4465,
+                  "misses": 314,
+                  "answered": 120,
+                  "whole": 194,
+                  "calls": 114,
+                  "batches": 32,
+                  "entries_end": 114,
+                  "bytes_end": 5472
+                }
+              },
+              "_note": {
+                "frames": 0,
+                "frames_differing": 58,
+                "replay_total": {}
+              }
+            }
+          },
+          "holes": {
+            "S160_single": "03_parity/S160_single/S160_single_holes.csv",
+            "S640_single": "03_parity/S640_single/S640_single_holes.csv",
+            "S160_mixed": "03_parity/S160_mixed/S160_mixed_holes.csv"
+          },
+          "verdicts": {
+            "S160_single": {
+              "verdict": "PASS",
+              "problems": [],
+              "csv": "03_parity/S160_single/S160_single_parity.csv"
+            },
+            "S640_single": {
+              "verdict": "PASS",
+              "problems": [],
+              "csv": "03_parity/S640_single/S640_single_parity.csv"
+            },
+            "S160_mixed": {
+              "verdict": "FAIL",
+              "problems": [
+                "shared_batch frame 0 owner 7 key 568447528337409 has no matching shared row",
+                "shared_batch frame 0 owner 8 key 566248522907740 has no matching shared row",
+                "shared_batch frame 0 owner 8 key 567348024049672 has no matching shared row",
+                "shared_batch frame 0 owner 8 key 568447528337435 has no matching shared row",
+                "shared_batch frame 1 owner 8 key 568447528337430 has no matching shared row",
+                "shared_batch frame 1 owner 7 key 569547034722331 has no matching shared row",
+                "shared_batch frame 1 owner 7 key 569547034722320 has no matching shared row",
+                "shared_batch frame 21 owner 7 key 562950006898788 has no matching shared row",
+                "shared_batch frame 28 owner 3 key 567348025098305 has no matching shared row",
+                "shared_batch frame 42 owner 7 key 562950006898786 has no matching shared row",
+                "shared_batch frame 56 owner 7 key 562950006898785 has no matching shared row",
+                "shared_batch frame 56 owner 8 key 566248522907738 has no matching shared row"
+              ],
+              "csv": "03_parity/S160_mixed/S160_mixed_parity.csv"
+            }
+          },
+          "frames": 60,
+          "note": "counts only: the masks are on the GPU; the mask hash is recorded in the plans CSV"
+        }
+      },
+      "seconds": 15.8,
+      "metrics": {},
+      "code_sha256": "4a0cfe7cba587626c2c96bb58f2a726fde62e37f954226fb75dae7a606f21073",
+      "resume_sha256": "ccacd530aaa6e23749b70030a1b3bb4126595a56413dff9c183a92e899e03ddc",
+      "finished_utc": "2026-11-27T02:22:28+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x211/bin/nosp_x211_many_copies.exe",
+          "sha256": "95f4879bd3ba86d909490bdd81df031a466241f9532e3f4b4b594668a98399dd",
+          "stage": "parity"
+        }
+      ]
+    },
+    "timing": {
+      "outputs": {
+        "timing": {
+          "runs": {
+            "S160|walk_through|mix_1_o5090|seed1337|cold": {
+              "size": "S160",
+              "key": "S160_single",
+              "set": "walk_through",
+              "path": "mix_1_o5090",
+              "seed": 1337,
+              "cold": true,
+              "csv": "04_timing/S160_single/mix_1_o5090_seed1337_cold.csv",
+              "stats": "04_timing/S160_single/mix_1_o5090_seed1337_cold_stats.csv"
+            },
+            "S160|walk_through|mix_1_o5090|seed1337": {
+              "size": "S160",
+              "key": "S160_single",
+              "set": "walk_through",
+              "path": "mix_1_o5090",
+              "seed": 1337,
+              "csv": "04_timing/S160_single/mix_1_o5090_seed1337.csv",
+              "stats": "04_timing/S160_single/mix_1_o5090_seed1337_stats.csv"
+            },
+            "S160|walk_through|mix_2_o5090|seed1337|cold": {
+              "size": "S160",
+              "key": "S160_single",
+              "set": "walk_through",
+              "path": "mix_2_o5090",
+              "seed": 1337,
+              "cold": true,
+              "csv": "04_timing/S160_single/mix_2_o5090_seed1337_cold.csv",
+              "stats": "04_timing/S160_single/mix_2_o5090_seed1337_cold_stats.csv"
+            },
+            "S160|walk_through|mix_2_o5090|seed1337": {
+              "size": "S160",
+              "key": "S160_single",
+              "set": "walk_through",
+              "path": "mix_2_o5090",
+              "seed": 1337,
+              "csv": "04_timing/S160_single/mix_2_o5090_seed1337.csv",
+              "stats": "04_timing/S160_single/mix_2_o5090_seed1337_stats.csv"
+            }
+          },
+          "power_before": {
+            "ok": true,
+            "plan": "Turbo",
+            "required": "Turbo",
+            "mode": "quick",
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start."
+          },
+          "power_after": {
+            "ok": true,
+            "plan": "Turbo",
+            "required": "Turbo",
+            "mode": "quick",
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start."
+          }
+        }
+      },
+      "seconds": 12.8,
+      "metrics": {},
+      "code_sha256": "4a0cfe7cba587626c2c96bb58f2a726fde62e37f954226fb75dae7a606f21073",
+      "resume_sha256": "ccacd530aaa6e23749b70030a1b3bb4126595a56413dff9c183a92e899e03ddc",
+      "finished_utc": "2026-11-27T02:22:41+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x211/bin/nosp_x211_many_copies.exe",
+          "sha256": "95f4879bd3ba86d909490bdd81df031a466241f9532e3f4b4b594668a98399dd",
+          "stage": "timing"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "score": {
+          "rows": [
+            {
+              "unit": "S160",
+              "vs_shared_med": 0.9139380256168577,
+              "vs_shared_hi": 1.005005005005005,
+              "vs_live_med": 0.40795103182776815,
+              "vs_live_hi": 0.5095567792041471,
+              "vs_tables_168_med": 0.5549188477727576,
+              "vs_tables_168_hi": 0.6740198673434434
+            },
+            {
+              "unit": "S640",
+              "vs_shared_med": NaN,
+              "vs_shared_hi": NaN,
+              "vs_live_med": NaN,
+              "vs_live_hi": NaN,
+              "vs_tables_168_med": NaN,
+              "vs_tables_168_hi": NaN
+            }
+          ],
+          "ratio": {
+            "S160": {
+              "whole": {
+                "per_seed": {
+                  "1337": {
+                    "median": 0.18349347487209772,
+                    "ci_lo": 0.17802928113176508,
+                    "ci_hi": 0.18895766861243035
+                  }
+                },
+                "median": 0.18349347487209772,
+                "ci_hi": 0.18895766861243035
+              },
+              "live": {
+                "per_seed": {
+                  "1337": {
+                    "median": 0.40795103182776815,
+                    "ci_lo": 0.3063452844513892,
+                    "ci_hi": 0.5095567792041471
+                  }
+                },
+                "median": 0.40795103182776815,
+                "ci_hi": 0.5095567792041471
+              },
+              "live_frustum": {
+                "per_seed": {
+                  "1337": {
+                    "median": 0.40795103182776815,
+                    "ci_lo": 0.3063452844513892,
+                    "ci_hi": 0.5095567792041471
+                  }
+                },
+                "median": 0.40795103182776815,
+                "ci_hi": 0.5095567792041471
+              },
+              "live_hiz": {
+                "per_seed": {
+                  "1337": {
+                    "median": 0.3745155372091591,
+                    "ci_lo": 0.2884034488485137,
+                    "ci_hi": 0.4606276255698045
+                  }
+                },
+                "median": 0.3745155372091591,
+                "ci_hi": 0.4606276255698045
+              },
+              "shared": {
+                "per_seed": {
+                  "1337": {
+                    "median": 0.9139380256168577,
+                    "ci_lo": 0.8228710462287104,
+                    "ci_hi": 1.005005005005005
+                  }
+                },
+                "median": 0.9139380256168577,
+                "ci_hi": 1.005005005005005
+              },
+              "per_copy": {
+                "per_seed": {
+                  "1337": {
+                    "median": 0.6979427523737964,
+                    "ci_lo": 0.39787357631816944,
+                    "ci_hi": 0.9980119284294234
+                  }
+                },
+                "median": 0.6979427523737964,
+                "ci_hi": 0.9980119284294234
+              },
+              "tables_168": {
+                "per_seed": {
+                  "1337": {
+                    "median": 0.5549188477727576,
+                    "ci_lo": 0.4358178282020717,
+                    "ci_hi": 0.6740198673434434
+                  }
+                },
+                "median": 0.5549188477727576,
+                "ci_hi": 0.6740198673434434
+              },
+              "shared_async": {
+                "per_seed": {
+                  "1337": {
+                    "median": 0.7179185549797255,
+                    "ci_lo": 0.6539056457849961,
+                    "ci_hi": 0.7819314641744548
+                  }
+                },
+                "median": 0.7179185549797255,
+                "ci_hi": 0.7819314641744548
+              }
+            }
+          },
+          "live_pick": {
+            "S160": "live_frustum"
+          },
+          "aa": {
+            "median": 1.0000568443166866,
+            "half_width": 0.0003215073858959805,
+            "ok": true
+          },
+          "stats": {
+            "S160": {
+              "live_hiz": {
+                "calls": -1.0,
+                "culled_by_pyramid_per_frame": 0.0,
+                "drawn": 60.5625,
+                "hit_rate": -1.0,
+                "kept": 60.5625
+              },
+              "shared_b4": {
+                "answered_per_frame": 4.75,
+                "batches_per_frame": 1.0,
+                "bytes_end": 2957684.0,
+                "calls": 4.0,
+                "drawn": 27.9375,
+                "entries_end": 101.0,
+                "hit_rate": 0.400095,
+                "kept": 60.5625,
+                "misses_per_frame": 37.375,
+                "whole_per_frame": 32.625
+              },
+              "shared_async": {
+                "answers_per_frame": 0.0,
+                "arrived_per_frame": 0.0,
+                "batches_per_frame": 0.0,
+                "bytes_end": 439260.0,
+                "calls": 0.0,
+                "delay_frames_max": 28.0,
+                "delay_frames_mean": 21.93335,
+                "drawn": 3.5,
+                "entries_end": 15.0,
+                "hit_rate": 0.0427481,
+                "inflight_mean": 4.0,
+                "kept": 60.5625,
+                "misses_per_frame": 57.0625,
+                "served_per_frame": 0.0,
+                "whole_per_frame": 57.0625,
+                "whole_while_waiting_per_frame": 4.4375
+              },
+              "live_frustum_b": {
+                "calls": -1.0,
+                "drawn": 60.5625,
+                "hit_rate": -1.0,
+                "kept": 60.5625
+              },
+              "shared_batch": {
+                "answers_per_frame": 5.3125,
+                "arrived_per_frame": 0.0,
+                "batches_per_frame": 0.625,
+                "bytes_end": 3279808.0,
+                "calls": 5.3125,
+                "delay_frames_max": 0.0,
+                "delay_frames_mean": 0.0,
+                "drawn": 53.4375,
+                "entries_end": 112.0,
+                "hit_rate": 0.783347,
+                "inflight_mean": 0.0,
+                "kept": 60.5625,
+                "misses_per_frame": 13.9375,
+                "served_per_frame": 6.8125,
+                "whole_per_frame": 7.125,
+                "whole_while_waiting_per_frame": 0.0
+              },
+              "whole": {
+                "calls": -1.0,
+                "drawn": 160.0,
+                "hit_rate": -1.0,
+                "kept": 160.0
+              },
+              "shared": {
+                "answered_per_frame": 6.8125,
+                "batches_per_frame": 0.625,
+                "bytes_end": 3279808.0,
+                "calls": 5.3125,
+                "drawn": 53.4375,
+                "entries_end": 112.0,
+                "hit_rate": 0.783347,
+                "kept": 60.5625,
+                "misses_per_frame": 13.9375,
+                "whole_per_frame": 7.125
+              },
+              "per_copy": {
+                "answered_per_frame": 7.75,
+                "batches_per_frame": 0.75,
+                "bytes_end": 4172970.0,
+                "calls": 7.75,
+                "drawn": 47.1875,
+                "entries_end": 142.5,
+                "hit_rate": 0.6831255,
+                "kept": 60.5625,
+                "misses_per_frame": 21.125,
+                "whole_per_frame": 13.375
+              },
+              "tables_168": {
+                "calls": -1.0,
+                "copies_without_table_per_frame": 0.0,
+                "drawn": 60.5625,
+                "hit_rate": -1.0,
+                "kept": 60.5625,
+                "kept_parts_per_frame": 85217.6,
+                "lookups_beyond_last_shell_per_frame": 55.3125,
+                "table_copies_per_frame": 60.5625
+              },
+              "whole_b": {
+                "calls": -1.0,
+                "drawn": 160.0,
+                "hit_rate": -1.0,
+                "kept": 160.0
+              },
+              "shared_batch_b4": {
+                "answers_per_frame": 4.0,
+                "arrived_per_frame": 0.0,
+                "batches_per_frame": 1.0,
+                "bytes_end": 2957684.0,
+                "calls": 4.0,
+                "delay_frames_max": 0.0,
+                "delay_frames_mean": 0.0,
+                "drawn": 27.9375,
+                "entries_end": 101.0,
+                "hit_rate": 0.400095,
+                "inflight_mean": 0.0,
+                "kept": 60.5625,
+                "misses_per_frame": 37.375,
+                "served_per_frame": 4.75,
+                "whole_per_frame": 32.625,
+                "whole_while_waiting_per_frame": 0.0
+              },
+              "live_frustum": {
+                "calls": -1.0,
+                "drawn": 60.5625,
+                "hit_rate": -1.0,
+                "kept": 60.5625
+              }
+            }
+          },
+          "parts": {
+            "S160|shared_b4": {
+              "decide": 22556.25,
+              "submit": 4131.25,
+              "gpu": 259136.0,
+              "batch": 400.0,
+              "list": 0.0,
+              "draw": 3075.0,
+              "answers": 0.5
+            },
+            "S160|per_copy": {
+              "decide": 22750.0,
+              "submit": 4131.25,
+              "gpu": 257920.0,
+              "batch": 100.0,
+              "list": 0.0,
+              "draw": 3100.0,
+              "answers": 0.0
+            },
+            "S160|shared_batch": {
+              "decide": 25650.0,
+              "submit": 37487.5,
+              "gpu": 254016.0,
+              "batch": 100.0,
+              "list": 0.0,
+              "draw": 4300.0,
+              "answers": 0.0
+            },
+            "S160|shared_async": {
+              "decide": 30025.0,
+              "submit": 109756.0,
+              "gpu": 329856.0,
+              "batch": 175.0,
+              "list": 5225.0,
+              "draw": 3650.0,
+              "answers": 0.0
+            },
+            "S160|shared_batch_b4": {
+              "decide": 27212.5,
+              "submit": 45756.25,
+              "gpu": 254592.0,
+              "batch": 1675.0,
+              "list": 0.0,
+              "draw": 4250.0,
+              "answers": 0.5
+            },
+            "S160|shared": {
+              "decide": 22506.25,
+              "submit": 4200.0,
+              "gpu": 256768.0,
+              "batch": 100.0,
+              "list": 0.0,
+              "draw": 3250.0,
+              "answers": 0.0
+            },
+            "S160|tables_168": {
+              "decide": 4175.0,
+              "submit": 4050.0,
+              "gpu": 577088.0
+            }
+          },
+          "cold": {
+            "S160|shared": 584128.0,
+            "S160|per_copy": 694272.0
+          },
+          "cold_stats": {
+            "S160": {
+              "shared": {
+                "answered_per_frame": 7.9375,
+                "batches_per_frame": 0.6875,
+                "bytes_end": 1464200.0,
+                "calls": 6.25,
+                "drawn": 49.5625,
+                "entries_end": 50.0,
+                "hit_rate": 0.7148175,
+                "kept": 60.5625,
+                "misses_per_frame": 18.9375,
+                "whole_per_frame": 11.0
+              },
+              "per_copy": {
+                "answered_per_frame": 7.75,
+                "batches_per_frame": 0.75,
+                "bytes_end": 1815608.0,
+                "calls": 7.75,
+                "drawn": 47.1875,
+                "entries_end": 62.0,
+                "hit_rate": 0.6831255,
+                "kept": 60.5625,
+                "misses_per_frame": 21.125,
+                "whole_per_frame": 13.375
+              }
+            }
+          },
+          "wins": {
+            "whole": {
+              "S160": {
+                "base": "whole",
+                "wins": 2,
+                "paths": 2,
+                "worst_ratio": 0.18895766861243035
+              }
+            },
+            "live_frustum": {
+              "S160": {
+                "base": "live_frustum",
+                "wins": 2,
+                "paths": 2,
+                "worst_ratio": 0.5095567792041471
+              }
+            },
+            "live_hiz": {
+              "S160": {
+                "base": "live_hiz",
+                "wins": 2,
+                "paths": 2,
+                "worst_ratio": 0.4606276255698045
+              }
+            },
+            "shared": {
+              "S160": {
+                "base": "shared",
+                "wins": 1,
+                "paths": 2,
+                "worst_ratio": 1.005005005005005
+              }
+            },
+            "per_copy": {
+              "S160": {
+                "base": "per_copy",
+                "wins": 2,
+                "paths": 2,
+                "worst_ratio": 0.9980119284294234
+              }
+            },
+            "tables_168": {
+              "S160": {
+                "base": "tables_168",
+                "wins": 2,
+                "paths": 2,
+                "worst_ratio": 0.6740198673434434
+              }
+            },
+            "shared_async": {
+              "S160": {
+                "base": "shared_async",
+                "wins": 2,
+                "paths": 2,
+                "worst_ratio": 0.7819314641744548
+              }
+            },
+            "live": {
+              "S160": {
+                "base": "live_frustum",
+                "wins": 2,
+                "paths": 2,
+                "worst_ratio": 0.5095567792041471
+              }
+            }
+          },
+          "tails": {
+            "S160": {
+              "shared_b4": 27962927.999999974,
+              "per_copy": 26133186.999999937,
+              "shared_batch": 953207.9999999964,
+              "shared_async": 1985622.999999995,
+              "shared_batch_b4": 2483339.9999999944,
+              "shared": 17083200.999999966
+            }
+          },
+          "tails_basis": "per-frame host time of the profile rows (decide + batch + list + draw)",
+          "frame_ns": {
+            "S160": {
+              "mix_1_o5090": {
+                "live_frustum_b": 839654.0,
+                "live_frustum": 839001.0,
+                "shared_b4": 258688.0,
+                "whole_b": 1359860.0,
+                "whole": 1360220.0,
+                "per_copy": 257536.0,
+                "shared_batch": 257024.0,
+                "shared_async": 328704.0,
+                "shared_batch_b4": 256896.0,
+                "shared": 255744.0,
+                "live_hiz": 891196.0,
+                "tables_168": 589751.0
+              },
+              "mix_2_o5090": {
+                "live_frustum_b": 424190.0,
+                "live_frustum": 424777.0,
+                "shared_b4": 260096.0,
+                "whole_b": 1216260.0,
+                "whole": 1215800.0,
+                "per_copy": 544012.0,
+                "shared_batch": 216448.0,
+                "shared_async": 331008.0,
+                "shared_batch_b4": 224512.0,
+                "shared": 263040.0,
+                "live_hiz": 469898.0,
+                "tables_168": 321130.0
+              }
+            }
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "4a0cfe7cba587626c2c96bb58f2a726fde62e37f954226fb75dae7a606f21073",
+      "resume_sha256": "ccacd530aaa6e23749b70030a1b3bb4126595a56413dff9c183a92e899e03ddc",
+      "finished_utc": "2026-11-27T02:22:41+00:00",
+      "binaries": []
+    }
+  }
+}

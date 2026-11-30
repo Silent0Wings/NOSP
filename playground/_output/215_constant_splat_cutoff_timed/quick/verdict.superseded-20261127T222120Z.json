@@ -1,0 +1,14 @@
+{
+  "idea": "215_constant_splat_cutoff_timed",
+  "verdict": "ERROR",
+  "exit_code": 1,
+  "gate": "(not evaluated: integrity check failed)",
+  "passed": null,
+  "total": null,
+  "key_metrics": {},
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "integrity BROKEN: verdict-matches-gate: quantifier_phrase 'the gated timed arm const_d05 is faster than the full sort, with the upper end of the 95 % range of the median per-view ratio below 1, AND the quality level holds on the fresh views' is not quoted verbatim from the declared gate",
+  "finished_utc": "2026-11-27T22:21:07+00:00"
+}

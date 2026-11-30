@@ -1,0 +1,411 @@
+{
+  "fingerprint": "ba4ccf2338f82c38",
+  "config_fingerprint": "c337aefd8291d55d",
+  "stages": {
+    "source": {
+      "outputs": {
+        "pins_checked": 100,
+        "draws": {
+          "217": {
+            "label": "idea 217 held draw",
+            "gated": true,
+            "meshes": [
+              "H1_T100k_2",
+              "H1_T100k_3",
+              "H2_T100k_1",
+              "H2_T100k_2",
+              "H3_T100k_2",
+              "H3_T100k_3",
+              "H4_T100k_1",
+              "H4_T100k_2",
+              "H4_T100k_3",
+              "HS1_T100k_2",
+              "HS2_T100k_1",
+              "HS2_T100k_2"
+            ],
+            "path_ids": [
+              124,
+              139
+            ],
+            "tree": {
+              "H1_T100k_2": "playground/_output/217_drift_node_picker/full/02_meshes/tree/H1_T100k_2/tree.bin",
+              "H1_T100k_3": "playground/_output/217_drift_node_picker/full/02_meshes/tree/H1_T100k_3/tree.bin",
+              "H2_T100k_1": "playground/_output/217_drift_node_picker/full/02_meshes/tree/H2_T100k_1/tree.bin",
+              "H2_T100k_2": "playground/_output/217_drift_node_picker/full/02_meshes/tree/H2_T100k_2/tree.bin",
+              "H3_T100k_2": "playground/_output/217_drift_node_picker/full/02_meshes/tree/H3_T100k_2/tree.bin",
+              "H3_T100k_3": "playground/_output/217_drift_node_picker/full/02_meshes/tree/H3_T100k_3/tree.bin",
+              "H4_T100k_1": "playground/_output/217_drift_node_picker/full/02_meshes/tree/H4_T100k_1/tree.bin",
+              "H4_T100k_2": "playground/_output/217_drift_node_picker/full/02_meshes/tree/H4_T100k_2/tree.bin",
+              "H4_T100k_3": "playground/_output/217_drift_node_picker/full/02_meshes/tree/H4_T100k_3/tree.bin",
+              "HS1_T100k_2": "playground/_output/217_drift_node_picker/full/02_meshes/tree/HS1_T100k_2/tree.bin",
+              "HS2_T100k_1": "playground/_output/217_drift_node_picker/full/02_meshes/tree/HS2_T100k_1/tree.bin",
+              "HS2_T100k_2": "playground/_output/217_drift_node_picker/full/02_meshes/tree/HS2_T100k_2/tree.bin"
+            },
+            "motion": {
+              "H1_T100k_2": "playground/_output/217_drift_node_picker/full/03_motion/H1_T100k_2/held.bin",
+              "H1_T100k_3": "playground/_output/217_drift_node_picker/full/03_motion/H1_T100k_3/held.bin",
+              "H2_T100k_1": "playground/_output/217_drift_node_picker/full/03_motion/H2_T100k_1/held.bin",
+              "H2_T100k_2": "playground/_output/217_drift_node_picker/full/03_motion/H2_T100k_2/held.bin",
+              "H3_T100k_2": "playground/_output/217_drift_node_picker/full/03_motion/H3_T100k_2/held.bin",
+              "H3_T100k_3": "playground/_output/217_drift_node_picker/full/03_motion/H3_T100k_3/held.bin",
+              "H4_T100k_1": "playground/_output/217_drift_node_picker/full/03_motion/H4_T100k_1/held.bin",
+              "H4_T100k_2": "playground/_output/217_drift_node_picker/full/03_motion/H4_T100k_2/held.bin",
+              "H4_T100k_3": "playground/_output/217_drift_node_picker/full/03_motion/H4_T100k_3/held.bin",
+              "HS1_T100k_2": "playground/_output/217_drift_node_picker/full/03_motion/HS1_T100k_2/held.bin",
+              "HS2_T100k_1": "playground/_output/217_drift_node_picker/full/03_motion/HS2_T100k_1/held.bin",
+              "HS2_T100k_2": "playground/_output/217_drift_node_picker/full/03_motion/HS2_T100k_2/held.bin"
+            }
+          },
+          "221": {
+            "label": "idea 221 held draw",
+            "gated": true,
+            "meshes": [
+              "H1_T100k_1",
+              "H1_T100k_2",
+              "H1_T100k_3",
+              "H2_T100k_1",
+              "H2_T100k_2",
+              "H2_T100k_3",
+              "H3_T100k_2",
+              "H4_T100k_1",
+              "H4_T100k_2",
+              "H4_T100k_3",
+              "HS1_T100k_1",
+              "HS1_T100k_3"
+            ],
+            "path_ids": [
+              146,
+              161
+            ],
+            "tree": {
+              "H1_T100k_1": "playground/_output/221_drift_picker_cautious/full/02_meshes/tree/H1_T100k_1/tree.bin",
+              "H1_T100k_2": "playground/_output/221_drift_picker_cautious/full/02_meshes/tree/H1_T100k_2/tree.bin",
+              "H1_T100k_3": "playground/_output/221_drift_picker_cautious/full/02_meshes/tree/H1_T100k_3/tree.bin",
+              "H2_T100k_1": "playground/_output/221_drift_picker_cautious/full/02_meshes/tree/H2_T100k_1/tree.bin",
+              "H2_T100k_2": "playground/_output/221_drift_picker_cautious/full/02_meshes/tree/H2_T100k_2/tree.bin",
+              "H2_T100k_3": "playground/_output/221_drift_picker_cautious/full/02_meshes/tree/H2_T100k_3/tree.bin",
+              "H3_T100k_2": "playground/_output/221_drift_picker_cautious/full/02_meshes/tree/H3_T100k_2/tree.bin",
+              "H4_T100k_1": "playground/_output/221_drift_picker_cautious/full/02_meshes/tree/H4_T100k_1/tree.bin",
+              "H4_T100k_2": "playground/_output/221_drift_picker_cautious/full/02_meshes/tree/H4_T100k_2/tree.bin",
+              "H4_T100k_3": "playground/_output/221_drift_picker_cautious/full/02_meshes/tree/H4_T100k_3/tree.bin",
+              "HS1_T100k_1": "playground/_output/221_drift_picker_cautious/full/02_meshes/tree/HS1_T100k_1/tree.bin",
+              "HS1_T100k_3": "playground/_output/221_drift_picker_cautious/full/02_meshes/tree/HS1_T100k_3/tree.bin"
+            },
+            "motion": {
+              "H1_T100k_1": "playground/_output/221_drift_picker_cautious/full/03_motion/H1_T100k_1/held.bin",
+              "H1_T100k_2": "playground/_output/221_drift_picker_cautious/full/03_motion/H1_T100k_2/held.bin",
+              "H1_T100k_3": "playground/_output/221_drift_picker_cautious/full/03_motion/H1_T100k_3/held.bin",
+              "H2_T100k_1": "playground/_output/221_drift_picker_cautious/full/03_motion/H2_T100k_1/held.bin",
+              "H2_T100k_2": "playground/_output/221_drift_picker_cautious/full/03_motion/H2_T100k_2/held.bin",
+              "H2_T100k_3": "playground/_output/221_drift_picker_cautious/full/03_motion/H2_T100k_3/held.bin",
+              "H3_T100k_2": "playground/_output/221_drift_picker_cautious/full/03_motion/H3_T100k_2/held.bin",
+              "H4_T100k_1": "playground/_output/221_drift_picker_cautious/full/03_motion/H4_T100k_1/held.bin",
+              "H4_T100k_2": "playground/_output/221_drift_picker_cautious/full/03_motion/H4_T100k_2/held.bin",
+              "H4_T100k_3": "playground/_output/221_drift_picker_cautious/full/03_motion/H4_T100k_3/held.bin",
+              "HS1_T100k_1": "playground/_output/221_drift_picker_cautious/full/03_motion/HS1_T100k_1/held.bin",
+              "HS1_T100k_3": "playground/_output/221_drift_picker_cautious/full/03_motion/HS1_T100k_3/held.bin"
+            }
+          },
+          "224": {
+            "label": "idea 224 held draw",
+            "gated": false,
+            "meshes": [
+              "H1_T100k_1",
+              "H1_T100k_3",
+              "H2_T100k_1",
+              "H2_T100k_2",
+              "H3_T100k_1",
+              "H3_T100k_2",
+              "H3_T100k_3",
+              "H4_T100k_1",
+              "H4_T100k_2",
+              "HS1_T100k_1",
+              "HS1_T100k_2",
+              "HS1_T100k_3"
+            ],
+            "path_ids": [
+              162,
+              177
+            ],
+            "tree": {
+              "H1_T100k_1": "playground/_output/224_drift_picker_guarded/full/02_meshes/tree/H1_T100k_1/tree.bin",
+              "H1_T100k_3": "playground/_output/224_drift_picker_guarded/full/02_meshes/tree/H1_T100k_3/tree.bin",
+              "H2_T100k_1": "playground/_output/224_drift_picker_guarded/full/02_meshes/tree/H2_T100k_1/tree.bin",
+              "H2_T100k_2": "playground/_output/224_drift_picker_guarded/full/02_meshes/tree/H2_T100k_2/tree.bin",
+              "H3_T100k_1": "playground/_output/224_drift_picker_guarded/full/02_meshes/tree/H3_T100k_1/tree.bin",
+              "H3_T100k_2": "playground/_output/224_drift_picker_guarded/full/02_meshes/tree/H3_T100k_2/tree.bin",
+              "H3_T100k_3": "playground/_output/224_drift_picker_guarded/full/02_meshes/tree/H3_T100k_3/tree.bin",
+              "H4_T100k_1": "playground/_output/224_drift_picker_guarded/full/02_meshes/tree/H4_T100k_1/tree.bin",
+              "H4_T100k_2": "playground/_output/224_drift_picker_guarded/full/02_meshes/tree/H4_T100k_2/tree.bin",
+              "HS1_T100k_1": "playground/_output/224_drift_picker_guarded/full/02_meshes/tree/HS1_T100k_1/tree.bin",
+              "HS1_T100k_2": "playground/_output/224_drift_picker_guarded/full/02_meshes/tree/HS1_T100k_2/tree.bin",
+              "HS1_T100k_3": "playground/_output/224_drift_picker_guarded/full/02_meshes/tree/HS1_T100k_3/tree.bin"
+            },
+            "motion": {
+              "H1_T100k_1": "playground/_output/224_drift_picker_guarded/full/03_motion/H1_T100k_1/held.bin",
+              "H1_T100k_3": "playground/_output/224_drift_picker_guarded/full/03_motion/H1_T100k_3/held.bin",
+              "H2_T100k_1": "playground/_output/224_drift_picker_guarded/full/03_motion/H2_T100k_1/held.bin",
+              "H2_T100k_2": "playground/_output/224_drift_picker_guarded/full/03_motion/H2_T100k_2/held.bin",
+              "H3_T100k_1": "playground/_output/224_drift_picker_guarded/full/03_motion/H3_T100k_1/held.bin",
+              "H3_T100k_2": "playground/_output/224_drift_picker_guarded/full/03_motion/H3_T100k_2/held.bin",
+              "H3_T100k_3": "playground/_output/224_drift_picker_guarded/full/03_motion/H3_T100k_3/held.bin",
+              "H4_T100k_1": "playground/_output/224_drift_picker_guarded/full/03_motion/H4_T100k_1/held.bin",
+              "H4_T100k_2": "playground/_output/224_drift_picker_guarded/full/03_motion/H4_T100k_2/held.bin",
+              "HS1_T100k_1": "playground/_output/224_drift_picker_guarded/full/03_motion/HS1_T100k_1/held.bin",
+              "HS1_T100k_2": "playground/_output/224_drift_picker_guarded/full/03_motion/HS1_T100k_2/held.bin",
+              "HS1_T100k_3": "playground/_output/224_drift_picker_guarded/full/03_motion/HS1_T100k_3/held.bin"
+            }
+          },
+          "225A": {
+            "label": "idea 225 draw A",
+            "gated": true,
+            "meshes": [
+              "HA1_T100k_1",
+              "HA1_T100k_2",
+              "HA1_T100k_3",
+              "HA2_T100k_1",
+              "HA2_T100k_2",
+              "HA3_T100k_2",
+              "HA3_T100k_3",
+              "HA4_T100k_1",
+              "HAS1_T100k_1",
+              "HAS1_T100k_2",
+              "HAS1_T100k_3",
+              "HAS2_T100k_1"
+            ],
+            "path_ids": [
+              180,
+              195
+            ],
+            "tree": {
+              "HA1_T100k_1": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HA1_T100k_1/tree.bin",
+              "HA1_T100k_2": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HA1_T100k_2/tree.bin",
+              "HA1_T100k_3": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HA1_T100k_3/tree.bin",
+              "HA2_T100k_1": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HA2_T100k_1/tree.bin",
+              "HA2_T100k_2": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HA2_T100k_2/tree.bin",
+              "HA3_T100k_2": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HA3_T100k_2/tree.bin",
+              "HA3_T100k_3": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HA3_T100k_3/tree.bin",
+              "HA4_T100k_1": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HA4_T100k_1/tree.bin",
+              "HAS1_T100k_1": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HAS1_T100k_1/tree.bin",
+              "HAS1_T100k_2": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HAS1_T100k_2/tree.bin",
+              "HAS1_T100k_3": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HAS1_T100k_3/tree.bin",
+              "HAS2_T100k_1": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HAS2_T100k_1/tree.bin"
+            },
+            "motion": {
+              "HA1_T100k_1": "playground/_output/225_drift_picker_confirm/full/03_motion/A/HA1_T100k_1/held.bin",
+              "HA1_T100k_2": "playground/_output/225_drift_picker_confirm/full/03_motion/A/HA1_T100k_2/held.bin",
+              "HA1_T100k_3": "playground/_output/225_drift_picker_confirm/full/03_motion/A/HA1_T100k_3/held.bin",
+              "HA2_T100k_1": "playground/_output/225_drift_picker_confirm/full/03_motion/A/HA2_T100k_1/held.bin",
+              "HA2_T100k_2": "playground/_output/225_drift_picker_confirm/full/03_motion/A/HA2_T100k_2/held.bin",
+              "HA3_T100k_2": "playground/_output/225_drift_picker_confirm/full/03_motion/A/HA3_T100k_2/held.bin",
+              "HA3_T100k_3": "playground/_output/225_drift_picker_confirm/full/03_motion/A/HA3_T100k_3/held.bin",
+              "HA4_T100k_1": "playground/_output/225_drift_picker_confirm/full/03_motion/A/HA4_T100k_1/held.bin",
+              "HAS1_T100k_1": "playground/_output/225_drift_picker_confirm/full/03_motion/A/HAS1_T100k_1/held.bin",
+              "HAS1_T100k_2": "playground/_output/225_drift_picker_confirm/full/03_motion/A/HAS1_T100k_2/held.bin",
+              "HAS1_T100k_3": "playground/_output/225_drift_picker_confirm/full/03_motion/A/HAS1_T100k_3/held.bin",
+              "HAS2_T100k_1": "playground/_output/225_drift_picker_confirm/full/03_motion/A/HAS2_T100k_1/held.bin"
+            }
+          },
+          "225B": {
+            "label": "idea 225 draw B",
+            "gated": false,
+            "meshes": [
+              "HB1_T100k_1",
+              "HB1_T100k_2",
+              "HB1_T100k_3",
+              "HB2_T100k_1",
+              "HB2_T100k_2",
+              "HB2_T100k_3",
+              "HB3_T100k_1",
+              "HB3_T100k_2",
+              "HB4_T100k_1",
+              "HB4_T100k_2",
+              "HB4_T100k_3",
+              "HBS1_T100k_1"
+            ],
+            "path_ids": [
+              196,
+              211
+            ],
+            "tree": {
+              "HB1_T100k_1": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HB1_T100k_1/tree.bin",
+              "HB1_T100k_2": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HB1_T100k_2/tree.bin",
+              "HB1_T100k_3": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HB1_T100k_3/tree.bin",
+              "HB2_T100k_1": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HB2_T100k_1/tree.bin",
+              "HB2_T100k_2": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HB2_T100k_2/tree.bin",
+              "HB2_T100k_3": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HB2_T100k_3/tree.bin",
+              "HB3_T100k_1": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HB3_T100k_1/tree.bin",
+              "HB3_T100k_2": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HB3_T100k_2/tree.bin",
+              "HB4_T100k_1": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HB4_T100k_1/tree.bin",
+              "HB4_T100k_2": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HB4_T100k_2/tree.bin",
+              "HB4_T100k_3": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HB4_T100k_3/tree.bin",
+              "HBS1_T100k_1": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HBS1_T100k_1/tree.bin"
+            },
+            "motion": {
+              "HB1_T100k_1": "playground/_output/225_drift_picker_confirm/full/03_motion/B/HB1_T100k_1/held.bin",
+              "HB1_T100k_2": "playground/_output/225_drift_picker_confirm/full/03_motion/B/HB1_T100k_2/held.bin",
+              "HB1_T100k_3": "playground/_output/225_drift_picker_confirm/full/03_motion/B/HB1_T100k_3/held.bin",
+              "HB2_T100k_1": "playground/_output/225_drift_picker_confirm/full/03_motion/B/HB2_T100k_1/held.bin",
+              "HB2_T100k_2": "playground/_output/225_drift_picker_confirm/full/03_motion/B/HB2_T100k_2/held.bin",
+              "HB2_T100k_3": "playground/_output/225_drift_picker_confirm/full/03_motion/B/HB2_T100k_3/held.bin",
+              "HB3_T100k_1": "playground/_output/225_drift_picker_confirm/full/03_motion/B/HB3_T100k_1/held.bin",
+              "HB3_T100k_2": "playground/_output/225_drift_picker_confirm/full/03_motion/B/HB3_T100k_2/held.bin",
+              "HB4_T100k_1": "playground/_output/225_drift_picker_confirm/full/03_motion/B/HB4_T100k_1/held.bin",
+              "HB4_T100k_2": "playground/_output/225_drift_picker_confirm/full/03_motion/B/HB4_T100k_2/held.bin",
+              "HB4_T100k_3": "playground/_output/225_drift_picker_confirm/full/03_motion/B/HB4_T100k_3/held.bin",
+              "HBS1_T100k_1": "playground/_output/225_drift_picker_confirm/full/03_motion/B/HBS1_T100k_1/held.bin"
+            }
+          },
+          "225C": {
+            "label": "idea 225 draw C",
+            "gated": true,
+            "meshes": [
+              "HC1_T100k_1",
+              "HC1_T100k_2",
+              "HC1_T100k_3",
+              "HC2_T100k_1",
+              "HC2_T100k_2",
+              "HC2_T100k_3",
+              "HC3_T100k_1",
+              "HC3_T100k_2",
+              "HC3_T100k_3",
+              "HC4_T100k_1",
+              "HC4_T100k_2",
+              "HC4_T100k_3"
+            ],
+            "path_ids": [
+              212,
+              227
+            ],
+            "tree": {
+              "HC1_T100k_1": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HC1_T100k_1/tree.bin",
+              "HC1_T100k_2": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HC1_T100k_2/tree.bin",
+              "HC1_T100k_3": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HC1_T100k_3/tree.bin",
+              "HC2_T100k_1": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HC2_T100k_1/tree.bin",
+              "HC2_T100k_2": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HC2_T100k_2/tree.bin",
+              "HC2_T100k_3": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HC2_T100k_3/tree.bin",
+              "HC3_T100k_1": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HC3_T100k_1/tree.bin",
+              "HC3_T100k_2": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HC3_T100k_2/tree.bin",
+              "HC3_T100k_3": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HC3_T100k_3/tree.bin",
+              "HC4_T100k_1": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HC4_T100k_1/tree.bin",
+              "HC4_T100k_2": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HC4_T100k_2/tree.bin",
+              "HC4_T100k_3": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HC4_T100k_3/tree.bin"
+            },
+            "motion": {
+              "HC1_T100k_1": "playground/_output/225_drift_picker_confirm/full/03_motion/C/HC1_T100k_1/held.bin",
+              "HC1_T100k_2": "playground/_output/225_drift_picker_confirm/full/03_motion/C/HC1_T100k_2/held.bin",
+              "HC1_T100k_3": "playground/_output/225_drift_picker_confirm/full/03_motion/C/HC1_T100k_3/held.bin",
+              "HC2_T100k_1": "playground/_output/225_drift_picker_confirm/full/03_motion/C/HC2_T100k_1/held.bin",
+              "HC2_T100k_2": "playground/_output/225_drift_picker_confirm/full/03_motion/C/HC2_T100k_2/held.bin",
+              "HC2_T100k_3": "playground/_output/225_drift_picker_confirm/full/03_motion/C/HC2_T100k_3/held.bin",
+              "HC3_T100k_1": "playground/_output/225_drift_picker_confirm/full/03_motion/C/HC3_T100k_1/held.bin",
+              "HC3_T100k_2": "playground/_output/225_drift_picker_confirm/full/03_motion/C/HC3_T100k_2/held.bin",
+              "HC3_T100k_3": "playground/_output/225_drift_picker_confirm/full/03_motion/C/HC3_T100k_3/held.bin",
+              "HC4_T100k_1": "playground/_output/225_drift_picker_confirm/full/03_motion/C/HC4_T100k_1/held.bin",
+              "HC4_T100k_2": "playground/_output/225_drift_picker_confirm/full/03_motion/C/HC4_T100k_2/held.bin",
+              "HC4_T100k_3": "playground/_output/225_drift_picker_confirm/full/03_motion/C/HC4_T100k_3/held.bin"
+            }
+          }
+        },
+        "arms": [
+          "growth",
+          "nonet_s1337",
+          "nonet_s2024",
+          "nonet_s7",
+          "keep_s1337",
+          "keep_s2024",
+          "keep_s7",
+          "net_s1337",
+          "net_s2024",
+          "net_s7"
+        ],
+        "net": [
+          0.1,
+          32,
+          3
+        ],
+        "seconds_source": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "fd615815f2b3cb0a58cdc868262c850a0ef692a98f4bf55adc89b8b3bf94e8c7",
+      "resume_sha256": "1ee5822488df3ae7a76cc44168af533e6b95671a04ec93b2acf4a672bc2e8dc6",
+      "finished_utc": "2026-11-29T02:02:10+00:00",
+      "binaries": []
+    },
+    "replay": {
+      "outputs": {
+        "replay": "02_replay/replay.json",
+        "seconds_replay": 132.6
+      },
+      "seconds": 132.6,
+      "metrics": {},
+      "code_sha256": "fd615815f2b3cb0a58cdc868262c850a0ef692a98f4bf55adc89b8b3bf94e8c7",
+      "resume_sha256": "1ee5822488df3ae7a76cc44168af533e6b95671a04ec93b2acf4a672bc2e8dc6",
+      "finished_utc": "2026-11-29T02:04:22+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x226/bin/nosp_x226_drift_picker.exe",
+          "sha256": "934337c0d2a19cb3023e185fd416e656394b4eff0a7c457ddabfb92f86364f43",
+          "stage": "replay"
+        }
+      ]
+    },
+    "consistency": {
+      "outputs": {
+        "consistency": "03_consistency/consistency.json",
+        "seconds_consistency": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "fd615815f2b3cb0a58cdc868262c850a0ef692a98f4bf55adc89b8b3bf94e8c7",
+      "resume_sha256": "1ee5822488df3ae7a76cc44168af533e6b95671a04ec93b2acf4a672bc2e8dc6",
+      "finished_utc": "2026-11-29T02:04:22+00:00",
+      "binaries": []
+    },
+    "score": {
+      "outputs": {
+        "scores": "04_score/scores.json",
+        "stats": "stats.json",
+        "seconds_score": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "draw217_keep_tree_median_pct": -4.431089969,
+        "draw217_keep_tree_max_mesh_pct": -1.48352806,
+        "draw221_keep_tree_median_pct": -9.98522154,
+        "draw221_keep_tree_max_mesh_pct": -1.842501977,
+        "draw224_keep_tree_median_pct": -7.791022744,
+        "draw224_keep_tree_max_mesh_pct": -1.02150869,
+        "draw225A_keep_tree_median_pct": -3.754752985,
+        "draw225A_keep_tree_max_mesh_pct": -0.421223436,
+        "draw225B_keep_tree_median_pct": -8.268164441,
+        "draw225B_keep_tree_max_mesh_pct": -1.143353231,
+        "draw225C_keep_tree_median_pct": -9.381823889,
+        "draw225C_keep_tree_max_mesh_pct": 8.17385278
+      },
+      "code_sha256": "fd615815f2b3cb0a58cdc868262c850a0ef692a98f4bf55adc89b8b3bf94e8c7",
+      "resume_sha256": "1ee5822488df3ae7a76cc44168af533e6b95671a04ec93b2acf4a672bc2e8dc6",
+      "finished_utc": "2026-11-29T02:04:22+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 3,
+          "total": 4,
+          "report": "05_summary/summary.md",
+          "detail": "every draw must satisfy tree_median_within == 1 and tree_mesh_within == 1: 3/4 pass; Tree leg of gate C (decision 358) with idea 226's keep-better picker, replayed untimed on the 4 draws where the plain picker broke the tree limit; nothing is trained, picked or timed here."
+        },
+        "seconds_summary": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "fd615815f2b3cb0a58cdc868262c850a0ef692a98f4bf55adc89b8b3bf94e8c7",
+      "resume_sha256": "1ee5822488df3ae7a76cc44168af533e6b95671a04ec93b2acf4a672bc2e8dc6",
+      "finished_utc": "2026-11-29T02:04:23+00:00",
+      "binaries": []
+    }
+  }
+}

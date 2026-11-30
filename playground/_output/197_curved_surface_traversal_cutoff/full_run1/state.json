@@ -1,0 +1,560 @@
+{
+  "fingerprint": "60e3976ad24bbdaa",
+  "config_fingerprint": "3bb7db4ccf6459a8",
+  "stages": {
+    "source": {
+      "outputs": {
+        "source": {
+          "meshes": [
+            "armadillo",
+            "happy_buddha",
+            "lucy_2m5",
+            "thai_statue_2m5",
+            "dragon_res1"
+          ],
+          "seeds": [
+            1337,
+            2024,
+            7
+          ],
+          "viewsets": [
+            "held",
+            "wide"
+          ],
+          "pins_checked": 46
+        },
+        "seconds_source": 0.21
+      },
+      "seconds": 0.2,
+      "metrics": {},
+      "code_sha256": "5d32a329c723c69688da849f82b5bfd5e34254f8d3d0f967eb1f9222ed0e5f52",
+      "resume_sha256": "17a56fccf2de2b3e5bbdb664742ae1153b955f7a882724b69af8011e1a404157",
+      "finished_utc": "2026-11-27T09:37:41+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "tool": {
+          "self_check_log": "02_tool/self_check.log"
+        },
+        "seconds_tool": 0.018
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "5d32a329c723c69688da849f82b5bfd5e34254f8d3d0f967eb1f9222ed0e5f52",
+      "resume_sha256": "17a56fccf2de2b3e5bbdb664742ae1153b955f7a882724b69af8011e1a404157",
+      "finished_utc": "2026-11-27T09:37:41+00:00",
+      "binaries": []
+    },
+    "limits": {
+      "outputs": {
+        "limits": {
+          "dir": "03_limits",
+          "items": {
+            "armadillo|held": {
+              "control": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_held_control_all_cells_T16_m1_tmax.f32",
+              "none_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_held_none.csv",
+              "hits": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_held_hits.f32",
+              "hitcell": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_held_hitcell.i32",
+              "oracle": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_held_oracle_T16.f32",
+              "cutoff": {
+                "1337": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_seed1337_held_T16_m1_tmax.f32",
+                "2024": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_seed2024_held_T16_m1_tmax.f32",
+                "7": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_seed7_held_T16_m1_tmax.f32"
+              },
+              "sweep": {
+                "T32_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_seed1337_held_T32_m0.5_tmax.f32",
+                "T32_m1": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_seed1337_held_T32_m1_tmax.f32",
+                "T32_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_seed1337_held_T32_m2_tmax.f32",
+                "T16_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_seed1337_held_T16_m0.5_tmax.f32",
+                "T16_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_seed1337_held_T16_m2_tmax.f32",
+                "T8_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_seed1337_held_T8_m0.5_tmax.f32",
+                "T8_m1": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_seed1337_held_T8_m1_tmax.f32",
+                "T8_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_seed1337_held_T8_m2_tmax.f32"
+              },
+              "views": 108,
+              "views_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/183_curved_occlusion_statues/full/03_tool/views/armadillo_held.csv",
+              "fov_scale": 1.0
+            },
+            "armadillo|wide": {
+              "control": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_wide_control_all_cells_T16_m1_tmax.f32",
+              "none_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_wide_none.csv",
+              "hits": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_wide_hits.f32",
+              "hitcell": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_wide_hitcell.i32",
+              "oracle": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_wide_oracle_T16.f32",
+              "cutoff": {
+                "1337": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_seed1337_wide_T16_m1_tmax.f32",
+                "2024": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_seed2024_wide_T16_m1_tmax.f32",
+                "7": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_seed7_wide_T16_m1_tmax.f32"
+              },
+              "sweep": {
+                "T32_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_seed1337_wide_T32_m0.5_tmax.f32",
+                "T32_m1": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_seed1337_wide_T32_m1_tmax.f32",
+                "T32_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_seed1337_wide_T32_m2_tmax.f32",
+                "T16_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_seed1337_wide_T16_m0.5_tmax.f32",
+                "T16_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_seed1337_wide_T16_m2_tmax.f32",
+                "T8_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_seed1337_wide_T8_m0.5_tmax.f32",
+                "T8_m1": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_seed1337_wide_T8_m1_tmax.f32",
+                "T8_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/armadillo_seed1337_wide_T8_m2_tmax.f32"
+              },
+              "views": 108,
+              "views_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/183_curved_occlusion_statues/full/03_tool/views/armadillo_held.csv",
+              "fov_scale": 2.0
+            },
+            "happy_buddha|held": {
+              "control": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_held_control_all_cells_T16_m1_tmax.f32",
+              "none_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_held_none.csv",
+              "hits": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_held_hits.f32",
+              "hitcell": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_held_hitcell.i32",
+              "oracle": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_held_oracle_T16.f32",
+              "cutoff": {
+                "1337": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_seed1337_held_T16_m1_tmax.f32",
+                "2024": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_seed2024_held_T16_m1_tmax.f32",
+                "7": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_seed7_held_T16_m1_tmax.f32"
+              },
+              "sweep": {
+                "T32_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_seed1337_held_T32_m0.5_tmax.f32",
+                "T32_m1": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_seed1337_held_T32_m1_tmax.f32",
+                "T32_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_seed1337_held_T32_m2_tmax.f32",
+                "T16_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_seed1337_held_T16_m0.5_tmax.f32",
+                "T16_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_seed1337_held_T16_m2_tmax.f32",
+                "T8_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_seed1337_held_T8_m0.5_tmax.f32",
+                "T8_m1": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_seed1337_held_T8_m1_tmax.f32",
+                "T8_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_seed1337_held_T8_m2_tmax.f32"
+              },
+              "views": 108,
+              "views_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/183_curved_occlusion_statues/full/03_tool/views/happy_buddha_held.csv",
+              "fov_scale": 1.0
+            },
+            "happy_buddha|wide": {
+              "control": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_wide_control_all_cells_T16_m1_tmax.f32",
+              "none_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_wide_none.csv",
+              "hits": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_wide_hits.f32",
+              "hitcell": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_wide_hitcell.i32",
+              "oracle": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_wide_oracle_T16.f32",
+              "cutoff": {
+                "1337": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_seed1337_wide_T16_m1_tmax.f32",
+                "2024": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_seed2024_wide_T16_m1_tmax.f32",
+                "7": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_seed7_wide_T16_m1_tmax.f32"
+              },
+              "sweep": {
+                "T32_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_seed1337_wide_T32_m0.5_tmax.f32",
+                "T32_m1": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_seed1337_wide_T32_m1_tmax.f32",
+                "T32_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_seed1337_wide_T32_m2_tmax.f32",
+                "T16_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_seed1337_wide_T16_m0.5_tmax.f32",
+                "T16_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_seed1337_wide_T16_m2_tmax.f32",
+                "T8_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_seed1337_wide_T8_m0.5_tmax.f32",
+                "T8_m1": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_seed1337_wide_T8_m1_tmax.f32",
+                "T8_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/happy_buddha_seed1337_wide_T8_m2_tmax.f32"
+              },
+              "views": 108,
+              "views_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/183_curved_occlusion_statues/full/03_tool/views/happy_buddha_held.csv",
+              "fov_scale": 2.0
+            },
+            "lucy_2m5|held": {
+              "control": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_held_control_all_cells_T16_m1_tmax.f32",
+              "none_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_held_none.csv",
+              "hits": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_held_hits.f32",
+              "hitcell": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_held_hitcell.i32",
+              "oracle": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_held_oracle_T16.f32",
+              "cutoff": {
+                "1337": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_seed1337_held_T16_m1_tmax.f32",
+                "2024": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_seed2024_held_T16_m1_tmax.f32",
+                "7": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_seed7_held_T16_m1_tmax.f32"
+              },
+              "sweep": {
+                "T32_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_seed1337_held_T32_m0.5_tmax.f32",
+                "T32_m1": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_seed1337_held_T32_m1_tmax.f32",
+                "T32_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_seed1337_held_T32_m2_tmax.f32",
+                "T16_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_seed1337_held_T16_m0.5_tmax.f32",
+                "T16_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_seed1337_held_T16_m2_tmax.f32",
+                "T8_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_seed1337_held_T8_m0.5_tmax.f32",
+                "T8_m1": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_seed1337_held_T8_m1_tmax.f32",
+                "T8_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_seed1337_held_T8_m2_tmax.f32"
+              },
+              "views": 108,
+              "views_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/183_curved_occlusion_statues/full/03_tool/views/lucy_2m5_held.csv",
+              "fov_scale": 1.0
+            },
+            "lucy_2m5|wide": {
+              "control": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_wide_control_all_cells_T16_m1_tmax.f32",
+              "none_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_wide_none.csv",
+              "hits": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_wide_hits.f32",
+              "hitcell": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_wide_hitcell.i32",
+              "oracle": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_wide_oracle_T16.f32",
+              "cutoff": {
+                "1337": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_seed1337_wide_T16_m1_tmax.f32",
+                "2024": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_seed2024_wide_T16_m1_tmax.f32",
+                "7": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_seed7_wide_T16_m1_tmax.f32"
+              },
+              "sweep": {
+                "T32_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_seed1337_wide_T32_m0.5_tmax.f32",
+                "T32_m1": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_seed1337_wide_T32_m1_tmax.f32",
+                "T32_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_seed1337_wide_T32_m2_tmax.f32",
+                "T16_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_seed1337_wide_T16_m0.5_tmax.f32",
+                "T16_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_seed1337_wide_T16_m2_tmax.f32",
+                "T8_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_seed1337_wide_T8_m0.5_tmax.f32",
+                "T8_m1": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_seed1337_wide_T8_m1_tmax.f32",
+                "T8_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/lucy_2m5_seed1337_wide_T8_m2_tmax.f32"
+              },
+              "views": 108,
+              "views_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/183_curved_occlusion_statues/full/03_tool/views/lucy_2m5_held.csv",
+              "fov_scale": 2.0
+            },
+            "thai_statue_2m5|held": {
+              "control": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_held_control_all_cells_T16_m1_tmax.f32",
+              "none_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_held_none.csv",
+              "hits": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_held_hits.f32",
+              "hitcell": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_held_hitcell.i32",
+              "oracle": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_held_oracle_T16.f32",
+              "cutoff": {
+                "1337": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_seed1337_held_T16_m1_tmax.f32",
+                "2024": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_seed2024_held_T16_m1_tmax.f32",
+                "7": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_seed7_held_T16_m1_tmax.f32"
+              },
+              "sweep": {
+                "T32_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_seed1337_held_T32_m0.5_tmax.f32",
+                "T32_m1": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_seed1337_held_T32_m1_tmax.f32",
+                "T32_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_seed1337_held_T32_m2_tmax.f32",
+                "T16_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_seed1337_held_T16_m0.5_tmax.f32",
+                "T16_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_seed1337_held_T16_m2_tmax.f32",
+                "T8_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_seed1337_held_T8_m0.5_tmax.f32",
+                "T8_m1": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_seed1337_held_T8_m1_tmax.f32",
+                "T8_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_seed1337_held_T8_m2_tmax.f32"
+              },
+              "views": 108,
+              "views_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/183_curved_occlusion_statues/full/03_tool/views/thai_statue_2m5_held.csv",
+              "fov_scale": 1.0
+            },
+            "thai_statue_2m5|wide": {
+              "control": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_wide_control_all_cells_T16_m1_tmax.f32",
+              "none_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_wide_none.csv",
+              "hits": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_wide_hits.f32",
+              "hitcell": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_wide_hitcell.i32",
+              "oracle": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_wide_oracle_T16.f32",
+              "cutoff": {
+                "1337": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_seed1337_wide_T16_m1_tmax.f32",
+                "2024": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_seed2024_wide_T16_m1_tmax.f32",
+                "7": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_seed7_wide_T16_m1_tmax.f32"
+              },
+              "sweep": {
+                "T32_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_seed1337_wide_T32_m0.5_tmax.f32",
+                "T32_m1": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_seed1337_wide_T32_m1_tmax.f32",
+                "T32_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_seed1337_wide_T32_m2_tmax.f32",
+                "T16_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_seed1337_wide_T16_m0.5_tmax.f32",
+                "T16_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_seed1337_wide_T16_m2_tmax.f32",
+                "T8_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_seed1337_wide_T8_m0.5_tmax.f32",
+                "T8_m1": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_seed1337_wide_T8_m1_tmax.f32",
+                "T8_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/thai_statue_2m5_seed1337_wide_T8_m2_tmax.f32"
+              },
+              "views": 108,
+              "views_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/183_curved_occlusion_statues/full/03_tool/views/thai_statue_2m5_held.csv",
+              "fov_scale": 2.0
+            },
+            "dragon_res1|held": {
+              "control": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_held_control_all_cells_T16_m1_tmax.f32",
+              "none_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_held_none.csv",
+              "hits": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_held_hits.f32",
+              "hitcell": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_held_hitcell.i32",
+              "oracle": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_held_oracle_T16.f32",
+              "cutoff": {
+                "1337": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_seed1337_held_T16_m1_tmax.f32",
+                "2024": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_seed2024_held_T16_m1_tmax.f32",
+                "7": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_seed7_held_T16_m1_tmax.f32"
+              },
+              "sweep": {
+                "T32_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_seed1337_held_T32_m0.5_tmax.f32",
+                "T32_m1": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_seed1337_held_T32_m1_tmax.f32",
+                "T32_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_seed1337_held_T32_m2_tmax.f32",
+                "T16_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_seed1337_held_T16_m0.5_tmax.f32",
+                "T16_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_seed1337_held_T16_m2_tmax.f32",
+                "T8_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_seed1337_held_T8_m0.5_tmax.f32",
+                "T8_m1": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_seed1337_held_T8_m1_tmax.f32",
+                "T8_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_seed1337_held_T8_m2_tmax.f32"
+              },
+              "views": 108,
+              "views_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/183_curved_occlusion_statues/full/03_tool/views/dragon_res1_held.csv",
+              "fov_scale": 1.0
+            },
+            "dragon_res1|wide": {
+              "control": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_wide_control_all_cells_T16_m1_tmax.f32",
+              "none_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_wide_none.csv",
+              "hits": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_wide_hits.f32",
+              "hitcell": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_wide_hitcell.i32",
+              "oracle": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_wide_oracle_T16.f32",
+              "cutoff": {
+                "1337": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_seed1337_wide_T16_m1_tmax.f32",
+                "2024": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_seed2024_wide_T16_m1_tmax.f32",
+                "7": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_seed7_wide_T16_m1_tmax.f32"
+              },
+              "sweep": {
+                "T32_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_seed1337_wide_T32_m0.5_tmax.f32",
+                "T32_m1": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_seed1337_wide_T32_m1_tmax.f32",
+                "T32_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_seed1337_wide_T32_m2_tmax.f32",
+                "T16_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_seed1337_wide_T16_m0.5_tmax.f32",
+                "T16_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_seed1337_wide_T16_m2_tmax.f32",
+                "T8_m0.5": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_seed1337_wide_T8_m0.5_tmax.f32",
+                "T8_m1": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_seed1337_wide_T8_m1_tmax.f32",
+                "T8_m2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits/dragon_res1_seed1337_wide_T8_m2_tmax.f32"
+              },
+              "views": 108,
+              "views_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/183_curved_occlusion_statues/full/03_tool/views/dragon_res1_held.csv",
+              "fov_scale": 2.0
+            }
+          }
+        },
+        "seconds_limits": 288.599
+      },
+      "seconds": 288.6,
+      "metrics": {},
+      "code_sha256": "5d32a329c723c69688da849f82b5bfd5e34254f8d3d0f967eb1f9222ed0e5f52",
+      "resume_sha256": "17a56fccf2de2b3e5bbdb664742ae1153b955f7a882724b69af8011e1a404157",
+      "finished_utc": "2026-11-27T09:42:29+00:00",
+      "binaries": []
+    },
+    "count": {
+      "outputs": {
+        "count": {
+          "dir": "04_count",
+          "items": {
+            "armadillo|held": {
+              "rays_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/armadillo_held_rays.csv",
+              "cells": {
+                "1337": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/armadillo_held_seed1337_cells.csv",
+                "2024": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/armadillo_held_seed2024_cells.csv",
+                "7": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/armadillo_held_seed7_cells.csv"
+              },
+              "views": 108,
+              "fov_scale": 1.0,
+              "sweep_tags": [
+                "T32_m0.5",
+                "T32_m1",
+                "T32_m2",
+                "T16_m0.5",
+                "T16_m2",
+                "T8_m0.5",
+                "T8_m1",
+                "T8_m2"
+              ],
+              "limits_dir": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits"
+            },
+            "armadillo|wide": {
+              "rays_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/armadillo_wide_rays.csv",
+              "cells": {
+                "1337": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/armadillo_wide_seed1337_cells.csv",
+                "2024": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/armadillo_wide_seed2024_cells.csv",
+                "7": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/armadillo_wide_seed7_cells.csv"
+              },
+              "views": 108,
+              "fov_scale": 2.0,
+              "sweep_tags": [
+                "T32_m0.5",
+                "T32_m1",
+                "T32_m2",
+                "T16_m0.5",
+                "T16_m2",
+                "T8_m0.5",
+                "T8_m1",
+                "T8_m2"
+              ],
+              "limits_dir": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits"
+            },
+            "happy_buddha|held": {
+              "rays_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/happy_buddha_held_rays.csv",
+              "cells": {
+                "1337": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/happy_buddha_held_seed1337_cells.csv",
+                "2024": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/happy_buddha_held_seed2024_cells.csv",
+                "7": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/happy_buddha_held_seed7_cells.csv"
+              },
+              "views": 108,
+              "fov_scale": 1.0,
+              "sweep_tags": [
+                "T32_m0.5",
+                "T32_m1",
+                "T32_m2",
+                "T16_m0.5",
+                "T16_m2",
+                "T8_m0.5",
+                "T8_m1",
+                "T8_m2"
+              ],
+              "limits_dir": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits"
+            },
+            "happy_buddha|wide": {
+              "rays_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/happy_buddha_wide_rays.csv",
+              "cells": {
+                "1337": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/happy_buddha_wide_seed1337_cells.csv",
+                "2024": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/happy_buddha_wide_seed2024_cells.csv",
+                "7": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/happy_buddha_wide_seed7_cells.csv"
+              },
+              "views": 108,
+              "fov_scale": 2.0,
+              "sweep_tags": [
+                "T32_m0.5",
+                "T32_m1",
+                "T32_m2",
+                "T16_m0.5",
+                "T16_m2",
+                "T8_m0.5",
+                "T8_m1",
+                "T8_m2"
+              ],
+              "limits_dir": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits"
+            },
+            "lucy_2m5|held": {
+              "rays_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/lucy_2m5_held_rays.csv",
+              "cells": {
+                "1337": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/lucy_2m5_held_seed1337_cells.csv",
+                "2024": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/lucy_2m5_held_seed2024_cells.csv",
+                "7": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/lucy_2m5_held_seed7_cells.csv"
+              },
+              "views": 108,
+              "fov_scale": 1.0,
+              "sweep_tags": [
+                "T32_m0.5",
+                "T32_m1",
+                "T32_m2",
+                "T16_m0.5",
+                "T16_m2",
+                "T8_m0.5",
+                "T8_m1",
+                "T8_m2"
+              ],
+              "limits_dir": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits"
+            },
+            "lucy_2m5|wide": {
+              "rays_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/lucy_2m5_wide_rays.csv",
+              "cells": {
+                "1337": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/lucy_2m5_wide_seed1337_cells.csv",
+                "2024": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/lucy_2m5_wide_seed2024_cells.csv",
+                "7": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/lucy_2m5_wide_seed7_cells.csv"
+              },
+              "views": 108,
+              "fov_scale": 2.0,
+              "sweep_tags": [
+                "T32_m0.5",
+                "T32_m1",
+                "T32_m2",
+                "T16_m0.5",
+                "T16_m2",
+                "T8_m0.5",
+                "T8_m1",
+                "T8_m2"
+              ],
+              "limits_dir": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits"
+            },
+            "thai_statue_2m5|held": {
+              "rays_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/thai_statue_2m5_held_rays.csv",
+              "cells": {
+                "1337": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/thai_statue_2m5_held_seed1337_cells.csv",
+                "2024": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/thai_statue_2m5_held_seed2024_cells.csv",
+                "7": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/thai_statue_2m5_held_seed7_cells.csv"
+              },
+              "views": 108,
+              "fov_scale": 1.0,
+              "sweep_tags": [
+                "T32_m0.5",
+                "T32_m1",
+                "T32_m2",
+                "T16_m0.5",
+                "T16_m2",
+                "T8_m0.5",
+                "T8_m1",
+                "T8_m2"
+              ],
+              "limits_dir": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits"
+            },
+            "thai_statue_2m5|wide": {
+              "rays_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/thai_statue_2m5_wide_rays.csv",
+              "cells": {
+                "1337": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/thai_statue_2m5_wide_seed1337_cells.csv",
+                "2024": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/thai_statue_2m5_wide_seed2024_cells.csv",
+                "7": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/thai_statue_2m5_wide_seed7_cells.csv"
+              },
+              "views": 108,
+              "fov_scale": 2.0,
+              "sweep_tags": [
+                "T32_m0.5",
+                "T32_m1",
+                "T32_m2",
+                "T16_m0.5",
+                "T16_m2",
+                "T8_m0.5",
+                "T8_m1",
+                "T8_m2"
+              ],
+              "limits_dir": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits"
+            },
+            "dragon_res1|held": {
+              "rays_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/dragon_res1_held_rays.csv",
+              "cells": {
+                "1337": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/dragon_res1_held_seed1337_cells.csv",
+                "2024": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/dragon_res1_held_seed2024_cells.csv",
+                "7": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/dragon_res1_held_seed7_cells.csv"
+              },
+              "views": 108,
+              "fov_scale": 1.0,
+              "sweep_tags": [
+                "T32_m0.5",
+                "T32_m1",
+                "T32_m2",
+                "T16_m0.5",
+                "T16_m2",
+                "T8_m0.5",
+                "T8_m1",
+                "T8_m2"
+              ],
+              "limits_dir": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits"
+            },
+            "dragon_res1|wide": {
+              "rays_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/dragon_res1_wide_rays.csv",
+              "cells": {
+                "1337": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/dragon_res1_wide_seed1337_cells.csv",
+                "2024": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/dragon_res1_wide_seed2024_cells.csv",
+                "7": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/04_count/dragon_res1_wide_seed7_cells.csv"
+              },
+              "views": 108,
+              "fov_scale": 2.0,
+              "sweep_tags": [
+                "T32_m0.5",
+                "T32_m1",
+                "T32_m2",
+                "T16_m0.5",
+                "T16_m2",
+                "T8_m0.5",
+                "T8_m1",
+                "T8_m2"
+              ],
+              "limits_dir": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/full/03_limits"
+            }
+          }
+        },
+        "seconds_count": 29.614
+      },
+      "seconds": 29.6,
+      "metrics": {},
+      "code_sha256": "5d32a329c723c69688da849f82b5bfd5e34254f8d3d0f967eb1f9222ed0e5f52",
+      "resume_sha256": "17a56fccf2de2b3e5bbdb664742ae1153b955f7a882724b69af8011e1a404157",
+      "finished_utc": "2026-11-27T09:42:59+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 5,
+          "total": 5,
+          "report": "05_summary/summary.md",
+          "detail": "at least 4 meshes must satisfy cutoff_saving_pct >= 5: 5/5 pass; view set wide: the cutoff saving at the declared pair per mesh, the lowest of its seeds; the oracle passed first"
+        },
+        "seconds_summary": 0.25
+      },
+      "seconds": 0.3,
+      "metrics": {},
+      "code_sha256": "5d32a329c723c69688da849f82b5bfd5e34254f8d3d0f967eb1f9222ed0e5f52",
+      "resume_sha256": "17a56fccf2de2b3e5bbdb664742ae1153b955f7a882724b69af8011e1a404157",
+      "finished_utc": "2026-11-27T09:42:59+00:00",
+      "binaries": []
+    }
+  }
+}

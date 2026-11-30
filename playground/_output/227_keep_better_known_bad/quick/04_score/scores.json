@@ -1,0 +1,189 @@
+{
+ "draws": {
+  "225C": {
+   "label": "idea 225 draw C",
+   "gated": true,
+   "meshes": [
+    "HC1_T100k_1",
+    "HC1_T100k_2"
+   ],
+   "path_ids": [
+    212,
+    227
+   ],
+   "families": {
+    "nonet": {
+     "stats": {
+      "median": -3.802921685483085,
+      "median_seed": "2024",
+      "max_mesh": 1.2116992754253264,
+      "max_mesh_seed": "2024",
+      "per_arm": {
+       "nonet_s1337": {
+        "median": -4.6693172114533334,
+        "max_mesh": -0.591159485313486
+       },
+       "nonet_s2024": {
+        "median": -3.802921685483085,
+        "max_mesh": 1.2116992754253264
+       },
+       "nonet_s7": {
+        "median": -4.434446399803588,
+        "max_mesh": -0.18062921642031382
+       }
+      }
+     },
+     "per_arm_mesh": {
+      "nonet_s1337": {
+       "HC1_T100k_1": -8.74747493759318,
+       "HC1_T100k_2": -0.591159485313486
+      },
+      "nonet_s2024": {
+       "HC1_T100k_1": -8.817542646391496,
+       "HC1_T100k_2": 1.2116992754253264
+      },
+      "nonet_s7": {
+       "HC1_T100k_1": -8.688263583186862,
+       "HC1_T100k_2": -0.18062921642031382
+      }
+     },
+     "worst_mesh": {
+      "HC1_T100k_1": -8.688263583186862,
+      "HC1_T100k_2": 1.2116992754253264
+     },
+     "worst_path": {
+      "pct": 81.17293268732699,
+      "arm": "nonet_s1337",
+      "mesh": "HC1_T100k_2",
+      "path_index": 8,
+      "paths_over_limit": 5
+     }
+    },
+    "net": {
+     "stats": {
+      "median": -3.802921685483085,
+      "median_seed": "2024",
+      "max_mesh": 1.2116992754253264,
+      "max_mesh_seed": "2024",
+      "per_arm": {
+       "net_s1337": {
+        "median": -4.6693172114533334,
+        "max_mesh": -0.591159485313486
+       },
+       "net_s2024": {
+        "median": -3.802921685483085,
+        "max_mesh": 1.2116992754253264
+       },
+       "net_s7": {
+        "median": -4.4767959730340205,
+        "max_mesh": -0.26532836288117867
+       }
+      }
+     },
+     "per_arm_mesh": {
+      "net_s1337": {
+       "HC1_T100k_1": -8.74747493759318,
+       "HC1_T100k_2": -0.591159485313486
+      },
+      "net_s2024": {
+       "HC1_T100k_1": -8.817542646391496,
+       "HC1_T100k_2": 1.2116992754253264
+      },
+      "net_s7": {
+       "HC1_T100k_1": -8.688263583186862,
+       "HC1_T100k_2": -0.26532836288117867
+      }
+     },
+     "worst_mesh": {
+      "HC1_T100k_1": -8.688263583186862,
+      "HC1_T100k_2": 1.2116992754253264
+     },
+     "worst_path": {
+      "pct": 81.17293268732699,
+      "arm": "net_s1337",
+      "mesh": "HC1_T100k_2",
+      "path_index": 8,
+      "paths_over_limit": 5
+     }
+    },
+    "keep": {
+     "stats": {
+      "median": -9.377324154176442,
+      "median_seed": "2024",
+      "max_mesh": 0.025451652457175733,
+      "max_mesh_seed": "2024",
+      "per_arm": {
+       "keep_s1337": {
+        "median": -12.221520014318749,
+        "max_mesh": -5.699042016530731
+       },
+       "keep_s2024": {
+        "median": -9.377324154176442,
+        "max_mesh": 0.025451652457175733
+       },
+       "keep_s7": {
+        "median": -12.07442648660546,
+        "max_mesh": -5.250394063542874
+       }
+      }
+     },
+     "per_arm_mesh": {
+      "keep_s1337": {
+       "HC1_T100k_1": -18.743998012106765,
+       "HC1_T100k_2": -5.699042016530731
+      },
+      "keep_s2024": {
+       "HC1_T100k_1": -18.78009996081006,
+       "HC1_T100k_2": 0.025451652457175733
+      },
+      "keep_s7": {
+       "HC1_T100k_1": -18.898458909668047,
+       "HC1_T100k_2": -5.250394063542874
+      }
+     },
+     "worst_mesh": {
+      "HC1_T100k_1": -18.743998012106765,
+      "HC1_T100k_2": 0.025451652457175733
+     },
+     "worst_path": {
+      "pct": 81.0006022869732,
+      "arm": "keep_s1337",
+      "mesh": "HC1_T100k_2",
+      "path_index": 8,
+      "paths_over_limit": 5
+     }
+    }
+   },
+   "keep_counters": {
+    "keep_s1337": {
+     "keep_checks": 573.0,
+     "keep_rejected": 42.0,
+     "keep_rejected_nodes": 81068.0,
+     "rejected_share": 0.07329842931937172,
+     "rebuilt_nodes": 671745.0,
+     "rejected_node_share": 0.12068269953628237
+    },
+    "keep_s2024": {
+     "keep_checks": 538.0,
+     "keep_rejected": 31.0,
+     "keep_rejected_nodes": 59057.0,
+     "rejected_share": 0.05762081784386617,
+     "rebuilt_nodes": 654278.0,
+     "rejected_node_share": 0.09026285462754365
+    },
+    "keep_s7": {
+     "keep_checks": 552.0,
+     "keep_rejected": 32.0,
+     "keep_rejected_nodes": 65114.0,
+     "rejected_share": 0.057971014492753624,
+     "rebuilt_nodes": 645918.0,
+     "rejected_node_share": 0.10080846175520732
+    }
+   },
+   "legs": {
+    "tree_median_within": 1,
+    "tree_mesh_within": 1
+   }
+  }
+ }
+}

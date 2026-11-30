@@ -1,0 +1,61 @@
+{
+  "H": 8,
+  "K": 5,
+  "N": 64,
+  "allow_battery": false,
+  "best_static_tree_nominal": 1,
+  "bucket": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\full\\04_build_paths\\dragon_res1_two_sides_n64_a0.75\\bucket.nospswb",
+  "built_runs": {
+    "R1HalfFrameTest": 1,
+    "R1NominalTrain": 1,
+    "R2Test": 32,
+    "R2Train": 0,
+    "R2Val": 0
+  },
+  "datasets": [
+    {
+      "dataset": "schedule_lambda0.nospsws",
+      "lambda": 0.0,
+      "lookup_dropped_events": {
+        "R1HalfFrameTest": 0,
+        "R1NominalTrain": 0,
+        "R2Test": 0,
+        "R2Train": 0,
+        "R2Val": 0
+      },
+      "multiplier": 0.0,
+      "nominal_events": 15,
+      "runs": 34,
+      "skipped_runs": {
+        "R1HalfFrameTest": 0,
+        "R1NominalTrain": 0,
+        "R2Test": 0,
+        "R2Train": 0,
+        "R2Val": 0
+      }
+    }
+  ],
+  "grid_resolution_M": 64,
+  "lambda_multipliers": [
+    0.0
+  ],
+  "lambda_unit_cost_per_ms": 12836.973566308243,
+  "load_ms_pinned_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\full\\05_measure\\dragon_res1_two_sides_n64_a0.75\\load_times_warm.csv",
+  "load_ms_pinned_sha256": "5ec332904f30c01f81813a4132898126d9c70a634c3f3d7e25dbc0fe9050124a",
+  "load_reps": 31,
+  "load_timing": "pinned",
+  "median_load_ms": 32.1408,
+  "mesh_sha256": "a3cd6780c8d6e7edaf38c30ffd098aa54354c054f33d966db13f9e2478b4bc07",
+  "pose_sha256": "a20e3c8960cbfcb05adc20546fd978f2f1b546a57e25a979bd2d8d24088604a0",
+  "power_ac_line_status": 1,
+  "quick": false,
+  "skipped_runs": {
+    "R1HalfFrameTest": 0,
+    "R2Test": 0,
+    "R2Train": 0,
+    "R2Val": 0
+  },
+  "store": "disk",
+  "subcommand": "label",
+  "tool": "nosp_swap_scheduler"
+}

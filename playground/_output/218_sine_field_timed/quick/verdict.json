@@ -1,0 +1,244 @@
+{
+  "idea": "218_sine_field_timed",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "at least 4 of the 5 statues: the sine field of idea 204, timed in winner 183's frame (idea 218's tool, shuffled rounds, GPU timer), is faster or equal to winner 183's atlas field, with the sine / field frame-time ratio at most 1.015 (its 95 % bootstrap upper end too), is faster than the whole statue's draw, with the sine / whole ratio below 1 (its upper end too), and skips more triangles than the atlas on the fresh views (worst seed); the wrong-pixel match on the fresh views is reported and does not decide",
+  "passed": null,
+  "total": null,
+  "key_metrics": {},
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "INCOMPLETE: quick run of the small network set (2 x 32, trained in this folder) (wiring and rates only, never a result); projected sine / field: armadillo 1.022 (measured in this quick run); dragon_res1 0.989 (measured in this quick run); happy_buddha 0.957 (projected from the measured rates (straight-line model, rough)); lucy_2m5 0.953 (projected from the measured rates (straight-line model, rough)); thai_statue_2m5 0.954 (projected from the measured rates (straight-line model, rough)); A/A twins outside their limits in this short run: dragon_res1 whole_b (error 0.02625, half-width 0.03904)",
+  "finished_utc": "2026-11-28T14:59:25+00:00",
+  "provenance": {
+    "flow_sha256": "d081e6f0a023dc87f324230e0428277e25664d3fe7740267e92ec6ae585fb8b9",
+    "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "e2e2c6c4d83ea42b175d524a5de9fe5af2ce5eafd012f114c9e115cb8b347474",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "gpu_train.py",
+      "import_scan.py",
+      "pipeline.py",
+      "power_guard.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "be9391741e8206bb19d86314f34fbc6783842ae7",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x218/bin/nosp_x218_sine_field.exe",
+        "sha256": "0d12392de4f4350df9d03eb8372515d3e3eda736f5bafb71604a64c46e09e539",
+        "stage": "views_small"
+      },
+      {
+        "path": "build-variants/x218/bin/nosp_x218_sine_field.exe",
+        "sha256": "0d12392de4f4350df9d03eb8372515d3e3eda736f5bafb71604a64c46e09e539",
+        "stage": "labels_small"
+      },
+      {
+        "path": "build-variants/x218/bin/nosp_x218_sine_field.exe",
+        "sha256": "0d12392de4f4350df9d03eb8372515d3e3eda736f5bafb71604a64c46e09e539",
+        "stage": "export_small"
+      },
+      {
+        "path": "build-variants/x218/bin/nosp_x218_sine_field.exe",
+        "sha256": "0d12392de4f4350df9d03eb8372515d3e3eda736f5bafb71604a64c46e09e539",
+        "stage": "timing_small"
+      },
+      {
+        "path": "build-variants/x218/bin/nosp_x218_sine_field.exe",
+        "sha256": "0d12392de4f4350df9d03eb8372515d3e3eda736f5bafb71604a64c46e09e539",
+        "stage": "profile_small"
+      },
+      {
+        "path": "build-variants/x218/bin/nosp_x218_sine_field.exe",
+        "sha256": "0d12392de4f4350df9d03eb8372515d3e3eda736f5bafb71604a64c46e09e539",
+        "stage": "shots_small"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source_small",
+        "status": "ran",
+        "code_sha256": "f668468c020f493d062f17c183b47ecb7d29433b0095e4e11f5f5cd5a086bd4c",
+        "resume_sha256": "ffb304368fac0788c15327e54e7c63815406eba02ff24ea0a8f35c9a9e7163bb",
+        "finished_utc": "2026-11-28T14:58:20+00:00"
+      },
+      {
+        "name": "views_small",
+        "status": "ran",
+        "code_sha256": "f668468c020f493d062f17c183b47ecb7d29433b0095e4e11f5f5cd5a086bd4c",
+        "resume_sha256": "ffb304368fac0788c15327e54e7c63815406eba02ff24ea0a8f35c9a9e7163bb",
+        "finished_utc": "2026-11-28T14:58:25+00:00"
+      },
+      {
+        "name": "labels_small",
+        "status": "ran",
+        "code_sha256": "f668468c020f493d062f17c183b47ecb7d29433b0095e4e11f5f5cd5a086bd4c",
+        "resume_sha256": "ffb304368fac0788c15327e54e7c63815406eba02ff24ea0a8f35c9a9e7163bb",
+        "finished_utc": "2026-11-28T14:58:41+00:00"
+      },
+      {
+        "name": "train_small",
+        "status": "ran",
+        "code_sha256": "f668468c020f493d062f17c183b47ecb7d29433b0095e4e11f5f5cd5a086bd4c",
+        "resume_sha256": "ffb304368fac0788c15327e54e7c63815406eba02ff24ea0a8f35c9a9e7163bb",
+        "finished_utc": "2026-11-28T14:58:43+00:00"
+      },
+      {
+        "name": "reproduce_small",
+        "status": "ran",
+        "code_sha256": "f668468c020f493d062f17c183b47ecb7d29433b0095e4e11f5f5cd5a086bd4c",
+        "resume_sha256": "ffb304368fac0788c15327e54e7c63815406eba02ff24ea0a8f35c9a9e7163bb",
+        "finished_utc": "2026-11-28T14:58:43+00:00"
+      },
+      {
+        "name": "match_small",
+        "status": "ran",
+        "code_sha256": "f668468c020f493d062f17c183b47ecb7d29433b0095e4e11f5f5cd5a086bd4c",
+        "resume_sha256": "ffb304368fac0788c15327e54e7c63815406eba02ff24ea0a8f35c9a9e7163bb",
+        "finished_utc": "2026-11-28T14:58:45+00:00"
+      },
+      {
+        "name": "fresh_small",
+        "status": "ran",
+        "code_sha256": "f668468c020f493d062f17c183b47ecb7d29433b0095e4e11f5f5cd5a086bd4c",
+        "resume_sha256": "ffb304368fac0788c15327e54e7c63815406eba02ff24ea0a8f35c9a9e7163bb",
+        "finished_utc": "2026-11-28T14:58:45+00:00"
+      },
+      {
+        "name": "export_small",
+        "status": "ran",
+        "code_sha256": "f668468c020f493d062f17c183b47ecb7d29433b0095e4e11f5f5cd5a086bd4c",
+        "resume_sha256": "ffb304368fac0788c15327e54e7c63815406eba02ff24ea0a8f35c9a9e7163bb",
+        "finished_utc": "2026-11-28T14:58:49+00:00"
+      },
+      {
+        "name": "timing_small",
+        "status": "ran",
+        "code_sha256": "f668468c020f493d062f17c183b47ecb7d29433b0095e4e11f5f5cd5a086bd4c",
+        "resume_sha256": "ffb304368fac0788c15327e54e7c63815406eba02ff24ea0a8f35c9a9e7163bb",
+        "finished_utc": "2026-11-28T14:59:03+00:00"
+      },
+      {
+        "name": "profile_small",
+        "status": "ran",
+        "code_sha256": "f668468c020f493d062f17c183b47ecb7d29433b0095e4e11f5f5cd5a086bd4c",
+        "resume_sha256": "ffb304368fac0788c15327e54e7c63815406eba02ff24ea0a8f35c9a9e7163bb",
+        "finished_utc": "2026-11-28T14:59:10+00:00"
+      },
+      {
+        "name": "shots_small",
+        "status": "ran",
+        "code_sha256": "f668468c020f493d062f17c183b47ecb7d29433b0095e4e11f5f5cd5a086bd4c",
+        "resume_sha256": "ffb304368fac0788c15327e54e7c63815406eba02ff24ea0a8f35c9a9e7163bb",
+        "finished_utc": "2026-11-28T14:59:14+00:00"
+      },
+      {
+        "name": "side_small",
+        "status": "ran",
+        "code_sha256": "f668468c020f493d062f17c183b47ecb7d29433b0095e4e11f5f5cd5a086bd4c",
+        "resume_sha256": "ffb304368fac0788c15327e54e7c63815406eba02ff24ea0a8f35c9a9e7163bb",
+        "finished_utc": "2026-11-28T14:59:17+00:00"
+      },
+      {
+        "name": "gate_small",
+        "status": "ran",
+        "code_sha256": "f668468c020f493d062f17c183b47ecb7d29433b0095e4e11f5f5cd5a086bd4c",
+        "resume_sha256": "ffb304368fac0788c15327e54e7c63815406eba02ff24ea0a8f35c9a9e7163bb",
+        "finished_utc": "2026-11-28T14:59:18+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "at_least",
+      "unit": "statue",
+      "criteria": [
+        {
+          "metric": "ratio_median",
+          "op": "<=",
+          "threshold": 1.015
+        },
+        {
+          "metric": "ratio_upper",
+          "op": "<=",
+          "threshold": 1.015
+        },
+        {
+          "metric": "whole_ratio_median",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "whole_ratio_upper",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "extra_skip_pp",
+          "op": ">",
+          "threshold": 0.0
+        }
+      ],
+      "quantifier_phrase": "at least 4 of the 5 statues",
+      "at_least": 4,
+      "required_units": [],
+      "min_units": 5,
+      "baseline": "winner 183's atlas field, timed in its frame, against idea 204's sine field matched on new views",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 108,
+      "min_seeds_full": 3,
+      "notes": "option A (owner's pick, decision 345): a statue passes when its sine / field frame-time ratio and the upper end are at most 1.015, its sine / whole ratio and upper end are below 1, and it skips more triangles than the atlas on the fresh views (worst seed); the match is reported only.",
+      "describe": "at least 4 statue: ratio_median <= 1.015 and ratio_upper <= 1.015 and whole_ratio_median < 1 and whole_ratio_upper < 1 and extra_skip_pp > 0"
+    },
+    "units": {
+      "views": 12,
+      "seeds": 1
+    },
+    "predictions": [
+      {
+        "model": "playground/_output/218_sine_field_timed/quick/08_export_small/models/armadillo_seed1337.sine.x218",
+        "model_sha256": "c0fa98e2d72f86ab90e2eab82a706b86127475aaf9a83b772aba7defef65ee29",
+        "network_set": "small",
+        "source_network": "playground/_output/218_sine_field_timed/small_networks/armadillo/seed1337/sine.npz",
+        "source_network_sha256": "01fb0d1e71a40a22e95f87bc35f94d6d71444436b3881abc43bd30139d9c5009"
+      },
+      {
+        "model": "playground/_output/218_sine_field_timed/quick/08_export_small/models/dragon_res1_seed1337.sine.x218",
+        "model_sha256": "c6186b82a6b1ac2e5e1eb3ef420d605b9098dd1f4fc2843171572a01fc3fb8e6",
+        "network_set": "small",
+        "source_network": "playground/_output/218_sine_field_timed/small_networks/dragon_res1/seed1337/sine.npz",
+        "source_network_sha256": "831d4bcd54e460329f1e8e3a9f0879759a338315828df90be701f01480aa7146"
+      }
+    ]
+  }
+}

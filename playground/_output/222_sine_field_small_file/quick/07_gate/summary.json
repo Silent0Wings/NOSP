@@ -1,0 +1,902 @@
+{
+ "cells": {
+  "armadillo": {
+   "aa": {
+    "field_b": {
+     "aa_abs_error": 0.012604279670072605,
+     "aa_halfwidth": 0.0143973990166813,
+     "ok": true,
+     "pairs": 12,
+     "ratio": 0.9873957203299274
+    },
+    "whole_b": {
+     "aa_abs_error": 0.0006262409927295653,
+     "aa_halfwidth": 0.0018518074473709012,
+     "ok": true,
+     "pairs": 12,
+     "ratio": 1.0006262409927296
+    }
+   },
+   "extra_skip_reported": {
+    "per_seed": {
+     "1337": -2.747265453368175
+    },
+    "worst_pp": -2.747265453368175,
+    "worst_seed": "1337"
+   },
+   "file": {
+    "atlas_bytes": 1879140,
+    "ratios": {
+     "1337": 0.002899198569558415
+    },
+    "sine_bytes": 5448,
+    "times_smaller": 344.92290748898677,
+    "worst_ratio": 0.002899198569558415,
+    "worst_seed": "1337"
+   },
+   "row": {
+    "file_ratio": 0.002899198569558415,
+    "ratio_median": 1.0025187140921732,
+    "ratio_upper": 1.0259081241051273,
+    "unit": "armadillo",
+    "whole_ratio_median": 0.9440690321820314,
+    "whole_ratio_upper": 1.0290781264332458,
+    "worst_seed": "1337"
+   },
+   "sine_over_field": {
+    "seeds": {
+     "1337": {
+      "hi": 1.0259081241051273,
+      "lo": 0.9776032237775534,
+      "median": 1.0025187140921732,
+      "views": 12
+     }
+    },
+    "upper_max": 1.0259081241051273,
+    "worst_median": 1.0025187140921732,
+    "worst_seed": "1337"
+   },
+   "sine_over_whole": {
+    "seeds": {
+     "1337": {
+      "hi": 1.0290781264332458,
+      "lo": 0.8293119073154411,
+      "median": 0.9440690321820314,
+      "views": 12
+     }
+    },
+    "upper_max": 1.0290781264332458,
+    "worst_median": 0.9440690321820314,
+    "worst_seed": "1337"
+   }
+  },
+  "dragon_res1": {
+   "aa": {
+    "field_b": {
+     "aa_abs_error": 0.005521958759437062,
+     "aa_halfwidth": 0.008858360600546233,
+     "ok": true,
+     "pairs": 12,
+     "ratio": 0.9944780412405629
+    },
+    "whole_b": {
+     "aa_abs_error": 0.0006473254619361324,
+     "aa_halfwidth": 0.001179244266607149,
+     "ok": true,
+     "pairs": 12,
+     "ratio": 1.0006473254619361
+    }
+   },
+   "extra_skip_reported": {
+    "per_seed": {
+     "1337": -1.8801625863252125
+    },
+    "worst_pp": -1.8801625863252125,
+    "worst_seed": "1337"
+   },
+   "file": {
+    "atlas_bytes": 1879140,
+    "ratios": {
+     "1337": 0.002899198569558415
+    },
+    "sine_bytes": 5448,
+    "times_smaller": 344.92290748898677,
+    "worst_ratio": 0.002899198569558415,
+    "worst_seed": "1337"
+   },
+   "row": {
+    "file_ratio": 0.002899198569558415,
+    "ratio_median": 0.975781037739664,
+    "ratio_upper": 0.9941863349638731,
+    "unit": "dragon_res1",
+    "whole_ratio_median": 0.9028982514416417,
+    "whole_ratio_upper": 0.9710839599668317,
+    "worst_seed": "1337"
+   },
+   "sine_over_field": {
+    "seeds": {
+     "1337": {
+      "hi": 0.9941863349638731,
+      "lo": 0.9490106865037579,
+      "median": 0.975781037739664,
+      "views": 12
+     }
+    },
+    "upper_max": 0.9941863349638731,
+    "worst_median": 0.975781037739664,
+    "worst_seed": "1337"
+   },
+   "sine_over_whole": {
+    "seeds": {
+     "1337": {
+      "hi": 0.9710839599668317,
+      "lo": 0.8545423169504113,
+      "median": 0.9028982514416417,
+      "views": 12
+     }
+    },
+    "upper_max": 0.9710839599668317,
+    "worst_median": 0.9028982514416417,
+    "worst_seed": "1337"
+   }
+  }
+ },
+ "fresh": {
+  "armadillo_seed1337": {
+   "fresh": {
+    "atlas": {
+     "cells_wrongly_hidden_median": 8.0,
+     "cells_wrongly_kept_median": 1299.5,
+     "facing_skipped_median": 0.1873515096853874,
+     "skipped_median": 0.3307818606479661,
+     "views": 44,
+     "wrong_px": {
+      "max": 0.010412749458614833,
+      "median": 0.000805338412827403,
+      "p95": 0.008532580397939955,
+      "views": 44
+     }
+    },
+    "atlas_tau": -1.0896185636520386,
+    "extra_skip_pp": -2.747265453368175,
+    "holds": {
+     "delta_median_pts": 0.006849353855111254,
+     "delta_p95_pts": -0.5937249686450595,
+     "holds": true
+    },
+    "sine": {
+     "cells_wrongly_hidden_median": 9.0,
+     "cells_wrongly_kept_median": 1463.0,
+     "facing_skipped_median": 0.14265257540899795,
+     "skipped_median": 0.30330920611428436,
+     "views": 44,
+     "wrong_px": {
+      "max": 0.003947699974801915,
+      "median": 0.0008738319513785155,
+      "p95": 0.0025953307114893595,
+      "views": 44
+     }
+    },
+    "sine_tau": -1.0262707471847534
+   },
+   "quality": {
+    "atlas": {
+     "cells_wrongly_hidden_median": 8.0,
+     "cells_wrongly_kept_median": 1315.5,
+     "facing_skipped_median": 0.18359766753782084,
+     "skipped_median": 0.3197742987304304,
+     "views": 32,
+     "wrong_px": {
+      "max": 0.008819329730940448,
+      "median": 0.0006756765808043847,
+      "p95": 0.004833940576000142,
+      "views": 32
+     }
+    },
+    "extra_skip_pp": -2.414263580232645,
+    "holds": {
+     "delta_median_pts": 0.016515053038397176,
+     "delta_p95_pts": -0.24054025011912267,
+     "holds": true
+    },
+    "sine": {
+     "cells_wrongly_hidden_median": 8.5,
+     "cells_wrongly_kept_median": 1470.0,
+     "facing_skipped_median": 0.13735106716386197,
+     "skipped_median": 0.29563166292810394,
+     "views": 32,
+     "wrong_px": {
+      "max": 0.003947699974801915,
+      "median": 0.0008408271111883564,
+      "p95": 0.002428538074808915,
+      "views": 32
+     }
+    }
+   },
+   "timed": {
+    "atlas": {
+     "cells_wrongly_hidden_median": 16.0,
+     "cells_wrongly_kept_median": 1249.0,
+     "facing_skipped_median": 0.21196053895865946,
+     "skipped_median": 0.3548666836250954,
+     "views": 12,
+     "wrong_px": {
+      "max": 0.010412749458614833,
+      "median": 0.0013585836477177417,
+      "p95": 0.009692239206961849,
+      "views": 12
+     }
+    },
+    "extra_skip_pp": -4.171773466225748,
+    "holds": {
+     "delta_median_pts": -0.018973482457262957,
+     "delta_p95_pts": -0.7031545037888502,
+     "holds": true
+    },
+    "sine": {
+     "cells_wrongly_hidden_median": 10.5,
+     "cells_wrongly_kept_median": 1440.0,
+     "facing_skipped_median": 0.15665436943874494,
+     "skipped_median": 0.3131489489628379,
+     "views": 12,
+     "wrong_px": {
+      "max": 0.0035941900103749814,
+      "median": 0.001168848823145112,
+      "p95": 0.0026606941690733464,
+      "views": 12
+     }
+    }
+   }
+  },
+  "dragon_res1_seed1337": {
+   "fresh": {
+    "atlas": {
+     "cells_wrongly_hidden_median": 11.5,
+     "cells_wrongly_kept_median": 4958.0,
+     "facing_skipped_median": 0.183570426780252,
+     "skipped_median": 0.28870777839236,
+     "views": 44,
+     "wrong_px": {
+      "max": 0.012024048096192385,
+      "median": 0.0008690718382780398,
+      "p95": 0.0055753852360094225,
+      "views": 44
+     }
+    },
+    "atlas_tau": -1.2921487092971802,
+    "extra_skip_pp": -1.8801625863252125,
+    "holds": {
+     "delta_median_pts": 0.0022829664764845744,
+     "delta_p95_pts": -0.31682992229673984,
+     "holds": true
+    },
+    "sine": {
+     "cells_wrongly_hidden_median": 11.5,
+     "cells_wrongly_kept_median": 5144.0,
+     "facing_skipped_median": 0.14667179261862917,
+     "skipped_median": 0.2699061525291079,
+     "views": 44,
+     "wrong_px": {
+      "max": 0.0045185957594716716,
+      "median": 0.0008919015030428855,
+      "p95": 0.002407086013042024,
+      "views": 44
+     }
+    },
+    "sine_tau": -1.155680537223816
+   },
+   "quality": {
+    "atlas": {
+     "cells_wrongly_hidden_median": 11.0,
+     "cells_wrongly_kept_median": 4781.5,
+     "facing_skipped_median": 0.1869750640925308,
+     "skipped_median": 0.30020174107829345,
+     "views": 32,
+     "wrong_px": {
+      "max": 0.010676156583629894,
+      "median": 0.0009543745758964328,
+      "p95": 0.003095435797578099,
+      "views": 32
+     }
+    },
+    "extra_skip_pp": -1.8109647079344593,
+    "holds": {
+     "delta_median_pts": -0.009489088045248482,
+     "delta_p95_pts": -0.0760036123046961,
+     "holds": true
+    },
+    "sine": {
+     "cells_wrongly_hidden_median": 12.0,
+     "cells_wrongly_kept_median": 5046.0,
+     "facing_skipped_median": 0.16030371738087154,
+     "skipped_median": 0.28209209399894886,
+     "views": 32,
+     "wrong_px": {
+      "max": 0.002418911489829577,
+      "median": 0.000859483695443948,
+      "p95": 0.002335399674531138,
+      "views": 32
+     }
+    }
+   },
+   "timed": {
+    "atlas": {
+     "cells_wrongly_hidden_median": 14.0,
+     "cells_wrongly_kept_median": 5146.0,
+     "facing_skipped_median": 0.144519844562645,
+     "skipped_median": 0.24243815224451293,
+     "views": 12,
+     "wrong_px": {
+      "max": 0.012024048096192385,
+      "median": 0.0007622017502861209,
+      "p95": 0.00863846620940809,
+      "views": 12
+     }
+    },
+    "extra_skip_pp": 1.446843865258074,
+    "holds": {
+     "delta_median_pts": 0.013348456270042695,
+     "delta_p95_pts": -0.5117606569302364,
+     "holds": true
+    },
+    "sine": {
+     "cells_wrongly_hidden_median": 11.0,
+     "cells_wrongly_kept_median": 5305.0,
+     "facing_skipped_median": 0.13381021130300885,
+     "skipped_median": 0.25690659089709367,
+     "views": 12,
+     "wrong_px": {
+      "max": 0.0045185957594716716,
+      "median": 0.0008956863129865478,
+      "p95": 0.003520859640105726,
+      "views": 12
+     }
+    }
+   }
+  }
+ },
+ "gate": {
+  "at_least": 4,
+  "criteria": [
+   {
+    "metric": "ratio_median",
+    "op": "<=",
+    "threshold": 1.015
+   },
+   {
+    "metric": "ratio_upper",
+    "op": "<=",
+    "threshold": 1.015
+   },
+   {
+    "metric": "whole_ratio_median",
+    "op": "<",
+    "threshold": 1.0
+   },
+   {
+    "metric": "whole_ratio_upper",
+    "op": "<",
+    "threshold": 1.0
+   },
+   {
+    "metric": "file_ratio",
+    "op": "<",
+    "threshold": 1.0
+   }
+  ],
+  "file_ratio_meaning": "sine model file bytes over atlas file bytes, per seed; the worst seed is the largest. Below 1 means smaller.",
+  "gate_status": "OWNER PICK (decision 360, 2026-11-28): the faster-or-equal gate of a variant that adds a benefit its parent lacks (the small file)",
+  "min_seeds_full": 3,
+  "min_views_full": 108,
+  "of": 5,
+  "phrase": "at least 4 of the 5 statues",
+  "quantifier": "at_least",
+  "text": "at least 4 of the 5 statues: on the fresh views, worst seed, the small sine field (idea 218's 2 x 32 network file), timed in winner 183's frame (idea 218's tool, shuffled rounds, GPU timer, the network scored on the GPU inside the frame), is faster or equal to winner 183's atlas field, with the sine / field frame-time ratio at most 1.015 (its 95 % bootstrap upper end too), is faster than the whole statue's draw, with the sine / whole ratio below 1 (its upper end too), and its model file is smaller in bytes than the atlas file; skipped triangles, the wrong-pixel match and wrongly hidden cells are reported and never decide",
+  "unit": "statue"
+ },
+ "mode": "quick",
+ "parity": {
+  "models": {
+   "armadillo_seed1337": {
+    "atlas_bytes": 1879140,
+    "bytes": 5448,
+    "hidden": 32,
+    "model": "playground/_output/218_sine_field_timed/full/08_export_small/models/armadillo_seed1337.sine.x218",
+    "parity": {
+     "answer_from": "draw commands",
+     "boundary_cells": 8,
+     "cells": 10812,
+     "differing_cells": 0,
+     "differing_share": 0.0,
+     "max_abs": 4.848379976607475e-06,
+     "mean_abs": 8.913266980090787e-07,
+     "tolerance": 0.001
+    },
+    "parity_views": [
+     0,
+     31
+    ],
+    "tau": -1.0262707471847534,
+    "tool_gpu_against_cpu_max_abs": 4.64916229e-06
+   },
+   "dragon_res1_seed1337": {
+    "atlas_bytes": 1879140,
+    "bytes": 5448,
+    "hidden": 32,
+    "model": "playground/_output/218_sine_field_timed/full/08_export_small/models/dragon_res1_seed1337.sine.x218",
+    "parity": {
+     "answer_from": "draw commands",
+     "boundary_cells": 20,
+     "cells": 27232,
+     "differing_cells": 0,
+     "differing_share": 0.0,
+     "max_abs": 6.0578841747371825e-06,
+     "mean_abs": 9.82257058800317e-07,
+     "tolerance": 0.001
+    },
+    "parity_views": [
+     0,
+     31
+    ],
+    "tau": -1.155680537223816,
+    "tool_gpu_against_cpu_max_abs": 5.48362732e-06
+   }
+  }
+ },
+ "rows": [
+  {
+   "file_ratio": 0.002899198569558415,
+   "ratio_median": 1.0025187140921732,
+   "ratio_upper": 1.0259081241051273,
+   "unit": "armadillo",
+   "whole_ratio_median": 0.9440690321820314,
+   "whole_ratio_upper": 1.0290781264332458,
+   "worst_seed": "1337"
+  },
+  {
+   "file_ratio": 0.002899198569558415,
+   "ratio_median": 0.975781037739664,
+   "ratio_upper": 0.9941863349638731,
+   "unit": "dragon_res1",
+   "whole_ratio_median": 0.9028982514416417,
+   "whole_ratio_upper": 0.9710839599668317,
+   "worst_seed": "1337"
+  }
+ ],
+ "shots": {
+  "armadillo_seed1337": {
+   "read_before_accepting": true,
+   "shots": [
+    {
+     "arm": "whole",
+     "covered_px": 154234,
+     "differing_px": 0,
+     "fallback": "0",
+     "file": "playground/_output/222_sine_field_small_file/quick/06_shots/shots/armadillo_seed1337_whole_v0.png",
+     "view": "0"
+    },
+    {
+     "arm": "field",
+     "covered_px": 154234,
+     "differing_px": 1606,
+     "fallback": "0",
+     "file": "playground/_output/222_sine_field_small_file/quick/06_shots/shots/armadillo_seed1337_field_v0.png",
+     "view": "0"
+    },
+    {
+     "arm": "sine",
+     "covered_px": 154234,
+     "differing_px": 125,
+     "fallback": "0",
+     "file": "playground/_output/222_sine_field_small_file/quick/06_shots/shots/armadillo_seed1337_sine_v0.png",
+     "view": "0"
+    },
+    {
+     "arm": "whole",
+     "covered_px": 10647,
+     "differing_px": 0,
+     "fallback": "0",
+     "file": "playground/_output/222_sine_field_small_file/quick/06_shots/shots/armadillo_seed1337_whole_v1.png",
+     "view": "11"
+    },
+    {
+     "arm": "field",
+     "covered_px": 10647,
+     "differing_px": 13,
+     "fallback": "0",
+     "file": "playground/_output/222_sine_field_small_file/quick/06_shots/shots/armadillo_seed1337_field_v1.png",
+     "view": "11"
+    },
+    {
+     "arm": "sine",
+     "covered_px": 10647,
+     "differing_px": 15,
+     "fallback": "0",
+     "file": "playground/_output/222_sine_field_small_file/quick/06_shots/shots/armadillo_seed1337_sine_v1.png",
+     "view": "11"
+    },
+    {
+     "arm": "whole",
+     "covered_px": 10647,
+     "differing_px": 0,
+     "fallback": "0",
+     "file": "playground/_output/222_sine_field_small_file/quick/06_shots/shots/armadillo_seed1337_whole_v2.png",
+     "view": "11"
+    },
+    {
+     "arm": "field",
+     "covered_px": 10647,
+     "differing_px": 13,
+     "fallback": "0",
+     "file": "playground/_output/222_sine_field_small_file/quick/06_shots/shots/armadillo_seed1337_field_v2.png",
+     "view": "11"
+    },
+    {
+     "arm": "sine",
+     "covered_px": 10647,
+     "differing_px": 15,
+     "fallback": "0",
+     "file": "playground/_output/222_sine_field_small_file/quick/06_shots/shots/armadillo_seed1337_sine_v2.png",
+     "view": "11"
+    }
+   ],
+   "views": [
+    0,
+    11
+   ]
+  },
+  "dragon_res1_seed1337": {
+   "read_before_accepting": true,
+   "shots": [
+    {
+     "arm": "whole",
+     "covered_px": 208141,
+     "differing_px": 0,
+     "fallback": "0",
+     "file": "playground/_output/222_sine_field_small_file/quick/06_shots/shots/dragon_res1_seed1337_whole_v0.png",
+     "view": "0"
+    },
+    {
+     "arm": "field",
+     "covered_px": 208141,
+     "differing_px": 132,
+     "fallback": "0",
+     "file": "playground/_output/222_sine_field_small_file/quick/06_shots/shots/dragon_res1_seed1337_field_v0.png",
+     "view": "0"
+    },
+    {
+     "arm": "sine",
+     "covered_px": 208141,
+     "differing_px": 197,
+     "fallback": "0",
+     "file": "playground/_output/222_sine_field_small_file/quick/06_shots/shots/dragon_res1_seed1337_sine_v0.png",
+     "view": "0"
+    },
+    {
+     "arm": "whole",
+     "covered_px": 10353,
+     "differing_px": 0,
+     "fallback": "0",
+     "file": "playground/_output/222_sine_field_small_file/quick/06_shots/shots/dragon_res1_seed1337_whole_v1.png",
+     "view": "11"
+    },
+    {
+     "arm": "field",
+     "covered_px": 10353,
+     "differing_px": 35,
+     "fallback": "0",
+     "file": "playground/_output/222_sine_field_small_file/quick/06_shots/shots/dragon_res1_seed1337_field_v1.png",
+     "view": "11"
+    },
+    {
+     "arm": "sine",
+     "covered_px": 10353,
+     "differing_px": 28,
+     "fallback": "0",
+     "file": "playground/_output/222_sine_field_small_file/quick/06_shots/shots/dragon_res1_seed1337_sine_v1.png",
+     "view": "11"
+    },
+    {
+     "arm": "whole",
+     "covered_px": 10353,
+     "differing_px": 0,
+     "fallback": "0",
+     "file": "playground/_output/222_sine_field_small_file/quick/06_shots/shots/dragon_res1_seed1337_whole_v2.png",
+     "view": "11"
+    },
+    {
+     "arm": "field",
+     "covered_px": 10353,
+     "differing_px": 35,
+     "fallback": "0",
+     "file": "playground/_output/222_sine_field_small_file/quick/06_shots/shots/dragon_res1_seed1337_field_v2.png",
+     "view": "11"
+    },
+    {
+     "arm": "sine",
+     "covered_px": 10353,
+     "differing_px": 28,
+     "fallback": "0",
+     "file": "playground/_output/222_sine_field_small_file/quick/06_shots/shots/dragon_res1_seed1337_sine_v2.png",
+     "view": "11"
+    }
+   ],
+   "views": [
+    0,
+    11
+   ]
+  }
+ },
+ "timing": {
+  "armadillo_seed1337": {
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "field_b",
+    "sine"
+   ],
+   "order_seed": 202622240,
+   "parts": {
+    "field": {
+     "bound_by": "gpu",
+     "decide_ns": 295.6055,
+     "frame_ns": 41087.6055,
+     "gpu_ns": 40792.0,
+     "share_bound": 0.9928054824221869,
+     "share_decide": 0.007194517577813095,
+     "submit_ns": 130.4685
+    },
+    "field_b": {
+     "bound_by": "gpu",
+     "decide_ns": 303.22299999999996,
+     "frame_ns": 41223.223,
+     "gpu_ns": 40920.0,
+     "share_bound": 0.9926443645612086,
+     "share_decide": 0.007355635438791382,
+     "submit_ns": 130.469
+    },
+    "sine": {
+     "bound_by": "gpu",
+     "decide_ns": 45.7031,
+     "frame_ns": 44029.7031,
+     "gpu_ns": 43984.0,
+     "share_bound": 0.9989619939090618,
+     "share_decide": 0.0010380060909381875,
+     "submit_ns": 91.40625
+    },
+    "whole": {
+     "bound_by": "gpu",
+     "decide_ns": 2.83203,
+     "frame_ns": 45842.83203,
+     "gpu_ns": 45840.0,
+     "share_bound": 0.9999382230574642,
+     "share_decide": 6.177694253589508e-05,
+     "submit_ns": 50.0
+    },
+    "whole_b": {
+     "bound_by": "gpu",
+     "decide_ns": 3.36914,
+     "frame_ns": 45835.36914,
+     "gpu_ns": 45832.0,
+     "share_bound": 0.9999264947558356,
+     "share_decide": 7.350524416437589e-05,
+     "submit_ns": 51.5625
+    }
+   },
+   "power": "ac",
+   "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "repeats": 3,
+   "rounds_ms": 997.8,
+   "samples": "playground/_output/222_sine_field_small_file/quick/05_timing/timing/armadillo_seed1337_samples.csv",
+   "score_pass": "vertex",
+   "stats": {
+    "field": {
+     "covered_px": 3464114.0,
+     "fallback_frames": 0.0,
+     "frames": 768.0,
+     "rescoring_rate": 0.109375,
+     "rescorings": 84.0,
+     "sampled_frames": 48.0,
+     "skipped_median": 0.36201234881946215,
+     "skipped_share": 0.3402915886193527,
+     "triangles_drawn": 10954664.0,
+     "wrong_px": 7390.0,
+     "wrong_px_share": 0.002133301617671936
+    },
+    "field_b": {
+     "covered_px": 3464114.0,
+     "fallback_frames": 0.0,
+     "frames": 768.0,
+     "rescoring_rate": 0.109375,
+     "rescorings": 84.0,
+     "sampled_frames": 48.0,
+     "skipped_median": 0.36201234881946215,
+     "skipped_share": 0.3402915886193527,
+     "triangles_drawn": 10954664.0,
+     "wrong_px": 7390.0,
+     "wrong_px_share": 0.002133301617671936
+    },
+    "sine": {
+     "covered_px": 3464114.0,
+     "fallback_frames": 0.0,
+     "frames": 768.0,
+     "rescoring_rate": 0.109375,
+     "rescorings": 84.0,
+     "sampled_frames": 48.0,
+     "skipped_median": 0.316687093864903,
+     "skipped_share": 0.3065602139845369,
+     "triangles_drawn": 11514784.0,
+     "wrong_px": 2067.0,
+     "wrong_px_share": 0.0005966893699225834
+    },
+    "whole": {
+     "covered_px": 3464114.0,
+     "fallback_frames": 0.0,
+     "frames": 768.0,
+     "rescoring_rate": 0.0,
+     "rescorings": 0.0,
+     "sampled_frames": 48.0,
+     "skipped_median": 0.0,
+     "skipped_share": 0.0,
+     "triangles_drawn": 16605312.0,
+     "wrong_px": 0.0,
+     "wrong_px_share": 0.0
+    },
+    "whole_b": {
+     "covered_px": 3464114.0,
+     "fallback_frames": 0.0,
+     "frames": 768.0,
+     "rescoring_rate": 0.0,
+     "rescorings": 0.0,
+     "sampled_frames": 48.0,
+     "skipped_median": 0.0,
+     "skipped_share": 0.0,
+     "triangles_drawn": 16605312.0,
+     "wrong_px": 0.0,
+     "wrong_px_share": 0.0
+    }
+   },
+   "stats_file": "playground/_output/222_sine_field_small_file/quick/05_timing/timing/armadillo_seed1337_stats.csv",
+   "triangles": 345944,
+   "units": 5406,
+   "views": 12,
+   "warmup": 2
+  },
+  "dragon_res1_seed1337": {
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "field_b",
+    "sine"
+   ],
+   "order_seed": 202622240,
+   "parts": {
+    "field": {
+     "bound_by": "gpu",
+     "decide_ns": 291.748,
+     "frame_ns": 96867.748,
+     "gpu_ns": 96576.0,
+     "share_bound": 0.9969881822792039,
+     "share_decide": 0.0030118177207959862,
+     "submit_ns": 166.406
+    },
+    "field_b": {
+     "bound_by": "gpu",
+     "decide_ns": 252.1485,
+     "frame_ns": 96940.1485,
+     "gpu_ns": 96688.0,
+     "share_bound": 0.997398925998138,
+     "share_decide": 0.0026010740018620874,
+     "submit_ns": 138.2815
+    },
+    "sine": {
+     "bound_by": "gpu",
+     "decide_ns": 46.0449,
+     "frame_ns": 95150.0449,
+     "gpu_ns": 95104.0,
+     "share_bound": 0.9995160811532103,
+     "share_decide": 0.0004839188467897402,
+     "submit_ns": 101.5625
+    },
+    "whole": {
+     "bound_by": "gpu",
+     "decide_ns": 3.125,
+     "frame_ns": 102355.125,
+     "gpu_ns": 102352.0,
+     "share_bound": 0.9999694690422194,
+     "share_decide": 3.053095778057034e-05,
+     "submit_ns": 60.9375
+    },
+    "whole_b": {
+     "bound_by": "gpu",
+     "decide_ns": 3.125,
+     "frame_ns": 102315.125,
+     "gpu_ns": 102312.0,
+     "share_bound": 0.9999694571061708,
+     "share_decide": 3.05428938292359e-05,
+     "submit_ns": 53.125
+    }
+   },
+   "power": "ac",
+   "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "repeats": 3,
+   "rounds_ms": 2043.2,
+   "samples": "playground/_output/222_sine_field_small_file/quick/05_timing/timing/dragon_res1_seed1337_samples.csv",
+   "score_pass": "vertex",
+   "stats": {
+    "field": {
+     "covered_px": 4040429.0,
+     "fallback_frames": 0.0,
+     "frames": 768.0,
+     "rescoring_rate": 0.10026041666666667,
+     "rescorings": 77.0,
+     "sampled_frames": 48.0,
+     "skipped_median": 0.24241979128175584,
+     "skipped_share": 0.2630513930997972,
+     "triangles_drawn": 30824992.0,
+     "wrong_px": 5445.0,
+     "wrong_px_share": 0.0013476291750207712
+    },
+    "field_b": {
+     "covered_px": 4040429.0,
+     "fallback_frames": 0.0,
+     "frames": 768.0,
+     "rescoring_rate": 0.10026041666666667,
+     "rescorings": 77.0,
+     "sampled_frames": 48.0,
+     "skipped_median": 0.24241979128175584,
+     "skipped_share": 0.2630513930997972,
+     "triangles_drawn": 30824992.0,
+     "wrong_px": 5445.0,
+     "wrong_px_share": 0.0013476291750207712
+    },
+    "sine": {
+     "covered_px": 4040429.0,
+     "fallback_frames": 0.0,
+     "frames": 768.0,
+     "rescoring_rate": 0.10026041666666667,
+     "rescorings": 77.0,
+     "sampled_frames": 48.0,
+     "skipped_median": 0.2586325213962594,
+     "skipped_share": 0.2632533636901251,
+     "triangles_drawn": 30816544.0,
+     "wrong_px": 3294.0,
+     "wrong_px_share": 0.0008152599637315741
+    },
+    "whole": {
+     "covered_px": 4040429.0,
+     "fallback_frames": 0.0,
+     "frames": 768.0,
+     "rescoring_rate": 0.0,
+     "rescorings": 0.0,
+     "sampled_frames": 48.0,
+     "skipped_median": 0.0,
+     "skipped_share": 0.0,
+     "triangles_drawn": 41827872.0,
+     "wrong_px": 0.0,
+     "wrong_px_share": 0.0
+    },
+    "whole_b": {
+     "covered_px": 4040429.0,
+     "fallback_frames": 0.0,
+     "frames": 768.0,
+     "rescoring_rate": 0.0,
+     "rescorings": 0.0,
+     "sampled_frames": 48.0,
+     "skipped_median": 0.0,
+     "skipped_share": 0.0,
+     "triangles_drawn": 41827872.0,
+     "wrong_px": 0.0,
+     "wrong_px_share": 0.0
+    }
+   },
+   "stats_file": "playground/_output/222_sine_field_small_file/quick/05_timing/timing/dragon_res1_seed1337_stats.csv",
+   "triangles": 871414,
+   "units": 13616,
+   "views": 12,
+   "warmup": 2
+  }
+ }
+}

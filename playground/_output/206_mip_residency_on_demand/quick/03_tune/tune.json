@@ -1,0 +1,100 @@
+{
+ "chosen": {
+  "T100k": {
+   "coarse": {
+    "theta_deg": 20.0,
+    "d_fraction": 0.1,
+    "rule_met": false,
+    "run_fraction": 0.45495495495495497,
+    "cost_plan_every_view": 2.0481479971876215,
+    "cost_plan_when_needed": 1.825030661990606,
+    "upload_ratio": 1.8972042798396311,
+    "stall_ratio": 1.970840883162204
+   },
+   "slow": {
+    "theta_deg": 1.0,
+    "d_fraction": 0.005,
+    "rule_met": false,
+    "run_fraction": 0.7312238133950347,
+    "cost_plan_every_view": 2.2003319398175023,
+    "cost_plan_when_needed": 2.169194617438723,
+    "upload_ratio": 5.190751726479792,
+    "stall_ratio": 6.220536735591729
+   }
+  }
+ },
+ "tables": {
+  "T100k": {
+   "coarse": [
+    {
+     "theta_deg": 0.0,
+     "d_fraction": 0.0,
+     "reference": true,
+     "run_fraction": 1.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 2.3483885104839346,
+     "cost_plan_when_needed": 2.3483885104839346,
+     "upload_ratio": 2.0229004192399587,
+     "stall_ratio": 2.0499127575330514,
+     "feasible": false
+    },
+    {
+     "theta_deg": 20.0,
+     "d_fraction": 0.1,
+     "reference": false,
+     "run_fraction": 0.45495495495495497,
+     "plan_needed_fraction": 0.8758758758758759,
+     "plan_changed_fraction": 0.14814814814814814,
+     "cost_plan_every_view": 2.0481479971876215,
+     "cost_plan_when_needed": 1.825030661990606,
+     "upload_ratio": 1.8972042798396311,
+     "stall_ratio": 1.970840883162204,
+     "feasible": false
+    }
+   ],
+   "slow": [
+    {
+     "theta_deg": 0.0,
+     "d_fraction": 0.0,
+     "reference": true,
+     "run_fraction": 1.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 2.3483885104839346,
+     "cost_plan_when_needed": 2.3483885104839346,
+     "upload_ratio": 5.1954873507199,
+     "stall_ratio": 6.224197096348438,
+     "feasible": false
+    },
+    {
+     "theta_deg": 1.0,
+     "d_fraction": 0.005,
+     "reference": false,
+     "run_fraction": 0.7312238133950347,
+     "plan_needed_fraction": 0.9826777562378838,
+     "plan_changed_fraction": 0.021449565380526545,
+     "cost_plan_every_view": 2.2003319398175023,
+     "cost_plan_when_needed": 2.169194617438723,
+     "upload_ratio": 5.190751726479792,
+     "stall_ratio": 6.220536735591729,
+     "feasible": false
+    }
+   ]
+  }
+ },
+ "motion": {
+  "T100k": {
+   "coarse": {
+    "median_turn_deg": 6.55862204937795,
+    "median_move_pct": 4.950913404597715
+   },
+   "slow": {
+    "median_turn_deg": 0.8189217096199386,
+    "median_move_pct": 0.6188641755747144
+   }
+  }
+ },
+ "P": 4,
+ "rule": "per tier and per path kind, over that kind's grid on the tuning views: among the settings whose upload-byte ratio and stall-byte ratio to feedback are both below 1, the lowest cost_plan_every_view ratio (the decision-cost rule of the first version, kept unchanged); if none, the lowest stall-byte ratio (flagged rule_met false). Upload bytes = charged bytes (stall plus prefetch), as in idea 195. The verdict uses cost_plan_when_needed (my addition), but the setting is chosen by the unchanged rule."
+}

@@ -1,0 +1,182 @@
+{
+  "idea": "213_batched_cache_mixed_scenes",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "Owner's choice 2026-11-27 (multiple choice: 'Your variant rule'), fixed before the full run. Mixed scenes S160_mixed and S640_mixed (nine meshes). For every scene size: the MEAN frame time of arm shared_batch against each baseline, per camera path, median over the 27 paths and the 95 % bootstrap upper end, worst of the 3 model seeds: against shared (the fixed shared arm) below 1.015 (faster or equal, decision 322), against live (the faster live arm per size on pooled mean frame time) and tables_168 (winner 168's stored tables) below 1. Worst path: for every path and seed, the ratio against live; the largest per seed; the worst seed's largest below 1. The A/A control (draw_all_b against draw_all, on the mean and on the median) within 1.5 %, else INCOMPLETE. INCOMPLETE too unless batch parity has 0 hash differences on every scene, the tool's plans equal the corrected replay on 0 frames, and exactly 27 paths and all seeds per scene exist. The block GATE_MEAN in scripts/run_flow.py holds the criteria.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {},
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "quick run: wiring only (one size, two paths, one seed): never a verdict",
+  "finished_utc": "2026-11-27T07:37:59+00:00",
+  "provenance": {
+    "flow_sha256": "422f824c2861431a7f7dfd1c02d6e2dfd3ce7f628fc0b1306e92f47dcf98c785",
+    "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "e2e2c6c4d83ea42b175d524a5de9fe5af2ce5eafd012f114c9e115cb8b347474",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "gpu_train.py",
+      "import_scan.py",
+      "pipeline.py",
+      "power_guard.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "3dd9c24688ee1cab8d9d2a75c2dd54204690af30",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x213/bin/nosp_x213_many_copies.exe",
+        "sha256": "05bc15be6df10464556dec6264877418eaa35d1fb6e0c7b0a630d2f713952387",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x213/bin/nosp_x213_many_copies.exe",
+        "sha256": "05bc15be6df10464556dec6264877418eaa35d1fb6e0c7b0a630d2f713952387",
+        "stage": "parity"
+      },
+      {
+        "path": "build-variants/x213/bin/nosp_x213_many_copies.exe",
+        "sha256": "05bc15be6df10464556dec6264877418eaa35d1fb6e0c7b0a630d2f713952387",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "f9e03123ca88c0770cfc963f5b61afde154675ba7e1c24586097c3c1d052e61f",
+        "resume_sha256": "d3560cefd2565346d759749fa13e8dceb62500100161ac7c9021719330d9f020",
+        "finished_utc": "2026-11-27T07:36:47+00:00"
+      },
+      {
+        "name": "scenes",
+        "status": "ran",
+        "code_sha256": "f9e03123ca88c0770cfc963f5b61afde154675ba7e1c24586097c3c1d052e61f",
+        "resume_sha256": "d3560cefd2565346d759749fa13e8dceb62500100161ac7c9021719330d9f020",
+        "finished_utc": "2026-11-27T07:36:49+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "f9e03123ca88c0770cfc963f5b61afde154675ba7e1c24586097c3c1d052e61f",
+        "resume_sha256": "d3560cefd2565346d759749fa13e8dceb62500100161ac7c9021719330d9f020",
+        "finished_utc": "2026-11-27T07:36:49+00:00"
+      },
+      {
+        "name": "parity",
+        "status": "ran",
+        "code_sha256": "f9e03123ca88c0770cfc963f5b61afde154675ba7e1c24586097c3c1d052e61f",
+        "resume_sha256": "d3560cefd2565346d759749fa13e8dceb62500100161ac7c9021719330d9f020",
+        "finished_utc": "2026-11-27T07:37:08+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "f9e03123ca88c0770cfc963f5b61afde154675ba7e1c24586097c3c1d052e61f",
+        "resume_sha256": "d3560cefd2565346d759749fa13e8dceb62500100161ac7c9021719330d9f020",
+        "finished_utc": "2026-11-27T07:37:50+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "f9e03123ca88c0770cfc963f5b61afde154675ba7e1c24586097c3c1d052e61f",
+        "resume_sha256": "d3560cefd2565346d759749fa13e8dceb62500100161ac7c9021719330d9f020",
+        "finished_utc": "2026-11-27T07:37:50+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "f9e03123ca88c0770cfc963f5b61afde154675ba7e1c24586097c3c1d052e61f",
+        "resume_sha256": "d3560cefd2565346d759749fa13e8dceb62500100161ac7c9021719330d9f020",
+        "finished_utc": "2026-11-27T07:37:50+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "scene size",
+      "criteria": [
+        {
+          "metric": "vs_shared_med",
+          "op": "<",
+          "threshold": 1.015
+        },
+        {
+          "metric": "vs_shared_hi",
+          "op": "<",
+          "threshold": 1.015
+        },
+        {
+          "metric": "vs_live_med",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "vs_live_hi",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "vs_tables_168_med",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "vs_tables_168_hi",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "worst_path_vs_live",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "For every scene size",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 2,
+      "baseline": "shared (idea 209's cache with one dispatch per answer), live (the scene's live culling: the faster of the per-object frustum test and the frustum test plus the depth pyramid, per scene size) and winner 168's stored tables; the same run and the same camera paths",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 27,
+      "min_seeds_full": 3,
+      "notes": "PROPOSED, not yet confirmed by the owner. A size passes when shared_batch's MEAN frame time over each baseline has a median over paths and a 95 % bootstrap upper end below the baseline's limit (shared: 1.015, faster or equal; live and tables_168: 1), worst of the 3 model seeds; and the worst path against live (per seed, the largest of the paths) is below 1. The A/A control (draw_all_b against draw_all, mean and median) gates the run (INCOMPLETE). Holes, wins, the median-frame ratios and the 99th percentile are reported, never a criterion.",
+      "describe": "every scene size: vs_shared_med < 1.015 and vs_shared_hi < 1.015 and vs_live_med < 1 and vs_live_hi < 1 and vs_tables_168_med < 1 and vs_tables_168_hi < 1 and worst_path_vs_live < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 1
+    },
+    "predictions": []
+  }
+}

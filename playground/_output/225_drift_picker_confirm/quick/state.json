@@ -1,0 +1,274 @@
+{
+  "fingerprint": "345952862bcd695a",
+  "config_fingerprint": "f47a45e1d4678cfe",
+  "stages": {
+    "source": {
+      "outputs": {
+        "pins_checked": 38,
+        "seeds_checked": {
+          "draw A": [
+            20262501,
+            20262502,
+            20262503,
+            20262504,
+            20262505,
+            20262506
+          ],
+          "draw B": [
+            20262511,
+            20262512,
+            20262513,
+            20262514,
+            20262515,
+            20262516
+          ],
+          "draw C": [
+            20262521,
+            20262522,
+            20262523,
+            20262524,
+            20262525,
+            20262526
+          ],
+          "quick": [
+            20262531
+          ]
+        },
+        "net": {
+          "margin": 0.1,
+          "gap": 32,
+          "retries": 3
+        },
+        "idea224_count_read": {
+          "picked": {
+            "margin": 0.1,
+            "gap": 32,
+            "retries": 3
+          },
+          "go": true,
+          "file": "playground/_output/224_drift_picker_guarded/full/04_count/count.json"
+        },
+        "turbo_checked": null,
+        "arms": [
+          "baseline",
+          "baseline_twin",
+          "growth",
+          "picker_s1337",
+          "picker_s2024",
+          "picker_s7",
+          "nonet_s1337",
+          "nonet_s2024",
+          "nonet_s7",
+          "perfect"
+        ],
+        "seconds_source": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "4ee4ffd578a0c185d3c39cbf7f81bd7c5177fb2dc9550afbba0504a6a9ca057e",
+      "resume_sha256": "10f28e356bc28387cd5f9afc7a3b657dd2c87970137b62261c07804bc630f4a5",
+      "finished_utc": "2026-11-28T23:10:04+00:00",
+      "binaries": []
+    },
+    "meshes": {
+      "outputs": {
+        "draws": {
+          "Q": {
+            "held": [
+              "Q1_T100k_1",
+              "Q1_T100k_3"
+            ],
+            "held_info": {
+              "Q1_T100k_1": {
+                "tree": "02_meshes/tree/Q1_T100k_1/tree.bin",
+                "groups": "02_meshes/prepare/Q_batch1/Q1_T100k_1/groups.csv",
+                "triangles": 81635,
+                "members": [
+                  "thin_de99909c8ede482dbd0e081936c97247",
+                  "thin_5c833c5c09034a46b928f6fbef3f9999",
+                  "interior_64566aa3646e4b5e87ec45e7e2775def",
+                  "lowpoly_da4100e56b114cc6bacb5d4c4b85f188",
+                  "architecture_845816d6493147fab7a884d74c22c69b",
+                  "lowpoly_9668b2004b8847b28232eab6d1f22068",
+                  "architecture_e5b1cdbc006f45928ed3b3d4b4043304",
+                  "architecture_31ef4e67a388429398846816a0556d7e"
+                ]
+              },
+              "Q1_T100k_3": {
+                "tree": "02_meshes/tree/Q1_T100k_3/tree.bin",
+                "groups": "02_meshes/prepare/Q_batch1/Q1_T100k_3/groups.csv",
+                "triangles": 122506,
+                "members": [
+                  "organic_1cbaa543782c4a23ba09c5535653065d",
+                  "thin_de99909c8ede482dbd0e081936c97247",
+                  "interior_c58a848ec15f4179a6258bac5a922ed1",
+                  "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+                  "thin_5c833c5c09034a46b928f6fbef3f9999"
+                ]
+              }
+            },
+            "seeds": [
+              20262531
+            ],
+            "path_ids": [
+              228,
+              229
+            ]
+          }
+        },
+        "seconds_meshes": 8.8
+      },
+      "seconds": 8.8,
+      "metrics": {},
+      "code_sha256": "4ee4ffd578a0c185d3c39cbf7f81bd7c5177fb2dc9550afbba0504a6a9ca057e",
+      "resume_sha256": "10f28e356bc28387cd5f9afc7a3b657dd2c87970137b62261c07804bc630f4a5",
+      "finished_utc": "2026-11-28T23:10:13+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+          "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+          "stage": "meshes"
+        }
+      ]
+    },
+    "motion": {
+      "outputs": {
+        "motions": {
+          "Q": {
+            "Q1_T100k_1": {
+              "file": "03_motion/Q/Q1_T100k_1/held.bin",
+              "paths": 2,
+              "first_id": 228,
+              "frames": 64
+            },
+            "Q1_T100k_3": {
+              "file": "03_motion/Q/Q1_T100k_3/held.bin",
+              "paths": 2,
+              "first_id": 228,
+              "frames": 64
+            }
+          }
+        },
+        "motion_bytes": 9934872.0,
+        "seconds_motion": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "4ee4ffd578a0c185d3c39cbf7f81bd7c5177fb2dc9550afbba0504a6a9ca057e",
+      "resume_sha256": "10f28e356bc28387cd5f9afc7a3b657dd2c87970137b62261c07804bc630f4a5",
+      "finished_utc": "2026-11-28T23:10:13+00:00",
+      "binaries": []
+    },
+    "inference": {
+      "outputs": {
+        "inference": "04_inference/inference.json",
+        "seconds_inference": 0.4
+      },
+      "seconds": 0.4,
+      "metrics": {},
+      "code_sha256": "4ee4ffd578a0c185d3c39cbf7f81bd7c5177fb2dc9550afbba0504a6a9ca057e",
+      "resume_sha256": "10f28e356bc28387cd5f9afc7a3b657dd2c87970137b62261c07804bc630f4a5",
+      "finished_utc": "2026-11-28T23:10:14+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x224/bin/nosp_x224_drift_picker.exe",
+          "sha256": "961a4fd0c0df7acd91d0bd6b3bb431be64ceb1c23ba7898f83936b05b81b7bf1",
+          "stage": "inference"
+        }
+      ]
+    },
+    "timing": {
+      "outputs": {
+        "timed": {
+          "Q": {
+            "Q1_T100k_1": {
+              "timing": "05_timing/Q/Q1_T100k_1/run_timing.csv",
+              "update": "05_timing/Q/Q1_T100k_1/run_update.csv",
+              "profile": "05_timing/Q/Q1_T100k_1/run_profile.csv",
+              "fallback": "05_timing/Q/Q1_T100k_1/run_fallback.csv",
+              "totals": "05_timing/Q/Q1_T100k_1/run_totals.csv"
+            },
+            "Q1_T100k_3": {
+              "timing": "05_timing/Q/Q1_T100k_3/run_timing.csv",
+              "update": "05_timing/Q/Q1_T100k_3/run_update.csv",
+              "profile": "05_timing/Q/Q1_T100k_3/run_profile.csv",
+              "fallback": "05_timing/Q/Q1_T100k_3/run_fallback.csv",
+              "totals": "05_timing/Q/Q1_T100k_3/run_totals.csv"
+            }
+          }
+        },
+        "timed_arms": [
+          "baseline",
+          "baseline_twin",
+          "growth",
+          "picker_s1337",
+          "picker_s2024",
+          "picker_s7",
+          "nonet_s1337",
+          "nonet_s2024",
+          "nonet_s7",
+          "perfect"
+        ],
+        "pickers": [
+          "picker_s1337",
+          "picker_s2024",
+          "picker_s7"
+        ],
+        "nonet_arms": [
+          "nonet_s1337",
+          "nonet_s2024",
+          "nonet_s7"
+        ],
+        "power": {
+          "before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          }
+        },
+        "rows_complete": true,
+        "seconds_timing": 3.5
+      },
+      "seconds": 3.5,
+      "metrics": {},
+      "code_sha256": "4ee4ffd578a0c185d3c39cbf7f81bd7c5177fb2dc9550afbba0504a6a9ca057e",
+      "resume_sha256": "10f28e356bc28387cd5f9afc7a3b657dd2c87970137b62261c07804bc630f4a5",
+      "finished_utc": "2026-11-28T23:10:17+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x224/bin/nosp_x224_drift_picker.exe",
+          "sha256": "961a4fd0c0df7acd91d0bd6b3bb431be64ceb1c23ba7898f83936b05b81b7bf1",
+          "stage": "timing"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "scores": "06_score/scores.json",
+        "stats": "stats.json",
+        "seconds_score": 5.0
+      },
+      "seconds": 5.0,
+      "metrics": {
+        "drawQ_time_vs_growth_med": 1.00782626,
+        "drawQ_time_vs_growth_hi": 1.225064476,
+        "drawQ_time_vs_engine_med": 0.703306775,
+        "drawQ_tree_vs_growth_med_pct": -7.494466456,
+        "drawQ_tree_vs_growth_max_mesh_pct": -5.158171573,
+        "drawQ_aa_ratio": 0.998638008,
+        "drawQ_aa_half_width": 0.007641121
+      },
+      "code_sha256": "4ee4ffd578a0c185d3c39cbf7f81bd7c5177fb2dc9550afbba0504a6a9ca057e",
+      "resume_sha256": "10f28e356bc28387cd5f9afc7a3b657dd2c87970137b62261c07804bc630f4a5",
+      "finished_utc": "2026-11-28T23:10:22+00:00",
+      "binaries": []
+    }
+  }
+}

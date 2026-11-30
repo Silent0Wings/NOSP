@@ -1,0 +1,44 @@
+{
+ "runs": [
+  {
+   "size": "S160",
+   "path": "fast_7_o5090",
+   "seed": 7,
+   "csv": "07_timing/S160_single/fast_7_o5090_seed7.csv"
+  },
+  {
+   "size": "S160",
+   "path": "fast_7_o5090",
+   "seed": 1337,
+   "csv": "07_timing/S160_single/fast_7_o5090_seed1337.csv"
+  },
+  {
+   "size": "S160",
+   "path": "fast_7_o5090",
+   "seed": 2024,
+   "csv": "07_timing/S160_single/fast_7_o5090_seed2024.csv"
+  },
+  {
+   "size": "S160",
+   "path": "fast_7_o6090",
+   "seed": 7,
+   "csv": "07_timing/S160_single/fast_7_o6090_seed7.csv"
+  },
+  {
+   "size": "S160",
+   "path": "fast_7_o6090",
+   "seed": 1337,
+   "csv": "07_timing/S160_single/fast_7_o6090_seed1337.csv"
+  },
+  {
+   "size": "S160",
+   "path": "fast_7_o6090",
+   "seed": 2024,
+   "csv": "07_timing/S160_single/fast_7_o6090_seed2024.csv"
+  }
+ ],
+ "pins_checked": 12,
+ "sizes": [
+  "S160"
+ ]
+}

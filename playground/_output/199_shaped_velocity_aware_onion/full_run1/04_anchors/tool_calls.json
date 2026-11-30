@@ -1,0 +1,191 @@
+[
+  {
+    "stage": "anchors",
+    "mesh": "T100k_1",
+    "mode": "infer seed 1337",
+    "rows": 26759,
+    "seconds": 3.67
+  },
+  {
+    "stage": "anchors",
+    "mesh": "T100k_1",
+    "mode": "infer seed 2024",
+    "rows": 26759,
+    "seconds": 2.9
+  },
+  {
+    "stage": "anchors",
+    "mesh": "T100k_1",
+    "mode": "infer seed 7",
+    "rows": 26759,
+    "seconds": 2.75
+  },
+  {
+    "stage": "anchors",
+    "mesh": "T100k_2",
+    "mode": "infer seed 1337",
+    "rows": 26776,
+    "seconds": 4.01
+  },
+  {
+    "stage": "anchors",
+    "mesh": "T100k_2",
+    "mode": "infer seed 2024",
+    "rows": 26776,
+    "seconds": 3.08
+  },
+  {
+    "stage": "anchors",
+    "mesh": "T100k_2",
+    "mode": "infer seed 7",
+    "rows": 26776,
+    "seconds": 3.02
+  },
+  {
+    "stage": "anchors",
+    "mesh": "T100k_3",
+    "mode": "infer seed 1337",
+    "rows": 26780,
+    "seconds": 3.77
+  },
+  {
+    "stage": "anchors",
+    "mesh": "T100k_3",
+    "mode": "infer seed 2024",
+    "rows": 26780,
+    "seconds": 2.71
+  },
+  {
+    "stage": "anchors",
+    "mesh": "T100k_3",
+    "mode": "infer seed 7",
+    "rows": 26780,
+    "seconds": 2.6
+  },
+  {
+    "stage": "anchors",
+    "mesh": "T250k_1",
+    "mode": "infer seed 1337",
+    "rows": 26765,
+    "seconds": 4.51
+  },
+  {
+    "stage": "anchors",
+    "mesh": "T250k_1",
+    "mode": "infer seed 2024",
+    "rows": 26765,
+    "seconds": 4.34
+  },
+  {
+    "stage": "anchors",
+    "mesh": "T250k_1",
+    "mode": "infer seed 7",
+    "rows": 26765,
+    "seconds": 4.26
+  },
+  {
+    "stage": "anchors",
+    "mesh": "T250k_2",
+    "mode": "infer seed 1337",
+    "rows": 26767,
+    "seconds": 4.43
+  },
+  {
+    "stage": "anchors",
+    "mesh": "T250k_2",
+    "mode": "infer seed 2024",
+    "rows": 26767,
+    "seconds": 3.68
+  },
+  {
+    "stage": "anchors",
+    "mesh": "T250k_2",
+    "mode": "infer seed 7",
+    "rows": 26767,
+    "seconds": 4.07
+  },
+  {
+    "stage": "anchors",
+    "mesh": "T250k_3",
+    "mode": "infer seed 1337",
+    "rows": 26771,
+    "seconds": 4.19
+  },
+  {
+    "stage": "anchors",
+    "mesh": "T250k_3",
+    "mode": "infer seed 2024",
+    "rows": 26771,
+    "seconds": 4.06
+  },
+  {
+    "stage": "anchors",
+    "mesh": "T250k_3",
+    "mode": "infer seed 7",
+    "rows": 26771,
+    "seconds": 3.97
+  },
+  {
+    "stage": "anchors",
+    "mesh": "T500k_1",
+    "mode": "infer seed 1337",
+    "rows": 26774,
+    "seconds": 5.0
+  },
+  {
+    "stage": "anchors",
+    "mesh": "T500k_1",
+    "mode": "infer seed 2024",
+    "rows": 26774,
+    "seconds": 4.75
+  },
+  {
+    "stage": "anchors",
+    "mesh": "T500k_1",
+    "mode": "infer seed 7",
+    "rows": 26774,
+    "seconds": 4.75
+  },
+  {
+    "stage": "anchors",
+    "mesh": "T500k_2",
+    "mode": "infer seed 1337",
+    "rows": 26762,
+    "seconds": 4.87
+  },
+  {
+    "stage": "anchors",
+    "mesh": "T500k_2",
+    "mode": "infer seed 2024",
+    "rows": 26762,
+    "seconds": 5.3
+  },
+  {
+    "stage": "anchors",
+    "mesh": "T500k_2",
+    "mode": "infer seed 7",
+    "rows": 26762,
+    "seconds": 5.01
+  },
+  {
+    "stage": "anchors",
+    "mesh": "T500k_3",
+    "mode": "infer seed 1337",
+    "rows": 26770,
+    "seconds": 4.82
+  },
+  {
+    "stage": "anchors",
+    "mesh": "T500k_3",
+    "mode": "infer seed 2024",
+    "rows": 26770,
+    "seconds": 4.67
+  },
+  {
+    "stage": "anchors",
+    "mesh": "T500k_3",
+    "mode": "infer seed 7",
+    "rows": 26770,
+    "seconds": 4.73
+  }
+]

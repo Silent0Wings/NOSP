@@ -1,0 +1,72 @@
+{
+ "cpu": {
+  "picker_s1337": {
+   "inputs": 0.739,
+   "p50": 0.48124999999999996,
+   "p95": 0.6890625,
+   "p99": 0.721875
+  },
+  "picker_s2024": {
+   "inputs": 0.75075,
+   "p50": 0.471875,
+   "p95": 0.70625,
+   "p99": 0.7265625
+  },
+  "picker_s7": {
+   "inputs": 0.7555000000000001,
+   "p50": 0.4765625,
+   "p95": 0.6812499999999999,
+   "p99": 0.7171875
+  },
+  "other_mlp": {
+   "inputs": 0.73875,
+   "p50": 0.1890625,
+   "p95": 0.1953125,
+   "p99": 0.325
+  },
+  "other_rf": {
+   "inputs": 0.723625,
+   "p50": 0.50625,
+   "p95": 0.5218750000000001,
+   "p99": 0.6312500000000001
+  },
+  "idea217_rf_ratio_t2_d4": {
+   "inputs": 0.7133750000000001,
+   "p50": 0.503125,
+   "p95": 0.525,
+   "p99": 0.6031249999999999
+  }
+ },
+ "gpu_quoted": {
+  "rf": {
+   "calls": 500,
+   "batch1_p50_us": 1051.6000002098735,
+   "batch1_p95_us": 1153.650000469497,
+   "batch1_p99_us": 1274.7620000664028,
+   "batched_frames": 4096,
+   "batched_us_per_frame": 1.5423828125804562,
+   "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  },
+  "gbt": {
+   "calls": 500,
+   "batch1_p50_us": 811.400001111906,
+   "batch1_p95_us": 891.2050004255433,
+   "batch1_p99_us": 972.1780005747859,
+   "batched_frames": 4096,
+   "batched_us_per_frame": 3.7117309572565205,
+   "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  },
+  "mlp": {
+   "calls": 500,
+   "batch1_p50_us": 266.84999920689734,
+   "batch1_p95_us": 296.02000013255747,
+   "batch1_p99_us": 340.2390012524846,
+   "batched_frames": 4096,
+   "batched_us_per_frame": 0.33331298832095513,
+   "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  }
+ },
+ "gpu_source": "playground/_output/217_drift_node_picker/full/10_inference/inference.json",
+ "power_changed": false,
+ "cpu_note": "inputs: area terms, the 12 inputs and the end-of-frame bookkeeping per frame; model: blocks of 32 frames, per frame. A 6-tree vote is three seed models in one forest."
+}

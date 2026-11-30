@@ -1,0 +1,202 @@
+{
+  "idea": "202_convolutional_splat_cutoff",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "Idea 202 validity gate (measurement only). Validity: for every evaluator run (one per arm and margin), the pins match, the run finished with every test view scored (309 on the full run), and its no-cutoff (b0_frustum) and oracle key sums equal idea 185's record. The curve (removal, shares at 40, 35 and 30 dB, worst and mean PSNR) and the matched-quality read are reported in the detail and the key metrics and never decide the verdict.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "breakdown_feature_build_mean_us": 11.875,
+    "breakdown_network_cpu_batch1_mean_us": 34.22500000000001,
+    "breakdown_network_gpu_batch1_mean_us": 644.125,
+    "removal_pct_network_conv_m00": 27.545394398294498,
+    "share_40db_network_conv_m00": 1.0,
+    "share_35db_network_conv_m00": 1.0,
+    "share_30db_network_conv_m00": 1.0,
+    "removal_pct_network_conv_m01": 55.139797593668064,
+    "share_40db_network_conv_m01": 0.0,
+    "share_35db_network_conv_m01": 0.0,
+    "share_30db_network_conv_m01": 0.0,
+    "removal_pct_network_conv_own": 37.058001911343084,
+    "share_40db_network_conv_own": 0.25,
+    "share_35db_network_conv_own": 0.5,
+    "share_30db_network_conv_own": 0.75,
+    "removal_pct_network_conv_d00": 68.94312529098974,
+    "share_40db_network_conv_d00": 0.0,
+    "share_35db_network_conv_d00": 0.0,
+    "share_30db_network_conv_d00": 0.0,
+    "removal_pct_grid_oracle_m00": 35.37209929182288,
+    "share_40db_grid_oracle_m00": 1.0,
+    "share_35db_grid_oracle_m00": 1.0,
+    "share_30db_grid_oracle_m00": 1.0,
+    "removal_pct_pose_table_m00": 0.0,
+    "share_40db_pose_table_m00": 1.0,
+    "share_35db_pose_table_m00": 1.0,
+    "share_30db_pose_table_m00": 1.0,
+    "removal_pct_pose_table_m01": 0.0,
+    "share_40db_pose_table_m01": 1.0,
+    "share_35db_pose_table_m01": 1.0,
+    "share_30db_pose_table_m01": 1.0,
+    "removal_pct_pose_table_d00": 0.0,
+    "share_40db_pose_table_d00": 1.0,
+    "share_35db_pose_table_d00": 1.0,
+    "share_30db_pose_table_d00": 1.0,
+    "matched_q40_99_pose_table_removal_pct": 0.0,
+    "matched_q40_99_grid_oracle_removal_pct": 35.37209929182288,
+    "matched_q40_99_oracle_removal_pct": 27.545394398294498,
+    "matched_q35_95_pose_table_removal_pct": 0.0,
+    "matched_q35_95_grid_oracle_removal_pct": 35.37209929182288,
+    "matched_q35_95_oracle_removal_pct": 27.545394398294498,
+    "matched_q30_90_pose_table_removal_pct": 0.0,
+    "matched_q30_90_grid_oracle_removal_pct": 35.37209929182288,
+    "matched_q30_90_oracle_removal_pct": 27.545394398294498,
+    "matched_q30_75_network_conv_removal_pct": 37.058001911343084,
+    "matched_q30_75_pose_table_removal_pct": 0.0,
+    "matched_q30_75_grid_oracle_removal_pct": 35.37209929182288,
+    "matched_q30_75_oracle_removal_pct": 27.545394398294498,
+    "matched_q25_90_network_conv_removal_pct": 37.058001911343084,
+    "matched_q25_90_pose_table_removal_pct": 0.0,
+    "matched_q25_90_grid_oracle_removal_pct": 35.37209929182288,
+    "matched_q25_90_oracle_removal_pct": 27.545394398294498
+  },
+  "mode": "quick",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\quick\\01_dataset\\splat_dataset.csv",
+  "report": null,
+  "detail": "quick run: two multipliers and two arms on the quick dataset, wiring only, never a verdict",
+  "finished_utc": "2026-11-27T13:52:25+00:00",
+  "provenance": {
+    "flow_sha256": "ba5c2b907ef50a635aa62af9cec3bd7324c6eac3072867ad11ae1c38a686cdcd",
+    "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "7f443fbdaf306e8af5db6e01f2ec6ac1c4eb51fe908269a9314521f46ddd36bb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "gpu_train.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "4ffae0d0b8f2e21bf3849299492d38a395b9e316",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build/bin/nosp_splat_datagen.exe",
+        "sha256": "b0ca22ceace2a939952b1ee284e8df15b8de8611b0af13127f634af660be6522",
+        "stage": "eval"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "cf7bfc3daf38c8710b7b8873c518f9bfb8b796527ed2a750bfd5b94a7b15386f",
+        "resume_sha256": "d2218a5ba236e5fb78c99971c510bd27e2fdcdf12a9cc6f2bd8a61afd4a444bb",
+        "finished_utc": "2026-11-27T13:52:14+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "cf7bfc3daf38c8710b7b8873c518f9bfb8b796527ed2a750bfd5b94a7b15386f",
+        "resume_sha256": "d2218a5ba236e5fb78c99971c510bd27e2fdcdf12a9cc6f2bd8a61afd4a444bb",
+        "finished_utc": "2026-11-27T13:52:16+00:00"
+      },
+      {
+        "name": "export",
+        "status": "ran",
+        "code_sha256": "cf7bfc3daf38c8710b7b8873c518f9bfb8b796527ed2a750bfd5b94a7b15386f",
+        "resume_sha256": "d2218a5ba236e5fb78c99971c510bd27e2fdcdf12a9cc6f2bd8a61afd4a444bb",
+        "finished_utc": "2026-11-27T13:52:17+00:00"
+      },
+      {
+        "name": "eval",
+        "status": "ran",
+        "code_sha256": "cf7bfc3daf38c8710b7b8873c518f9bfb8b796527ed2a750bfd5b94a7b15386f",
+        "resume_sha256": "d2218a5ba236e5fb78c99971c510bd27e2fdcdf12a9cc6f2bd8a61afd4a444bb",
+        "finished_utc": "2026-11-27T13:52:18+00:00"
+      },
+      {
+        "name": "breakdown",
+        "status": "ran",
+        "code_sha256": "cf7bfc3daf38c8710b7b8873c518f9bfb8b796527ed2a750bfd5b94a7b15386f",
+        "resume_sha256": "d2218a5ba236e5fb78c99971c510bd27e2fdcdf12a9cc6f2bd8a61afd4a444bb",
+        "finished_utc": "2026-11-27T13:52:18+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "cf7bfc3daf38c8710b7b8873c518f9bfb8b796527ed2a750bfd5b94a7b15386f",
+        "resume_sha256": "d2218a5ba236e5fb78c99971c510bd27e2fdcdf12a9cc6f2bd8a61afd4a444bb",
+        "finished_utc": "2026-11-27T13:52:18+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "evaluator run",
+      "criteria": [
+        {
+          "metric": "pins_match",
+          "op": "==",
+          "threshold": 1
+        },
+        {
+          "metric": "finished_all_views",
+          "op": "==",
+          "threshold": 1
+        },
+        {
+          "metric": "b0_equal_185",
+          "op": "==",
+          "threshold": 1
+        },
+        {
+          "metric": "oracle_equal_185",
+          "op": "==",
+          "threshold": 1
+        }
+      ],
+      "quantifier_phrase": "for every evaluator run",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 1,
+      "baseline": "idea 185's recorded no-cutoff (b0_frustum) and oracle key sums; no method is compared here",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "validity of the measurement only; the curve is reported, never gated",
+      "describe": "every evaluator run: pins_match == 1 and finished_all_views == 1 and b0_equal_185 == 1 and oracle_equal_185 == 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 1
+    },
+    "predictions": []
+  }
+}

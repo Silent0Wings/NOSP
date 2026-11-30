@@ -1,0 +1,294 @@
+{
+  "arms": [
+    {
+      "name": "full",
+      "spec": "none",
+      "role": "reference picture (the engine's stop level 0.0001, full sort); time reported; not judged"
+    },
+    {
+      "name": "base_t03",
+      "spec": "stop:0.03",
+      "role": "reported: winner 220's arm (a pixel stops at 97 % opaque, no cells); timed and reported, not a criterion"
+    },
+    {
+      "name": "base_twin",
+      "spec": "stop:0.03",
+      "role": "reported control: the winner 220 arm again; time within 1.5 % of base_t03, picture equal to base_t03"
+    },
+    {
+      "name": "const_best",
+      "spec": "const",
+      "role": "BASELINE of the gate (decision 397): the best constant stop level of the scene, chosen on calib views; the flow fills the level in per scene"
+    },
+    {
+      "name": "const_twin",
+      "spec": "const",
+      "role": "control: the best constant again; time within 1.5 % of const_best, picture equal to const_best"
+    },
+    {
+      "name": "frustum_t03",
+      "spec": "frustum:0.03",
+      "role": "reported: cells skipped only by an exact box test against the view frustum; no cache, no model"
+    },
+    {
+      "name": "cells",
+      "spec": "cells:0.03",
+      "role": "ARM cells: cache mask (model on a miss), stop 0.03; judged, own pass or fail"
+    },
+    {
+      "name": "level",
+      "spec": "level",
+      "role": "ARM level: stop level per view from the cache (model on a miss); judged, own pass or fail"
+    },
+    {
+      "name": "both",
+      "spec": "both",
+      "role": "ARM both: cells and level together; DECIDES the idea"
+    },
+    {
+      "name": "both_model",
+      "spec": "both_model",
+      "role": "reported: as both with the cache switched off, so the model answers every view"
+    },
+    {
+      "name": "oracle_both",
+      "spec": "oracle_both",
+      "role": "reported ceiling: this view's own measured mask and loosest level, no error"
+    }
+  ],
+  "scenes": [
+    {
+      "name": "bonsai",
+      "file": "external/splat_scenes/markkellogg/bonsai/bonsai.ksplat",
+      "sha256": "50398710b49871c9435c1c096f02b5ac9fa7ae2fae6ded1023538d066d850345",
+      "splats": 866002,
+      "up": [
+        0.01933,
+        -0.7583,
+        -0.65161
+      ],
+      "position": [
+        1.54163,
+        2.68515,
+        -6.37228
+      ],
+      "look_at": [
+        0.45622,
+        1.95338,
+        1.51278
+      ]
+    },
+    {
+      "name": "truck",
+      "file": "external/splat_scenes/markkellogg/truck/truck.ksplat",
+      "sha256": "e8ed0a5cc03fe7d91c5cea7a53c72e0f3a8bdd805157bee24def1ab059b23654",
+      "splats": 1214167,
+      "up": [
+        0.0,
+        -1.0,
+        -0.17
+      ],
+      "position": [
+        -5.0,
+        -1.0,
+        -1.0
+      ],
+      "look_at": [
+        -1.72477,
+        0.05395,
+        -0.00147
+      ]
+    },
+    {
+      "name": "garden",
+      "file": "external/splat_scenes/markkellogg/garden/garden.ksplat",
+      "sha256": "657430e0ce7d3662b2dcc333ba729b9aa8613ddb5522efe6f995311e2275b55f",
+      "splats": 3135539,
+      "up": [
+        0.0,
+        -1.0,
+        -0.54
+      ],
+      "position": [
+        -3.15634,
+        -0.16946,
+        -0.51552
+      ],
+      "look_at": [
+        1.52976,
+        2.27776,
+        1.65898
+      ]
+    },
+    {
+      "name": "stump",
+      "file": "external/splat_scenes/markkellogg/stump/stump.ksplat",
+      "sha256": "60a9ed81c97ae7cedcac81e5cab05eae31b9081b1366ff4ef3b24579e85b739d",
+      "splats": 3060987,
+      "up": [
+        0.0,
+        -1.0,
+        -1.0
+      ],
+      "position": [
+        -3.3816,
+        1.96931,
+        -1.7189
+      ],
+      "look_at": [
+        -0.04979,
+        1.37519,
+        1.13443
+      ]
+    }
+  ],
+  "ladder": [
+    0.03,
+    0.04,
+    0.05,
+    0.065,
+    0.08,
+    0.1,
+    0.15,
+    0.2
+  ],
+  "views": {
+    "bands": [
+      0.7,
+      1.0,
+      1.4
+    ],
+    "elev_band_deg": 10.0,
+    "elev_min_deg": 8.0,
+    "min_angle_deg": 2.0,
+    "train": {
+      "count": 384,
+      "seed": 23001,
+      "id_base": 10000
+    },
+    "calib": {
+      "count": 48,
+      "seed": 23002,
+      "id_base": 20000
+    },
+    "timed": {
+      "count": 32,
+      "seed": 23003,
+      "id_base": 5000
+    },
+    "quality_only": {
+      "count": 64,
+      "seed": 23004,
+      "id_base": 6000
+    },
+    "guard": {
+      "res": 128,
+      "fog_share": 0.05,
+      "fog_depth_frac": 0.15,
+      "min_filled_share": 0.7,
+      "max_boxes": 3
+    },
+    "_seed_note": "Seeds 23001 to 23004 and id bases 5000, 6000, 10000, 20000 appear in no config of idea 219 (ids 0, 1000, 2000; seeds 21901 to 21903) or idea 220 (ids 3000, 4000; seeds 22001, 22002)."
+  },
+  "quality": {
+    "level_db": 30.0,
+    "truth_slack_db": 0.25,
+    "calib_level_db": 30.5,
+    "_level_note": "The floor is 30 dB (owner, decision 395, 2026-11-29; was 35 dB under decision 392). The calib bar keeps the 0.5 dB slack of the first plan (35.5 became 30.5).",
+    "db_levels": [
+      40.0,
+      35.0,
+      30.0
+    ],
+    "bad_level": 0.1,
+    "part_lost_region_share": 0.005,
+    "screenshot_arms": [
+      "cells",
+      "level",
+      "both"
+    ],
+    "_truth_note": "A rung passes a view when its PSNR is at least level_db + truth_slack_db (the slack keeps the calibration from being too tight)."
+  },
+  "key": {
+    "az_step_deg": 15,
+    "el_step_deg": 10,
+    "dist_log_step": 0.18232156,
+    "off_axis_deg": 2.5,
+    "az_bins": 24,
+    "min_views": 3
+  },
+  "calibration": {
+    "zone_ring": [
+      0,
+      1
+    ],
+    "cell_ring": [
+      0,
+      1,
+      2
+    ],
+    "leaf_sizes": [
+      2,
+      4,
+      8
+    ],
+    "gbt_tau_grid": [
+      0.5,
+      0.3,
+      0.2,
+      0.1,
+      0.05,
+      0.02
+    ],
+    "gbt_tau_fallback": 0.01,
+    "level_margin_grid": {
+      "min": 0.0,
+      "max": 0.3,
+      "step": 0.01
+    },
+    "level_margin_extra": 0.02,
+    "cache_extra_choices": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "both_extra_choices": [
+      0,
+      1,
+      2
+    ],
+    "_note": "Calibration uses the 48 calib views of each scene only (never judged, never trained on). Rules: section 2.5 of the plan."
+  },
+  "sizes": {
+    "level_rf_trees": 200,
+    "level_rf_depth": 8,
+    "level_gbt_trees": 200,
+    "level_gbt_leaves": 15,
+    "level_gbt_rate": 0.05,
+    "mask_rf_union_trees": 16,
+    "mask_rf_union_features": 4,
+    "mask_gbt_cell_trees": 60,
+    "mask_gbt_cell_leaves": 31,
+    "mask_gbt_cell_rate": 0.1,
+    "mask_gbt_cell_rows": 1500000,
+    "_note": "Both family of each kind are always fitted (plan 2.4). The mask family is picked on calib views by estimated cost (plan 2.5)."
+  },
+  "timing": {
+    "repeats": 4,
+    "warm_repeats": 1,
+    "order_seed": 23005,
+    "bootstrap_resamples": 2000,
+    "bootstrap_seed": 23006,
+    "bootstrap_alpha": 0.05,
+    "infer_calls": 200
+  },
+  "gate_text": "Idea 230 gate (owner's picks of 2026-11-29, decisions 392, 395 and 397, fixed before any full run). PASS when, on all four real scenes, the arm's median per-view frame time ratio against the best constant stop level of that scene (arm const_best) and the upper end of its 95 % range are at or below 1.015 (faster or equal, within the 1.5 % stopwatch tolerance), and every judged view is at 30 dB or more against the full sort, with the cache lookup and the model's inference time counted inside the frame time. The best constant of a scene is the loosest level of the ladder that keeps every calibration view at 30.5 dB or more, chosen on calibration views only before any timing. Winner 220's arm (stop 0.03) is timed and reported, not a criterion. A quality loss down to the floor and a larger memory use do not fail the arm: both are measured and stated. The benefit the idea claims over a constant, adapting to the view and the scene, is counted and stated. The three arms are judged separately; the idea passes if arm both passes; the other two are reported with their own pass or fail. Holes (wrongly hidden parts) are reported only, never a criterion, but the 30 dB bar is a criterion.",
+  "res": 512,
+  "cells_depth": 12,
+  "stop_floor_db": {
+    "base_t03": 30.45,
+    "base_twin": 30.45,
+    "frustum_t03": 30.45
+  }
+}

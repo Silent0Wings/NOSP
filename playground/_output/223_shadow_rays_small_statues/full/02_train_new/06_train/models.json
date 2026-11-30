@@ -1,0 +1,366 @@
+{
+ "lucy_1m": {
+  "1337": {
+   "dir": "06_train/lucy_1m/seed1337",
+   "files": {
+    "atlas": "06_train/lucy_1m/seed1337/atlas.x179f.bin",
+    "mask": "06_train/lucy_1m/seed1337/mask.x179m.bin"
+   },
+   "metrics": {
+    "atlas": {
+     "hidden_pixel_share_median": 0.0007004474505988603,
+     "hidden_pixel_share_p95": 0.004063698709115061,
+     "skipped_share_median": 0.23654176541755442,
+     "auc_median": 0.9325192565602584,
+     "tau": -1.4179163956595493,
+     "val_median_P": 0.0024498493866048424,
+     "val_p95_P": 0.014973652384386889,
+     "val_p99_P": 0.04093714997388085,
+     "bytes": 1879140
+    },
+    "mask": {
+     "hidden_pixel_share_median": 0.02612370811581575,
+     "skipped_share_median": 0.5885329961812868,
+     "bytes": 3512380
+    }
+   },
+   "seconds": {
+    "atlas": 6.037897900000004
+   },
+   "blend_vs_exact": {
+    "atlas_skipped_share": 0.23654176541755442,
+    "exact_per_view_skipped_share": 0.32929212245204553
+   },
+   "density": {
+    "groups": [
+     {
+      "group": "near",
+      "views": 36,
+      "angle_deg_mean": 1.7356643574738104,
+      "hidden_pixel_share_mean": 0.0010469476956634998,
+      "skipped_share_mean": 0.2509639051291226
+     },
+     {
+      "group": "middle",
+      "views": 36,
+      "angle_deg_mean": 3.2471546458643727,
+      "hidden_pixel_share_mean": 0.0008969022884703386,
+      "skipped_share_mean": 0.24521317956848712
+     },
+     {
+      "group": "far",
+      "views": 36,
+      "angle_deg_mean": 4.713355722933993,
+      "hidden_pixel_share_mean": 0.0017738298999061168,
+      "skipped_share_mean": 0.2288692409633296
+     }
+    ],
+    "grows_with_distance": false,
+    "angle_deg_median": 3.279649533471261
+   },
+   "device": "cuda"
+  },
+  "2024": {
+   "dir": "06_train/lucy_1m/seed2024",
+   "files": {
+    "atlas": "06_train/lucy_1m/seed2024/atlas.x179f.bin",
+    "mask": "06_train/lucy_1m/seed2024/mask.x179m.bin"
+   },
+   "metrics": {
+    "atlas": {
+     "hidden_pixel_share_median": 0.0005557288023885717,
+     "hidden_pixel_share_p95": 0.005474905384646089,
+     "skipped_share_median": 0.23234844567350724,
+     "auc_median": 0.9295057302195386,
+     "tau": -1.461209510870409,
+     "val_median_P": 0.0019437503434375084,
+     "val_p95_P": 0.01885200326650823,
+     "val_p99_P": 0.04265583301735583,
+     "bytes": 1879140
+    },
+    "mask": {
+     "hidden_pixel_share_median": 0.02612370811581575,
+     "skipped_share_median": 0.5871169400366865,
+     "bytes": 3512380
+    }
+   },
+   "seconds": {
+    "atlas": 6.153768999999997
+   },
+   "blend_vs_exact": {
+    "atlas_skipped_share": 0.23234844567350724,
+    "exact_per_view_skipped_share": 0.32929212245204553
+   },
+   "density": {
+    "groups": [
+     {
+      "group": "near",
+      "views": 36,
+      "angle_deg_mean": 1.8620916535157543,
+      "hidden_pixel_share_mean": 0.0007946652918098154,
+      "skipped_share_mean": 0.239679148823079
+     },
+     {
+      "group": "middle",
+      "views": 36,
+      "angle_deg_mean": 3.43344760686664,
+      "hidden_pixel_share_mean": 0.0007635907371194224,
+      "skipped_share_mean": 0.22883204807013918
+     },
+     {
+      "group": "far",
+      "views": 36,
+      "angle_deg_mean": 5.1269089754143105,
+      "hidden_pixel_share_mean": 0.0027673270431983303,
+      "skipped_share_mean": 0.23740850998338997
+     }
+    ],
+    "grows_with_distance": true,
+    "angle_deg_median": 3.443698269583188
+   },
+   "device": "cuda"
+  },
+  "7": {
+   "dir": "06_train/lucy_1m/seed7",
+   "files": {
+    "atlas": "06_train/lucy_1m/seed7/atlas.x179f.bin",
+    "mask": "06_train/lucy_1m/seed7/mask.x179m.bin"
+   },
+   "metrics": {
+    "atlas": {
+     "hidden_pixel_share_median": 0.0006782373229709547,
+     "hidden_pixel_share_p95": 0.00445378777226441,
+     "skipped_share_median": 0.24201088132602744,
+     "auc_median": 0.9303000638231067,
+     "tau": -1.384499472181391,
+     "val_median_P": 0.0022760851463425793,
+     "val_p95_P": 0.013937114259231586,
+     "val_p99_P": 0.02859698656076183,
+     "bytes": 1879140
+    },
+    "mask": {
+     "hidden_pixel_share_median": 0.0264292619990048,
+     "skipped_share_median": 0.5915539005025389,
+     "bytes": 3512380
+    }
+   },
+   "seconds": {
+    "atlas": 6.166631800000005
+   },
+   "blend_vs_exact": {
+    "atlas_skipped_share": 0.24201088132602744,
+    "exact_per_view_skipped_share": 0.32929212245204553
+   },
+   "density": {
+    "groups": [
+     {
+      "group": "near",
+      "views": 36,
+      "angle_deg_mean": 1.691311225658413,
+      "hidden_pixel_share_mean": 0.0011734352139981259,
+      "skipped_share_mean": 0.257786224121702
+     },
+     {
+      "group": "middle",
+      "views": 36,
+      "angle_deg_mean": 3.3188628196346754,
+      "hidden_pixel_share_mean": 0.0009997931938699484,
+      "skipped_share_mean": 0.2462744036897956
+     },
+     {
+      "group": "far",
+      "views": 36,
+      "angle_deg_mean": 4.563155657207771,
+      "hidden_pixel_share_mean": 0.0017515437910600184,
+      "skipped_share_mean": 0.2372689436315839
+     }
+    ],
+    "grows_with_distance": false,
+    "angle_deg_median": 3.3508806499243926
+   },
+   "device": "cuda"
+  }
+ },
+ "thai_statue_1m": {
+  "1337": {
+   "dir": "06_train/thai_statue_1m/seed1337",
+   "files": {
+    "atlas": "06_train/thai_statue_1m/seed1337/atlas.x179f.bin",
+    "mask": "06_train/thai_statue_1m/seed1337/mask.x179m.bin"
+   },
+   "metrics": {
+    "atlas": {
+     "hidden_pixel_share_median": 0.00038455706019643085,
+     "hidden_pixel_share_p95": 0.004733577023629438,
+     "skipped_share_median": 0.2439951424598567,
+     "auc_median": 0.9234486555145875,
+     "tau": -1.4445304760960918,
+     "val_median_P": 0.001337443841000381,
+     "val_p95_P": 0.01977578714496692,
+     "val_p99_P": 0.030988567797728007,
+     "bytes": 1879140
+    },
+    "mask": {
+     "hidden_pixel_share_median": 0.019665431572882038,
+     "skipped_share_median": 0.6369527885192383,
+     "bytes": 3591228
+    }
+   },
+   "seconds": {
+    "atlas": 6.454534199999998
+   },
+   "blend_vs_exact": {
+    "atlas_skipped_share": 0.2439951424598567,
+    "exact_per_view_skipped_share": 0.3502488473174153
+   },
+   "density": {
+    "groups": [
+     {
+      "group": "near",
+      "views": 36,
+      "angle_deg_mean": 2.0706385199688357,
+      "hidden_pixel_share_mean": 0.000534398716577305,
+      "skipped_share_mean": 0.2766089889261215
+     },
+     {
+      "group": "middle",
+      "views": 36,
+      "angle_deg_mean": 3.4228104318092942,
+      "hidden_pixel_share_mean": 0.000439071872073237,
+      "skipped_share_mean": 0.2587251661556371
+     },
+     {
+      "group": "far",
+      "views": 36,
+      "angle_deg_mean": 4.866224649513393,
+      "hidden_pixel_share_mean": 0.0023838051519672393,
+      "skipped_share_mean": 0.2620526239713633
+     }
+    ],
+    "grows_with_distance": true,
+    "angle_deg_median": 3.393316012597645
+   },
+   "device": "cuda"
+  },
+  "2024": {
+   "dir": "06_train/thai_statue_1m/seed2024",
+   "files": {
+    "atlas": "06_train/thai_statue_1m/seed2024/atlas.x179f.bin",
+    "mask": "06_train/thai_statue_1m/seed2024/mask.x179m.bin"
+   },
+   "metrics": {
+    "atlas": {
+     "hidden_pixel_share_median": 0.0005113694765018639,
+     "hidden_pixel_share_p95": 0.003314995279157788,
+     "skipped_share_median": 0.25876779081341283,
+     "auc_median": 0.920212817045849,
+     "tau": -1.381558047115453,
+     "val_median_P": 0.0013407028094259317,
+     "val_p95_P": 0.019157607909394067,
+     "val_p99_P": 0.031564147717600105,
+     "bytes": 1879140
+    },
+    "mask": {
+     "hidden_pixel_share_median": 0.01951322365114511,
+     "skipped_share_median": 0.6369527885192383,
+     "bytes": 3591228
+    }
+   },
+   "seconds": {
+    "atlas": 6.376291699999996
+   },
+   "blend_vs_exact": {
+    "atlas_skipped_share": 0.25876779081341283,
+    "exact_per_view_skipped_share": 0.3502488473174153
+   },
+   "density": {
+    "groups": [
+     {
+      "group": "near",
+      "views": 36,
+      "angle_deg_mean": 2.0839108019078436,
+      "hidden_pixel_share_mean": 0.0009246390377779486,
+      "skipped_share_mean": 0.2917478559904011
+     },
+     {
+      "group": "middle",
+      "views": 36,
+      "angle_deg_mean": 3.415247022295791,
+      "hidden_pixel_share_mean": 0.0007369429448463903,
+      "skipped_share_mean": 0.2654969564008404
+     },
+     {
+      "group": "far",
+      "views": 36,
+      "angle_deg_mean": 4.863562878107473,
+      "hidden_pixel_share_mean": 0.0012390963258204974,
+      "skipped_share_mean": 0.2698083017595426
+     }
+    ],
+    "grows_with_distance": false,
+    "angle_deg_median": 3.393316012597645
+   },
+   "device": "cuda"
+  },
+  "7": {
+   "dir": "06_train/thai_statue_1m/seed7",
+   "files": {
+    "atlas": "06_train/thai_statue_1m/seed7/atlas.x179f.bin",
+    "mask": "06_train/thai_statue_1m/seed7/mask.x179m.bin"
+   },
+   "metrics": {
+    "atlas": {
+     "hidden_pixel_share_median": 0.0007865690105788548,
+     "hidden_pixel_share_p95": 0.005234003500381515,
+     "skipped_share_median": 0.28206293722452547,
+     "auc_median": 0.9184284811515062,
+     "tau": -1.2606113115635402,
+     "val_median_P": 0.0024868624194600165,
+     "val_p95_P": 0.01985200575777718,
+     "val_p99_P": 0.045869152258604495,
+     "bytes": 1879140
+    },
+    "mask": {
+     "hidden_pixel_share_median": 0.019665431572882038,
+     "skipped_share_median": 0.6369527885192383,
+     "bytes": 3591228
+    }
+   },
+   "seconds": {
+    "atlas": 6.313474100000008
+   },
+   "blend_vs_exact": {
+    "atlas_skipped_share": 0.28206293722452547,
+    "exact_per_view_skipped_share": 0.3502488473174153
+   },
+   "density": {
+    "groups": [
+     {
+      "group": "near",
+      "views": 36,
+      "angle_deg_mean": 1.9857523821669136,
+      "hidden_pixel_share_mean": 0.0011375358862510416,
+      "skipped_share_mean": 0.30350951400972714
+     },
+     {
+      "group": "middle",
+      "views": 36,
+      "angle_deg_mean": 3.439757800303467,
+      "hidden_pixel_share_mean": 0.0011774725851576538,
+      "skipped_share_mean": 0.30276999000183824
+     },
+     {
+      "group": "far",
+      "views": 36,
+      "angle_deg_mean": 4.997900488147493,
+      "hidden_pixel_share_mean": 0.0019931676075074117,
+      "skipped_share_mean": 0.28416280012640643
+     }
+    ],
+    "grows_with_distance": false,
+    "angle_deg_median": 3.495872323020974
+   },
+   "device": "cuda"
+  }
+ }
+}

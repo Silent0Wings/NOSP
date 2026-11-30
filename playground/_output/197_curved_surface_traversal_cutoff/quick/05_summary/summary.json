@@ -1,0 +1,193 @@
+{
+  "verdict": "NO GO",
+  "reason": "NO GO: the oracle saves at least 5 % on 1 of the meshes at best (needs 4); a per-tile depth limit cannot save enough work",
+  "view_set_for_gate": "held",
+  "table": {
+    "held|armadillo": {
+      "oracle_saving_pct": 23.185052787369884,
+      "cutoff_saving_pct_min_over_seeds": 0.0,
+      "seeds": {
+        "1337": {
+          "cutoff_saving_pct": 0.0,
+          "hits_lost_share": 0.0,
+          "hits_changed": 0.0,
+          "visible_cells": 3721.0,
+          "visible_cells_lost": 0.0,
+          "visible_cells_lost_share_median": 0.0,
+          "per_ray_hit_miss": {
+            "none_hit_box": 49.900763358778626,
+            "none_hit_tri": 5.919466997987036,
+            "cut_hit_box": 49.900763358778626,
+            "cut_hit_tri": 5.919466997987036,
+            "none_miss_box": 5.481931334653691,
+            "none_miss_tri": 0.06144083669722304,
+            "cut_miss_box": 5.481931334653691,
+            "cut_miss_tri": 0.06144083669722304
+          }
+        }
+      },
+      "none": {
+        "box": 12.592529296875,
+        "tri": 0.98046875,
+        "miss_share": 0.84033203125
+      },
+      "sweep_saving_pct": {},
+      "views": 6,
+      "fov_scale": 1.0
+    }
+  },
+  "control": {
+    "held": {
+      "armadillo": {
+        "cutoff_saving_pct_min_over_seeds": 0.0,
+        "control_saving_pct": 0.0,
+        "difference_points": 0.0,
+        "control_hit_miss": {
+          "saved_total": 0.0,
+          "saved_hit": 0.0,
+          "saved_miss": 0.0,
+          "miss_share_pct": null,
+          "hit_saving_pct": 0.0
+        }
+      }
+    }
+  },
+  "control_readout": "the learned surface adds at least 5 points over the control on 0 of 1 meshes (held) and 0 of 0 (wide); the learned surface adds nothing clear over a plain tile mask for ray traversal.",
+  "split": {
+    "held": {
+      "seed": "1337",
+      "cutoff": {
+        "saved_total": 0.0,
+        "saved_hit": 0.0,
+        "saved_miss": 0.0,
+        "miss_share_pct": null,
+        "hit_saving_pct": 0.0
+      },
+      "oracle": {
+        "saved_total": 82632.39999999997,
+        "saved_hit": 3789.5999999999767,
+        "saved_miss": 78842.79999999999,
+        "miss_share_pct": 95.41390544144915,
+        "hit_saving_pct": 1.6417717757007626
+      },
+      "meshes": 1
+    }
+  },
+  "shadow": {
+    "held": {
+      "directional": {
+        "verdict": "NO GO",
+        "reason": "NO GO: the best possible limit from the light saves at least 5 % on 1 of 1 meshes (needs 4)",
+        "best_saving_pct": {
+          "armadillo": 8.579178026868389
+        },
+        "control_saving_pct": {
+          "armadillo": 0.0
+        },
+        "learned_saving_pct": null,
+        "learned_minus_control": "learned arm BLOCKED: no eye for a directional light, so no learned-minus-control line",
+        "learned_minus_control_points": null,
+        "best_minus_control": "best possible minus control, points: armadillo 8.6",
+        "meshes": {
+          "armadillo": {
+            "best_saving_pct": 8.579178026868389,
+            "control_saving_pct": 0.0,
+            "best_wrong": {
+              "rays": 10759.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": 0.0
+            },
+            "control_wrong": {
+              "rays": 10759.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": null
+            },
+            "backfacing_share_pct": 10.898550724637682,
+            "learned_arms": {},
+            "learned_saving_pct": null,
+            "learned_wrong": null
+          }
+        }
+      },
+      "point_at_eye": {
+        "verdict": "NO GO",
+        "reason": "NO GO: the best possible limit from the light saves at least 5 % on 1 of 1 meshes (needs 4)",
+        "best_saving_pct": {
+          "armadillo": 22.840312317000638
+        },
+        "control_saving_pct": {
+          "armadillo": 0.0
+        },
+        "learned_saving_pct": {
+          "armadillo": 8.677428557892563
+        },
+        "learned_minus_control": "the point control declares nothing (it equals the baseline), so learned minus control equals the learned saving: the learned surface from the light adds at least 5 points over the control on 1 of 1 meshes: adds nothing clear",
+        "learned_minus_control_points": {
+          "armadillo": 8.677428557892563
+        },
+        "best_minus_control": "best possible minus control, points: armadillo 22.8",
+        "meshes": {
+          "armadillo": {
+            "best_saving_pct": 22.840312317000638,
+            "control_saving_pct": 0.0,
+            "best_wrong": {
+              "rays": 3140.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": 0.0
+            },
+            "control_wrong": {
+              "rays": 3140.0,
+              "false_shadow": 0.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.0,
+              "false_of_declared_pct": null
+            },
+            "backfacing_share_pct": 21.987577639751553,
+            "learned_arms": {
+              "surface_from_light_seed1337": {
+                "saving_pct": 8.677428557892563,
+                "wrong": {
+                  "rays": 3140.0,
+                  "false_shadow": 2.0,
+                  "missed_shadow": 0.0,
+                  "false_of_lit_pct": 0.07818608287724785,
+                  "false_of_declared_pct": 0.7905138339920948
+                }
+              }
+            },
+            "learned_saving_pct": 8.677428557892563,
+            "learned_wrong": {
+              "rays": 3140.0,
+              "false_shadow": 2.0,
+              "missed_shadow": 0.0,
+              "false_of_lit_pct": 0.07818608287724785,
+              "false_of_declared_pct": 0.7905138339920948
+            }
+          }
+        }
+      }
+    }
+  },
+  "oracle": {
+    "held": {
+      "armadillo": 23.185052787369884
+    }
+  },
+  "cutoff": {
+    "held": {
+      "armadillo": 0.0
+    }
+  },
+  "seconds": {
+    "seconds_source": 0.265,
+    "seconds_tool": 0.031,
+    "seconds_limits": 1.016,
+    "seconds_count": 0.778
+  }
+}

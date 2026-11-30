@@ -1,0 +1,23 @@
+[
+  {
+    "stage": "anchors",
+    "mesh": "T100k_1",
+    "mode": "infer seed 1337",
+    "rows": 500,
+    "seconds": 1.71
+  },
+  {
+    "stage": "anchors",
+    "mesh": "T250k_1",
+    "mode": "infer seed 1337",
+    "rows": 499,
+    "seconds": 2.05
+  },
+  {
+    "stage": "anchors",
+    "mesh": "T500k_1",
+    "mode": "infer seed 1337",
+    "rows": 500,
+    "seconds": 2.48
+  }
+]

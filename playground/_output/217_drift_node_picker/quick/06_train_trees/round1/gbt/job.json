@@ -1,0 +1,302 @@
+{
+ "data": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\217_drift_node_picker\\quick\\06_train_trees\\round1\\gbt\\data.npz",
+ "out_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\217_drift_node_picker\\quick\\06_train_trees\\round1\\gbt",
+ "result": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\217_drift_node_picker\\quick\\06_train_trees\\round1\\gbt\\result.json",
+ "family": "gbt",
+ "configs": [
+  {
+   "cid": "gbt_choice_t8_l4_r10",
+   "target": "choice",
+   "size": {
+    "trees": 8,
+    "leaves": 4,
+    "rate": 0.1
+   },
+   "order": 0,
+   "natural": 0.5
+  },
+  {
+   "cid": "gbt_choice_t8_l4_r30",
+   "target": "choice",
+   "size": {
+    "trees": 8,
+    "leaves": 4,
+    "rate": 0.3
+   },
+   "order": 1,
+   "natural": 0.5
+  },
+  {
+   "cid": "gbt_choice_t8_l8_r10",
+   "target": "choice",
+   "size": {
+    "trees": 8,
+    "leaves": 8,
+    "rate": 0.1
+   },
+   "order": 2,
+   "natural": 0.5
+  },
+  {
+   "cid": "gbt_choice_t8_l8_r30",
+   "target": "choice",
+   "size": {
+    "trees": 8,
+    "leaves": 8,
+    "rate": 0.3
+   },
+   "order": 3,
+   "natural": 0.5
+  },
+  {
+   "cid": "gbt_choice_t16_l4_r10",
+   "target": "choice",
+   "size": {
+    "trees": 16,
+    "leaves": 4,
+    "rate": 0.1
+   },
+   "order": 4,
+   "natural": 0.5
+  },
+  {
+   "cid": "gbt_choice_t16_l4_r30",
+   "target": "choice",
+   "size": {
+    "trees": 16,
+    "leaves": 4,
+    "rate": 0.3
+   },
+   "order": 5,
+   "natural": 0.5
+  },
+  {
+   "cid": "gbt_choice_t16_l8_r10",
+   "target": "choice",
+   "size": {
+    "trees": 16,
+    "leaves": 8,
+    "rate": 0.1
+   },
+   "order": 6,
+   "natural": 0.5
+  },
+  {
+   "cid": "gbt_choice_t16_l8_r30",
+   "target": "choice",
+   "size": {
+    "trees": 16,
+    "leaves": 8,
+    "rate": 0.3
+   },
+   "order": 7,
+   "natural": 0.5
+  },
+  {
+   "cid": "gbt_choice_t32_l4_r10",
+   "target": "choice",
+   "size": {
+    "trees": 32,
+    "leaves": 4,
+    "rate": 0.1
+   },
+   "order": 8,
+   "natural": 0.5
+  },
+  {
+   "cid": "gbt_choice_t32_l4_r30",
+   "target": "choice",
+   "size": {
+    "trees": 32,
+    "leaves": 4,
+    "rate": 0.3
+   },
+   "order": 9,
+   "natural": 0.5
+  },
+  {
+   "cid": "gbt_choice_t32_l8_r10",
+   "target": "choice",
+   "size": {
+    "trees": 32,
+    "leaves": 8,
+    "rate": 0.1
+   },
+   "order": 10,
+   "natural": 0.5
+  },
+  {
+   "cid": "gbt_choice_t32_l8_r30",
+   "target": "choice",
+   "size": {
+    "trees": 32,
+    "leaves": 8,
+    "rate": 0.3
+   },
+   "order": 11,
+   "natural": 0.5
+  },
+  {
+   "cid": "gbt_ratio_t8_l4_r10",
+   "target": "ratio",
+   "size": {
+    "trees": 8,
+    "leaves": 4,
+    "rate": 0.1
+   },
+   "order": 0,
+   "natural": 0.30010459245033816
+  },
+  {
+   "cid": "gbt_ratio_t8_l4_r30",
+   "target": "ratio",
+   "size": {
+    "trees": 8,
+    "leaves": 4,
+    "rate": 0.3
+   },
+   "order": 1,
+   "natural": 0.30010459245033816
+  },
+  {
+   "cid": "gbt_ratio_t8_l8_r10",
+   "target": "ratio",
+   "size": {
+    "trees": 8,
+    "leaves": 8,
+    "rate": 0.1
+   },
+   "order": 2,
+   "natural": 0.30010459245033816
+  },
+  {
+   "cid": "gbt_ratio_t8_l8_r30",
+   "target": "ratio",
+   "size": {
+    "trees": 8,
+    "leaves": 8,
+    "rate": 0.3
+   },
+   "order": 3,
+   "natural": 0.30010459245033816
+  },
+  {
+   "cid": "gbt_ratio_t16_l4_r10",
+   "target": "ratio",
+   "size": {
+    "trees": 16,
+    "leaves": 4,
+    "rate": 0.1
+   },
+   "order": 4,
+   "natural": 0.30010459245033816
+  },
+  {
+   "cid": "gbt_ratio_t16_l4_r30",
+   "target": "ratio",
+   "size": {
+    "trees": 16,
+    "leaves": 4,
+    "rate": 0.3
+   },
+   "order": 5,
+   "natural": 0.30010459245033816
+  },
+  {
+   "cid": "gbt_ratio_t16_l8_r10",
+   "target": "ratio",
+   "size": {
+    "trees": 16,
+    "leaves": 8,
+    "rate": 0.1
+   },
+   "order": 6,
+   "natural": 0.30010459245033816
+  },
+  {
+   "cid": "gbt_ratio_t16_l8_r30",
+   "target": "ratio",
+   "size": {
+    "trees": 16,
+    "leaves": 8,
+    "rate": 0.3
+   },
+   "order": 7,
+   "natural": 0.30010459245033816
+  },
+  {
+   "cid": "gbt_ratio_t32_l4_r10",
+   "target": "ratio",
+   "size": {
+    "trees": 32,
+    "leaves": 4,
+    "rate": 0.1
+   },
+   "order": 8,
+   "natural": 0.30010459245033816
+  },
+  {
+   "cid": "gbt_ratio_t32_l4_r30",
+   "target": "ratio",
+   "size": {
+    "trees": 32,
+    "leaves": 4,
+    "rate": 0.3
+   },
+   "order": 9,
+   "natural": 0.30010459245033816
+  },
+  {
+   "cid": "gbt_ratio_t32_l8_r10",
+   "target": "ratio",
+   "size": {
+    "trees": 32,
+    "leaves": 8,
+    "rate": 0.1
+   },
+   "order": 10,
+   "natural": 0.30010459245033816
+  },
+  {
+   "cid": "gbt_ratio_t32_l8_r30",
+   "target": "ratio",
+   "size": {
+    "trees": 32,
+    "leaves": 8,
+    "rate": 0.3
+   },
+   "order": 11,
+   "natural": 0.30010459245033816
+  }
+ ],
+ "folds": [
+  [
+   0
+  ],
+  [
+   1
+  ]
+ ],
+ "meshes": 2,
+ "seeds": [
+  1337
+ ],
+ "log_r": 0.30010459245033816,
+ "tree_rows_max": 500000,
+ "subsample_seed": 20261327,
+ "parity_rows": 20000,
+ "quantiles": [
+  0.5,
+  0.6,
+  0.7,
+  0.8,
+  0.9,
+  0.95,
+  0.98,
+  0.99
+ ],
+ "require_versions": {
+  "scikit-learn": "1.6.1",
+  "lightgbm": "4.6.0"
+ }
+}

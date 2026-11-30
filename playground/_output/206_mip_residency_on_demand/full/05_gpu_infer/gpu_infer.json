@@ -1,0 +1,46 @@
+{
+ "cpu_numpy_float32": {
+  "1": {
+   "per_call_us": 226.69999998470303,
+   "per_view_us": 226.69999998470303
+  },
+  "2": {
+   "per_call_us": 292.6499998920917,
+   "per_view_us": 146.32499994604586
+  },
+  "4": {
+   "per_call_us": 382.4499999609543,
+   "per_view_us": 95.61249999023858
+  },
+  "8": {
+   "per_call_us": 593.5000000363289,
+   "per_view_us": 74.1875000045411
+  }
+ },
+ "gpu_cuda": {
+  "status": "measured",
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "torch": "2.8.0+cu126",
+  "batches": {
+   "1": {
+    "per_call_us": 303.4999999727006,
+    "per_view_us": 303.4999999727006
+   },
+   "2": {
+    "per_call_us": 304.3000000388929,
+    "per_view_us": 152.15000001944645
+   },
+   "4": {
+    "per_call_us": 310.44999991536315,
+    "per_view_us": 77.61249997884079
+   },
+   "8": {
+    "per_call_us": 322.60000011774537,
+    "per_view_us": 40.32500001471817
+   }
+  }
+ },
+ "power_plan": "Turbo",
+ "indicative": false,
+ "note": "inference only; one hidden layer; one network call per run of the on-demand arm"
+}

@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "gated": "const_best",
+  "written_by": "flow",
+  "evidence": "every arm timed on the same timed views in one run; ratio against const_best",
+  "arms": [
+    {
+      "name": "full",
+      "ratio_vs_gated": {
+        "bonsai": 1.459248530979186,
+        "truck": 1.5616660418307347,
+        "garden": 1.5996292700278887,
+        "stump": 1.5789107224226466
+      },
+      "real_method": false,
+      "winner": null,
+      "note": "reference picture (stop 0.0001); time reported"
+    },
+    {
+      "name": "base_t03",
+      "ratio_vs_gated": {
+        "bonsai": 1.0888322125683723,
+        "truck": 1.0546984464909366,
+        "garden": 1.12214732378105,
+        "stump": 1.1485927586904134
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "reported: winner 220's arm (stop 0.03, no cells); not a criterion"
+    },
+    {
+      "name": "base_twin",
+      "ratio_vs_gated": {
+        "bonsai": 1.0861384137823293,
+        "truck": 1.0560563487728956,
+        "garden": 1.1206578220341483,
+        "stump": 1.147844363769144
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "reported control: winner 220's arm again"
+    },
+    {
+      "name": "const_best",
+      "ratio_vs_gated": {
+        "bonsai": 1.0,
+        "truck": 1.0,
+        "garden": 1.0,
+        "stump": 1.0
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "GATED baseline: best constant stop level of the scene (chosen on calib views)"
+    },
+    {
+      "name": "const_twin",
+      "ratio_vs_gated": {
+        "bonsai": 0.9981670367941953,
+        "truck": 0.9985321509554896,
+        "garden": 1.0010993903095735,
+        "stump": 1.0004384588963513
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "control: best constant again"
+    },
+    {
+      "name": "frustum_t03",
+      "ratio_vs_gated": {
+        "bonsai": 1.0682460187361649,
+        "truck": 1.0205063596555974,
+        "garden": 1.0719182468312818,
+        "stump": 1.080740676351835
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "reported: exact 3D cell frustum culling at stop 0.03"
+    },
+    {
+      "name": "level",
+      "ratio_vs_gated": {
+        "bonsai": 0.9509395042483357,
+        "truck": 0.9666562229178257,
+        "garden": 1.000506599678092,
+        "stump": 0.9922675747425966
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "judged (reported verdict): per-view stop level from zone cache (model on miss)"
+    },
+    {
+      "name": "frustum_level",
+      "ratio_vs_gated": {
+        "bonsai": 0.9369757766198945,
+        "truck": 0.9362243170630808,
+        "garden": 0.9586170390542874,
+        "stump": 0.9315246599704283
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "judged, DECIDES: exact 3D cell frustum culling + per-view stop level"
+    },
+    {
+      "name": "frustum_level_model",
+      "ratio_vs_gated": {
+        "bonsai": 0.9336752592982722,
+        "truck": 0.9348788646035227,
+        "garden": 0.954053052510939,
+        "stump": 0.9317993176850986
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "reported: as frustum_level with cache switched off"
+    },
+    {
+      "name": "oracle_frustum_level",
+      "ratio_vs_gated": {
+        "bonsai": 0.9445139659657389,
+        "truck": 0.9615252100845999,
+        "garden": 0.9951569735814705,
+        "stump": 0.9475689593273713
+      },
+      "real_method": false,
+      "winner": null,
+      "note": "reported ceiling: exact cell frustum culling + loosest passing rung"
+    }
+  ]
+}

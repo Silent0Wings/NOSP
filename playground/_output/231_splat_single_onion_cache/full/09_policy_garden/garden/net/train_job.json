@@ -1,0 +1,36 @@
+{
+  "truth_dir_train": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\05_truth_garden\\garden\\truth_train",
+  "truth_dir_calib": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\05_truth_garden\\garden\\truth_calib",
+  "cells_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\05_truth_garden\\garden\\cells.json",
+  "ladder": [
+    0.03,
+    0.04,
+    0.05,
+    0.065,
+    0.08,
+    0.1,
+    0.15,
+    0.2
+  ],
+  "level_db": 30.0,
+  "slack_db": 0.25,
+  "eps": 0.0,
+  "seed": 23108,
+  "net": {
+    "hidden": [
+      64,
+      32
+    ],
+    "pos_weight": 20,
+    "level_weight": 0.5,
+    "level_over": 0.9,
+    "target_ring": 1,
+    "learning_rate": 0.002,
+    "weight_decay": 0.0001,
+    "max_steps": 4000,
+    "patience": 300,
+    "held_share": 0.15
+  },
+  "out_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\09_policy_garden\\garden\\net",
+  "result": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\09_policy_garden\\garden\\net\\result.json"
+}

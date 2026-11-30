@@ -1,0 +1,200 @@
+{
+  "idea": "216_shadow_ray_surface_timed",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "Faster than plain any-hit shadow rays on at least 4 of 5 statues (owner's option A, decision 345; the frame of 3 lights as the timed unit and the filled frame by decision 347); wrongly shadowed lit points reported only.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "surface_ratio_worst_seed_armadillo": 0.8892893881708449,
+    "surface_ratio_worst_seed_dragon_res1": 0.9126337862256064
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "quick run: wiring only, never a verdict; the gate is not judged (quick). Projected timed stage of the full run: about 41 minutes (from this run's timing rates)",
+  "finished_utc": "2026-11-28T17:57:01+00:00",
+  "provenance": {
+    "flow_sha256": "03af3db1c0c739235ea735fd15d8529f2cf3a51c1d92a8e60e222b7befc51a9e",
+    "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "5a1cdf4315d74f16e01ea8e66a2b41f7bdf8f3461722e134c1ea020a6c16de30",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "power_guard.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "e615b18438b42669c44704a3a9f7f9eb0ca1f784",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x216/bin/nosp_x216_shadow_timed.exe",
+        "sha256": "b2bb518e0055653a4aa13ada584b567a85b9e9aeca3d12b898f65ea465631e56",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x216/bin/nosp_x216_shadow_timed.exe",
+        "sha256": "b2bb518e0055653a4aa13ada584b567a85b9e9aeca3d12b898f65ea465631e56",
+        "stage": "views"
+      },
+      {
+        "path": "build-variants/x216/bin/nosp_x216_shadow_timed.exe",
+        "sha256": "b2bb518e0055653a4aa13ada584b567a85b9e9aeca3d12b898f65ea465631e56",
+        "stage": "truth"
+      },
+      {
+        "path": "build-variants/x216/bin/nosp_x216_shadow_timed.exe",
+        "sha256": "b2bb518e0055653a4aa13ada584b567a85b9e9aeca3d12b898f65ea465631e56",
+        "stage": "verify"
+      },
+      {
+        "path": "build-variants/x216/bin/nosp_x216_shadow_timed.exe",
+        "sha256": "b2bb518e0055653a4aa13ada584b567a85b9e9aeca3d12b898f65ea465631e56",
+        "stage": "timing"
+      },
+      {
+        "path": "build-variants/x216/bin/nosp_x216_shadow_timed.exe",
+        "sha256": "b2bb518e0055653a4aa13ada584b567a85b9e9aeca3d12b898f65ea465631e56",
+        "stage": "profile"
+      },
+      {
+        "path": "build-variants/x216/bin/nosp_x216_shadow_timed.exe",
+        "sha256": "b2bb518e0055653a4aa13ada584b567a85b9e9aeca3d12b898f65ea465631e56",
+        "stage": "shots"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "1abd656d6e8b945da4c7f7606f85a98f5ab2e424d5ced3df8a7f24cb962f4e08",
+        "resume_sha256": "37486eb39ac18e069fa8393e5d91e5d12d5a79e33978051856ea496de0b3d655",
+        "finished_utc": "2026-11-28T17:55:48+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "1abd656d6e8b945da4c7f7606f85a98f5ab2e424d5ced3df8a7f24cb962f4e08",
+        "resume_sha256": "37486eb39ac18e069fa8393e5d91e5d12d5a79e33978051856ea496de0b3d655",
+        "finished_utc": "2026-11-28T17:55:49+00:00"
+      },
+      {
+        "name": "views",
+        "status": "ran",
+        "code_sha256": "1abd656d6e8b945da4c7f7606f85a98f5ab2e424d5ced3df8a7f24cb962f4e08",
+        "resume_sha256": "37486eb39ac18e069fa8393e5d91e5d12d5a79e33978051856ea496de0b3d655",
+        "finished_utc": "2026-11-28T17:55:57+00:00"
+      },
+      {
+        "name": "truth",
+        "status": "ran",
+        "code_sha256": "1abd656d6e8b945da4c7f7606f85a98f5ab2e424d5ced3df8a7f24cb962f4e08",
+        "resume_sha256": "37486eb39ac18e069fa8393e5d91e5d12d5a79e33978051856ea496de0b3d655",
+        "finished_utc": "2026-11-28T17:56:02+00:00"
+      },
+      {
+        "name": "verify",
+        "status": "ran",
+        "code_sha256": "1abd656d6e8b945da4c7f7606f85a98f5ab2e424d5ced3df8a7f24cb962f4e08",
+        "resume_sha256": "37486eb39ac18e069fa8393e5d91e5d12d5a79e33978051856ea496de0b3d655",
+        "finished_utc": "2026-11-28T17:56:23+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "1abd656d6e8b945da4c7f7606f85a98f5ab2e424d5ced3df8a7f24cb962f4e08",
+        "resume_sha256": "37486eb39ac18e069fa8393e5d91e5d12d5a79e33978051856ea496de0b3d655",
+        "finished_utc": "2026-11-28T17:56:45+00:00"
+      },
+      {
+        "name": "profile",
+        "status": "ran",
+        "code_sha256": "1abd656d6e8b945da4c7f7606f85a98f5ab2e424d5ced3df8a7f24cb962f4e08",
+        "resume_sha256": "37486eb39ac18e069fa8393e5d91e5d12d5a79e33978051856ea496de0b3d655",
+        "finished_utc": "2026-11-28T17:56:47+00:00"
+      },
+      {
+        "name": "shots",
+        "status": "ran",
+        "code_sha256": "1abd656d6e8b945da4c7f7606f85a98f5ab2e424d5ced3df8a7f24cb962f4e08",
+        "resume_sha256": "37486eb39ac18e069fa8393e5d91e5d12d5a79e33978051856ea496de0b3d655",
+        "finished_utc": "2026-11-28T17:56:53+00:00"
+      },
+      {
+        "name": "quality",
+        "status": "ran",
+        "code_sha256": "1abd656d6e8b945da4c7f7606f85a98f5ab2e424d5ced3df8a7f24cb962f4e08",
+        "resume_sha256": "37486eb39ac18e069fa8393e5d91e5d12d5a79e33978051856ea496de0b3d655",
+        "finished_utc": "2026-11-28T17:56:53+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "1abd656d6e8b945da4c7f7606f85a98f5ab2e424d5ced3df8a7f24cb962f4e08",
+        "resume_sha256": "37486eb39ac18e069fa8393e5d91e5d12d5a79e33978051856ea496de0b3d655",
+        "finished_utc": "2026-11-28T17:56:53+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "at_least",
+      "unit": "statue",
+      "criteria": [
+        {
+          "metric": "surface_median_ratio_worst_seed",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "surface_upper_ratio_worst_seed",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "at least 4 of 5 statues",
+      "at_least": 4,
+      "required_units": [],
+      "min_units": 5,
+      "baseline": "plain any-hit walk through the triangle tree (any_hit), stop at the first hit",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 36,
+      "min_seeds_full": 3,
+      "notes": "option A (owner, decision 345; unit and load by decision 347): per statue, the median over the frames (3 lights of the on_range set of one view, filled frame) of time(surface) / time(any_hit), one scoring pass per frame counted, and the upper end of the 95 % bootstrap range over whole views; the largest of each over the 3 model seeds, both below 1. Wrong shadows are reported only.",
+      "describe": "at least 4 statue: surface_median_ratio_worst_seed < 1 and surface_upper_ratio_worst_seed < 1"
+    },
+    "units": {
+      "views": 6,
+      "seeds": 1
+    },
+    "predictions": []
+  }
+}

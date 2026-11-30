@@ -1,0 +1,663 @@
+{
+  "idea": "178_path_swap_recheck",
+  "mode": "full",
+  "decision": {
+    "decision": "AT_REST",
+    "opening_cells": [],
+    "open_cells": 0,
+    "reason": "'ms per cost unit' is not one number on dragon_res1 (fit error 18.9 %), so gains in cost units do not stand for ms; traced-ms upper limit on the great circle: 5.67 % (the rule alone would say CLOSE); the owner decides"
+  },
+  "rule": {
+    "close_free_gain_below_pct": 2.0,
+    "open_gain_at_least_pct": 5.0,
+    "open_low95_at_least_pct": 2.0,
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 178
+  },
+  "mesh": "dragon_res1",
+  "fallback_used": false,
+  "rate": {
+    "ms_per_cost_unit": 1.494027962357428e-05,
+    "cost_units_per_ms": 66933.15153366335,
+    "fit_mean_abs_error_pct": 5.697710212524987,
+    "fit_worst_tree_error_pct": 18.91080258011433,
+    "fit_error_pct": 18.91080258011433,
+    "rows": 384.0,
+    "affine_ms_per_cost_unit": 1.7145342292900258e-05,
+    "affine_ms_per_frame": -0.1629932319068707,
+    "affine_constant_share_of_ms_pct": -16.821376559117873,
+    "affine_fit_mean_abs_error_pct": 3.645426712259318,
+    "affine_fit_worst_tree_error_pct": 6.17760993983433,
+    "affine_fit_error_pct": 6.17760993983433,
+    "whole_path_ms_per_cost_unit": 1.256427448087275e-05,
+    "schedulable_ms_per_cost_unit": 1.493000593625595e-05,
+    "whole_path_rate_gap_pct": -15.845482349328943,
+    "nominal_free_gain_cost_units_pct": 4.6448062557058245,
+    "nominal_free_gain_traced_ms_pct": 5.673841221524489,
+    "cost_gain_overstates_ms_gain_pct": -18.136478016249036,
+    "ms_saved_converted_over_traced": 0.9734457101122658,
+    "repeat_spread_pct": 4.711196461962365,
+    "traced_free_swap_bound_pct": 5.673841221524489,
+    "measured_on": "dragon_res1_great_circle_n64_a0.75",
+    "gl_renderer": "AMD Radeon(TM) Graphics",
+    "power_ac_line_status": 1
+  },
+  "control": {
+    "id": "bunny_great_circle_n64_a0.75",
+    "free_dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\full\\06_control\\bunny_great_circle_n64_a0.75\\free\\schedule_lambda0.nospsws",
+    "free_dump": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\full\\06_control\\bunny_great_circle_n64_a0.75\\free\\runs.csv",
+    "free_gain_vs_whole_pct": 0.9037513584225665,
+    "measured_dataset": null,
+    "measured_dump": null,
+    "lambda_unit_cost_per_ms": 1306507.4375526241,
+    "gate1": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\full\\06_control\\bunny_great_circle_n64_a0.75\\gate1.json",
+    "gate1_exit": 0
+  },
+  "control_checked": true,
+  "rows": [
+    {
+      "unit": "dragon_res1_great_circle_n64_a0.75",
+      "held_out_runs": 32,
+      "free_gain_vs_whole_pct": -13.379228189314162,
+      "free_gain_vs_best_single_pct": 15.51132009906886,
+      "free_swaps_per_path": 6.625,
+      "measured_run": false,
+      "warm_load_median_ms": 30.0387,
+      "cold_load_median_ms": 17.5598,
+      "gpu_upload_load_median_ms": 1.469,
+      "path": "great_circle",
+      "segments": 64,
+      "alpha": 0.75,
+      "mesh": "dragon_res1",
+      "build_wall_s": 69.7,
+      "rule_applies": 0
+    },
+    {
+      "unit": "dragon_res1_revisit_n64_a0.75",
+      "held_out_runs": 32,
+      "free_gain_vs_whole_pct": -23.521589957780975,
+      "free_gain_vs_best_single_pct": 3.250944135057121,
+      "free_swaps_per_path": 9.0,
+      "measured_run": false,
+      "warm_load_median_ms": 24.6566,
+      "cold_load_median_ms": 14.2752,
+      "gpu_upload_load_median_ms": 1.118,
+      "path": "revisit",
+      "segments": 64,
+      "alpha": 0.75,
+      "mesh": "dragon_res1",
+      "build_wall_s": 118.8,
+      "rule_applies": 0
+    },
+    {
+      "unit": "dragon_res1_helix_n64_a0.75",
+      "held_out_runs": 32,
+      "free_gain_vs_whole_pct": -5.8497935499926434,
+      "free_gain_vs_best_single_pct": 17.159210130731275,
+      "free_swaps_per_path": 12.0,
+      "measured_run": false,
+      "warm_load_median_ms": 46.0809,
+      "cold_load_median_ms": 26.4911,
+      "gpu_upload_load_median_ms": 1.7223,
+      "path": "helix",
+      "segments": 64,
+      "alpha": 0.75,
+      "mesh": "dragon_res1",
+      "build_wall_s": 81.1,
+      "rule_applies": 0
+    },
+    {
+      "unit": "dragon_res1_skim_n64_a0.75",
+      "held_out_runs": 32,
+      "free_gain_vs_whole_pct": -5.524713224098621,
+      "free_gain_vs_best_single_pct": 8.55238093183509,
+      "free_swaps_per_path": 3.3125,
+      "measured_run": false,
+      "warm_load_median_ms": 18.3824,
+      "cold_load_median_ms": 10.777,
+      "gpu_upload_load_median_ms": 0.9041,
+      "path": "skim",
+      "segments": 64,
+      "alpha": 0.75,
+      "mesh": "dragon_res1",
+      "build_wall_s": 30.0,
+      "rule_applies": 0
+    },
+    {
+      "unit": "dragon_res1_two_sides_n64_a0.75",
+      "held_out_runs": 32,
+      "free_gain_vs_whole_pct": -11.0698681027243,
+      "free_gain_vs_best_single_pct": 19.057978359329695,
+      "free_swaps_per_path": 10.625,
+      "measured_run": false,
+      "warm_load_median_ms": 32.1408,
+      "cold_load_median_ms": 18.3412,
+      "gpu_upload_load_median_ms": 1.5055,
+      "path": "two_sides",
+      "segments": 64,
+      "alpha": 0.75,
+      "mesh": "dragon_res1",
+      "build_wall_s": 66.7,
+      "rule_applies": 0
+    },
+    {
+      "unit": "dragon_res1_great_circle_n128_a0.75",
+      "held_out_runs": 32,
+      "free_gain_vs_whole_pct": -12.345621652281501,
+      "free_gain_vs_best_single_pct": 15.550327913931671,
+      "free_swaps_per_path": 11.75,
+      "measured_run": false,
+      "warm_load_median_ms": 30.7443,
+      "cold_load_median_ms": 17.8164,
+      "gpu_upload_load_median_ms": 1.5385,
+      "path": "great_circle",
+      "segments": 128,
+      "alpha": 0.75,
+      "mesh": "dragon_res1",
+      "build_wall_s": 90.9,
+      "rule_applies": 0
+    }
+  ],
+  "sweep_plan": [
+    [
+      "great_circle",
+      128,
+      0.75
+    ]
+  ],
+  "cost_breakdown": {
+    "cells": {
+      "dragon_res1_great_circle_n64_a0.75": {
+        "schedule": "free",
+        "segments": 64,
+        "held_out_runs": 32,
+        "frames_per_path": 663.5,
+        "ray_ms_whole_path_tree": 546.2325411588005,
+        "ray_ms_best_single_tree": 733.0144582811744,
+        "ray_ms_free_schedule": 619.3142392847259,
+        "ray_ms_priced_schedule": NaN,
+        "ray_ms": 619.3142392847259,
+        "swaps_per_path": 6.625,
+        "load_warm_ms": 201.54514374999988,
+        "load_cold_ms": 117.65325625000011,
+        "gpu_upload_ms": 9.287212499999988,
+        "total_ms": 830.1465955347257,
+        "swap_ms": 210.83235624999986,
+        "ray_share_pct": 74.60299694246225,
+        "load_share_pct": 24.27825938624464,
+        "gpu_upload_share_pct": 1.1187436712931138,
+        "swap_share_pct": 25.397003057537752,
+        "ray_ms_per_segment": 9.676784988823842,
+        "swap_ms_per_segment": 3.294255566406248,
+        "ray_ms_per_frame": 0.9334050328330458,
+        "ms_per_swap": 31.823751886792433,
+        "baseline": "whole_path_tree",
+        "baseline_ray_ms": 546.2325411588005,
+        "free_swap_saving_ms": -73.08169812592541,
+        "free_swap_saving_pct": -13.37922818931418,
+        "free_swap_saving_vs_whole_ms": -73.08169812592541,
+        "free_swap_saving_vs_best_single_ms": 113.70021899644848,
+        "largest_cost": "ray traversal",
+        "mesh": "dragon_res1",
+        "path": "great_circle"
+      },
+      "dragon_res1_revisit_n64_a0.75": {
+        "schedule": "free",
+        "segments": 64,
+        "held_out_runs": 32,
+        "frames_per_path": 1326.5625,
+        "ray_ms_whole_path_tree": 1198.8412791177627,
+        "ray_ms_best_single_tree": 1530.5863150784903,
+        "ray_ms_free_schedule": 1480.8278090364593,
+        "ray_ms_priced_schedule": NaN,
+        "ray_ms": 1480.8278090364593,
+        "swaps_per_path": 9.0,
+        "load_warm_ms": 220.78293124999973,
+        "load_cold_ms": 128.58336562500003,
+        "gpu_upload_ms": 10.151606249999992,
+        "total_ms": 1711.762346536459,
+        "swap_ms": 230.93453749999972,
+        "ray_share_pct": 86.50896031407237,
+        "load_share_pct": 12.897989706148573,
+        "gpu_upload_share_pct": 0.5930499797790576,
+        "swap_share_pct": 13.491039685927628,
+        "ray_ms_per_segment": 23.137934516194676,
+        "swap_ms_per_segment": 3.6083521484374956,
+        "ray_ms_per_frame": 1.1162895144680023,
+        "ms_per_swap": 25.659393055555526,
+        "baseline": "whole_path_tree",
+        "baseline_ray_ms": 1198.8412791177627,
+        "free_swap_saving_ms": -281.98652991869653,
+        "free_swap_saving_pct": -23.521589957780964,
+        "free_swap_saving_vs_whole_ms": -281.98652991869653,
+        "free_swap_saving_vs_best_single_ms": 49.75850604203106,
+        "largest_cost": "ray traversal",
+        "mesh": "dragon_res1",
+        "path": "revisit"
+      },
+      "dragon_res1_helix_n64_a0.75": {
+        "schedule": "free",
+        "segments": 64,
+        "held_out_runs": 32,
+        "frames_per_path": 663.5,
+        "ray_ms_whole_path_tree": 480.7146514880229,
+        "ray_ms_best_single_tree": 614.2329967732484,
+        "ray_ms_free_schedule": 508.8354661646389,
+        "ray_ms_priced_schedule": NaN,
+        "ray_ms": 508.8354661646389,
+        "swaps_per_path": 12.0,
+        "load_warm_ms": 545.2859999999998,
+        "load_cold_ms": 315.84519999999947,
+        "gpu_upload_ms": 20.9911,
+        "total_ms": 1075.1125661646388,
+        "swap_ms": 566.2770999999998,
+        "ray_share_pct": 47.32857583274844,
+        "load_share_pct": 50.71896814909861,
+        "gpu_upload_share_pct": 1.9524560181529402,
+        "swap_share_pct": 52.671424167251544,
+        "ray_ms_per_segment": 7.950554158822483,
+        "swap_ms_per_segment": 8.848079687499997,
+        "ray_ms_per_frame": 0.7668959550333668,
+        "ms_per_swap": 47.189758333333316,
+        "baseline": "whole_path_tree",
+        "baseline_ray_ms": 480.7146514880229,
+        "free_swap_saving_ms": -28.120814676615964,
+        "free_swap_saving_pct": -5.84979354999264,
+        "free_swap_saving_vs_whole_ms": -28.120814676615964,
+        "free_swap_saving_vs_best_single_ms": 105.39753060860949,
+        "largest_cost": "tree load",
+        "mesh": "dragon_res1",
+        "path": "helix"
+      },
+      "dragon_res1_skim_n64_a0.75": {
+        "schedule": "free",
+        "segments": 64,
+        "held_out_runs": 32,
+        "frames_per_path": 663.5,
+        "ray_ms_whole_path_tree": 181.69682282005616,
+        "ray_ms_best_single_tree": 209.66653169531276,
+        "ray_ms_free_schedule": 191.73505121816285,
+        "ray_ms_priced_schedule": NaN,
+        "ray_ms": 191.73505121816285,
+        "swaps_per_path": 3.3125,
+        "load_warm_ms": 85.34876874999992,
+        "load_cold_ms": 50.02014062499999,
+        "gpu_upload_ms": 3.910887500000002,
+        "total_ms": 280.9947074681628,
+        "swap_ms": 89.25965624999992,
+        "ray_share_pct": 68.234399482377,
+        "load_share_pct": 30.373799392527737,
+        "gpu_upload_share_pct": 1.3918011250952522,
+        "swap_share_pct": 31.765600517622985,
+        "ray_ms_per_segment": 2.9958601752837946,
+        "swap_ms_per_segment": 1.3946821289062488,
+        "ray_ms_per_frame": 0.2889752090703283,
+        "ms_per_swap": 26.946311320754692,
+        "baseline": "whole_path_tree",
+        "baseline_ray_ms": 181.69682282005616,
+        "free_swap_saving_ms": -10.038228398106696,
+        "free_swap_saving_pct": -5.524713224098628,
+        "free_swap_saving_vs_whole_ms": -10.038228398106696,
+        "free_swap_saving_vs_best_single_ms": 17.931480477149904,
+        "largest_cost": "ray traversal",
+        "mesh": "dragon_res1",
+        "path": "skim"
+      },
+      "dragon_res1_two_sides_n64_a0.75": {
+        "schedule": "free",
+        "segments": 64,
+        "held_out_runs": 32,
+        "frames_per_path": 663.5,
+        "ray_ms_whole_path_tree": 459.88275962202084,
+        "ray_ms_best_single_tree": 631.05808847588,
+        "ray_ms_free_schedule": 510.79117453934714,
+        "ray_ms_priced_schedule": NaN,
+        "ray_ms": 510.79117453934714,
+        "swaps_per_path": 10.625,
+        "load_warm_ms": 338.69585312500004,
+        "load_cold_ms": 196.9474250000003,
+        "gpu_upload_ms": 15.949356249999983,
+        "total_ms": 865.4363839143472,
+        "swap_ms": 354.64520937500004,
+        "ray_share_pct": 59.02122721361117,
+        "load_share_pct": 39.135846310630846,
+        "gpu_upload_share_pct": 1.8429264757579802,
+        "swap_share_pct": 40.97877278638883,
+        "ray_ms_per_segment": 7.981112102177299,
+        "swap_ms_per_segment": 5.541331396484376,
+        "ray_ms_per_frame": 0.7698435185220002,
+        "ms_per_swap": 33.378372647058825,
+        "baseline": "whole_path_tree",
+        "baseline_ray_ms": 459.88275962202084,
+        "free_swap_saving_ms": -50.9084149173263,
+        "free_swap_saving_pct": -11.06986810272429,
+        "free_swap_saving_vs_whole_ms": -50.9084149173263,
+        "free_swap_saving_vs_best_single_ms": 120.26691393653289,
+        "largest_cost": "ray traversal",
+        "mesh": "dragon_res1",
+        "path": "two_sides"
+      },
+      "dragon_res1_great_circle_n128_a0.75": {
+        "schedule": "free",
+        "segments": 128,
+        "held_out_runs": 32,
+        "frames_per_path": 663.5,
+        "ray_ms_whole_path_tree": 546.2325411588005,
+        "ray_ms_best_single_tree": 726.6675273842133,
+        "ray_ms_free_schedule": 613.6683440319088,
+        "ray_ms_priced_schedule": NaN,
+        "ray_ms": 613.6683440319088,
+        "swaps_per_path": 11.75,
+        "load_warm_ms": 368.52340937499997,
+        "load_cold_ms": 213.97874375000012,
+        "gpu_upload_ms": 17.845909375000012,
+        "total_ms": 1000.0376627819087,
+        "swap_ms": 386.36931875,
+        "ray_share_pct": 61.364523244534986,
+        "load_share_pct": 36.850953028092974,
+        "gpu_upload_share_pct": 1.7845237273720465,
+        "swap_share_pct": 38.63547675546502,
+        "ray_ms_per_segment": 4.794283937749287,
+        "swap_ms_per_segment": 3.018510302734375,
+        "ray_ms_per_frame": 0.9248957709599228,
+        "ms_per_swap": 32.88249521276596,
+        "baseline": "whole_path_tree",
+        "baseline_ray_ms": 546.2325411588005,
+        "free_swap_saving_ms": -67.43580287310829,
+        "free_swap_saving_pct": -12.345621652281492,
+        "free_swap_saving_vs_whole_ms": -67.43580287310829,
+        "free_swap_saving_vs_best_single_ms": 112.9991833523045,
+        "largest_cost": "ray traversal",
+        "mesh": "dragon_res1",
+        "path": "great_circle"
+      }
+    },
+    "projection": {
+      "dragon_res1_great_circle_n64_a0.75": {
+        "projection": true,
+        "activation_ms_assumed": 0.0,
+        "whole": {
+          "load_on_frame_pct": NaN,
+          "load_and_upload_on_frame_pct": NaN,
+          "upload_on_frame_pct": -15.079458732206685,
+          "upload_on_frame_schedule": "free",
+          "activation_free_pct": -13.379228189314162
+        },
+        "best_single": {
+          "load_on_frame_pct": NaN,
+          "load_and_upload_on_frame_pct": NaN,
+          "upload_on_frame_pct": 14.244331106549224,
+          "upload_on_frame_schedule": "free",
+          "activation_free_pct": 15.51132009906886
+        },
+        "on_frame_swap_ms": {
+          "load_on_frame": NaN,
+          "load_and_upload_on_frame": NaN,
+          "upload_on_frame": 9.287212499999988,
+          "activation_free": 0.0
+        },
+        "background_load_ms": 201.54514374999988
+      },
+      "dragon_res1_revisit_n64_a0.75": {
+        "projection": true,
+        "activation_ms_assumed": 0.0,
+        "whole": {
+          "load_on_frame_pct": NaN,
+          "load_and_upload_on_frame_pct": NaN,
+          "upload_on_frame_pct": -24.36837480134848,
+          "upload_on_frame_schedule": "free",
+          "activation_free_pct": -23.521589957780975
+        },
+        "best_single": {
+          "load_on_frame_pct": NaN,
+          "load_and_upload_on_frame_pct": NaN,
+          "upload_on_frame_pct": 2.587694624069592,
+          "upload_on_frame_schedule": "free",
+          "activation_free_pct": 3.250944135057121
+        },
+        "on_frame_swap_ms": {
+          "load_on_frame": NaN,
+          "load_and_upload_on_frame": NaN,
+          "upload_on_frame": 10.151606249999992,
+          "activation_free": 0.0
+        },
+        "background_load_ms": 220.78293124999973
+      },
+      "dragon_res1_helix_n64_a0.75": {
+        "projection": true,
+        "activation_ms_assumed": 0.0,
+        "whole": {
+          "load_on_frame_pct": NaN,
+          "load_and_upload_on_frame_pct": NaN,
+          "upload_on_frame_pct": -10.216438072896894,
+          "upload_on_frame_schedule": "free",
+          "activation_free_pct": -5.8497935499926434
+        },
+        "best_single": {
+          "load_on_frame_pct": NaN,
+          "load_and_upload_on_frame_pct": NaN,
+          "upload_on_frame_pct": 13.741761034008594,
+          "upload_on_frame_schedule": "free",
+          "activation_free_pct": 17.159210130731275
+        },
+        "on_frame_swap_ms": {
+          "load_on_frame": NaN,
+          "load_and_upload_on_frame": NaN,
+          "upload_on_frame": 20.9911,
+          "activation_free": 0.0
+        },
+        "background_load_ms": 545.2859999999998
+      },
+      "dragon_res1_skim_n64_a0.75": {
+        "projection": true,
+        "activation_ms_assumed": 0.0,
+        "whole": {
+          "load_on_frame_pct": NaN,
+          "load_and_upload_on_frame_pct": NaN,
+          "upload_on_frame_pct": -7.677138037752718,
+          "upload_on_frame_schedule": "free",
+          "activation_free_pct": -5.524713224098621
+        },
+        "best_single": {
+          "load_on_frame_pct": NaN,
+          "load_and_upload_on_frame_pct": NaN,
+          "upload_on_frame_pct": 6.687091575266102,
+          "upload_on_frame_schedule": "free",
+          "activation_free_pct": 8.55238093183509
+        },
+        "on_frame_swap_ms": {
+          "load_on_frame": NaN,
+          "load_and_upload_on_frame": NaN,
+          "upload_on_frame": 3.910887500000002,
+          "activation_free": 0.0
+        },
+        "background_load_ms": 85.34876874999992
+      },
+      "dragon_res1_two_sides_n64_a0.75": {
+        "projection": true,
+        "activation_ms_assumed": 0.0,
+        "whole": {
+          "load_on_frame_pct": NaN,
+          "load_and_upload_on_frame_pct": NaN,
+          "upload_on_frame_pct": -14.538003386401543,
+          "upload_on_frame_schedule": "free",
+          "activation_free_pct": -11.0698681027243
+        },
+        "best_single": {
+          "load_on_frame_pct": NaN,
+          "load_and_upload_on_frame_pct": NaN,
+          "upload_on_frame_pct": 16.530579290803292,
+          "upload_on_frame_schedule": "free",
+          "activation_free_pct": 19.057978359329695
+        },
+        "on_frame_swap_ms": {
+          "load_on_frame": NaN,
+          "load_and_upload_on_frame": NaN,
+          "upload_on_frame": 15.949356249999983,
+          "activation_free": 0.0
+        },
+        "background_load_ms": 338.69585312500004
+      },
+      "dragon_res1_great_circle_n128_a0.75": {
+        "projection": true,
+        "activation_ms_assumed": 0.0,
+        "whole": {
+          "load_on_frame_pct": NaN,
+          "load_and_upload_on_frame_pct": NaN,
+          "upload_on_frame_pct": -15.61271177055621,
+          "upload_on_frame_schedule": "free",
+          "activation_free_pct": -12.345621652281501
+        },
+        "best_single": {
+          "load_on_frame_pct": NaN,
+          "load_and_upload_on_frame_pct": NaN,
+          "upload_on_frame_pct": 13.094471734525948,
+          "upload_on_frame_schedule": "free",
+          "activation_free_pct": 15.550327913931671
+        },
+        "on_frame_swap_ms": {
+          "load_on_frame": NaN,
+          "load_and_upload_on_frame": NaN,
+          "upload_on_frame": 17.845909375000012,
+          "activation_free": 0.0
+        },
+        "background_load_ms": 368.52340937499997
+      }
+    },
+    "traced": {
+      "bunny_great_circle_n64_a0.75": {
+        "segments": 64,
+        "frames": 720.0,
+        "whole_path_tree_ms": 273.6805,
+        "ms_per_segment": 4.2762578125,
+        "ms_per_frame": 0.38011180555555557,
+        "slowest_segment": 21,
+        "slowest_segment_ms": 5.213,
+        "slowest_segment_share_pct": 1.9047758243645416,
+        "best_tree_per_segment_ms": 270.6890000000001,
+        "counts_recorded": true,
+        "box_tests": 23000012.0,
+        "tri_tests": 3173440.0,
+        "box_share_of_cost_units_pct": 85.7948817038407,
+        "ns_per_box_test": 9.566737326492357,
+        "ns_per_tri_test": 17.29265225321399,
+        "box_ms_estimate": 220.03507331017212,
+        "tri_ms_estimate": 54.877194366439404,
+        "box_share_of_ms_estimate_pct": 80.03828827639177,
+        "two_term_fit_error_pct": 0.7919261192402993
+      },
+      "dragon_res1_great_circle_n64_a0.75": {
+        "segments": 64,
+        "frames": 720.0,
+        "whole_path_tree_ms": 387.52229999999986,
+        "ms_per_segment": 6.055035937499998,
+        "ms_per_frame": 0.5382254166666665,
+        "slowest_segment": 21,
+        "slowest_segment_ms": 7.7251,
+        "slowest_segment_share_pct": 1.993459473170964,
+        "best_tree_per_segment_ms": 365.53490000000005,
+        "counts_recorded": true,
+        "box_tests": 28095204.0,
+        "tri_tests": 2289988.0,
+        "box_share_of_cost_units_pct": 91.09046231716579,
+        "ns_per_box_test": 12.123089397513494,
+        "ns_per_tri_test": 21.562395458756132,
+        "box_ms_estimate": 340.6006697333787,
+        "tri_ms_estimate": 49.37762685180604,
+        "box_share_of_ms_estimate_pct": 87.33836542079972,
+        "two_term_fit_error_pct": 1.817263149503578
+      }
+    },
+    "fit_error_pct": {
+      "bunny": 10.970712303764369,
+      "dragon_res1": 18.91080258011433
+    },
+    "sentence": "The largest cost is swapping on dragon_res1_helix_n64_a0.75: 52.7 % of the path's ms (566.28 ms per path) against 47.3 % for ray traversal; a free, perfectly predicted swap could save nothing: even at no swap cost the best schedule traces 10.04 ms more per path (5.5 %) than the whole-path tree, on dragon_res1_skim_n64_a0.75, the best cell.",
+    "whole_path_as_candidate": {
+      "dragon_res1_great_circle_n64_a0.75": {
+        "held_out": {
+          "runs": 32.0,
+          "schedulable_only_limit_pct": -13.079398237285389,
+          "with_whole_path_limit_pct": 0.0,
+          "whole_path_cheapest_segments_pct": 100.0
+        },
+        "nominal": {
+          "runs": 1.0,
+          "schedulable_only_limit_pct": 4.6448062557058245,
+          "with_whole_path_limit_pct": 4.6448062557058245,
+          "whole_path_cheapest_segments_pct": 0.0
+        }
+      },
+      "dragon_res1_revisit_n64_a0.75": {
+        "held_out": {
+          "runs": 32.0,
+          "schedulable_only_limit_pct": -23.421013702574058,
+          "with_whole_path_limit_pct": 0.0,
+          "whole_path_cheapest_segments_pct": 100.0
+        },
+        "nominal": {
+          "runs": 1.0,
+          "schedulable_only_limit_pct": 5.373066774802993,
+          "with_whole_path_limit_pct": 5.373066774802993,
+          "whole_path_cheapest_segments_pct": 0.0
+        }
+      },
+      "dragon_res1_helix_n64_a0.75": {
+        "held_out": {
+          "runs": 32.0,
+          "schedulable_only_limit_pct": -4.728181154027866,
+          "with_whole_path_limit_pct": 0.03354681285251404,
+          "whole_path_cheapest_segments_pct": 95.41015625
+        },
+        "nominal": {
+          "runs": 1.0,
+          "schedulable_only_limit_pct": 4.085031676217121,
+          "with_whole_path_limit_pct": 4.085031676217121,
+          "whole_path_cheapest_segments_pct": 0.0
+        }
+      },
+      "dragon_res1_skim_n64_a0.75": {
+        "held_out": {
+          "runs": 32.0,
+          "schedulable_only_limit_pct": -5.493376220771329,
+          "with_whole_path_limit_pct": 0.3683229789060771,
+          "whole_path_cheapest_segments_pct": 73.92578125
+        },
+        "nominal": {
+          "runs": 1.0,
+          "schedulable_only_limit_pct": 1.87550020936732,
+          "with_whole_path_limit_pct": 1.87550020936732,
+          "whole_path_cheapest_segments_pct": 3.125
+        }
+      },
+      "dragon_res1_two_sides_n64_a0.75": {
+        "held_out": {
+          "runs": 32.0,
+          "schedulable_only_limit_pct": -10.894830025400214,
+          "with_whole_path_limit_pct": 0.0,
+          "whole_path_cheapest_segments_pct": 100.0
+        },
+        "nominal": {
+          "runs": 1.0,
+          "schedulable_only_limit_pct": 4.204919920529715,
+          "with_whole_path_limit_pct": 4.204919920529715,
+          "whole_path_cheapest_segments_pct": 0.0
+        }
+      },
+      "dragon_res1_great_circle_n128_a0.75": {
+        "held_out": {
+          "runs": 32.0,
+          "schedulable_only_limit_pct": -12.201196156606976,
+          "with_whole_path_limit_pct": 0.0,
+          "whole_path_cheapest_segments_pct": 100.0
+        },
+        "nominal": {
+          "runs": 1.0,
+          "schedulable_only_limit_pct": 4.505410815229038,
+          "with_whole_path_limit_pct": 4.505410815229038,
+          "whole_path_cheapest_segments_pct": 0.0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "tool": "nosp_splat_datagen",
+  "schema_version": "splat_eval/1",
+  "mode": "eval",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\full\\01_dataset\\splat_dataset.csv",
+  "predictions": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\202_convolutional_splat_cutoff\\full\\03_export\\pred_constant_m05.csv",
+  "predictions_rows": 309,
+  "pred_grid_present": false,
+  "splat_count": 50000,
+  "mesh_path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\external/3d/bunny.obj.txt",
+  "mesh_sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+  "resolution": 256,
+  "psnr_floor_db": 40,
+  "teleport_seed": 7,
+  "b1_ring_note": "b1_nearest_pose: nearest other held-out view by (position,target) distance",
+  "methods": {
+    "full": {"rows": 309, "psnr_mean": 200, "psnr_min": 200, "frac_ge_floor": 1, "tile_keys_mean": 92968.7217, "splats_frustum_mean": 50000, "reduction_vs_full_mean": 0},
+    "b0_frustum": {"rows": 309, "psnr_mean": 200, "psnr_min": 200, "frac_ge_floor": 1, "tile_keys_mean": 92968.7217, "splats_frustum_mean": 50000, "reduction_vs_full_mean": 0},
+    "oracle_scalar": {"rows": 309, "psnr_mean": 41.3709886, "psnr_min": 40.0037402, "frac_ge_floor": 1, "tile_keys_mean": 65889.8155, "splats_frustum_mean": 50000, "reduction_vs_full_mean": 0.292487215},
+    "pred_scalar": {"rows": 309, "psnr_mean": 74.5624603, "psnr_min": 28.7948415, "frac_ge_floor": 0.857605178, "tile_keys_mean": 77802.8544, "splats_frustum_mean": 50000, "reduction_vs_full_mean": 0.163795225},
+    "b1_ring": {"rows": 309, "psnr_mean": 43.6902392, "psnr_min": 29.3906195, "frac_ge_floor": 0.466019417, "tile_keys_mean": 64988.2589, "splats_frustum_mean": 50000, "reduction_vs_full_mean": 0.302209718},
+    "b1_teleport": {"rows": 309, "psnr_mean": 54.8934163, "psnr_min": 21.3374339, "frac_ge_floor": 0.537216828, "tile_keys_mean": 65373.3592, "splats_frustum_mean": 50000, "reduction_vs_full_mean": 0.297394142}
+  }
+}

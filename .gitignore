@@ -140,6 +140,16 @@ bench_out/
 /playground/_output/**/*.onnx.data
 /playground/_output/**/*.f32
 /playground/_output/**/*.raw
+# More heavy run data (owner, multiple choice, 2026-11-30: commit the records, ignore the data; nothing deleted)
+/playground/_output/**/*.i32
+/playground/_output/**/*.u8
+/playground/_output/**/*.u32
+/playground/_output/**/*.u64
+/playground/_output/**/*.x182tree
+/playground/_output/**/*.x218
+/playground/_output/**/*.nospswb
+/playground/_output/**/*.nospsws
+/playground/_output/**/*.nospscm
 /playground/_output/**/*.x149net
 /playground/_output/**/*.npy
 /playground/_output/**/*.pt

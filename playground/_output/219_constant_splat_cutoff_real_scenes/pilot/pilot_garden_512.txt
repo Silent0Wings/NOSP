@@ -1,0 +1,7 @@
+frame_s_median=1.4296748
+frame_s_max=1.5385861
+frames=18
+views=6
+res=512
+splats=3135539
+max_tile_keys=2579216

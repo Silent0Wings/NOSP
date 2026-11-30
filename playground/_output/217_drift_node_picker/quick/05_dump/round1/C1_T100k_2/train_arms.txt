@@ -1,0 +1,4 @@
+growth=growth:2.5
+oracle_0=oracle:1.2
+oracle_1=oracle:1.35
+oracle_2=oracle:1.5

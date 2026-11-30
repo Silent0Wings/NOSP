@@ -1,0 +1,12 @@
+{
+ "time_vs_growth_med": 0.8889258747902264,
+ "time_vs_growth_hi": 0.9022019200909763,
+ "time_vs_engine_med": 0.6376385485614204,
+ "time_vs_tau_med": 0.8898541850011583,
+ "time_vs_tau_hi": 0.9022856997431955,
+ "tree_vs_growth_med_pct": 2.754194569599644,
+ "tree_vs_growth_max_mesh_pct": 8.035265317614716,
+ "tree_vs_tau_med_pct": 2.754194569599644,
+ "aa_ratio": 1.0019031437960682,
+ "aa_half_width": 0.006255499348480242
+}

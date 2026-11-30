@@ -1,0 +1,1 @@
+rf_seed1337=rf:C:/Users/Gica/Github_Clones/NOSP-/playground/_output/217_drift_node_picker/quick/08_second_round/round2/rf/rf_choice_t4_d3/seed1337.bin:0.326199896

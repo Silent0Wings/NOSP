@@ -1,0 +1,11 @@
+[
+  {
+    "seed": 7,
+    "file": "conv_s7.pt",
+    "weights_sha256": "4ddfd5a2c86d805802124f1bdad75d3c39e494a22e5b95c0ec6ae6f73afb49e7",
+    "best_epoch": 2,
+    "sel_pinball_loss": 0.18264853954315186,
+    "epochs_run": 3,
+    "train_seconds": 0.547
+  }
+]

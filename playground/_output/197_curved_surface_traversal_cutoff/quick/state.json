@@ -1,0 +1,103 @@
+{
+  "fingerprint": "fe3a5f34e1d0b5f0",
+  "config_fingerprint": "600dd86b238b0c97",
+  "stages": {
+    "source": {
+      "outputs": {
+        "source": {
+          "meshes": [
+            "armadillo"
+          ],
+          "seeds": [
+            1337
+          ],
+          "viewsets": [
+            "held"
+          ],
+          "pins_checked": 46
+        },
+        "seconds_source": 0.265
+      },
+      "seconds": 0.3,
+      "metrics": {},
+      "code_sha256": "296d7d2cd60599bc63320122435361db008d255a617978b68348620164d7aae8",
+      "resume_sha256": "54021055d2fdabdeabe41811677f7a7103d14272385187c5e9cdddb848e2fa1c",
+      "finished_utc": "2026-11-27T11:56:15+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "tool": {
+          "self_check_log": "02_tool/self_check.log"
+        },
+        "seconds_tool": 0.031
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "296d7d2cd60599bc63320122435361db008d255a617978b68348620164d7aae8",
+      "resume_sha256": "54021055d2fdabdeabe41811677f7a7103d14272385187c5e9cdddb848e2fa1c",
+      "finished_utc": "2026-11-27T11:56:15+00:00",
+      "binaries": []
+    },
+    "limits": {
+      "outputs": {
+        "limits": {
+          "dir": "03_limits",
+          "items": {
+            "armadillo|held": {
+              "control": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/quick/03_limits/armadillo_held_control_all_cells_T16_m1_tmax.f32",
+              "none_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/quick/03_limits/armadillo_held_none.csv",
+              "hits": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/quick/03_limits/armadillo_held_hits.f32",
+              "hitcell": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/quick/03_limits/armadillo_held_hitcell.i32",
+              "oracle": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/quick/03_limits/armadillo_held_oracle_T16.f32",
+              "cutoff": {
+                "1337": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/quick/03_limits/armadillo_seed1337_held_T16_m1_tmax.f32"
+              },
+              "sweep": {},
+              "views": 6,
+              "views_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/quick/03_limits/armadillo_views.csv",
+              "fov_scale": 1.0,
+              "kept": {
+                "1337": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/quick/03_limits/armadillo_seed1337_kept.u8"
+              }
+            }
+          }
+        },
+        "seconds_limits": 1.016
+      },
+      "seconds": 1.0,
+      "metrics": {},
+      "code_sha256": "296d7d2cd60599bc63320122435361db008d255a617978b68348620164d7aae8",
+      "resume_sha256": "54021055d2fdabdeabe41811677f7a7103d14272385187c5e9cdddb848e2fa1c",
+      "finished_utc": "2026-11-27T11:56:16+00:00",
+      "binaries": []
+    },
+    "count": {
+      "outputs": {
+        "count": {
+          "dir": "04_count",
+          "items": {
+            "armadillo|held": {
+              "rays_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/quick/04_count/armadillo_held_rays.csv",
+              "cells": {
+                "1337": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/quick/04_count/armadillo_held_seed1337_cells.csv"
+              },
+              "views": 6,
+              "fov_scale": 1.0,
+              "sweep_tags": [],
+              "limits_dir": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/quick/03_limits",
+              "shadow_csv": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/197_curved_surface_traversal_cutoff/quick/04_count/armadillo_held_shadow.csv"
+            }
+          }
+        },
+        "seconds_count": 0.778
+      },
+      "seconds": 0.8,
+      "metrics": {},
+      "code_sha256": "296d7d2cd60599bc63320122435361db008d255a617978b68348620164d7aae8",
+      "resume_sha256": "54021055d2fdabdeabe41811677f7a7103d14272385187c5e9cdddb848e2fa1c",
+      "finished_utc": "2026-11-27T11:56:16+00:00",
+      "binaries": []
+    }
+  }
+}

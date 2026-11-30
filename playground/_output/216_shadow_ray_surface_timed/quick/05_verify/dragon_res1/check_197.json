@@ -1,0 +1,11 @@
+{
+ "per_seed_saving_pct": {
+  "1337": 31.75674982033629
+ },
+ "saving_pct_lowest_seed": 31.75674982033629,
+ "views": 6,
+ "compared": false,
+ "note": "quick run: fewer views and seeds than idea 197's record; reported, not compared",
+ "rays": 2704,
+ "rays_with_other_test_counts_than_the_cpu_walk": 0
+}

@@ -1,0 +1,570 @@
+{
+  "fingerprint": "2a146ac175227824",
+  "config_fingerprint": "10512367bb542bf0",
+  "stages": {
+    "source": {
+      "outputs": {
+        "tool": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\build-variants\\x219\\bin\\nosp_x219_splat_scenes.exe",
+        "pins_match": true,
+        "headers": {
+          "bonsai_trimmed": {
+            "splats": 175745,
+            "sections": 14,
+            "level": 1,
+            "file_bytes": 4244696,
+            "scene_centre": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "power_source": {
+          "ok": true,
+          "override": false,
+          "message": "The power plan reads 'Turbo', timed runs may start.",
+          "plan": "Turbo"
+        },
+        "res_used": 256,
+        "elapsed_source_s": 0.02
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "446db4785290bc49152c2ecf0c93382a4d01138ae85b1db0cdcbd794c8971380",
+      "resume_sha256": "dc571caa43fbc5de8e7cdcee5cff697811d43c4b5a54411bacf49ece737c52ac",
+      "finished_utc": "2026-11-28T04:13:27+00:00",
+      "binaries": []
+    },
+    "decode": {
+      "outputs": {
+        "scene_info": {
+          "bonsai_trimmed": {
+            "report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\02_decode\\bonsai_trimmed\\decode_report.json",
+            "robust_radius": 1.82591617,
+            "demo_distance": 7.99298276,
+            "demo_elevation_deg": 35.1708591,
+            "near_dist": 0.159859657,
+            "splats": 175745,
+            "sections": 14,
+            "opacity_zero": 0,
+            "rot_length_in_range_share": 1.0,
+            "scene_centre_header": [
+              0,
+              0,
+              0
+            ],
+            "median_centre_to_look_at": 0.8237543811195178,
+            "up_to_least_spread_deg": 77.0757558255254,
+            "interval_215": [
+              6.302905336694536,
+              11.678579323051553
+            ],
+            "load_seconds": 0.0162497
+          }
+        },
+        "reader_checks_pass": true,
+        "elapsed_decode_s": 0.1
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "446db4785290bc49152c2ecf0c93382a4d01138ae85b1db0cdcbd794c8971380",
+      "resume_sha256": "dc571caa43fbc5de8e7cdcee5cff697811d43c4b5a54411bacf49ece737c52ac",
+      "finished_utc": "2026-11-28T04:13:27+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x219/bin/nosp_x219_splat_scenes.exe",
+          "sha256": "f68d86375572e1b132c3e03f46d5d886fcf542d2ad74c6269537316660166958",
+          "stage": "decode"
+        }
+      ]
+    },
+    "look": {
+      "outputs": {
+        "look_sheets": {
+          "bonsai_trimmed": {
+            "wxyz/display": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\03_look\\look_bonsai_trimmed_rot-wxyz_colour-display.png",
+              "sha256": "585eefe473b2c7ed18a34a39062f3873899c2eb0b18ec08fa6541419ca1f79a5"
+            },
+            "wxyz/linear": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\03_look\\look_bonsai_trimmed_rot-wxyz_colour-linear.png",
+              "sha256": "56b1b1a95cceca18489ff5c76ad699488db3903ed5f6ccf538df8aab5b6e3772"
+            },
+            "xyzw/display": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\03_look\\look_bonsai_trimmed_rot-xyzw_colour-display.png",
+              "sha256": "eb7461671ad0ad05e92fcd4f6e25a87e91817cf49bc67a1dca99843af1b876ab"
+            },
+            "xyzw/linear": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\03_look\\look_bonsai_trimmed_rot-xyzw_colour-linear.png",
+              "sha256": "86869b46f21d9ffdcbd21d101ca3e5f33483754a7637683ccb46d3275f715a1a"
+            }
+          }
+        },
+        "elapsed_look_s": 8.87
+      },
+      "seconds": 8.9,
+      "metrics": {},
+      "code_sha256": "446db4785290bc49152c2ecf0c93382a4d01138ae85b1db0cdcbd794c8971380",
+      "resume_sha256": "dc571caa43fbc5de8e7cdcee5cff697811d43c4b5a54411bacf49ece737c52ac",
+      "finished_utc": "2026-11-28T04:13:36+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x219/bin/nosp_x219_splat_scenes.exe",
+          "sha256": "f68d86375572e1b132c3e03f46d5d886fcf542d2ad74c6269537316660166958",
+          "stage": "look"
+        }
+      ]
+    },
+    "views": {
+      "outputs": {
+        "view_sets": {
+          "bonsai_trimmed": {
+            "tuning": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\04_views\\bonsai_trimmed\\tuning.csv",
+              "sha256": "a61578e1f2839e52ca127c66c8c6296b9853f009a948d4ca8336504f414507da",
+              "count": 4
+            },
+            "timed": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\04_views\\bonsai_trimmed\\timed.csv",
+              "sha256": "08d054cf28f05a2a308f2bd5f59dc7308b8557f0dc49cee31821aa57211863dc",
+              "count": 3
+            },
+            "quality_only": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\04_views\\bonsai_trimmed\\quality_only.csv",
+              "sha256": "3d35410befe3a0559fadb5327027b9cc15ce9279abf1bf637b14954c437f2af8",
+              "count": 3
+            },
+            "judged": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\04_views\\bonsai_trimmed\\judged.csv",
+              "sha256": "81f40d4f1728bc38442cf0a1d67ebf8a7acc7d6e3d30ece066121226db4b97d9",
+              "count": 6
+            },
+            "smallest_angle_deg": 3.382639944192483,
+            "sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\04_views\\views_bonsai_trimmed.png"
+          }
+        },
+        "decode_confirmed": true,
+        "elapsed_views_s": 2.08
+      },
+      "seconds": 2.1,
+      "metrics": {},
+      "code_sha256": "446db4785290bc49152c2ecf0c93382a4d01138ae85b1db0cdcbd794c8971380",
+      "resume_sha256": "dc571caa43fbc5de8e7cdcee5cff697811d43c4b5a54411bacf49ece737c52ac",
+      "finished_utc": "2026-11-28T04:13:49+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x219/bin/nosp_x219_splat_scenes.exe",
+          "sha256": "f68d86375572e1b132c3e03f46d5d886fcf542d2ad74c6269537316660166958",
+          "stage": "views"
+        }
+      ]
+    },
+    "tune_bonsai": {
+      "outputs": {
+        "tune_slot_0": {
+          "scene": "bonsai_trimmed",
+          "constants": {
+            "const_p90": "0.487069166",
+            "const_p75": "0.337191403",
+            "const_p50": "0.328640847",
+            "const_p25": "0.280428463",
+            "const_floor": "0.487069166"
+          },
+          "spread": {
+            "25": {
+              "views": 4,
+              "no_cut_share": 0.0,
+              "smallest": 0.14941696912624405,
+              "q25": 0.20473066132055767,
+              "median": 0.23664979373067266,
+              "q75": 0.3718492673187728,
+              "largest": 0.3718492673187728
+            },
+            "30": {
+              "views": 4,
+              "no_cut_share": 0.0,
+              "smallest": 0.28042746343606784,
+              "q25": 0.32863984659273804,
+              "median": 0.33719040343456735,
+              "q75": 0.48706816589504226,
+              "largest": 0.48706816589504226
+            },
+            "35": {
+              "views": 4,
+              "no_cut_share": 0.0,
+              "smallest": 0.3604013759295422,
+              "q25": 0.40431497465735233,
+              "median": 0.41650008225733604,
+              "q75": 0.6096013652149213,
+              "largest": 0.6096013652149213
+            },
+            "40": {
+              "views": 4,
+              "no_cut_share": 0.0,
+              "smallest": 0.42993413547567194,
+              "q25": 0.45326131812502646,
+              "median": 0.4853705687923231,
+              "q75": 0.6754011275336919,
+              "largest": 0.6754011275336919
+            }
+          },
+          "spread_per_band": {
+            "0": {
+              "views": 2,
+              "no_cut_share": 0.0,
+              "smallest": 0.32863984659273804,
+              "q25": 0.32863984659273804,
+              "median": 0.33719040343456735,
+              "q75": 0.33719040343456735,
+              "largest": 0.33719040343456735
+            },
+            "1": {
+              "views": 1,
+              "no_cut_share": 0.0,
+              "smallest": 0.28042746343606784,
+              "q25": 0.28042746343606784,
+              "median": 0.28042746343606784,
+              "q75": 0.28042746343606784,
+              "largest": 0.28042746343606784
+            },
+            "2": {
+              "views": 1,
+              "no_cut_share": 0.0,
+              "smallest": 0.48706816589504226,
+              "q25": 0.48706816589504226,
+              "median": 0.48706816589504226,
+              "q75": 0.48706816589504226,
+              "largest": 0.48706816589504226
+            }
+          },
+          "oracle_key_removal_pct": 48.16256278043869,
+          "tuning_psnr": {
+            "const_floor": [
+              67.4846533,
+              40.0676566,
+              30.351207,
+              53.4290674
+            ],
+            "const_p90": [
+              67.4846533,
+              40.0676566,
+              30.351207,
+              53.4290674
+            ],
+            "const_p75": [
+              30.5111962,
+              34.239565,
+              24.701886,
+              30.6510498
+            ],
+            "const_p50": [
+              30.135505,
+              33.9298259,
+              24.4869043,
+              30.2210998
+            ],
+            "const_p25": [
+              28.4280512,
+              30.5028178,
+              24.1735439,
+              27.7612502
+            ]
+          },
+          "key_reserve": 10000000,
+          "largest_tuning_keys": 357651,
+          "tune_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\05_tune_bonsai\\bonsai_trimmed\\tune.csv",
+          "tuning_quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\05_tune_bonsai\\bonsai_trimmed\\tuning_quality.csv"
+        },
+        "elapsed_tune_bonsai_s": 14.64
+      },
+      "seconds": 14.6,
+      "metrics": {},
+      "code_sha256": "446db4785290bc49152c2ecf0c93382a4d01138ae85b1db0cdcbd794c8971380",
+      "resume_sha256": "dc571caa43fbc5de8e7cdcee5cff697811d43c4b5a54411bacf49ece737c52ac",
+      "finished_utc": "2026-11-28T04:14:04+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x219/bin/nosp_x219_splat_scenes.exe",
+          "sha256": "f68d86375572e1b132c3e03f46d5d886fcf542d2ad74c6269537316660166958",
+          "stage": "tune_bonsai"
+        }
+      ]
+    },
+    "tune_truck": {
+      "outputs": {
+        "tune_slot_1": null,
+        "elapsed_tune_truck_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "446db4785290bc49152c2ecf0c93382a4d01138ae85b1db0cdcbd794c8971380",
+      "resume_sha256": "dc571caa43fbc5de8e7cdcee5cff697811d43c4b5a54411bacf49ece737c52ac",
+      "finished_utc": "2026-11-28T04:14:04+00:00",
+      "binaries": []
+    },
+    "tune_garden": {
+      "outputs": {
+        "tune_slot_2": null,
+        "elapsed_tune_garden_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "446db4785290bc49152c2ecf0c93382a4d01138ae85b1db0cdcbd794c8971380",
+      "resume_sha256": "dc571caa43fbc5de8e7cdcee5cff697811d43c4b5a54411bacf49ece737c52ac",
+      "finished_utc": "2026-11-28T04:14:04+00:00",
+      "binaries": []
+    },
+    "tune_stump": {
+      "outputs": {
+        "tune_slot_3": null,
+        "elapsed_tune_stump_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "446db4785290bc49152c2ecf0c93382a4d01138ae85b1db0cdcbd794c8971380",
+      "resume_sha256": "dc571caa43fbc5de8e7cdcee5cff697811d43c4b5a54411bacf49ece737c52ac",
+      "finished_utc": "2026-11-28T04:14:04+00:00",
+      "binaries": []
+    },
+    "freeze": {
+      "outputs": {
+        "constants_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\09_freeze\\constants.json",
+        "constants_sha256": "52d02fd2128349bd818932bbece573081d71fb819278896d6ecb9c85d8d79b51",
+        "gate_arms": {
+          "bonsai_trimmed": "const_floor"
+        },
+        "gate_reasons": {
+          "bonsai_trimmed": "holds"
+        },
+        "elapsed_freeze_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "446db4785290bc49152c2ecf0c93382a4d01138ae85b1db0cdcbd794c8971380",
+      "resume_sha256": "dc571caa43fbc5de8e7cdcee5cff697811d43c4b5a54411bacf49ece737c52ac",
+      "finished_utc": "2026-11-28T04:14:04+00:00",
+      "binaries": []
+    },
+    "quality_bonsai": {
+      "outputs": {
+        "quality_slot_0": {
+          "scene": "bonsai_trimmed",
+          "quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\quality.csv",
+          "rows": 60,
+          "screenshots": [
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_floor_worst_psnr_view2000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_floor_worst_lost_region_view2000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_floor_median_view2002_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_floor_typical_band0_view2000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_floor_typical_band1_view1001_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_floor_typical_band2_view1002_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_p90_worst_psnr_view2000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_p90_worst_lost_region_view2000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_p90_median_view2002_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_p90_typical_band0_view2000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_p90_typical_band1_view1001_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_p90_typical_band2_view1002_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_p75_worst_psnr_view2000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_p75_worst_lost_region_view2000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_p75_median_view1001_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_p75_typical_band0_view2000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_p75_typical_band1_view1001_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_p75_typical_band2_view1002_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_p50_worst_psnr_view2000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_p50_worst_lost_region_view2000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_p50_median_view2002_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_p50_typical_band0_view2000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_p50_typical_band1_view1001_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_p50_typical_band2_view1002_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_p25_worst_psnr_view2000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_p25_worst_lost_region_view2000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_p25_median_view1001_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_p25_typical_band0_view2000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_p25_typical_band1_view1001_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_const_p25_typical_band2_view1002_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_stop_t03_worst_psnr_view2000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_stop_t03_worst_lost_region_view1000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_stop_t03_median_view2001_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_stop_t03_typical_band0_view2000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_stop_t03_typical_band1_view1001_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_stop_t03_typical_band2_view1002_full_arm_difference.png"
+          ],
+          "screenshot_ids": {
+            "const_floor": {
+              "worst_psnr": 2000,
+              "worst_lost_region": 2000,
+              "median": 2002,
+              "typical_band0": 2000,
+              "typical_band1": 1001,
+              "typical_band2": 1002
+            },
+            "const_p90": {
+              "worst_psnr": 2000,
+              "worst_lost_region": 2000,
+              "median": 2002,
+              "typical_band0": 2000,
+              "typical_band1": 1001,
+              "typical_band2": 1002
+            },
+            "const_p75": {
+              "worst_psnr": 2000,
+              "worst_lost_region": 2000,
+              "median": 1001,
+              "typical_band0": 2000,
+              "typical_band1": 1001,
+              "typical_band2": 1002
+            },
+            "const_p50": {
+              "worst_psnr": 2000,
+              "worst_lost_region": 2000,
+              "median": 2002,
+              "typical_band0": 2000,
+              "typical_band1": 1001,
+              "typical_band2": 1002
+            },
+            "const_p25": {
+              "worst_psnr": 2000,
+              "worst_lost_region": 2000,
+              "median": 1001,
+              "typical_band0": 2000,
+              "typical_band1": 1001,
+              "typical_band2": 1002
+            },
+            "stop_t03": {
+              "worst_psnr": 2000,
+              "worst_lost_region": 1000,
+              "median": 2001,
+              "typical_band0": 2000,
+              "typical_band1": 1001,
+              "typical_band2": 1002
+            }
+          },
+          "review_sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\10_quality_bonsai\\review_bonsai_trimmed.png"
+        },
+        "elapsed_quality_bonsai_s": 17.29
+      },
+      "seconds": 17.3,
+      "metrics": {
+        "quality_rows_bonsai_trimmed": 60.0
+      },
+      "code_sha256": "446db4785290bc49152c2ecf0c93382a4d01138ae85b1db0cdcbd794c8971380",
+      "resume_sha256": "dc571caa43fbc5de8e7cdcee5cff697811d43c4b5a54411bacf49ece737c52ac",
+      "finished_utc": "2026-11-28T04:14:21+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x219/bin/nosp_x219_splat_scenes.exe",
+          "sha256": "f68d86375572e1b132c3e03f46d5d886fcf542d2ad74c6269537316660166958",
+          "stage": "quality_bonsai"
+        }
+      ]
+    },
+    "quality_truck": {
+      "outputs": {
+        "quality_slot_1": null,
+        "elapsed_quality_truck_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "446db4785290bc49152c2ecf0c93382a4d01138ae85b1db0cdcbd794c8971380",
+      "resume_sha256": "dc571caa43fbc5de8e7cdcee5cff697811d43c4b5a54411bacf49ece737c52ac",
+      "finished_utc": "2026-11-28T04:14:21+00:00",
+      "binaries": []
+    },
+    "quality_garden": {
+      "outputs": {
+        "quality_slot_2": null,
+        "elapsed_quality_garden_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "446db4785290bc49152c2ecf0c93382a4d01138ae85b1db0cdcbd794c8971380",
+      "resume_sha256": "dc571caa43fbc5de8e7cdcee5cff697811d43c4b5a54411bacf49ece737c52ac",
+      "finished_utc": "2026-11-28T04:14:21+00:00",
+      "binaries": []
+    },
+    "quality_stump": {
+      "outputs": {
+        "quality_slot_3": null,
+        "elapsed_quality_stump_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "446db4785290bc49152c2ecf0c93382a4d01138ae85b1db0cdcbd794c8971380",
+      "resume_sha256": "dc571caa43fbc5de8e7cdcee5cff697811d43c4b5a54411bacf49ece737c52ac",
+      "finished_utc": "2026-11-28T04:14:21+00:00",
+      "binaries": []
+    },
+    "time_bonsai": {
+      "outputs": {
+        "time_slot_0": {
+          "scene": "bonsai_trimmed",
+          "timing_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\14_time_bonsai\\timing_bonsai_trimmed.csv",
+          "overhead_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\quick\\14_time_bonsai\\overhead_bonsai_trimmed.txt",
+          "frames": 60,
+          "order_seed": 21904,
+          "power_before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "power_after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          }
+        },
+        "elapsed_time_bonsai_s": 6.68
+      },
+      "seconds": 6.7,
+      "metrics": {},
+      "code_sha256": "446db4785290bc49152c2ecf0c93382a4d01138ae85b1db0cdcbd794c8971380",
+      "resume_sha256": "dc571caa43fbc5de8e7cdcee5cff697811d43c4b5a54411bacf49ece737c52ac",
+      "finished_utc": "2026-11-28T04:14:28+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x219/bin/nosp_x219_splat_scenes.exe",
+          "sha256": "f68d86375572e1b132c3e03f46d5d886fcf542d2ad74c6269537316660166958",
+          "stage": "time_bonsai"
+        }
+      ]
+    },
+    "time_truck": {
+      "outputs": {
+        "time_slot_1": null,
+        "elapsed_time_truck_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "446db4785290bc49152c2ecf0c93382a4d01138ae85b1db0cdcbd794c8971380",
+      "resume_sha256": "dc571caa43fbc5de8e7cdcee5cff697811d43c4b5a54411bacf49ece737c52ac",
+      "finished_utc": "2026-11-28T04:14:28+00:00",
+      "binaries": []
+    },
+    "time_garden": {
+      "outputs": {
+        "time_slot_2": null,
+        "elapsed_time_garden_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "446db4785290bc49152c2ecf0c93382a4d01138ae85b1db0cdcbd794c8971380",
+      "resume_sha256": "dc571caa43fbc5de8e7cdcee5cff697811d43c4b5a54411bacf49ece737c52ac",
+      "finished_utc": "2026-11-28T04:14:28+00:00",
+      "binaries": []
+    },
+    "time_stump": {
+      "outputs": {
+        "time_slot_3": null,
+        "elapsed_time_stump_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "446db4785290bc49152c2ecf0c93382a4d01138ae85b1db0cdcbd794c8971380",
+      "resume_sha256": "dc571caa43fbc5de8e7cdcee5cff697811d43c4b5a54411bacf49ece737c52ac",
+      "finished_utc": "2026-11-28T04:14:28+00:00",
+      "binaries": []
+    }
+  }
+}

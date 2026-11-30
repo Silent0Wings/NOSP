@@ -1,0 +1,12 @@
+tool=nosp_x216_shadow_timed mode=time
+renderer=NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2
+gl_version=4.3
+unit=one frame: the lights of one set of one view
+timer=GL_TIME_ELAPSED per pass, summed per frame; wall = glFinish to glFinish around the frame; results read after the view's last round
+order=a fresh seeded shuffle of the arms every round, one random stream per view and model
+score_pass=vertex
+vertex_pass_available=1
+size=1920x1080 warmup=5 repeats=20 order_seed=216 threads=16
+power_start=1 power_end=1 allow_battery=0
+timed_steps=21600
+seconds=39.453

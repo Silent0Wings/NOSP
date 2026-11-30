@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "gated": "t_sun",
+  "written_by": "flow",
+  "evidence": "full run: every arm timed with a fixed sun; ratio against t_sun (median over the timed rounds of each size's three suns)",
+  "arms": [
+    {
+      "name": "shadow_all",
+      "ratio_vs_gated": {
+        "S10": 1.4209710935470703,
+        "S160": 1.374910170202421,
+        "S40": 1.3835034418067522
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "baseline (draw every caster whole)"
+    },
+    {
+      "name": "grp_frustum_tuned",
+      "ratio_vs_gated": {
+        "S10": 1.795037971395037,
+        "S160": 1.802167504906284,
+        "S40": 1.7636241594302438
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "old baseline (tuned per-group test, one draw per run of groups): reported only"
+    },
+    {
+      "name": "grp_frustum_tuned_md",
+      "ratio_vs_gated": {
+        "S10": 1.795835655301687,
+        "S160": 1.8035202291595966,
+        "S40": 1.7653273084592738
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "fair baseline (tuned per-group test, one multi-draw per object)"
+    },
+    {
+      "name": "grp_frustum_tuned_md_b",
+      "ratio_vs_gated": {
+        "S10": 1.8042964602769431,
+        "S160": 1.786805316072897,
+        "S40": 1.765557692648597
+      },
+      "real_method": false,
+      "winner": null,
+      "note": "A/A twin of grp_frustum_tuned_md: not a method"
+    },
+    {
+      "name": "t_sun",
+      "ratio_vs_gated": {
+        "S10": 1.0,
+        "S160": 1.0,
+        "S40": 1.0
+      },
+      "real_method": true,
+      "winner": null,
+      "note": ""
+    }
+  ]
+}

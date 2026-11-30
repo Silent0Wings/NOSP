@@ -1,0 +1,61 @@
+{
+  "decode_reading": {
+    "colour_bytes": "display",
+    "rot_order": "wxyz"
+  },
+  "gate_level": {
+    "floor_db": 25.0,
+    "name": "q30_90_floor25",
+    "psnr_db": 30.0,
+    "share": 0.9
+  },
+  "res": 256,
+  "scenes": {
+    "bonsai_trimmed": {
+      "constants": {
+        "const_floor": "0.487069166",
+        "const_p25": "0.280428463",
+        "const_p50": "0.328640847",
+        "const_p75": "0.337191403",
+        "const_p90": "0.487069166"
+      },
+      "gate_arm": "const_floor",
+      "gate_reason": "holds",
+      "key_reserve": 10000000,
+      "on_tuning_views": {
+        "const_floor": {
+          "hits": 4,
+          "views": 4,
+          "worst_db": 30.351207
+        },
+        "const_p25": {
+          "hits": 1,
+          "views": 4,
+          "worst_db": 24.1735439
+        },
+        "const_p50": {
+          "hits": 3,
+          "views": 4,
+          "worst_db": 24.4869043
+        },
+        "const_p75": {
+          "hits": 3,
+          "views": 4,
+          "worst_db": 24.701886
+        },
+        "const_p90": {
+          "hits": 4,
+          "views": 4,
+          "worst_db": 30.351207
+        }
+      },
+      "robust_radius": 1.82591617,
+      "views": {
+        "judged": "81f40d4f1728bc38442cf0a1d67ebf8a7acc7d6e3d30ece066121226db4b97d9",
+        "quality_only": "3d35410befe3a0559fadb5327027b9cc15ce9279abf1bf637b14954c437f2af8",
+        "timed": "08d054cf28f05a2a308f2bd5f59dc7308b8557f0dc49cee31821aa57211863dc",
+        "tuning": "a61578e1f2839e52ca127c66c8c6296b9853f009a948d4ca8336504f414507da"
+      }
+    }
+  }
+}

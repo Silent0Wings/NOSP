@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "gated": "const_best",
+  "written_by": "flow",
+  "evidence": "every arm timed on the same timed views in one run; ratio against const_best (median over the timed views of each scene)",
+  "arms": [
+    {
+      "name": "full",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.2803883185718916
+      },
+      "real_method": false,
+      "winner": null,
+      "note": "reference picture (the engine's stop level 0.0001); time reported"
+    },
+    {
+      "name": "base_t03",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.0772137182716528
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "reported: winner 220's arm (stop 0.03, no cells); not a criterion"
+    },
+    {
+      "name": "base_twin",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.071785696823951
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "reported control: winner 220's arm again"
+    },
+    {
+      "name": "const_best",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.0
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "GATED baseline: the best constant stop level of the scene (chosen on calib views)"
+    },
+    {
+      "name": "const_twin",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.001625385034392
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "control: the best constant again"
+    },
+    {
+      "name": "frustum_t03",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.1251191753398295
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "reported: cells skipped by the exact box test against the frustum only"
+    },
+    {
+      "name": "cells",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.06703764937245
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "judged: cache mask (model on a miss), stop 0.03"
+    },
+    {
+      "name": "level",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.0121000965182796
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "judged: stop level per view from the cache (model on a miss)"
+    },
+    {
+      "name": "both",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.0167464855717652
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "judged, DECIDES: cells and level together"
+    },
+    {
+      "name": "both_model",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.012749523707102
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "reported: as both with the cache off (the model answers every view)"
+    },
+    {
+      "name": "oracle_both",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 0.9390624877046923
+      },
+      "real_method": false,
+      "winner": null,
+      "note": "reported ceiling: own measured mask and loosest level, no error"
+    }
+  ]
+}

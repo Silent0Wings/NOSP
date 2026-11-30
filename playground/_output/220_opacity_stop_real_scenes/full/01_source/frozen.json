@@ -1,0 +1,198 @@
+{
+  "arms": [
+    {
+      "name": "full",
+      "spec": "none",
+      "role": "baseline: the engine's own stop level (0.0001), full sort; the time base and the reference picture"
+    },
+    {
+      "name": "full_twin",
+      "spec": "none",
+      "role": "control: noise floor; time within 1.5 % of full; picture equal to full"
+    },
+    {
+      "name": "stop_t01",
+      "spec": "stop:0.01",
+      "role": "reported: a pixel stops at 99 % opaque"
+    },
+    {
+      "name": "stop_t02",
+      "spec": "stop:0.02",
+      "role": "reported: a pixel stops at 98 % opaque"
+    },
+    {
+      "name": "stop_t03",
+      "spec": "stop:0.03",
+      "role": "GATED (owner's pick, decision 358): a pixel stops at 97 % opaque"
+    },
+    {
+      "name": "stop_t05",
+      "spec": "stop:0.05",
+      "role": "reported: a pixel stops at 95 % opaque"
+    },
+    {
+      "name": "stop_t10",
+      "spec": "stop:0.1",
+      "role": "reported: a pixel stops at 90 % opaque"
+    }
+  ],
+  "scenes": [
+    {
+      "name": "bonsai",
+      "file": "external/splat_scenes/markkellogg/bonsai/bonsai.ksplat",
+      "sha256": "50398710b49871c9435c1c096f02b5ac9fa7ae2fae6ded1023538d066d850345",
+      "splats": 866002,
+      "up": [
+        0.01933,
+        -0.7583,
+        -0.65161
+      ],
+      "position": [
+        1.54163,
+        2.68515,
+        -6.37228
+      ],
+      "look_at": [
+        0.45622,
+        1.95338,
+        1.51278
+      ]
+    },
+    {
+      "name": "truck",
+      "file": "external/splat_scenes/markkellogg/truck/truck.ksplat",
+      "sha256": "e8ed0a5cc03fe7d91c5cea7a53c72e0f3a8bdd805157bee24def1ab059b23654",
+      "splats": 1214167,
+      "up": [
+        0.0,
+        -1.0,
+        -0.17
+      ],
+      "position": [
+        -5.0,
+        -1.0,
+        -1.0
+      ],
+      "look_at": [
+        -1.72477,
+        0.05395,
+        -0.00147
+      ]
+    },
+    {
+      "name": "garden",
+      "file": "external/splat_scenes/markkellogg/garden/garden.ksplat",
+      "sha256": "657430e0ce7d3662b2dcc333ba729b9aa8613ddb5522efe6f995311e2275b55f",
+      "splats": 3135539,
+      "up": [
+        0.0,
+        -1.0,
+        -0.54
+      ],
+      "position": [
+        -3.15634,
+        -0.16946,
+        -0.51552
+      ],
+      "look_at": [
+        1.52976,
+        2.27776,
+        1.65898
+      ]
+    },
+    {
+      "name": "stump",
+      "file": "external/splat_scenes/markkellogg/stump/stump.ksplat",
+      "sha256": "60a9ed81c97ae7cedcac81e5cab05eae31b9081b1366ff4ef3b24579e85b739d",
+      "splats": 3060987,
+      "up": [
+        0.0,
+        -1.0,
+        -1.0
+      ],
+      "position": [
+        -3.3816,
+        1.96931,
+        -1.7189
+      ],
+      "look_at": [
+        -0.04979,
+        1.37519,
+        1.13443
+      ]
+    }
+  ],
+  "gated_arm": "stop_t03",
+  "quality_level_db": 35.0,
+  "views": {
+    "bands": [
+      0.7,
+      1.0,
+      1.4
+    ],
+    "elev_band_deg": 10.0,
+    "elev_min_deg": 8.0,
+    "min_angle_deg": 2.0,
+    "timed": {
+      "count": 32,
+      "seed": 22001,
+      "id_base": 3000
+    },
+    "quality_only": {
+      "count": 64,
+      "seed": 22002,
+      "id_base": 4000
+    },
+    "guard": {
+      "res": 128,
+      "fog_share": 0.05,
+      "fog_depth_frac": 0.15,
+      "min_filled_share": 0.7,
+      "max_boxes": 3
+    },
+    "_seed_note": "Seeds 22001 and 22002 appear in no config of idea 219 (21901 to 21905) or idea 215 (21501, 21502). The id bases 3000 and 4000 are new as well."
+  },
+  "quality": {
+    "level_db": 35.0,
+    "level_share": 1.0,
+    "db_levels": [
+      40.0,
+      35.0,
+      30.0
+    ],
+    "bad_level": 0.1,
+    "part_lost_region_share": 0.005,
+    "screenshot_arms": [
+      "stop_t01",
+      "stop_t02",
+      "stop_t03",
+      "stop_t05",
+      "stop_t10"
+    ],
+    "review_arms": [
+      "stop_t01",
+      "stop_t02",
+      "stop_t03",
+      "stop_t05",
+      "stop_t10"
+    ]
+  },
+  "timing": {
+    "repeats": 4,
+    "warm_repeats": 1,
+    "order_seed": 22003,
+    "_order_note": "The arms of each (view, repeat) run in a seeded shuffled order inside the tool (order seed plus the scene's index). A rerun gives the same order.",
+    "bootstrap_resamples": 2000,
+    "bootstrap_seed": 22004,
+    "bootstrap_alpha": 0.05
+  },
+  "res": 512,
+  "stop_floors_db": {
+    "stop_t01": 40.0,
+    "stop_t02": 33.97,
+    "stop_t03": 30.45,
+    "stop_t05": 26.02,
+    "stop_t10": 20.0
+  },
+  "gate_text": "Idea 220 validity and gate (owner's picks, decision 358). Validity lines first (a broken line is INCOMPLETE or ERROR, never a FAIL of the idea): the scene files and the tool match their pins; the decode hashes equal idea 219's confirmed ones; the new view lists are the ones this run wrote, and every new view is at least 2 degrees from every view idea 219 used; every render succeeded with no tile key overflow; the engine's own Render matches the timed copy on every judged view for every arm the engine can draw; full_twin's picture equals full's exactly; every stop arm is at its guaranteed floor or above on every judged view; every judged view is rendered for every arm, with the view counts complete; every timed frame succeeded and its tile keys equal the quality pass of the same view and arm; the power plan reads Turbo before and after each timed stage; full_twin's time is within 1.5 % of full's. Gate, deciding: the gated arm stop_t03 is faster than the full sort in every scene (the median per-view frame time ratio below 1 AND the upper end of its 95 % bootstrap range over views below 1) AND every one of the 96 judged views of every scene is at 35 dB or more. 512 x 512, 32 timed and 64 quality-only views per scene. A PASS is a winner."
+}

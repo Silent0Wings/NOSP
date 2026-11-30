@@ -1,0 +1,25 @@
+{
+  "tool": "nosp_splat_datagen",
+  "schema_version": "splat_eval/1",
+  "mode": "eval",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\quick\\01_dataset\\splat_dataset.csv",
+  "predictions": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\202_convolutional_splat_cutoff\\quick\\03_export\\pred_network_conv_own.csv",
+  "predictions_rows": 4,
+  "pred_grid_present": true,
+  "splat_count": 4999,
+  "mesh_path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\external/3d/bunny.obj.txt",
+  "mesh_sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+  "resolution": 128,
+  "psnr_floor_db": 40,
+  "teleport_seed": 7,
+  "b1_ring_note": "b1_nearest_pose: nearest other held-out view by (position,target) distance",
+  "methods": {
+    "full": {"rows": 4, "psnr_mean": 200, "psnr_min": 200, "frac_ge_floor": 1, "tile_keys_mean": 10202.25, "splats_frustum_mean": 4999, "reduction_vs_full_mean": 0},
+    "b0_frustum": {"rows": 4, "psnr_mean": 200, "psnr_min": 200, "frac_ge_floor": 1, "tile_keys_mean": 10202.25, "splats_frustum_mean": 4999, "reduction_vs_full_mean": 0},
+    "oracle_scalar": {"rows": 4, "psnr_mean": 42.498321, "psnr_min": 40.8720076, "frac_ge_floor": 1, "tile_keys_mean": 7392, "splats_frustum_mean": 4999, "reduction_vs_full_mean": 0.276076969},
+    "pred_scalar": {"rows": 4, "psnr_mean": 36.5805142, "psnr_min": 29.5702262, "frac_ge_floor": 0.25, "tile_keys_mean": 6417, "splats_frustum_mean": 4999, "reduction_vs_full_mean": 0.372707128},
+    "pred_grid": {"rows": 4, "psnr_mean": 36.5515322, "psnr_min": 29.5784709, "frac_ge_floor": 0.25, "tile_keys_mean": 6421.5, "splats_frustum_mean": 4999, "reduction_vs_full_mean": 0.372264243},
+    "b1_ring": {"rows": 4, "psnr_mean": 45.8900956, "psnr_min": 30.9965026, "frac_ge_floor": 0.75, "tile_keys_mean": 8471.5, "splats_frustum_mean": 4999, "reduction_vs_full_mean": 0.1684795},
+    "b1_teleport": {"rows": 4, "psnr_mean": 39.4280466, "psnr_min": 26.6645223, "frac_ge_floor": 0.5, "tile_keys_mean": 7204.25, "splats_frustum_mean": 4999, "reduction_vs_full_mean": 0.290856348}
+  }
+}

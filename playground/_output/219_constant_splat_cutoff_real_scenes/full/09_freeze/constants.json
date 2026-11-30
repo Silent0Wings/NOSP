@@ -1,0 +1,199 @@
+{
+  "decode_reading": {
+    "colour_bytes": "display",
+    "rot_order": "wxyz"
+  },
+  "gate_level": {
+    "floor_db": 25.0,
+    "name": "q30_90_floor25",
+    "psnr_db": 30.0,
+    "share": 0.9
+  },
+  "res": 512,
+  "scenes": {
+    "bonsai": {
+      "constants": {
+        "const_floor": "inf",
+        "const_p25": "inf",
+        "const_p50": "inf",
+        "const_p75": "inf",
+        "const_p90": "inf"
+      },
+      "gate_arm": null,
+      "gate_reason": "no_cut_possible",
+      "key_reserve": 10000000,
+      "on_tuning_views": {
+        "const_floor": {
+          "hits": 32,
+          "views": 32,
+          "worst_db": 200.0
+        },
+        "const_p25": {
+          "hits": 32,
+          "views": 32,
+          "worst_db": 200.0
+        },
+        "const_p50": {
+          "hits": 32,
+          "views": 32,
+          "worst_db": 200.0
+        },
+        "const_p75": {
+          "hits": 32,
+          "views": 32,
+          "worst_db": 200.0
+        },
+        "const_p90": {
+          "hits": 32,
+          "views": 32,
+          "worst_db": 200.0
+        }
+      },
+      "robust_radius": 16.9708004,
+      "views": {
+        "judged": "b42f6702763b30d3c6bf0662d5d67ed71403db43d9f6d238dc82c60195797118",
+        "quality_only": "6ee2240897ca35878ea9c695cfc08cc319632bf9ffc3940557bb2d0b3b6643e9",
+        "timed": "9f1199f7d816a768e1ca5d66a57c0009d6f9d2939307cbf4c23571297321c8a2",
+        "tuning": "9de589a84455c8d29e7cc68244831a70332203a622ee73623aeca552c6d9615e"
+      }
+    },
+    "garden": {
+      "constants": {
+        "const_floor": "0.649934407",
+        "const_p25": "inf",
+        "const_p50": "inf",
+        "const_p75": "inf",
+        "const_p90": "inf"
+      },
+      "gate_arm": null,
+      "gate_reason": "no_cut_possible",
+      "key_reserve": 10000000,
+      "on_tuning_views": {
+        "const_floor": {
+          "hits": 26,
+          "views": 32,
+          "worst_db": 24.4200424
+        },
+        "const_p25": {
+          "hits": 32,
+          "views": 32,
+          "worst_db": 200.0
+        },
+        "const_p50": {
+          "hits": 32,
+          "views": 32,
+          "worst_db": 200.0
+        },
+        "const_p75": {
+          "hits": 32,
+          "views": 32,
+          "worst_db": 200.0
+        },
+        "const_p90": {
+          "hits": 32,
+          "views": 32,
+          "worst_db": 200.0
+        }
+      },
+      "robust_radius": 32.1562729,
+      "views": {
+        "judged": "b86f5bc2554ecf0ff0ae2e1c131e9ec5046d4354648030e59bc05020651d466c",
+        "quality_only": "7016755d708b088c33457db69609cf8204a114ff4de95c4b14f47901f97a41d6",
+        "timed": "039e2a029bc17b9f12daea83a9e68834c88ef1b46113e9604b5b919dacd92c53",
+        "tuning": "8a5c6ae1bd4e1229207afac971eeaf6d436c6236b939908c08c9b217c9269c3e"
+      }
+    },
+    "stump": {
+      "constants": {
+        "const_floor": "0.705870796",
+        "const_p25": "inf",
+        "const_p50": "inf",
+        "const_p75": "inf",
+        "const_p90": "inf"
+      },
+      "gate_arm": null,
+      "gate_reason": "no_cut_possible",
+      "key_reserve": 10000000,
+      "on_tuning_views": {
+        "const_floor": {
+          "hits": 24,
+          "views": 32,
+          "worst_db": 20.1557393
+        },
+        "const_p25": {
+          "hits": 32,
+          "views": 32,
+          "worst_db": 200.0
+        },
+        "const_p50": {
+          "hits": 32,
+          "views": 32,
+          "worst_db": 200.0
+        },
+        "const_p75": {
+          "hits": 32,
+          "views": 32,
+          "worst_db": 200.0
+        },
+        "const_p90": {
+          "hits": 32,
+          "views": 32,
+          "worst_db": 200.0
+        }
+      },
+      "robust_radius": 93.2508926,
+      "views": {
+        "judged": "5ef82422e51748b375484c230f0a4f874e2abe80a427da9c7c8d50e258944bb6",
+        "quality_only": "f6a85b2b6072706baf61a83684d48ea5e08801161c1fae41f9a4fb2bc73352b2",
+        "timed": "b4431a1bd46d756e9c3f71246fd984c3365987d37cc3376179ac70ab7793c9d0",
+        "tuning": "e9b6ce5ea3d43a4e292a85287718a0d632aaefff8133a244d98f3a72a0acc095"
+      }
+    },
+    "truck": {
+      "constants": {
+        "const_floor": "inf",
+        "const_p25": "inf",
+        "const_p50": "inf",
+        "const_p75": "inf",
+        "const_p90": "inf"
+      },
+      "gate_arm": null,
+      "gate_reason": "no_cut_possible",
+      "key_reserve": 10000000,
+      "on_tuning_views": {
+        "const_floor": {
+          "hits": 32,
+          "views": 32,
+          "worst_db": 200.0
+        },
+        "const_p25": {
+          "hits": 32,
+          "views": 32,
+          "worst_db": 200.0
+        },
+        "const_p50": {
+          "hits": 32,
+          "views": 32,
+          "worst_db": 200.0
+        },
+        "const_p75": {
+          "hits": 32,
+          "views": 32,
+          "worst_db": 200.0
+        },
+        "const_p90": {
+          "hits": 32,
+          "views": 32,
+          "worst_db": 200.0
+        }
+      },
+      "robust_radius": 44.8644485,
+      "views": {
+        "judged": "3976eb5531d1a639037f0f03031c7210b2a342ffc99d5c7e389352d23ca12052",
+        "quality_only": "8e323d2fbce5523c98ca6f73f6376651df64a575a70b63fc33d0e0f9705c0664",
+        "timed": "65ae77ff4f3f66dd0ba0d3e96fac540b7ec057563a2e5969378ed0275d5c9960",
+        "tuning": "65d8b42f6fdc96d86a691051f90e0cb669e9449aa8dfb67922203a8f6535f963"
+      }
+    }
+  }
+}

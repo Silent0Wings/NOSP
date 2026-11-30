@@ -1,0 +1,116 @@
+{
+  "idea": "228_many_copies_summary_fixes",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "Idea 228 (untimed re-score, not a win): idea 209's recorded raw rows are read by path and re-scored: the per-path win counts of the shared arm against each baseline (idea 209's summary printed a live count of 0), and the hole count of the tables arm where the recorded rows hold it. PASS means only that, on every scene size, the re-score reproduces idea 209's recorded per-seed median frame-time ratios within 0.0001, before the corrected counts are printed. Nothing is timed, trained or re-run here, and no gate of idea 209 is changed.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "wins_live_frustum_S160": 2.0,
+    "wins_tables_168_S160": 2.0
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "INCOMPLETE: quick run: wiring only, never a result",
+  "finished_utc": "2026-11-29T07:28:24+00:00",
+  "provenance": {
+    "flow_sha256": "3126f0b704617e192481c959d4fa7f6ea874a2a5125c56c64dc0566ff967f317",
+    "shared_sha256": "e6bcdf830a34a9895de922f9d6ed82f6b77a5f8350f954bf220898b7071a0b6d",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "cc46dbd3aa824a24f72ca406a107990be493e0b961d3c9b986a96731dbd512b7",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "751108633a4d213cbc1981101838a828c6b8e8b2",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "1848d258cae1aa8a8f356586944676684d04edb91e91c1003bdf96653c4c8664",
+        "resume_sha256": "07eb6767599e40d69acbc514ba5a80f57c0d515152678526a6d51b8c46b1305b",
+        "finished_utc": "2026-11-29T07:28:14+00:00"
+      },
+      {
+        "name": "rescore",
+        "status": "ran",
+        "code_sha256": "1848d258cae1aa8a8f356586944676684d04edb91e91c1003bdf96653c4c8664",
+        "resume_sha256": "07eb6767599e40d69acbc514ba5a80f57c0d515152678526a6d51b8c46b1305b",
+        "finished_utc": "2026-11-29T07:28:14+00:00"
+      },
+      {
+        "name": "consistency",
+        "status": "ran",
+        "code_sha256": "1848d258cae1aa8a8f356586944676684d04edb91e91c1003bdf96653c4c8664",
+        "resume_sha256": "07eb6767599e40d69acbc514ba5a80f57c0d515152678526a6d51b8c46b1305b",
+        "finished_utc": "2026-11-29T07:28:14+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "1848d258cae1aa8a8f356586944676684d04edb91e91c1003bdf96653c4c8664",
+        "resume_sha256": "07eb6767599e40d69acbc514ba5a80f57c0d515152678526a6d51b8c46b1305b",
+        "finished_utc": "2026-11-29T07:28:14+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "scene size",
+      "criteria": [
+        {
+          "metric": "reproduces_record",
+          "op": "==",
+          "threshold": 1
+        }
+      ],
+      "quantifier_phrase": "on every scene size",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 2,
+      "baseline": "idea 209's recorded per-seed median ratios (a consistency check, not a win)",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per scene size; a row holds when every recorded comparison of that size reproduces within the tolerance",
+      "describe": "every scene size: reproduces_record == 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}

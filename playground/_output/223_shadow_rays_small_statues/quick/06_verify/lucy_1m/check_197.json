@@ -1,0 +1,11 @@
+{
+ "per_seed_saving_pct": {
+  "1337": 0.0
+ },
+ "saving_pct_lowest_seed": 0.0,
+ "views": 6,
+ "compared": false,
+ "note": "no entry for this statue in idea 197's record: the count is reported, not compared",
+ "rays": 633,
+ "rays_with_other_test_counts_than_the_cpu_walk": 0
+}

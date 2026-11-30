@@ -1,0 +1,96 @@
+{
+ "inputs": {
+  "measured": {
+   "armadillo": {
+    "field_ns": 44265.8415,
+    "field_pass_ns": 56387.07423580786,
+    "field_skip": 0.30459891388972393,
+    "ratio": 1.080906078899531,
+    "rescoring_rate": 0.10546875,
+    "sine_pass_ns": 101308.92576419214,
+    "triangles": 345944.0,
+    "units": 5406.0,
+    "whole_ns": 44883.51562
+   },
+   "dragon_res1": {
+    "field_ns": 89950.92,
+    "field_pass_ns": 110100.83720930232,
+    "field_skip": 0.3198751301524495,
+    "ratio": 1.043508844395145,
+    "rescoring_rate": 0.10416666666666667,
+    "sine_pass_ns": 162824.93023255814,
+    "triangles": 871414.0,
+    "units": 13616.0,
+    "whole_ns": 102251.17383
+   }
+  },
+  "others": {
+   "happy_buddha": {
+    "extra_skip": 0.020627619602859467,
+    "triangles": 1087474.0,
+    "units": 16992.0
+   },
+   "lucy_2m5": {
+    "extra_skip": 0.04878999633418813,
+    "triangles": 2449662.0,
+    "units": 38276.0
+   },
+   "thai_statue_2m5": {
+    "extra_skip": 0.03823526328225996,
+    "triangles": 2479962.0,
+    "units": 38750.0
+   }
+  },
+  "others_extra_skip_from": "idea 204's record, matched on 183's held views, worst seed (a stand-in: the new match on fresh views is not known for a statue the quick run did not read)"
+ },
+ "limit": 1.015,
+ "losers": [
+  "armadillo",
+  "dragon_res1",
+  "happy_buddha",
+  "lucy_2m5",
+  "thai_statue_2m5"
+ ],
+ "loses_on_most": true,
+ "measured": [
+  "armadillo",
+  "dragon_res1"
+ ],
+ "projected": [
+  "happy_buddha",
+  "lucy_2m5",
+  "thai_statue_2m5"
+ ],
+ "statues": {
+  "armadillo": {
+   "basis": "measured in this quick run",
+   "ratio": 1.080906078899531
+  },
+  "dragon_res1": {
+   "basis": "measured in this quick run",
+   "ratio": 1.043508844395145
+  },
+  "happy_buddha": {
+   "basis": "projected from the measured rates (straight-line model, rough)",
+   "extra_pass_ns_per_frame": 10848.313184255938,
+   "field_ns": 125342.31327551074,
+   "ratio": 1.0820763083975236,
+   "saved_draw_ns_per_frame": 560.6788245961093
+  },
+  "lucy_2m5": {
+   "basis": "projected from the measured rates (straight-line model, rough)",
+   "extra_pass_ns_per_frame": 24436.795871032267,
+   "field_ns": 282348.17735698895,
+   "ratio": 1.0759681422469694,
+   "saved_draw_ns_per_frame": 2987.3293704039934
+  },
+  "thai_statue_2m5": {
+   "basis": "projected from the measured rates (straight-line model, rough)",
+   "extra_pass_ns_per_frame": 24739.414776949012,
+   "field_ns": 285840.55702974246,
+   "ratio": 1.0782582332902177,
+   "saved_draw_ns_per_frame": 2370.037781109677
+  }
+ },
+ "tool_sha256": "546f8ab062fb0669153560802fe37afb0082cabb06308191cf1ce41e6ac3b382"
+}

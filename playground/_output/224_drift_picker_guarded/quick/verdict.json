@@ -1,0 +1,187 @@
+{
+  "idea": "224_drift_picker_guarded",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "Idea 224 gate C with four legs (decision 358), unchanged from idea 221. On the held paths of the fresh held meshes, timed with features, inference and the safety net inside the number, worst of the three timed seed models: for every run, every leg must hold. Legs: (1) faster_than_growth: the picker's time over the growth rule's (growth:2.5) has median below 1 over meshes and its 95 % range upper end below 1; (2) below_engine_time: median over meshes below 1 against the engine rule; (3) tree_within_tolerance: the tree cost (SAH sum over the 400 frames) of the picker against the growth rule has median over meshes at most 1.0 % worse and no mesh more than 3.0 % worse; (4) aa_control_ok: the engine rule timed twice has ratio within 1.5 % of 1 and half-width at most 1.5 %. A failed A/A control ends the run INCOMPLETE.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "time_vs_growth_med": 1.182209452,
+    "time_vs_growth_hi": 1.406548933,
+    "time_vs_engine_med": 0.794920289,
+    "tree_vs_growth_med_pct": -8.950250147,
+    "tree_vs_growth_max_mesh_pct": -7.552323455,
+    "aa_ratio": 0.992840251,
+    "aa_half_width": 0.005313831
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "quick run: wiring only, never a verdict",
+  "finished_utc": "2026-11-28T22:21:53+00:00",
+  "provenance": {
+    "flow_sha256": "cfd02c20fc68b81f7e1597183de6933a64d97035c288c8a242b1feb0da826cd9",
+    "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "e2e2c6c4d83ea42b175d524a5de9fe5af2ce5eafd012f114c9e115cb8b347474",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "gpu_train.py",
+      "import_scan.py",
+      "pipeline.py",
+      "power_guard.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "8818b29c3b8f3c23a11491f6e301324d98e9be35",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+        "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+        "stage": "meshes"
+      },
+      {
+        "path": "build-variants/x224/bin/nosp_x224_drift_picker.exe",
+        "sha256": "961a4fd0c0df7acd91d0bd6b3bb431be64ceb1c23ba7898f83936b05b81b7bf1",
+        "stage": "count"
+      },
+      {
+        "path": "build-variants/x224/bin/nosp_x224_drift_picker.exe",
+        "sha256": "961a4fd0c0df7acd91d0bd6b3bb431be64ceb1c23ba7898f83936b05b81b7bf1",
+        "stage": "inference"
+      },
+      {
+        "path": "build-variants/x224/bin/nosp_x224_drift_picker.exe",
+        "sha256": "961a4fd0c0df7acd91d0bd6b3bb431be64ceb1c23ba7898f83936b05b81b7bf1",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "8ee3881bf6aafa8c48f7c1e413c6b29537fbb1237e063d3c00fee60a9348d18c",
+        "resume_sha256": "9ba5dc580a3d727e46508d39244d7eecd22ee98215b2f21f1b20d021d1938eb9",
+        "finished_utc": "2026-11-28T22:21:29+00:00"
+      },
+      {
+        "name": "meshes",
+        "status": "ran",
+        "code_sha256": "8ee3881bf6aafa8c48f7c1e413c6b29537fbb1237e063d3c00fee60a9348d18c",
+        "resume_sha256": "9ba5dc580a3d727e46508d39244d7eecd22ee98215b2f21f1b20d021d1938eb9",
+        "finished_utc": "2026-11-28T22:21:35+00:00"
+      },
+      {
+        "name": "motion",
+        "status": "ran",
+        "code_sha256": "8ee3881bf6aafa8c48f7c1e413c6b29537fbb1237e063d3c00fee60a9348d18c",
+        "resume_sha256": "9ba5dc580a3d727e46508d39244d7eecd22ee98215b2f21f1b20d021d1938eb9",
+        "finished_utc": "2026-11-28T22:21:35+00:00"
+      },
+      {
+        "name": "count",
+        "status": "ran",
+        "code_sha256": "8ee3881bf6aafa8c48f7c1e413c6b29537fbb1237e063d3c00fee60a9348d18c",
+        "resume_sha256": "9ba5dc580a3d727e46508d39244d7eecd22ee98215b2f21f1b20d021d1938eb9",
+        "finished_utc": "2026-11-28T22:21:36+00:00"
+      },
+      {
+        "name": "inference",
+        "status": "ran",
+        "code_sha256": "8ee3881bf6aafa8c48f7c1e413c6b29537fbb1237e063d3c00fee60a9348d18c",
+        "resume_sha256": "9ba5dc580a3d727e46508d39244d7eecd22ee98215b2f21f1b20d021d1938eb9",
+        "finished_utc": "2026-11-28T22:21:37+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "8ee3881bf6aafa8c48f7c1e413c6b29537fbb1237e063d3c00fee60a9348d18c",
+        "resume_sha256": "9ba5dc580a3d727e46508d39244d7eecd22ee98215b2f21f1b20d021d1938eb9",
+        "finished_utc": "2026-11-28T22:21:41+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "8ee3881bf6aafa8c48f7c1e413c6b29537fbb1237e063d3c00fee60a9348d18c",
+        "resume_sha256": "9ba5dc580a3d727e46508d39244d7eecd22ee98215b2f21f1b20d021d1938eb9",
+        "finished_utc": "2026-11-28T22:21:45+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "8ee3881bf6aafa8c48f7c1e413c6b29537fbb1237e063d3c00fee60a9348d18c",
+        "resume_sha256": "9ba5dc580a3d727e46508d39244d7eecd22ee98215b2f21f1b20d021d1938eb9",
+        "finished_utc": "2026-11-28T22:21:45+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "run",
+      "criteria": [
+        {
+          "metric": "faster_than_growth",
+          "op": "==",
+          "threshold": 1
+        },
+        {
+          "metric": "below_engine_time",
+          "op": "==",
+          "threshold": 1
+        },
+        {
+          "metric": "tree_within_tolerance",
+          "op": "==",
+          "threshold": 1
+        },
+        {
+          "metric": "aa_control_ok",
+          "op": "==",
+          "threshold": 1
+        }
+      ],
+      "quantifier_phrase": "for every run",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 1,
+      "baseline": "the growth rule at tau 2.5 (the engine rule for the below-engine leg and the A/A control)",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "four legs of gate C (decision 358), unchanged from idea 221; each is a 0/1 value from guard_core.gate_legs",
+      "describe": "every run: faster_than_growth == 1 and below_engine_time == 1 and tree_within_tolerance == 1 and aa_control_ok == 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 3
+    },
+    "predictions": []
+  }
+}

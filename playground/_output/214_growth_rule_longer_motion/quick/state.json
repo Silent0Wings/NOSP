@@ -1,0 +1,133 @@
+{
+  "fingerprint": "fb73ad76f5d2dc73",
+  "config_fingerprint": "ae9e937b8e9c9d06",
+  "stages": {
+    "source": {
+      "outputs": {
+        "tool": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+        "tool_self_check": "01_source/self_check.log",
+        "pins_checked": true,
+        "seconds_source": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "22a1ce87b4d1dac6bf8d8d90cf475155ade398c4a505e8d8d7a024954f1fd1f2",
+      "resume_sha256": "093e5a765ece9a02a410deb7d33dad061c412c09ee7a6f7a2cb24ff1deee914a",
+      "finished_utc": "2026-11-27T09:19:30+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+          "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+          "stage": "source"
+        }
+      ]
+    },
+    "motion": {
+      "outputs": {
+        "motions": {
+          "F1_T100k_1": {
+            "drift": {
+              "file": "02_motion/F1_T100k_1/drift.bin",
+              "groups": 1482,
+              "bytes": 4552716
+            },
+            "growing": {
+              "file": "02_motion/F1_T100k_1/growing.bin",
+              "groups": 1482,
+              "bytes": 4552716
+            }
+          },
+          "F1_T100k_2": {
+            "drift": {
+              "file": "02_motion/F1_T100k_2/drift.bin",
+              "groups": 1622,
+              "bytes": 4982796
+            },
+            "growing": {
+              "file": "02_motion/F1_T100k_2/growing.bin",
+              "groups": 1622,
+              "bytes": 4982796
+            }
+          }
+        },
+        "seconds_motion": 0.1
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "22a1ce87b4d1dac6bf8d8d90cf475155ade398c4a505e8d8d7a024954f1fd1f2",
+      "resume_sha256": "093e5a765ece9a02a410deb7d33dad061c412c09ee7a6f7a2cb24ff1deee914a",
+      "finished_utc": "2026-11-27T09:19:30+00:00",
+      "binaries": []
+    },
+    "timing": {
+      "outputs": {
+        "timed": {
+          "F1_T100k_1": {
+            "drift": {
+              "timing": "03_timing/F1_T100k_1/drift/run_timing.csv",
+              "update": "03_timing/F1_T100k_1/drift/run_update.csv",
+              "profile": "03_timing/F1_T100k_1/drift/run_profile.csv"
+            },
+            "growing": {
+              "timing": "03_timing/F1_T100k_1/growing/run_timing.csv",
+              "update": "03_timing/F1_T100k_1/growing/run_update.csv",
+              "profile": "03_timing/F1_T100k_1/growing/run_profile.csv"
+            }
+          },
+          "F1_T100k_2": {
+            "drift": {
+              "timing": "03_timing/F1_T100k_2/drift/run_timing.csv",
+              "update": "03_timing/F1_T100k_2/drift/run_update.csv",
+              "profile": "03_timing/F1_T100k_2/drift/run_profile.csv"
+            },
+            "growing": {
+              "timing": "03_timing/F1_T100k_2/growing/run_timing.csv",
+              "update": "03_timing/F1_T100k_2/growing/run_update.csv",
+              "profile": "03_timing/F1_T100k_2/growing/run_profile.csv"
+            }
+          }
+        },
+        "power": {
+          "before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          }
+        },
+        "rows_complete": true,
+        "seconds_timing": 7.5
+      },
+      "seconds": 7.5,
+      "metrics": {},
+      "code_sha256": "22a1ce87b4d1dac6bf8d8d90cf475155ade398c4a505e8d8d7a024954f1fd1f2",
+      "resume_sha256": "093e5a765ece9a02a410deb7d33dad061c412c09ee7a6f7a2cb24ff1deee914a",
+      "finished_utc": "2026-11-27T09:19:38+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+          "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+          "stage": "timing"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "scores": "04_score/scores.json",
+        "seconds_score": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "22a1ce87b4d1dac6bf8d8d90cf475155ade398c4a505e8d8d7a024954f1fd1f2",
+      "resume_sha256": "093e5a765ece9a02a410deb7d33dad061c412c09ee7a6f7a2cb24ff1deee914a",
+      "finished_utc": "2026-11-27T09:19:38+00:00",
+      "binaries": []
+    }
+  }
+}

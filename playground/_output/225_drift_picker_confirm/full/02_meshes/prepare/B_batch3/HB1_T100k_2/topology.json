@@ -1,0 +1,14 @@
+{
+  "triangles": 90602,
+  "components": 530,
+  "closed_components": 376,
+  "closed_triangles": 63120,
+  "boundary_edges": 1289,
+  "non_manifold_edges": 708,
+  "misoriented_edges": 117,
+  "degenerate_triangles": 0,
+  "negative_volume_components": 7,
+  "covering_radius_rad": 0.48621442567157147,
+  "entries": 96,
+  "groups": 1436
+}

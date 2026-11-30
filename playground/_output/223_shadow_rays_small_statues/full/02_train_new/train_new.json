@@ -1,0 +1,84 @@
+{
+ "meshes": [
+  "lucy_1m",
+  "thai_statue_1m"
+ ],
+ "seeds": [
+  1337,
+  2024,
+  7
+ ],
+ "root": "playground/_output/223_shadow_rays_small_statues/full/02_train_new",
+ "hashes": {
+  "playground/_output/223_shadow_rays_small_statues/full/02_train_new/03_tool/views/lucy_1m_held.csv": "dc392aa8827c9a294b2327cf988a9c3c3c34c59918a7f9dc726b6ee569fd6324",
+  "playground/_output/223_shadow_rays_small_statues/full/02_train_new/03_tool/views/lucy_1m_train.csv": "63448adbb26f352ebed1093f98b83407d66da0cd0f949ddc1df4993bdba5b2e2",
+  "playground/_output/223_shadow_rays_small_statues/full/02_train_new/04_labels/lucy_1m/held_units.bin": "4fd787a558a29298e7ae5d00917fcedae34fb88966e3887e3e729c461e6416a6",
+  "playground/_output/223_shadow_rays_small_statues/full/02_train_new/06_train/lucy_1m/seed1337/atlas.x179f.bin": "2a077bf97349c3262fb8b45daa392f58d93993738eff470635fe8e57d5b724bc",
+  "playground/_output/223_shadow_rays_small_statues/full/02_train_new/06_train/lucy_1m/seed2024/atlas.x179f.bin": "36c6b51f4358c8e6e191ea61f2a90e6f4022319b338aa706c7dfca8f088d9e68",
+  "playground/_output/223_shadow_rays_small_statues/full/02_train_new/06_train/lucy_1m/seed7/atlas.x179f.bin": "9e44117d1204da1d812716e52874b79fabe94c881b142aba4cf4120ab4fe86df",
+  "playground/_output/223_shadow_rays_small_statues/full/02_train_new/06_train/lucy_1m/seed1337/mask.x179m.bin": "9fc5cc778d2de278f4ff1357f76b242d3bbe780838cd6685681dac2e3f0ce7fe",
+  "playground/_output/223_shadow_rays_small_statues/full/02_train_new/06_train/lucy_1m/seed2024/mask.x179m.bin": "4ce71040c667f7a4b2e7836f80b19294c552750e9ba6b6c2275ccf31708d0153",
+  "playground/_output/223_shadow_rays_small_statues/full/02_train_new/06_train/lucy_1m/seed7/mask.x179m.bin": "e1cabd93a29a1f00fa6eb9ef2d49633f0ccff542891f64cc9053cad7495746a9",
+  "playground/_output/223_shadow_rays_small_statues/full/02_train_new/03_tool/views/thai_statue_1m_held.csv": "171ab2b505f7540a1966ddc9f71c74ee52ed72880d0f6ce117c82b217c3245ac",
+  "playground/_output/223_shadow_rays_small_statues/full/02_train_new/03_tool/views/thai_statue_1m_train.csv": "0e3a3e586f325b4f827dc057da84360c887643343873efce377f72e0504263cf",
+  "playground/_output/223_shadow_rays_small_statues/full/02_train_new/04_labels/thai_statue_1m/held_units.bin": "2d7bd7a763ba31fe984a109dcfd8a4d6b9da15911cce251e7414dc085c0d6eb1",
+  "playground/_output/223_shadow_rays_small_statues/full/02_train_new/06_train/thai_statue_1m/seed1337/atlas.x179f.bin": "86c9fe52295ecd6f48dd364a8a639cd2a26a3b905ec5c86923292f1914dd5185",
+  "playground/_output/223_shadow_rays_small_statues/full/02_train_new/06_train/thai_statue_1m/seed2024/atlas.x179f.bin": "0045aa3d0205c4ad401e7ba0ee3be17b02ced861f97468369f78263c8ff7cc66",
+  "playground/_output/223_shadow_rays_small_statues/full/02_train_new/06_train/thai_statue_1m/seed7/atlas.x179f.bin": "5b4c24f4a41164ef5535a26cc0ed66e0579617a16acee3d27ef0a13955bdc54a",
+  "playground/_output/223_shadow_rays_small_statues/full/02_train_new/06_train/thai_statue_1m/seed1337/mask.x179m.bin": "aa424141a4b2d32634cc65f3723cd7b9db82713a019404f52ab84721a7761d86",
+  "playground/_output/223_shadow_rays_small_statues/full/02_train_new/06_train/thai_statue_1m/seed2024/mask.x179m.bin": "ee9d10b366953e230f477c2c0f3a9dcc9cc939a62fcc938f1b504f7f360c3397",
+  "playground/_output/223_shadow_rays_small_statues/full/02_train_new/06_train/thai_statue_1m/seed7/mask.x179m.bin": "565217b69a2318750b0e73fc81f4950468484417150200586d71e7f4c8b68270"
+ },
+ "triangles": {
+  "lucy_1m": 996938,
+  "thai_statue_1m": 1018158
+ },
+ "units": {
+  "lucy_1m": 15578,
+  "thai_statue_1m": 15909
+ },
+ "labels_seconds": {
+  "lucy_1m": {
+   "train": 5.752,
+   "held": 0.305
+  },
+  "thai_statue_1m": {
+   "train": 6.684,
+   "held": 0.36
+  }
+ },
+ "fit_seconds": {
+  "lucy_1m": {
+   "1337": 6.037897900000004,
+   "2024": 6.153768999999997,
+   "7": 6.166631800000005
+  },
+  "thai_statue_1m": {
+   "1337": 6.454534199999998,
+   "2024": 6.376291699999996,
+   "7": 6.313474100000008
+  }
+ },
+ "device": "cuda",
+ "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+ "stage_seconds": {
+  "source": 0.2,
+  "tool": 18.2,
+  "labels": 28.2,
+  "headroom": 4.4,
+  "train": 54.0,
+  "check": 32.2
+ },
+ "mesh_position": {
+  "lucy_1m": 0,
+  "thai_statue_1m": 1
+ },
+ "view_seed": 20261798,
+ "view_seed_offset": 7,
+ "train_views": 2048,
+ "held_views": 108,
+ "density_sparse": [
+  "lucy_1m seed 2024",
+  "thai_statue_1m seed 1337"
+ ]
+}

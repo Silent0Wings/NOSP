@@ -1,0 +1,65 @@
+[
+  {
+    "stage": "truth",
+    "mesh": "T100k_1",
+    "mode": "labels",
+    "rows": 30275,
+    "seconds": 10.15
+  },
+  {
+    "stage": "truth",
+    "mesh": "T100k_2",
+    "mode": "labels",
+    "rows": 30296,
+    "seconds": 9.08
+  },
+  {
+    "stage": "truth",
+    "mesh": "T100k_3",
+    "mode": "labels",
+    "rows": 30300,
+    "seconds": 9.52
+  },
+  {
+    "stage": "truth",
+    "mesh": "T250k_1",
+    "mode": "labels",
+    "rows": 30281,
+    "seconds": 12.02
+  },
+  {
+    "stage": "truth",
+    "mesh": "T250k_2",
+    "mode": "labels",
+    "rows": 30285,
+    "seconds": 11.63
+  },
+  {
+    "stage": "truth",
+    "mesh": "T250k_3",
+    "mode": "labels",
+    "rows": 30293,
+    "seconds": 11.74
+  },
+  {
+    "stage": "truth",
+    "mesh": "T500k_1",
+    "mode": "labels",
+    "rows": 30294,
+    "seconds": 14.79
+  },
+  {
+    "stage": "truth",
+    "mesh": "T500k_2",
+    "mode": "labels",
+    "rows": 30280,
+    "seconds": 15.2
+  },
+  {
+    "stage": "truth",
+    "mesh": "T500k_3",
+    "mode": "labels",
+    "rows": 30278,
+    "seconds": 14.03
+  }
+]
