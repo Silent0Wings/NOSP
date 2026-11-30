@@ -1,0 +1,446 @@
+{
+  "fingerprint": "eddc14a506dbcfa4",
+  "config_fingerprint": "4abfe7251c6d3049",
+  "stages": {
+    "source": {
+      "outputs": {
+        "tool": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\build-variants\\x230\\bin\\nosp_x230_splat_cells.exe",
+        "pins_match": true,
+        "parent_state": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\full\\state.json",
+        "power_source": {
+          "ok": true,
+          "override": false,
+          "message": "The power plan reads 'Turbo', timed runs may start.",
+          "plan": "Turbo"
+        },
+        "parent": {
+          "bonsai": {
+            "policy": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\full\\07_policy_bonsai\\bonsai\\policy.bin",
+            "policy_sha256": "f5e39f0b9f4b6708c39db8f6f2ce34a6337db3c9d81e88d4b1d826cc61bfde4e",
+            "const_level": 0.065,
+            "const_rung": 3,
+            "cells": 4096,
+            "cells_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\full\\03_truth_bonsai\\bonsai\\cells.json",
+            "quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\full\\11_quality_bonsai\\bonsai\\quality.csv",
+            "judged_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\full\\02_views\\bonsai\\judged.csv",
+            "timed_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\full\\02_views\\bonsai\\timed.csv",
+            "decode_report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\full\\02_views\\bonsai\\decode_report.json"
+          },
+          "truck": {
+            "policy": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\full\\08_policy_truck\\truck\\policy.bin",
+            "policy_sha256": "b62bc189f8b2726e6706ad087eecb23a216c35b068777758771419861caffaab",
+            "const_level": 0.05,
+            "const_rung": 2,
+            "cells": 4096,
+            "cells_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\full\\04_truth_truck\\truck\\cells.json",
+            "quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\full\\12_quality_truck\\truck\\quality.csv",
+            "judged_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\full\\02_views\\truck\\judged.csv",
+            "timed_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\full\\02_views\\truck\\timed.csv",
+            "decode_report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\full\\02_views\\truck\\decode_report.json"
+          },
+          "garden": {
+            "policy": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\full\\09_policy_garden\\garden\\policy.bin",
+            "policy_sha256": "3e688c17bb176d6bfb02cd47a7478c74471d710bee0917ca4da98a2d8a667e15",
+            "const_level": 0.08,
+            "const_rung": 4,
+            "cells": 4096,
+            "cells_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\full\\05_truth_garden\\garden\\cells.json",
+            "quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\full\\13_quality_garden\\garden\\quality.csv",
+            "judged_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\full\\02_views\\garden\\judged.csv",
+            "timed_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\full\\02_views\\garden\\timed.csv",
+            "decode_report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\full\\02_views\\garden\\decode_report.json"
+          },
+          "stump": {
+            "policy": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\full\\10_policy_stump\\stump\\policy.bin",
+            "policy_sha256": "e4cc5d43ba5ee5af31102bd8d86618467593805fdaa575455534a101d0414748",
+            "const_level": 0.1,
+            "const_rung": 5,
+            "cells": 4096,
+            "cells_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\full\\06_truth_stump\\stump\\cells.json",
+            "quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\full\\14_quality_stump\\stump\\quality.csv",
+            "judged_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\full\\02_views\\stump\\judged.csv",
+            "timed_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\full\\02_views\\stump\\timed.csv",
+            "decode_report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\full\\02_views\\stump\\decode_report.json"
+          }
+        },
+        "elapsed_source_s": 0.16
+      },
+      "seconds": 0.2,
+      "metrics": {},
+      "code_sha256": "b692cf03e75c131a9e380dd419a202817871ac8a4172faacdc28a59e3e091cf2",
+      "resume_sha256": "972b3af2fd6657818001839075e620f04ffdcded0fe5e79b18f2a8e3c5929d82",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T17:23:41+00:00",
+      "binaries": []
+    },
+    "views": {
+      "outputs": {
+        "views": {
+          "bonsai": {
+            "fresh": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\02_views\\bonsai\\fresh.csv",
+              "sha256": "4464ec95ba43359d80665f924cbf4d1bcc5c4c5f0905c6c7a7e0cdb19ac65ccf",
+              "count": 192
+            },
+            "seed_used": 23701,
+            "seeds_failed": [],
+            "avoid_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\02_views\\bonsai\\avoid_fresh.csv",
+            "avoid_sha256": "afa8c4aa6362963814c1af10a13acfbc5b15b5cb647ee11442c37e67321394cd",
+            "avoid_count": 944,
+            "decode_radius": 16.9708004,
+            "decode_equal": true,
+            "smallest_angle_deg": {
+              "avoided": 2.0006211922166353,
+              "measure_only": {
+                "230_train": 0.035580605181277224,
+                "230_calib": 0.2795608915727148,
+                "231_train": 0.10053118675207195,
+                "231_calib": 0.3725111383716607
+              }
+            },
+            "nearer_than_min": {
+              "avoided": 0,
+              "230_train": 111,
+              "230_calib": 31,
+              "231_train": 108,
+              "231_calib": 28
+            },
+            "min_angle_deg": 2.0,
+            "problems": [],
+            "fresh_ok": true,
+            "sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\02_views\\views_bonsai.png"
+          },
+          "truck": {
+            "fresh": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\02_views\\truck\\fresh.csv",
+              "sha256": "ac6238617c0238bd6974277f10866e4d7d1ec7cca224c94d1d6daf6afda9778f",
+              "count": 192
+            },
+            "seed_used": 23701,
+            "seeds_failed": [],
+            "avoid_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\02_views\\truck\\avoid_fresh.csv",
+            "avoid_sha256": "48e6e6ca1a96fd9522cca4c16c20a954f9f48b912e62474c9148a714c01d7063",
+            "avoid_count": 944,
+            "decode_radius": 44.8644485,
+            "decode_equal": true,
+            "smallest_angle_deg": {
+              "avoided": 2.005058285922221,
+              "measure_only": {
+                "230_train": 0.12098097508499327,
+                "230_calib": 0.2954441919385213,
+                "231_train": 0.11840701226557052,
+                "231_calib": 0.39133694042725253
+              }
+            },
+            "nearer_than_min": {
+              "avoided": 0,
+              "230_train": 110,
+              "230_calib": 17,
+              "231_train": 105,
+              "231_calib": 16
+            },
+            "min_angle_deg": 2.0,
+            "problems": [],
+            "fresh_ok": true,
+            "sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\02_views\\views_truck.png"
+          },
+          "garden": {
+            "fresh": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\02_views\\garden\\fresh.csv",
+              "sha256": "40fee0ea6f56c26759c906bab789ba79b443788376c8b0e70a297a9094df7f18",
+              "count": 192
+            },
+            "seed_used": 23702,
+            "seeds_failed": [
+              23701
+            ],
+            "avoid_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\02_views\\garden\\avoid_fresh.csv",
+            "avoid_sha256": "2563147e57f82c75cfaeb9451264ea0972bf06ffbe15f37b179a1f12aa8b2866",
+            "avoid_count": 944,
+            "decode_radius": 32.1562729,
+            "decode_equal": true,
+            "smallest_angle_deg": {
+              "avoided": 2.0027404354879526,
+              "measure_only": {
+                "230_train": 0.061699372658548954,
+                "230_calib": 0.150031725132146,
+                "231_train": 0.05412640984870499,
+                "231_calib": 0.5463691317532002
+              }
+            },
+            "nearer_than_min": {
+              "avoided": 0,
+              "230_train": 102,
+              "230_calib": 21,
+              "231_train": 106,
+              "231_calib": 17
+            },
+            "min_angle_deg": 2.0,
+            "problems": [],
+            "fresh_ok": true,
+            "sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\02_views\\views_garden.png"
+          },
+          "stump": {
+            "fresh": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\02_views\\stump\\fresh.csv",
+              "sha256": "7d6682c2a2de4815952389e59bc0357598a9b42cb8239410f06b1e7f5686b58a",
+              "count": 192
+            },
+            "seed_used": 23701,
+            "seeds_failed": [],
+            "avoid_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\02_views\\stump\\avoid_fresh.csv",
+            "avoid_sha256": "8d3c057a1ab609a8f84c1bf06a60b4609b6f6f0e1c4f88c099a30163d7e8c21e",
+            "avoid_count": 944,
+            "decode_radius": 93.2508926,
+            "decode_equal": true,
+            "smallest_angle_deg": {
+              "avoided": 2.002714182748287,
+              "measure_only": {
+                "230_train": 0.12019073603075144,
+                "230_calib": 0.29426401479689346,
+                "231_train": 0.11837171530354215,
+                "231_calib": 0.38987535068405277
+              }
+            },
+            "nearer_than_min": {
+              "avoided": 0,
+              "230_train": 109,
+              "230_calib": 21,
+              "231_train": 103,
+              "231_calib": 22
+            },
+            "min_angle_deg": 2.0,
+            "problems": [],
+            "fresh_ok": true,
+            "sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\02_views\\views_stump.png"
+          }
+        },
+        "elapsed_views_s": 498.59
+      },
+      "seconds": 498.6,
+      "metrics": {},
+      "code_sha256": "b692cf03e75c131a9e380dd419a202817871ac8a4172faacdc28a59e3e091cf2",
+      "resume_sha256": "972b3af2fd6657818001839075e620f04ffdcded0fe5e79b18f2a8e3c5929d82",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T17:31:59+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x230/bin/nosp_x230_splat_cells.exe",
+          "sha256": "d3b582506ac7c836115caffa3627430a48420c064027dab8ee06c53524a99115",
+          "stage": "views"
+        }
+      ]
+    },
+    "quality_bonsai": {
+      "outputs": {
+        "quality_slot_0": {
+          "scene": "bonsai",
+          "quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\03_quality_bonsai\\bonsai\\quality.csv",
+          "rows": 576,
+          "render_ok": true,
+          "render_problems": [],
+          "replay_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\03_quality_bonsai\\bonsai\\replay.csv",
+          "replay_quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\03_quality_bonsai\\bonsai\\replay_quality.csv",
+          "replay_equal": true,
+          "replay_problems": [],
+          "cells_equal": true,
+          "cells_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\03_quality_bonsai\\bonsai\\cells.json",
+          "screenshots": [
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\03_quality_bonsai\\bonsai\\screenshots\\bonsai_frustum_level_worst_view70004_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\03_quality_bonsai\\bonsai\\screenshots\\bonsai_frustum_level_median_view70090_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\03_quality_bonsai\\bonsai\\screenshots\\bonsai_const_best_const_worst_view70101_full_arm_difference.png"
+          ],
+          "picture_ids": {
+            "under": [],
+            "worst": 70004,
+            "median": 70090,
+            "const_worst": 70101
+          },
+          "under_pictures": {},
+          "review_sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\03_quality_bonsai\\review_bonsai.png"
+        },
+        "elapsed_quality_bonsai_s": 439.42
+      },
+      "seconds": 439.4,
+      "metrics": {
+        "quality_rows_bonsai": 576.0
+      },
+      "code_sha256": "b692cf03e75c131a9e380dd419a202817871ac8a4172faacdc28a59e3e091cf2",
+      "resume_sha256": "972b3af2fd6657818001839075e620f04ffdcded0fe5e79b18f2a8e3c5929d82",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T17:39:19+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x230/bin/nosp_x230_splat_cells.exe",
+          "sha256": "d3b582506ac7c836115caffa3627430a48420c064027dab8ee06c53524a99115",
+          "stage": "quality_bonsai"
+        }
+      ]
+    },
+    "quality_truck": {
+      "outputs": {
+        "quality_slot_1": {
+          "scene": "truck",
+          "quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\04_quality_truck\\truck\\quality.csv",
+          "rows": 576,
+          "render_ok": true,
+          "render_problems": [],
+          "replay_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\04_quality_truck\\truck\\replay.csv",
+          "replay_quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\04_quality_truck\\truck\\replay_quality.csv",
+          "replay_equal": true,
+          "replay_problems": [],
+          "cells_equal": true,
+          "cells_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\04_quality_truck\\truck\\cells.json",
+          "screenshots": [
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\04_quality_truck\\truck\\screenshots\\truck_frustum_level_worst_view70074_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\04_quality_truck\\truck\\screenshots\\truck_frustum_level_median_view70094_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\04_quality_truck\\truck\\screenshots\\truck_const_best_const_worst_view70057_full_arm_difference.png"
+          ],
+          "picture_ids": {
+            "under": [],
+            "worst": 70074,
+            "median": 70094,
+            "const_worst": 70057
+          },
+          "under_pictures": {},
+          "review_sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\04_quality_truck\\review_truck.png"
+        },
+        "elapsed_quality_truck_s": 442.42
+      },
+      "seconds": 442.4,
+      "metrics": {
+        "quality_rows_truck": 576.0
+      },
+      "code_sha256": "b692cf03e75c131a9e380dd419a202817871ac8a4172faacdc28a59e3e091cf2",
+      "resume_sha256": "972b3af2fd6657818001839075e620f04ffdcded0fe5e79b18f2a8e3c5929d82",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T17:46:41+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x230/bin/nosp_x230_splat_cells.exe",
+          "sha256": "d3b582506ac7c836115caffa3627430a48420c064027dab8ee06c53524a99115",
+          "stage": "quality_truck"
+        }
+      ]
+    },
+    "quality_garden": {
+      "outputs": {
+        "quality_slot_2": {
+          "scene": "garden",
+          "quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\05_quality_garden\\garden\\quality.csv",
+          "rows": 576,
+          "render_ok": true,
+          "render_problems": [],
+          "replay_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\05_quality_garden\\garden\\replay.csv",
+          "replay_quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\05_quality_garden\\garden\\replay_quality.csv",
+          "replay_equal": true,
+          "replay_problems": [],
+          "cells_equal": true,
+          "cells_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\05_quality_garden\\garden\\cells.json",
+          "screenshots": [
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\05_quality_garden\\garden\\screenshots\\garden_frustum_level_worst_view70071_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\05_quality_garden\\garden\\screenshots\\garden_frustum_level_median_view70088_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\05_quality_garden\\garden\\screenshots\\garden_const_best_const_worst_view70071_full_arm_difference.png"
+          ],
+          "picture_ids": {
+            "under": [],
+            "worst": 70071,
+            "median": 70088,
+            "const_worst": 70071
+          },
+          "under_pictures": {},
+          "review_sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\05_quality_garden\\review_garden.png"
+        },
+        "elapsed_quality_garden_s": 829.11
+      },
+      "seconds": 829.1,
+      "metrics": {
+        "quality_rows_garden": 576.0
+      },
+      "code_sha256": "b692cf03e75c131a9e380dd419a202817871ac8a4172faacdc28a59e3e091cf2",
+      "resume_sha256": "972b3af2fd6657818001839075e620f04ffdcded0fe5e79b18f2a8e3c5929d82",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T18:00:30+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x230/bin/nosp_x230_splat_cells.exe",
+          "sha256": "d3b582506ac7c836115caffa3627430a48420c064027dab8ee06c53524a99115",
+          "stage": "quality_garden"
+        }
+      ]
+    },
+    "quality_stump": {
+      "outputs": {
+        "quality_slot_3": {
+          "scene": "stump",
+          "quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\06_quality_stump\\stump\\quality.csv",
+          "rows": 576,
+          "render_ok": true,
+          "render_problems": [],
+          "replay_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\06_quality_stump\\stump\\replay.csv",
+          "replay_quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\06_quality_stump\\stump\\replay_quality.csv",
+          "replay_equal": true,
+          "replay_problems": [],
+          "cells_equal": true,
+          "cells_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\06_quality_stump\\stump\\cells.json",
+          "screenshots": [
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\06_quality_stump\\stump\\screenshots\\stump_frustum_level_worst_view70118_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\06_quality_stump\\stump\\screenshots\\stump_frustum_level_median_view70062_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\06_quality_stump\\stump\\screenshots\\stump_const_best_const_worst_view70124_full_arm_difference.png"
+          ],
+          "picture_ids": {
+            "under": [],
+            "worst": 70118,
+            "median": 70062,
+            "const_worst": 70124
+          },
+          "under_pictures": {},
+          "review_sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\06_quality_stump\\review_stump.png"
+        },
+        "elapsed_quality_stump_s": 576.47
+      },
+      "seconds": 576.5,
+      "metrics": {
+        "quality_rows_stump": 576.0
+      },
+      "code_sha256": "b692cf03e75c131a9e380dd419a202817871ac8a4172faacdc28a59e3e091cf2",
+      "resume_sha256": "972b3af2fd6657818001839075e620f04ffdcded0fe5e79b18f2a8e3c5929d82",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T18:10:07+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x230/bin/nosp_x230_splat_cells.exe",
+          "sha256": "d3b582506ac7c836115caffa3627430a48420c064027dab8ee06c53524a99115",
+          "stage": "quality_stump"
+        }
+      ]
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 4,
+          "total": 4,
+          "report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\reports\\summary.md",
+          "detail": "every scene must satisfy all_views_at_level == 1: 4/4 pass; every fresh view at 30 dB or more on all four scenes; see summary.md"
+        },
+        "summary_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\reports\\summary.json",
+        "summary_md": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\reports\\summary.md",
+        "reported_arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\reported_arms.json",
+        "elapsed_summary_s": 0.03
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "fresh_views_at_level_bonsai": 192.0,
+        "fresh_views_at_level_truck": 192.0,
+        "fresh_views_at_level_garden": 192.0,
+        "fresh_views_at_level_stump": 192.0
+      },
+      "code_sha256": "b692cf03e75c131a9e380dd419a202817871ac8a4172faacdc28a59e3e091cf2",
+      "resume_sha256": "972b3af2fd6657818001839075e620f04ffdcded0fe5e79b18f2a8e3c5929d82",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T18:10:07+00:00",
+      "binaries": []
+    }
+  }
+}

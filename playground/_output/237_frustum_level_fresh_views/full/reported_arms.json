@@ -1,0 +1,113 @@
+{
+  "gated": "const_best",
+  "judged": "frustum_level",
+  "quality_only": true,
+  "time_measured": false,
+  "arms": [
+    {
+      "name": "full",
+      "spec": "none",
+      "role": "reference picture (full sort)",
+      "per_scene": {
+        "bonsai": {
+          "views": 192,
+          "at_level": 192,
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "room_db": 170.0
+        },
+        "truck": {
+          "views": 192,
+          "at_level": 192,
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "room_db": 170.0
+        },
+        "garden": {
+          "views": 192,
+          "at_level": 192,
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "room_db": 170.0
+        },
+        "stump": {
+          "views": 192,
+          "at_level": 192,
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "room_db": 170.0
+        }
+      }
+    },
+    {
+      "name": "const_best",
+      "spec": "const",
+      "role": "232's gated baseline, reported beside the arm",
+      "per_scene": {
+        "bonsai": {
+          "views": 192,
+          "at_level": 192,
+          "worst_db": 32.0532094,
+          "median_db": 36.46835375,
+          "room_db": 2.0532094
+        },
+        "truck": {
+          "views": 192,
+          "at_level": 192,
+          "worst_db": 32.0726031,
+          "median_db": 34.0842557,
+          "room_db": 2.072603100000002
+        },
+        "garden": {
+          "views": 192,
+          "at_level": 192,
+          "worst_db": 30.5490713,
+          "median_db": 31.69773305,
+          "room_db": 0.5490713000000014
+        },
+        "stump": {
+          "views": 192,
+          "at_level": 192,
+          "worst_db": 32.8987453,
+          "median_db": 34.438175900000005,
+          "room_db": 2.8987453000000016
+        }
+      }
+    },
+    {
+      "name": "frustum_level",
+      "spec": "both",
+      "role": "JUDGED: 232's deciding arm, with 232's policy file unchanged",
+      "per_scene": {
+        "bonsai": {
+          "views": 192,
+          "at_level": 192,
+          "worst_db": 30.3450393,
+          "median_db": 32.774827,
+          "room_db": 0.3450392999999998
+        },
+        "truck": {
+          "views": 192,
+          "at_level": 192,
+          "worst_db": 30.2180148,
+          "median_db": 32.28246125,
+          "room_db": 0.21801479999999884
+        },
+        "garden": {
+          "views": 192,
+          "at_level": 192,
+          "worst_db": 30.5490713,
+          "median_db": 31.65860915,
+          "room_db": 0.5490713000000014
+        },
+        "stump": {
+          "views": 192,
+          "at_level": 192,
+          "worst_db": 30.4094915,
+          "median_db": 33.52200675,
+          "room_db": 0.40949150000000145
+        }
+      }
+    }
+  ]
+}

@@ -4,19 +4,19 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 226 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 228 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
 | Status | Ideas |
 |---|---|
-| PASS | 88 |
+| PASS | 90 |
 | FAIL | 101 |
 | INCOMPLETE | 19 |
 | NOT RUN | 13 |
 | NOT IMPLEMENTED | 5 |
 
-**0 of the 208 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 210 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -300,6 +300,8 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 23 | [_splat_cells_view_stop](../../playground/230_splat_cells_view_stop/README.md) | Idea 220's splat opacity stop extended with 4096 3D cells and a per-view zone cache plus tree models for cell mask and stop level. | **FAIL** (3/4 units) | not checked | [folder](../../playground/230_splat_cells_view_stop/) | [plan](../../.ignore/implementation/plan_230_splat_cells_view_stop.md) |
 | 23 | [_splat_single_onion_cache](../../playground/231_splat_single_onion_cache/README.md) | Idea 230's cell mask and per-view stop level placed behind one multi-dimensional onion cache with no exact cell frustum test. | **PASS** (4/4 units), [graduated](../../winning_ideas/231_splat_single_onion_cache/GRADUATION.md) | not checked | [folder](../../playground/231_splat_single_onion_cache/) | [plan](../../.ignore/implementation/plan_231_splat_single_onion_cache.md) |
 | 23 | [_splat_frustum_cells_view_stop](../../playground/232_splat_frustum_cells_view_stop/README.md) | Idea 230's exact 3D cell frustum culling and per-view stop level without the cached in-frustum cell mask or mask models. | **PASS** (4/4 units), [graduated](../../winning_ideas/232_splat_frustum_cells_view_stop/GRADUATION.md) | not checked | [folder](../../playground/232_splat_frustum_cells_view_stop/) | [plan](../../.ignore/implementation/plan_232_splat_frustum_cells_view_stop.md) |
+| 23 | [_onion_models_in_frame](../../playground/236_onion_models_in_frame/README.md) | A check of winner 231: its tree models and its small network timed inside the frame, and a written-back cache entry read on a second visit. | **PASS** (4/4 units) | not checked | [folder](../../playground/236_onion_models_in_frame/) | [plan](../../.ignore/implementation/plan_236_onion_models_in_frame.md) |
+| 23 | [_frustum_level_fresh_views](../../playground/237_frustum_level_fresh_views/README.md) | A check of winner 232: its stop level per view judged on 192 fresh centre-looking views per scene against the 30 dB floor. | **PASS** (4/4 units) | not checked | [folder](../../playground/237_frustum_level_fresh_views/) | [plan](../../.ignore/implementation/plan_237_frustum_level_fresh_views.md) |
 
 ## Keeping this current
 
