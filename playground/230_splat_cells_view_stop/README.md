@@ -6,8 +6,26 @@
 Plan: `.ignore/implementation/plan_230_splat_cells_view_stop.md` (owner's picks, decision 393).
 Todo and queue id: `idea-230-splat-cells-view-stop`.
 
-Status: **BUILT, quick wiring run through on 2026-11-29 (wiring only), NOT RUN.** The quick run checks the wiring
-only. No full run and no timed run has been made, and no number here is a result.
+Status: **FULL RUN FAIL 3 of 4 (exit 4, 2026-11-30).** Deciding arm `both` beats `const_best` on all 4 scenes by 2.10 % to 7.00 %, but drops to 27.18 dB on 1 of 96 judged `garden` views (view 5008, cache-mask hole, 0.63 % lost region). Reported arm `level` passes 4 of 4 (0.29 % to 2.70 % faster, worst 30.10 to 30.74 dB).
+
+## Results (full run, 2026-11-30)
+
+Source: `playground/_output/230_splat_cells_view_stop/full/reports/summary.md` and `verdict.json` (commit `e5213e60b`, Turbo power plan, 512 x 512 CPU reference renderer).
+
+- **Deciding arm (`both`): FAIL 3 of 4 (exit 4).**
+  - `bonsai` (`const_best` stop 0.08, rung 4): 3.97 % faster (median ratio 0.9603, 95 % range 0.9547 to 0.9753), 96/96 at 30 dB or more (worst 30.10 dB).
+  - `truck` (`const_best` stop 0.05, rung 2): 2.10 % faster (median ratio 0.9790, 95 % range 0.9649 to 0.9916), 96/96 at 30 dB or more (worst 32.47 dB).
+  - `garden` (`const_best` stop 0.065, rung 3): 4.30 % faster (median ratio 0.9570, 95 % range 0.9501 to 0.9601), **95/96** at 30 dB or more (worst **27.18 dB** on view 5008 from a cache-mask hole, largest lost region 0.63 %).
+  - `stump` (`const_best` stop 0.1, rung 5): 7.00 % faster (median ratio 0.9300, 95 % range 0.9210 to 0.9398), 96/96 at 30 dB or more (worst 30.56 dB).
+- **Reported verdicts of the other two judged arms:**
+  - `level`: **PASS 4 of 4** (2.14 %, 2.70 %, 2.62 %, 0.29 % faster than `const_best`; 96/96 at 30 dB or more on every scene, worst 30.10 to 30.74 dB; against `base_t03`, ratio 0.8668 to 0.9248).
+  - `cells`: **FAIL 0 of 4** (-9.69 %, -2.20 %, -4.76 %, -8.10 % vs `const_best` because it stays at stop 0.03; against `base_t03`, ratio 0.9439 to 0.9842, matching `frustum_t03` at 0.9398 to 0.9816; 95/96 on `garden`, worst 28.10 dB on view 5008).
+- **Reported `both_model` (cache switched off):** faster than `const_best` on all 4 scenes (4.15 %, 1.96 %, 4.37 %, 6.72 %) and **96/96 at 30 dB or more on all 4 scenes** (worst 30.72, 32.47, 32.62, 30.56 dB).
+- **Quality given up (`both` vs `base_t03`, median / worst dB):** bonsai 32.42 / 30.10 (vs 43.12 / 39.08), truck 34.47 / 32.47 (vs 38.84 / 36.90), garden 33.45 / 27.18 (vs 40.76 / 39.55), stump 33.64 / 30.56 (vs 46.21 / 44.19).
+- **Memory (policy + cells + cache):** bonsai 1.89 + 0.49 + 0.09 MB (171 entries), truck 1.87 + 0.48 + 0.07 MB (132 entries), garden 1.73 + 0.48 + 0.03 MB (58 entries), stump 0.93 + 0.49 + 0.03 MB (65 entries).
+- **Adaptivity (different constants needed: yes):** `const_best` picked four different rungs (0.08, 0.05, 0.065, 0.1). `both` used 2 to 3 distinct rungs per scene (looser than `const_best` on 49, 20, 7, 37 of 96 views; tighter on 4, 30, 0, 11).
+- **Time by part (`both` ms/frame):** bonsai 427.17 ms (blend 88.15 %, sort 4.43 %, proj+emit 5.60 %, frustum 1.80 %, decide 0.01 %, hits 71.88 %), truck 464.93 ms (88.36 / 5.98 / 4.17 / 1.48 / 0.01 %, hits 84.38 %), garden 797.41 ms (86.08 / 5.08 / 6.48 / 2.35 / 0.01 %, hits 28.12 %), stump 540.06 ms (86.15 / 5.14 / 6.31 / 2.39 / 0.01 %, hits 31.25 %). Offline truth + policy cost: 65.5 minutes.
+- **Checks:** all 8 validity lines `yes` (one short user status message arrived during `time_bonsai`; `const_twin` 1.0011, `base_twin` 1.0003). All four review sheets (`review_bonsai.png`, `review_truck.png`, `review_garden.png`, `review_stump.png`) read and visually confirmed; `review_garden.png` shows the red-outlined 0.63 % cache-mask hole on view 5008 for `cells` and `both`, while `level` has none.
 
 ## The idea
 
@@ -205,8 +223,9 @@ reports this through `both_model` and the hit rate). That the saving carries to 
 Flicker between frames. Higher-order colour: one colour per splat. The cache covers the orbit zones only, and every
 view direction bin is the same bin here, because all views look at the scene centre. One CPU thread. Four scenes.
 
-## Not verified yet
+## Not verified
 
-The quick run went through on 2026-11-29, as a wiring check only. No full run has been made, and no truth, policy,
-quality or timing result of this idea exists yet. The numbers above come from idea 220's
-and idea 219's record, or from the plan's estimates. Where a figure is an estimate, the text says so.
+- One CPU thread, reference renderer; orbit views only (three distance bands, all looking at the scene centre).
+- Flicker between frames; cache coverage outside the orbit zones; higher-order colour (one colour per splat).
+- A GPU or multi-thread renderer; nothing trains on a GPU; trees are fitted on the CPU.
+- Not claimed: a new technique; views from inside the scene; that the model is needed; that the saving carries to other scenes.
