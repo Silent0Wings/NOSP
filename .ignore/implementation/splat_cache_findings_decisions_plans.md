@@ -1,7 +1,7 @@
 # Splat line (ideas 230 and 231): findings, decisions and plans
 
 Written 2026-11-29 on the owner's request ("cache findings, decisions and plans as md files"). Kept current by the
-main session. Nothing in this file is a result of a full run: no full run of 230 or 231 exists yet.
+main session. Idea 230 has a recorded full-run verdict (2026-11-30); no full run of idea 231 exists yet.
 
 ## 1. Findings
 
@@ -172,5 +172,21 @@ The gate in force (full text: `.ignore/implementation/splat_gate_397.md`):
 State of the work:
 | Idea | Built | Gate of 397 in the flow | Quick run with it | Full run |
 |---|---|---|---|---|
-| 230 | yes | yes (2026-11-29) | pending | approved by the owner, not started |
-| 231 | yes | being written | pending | waits for the owner's OK |
+| 230 | yes | yes (2026-11-29) | yes (2026-11-29) | FAIL 3/4 (exit 4, 2026-11-30) |
+| 231 | yes | yes (2026-11-29) | yes (2026-11-29) | waits for the owner's OK |
+
+## 8. Idea 230 full run (2026-11-30): FAIL 3 of 4 (exit 4)
+
+Source: `playground/_output/230_splat_cells_view_stop/full/reports/summary.md` and `verdict.json` (commit `e5213e60b`, Turbo, 512 x 512 one-thread CPU reference renderer). All 8 validity lines `yes`; all 4 review sheets visually confirmed.
+
+| Scene | `const_best` | `both` ratio vs `const_best` (95 % range) | Saving vs `const_best` | `both` >= 30 dB (worst) | `level` verdict (saving, worst dB) | `both_model` >= 30 dB (worst) |
+|---|---|---|---|---|---|---|
+| bonsai | 0.08 (rung 4) | 0.9603 (0.9547 to 0.9753) | 3.97 % | 96/96 (30.10 dB) | PASS (2.14 %, 30.10 dB) | 96/96 (30.72 dB) |
+| truck | 0.05 (rung 2) | 0.9790 (0.9649 to 0.9916) | 2.10 % | 96/96 (32.47 dB) | PASS (2.70 %, 30.52 dB) | 96/96 (32.47 dB) |
+| garden | 0.065 (rung 3) | 0.9570 (0.9501 to 0.9601) | 4.30 % | **95/96 (27.18 dB)** | PASS (2.62 %, 30.74 dB) | 96/96 (32.62 dB) |
+| stump | 0.10 (rung 5) | 0.9300 (0.9210 to 0.9398) | 7.00 % | 96/96 (30.56 dB) | PASS (0.29 %, 30.56 dB) | 96/96 (30.56 dB) |
+
+- `cells` reported **FAIL 0/4** (-9.69 %, -2.20 %, -4.76 %, -8.10 % vs `const_best` at fixed stop 0.03; 95/96 on `garden`, worst 28.10 dB on view 5008; matches `frustum_t03` vs `base_t03`).
+- `garden` view 5008 had a 0.63 % lost region from a cache-mask hole (`cells` 28.10 dB, `both` 27.18 dB), whereas `both_model` (cache off) and `level` (no mask) kept >= 30 dB on all 96/96 views of all 4 scenes.
+- Memory (policy + cells + cache): bonsai 2.47 MB (171 entries), truck 2.42 MB (132), garden 2.24 MB (58), stump 1.45 MB (65).
+- Three pre-run fixes discovered on 230 that 231 also needs before any full run: (1) raise the view-candidate cap `3 * o.count` -> `20 * o.count` in `nosp_x231_splat_onion.cpp:1990`; (2) raise `policy_*` and `quality_*` stage timeouts in `splat_onion.json`; (3) exclude masked arms from `_floor_db` in `231/scripts/run_flow.py:236`.
