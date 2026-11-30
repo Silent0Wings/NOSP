@@ -1,0 +1,60 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 230: Splat Cells and a Per-View Stop Level on Winner 220
+
+package "Stage 1: scenes, views and pins" {
+    rectangle "<b>Scenes</b>\nbonsai, truck, garden, stump\n512 x 512, one-thread CPU reference renderer" as scenes
+    rectangle "<b>Views</b>\n384 train, 48 calib, 32 timed, 64 quality-only per scene\nnew seeds, at least 2 deg from every earlier view" as views
+}
+
+package "Stage 2: offline (not in any frame, 65.5 min)" {
+    rectangle "<b>Truth pass</b>\nfull picture and exact picture at each of 8 rungs\n0.03, 0.04, 0.05, 0.065, 0.08, 0.10, 0.15, 0.20" as truth
+    rectangle "<b>Policy and calibration</b>\nbest constant: loosest rung with every calib view at 30.5 dB or more\ncache zones, cell masks, tree models fitted on the train views" as policy
+}
+
+package "Stage 3: timed arms (CPU, counted inside the frame)" {
+    rectangle "<b>Decide, per view</b>\ncache lookup by camera zone\nfall-back tree model on a miss (rf_union, forest or boosted)\nexact frustum box test on the 4096 cells" as decide
+    rectangle "<b>Arms</b>\nconst_best (baseline), base_t03 (winner 220, reported)\ncells, level, both (judged), both_model, oracle_both (reported)" as arms
+}
+
+package "Stage 4: frame" {
+    rectangle "<b>Per frame</b>\nskip cells, project and emit, sort\nblend until the stop level is reached\nlevel from the cache or the model" as frame
+}
+
+rectangle "<b>Gate (decision 397): arm both, per scene</b>\nmedian ratio vs const_best and 95 % upper end at or below 1.015\nevery judged view at 30 dB or more\nwinner 220 reported only" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: FAIL (3 of 4 scenes), exit 4, LOSER under this gate</b>\nboth vs const_best: bonsai 3.97 % faster, truck 2.10 %, garden 4.30 %, stump 7.00 %\ngarden: 95 of 96 views at 30 dB, worst 27.18 dB (cache-mask hole, view 5008)\nreported level passes 4 of 4 (0.29 % to 2.70 % faster)" as verdict #FEF3C7
+
+scenes --> views
+views --> truth
+truth --> policy
+policy --> decide
+decide --> arms
+arms --> frame
+frame --> gate
+gate --> verdict
+
+@enduml

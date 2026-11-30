@@ -1,0 +1,152 @@
+\ideaheader{230\string_splat\string_cells\string_view\string_stop}{Idea 230: Splat cells and a per-view stop level on top of winner 220}{\verdictFail}{Culling}{mix}{CPU}{speed}{A loser on 3 of 4 scenes: the combined arm is 2.10 \% to 7.00 \% faster than each scene's best constant, but one garden view falls to 27.18 dB under the 30 dB floor.}
+
+\subsection*{Mechanism}
+Winner 220 stops a pixel once its remaining light is below 0.03. It keeps the full sort and the full projection. Its time by part shows that the blend is most of the frame. This idea adds two knobs on top of it. The splats are sorted into 4096 balanced k-d cells, so whole cells can be skipped. The stop level is chosen per view, from a stored cache of camera zones, with small tree models as the fall-back. The judged arm \texttt{both} uses the two knobs together.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {splats in\\4096 k-d cells};
+  \node[nosp/model, right=of in] (dec) {per-view decision: cache zone\\or tree model on a miss, stop level,\\exact frustum box test};
+  \node[nosp/cpu, right=of dec] (sort) {skip cells, project,\\sort, blend};
+  \node[nosp/pass, right=of sort] (out) {picture at 512 by 512\\checked at 30 dB};
+  \draw[nosp/arrow] (in) -- (dec); \draw[nosp/arrow] (dec) -- (sort); \draw[nosp/arrow] (sort) -- (out);
+\end{tikzpicture}
+\caption{230 at run time. The lookup and the tree walks are counted inside the frame time. Everything runs on the CPU.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} the figure above is a sketch, not a measured picture. The run wrote four review sheets, one per scene. I did not open them for this section.
+
+\subsection*{Model}
+No network is trained. The tree models are fitted on the CPU on the train views only, and the safety margins are set on the calib views only. Per scene there are 384 train views, 48 calib views, 32 timed views and 64 quality-only views, all new. The 8-rung stop ladder is 0.03, 0.04, 0.05, 0.065, 0.08, 0.10, 0.15 and 0.20.
+
+The picks on the calib views were the same family for the cell mask on all four scenes: \texttt{rf\_union}, a random forest whose leaves store OR-ed masks. The stop-level family was a random forest on bonsai, truck and garden, and boosted trees on stump. The cache held 171, 132, 58 and 65 entries (bonsai, truck, garden, stump). The fit time per model is \notrecorded.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (d) {384 train views\\per scene};
+  \node[nosp/model, right=of d] (l) {labels: the loosest\\passing rung and the cell mask};
+  \node[nosp/cpu, right=of l] (f) {fit on the CPU\\(random forest, boosted trees)};
+  \node[nosp/model, right=of f] (e) {export to flat arrays\\and the cache entries};
+  \node[nosp/cpu, right=of e] (r) {runtime lookup\\(native CPU)};
+  \draw[nosp/arrow] (d) -- (l); \draw[nosp/arrow] (l) -- (f); \draw[nosp/arrow] (f) -- (e); \draw[nosp/arrow] (e) -- (r);
+\end{tikzpicture}
+\caption{230 training: the cache and the tree models are built from train views only, then read back in native CPU code.}
+\end{figure}
+
+\subsection*{Test gate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (a) {four scenes\\96 judged views each};
+  \node[nosp/cpu, right=of a] (b) {arms: const\_best per scene,\\both, level, cells};
+  \node[nosp/gate, right=of b] (g) {three criteria per scene\\at 1.015 and 30 dB};
+  \node[nosp/pass, above right=4mm and 6mm of g] (p) {PASS only if all four\\scenes pass};
+  \node[nosp/fail, below right=4mm and 6mm of g] (q) {FAIL: 3 of 4 scenes pass;\\garden 95 of 96 views};
+  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (g);
+  \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
+\end{tikzpicture}
+\caption{230 gate: the baseline is the best constant stop level of each scene, not winner 220.}
+\end{figure}
+
+The gate in force, as recorded (decision 397, fixed before the full run):
+
+\begin{quote}\small
+Idea 230 gate (owner's picks of 2026-11-29, decisions 392, 395 and 397, fixed before any full run). PASS when, on all four real scenes, the arm's median per-view frame time ratio against the best constant stop level of that scene (arm const\_best) and the upper end of its 95 \% range are at or below 1.015 (faster or equal, within the 1.5 \% stopwatch tolerance), and every judged view is at 30 dB or more against the full sort, with the cache lookup and the model's inference time counted inside the frame time. The best constant of a scene is the loosest level of the ladder that keeps every calibration view at 30.5 dB or more, chosen on calibration views only before any timing. Winner 220's arm (stop 0.03) is timed and reported, not a criterion. A quality loss down to the floor and a larger memory use do not fail the arm: both are measured and stated. The benefit the idea claims over a constant, adapting to the view and the scene, is counted and stated. The three arms are judged separately; the idea passes if arm both passes; the other two are reported with their own pass or fail. Holes (wrongly hidden parts) are reported only, never a criterion, but the 30 dB bar is a criterion.
+\end{quote}
+
+Decision 397 changed the baseline. The first gate compared against winner 220 with a 35 dB floor (decision 392). The owner loosened the floor to 30 dB (decision 395). Then the baseline became the best constant of each scene (decision 397). In the owner's words, the reason was that winner 220 cannot adapt to different scenes. The idea's verdict is FAIL, because arm both missed the 30 dB bar on one garden view. Winner 220's arm was timed and reported, not judged.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\caption{230, arm both against each scene's best constant. Ratio is the median per-view frame time against the best constant, with its 95 \% range. The saving against winner 220 is computed here as one minus the ratio against winner 220's arm in the summary; the summary has no such column.}
+\begin{tabularx}{\linewidth}{@{}lXXXXXX@{}}\toprule
+Scene & Best constant (rung) & Ratio vs best constant (95 \% range) & Saving vs best constant & Saving vs winner 220 & Judged views at 30 dB & Worst view \\\midrule
+bonsai & 0.08 (4) & 0.9603 (0.9547 to 0.9753) & 3.97 \% & 13.83 \% & 96 of 96 & 30.10 dB \\
+truck & 0.05 (2) & 0.9790 (0.9649 to 0.9916) & 2.10 \% & 7.38 \% & 96 of 96 & 32.47 dB \\
+garden & 0.065 (3) & 0.9570 (0.9501 to 0.9601) & 4.30 \% & 12.68 \% & 95 of 96 & 27.18 dB \\
+stump & 0.10 (5) & 0.9300 (0.9210 to 0.9398) & 7.00 \% & 19.23 \% & 96 of 96 & 30.56 dB \\
+\bottomrule\end{tabularx}
+\end{table}
+
+The median ratio is at or below 1.015 on all four scenes, and the upper end of every 95 \% range is at or below 1.015 too. The 30 dB bar failed on one garden view (view 5008, 27.18 dB). The cause was a cell mask from the cache that hid a needed cell, a loss of 0.63 \% of the region. So arm both fails on garden.
+
+The two other judged arms have their own reported verdicts. Arm level passes on 4 of 4 scenes: 2.14 \%, 2.70 \%, 2.62 \% and 0.29 \% faster than the best constant, with worst views of 30.10, 30.52, 30.74 and 30.56 dB. Arm cells fails on 4 of 4 scenes, because it keeps stop 0.03 and is 9.69 \%, 2.20 \%, 4.76 \% and 8.10 \% slower than the best constant. The variant with the cache switched off, \texttt{both\_model}, is 4.15 \%, 1.96 \%, 4.37 \% and 6.72 \% faster, with all 96 views at 30 dB or more on each scene (worst 30.72, 32.47, 32.62 and 30.56 dB).
+
+\subsection*{Time by part and adaptivity}
+\begin{table}[H]\centering\small
+\caption{230 on garden: ms per frame and the share of each part (decide included). Cache hits are the share of timed views answered by the cache.}
+\begin{tabularx}{\linewidth}{@{}lXXXXXXX@{}}\toprule
+Arm & ms per frame & Decide & Frustum & Projection and emit & Sort & Blend & Cache hits \\\midrule
+base\_t03 (winner 220) & 910.21 & 0.00 \% & 6.02 \% & 5.69 \% & 4.46 \% & 83.83 \% & 0.00 \% \\
+const\_best & 835.15 & 0.00 \% & 6.56 \% & 6.20 \% & 4.87 \% & 82.37 \% & 0.00 \% \\
+both (decides) & 797.41 & 0.01 \% & 2.35 \% & 6.48 \% & 5.08 \% & 86.08 \% & 28.12 \% \\
+\bottomrule\end{tabularx}
+\end{table}
+
+The blend is still most of the frame in every arm. The cells cut the frustum share from 6.56 \% to 2.35 \% of the frame, and the cache hits answer 28.12 \% of the timed views. On the other three scenes the blend share of arm both is 86.15 \% to 88.36 \%.
+
+\begin{table}[H]\centering\small
+\caption{230 adaptivity, arm both, per scene. Rungs are 0 (0.03) to 7 (0.20). Looser, equal and tighter compare the rung of the arm with the best constant of the scene, over the 96 judged views.}
+\begin{tabularx}{\linewidth}{@{}lXXXXX@{}}\toprule
+Scene & Rungs used (0 to 7) & Distinct rungs & Looser & Equal & Tighter \\\midrule
+bonsai & 0, 0, 0, 4, 43, 49, 0, 0 & 3 & 49 & 43 & 4 \\
+truck & 0, 30, 46, 20, 0, 0, 0, 0 & 3 & 20 & 46 & 30 \\
+garden & 0, 0, 0, 89, 7, 0, 0, 0 & 2 & 7 & 89 & 0 \\
+stump & 0, 0, 0, 0, 11, 48, 37, 0 & 3 & 37 & 48 & 11 \\
+\bottomrule\end{tabularx}
+\end{table}
+
+The scenes need different constants: the best constant is 0.08 on bonsai, 0.05 on truck, 0.065 on garden and 0.10 on stump. Views where the best constant is under 30 dB and the arm is at 30 dB or more: none on any scene.
+
+\subsection*{Quality given up and memory}
+\begin{table}[H]\centering\small
+\caption{230 arm both against winner 220's arm (base\_t03). Memory is the policy file, the cell file and the cache, in MB (1 MB = 1,000,000 bytes).}
+\begin{tabularx}{\linewidth}{@{}lXXXX@{}}\toprule
+Scene & Median view dB, both (base\_t03) & Worst view dB, both (base\_t03) & Memory, both (MB) & Cache entries \\\midrule
+bonsai & 32.42 (43.12) & 30.10 (39.08) & 1.89 + 0.49 + 0.09 & 171 \\
+truck & 34.47 (38.84) & 32.47 (36.90) & 1.87 + 0.48 + 0.07 & 132 \\
+garden & 33.45 (40.76) & 27.18 (39.55) & 1.73 + 0.48 + 0.03 & 58 \\
+stump & 33.64 (46.21) & 30.56 (44.19) & 0.93 + 0.49 + 0.03 & 65 \\
+\bottomrule\end{tabularx}
+\end{table}
+
+The quality loss is measured on every scene. The median view drops by 4.37 to 12.57 dB against winner 220 (computed as the difference of the two medians). The total memory is 2.47 MB on bonsai, 2.42 MB on truck, 2.24 MB on garden and 1.45 MB on stump (computed as the sum of the three files). The cache is the smallest part. These numbers are measured and stated; they are not criteria.
+
+\subsection*{Inference per part}
+Inference is on the CPU, in native code, timed inside the frame. Median microseconds per call:
+
+\begin{table}[H]\centering\small
+\caption{230 inference per part on the CPU (median microseconds). The mask column is the mask family that was picked, \texttt{rf\_union}; the boosted mask model was also timed.}
+\begin{tabularx}{\linewidth}{@{}lXXXXX@{}}\toprule
+Scene & Key lookup & Frustum cells & Mask, random forest & Mask, boosted trees & Level \\\midrule
+bonsai & 0.00 & 24.90 & 0.70 & 2514.10 & 4.50 \\
+truck & 0.00 & 21.40 & 0.80 & 965.90 & 4.90 \\
+garden & 0.00 & 22.10 & 0.80 & 1288.30 & 4.90 \\
+stump & 0.00 & 19.60 & 0.70 & 820.60 & 1.70 \\
+\bottomrule\end{tabularx}
+\end{table}
+
+The inference on the GPU is \notrecorded. Nothing ran on a GPU.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item One CPU thread, reference renderer, on an AMD Ryzen 9 5900HS with the Turbo power plan. Orbit views only: three distance bands, all looking at the scene centre.
+  \item Failed on one garden view. Holes are reported only. The largest lost share for arm both is 0.07 \% on bonsai, 0.00 \% on truck, 0.63 \% on garden and 0.09 \% on stump. The garden hole comes from the cached mask; arm level has no mask and passed every view.
+  \item The cache covers the orbit zones only. Flicker between frames was not tested. One colour per splat.
+  \item Four scenes only. The saving is not claimed to carry to other scenes.
+  \item Not claimed: a new technique (cell culling and a stop level are known knobs); views from inside the scene; that the tree model is needed; that the saving carries to other scenes.
+  \item Arm both with the cache switched off, \texttt{both\_model}, passed the 30 dB bar on all 384 judged views and was faster than the best constant on all four scenes. This is a reported arm, not the idea's verdict.
+\end{itemize}
+
+\subsection*{Cost}
+The offline stages (truth and policy, not in any frame) took 65.5 minutes together. From the finish of the source stage (2026-11-29 22:45 UTC) to the finish of the summary (2026-11-30 02:01 UTC) the run took about 3 hours 16 minutes (computed from the stage stamps). The verdict file records 19 thermal checks and no pauses. The fit time per model is \notrecorded. The inference time per part is in the table above.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 230 (family culling, one line, abstract, gate note: FAIL 3 of 4, 27.18 dB on garden view 5008)}
+  \src{playground/230\_splat\_cells\_view\_stop/README.md}{the arms, the gate, the views, the status and the results paragraph}
+  \src{playground/\_output/230\_splat\_cells\_view\_stop/full/verdict.json}{verdict FAIL, 3 of 4 passed, exit 4; stage finish times; Turbo power plan; thermal checks}
+  \src{playground/\_output/230\_splat\_cells\_view\_stop/full/reports/summary.md}{deciding numbers, arms per scene, time by part, adaptivity counts, quality and memory, inference per part, calibration picks, parity, offline cost, lost parts, limits}
+  \src{.ignore/implementation/splat\_gate\_397.md}{the gate text in force, the history of the gate, decision 397}
+  \src{.ignore/implementation/splat\_cache\_findings\_decisions\_plans.md}{decisions 392 to 399 and the reason the gate changed (sections 7 and 8)}
+\end{itemize}
