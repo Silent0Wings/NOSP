@@ -1,0 +1,54 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 237: Winner 232 on Fresh Views
+
+package "Stage 1: winner 232's files, read only" {
+    rectangle "<b>Pins</b>\nidea 230's tool, winner 232's cells and policy files\nreplay of its own judged views must be equal" as pins
+}
+
+package "Stage 2: fresh views" {
+    rectangle "<b>192 new views a scene</b>\nseeded, looking at the scene centre\nthree distance bands, 64 each\n2 degrees or more from every view\nwinner 232 was fitted, calibrated or judged on" as views
+}
+
+package "Stage 3: quality (CPU, untimed)" {
+    rectangle "<b>frustum_level</b>\ncells in view, stop level per view\nfrom the cache or the level trees" as arm
+    rectangle "<b>full sort</b>\nthe reference picture" as full
+    rectangle "<b>best fixed level</b>\nreported, not a criterion" as const
+}
+
+rectangle "<b>Gate (decision 404)</b>\nevery fresh view of frustum_level\nat 30 dB or more, on all four scenes" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: PASS (4 of 4), a check, NOT graduated</b>\n768 of 768 fresh views at 30 dB or more\nworst view: 30.35, 30.22, 30.55, 30.41 dB\nno time is measured" as verdict #DCFCE7
+
+pins --> views
+views --> arm
+views --> full
+views --> const
+arm --> gate
+full --> gate
+gate --> verdict
+
+@enduml

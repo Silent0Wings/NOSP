@@ -1,0 +1,58 @@
+\ideaheader{\detokenize{237_frustum_level_fresh_views}}{Idea 237: Winner 232 on fresh views}{\verdictPassNotGraduated}{Culling}{cache and trees}{CPU}{quality}{A check of winner 232: on 768 new views it never saw, no view falls under 30 dB. Quality only, no time is measured; it is not graduated.}
+
+\subsection*{Mechanism}
+Winner 232 gives each view its own pixel stop level, and its worst judged views sit only 0.36 to 0.64 dB above the 30 dB floor. This check asks whether the floor holds on views the winner never met. For each of the four real scenes I emitted 192 new seeded views that look at the scene centre, in the record's three distance bands, each at least 2 degrees from every view winner 232 was fitted, calibrated or judged on. Each view is rendered with winner 232's stored cells and stored stop levels, through idea 230's tool, and compared with the full sort.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {192 fresh views a scene\\(2 degrees from every known view)};
+  \node[nosp/cpu, right=of in] (arm) {winner 232's rule: cells in view,\\stop level from cache or trees};
+  \node[nosp/cpu, below=of arm] (full) {full sort\\(the reference picture)};
+  \node[nosp/gate, right=of arm] (g) {every view\\at 30 dB or more?};
+  \draw[nosp/arrow] (in) -- (arm); \draw[nosp/arrow] (in) |- (full);
+  \draw[nosp/arrow] (arm) -- (g); \draw[nosp/arrow] (full) -| (g);
+\end{tikzpicture}
+\caption{237: each fresh view is drawn with winner 232's rule and with the full sort, and the two pictures are compared.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} the figure above shows the steps, not measured values. The run's review pictures were read: on the truck's worst view the arm shows a faint swirl in the bright sky, and the truck and the street are intact.
+
+\subsection*{Model}
+Nothing is trained here. The zone cache and the level trees are winner 232's stored policy files, checked against their recorded hashes. The trees run on the CPU inside the tool on a cache miss.
+
+\subsection*{Test gate}
+The gate, as recorded (decision 404): PASS when, on all four real scenes, every fresh view of arm \texttt{frustum\_level} is at 30 dB or more against the full sort. The best fixed level is rendered on the same views and reported, not a criterion.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lllll@{}}\toprule
+Scene & views at 30 dB or more & worst view & median & cache hit share \\\midrule
+bonsai & 192 of 192 & 30.35 dB & 32.77 dB & 73 \% \\
+truck & 192 of 192 & 30.22 dB & 32.28 dB & 90 \% \\
+garden & 192 of 192 & 30.55 dB & 31.66 dB & 83 \% \\
+stump & 192 of 192 & 30.41 dB & 33.52 dB & 82 \% \\
+\bottomrule\end{tabular}
+\caption{237, arm frustum\_level on the fresh views of each scene, against the full sort.}
+\end{table}
+
+The gate passes on four of four scenes: 768 of 768 fresh views are at 30 dB or more. The room above the floor is 0.22 to 0.55 dB, close to the 0.36 to 0.64 dB of winner 232's own judged views. The views the cache missed, where the trees answer, are no worse: 30.35 to 30.86 dB at the worst. The stop level is looser than the best fixed level on 98 \% of the fresh views of bonsai, 65 \% of truck, 5 \% of garden and 41 \% of stump. The replay of winner 232's own judged views and of its cells file is equal to the record.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item A check, not a new winner. Winner 232 is not changed and idea 237 is not graduated.
+  \item Quality only. No time is measured on the fresh views; winner 232's timing stands as recorded.
+  \item Orbit views in three distance bands, all looking at the scene centre. Not a free camera, not a GPU renderer.
+  \item The fresh views lie within 2 degrees of some training views of ideas 230 and 231. Those are not winner 232's views; the distance is measured and reported.
+  \item The first full run ended INCOMPLETE on a wrong check in the flow (it compared the band index with the distance factor). The views were right. The check was fixed and the run repeated on the same views.
+\end{itemize}
+
+\subsection*{Cost}
+The full run took 46 minutes, untimed: 576 renders a scene (192 views, three arms) on one CPU thread.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 237: the gate note with the full run result}
+  \src{playground/237\_frustum\_level\_fresh\_views/README.md}{the gate, the rule for fresh views and what the folder does not do}
+  \src{playground/\_output/237\_frustum\_level\_fresh\_views/full/verdict.json}{verdict PASS, 4 of 4 scenes}
+  \src{playground/\_output/237\_frustum\_level\_fresh\_views/full/reports/summary.md}{worst and median per scene, cache hits and misses, levels used, smallest angles}
+\end{itemize}

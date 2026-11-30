@@ -57,7 +57,7 @@ foreach ($v in 'x75', 'x79', 'x80', 'x100', 'x109', 'x146', 'x149', 'x162', 'x16
         throw "build-variants\$v\bin has no tool: build it with that idea's cpp/build_tool.bat (playground/<idea>/cpp), then run this again"
     }
 }
-Write-Host '== session tools: the session tools' build-variants are present'
+Write-Host '== session tools: the build-variants of the session tools are present'
 
 # 3. the pinned training packages, from the developer venv (read only: pip freeze)
 Invoke-Timed 'freeze requirements' $Py "-I `"$Repo\tools\package\freeze_requirements.py`"" 5 3

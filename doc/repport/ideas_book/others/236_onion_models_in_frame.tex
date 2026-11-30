@@ -1,0 +1,57 @@
+\ideaheader{\detokenize{236_onion_models_in_frame}}{Idea 236: Winner 231's models timed inside the frame}{\verdictPassNotGraduated}{Culling}{cache and trees}{CPU}{speed}{A check of winner 231: its tree models, answering fresh in every frame, are 1.7 to 5.5 \% faster than the best fixed stop level, and faster than winner 231's own cached answer on three of four scenes. Speed is reported only; it is not graduated.}
+
+\subsection*{Mechanism}
+Winner 231 answers each frame from one cache: the splat cells to draw and the pixel stop level. In its full run every timed view was a cache hit, so its fall-back models never ran inside a timed frame, and an entry written back after a miss was never read again. This check times both. I copied winner 231's tool into its own folder and added four arms on the same 32 timed views of the four real scenes. In \texttt{miss\_trees} the two tree models answer in every frame. In \texttt{read\_trees} the same answers are read from the entry they wrote. \texttt{miss\_net} and \texttt{read\_net} are the same pair for the small network. The cells, the cache, the models and the views are winner 231's own, read by path and pinned.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[nosp/data] (in) {camera pose\\(32 timed views a scene)};
+  \node[nosp/cpu, right=of in] (miss) {miss arm: the models answer\\inside the frame (timed)};
+  \node[nosp/cpu, below=of miss] (read) {read arm: the written entry\\is read on a second visit};
+  \node[nosp/cpu, right=of miss] (draw) {CPU renderer: kept cells,\\stop level of the answer};
+  \draw[nosp/arrow] (in) -- (miss); \draw[nosp/arrow] (in) |- (read);
+  \draw[nosp/arrow] (miss) -- (draw); \draw[nosp/arrow] (read) -| (draw);
+\end{tikzpicture}
+\caption{236 at run time: the same view is drawn once with the models answering and once with the entry they wrote. Both pictures must be equal.}
+\end{figure}
+
+\subsection*{Visual}
+\textbf{Schematic:} the figure above shows the steps, not measured values. The run's review pictures (full sort, arm, difference) were read for every scene; the arms look like the full sort and the difference panels are near black.
+
+\subsection*{Model}
+Nothing is trained here. The random forest, the boosted trees and the small network are winner 231's stored files. Inference runs on the CPU inside the frame, where its answer is used, and its time is counted in the frame: 0.10 to 0.26 ms a frame for the trees and 1.0 to 2.0 ms for the network.
+
+\subsection*{Test gate}
+The gate, as recorded (decision 404): speed is reported only. The run is valid when, on all four scenes, the pins hold, the replay of winner 231's rows is equal, the twin controls are within 1.5 \%, every miss frame took the model route and every read frame the written route, and the miss and read pictures are equal on every view. No arm passes or fails a speed criterion.
+
+\subsection*{Results against the baselines}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lllll@{}}\toprule
+Scene & trees, fresh & winner 231, cached & network, fresh & trees: miss against read \\\midrule
+bonsai & 0.9446 (31.26 dB) & 0.9662 (32.36 dB) & 1.0115 (32.33 dB) & 0.9993 \\
+truck & 0.9829 (32.94 dB) & 0.9803 (32.94 dB) & 1.0280 (33.76 dB) & 0.9991 \\
+garden & 0.9803 (30.84 dB) & 1.0016 (32.39 dB) & 1.0575 (32.87 dB) & 0.9995 \\
+stump & 0.9503 (31.02 dB) & 0.9786 (34.61 dB) & 0.9588 (33.78 dB) & 0.9983 \\
+\bottomrule\end{tabular}
+\caption{236, median per-view time ratio against the best fixed stop level of each scene, with the worst judged view in brackets. A ratio below 1 means faster. The last column is the cost of a miss: the same answer computed fresh against read from the cache.}
+\end{table}
+
+The validity lines hold on four of four scenes. The tree models answering fresh are 5.5 \%, 1.7 \%, 2.0 \% and 5.0 \% faster than the best fixed level. A miss costs nothing that can be measured: fresh against read is within 0.2 \%. The fresh tree answer is faster than winner 231's cached answer on bonsai, garden and stump, because the cache keeps a safer stop level (its worst views are 32.4 to 34.6 dB where 30 dB is asked). The network is slower than the best fixed level on three scenes; its inference is only 0.2 to 0.5 \% of the frame, so the loss comes from the levels it picks (median 37.8 to 38.4 dB), not from its cost.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item A check, not a new winner. Winner 231 is not changed and idea 236 is not graduated.
+  \item One CPU thread, the reference renderer, 512 x 512, 32 timed views a scene, all looking at the scene centre.
+  \item Not measured: a GPU or multi-thread renderer, other scenes, views from inside the scene.
+  \item Wrongly hidden parts are reported only, never a criterion.
+\end{itemize}
+
+\subsection*{Cost}
+The full run took 69 minutes. The blend is 80 to 92 \% of every frame (bonsai, trees fresh: 443.5 ms in all, of which blend 389.5 ms, view test 12.1 ms, emit 25.1 ms, sort 18.3 ms, decision 0.27 ms). The cells save 4 to 30 ms before the blend; the stop level decides the rest.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{entry 236: the gate note with the full run result}
+  \src{playground/236\_onion\_models\_in\_frame/README.md}{the arms, the gate in force and what the folder does not do}
+  \src{playground/\_output/236\_onion\_models\_in\_frame/full/verdict.json}{verdict PASS on the validity lines, 4 of 4 scenes}
+  \src{playground/\_output/236\_onion\_models\_in\_frame/full/reports/summary.md}{ratios, miss against read, inference per frame, time by part}
+\end{itemize}

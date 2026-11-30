@@ -1,0 +1,58 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 236: Winner 231's Models Timed Inside the Frame
+
+package "Stage 1: winner 231's files, read only" {
+    rectangle "<b>Pins</b>\ntool sources, cells, cache, tree models, network\ntimed views of the four scenes\nreplay of winner 231's rows must be equal" as pins
+}
+
+package "Stage 2: timed arms (CPU, one thread, 32 views a scene)" {
+    rectangle "<b>miss_trees</b>\nthe two tree models answer in every frame\ninference 0.10 to 0.26 ms a frame" as mt
+    rectangle "<b>read_trees</b>\nthe entry written by the miss\nis read on a second visit" as rt
+    rectangle "<b>miss_net / read_net</b>\nthe same pair for the small network\ninference 1.0 to 2.0 ms a frame" as net
+    rectangle "<b>References</b>\nbest fixed stop level and its twin\nwinner 220's stop and its twin\nwinner 231's warm cache" as refs
+}
+
+package "Stage 3: checks" {
+    rectangle "<b>Validity lines</b>\ntwins within 1.5 %\nevery miss frame: model route\nevery read frame: written route\nmiss and read pictures equal" as valid
+}
+
+rectangle "<b>Gate (decision 404)</b>\nspeed reported only\nPASS when every validity line holds on all four scenes" as gate #DCFCE7
+
+rectangle "<b>Recorded: valid on 4 of 4, a check, NOT graduated</b>\ntrees fresh against the best fixed level: 0.9446, 0.9829, 0.9803, 0.9503\nmiss against read (trees): 0.9983 to 0.9995\nnetwork: slower than the best fixed level on three scenes" as verdict #DCFCE7
+
+pins --> mt
+pins --> rt
+pins --> net
+pins --> refs
+mt --> valid
+rt --> valid
+net --> valid
+refs --> valid
+valid --> gate
+gate --> verdict
+
+@enduml
