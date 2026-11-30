@@ -5108,7 +5108,7 @@
     "230_splat_cells_view_stop"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_231_splat_single_onion_cache.md"
    ],
@@ -5129,7 +5129,7 @@
     "230_splat_cells_view_stop"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_232_splat_frustum_cells_view_stop.md"
    ],

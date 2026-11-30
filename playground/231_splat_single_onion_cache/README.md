@@ -4,7 +4,7 @@
 
 **Abstract:** Places one 3-layer onion cache (own zone, neighbor zones, whole-scene safe fallback) in front of both the cell-culling model and the opacity stop-level model, with write-back on misses and optional low-contribution cell dropping calibrated on calibration views. Tests both tree models and a GPU-trained two-output network evaluated on the CPU under decision 397's gate against each scene's best fixed stop level at a 30 dB floor.
 
-**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
+**Current status:** **PASS** (4/4 units, full run 2026-11-30).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -24,7 +24,7 @@ Decided by `GateSpec`: **every** `scene`, minimum 4 unit(s).
 
 Baseline: the gated baseline is const_best: the best constant stop level of each scene, chosen on the calib views before any timing (arm const_best, with its control const_twin). Winner 220's arm (stop 0.03, arm base_t03) is timed and reported, with no criterion..
 
-Note: PASS when warm onion cache stays at or below 1.015 x const_best (median and 95 % upper end) on all four real scenes with every judged view at 30 dB or more (decision 397). Built and quick-run verified (wiring only); full run waits for owner OK.
+Note: PASS when warm onion cache stays at or below 1.015 x const_best (median and 95 % upper end) on all four real scenes with every judged view at 30 dB or more (decision 397). FULL RUN 2026-11-30: PASS 4 of 4 (exit 0). Arm onion (warm) met <= 1.015 x const_best on all 4 scenes (3.31 %, 1.97 %, -0.27 %, 2.35 % faster; ratios 0.9669 to 1.0027, worst CI upper 1.0045; 6.84 % to 15.58 % faster than winner 220) and held 96/96 >= 30 dB on every scene (worst 32.29 to 34.49 dB, 0.00 % lost parts). Reported arm both (cache + exact frustum box test) beat onion on all 4 scenes (1.97 % to 6.51 % faster than const_best); graduation waits for owner confirmation.
 
 - **Folder:** [`playground/231_splat_single_onion_cache/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -39,8 +39,21 @@ Plan: `.ignore/implementation/plan_231_splat_single_onion_cache.md` (owner's pro
 396 and 397).
 Todo and queue id: `idea-231-splat-inferred-combination`.
 
-Status: **BUILT, NOT RUN.** The build is the files and the small tests of this folder. No run of any kind is
-recorded here, and no number here is a result.
+Status: **FULL RUN PASS 4 of 4 (exit 0) on 2026-11-30 (Turbo).** All 19 stages ran cleanly on the 512 x 512 one-thread CPU reference renderer (`NOSP_THERMAL_GUARD=1`), and all four full-run review sheets (`review_bonsai.png`, `review_truck.png`, `review_garden.png`, `review_stump.png`) were visually confirmed with zero holes (`contrib_eps 0`, `0.00 %` lost parts). Graduation under `PLAYGROUND_RULES.md` section 11 waits for owner confirmation because reported arm `both` (idea 230's cache + exact frustum box test) ran faster than `onion` on all four scenes.
+
+## Full run (2026-11-30, Turbo)
+
+Source: `playground/_output/231_splat_single_onion_cache/full/reports/summary.md` (`verdict.json`, exit 0).
+
+| Scene | `const_best` | `onion` ratio vs `const_best` (95 % CI) | Saving vs `const_best` | Saving vs winner 220 (`base_t03`) | `onion` >= 30 dB (worst, median) | Timed cache routes (hits) | `both` saving vs `const_best` (worst dB) | Memory (total MB) |
+|---|---|---|---|---|---|---|---|---|
+| bonsai | 0.065 (rung 3) | 0.9669 (0.9656 to 0.9709) | 3.31 % | 10.96 % | 96/96 (32.36, 34.53 dB) | l0: 48, l1: 48 (100 %) | 6.51 % (30.46 dB) | 6.284 MB |
+| truck | 0.05 (rung 2) | 0.9803 (0.9763 to 0.9908) | 1.97 % | 6.84 % | 96/96 (32.94, 34.78 dB) | written: 96 (100 %) | 3.15 % (32.50 dB) | 4.211 MB |
+| garden | 0.08 (rung 4) | 1.0027 (0.9980 to 1.0045) | -0.27 % | 10.91 % | 96/96 (32.29, 33.33 dB) | l0: 51, l1: 45 (100 %) | 1.97 % (32.29 dB) | 5.011 MB |
+| stump | 0.10 (rung 5) | 0.9765 (0.9507 to 0.9788) | 2.35 % | 15.58 % | 96/96 (34.49, 35.86 dB) | l1: 96 (100 %) | 3.84 % (34.49 dB) | 5.084 MB |
+
+- Offline truth + policy stages together: 212.4 minutes (not in any frame); `contrib_eps = 0` on all 4 scenes; `calibration_clean = False` on all 4 scenes (`calib_eps_*` worst `29.96 to 30.43 dB < 30.5 dB`, `truck` dropped `l0`+`l1`, `stump` dropped `l0`).
+- Review sheets confirmed clean (bonsai, truck, garden, stump match full sort with `0.00 %` lost parts). Note under `PLAYGROUND_RULES.md` section 11: graduation waits for owner confirmation because `both` beat `onion` on 4/4 scenes and `garden` passed via the 1.5 % tolerance (`1.0027 <= 1.015`).
 
 ## The idea
 

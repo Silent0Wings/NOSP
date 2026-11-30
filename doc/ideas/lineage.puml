@@ -235,8 +235,8 @@ package "culling" {
   rectangle "228 many copies summary fixes\n<size:9>PASS</size>" as n228 #2E7D32
   rectangle "229 scene shadow fair baseline\n<size:9>PASS</size>" as n229 #2E7D32
   rectangle "230 splat cells view stop\n<size:9>FAIL</size>" as n230 #C62828
-  rectangle "231 splat single onion cache\n<size:9>not run</size>" as n231 #FFFFFF
-  rectangle "232 splat frustum cells view stop\n<size:9>not run</size>" as n232 #FFFFFF
+  rectangle "231 splat single onion cache\n<size:9>PASS</size>" as n231 #2E7D32
+  rectangle "232 splat frustum cells view stop\n<size:9>PASS</size>" as n232 #2E7D32
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828
