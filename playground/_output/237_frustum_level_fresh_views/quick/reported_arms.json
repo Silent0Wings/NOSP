@@ -1,0 +1,50 @@
+{
+  "gated": "const_best",
+  "judged": "frustum_level",
+  "quality_only": true,
+  "time_measured": false,
+  "arms": [
+    {
+      "name": "full",
+      "spec": "none",
+      "role": "reference picture (full sort)",
+      "per_scene": {
+        "bonsai_trimmed": {
+          "views": 6,
+          "at_level": 6,
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "room_db": 170.0
+        }
+      }
+    },
+    {
+      "name": "const_best",
+      "spec": "const",
+      "role": "232's gated baseline, reported beside the arm",
+      "per_scene": {
+        "bonsai_trimmed": {
+          "views": 6,
+          "at_level": 6,
+          "worst_db": 34.4982909,
+          "median_db": 35.9794213,
+          "room_db": 4.498290900000001
+        }
+      }
+    },
+    {
+      "name": "frustum_level",
+      "spec": "both",
+      "role": "JUDGED: 232's deciding arm, with 232's policy file unchanged",
+      "per_scene": {
+        "bonsai_trimmed": {
+          "views": 6,
+          "at_level": 6,
+          "worst_db": 37.1972767,
+          "median_db": 38.63800415,
+          "room_db": 7.197276700000003
+        }
+      }
+    }
+  ]
+}

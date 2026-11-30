@@ -1,0 +1,42 @@
+{
+  "validity": {
+    "bonsai_trimmed": {
+      "1 tool and winner 231's sources pinned and equal to the MANIFEST": true,
+      "2 every reused output equals its pin and the sha256 its state recorded": true,
+      "3 rebuilt cells file has the sha256 of winner 231's stored one": true,
+      "4 replay: base_t03, const_best and onion equal winner 231's rows (1e-6 dB; onion route and rung equal)": true,
+      "5 twins: picture equal and time within 1.5 %": true,
+      "6 routes: every miss frame model, every read frame written, counts and order right": true,
+      "7 miss and read pictures equal on every view": true,
+      "8 miss file: 672 bytes, 0 entries, header equal to onion.bin": true,
+      "9 model_ok 1 and net_ok 1 in the onion file": true,
+      "10 Turbo before and after; every frame ok; tile keys equal the quality pass": true
+    }
+  },
+  "broken": [],
+  "gate_rows": [
+    {
+      "unit": "bonsai_trimmed",
+      "scene": "bonsai_trimmed",
+      "validity_ok": 1
+    }
+  ],
+  "verdict": "FAIL",
+  "tree_gate_rows": [
+    {
+      "scene": "bonsai_trimmed",
+      "option": "A",
+      "counted": 0,
+      "ratio_median": 1.0031474511266323,
+      "ratio_hi": 1.1229999017208216,
+      "limit": 1.015,
+      "median_ratio_vs_const_ok": 1,
+      "ci_upper_vs_const_ok": 0,
+      "all_views_at_level": 1,
+      "views": 3,
+      "worst_db": 37.121477,
+      "median_db": 40.1525966,
+      "level_db": 30.0
+    }
+  ]
+}
