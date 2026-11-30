@@ -1,0 +1,66 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 232: Exact Splat Cell Frustum Culling and a Per-View Stop Level
+
+package "Stage 1: truth and policy (offline, 49.8 min)" {
+    rectangle "<b>Truth</b>\nfull sort reference, judged views of 4 scenes\nbonsai, truck, garden, stump" as truth
+    rectangle "<b>Policy</b>\nbest constant per scene on calibration views only\n(loosest rung holding 30.5 dB)\ncells file and tree fall-back" as policy
+}
+
+package "Stage 2: timed arms (CPU, one thread, 512 x 512, Turbo)" {
+    rectangle "<b>Quality pass</b>\n96 judged views per scene\nagainst the full sort, 30 dB floor" as qual
+    rectangle "<b>Time pass</b>\nsame views and same run as the constant\nframe time with lookup and model inside" as timing
+}
+
+package "Per-frame decision (inside the timed frame)" {
+    rectangle "<b>Exact box test</b>\nskip every cell whose box lies outside the view" as box
+    rectangle "<b>Zone key and cache lookup</b>\nhit: stored stop level\nmiss: tree fall-back answers" as key
+    rectangle "<b>Blend</b>\ndraw the kept splats, stop each pixel at the level\nlargest part of the frame" as blend
+}
+
+package "Arms" {
+    rectangle "<b>frustum_level (decides)</b>\nexact cell test and per-view level" as fl
+    rectangle "<b>Reported, not gated</b>\nlevel, frustum_t03, winner 220's arm (stop 0.03),\nfrustum_level_model (cache off), oracle" as rep #FEF3C7
+}
+
+rectangle "<b>Gate (decision 400, same bar as 397)</b>\nmedian per-view ratio and 95 % upper end at or below 1.015\nagainst const_best, on all 4 scenes\nevery judged view at 30 dB or more" as gate #DCFCE7
+
+rectangle "<b>Recorded verdict: PASS 4 of 4 (exit 0, 2026-11-30)</b>\nfrustum_level faster than const_best by 6.30 %, 6.38 %, 4.14 %, 6.85 %\n(bonsai, truck, garden, stump; ratios 0.9315 to 0.9586)\n96 of 96 judged views at 30 dB or more on every scene (worst 30.36 to 30.64 dB)\n11.38 % to 19.10 % faster than winner 220" as verdict #FEF3C7
+
+truth --> policy
+policy --> qual
+policy --> timing
+qual --> box
+timing --> box
+box --> key
+key --> blend
+key ..> rep
+fl --> qual
+rep ..> qual
+blend --> gate
+gate --> verdict
+
+@enduml
