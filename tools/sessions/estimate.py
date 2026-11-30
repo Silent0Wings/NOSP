@@ -316,6 +316,7 @@ def _mesh_scale(tris: int, ref: int) -> float:
 # so the time is close to linear in the triangle count; the old model gave a fixed 1.1 s. Above about 165 thousand
 # triangles this stage alone passes one hour.
 X75_FULL_DATASET_FIXED_S, X75_FULL_DATASET_PER_TRI_S = 1.1, 108.2 / 4968.0
+X81_FULL_TIME_MIN_S = 100.2
 
 
 def model(idea: str, quick: bool, tris: int, settings: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -325,6 +326,10 @@ def model(idea: str, quick: bool, tris: int, settings: Dict[str, Any]) -> List[D
         for stage in out:
             if stage["name"] == "dataset":
                 stage["seconds"] = max(stage["seconds"], X75_FULL_DATASET_FIXED_S + X75_FULL_DATASET_PER_TRI_S * tris)
+            # the timer of 81 and 191 has a fixed part (50 repeats over 216 views): 100.2 s measured on a
+            # 4968-triangle mesh on 2026-11-29, where the scaled model gave 16 s
+            if stage["name"] == "time" and idea in ("81", "191"):
+                stage["seconds"] = max(stage["seconds"], X81_FULL_TIME_MIN_S)
     return out
 
 
