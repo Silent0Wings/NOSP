@@ -8,9 +8,9 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 223,
+  "ideas": 226,
   "roots": 51,
-  "variant_edges": 206,
+  "variant_edges": 209,
   "builds_on_edges": 146
  },
  "roots": [
@@ -4866,7 +4866,9 @@
    "backlog": [
     "idea-219-opacity-stop-timed"
    ],
-   "children": []
+   "children": [
+    "230_splat_cells_view_stop"
+   ]
   },
   {
    "id": "221_drift_picker_cautious",
@@ -5068,6 +5070,72 @@
    ],
    "backlog": [
     "fair-retime-169"
+   ],
+   "children": []
+  },
+  {
+   "id": "230_splat_cells_view_stop",
+   "number": 230,
+   "family": "culling",
+   "summary": "Idea 220's splat opacity stop extended with 4096 3D cells and a per-view zone cache plus tree models for cell mask and stop level. On four real captured scenes (bonsai, truck, garden, stump; 512 x 512 one-thread CPU reference renderer), splats are reordered into 4096 balanced k-d cells so whole cells can be skipped by a zone cache or tree model mask plus an exact frustum box test, while…",
+   "parent": "220_opacity_stop_real_scenes",
+   "parent_source": "one_line",
+   "parents": [
+    "220_opacity_stop_real_scenes"
+   ],
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_230_splat_cells_view_stop.md"
+   ],
+   "backlog": [
+    "idea-230-splat-cells-view-stop",
+    "idea-230-full-run"
+   ],
+   "children": [
+    "231_splat_single_onion_cache",
+    "232_splat_frustum_cells_view_stop"
+   ]
+  },
+  {
+   "id": "231_splat_single_onion_cache",
+   "number": 231,
+   "family": "culling",
+   "summary": "Idea 230's cell mask and per-view stop level placed behind one multi-dimensional onion cache with no exact cell frustum test. Places one 3-layer onion cache (own zone, neighbor zones, whole-scene safe fallback) in front of both the cell-culling model and the opacity stop-level model, with write-back on misses and optional low-contribution cell dropping calibrated on calibration view…",
+   "parent": "230_splat_cells_view_stop",
+   "parent_source": "one_line",
+   "parents": [
+    "230_splat_cells_view_stop"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_231_splat_single_onion_cache.md"
+   ],
+   "backlog": [
+    "idea-231-splat-inferred-combination",
+    "idea-231-full-run"
+   ],
+   "children": []
+  },
+  {
+   "id": "232_splat_frustum_cells_view_stop",
+   "number": 232,
+   "family": "culling",
+   "summary": "Idea 230's exact 3D cell frustum culling and per-view stop level without the cached in-frustum cell mask or mask models. Following idea 230's full run where per-view stop level passed 4/4 and exact cell frustum culling saved 2 % to 6 % with zero holes while the cached cell mask added ~0 % speed and caused the garden 27.18 dB hole, this variant pairs exact 3D cell frustum cullin…",
+   "parent": "230_splat_cells_view_stop",
+   "parent_source": "one_line",
+   "parents": [
+    "230_splat_cells_view_stop"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_232_splat_frustum_cells_view_stop.md"
+   ],
+   "backlog": [
+    "idea-232-splat-frustum-cells-view-stop",
+    "idea-232-full-run"
    ],
    "children": []
   }
@@ -6832,10 +6900,25 @@
    "from": "169_scene_shadow_tables",
    "to": "229_scene_shadow_fair_baseline",
    "kind": "variant"
+  },
+  {
+   "from": "220_opacity_stop_real_scenes",
+   "to": "230_splat_cells_view_stop",
+   "kind": "variant"
+  },
+  {
+   "from": "230_splat_cells_view_stop",
+   "to": "231_splat_single_onion_cache",
+   "kind": "variant"
+  },
+  {
+   "from": "230_splat_cells_view_stop",
+   "to": "232_splat_frustum_cells_view_stop",
+   "kind": "variant"
   }
  ],
  "fail_class_counts": {
-  "failed": 119,
+  "failed": 120,
   "by_class": {
    "idea": 14,
    "model": 5,
@@ -6844,6 +6927,6 @@
    "gate_rule": 1,
    "invalid": 0
   },
-  "unclassified": 93
+  "unclassified": 94
  }
 }

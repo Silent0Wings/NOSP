@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 223 ideas, 51 roots, 206 variant edges, 146 builds-on edges.
+Counts: 226 ideas, 51 roots, 209 variant edges, 146 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -277,6 +277,9 @@ graph LR
   n227["227 keep better known bad"]:::fail
   n228["228 many copies summary fixes"]:::pass
   n229["229 scene shadow fair baseline"]:::pass
+  n230["230 splat cells view stop"]:::fail
+  n231["231 splat single onion cache"]:::notrun
+  n232["232 splat frustum cells view stop"]:::notrun
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -483,6 +486,9 @@ graph LR
   n226 --> n227
   n209 --> n228
   n169 --> n229
+  n220 --> n230
+  n230 --> n231
+  n230 --> n232
 ```
 
 ## Nodes
@@ -702,7 +708,7 @@ graph LR
 | 217 drift node picker | culling | FAIL | 205 | 221, 224, 226 | A learned per-node rebuild picker for drifting motion, against winner 205's growth rule and a plain threshold retuned for drift. Idea 203's recount found room for a perfect picker on long drifting motion. |
 | 218 sine field timed | culling | FAIL | 204, 183 | - | Idea 204's sine field as a timed variant of winner 183's curved occlusion surface, with a fair wrong-pixel match on fresh views. Idea 204's count read GO but its match slipped on held views and its GPU times were erratic. |
 | 219 constant splat cutoff real scenes | culling | FAIL | 215 | 220 | Idea 215's constant splat cutoff timed on four real captured scenes (0.9 to 3.1 million splats), with a reader for their .ksplat files. Idea 215 passed on one small object, and its worst views lost a visible far part. |
-| 220 opacity stop real scenes | culling | PASS | 219 | - | The opacity stop timed on four real captured scenes: a pixel stops blending once it is 97 % opaque, no depth cut. Idea 219's depth cut failed on real scenes, but its reported guard arm, which only stops a pixel once it is 97 % opaque, was 26 to 32 % faster at 37 dB or more. |
+| 220 opacity stop real scenes | culling | PASS | 219 | 230 | The opacity stop timed on four real captured scenes: a pixel stops blending once it is 97 % opaque, no depth cut. Idea 219's depth cut failed on real scenes, but its reported guard arm, which only stops a pixel once it is 97 % opaque, was 26 to 32 % faster at 37 dB or more. |
 | 221 drift picker cautious | culling | FAIL | 217 | - | Cautious variant of the drift node picker: the threshold is picked on the timed models with half the tree tolerance, with a vote of the three seed models as an arm. Idea 217 was 11.1 % faster than the growth rule under drift but its tree was outside the tolerance on new meshes. |
 | 222 sine field small file | culling | PASS | 183 | - | The 2 x 32 sine field as a small-file variant of winner 183: same frame time, a model file 345 times smaller Idea 218 timed a small sine network (2 x 32) in place of winner 183's atlas field. |
 | 223 shadow rays small statues | culling | PASS | 216 | - | Shadow rays with the learned surface on statues up to about 1.1 million triangles, the size limit stated before the run. Idea 216 timed any-hit shadow rays that skip the tree walk where winner 183's learned surface says a point cannot be in shadow. |
@@ -712,6 +718,9 @@ graph LR
 | 227 keep better known bad | culling | FAIL | 226 | - | Idea 226's keep-better rule replayed, untimed, on the draws where the drift picker broke the tree limit. Idea 226 passed its gate on three fresh draws, but on those draws the plain picker also held every leg, so the run did not show the rule fixes the fault it was built for. |
 | 228 many copies summary fixes | culling | PASS | 209 | - | Idea 209's recorded rows re-scored, untimed, to print the per-path win counts its summary got wrong. Idea 209's summary prints that its shared cache is faster on 0 of 27 paths against live culling, because it looks up an arm named live while the recorded rows name it live_frustum. |
 | 229 scene shadow fair baseline | culling | PASS | 169 | - | Winner 169's shadow tables timed against a per-group baseline that draws each object with one multi-draw. Winner 169's table arm draws each object with one indirect multi-draw, while its tuned per-group baseline issued one draw call per run of kept groups, so part of the recorded lead can be draw-call overhead of the baseline. |
+| 230 splat cells view stop | culling | FAIL | 220 | 231, 232 | Idea 220's splat opacity stop extended with 4096 3D cells and a per-view zone cache plus tree models for cell mask and stop level. On four real captured scenes (bonsai, truck, garden, stump; 512 x 512 one-thread CPU reference renderer), splats are reordered into 4096 balanced k-d cells so whole cells can be skipped by a zone cache or tree model mask plus an exact frustum box test, while… |
+| 231 splat single onion cache | culling | not run | 230 | - | Idea 230's cell mask and per-view stop level placed behind one multi-dimensional onion cache with no exact cell frustum test. Places one 3-layer onion cache (own zone, neighbor zones, whole-scene safe fallback) in front of both the cell-culling model and the opacity stop-level model, with write-back on misses and optional low-contribution cell dropping calibrated on calibration view… |
+| 232 splat frustum cells view stop | culling | not run | 230 | - | Idea 230's exact 3D cell frustum culling and per-view stop level without the cached in-frustum cell mask or mask models. Following idea 230's full run where per-view stop level passed 4/4 and exact cell frustum culling saved 2 % to 6 % with zero holes while the cached cell mask added ~0 % speed and caused the garden 27.18 dB hole, this variant pairs exact 3D cell frustum cullin… |
 
 ## Failures by class
 
@@ -723,6 +732,6 @@ graph LR
 | measurement | 3 |
 | gate_rule | 1 |
 | invalid | 0 |
-| unclassified | 93 |
+| unclassified | 94 |
 
-119 ideas are FAIL, INCOMPLETE or BLOCKED; the class is the catalog field `fail_class`.
+120 ideas are FAIL, INCOMPLETE or BLOCKED; the class is the catalog field `fail_class`.

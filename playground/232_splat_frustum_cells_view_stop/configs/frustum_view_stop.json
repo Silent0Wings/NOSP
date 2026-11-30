@@ -1,0 +1,204 @@
+{
+  "_comment": "Idea 232 settings (.ignore/implementation/plan_232_splat_frustum_cells_view_stop.md; decision 400). Variant of idea 230: exact 3D cell frustum culling + per-view stop level from a zone cache with tree models as fall-back (drops idea 230's risky in-frustum cell-mask cache and mask models). Reuses nosp_x230_splat_cells.exe read-only with all-1s cell masks. Winner 220, idea 219, idea 230, idea 231 and playground/_shared are read only.",
+  "gate_status": "DECLARED, not run. Judged arms: level, frustum_level. Deciding arm: frustum_level. Baseline: const_best (decision 397 / 400).",
+  "tool": "build-variants/x230/bin/nosp_x230_splat_cells.exe",
+  "tool_sha256": "d3b582506ac7c836115caffa3627430a48420c064027dab8ee06c53524a99115",
+  "tabular_python": "tools/tabular/.venv/Scripts/python.exe",
+  "tabular_versions": {"scikit-learn": "1.6.1", "lightgbm": "4.6.0"},
+  "parent_scripts": "playground/230_splat_cells_view_stop/scripts",
+  "parent_pins": {
+    "playground/230_splat_cells_view_stop/scripts/cells_core.py": "4a50507d19d2d06698bfb7e9058602b2bc8f7921d9af8d05217df784f7e1d3b4",
+    "playground/230_splat_cells_view_stop/scripts/tree_flat.py": "1d362eedf13b124af3c9790f0b0f0826b4cbc3a410fff4b3dff4325f36b057ff"
+  },
+  "reference_views": {
+    "idea_219": {
+      "config": "playground/219_constant_splat_cutoff_real_scenes/configs/flow.json",
+      "views_root": "playground/_output/219_constant_splat_cutoff_real_scenes/full/04_views",
+      "view_sets": ["tuning", "timed", "quality_only"]
+    },
+    "idea_220": {
+      "views_root": "playground/_output/220_opacity_stop_real_scenes/full/02_views",
+      "view_sets": ["timed", "quality_only"]
+    },
+    "_note": "Read only. Every judged view of idea 232 must be at least views.min_angle_deg from every view listed here, and from every train and calib view of this idea."
+  },
+  "scenes": [
+    {
+      "name": "bonsai",
+      "file": "external/splat_scenes/markkellogg/bonsai/bonsai.ksplat",
+      "sha256": "50398710b49871c9435c1c096f02b5ac9fa7ae2fae6ded1023538d066d850345",
+      "splats": 866002,
+      "up": [0.01933, -0.7583, -0.65161],
+      "position": [1.54163, 2.68515, -6.37228],
+      "look_at": [0.45622, 1.95338, 1.51278]
+    },
+    {
+      "name": "truck",
+      "file": "external/splat_scenes/markkellogg/truck/truck.ksplat",
+      "sha256": "e8ed0a5cc03fe7d91c5cea7a53c72e0f3a8bdd805157bee24def1ab059b23654",
+      "splats": 1214167,
+      "up": [0.0, -1.0, -0.17],
+      "position": [-5.0, -1.0, -1.0],
+      "look_at": [-1.72477, 0.05395, -0.00147]
+    },
+    {
+      "name": "garden",
+      "file": "external/splat_scenes/markkellogg/garden/garden.ksplat",
+      "sha256": "657430e0ce7d3662b2dcc333ba729b9aa8613ddb5522efe6f995311e2275b55f",
+      "splats": 3135539,
+      "up": [0.0, -1.0, -0.54],
+      "position": [-3.15634, -0.16946, -0.51552],
+      "look_at": [1.52976, 2.27776, 1.65898]
+    },
+    {
+      "name": "stump",
+      "file": "external/splat_scenes/markkellogg/stump/stump.ksplat",
+      "sha256": "60a9ed81c97ae7cedcac81e5cab05eae31b9081b1366ff4ef3b24579e85b739d",
+      "splats": 3060987,
+      "up": [0.0, -1.0, -1.0],
+      "position": [-3.3816, 1.96931, -1.7189],
+      "look_at": [-0.04979, 1.37519, 1.13443]
+    }
+  ],
+  "_scenes_note": "Scene files, pins, cameras and splat counts copied from idea 220's configs/opacity_stop.json.",
+  "quick_scene": {
+    "name": "bonsai_trimmed",
+    "file": "external/splat_scenes/markkellogg/bonsai/bonsai_trimmed.ksplat",
+    "sha256": "161922dd7b5667ad1881ca3105e183d4da3b2f2fc4595c9e129fd772542cae43",
+    "splats": 175745,
+    "up": [0.01933, -0.7583, -0.65161],
+    "position": [1.54163, 2.68515, -6.37228],
+    "look_at": [0.45622, 1.95338, 1.51278]
+  },
+  "decode_confirmed": {
+    "bonsai": "a7b432c71e49c374134fad803f7fdb83588b96810d9d3d59176823297fc1d9d2",
+    "truck": "b3a6618a26448ee62122ce7a2939bd3d45ecf24073415450f5aeca1b22589728",
+    "garden": "f55eddba9e9a8e537b952290bc4a4368ea533ee4ae8bbf2829db0201a22d6d44",
+    "stump": "683b6dc7c91027724fee93f1edbdf562857021aa2f4144784293d91af988db5f",
+    "bonsai_trimmed": "585eefe473b2c7ed18a34a39062f3873899c2eb0b18ec08fa6541419ca1f79a5"
+  },
+  "res": 512,
+  "cells_depth": 12,
+  "ladder": [0.03, 0.04, 0.05, 0.065, 0.08, 0.10, 0.15, 0.20],
+  "max_tile_keys": 40000000,
+  "key": {
+    "az_step_deg": 15,
+    "el_step_deg": 10,
+    "dist_log_step": 0.18232156,
+    "off_axis_deg": 2.5,
+    "az_bins": 24,
+    "min_views": 3
+  },
+  "views": {
+    "bands": [0.7, 1.0, 1.4],
+    "elev_band_deg": 10.0,
+    "elev_min_deg": 8.0,
+    "min_angle_deg": 2.0,
+    "train": {"count": 384, "seed": 23201, "id_base": 50000},
+    "calib": {"count": 48, "seed": 23202, "id_base": 60000},
+    "timed": {"count": 32, "seed": 23203, "id_base": 9000},
+    "quality_only": {"count": 64, "seed": 23204, "id_base": 11000},
+    "guard": {"res": 128, "fog_share": 0.05, "fog_depth_frac": 0.15, "min_filled_share": 0.7, "max_boxes": 3},
+    "_seed_note": "Seeds 23201 to 23207 and id bases 9000, 11000, 50000, 60000 appear in no config of idea 219, 220, 230 or 231."
+  },
+  "sanity": {
+    "min_rot_length_in_range_share": 0.999,
+    "max_median_scale_frac_of_radius": 0.1
+  },
+  "arms": [
+    {"name": "full", "spec": "none", "role": "reference picture (the engine's stop level 0.0001, full sort); time reported; not judged"},
+    {"name": "base_t03", "spec": "stop:0.03", "role": "reported: winner 220's arm (a pixel stops at 97 % opaque, no cells); timed and reported, not a criterion"},
+    {"name": "base_twin", "spec": "stop:0.03", "role": "reported control: winner 220's arm again; time within 1.5 % of base_t03, picture equal to base_t03"},
+    {"name": "const_best", "spec": "const", "role": "BASELINE of the gate (decision 400): the best constant stop level of the scene, chosen on calib views"},
+    {"name": "const_twin", "spec": "const", "role": "control: the best constant again; time within 1.5 % of const_best, picture equal to const_best"},
+    {"name": "frustum_t03", "spec": "frustum:0.03", "role": "reported: cells skipped only by an exact box test against the view frustum at stop 0.03"},
+    {"name": "level", "spec": "level", "role": "ARM level: stop level per view from the zone cache (tree model on a miss), no cell culling; judged, own pass or fail"},
+    {"name": "frustum_level", "spec": "both", "role": "ARM frustum_level: exact 3D cell frustum culling and per-view stop level together (all-1s cell masks); DECIDES the idea"},
+    {"name": "frustum_level_model", "spec": "both_model", "role": "reported: as frustum_level with the cache switched off, so the level model answers every view"},
+    {"name": "oracle_frustum_level", "spec": "oracle_both", "role": "reported ceiling: exact cell frustum culling and this view's loosest passing rung, no error"}
+  ],
+  "full_arm": "full",
+  "gate_baseline_arm": "const_best",
+  "const_twin_arm": "const_twin",
+  "reported_baseline_arm": "base_t03",
+  "twin_arm": "base_twin",
+  "gate_ratio_max": 1.015,
+  "judged_arms": ["level", "frustum_level"],
+  "deciding_arm": "frustum_level",
+  "reported_arms": ["full", "base_t03", "base_twin", "frustum_t03", "frustum_level_model", "oracle_frustum_level"],
+  "stop_arms": ["base_t03", "base_twin", "const_best", "const_twin", "frustum_t03"],
+  "stop_guard_rule": "Because idea 232 keeps every cell inside the view frustum (all-1s masks), every non-reference arm obeys the mathematical stop-level PSNR floor -20 log10(t) rounded DOWN to 0.01 dB.",
+  "quality": {
+    "level_db": 30.0,
+    "truth_slack_db": 0.25,
+    "calib_level_db": 30.5,
+    "db_levels": [40.0, 35.0, 30.0],
+    "bad_level": 0.1,
+    "part_lost_region_share": 0.005,
+    "screenshot_arms": ["level", "frustum_level"]
+  },
+  "calibration": {
+    "zone_ring": [0, 1],
+    "level_margin_grid": {"min": 0.0, "max": 0.30, "step": 0.01},
+    "level_margin_extra": 0.02,
+    "cache_extra_choices": [0, 1, 2, 3]
+  },
+  "sizes": {
+    "level_rf_trees": 200,
+    "level_rf_depth": 8,
+    "level_gbt_trees": 200,
+    "level_gbt_leaves": 15,
+    "level_gbt_rate": 0.05
+  },
+  "fit_seed": 23207,
+  "timing": {
+    "repeats": 4,
+    "warm_repeats": 1,
+    "order_seed": 23205,
+    "bootstrap_resamples": 2000,
+    "bootstrap_seed": 23206,
+    "bootstrap_alpha": 0.05,
+    "infer_calls": 200
+  },
+  "twin_tolerance": 0.015,
+  "quick": {
+    "scene": "bonsai_trimmed",
+    "reference_scene": "bonsai",
+    "res": 256,
+    "cells_depth": 8,
+    "train": 24,
+    "calib": 6,
+    "timed": 3,
+    "quality_only": 3,
+    "repeats": 2,
+    "infer_calls": 20,
+    "tree_cap": 20,
+    "guard": {"res": 128, "fog_share": 0.05, "fog_depth_frac": 0.15, "min_filled_share": 0.05, "max_boxes": 3},
+    "_note": "Wiring only. Trees are cut to 20 per family, 256 x 256, depth 8 (256 cells). Ends INCOMPLETE (exit 3) by design."
+  },
+  "gate_quantifier_phrase": "on all four real scenes",
+  "gate_text": "Idea 232 gate (owner's picks of 2026-11-29, decision 400, same bar as decision 397, fixed before any full run). PASS when, on all four real scenes, the deciding arm's (frustum_level) median per-view frame time ratio against the best constant stop level of that scene (arm const_best) and the upper end of its 95 % range are at or below 1.015 (faster or equal, within the 1.5 % stopwatch tolerance), and every judged view is at 30 dB or more against the full sort, with the cache lookup and the model's inference time counted inside the frame time. The best constant of a scene is the loosest level of the ladder that keeps every calibration view at 30.5 dB or more, chosen on calibration views only before any timing. Winner 220's arm (stop 0.03) is timed and reported, not a criterion. A quality loss down to the floor and a larger memory use do not fail the arm: both are measured and stated. The benefit the idea claims over a constant, adapting to the view and the scene, is counted and stated. Arm level is evaluated with the same function and reported with its own pass or fail; arm frustum_level decides the idea. Holes (wrongly hidden parts) are reported only, never a criterion, but the 30 dB bar is a criterion.",
+  "gate_baseline": "the best constant stop level of each scene (arm const_best): the loosest ladder rung that keeps every calibration view at 30.5 dB or more, chosen on calib views before any timing; timed on the same views of the same scene in the same run",
+  "gate_notes": "Decision 400 (2026-11-29): variant of idea 230 keeping exact 3D cell frustum culling and the per-view stop level while dropping the risky in-frustum cell-mask cache and mask models; same decision-397 gate bar.",
+  "stages": {
+    "source": {"estimate_seconds": 60, "timeout_seconds": 120, "device": "CPU (pins, header checks, tabular versions, power plan)"},
+    "views": {"estimate_seconds": 960, "timeout_seconds": 1920, "device": "CPU (decode per scene, emitted view lists, untimed guard renders)"},
+    "truth_bonsai": {"estimate_seconds": 480, "timeout_seconds": 960, "device": "CPU, one thread, untimed (cells file, reorder check, ladder pass on train and calib; 8 rungs)"},
+    "truth_truck": {"estimate_seconds": 480, "timeout_seconds": 960, "device": "CPU, one thread, untimed (as truth_bonsai)"},
+    "truth_garden": {"estimate_seconds": 891, "timeout_seconds": 1782, "device": "CPU, one thread, untimed (as truth_bonsai)"},
+    "truth_stump": {"estimate_seconds": 617, "timeout_seconds": 1234, "device": "CPU, one thread, untimed (as truth_bonsai)"},
+    "policy_bonsai": {"estimate_seconds": 450, "timeout_seconds": 900, "device": "CPU (level tree fits in tabular venv, calibration, all-1s policy file, parity, calib renders)"},
+    "policy_truck": {"estimate_seconds": 450, "timeout_seconds": 900, "device": "CPU (as policy_bonsai)"},
+    "policy_garden": {"estimate_seconds": 900, "timeout_seconds": 1800, "device": "CPU (as policy_bonsai)"},
+    "policy_stump": {"estimate_seconds": 650, "timeout_seconds": 1300, "device": "CPU (as policy_bonsai)"},
+    "quality_bonsai": {"estimate_seconds": 660, "timeout_seconds": 1320, "device": "CPU, one thread, untimed (judged truth, oracle file, every judged view and 10 arms, screenshots)"},
+    "quality_truck": {"estimate_seconds": 733, "timeout_seconds": 1466, "device": "CPU, one thread, untimed (as quality_bonsai)"},
+    "quality_garden": {"estimate_seconds": 1320, "timeout_seconds": 2640, "device": "CPU, one thread, untimed (as quality_bonsai)"},
+    "quality_stump": {"estimate_seconds": 880, "timeout_seconds": 1760, "device": "CPU, one thread, untimed (as quality_bonsai)"},
+    "time_bonsai": {"estimate_seconds": 670, "timeout_seconds": 1340, "device": "CPU, one thread, Turbo plan (10 arms)"},
+    "time_truck": {"estimate_seconds": 670, "timeout_seconds": 1340, "device": "CPU, one thread, Turbo plan (10 arms)"},
+    "time_garden": {"estimate_seconds": 1340, "timeout_seconds": 2680, "device": "CPU, one thread, Turbo plan (10 arms)"},
+    "time_stump": {"estimate_seconds": 940, "timeout_seconds": 1880, "device": "CPU, one thread, Turbo plan (10 arms)"},
+    "summary": {"estimate_seconds": 60, "timeout_seconds": 120, "device": "CPU"}
+  }
+}
