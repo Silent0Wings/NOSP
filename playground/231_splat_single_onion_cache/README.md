@@ -24,9 +24,10 @@ Decided by `GateSpec`: **every** `scene`, minimum 4 unit(s).
 
 Baseline: the gated baseline is const_best: the best constant stop level of each scene, chosen on the calib views before any timing (arm const_best, with its control const_twin). Winner 220's arm (stop 0.03, arm base_t03) is timed and reported, with no criterion..
 
-Note: PASS when warm onion cache stays at or below 1.015 x const_best (median and 95 % upper end) on all four real scenes with every judged view at 30 dB or more (decision 397). FULL RUN 2026-11-30: PASS 4 of 4 (exit 0). Arm onion (warm) met <= 1.015 x const_best on all 4 scenes (3.31 %, 1.97 %, -0.27 %, 2.35 % faster; ratios 0.9669 to 1.0027, worst CI upper 1.0045; 6.84 % to 15.58 % faster than winner 220) and held 96/96 >= 30 dB on every scene (worst 32.29 to 34.49 dB, 0.00 % lost parts). Reported arm both (cache + exact frustum box test) beat onion on all 4 scenes (1.97 % to 6.51 % faster than const_best); graduation waits for owner confirmation.
+Note: PASS when warm onion cache stays at or below 1.015 x const_best (median and 95 % upper end) on all four real scenes with every judged view at 30 dB or more (decision 397). FULL RUN 2026-11-30: PASS 4 of 4 (exit 0). Arm onion (warm) met <= 1.015 x const_best on all 4 scenes (3.31 %, 1.97 %, -0.27 %, 2.35 % faster; ratios 0.9669 to 1.0027, worst CI upper 1.0045; 6.84 % to 15.58 % faster than winner 220) and held 96/96 >= 30 dB on every scene (worst 32.29 to 34.49 dB, 0.00 % lost parts). Reported arm both (cache + exact frustum box test) beat onion on all 4 scenes (1.97 % to 6.51 % faster than const_best); Graduated to winning_ideas/231_splat_single_onion_cache/ with reported-arm notes (owner approved).
 
 - **Folder:** [`playground/231_splat_single_onion_cache/`](./)
+- **Graduated:** [`winning_ideas/231_splat_single_onion_cache/`](../../winning_ideas/231_splat_single_onion_cache/GRADUATION.md), a frozen copy with its full-run data
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_231_splat_single_onion_cache.md`](../../.ignore/implementation/plan_231_splat_single_onion_cache.md)
 - **Backlog:** `idea-231-splat-inferred-combination`, `idea-231-full-run` in `.ignore/todo/todo.md`

@@ -1,0 +1,2 @@
+clock_read_ns_mean=22.6067
+reads=1000000
