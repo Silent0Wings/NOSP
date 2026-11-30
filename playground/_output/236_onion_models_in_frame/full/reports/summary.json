@@ -1,0 +1,138 @@
+{
+  "validity": {
+    "bonsai": {
+      "1 tool and winner 231's sources pinned and equal to the MANIFEST": true,
+      "2 every reused output equals its pin and the sha256 its state recorded": true,
+      "3 rebuilt cells file has the sha256 of winner 231's stored one": true,
+      "4 replay: base_t03, const_best and onion equal winner 231's rows (1e-6 dB; onion route and rung equal)": true,
+      "5 twins: picture equal and time within 1.5 %": true,
+      "6 routes: every miss frame model, every read frame written, counts and order right": true,
+      "7 miss and read pictures equal on every view": true,
+      "8 miss file: 672 bytes, 0 entries, header equal to onion.bin": true,
+      "9 model_ok 1 and net_ok 1 in the onion file": true,
+      "10 Turbo before and after; every frame ok; tile keys equal the quality pass": true
+    },
+    "truck": {
+      "1 tool and winner 231's sources pinned and equal to the MANIFEST": true,
+      "2 every reused output equals its pin and the sha256 its state recorded": true,
+      "3 rebuilt cells file has the sha256 of winner 231's stored one": true,
+      "4 replay: base_t03, const_best and onion equal winner 231's rows (1e-6 dB; onion route and rung equal)": true,
+      "5 twins: picture equal and time within 1.5 %": true,
+      "6 routes: every miss frame model, every read frame written, counts and order right": true,
+      "7 miss and read pictures equal on every view": true,
+      "8 miss file: 672 bytes, 0 entries, header equal to onion.bin": true,
+      "9 model_ok 1 and net_ok 1 in the onion file": true,
+      "10 Turbo before and after; every frame ok; tile keys equal the quality pass": true
+    },
+    "garden": {
+      "1 tool and winner 231's sources pinned and equal to the MANIFEST": true,
+      "2 every reused output equals its pin and the sha256 its state recorded": true,
+      "3 rebuilt cells file has the sha256 of winner 231's stored one": true,
+      "4 replay: base_t03, const_best and onion equal winner 231's rows (1e-6 dB; onion route and rung equal)": true,
+      "5 twins: picture equal and time within 1.5 %": true,
+      "6 routes: every miss frame model, every read frame written, counts and order right": true,
+      "7 miss and read pictures equal on every view": true,
+      "8 miss file: 672 bytes, 0 entries, header equal to onion.bin": true,
+      "9 model_ok 1 and net_ok 1 in the onion file": true,
+      "10 Turbo before and after; every frame ok; tile keys equal the quality pass": true
+    },
+    "stump": {
+      "1 tool and winner 231's sources pinned and equal to the MANIFEST": true,
+      "2 every reused output equals its pin and the sha256 its state recorded": true,
+      "3 rebuilt cells file has the sha256 of winner 231's stored one": true,
+      "4 replay: base_t03, const_best and onion equal winner 231's rows (1e-6 dB; onion route and rung equal)": true,
+      "5 twins: picture equal and time within 1.5 %": true,
+      "6 routes: every miss frame model, every read frame written, counts and order right": true,
+      "7 miss and read pictures equal on every view": true,
+      "8 miss file: 672 bytes, 0 entries, header equal to onion.bin": true,
+      "9 model_ok 1 and net_ok 1 in the onion file": true,
+      "10 Turbo before and after; every frame ok; tile keys equal the quality pass": true
+    }
+  },
+  "broken": [],
+  "gate_rows": [
+    {
+      "unit": "bonsai",
+      "scene": "bonsai",
+      "validity_ok": 1
+    },
+    {
+      "unit": "truck",
+      "scene": "truck",
+      "validity_ok": 1
+    },
+    {
+      "unit": "garden",
+      "scene": "garden",
+      "validity_ok": 1
+    },
+    {
+      "unit": "stump",
+      "scene": "stump",
+      "validity_ok": 1
+    }
+  ],
+  "verdict": "PASS",
+  "tree_gate_rows": [
+    {
+      "scene": "bonsai",
+      "option": "A",
+      "counted": 0,
+      "ratio_median": 0.9445500769873998,
+      "ratio_hi": 0.9524053887896937,
+      "limit": 1.015,
+      "median_ratio_vs_const_ok": 1,
+      "ci_upper_vs_const_ok": 1,
+      "all_views_at_level": 1,
+      "views": 32,
+      "worst_db": 31.2570795,
+      "median_db": 32.852164349999995,
+      "level_db": 30.0
+    },
+    {
+      "scene": "truck",
+      "option": "A",
+      "counted": 0,
+      "ratio_median": 0.9829418879436332,
+      "ratio_hi": 0.9947156627575023,
+      "limit": 1.015,
+      "median_ratio_vs_const_ok": 1,
+      "ci_upper_vs_const_ok": 1,
+      "all_views_at_level": 1,
+      "views": 32,
+      "worst_db": 32.9394051,
+      "median_db": 34.7554968,
+      "level_db": 30.0
+    },
+    {
+      "scene": "garden",
+      "option": "A",
+      "counted": 0,
+      "ratio_median": 0.9803026375045203,
+      "ratio_hi": 0.9822362558164571,
+      "limit": 1.015,
+      "median_ratio_vs_const_ok": 1,
+      "ci_upper_vs_const_ok": 1,
+      "all_views_at_level": 1,
+      "views": 32,
+      "worst_db": 30.8361718,
+      "median_db": 31.607702,
+      "level_db": 30.0
+    },
+    {
+      "scene": "stump",
+      "option": "A",
+      "counted": 0,
+      "ratio_median": 0.9502655312382835,
+      "ratio_hi": 0.953493870646074,
+      "limit": 1.015,
+      "median_ratio_vs_const_ok": 1,
+      "ci_upper_vs_const_ok": 1,
+      "all_views_at_level": 1,
+      "views": 32,
+      "worst_db": 31.018696,
+      "median_db": 33.77207235,
+      "level_db": 30.0
+    }
+  ]
+}

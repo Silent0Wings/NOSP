@@ -1,0 +1,213 @@
+{
+  "idea": "236_onion_models_in_frame",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "Idea 236 (a check of winner 231, decision 404). In force from the owner's goal of 2026-11-30: the run is a measurement and is valid when the validity lines hold. PASS when every validity line holds on all four scenes. The speed ratios are reported only; no arm passes or fails a speed criterion.",
+  "passed": 4,
+  "total": 4,
+  "key_metrics": {
+    "quality_rows_bonsai": 320.0,
+    "quality_rows_truck": 320.0,
+    "quality_rows_garden": 320.0,
+    "quality_rows_stump": 320.0,
+    "median_ratio_miss_trees_bonsai": 0.9445500769873998,
+    "median_ratio_miss_trees_truck": 0.9829418879436332,
+    "median_ratio_miss_trees_garden": 0.9803026375045203,
+    "median_ratio_miss_trees_stump": 0.9502655312382835
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\reports\\summary.md",
+  "detail": "every scene must satisfy validity_ok == 1: 4/4 pass; validity lines only; speed reported",
+  "finished_utc": "2026-11-30T17:22:52+00:00",
+  "provenance": {
+    "flow_sha256": "686e5d07edbbcc77232df53563ff5852ed7f3ffadfb0b3e95cefdd5c81d12fe2",
+    "shared_sha256": "2bc8179a20c47f33f25702f998e8dc4f8cf5f4ae0524bb1f72e83f5bcece7543",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "f7f2b574cd04833727300c27737faa43f2f4ba12f15e7b9e97abf202c4e2fe7d",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "power_guard.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "bfc8c87893ebae4329ca233be622e6d466945536",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x236/bin/nosp_x236_onion_frame.exe",
+        "sha256": "5f0d671bc177795abcb5c671b5c6a9c3d506329fbb1de8816f367e0cac0c896b",
+        "stage": "quality_bonsai"
+      },
+      {
+        "path": "build-variants/x236/bin/nosp_x236_onion_frame.exe",
+        "sha256": "5f0d671bc177795abcb5c671b5c6a9c3d506329fbb1de8816f367e0cac0c896b",
+        "stage": "quality_truck"
+      },
+      {
+        "path": "build-variants/x236/bin/nosp_x236_onion_frame.exe",
+        "sha256": "5f0d671bc177795abcb5c671b5c6a9c3d506329fbb1de8816f367e0cac0c896b",
+        "stage": "quality_garden"
+      },
+      {
+        "path": "build-variants/x236/bin/nosp_x236_onion_frame.exe",
+        "sha256": "5f0d671bc177795abcb5c671b5c6a9c3d506329fbb1de8816f367e0cac0c896b",
+        "stage": "quality_stump"
+      },
+      {
+        "path": "build-variants/x236/bin/nosp_x236_onion_frame.exe",
+        "sha256": "5f0d671bc177795abcb5c671b5c6a9c3d506329fbb1de8816f367e0cac0c896b",
+        "stage": "time_bonsai"
+      },
+      {
+        "path": "build-variants/x236/bin/nosp_x236_onion_frame.exe",
+        "sha256": "5f0d671bc177795abcb5c671b5c6a9c3d506329fbb1de8816f367e0cac0c896b",
+        "stage": "time_truck"
+      },
+      {
+        "path": "build-variants/x236/bin/nosp_x236_onion_frame.exe",
+        "sha256": "5f0d671bc177795abcb5c671b5c6a9c3d506329fbb1de8816f367e0cac0c896b",
+        "stage": "time_garden"
+      },
+      {
+        "path": "build-variants/x236/bin/nosp_x236_onion_frame.exe",
+        "sha256": "5f0d671bc177795abcb5c671b5c6a9c3d506329fbb1de8816f367e0cac0c896b",
+        "stage": "time_stump"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "e59a85e927a2ac2bab3671a0606413effcacfd84c2a543c323b09fde8a0b7166",
+        "resume_sha256": "261e898ff5225b33056b0c0f9494ff7a0ad75020731b8dbb9c4786630c3798f9",
+        "finished_utc": "2026-11-30T16:13:41+00:00"
+      },
+      {
+        "name": "miss_files",
+        "status": "ran",
+        "code_sha256": "e59a85e927a2ac2bab3671a0606413effcacfd84c2a543c323b09fde8a0b7166",
+        "resume_sha256": "261e898ff5225b33056b0c0f9494ff7a0ad75020731b8dbb9c4786630c3798f9",
+        "finished_utc": "2026-11-30T16:13:41+00:00"
+      },
+      {
+        "name": "quality_bonsai",
+        "status": "ran",
+        "code_sha256": "e59a85e927a2ac2bab3671a0606413effcacfd84c2a543c323b09fde8a0b7166",
+        "resume_sha256": "261e898ff5225b33056b0c0f9494ff7a0ad75020731b8dbb9c4786630c3798f9",
+        "finished_utc": "2026-11-30T16:17:09+00:00"
+      },
+      {
+        "name": "quality_truck",
+        "status": "ran",
+        "code_sha256": "e59a85e927a2ac2bab3671a0606413effcacfd84c2a543c323b09fde8a0b7166",
+        "resume_sha256": "261e898ff5225b33056b0c0f9494ff7a0ad75020731b8dbb9c4786630c3798f9",
+        "finished_utc": "2026-11-30T16:20:25+00:00"
+      },
+      {
+        "name": "quality_garden",
+        "status": "ran",
+        "code_sha256": "e59a85e927a2ac2bab3671a0606413effcacfd84c2a543c323b09fde8a0b7166",
+        "resume_sha256": "261e898ff5225b33056b0c0f9494ff7a0ad75020731b8dbb9c4786630c3798f9",
+        "finished_utc": "2026-11-30T16:26:39+00:00"
+      },
+      {
+        "name": "quality_stump",
+        "status": "ran",
+        "code_sha256": "e59a85e927a2ac2bab3671a0606413effcacfd84c2a543c323b09fde8a0b7166",
+        "resume_sha256": "261e898ff5225b33056b0c0f9494ff7a0ad75020731b8dbb9c4786630c3798f9",
+        "finished_utc": "2026-11-30T16:30:59+00:00"
+      },
+      {
+        "name": "time_bonsai",
+        "status": "ran",
+        "code_sha256": "e59a85e927a2ac2bab3671a0606413effcacfd84c2a543c323b09fde8a0b7166",
+        "resume_sha256": "261e898ff5225b33056b0c0f9494ff7a0ad75020731b8dbb9c4786630c3798f9",
+        "finished_utc": "2026-11-30T16:41:23+00:00"
+      },
+      {
+        "name": "time_truck",
+        "status": "ran",
+        "code_sha256": "e59a85e927a2ac2bab3671a0606413effcacfd84c2a543c323b09fde8a0b7166",
+        "resume_sha256": "261e898ff5225b33056b0c0f9494ff7a0ad75020731b8dbb9c4786630c3798f9",
+        "finished_utc": "2026-11-30T16:51:20+00:00"
+      },
+      {
+        "name": "time_garden",
+        "status": "ran",
+        "code_sha256": "e59a85e927a2ac2bab3671a0606413effcacfd84c2a543c323b09fde8a0b7166",
+        "resume_sha256": "261e898ff5225b33056b0c0f9494ff7a0ad75020731b8dbb9c4786630c3798f9",
+        "finished_utc": "2026-11-30T17:09:51+00:00"
+      },
+      {
+        "name": "time_stump",
+        "status": "ran",
+        "code_sha256": "e59a85e927a2ac2bab3671a0606413effcacfd84c2a543c323b09fde8a0b7166",
+        "resume_sha256": "261e898ff5225b33056b0c0f9494ff7a0ad75020731b8dbb9c4786630c3798f9",
+        "finished_utc": "2026-11-30T17:22:40+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "e59a85e927a2ac2bab3671a0606413effcacfd84c2a543c323b09fde8a0b7166",
+        "resume_sha256": "261e898ff5225b33056b0c0f9494ff7a0ad75020731b8dbb9c4786630c3798f9",
+        "finished_utc": "2026-11-30T17:22:43+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "scene",
+      "criteria": [
+        {
+          "metric": "validity_ok",
+          "op": "==",
+          "threshold": 1
+        }
+      ],
+      "quantifier_phrase": "on all four scenes",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 4,
+      "baseline": "the best constant stop level of each scene (arm const_best, the level recorded by winner 231 and carried in parent_record); the reported ratios are taken against it, with no criterion",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "Idea 236 (a check of winner 231, decision 404). In force from the owner's goal of 2026-11-30: the run is a measurement and is valid when the validity lines hold. PASS when every validity line holds on all four scenes. The speed ratios are reported only; no arm passes or fails a speed criterion.",
+      "describe": "every scene: validity_ok == 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}

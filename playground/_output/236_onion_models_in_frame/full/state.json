@@ -1,0 +1,686 @@
+{
+  "fingerprint": "a1c0961451fb393f",
+  "config_fingerprint": "a579aff51e6b6038",
+  "stages": {
+    "source": {
+      "outputs": {
+        "tool": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\build-variants\\x236\\bin\\nosp_x236_onion_frame.exe",
+        "source_check": {
+          "pins_match": true,
+          "manifest_match": true,
+          "reused_files_ok": true
+        },
+        "parent": {
+          "bonsai": {
+            "short": "bonsai",
+            "timed_views": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\02_views\\bonsai\\timed.csv",
+            "timed_count": 32,
+            "onion": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\07_policy_bonsai\\bonsai\\onion.bin",
+            "model": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\07_policy_bonsai\\bonsai\\model.bin",
+            "net": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\07_policy_bonsai\\bonsai\\net\\net.bin",
+            "quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\11_quality_bonsai\\bonsai\\quality.csv",
+            "truth_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\11_quality_bonsai\\bonsai\\truth_judged\\truth.csv",
+            "cells_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\03_truth_bonsai\\bonsai\\cells.json",
+            "cells": 4096,
+            "const_level": 0.065,
+            "const_rung": 3,
+            "const_spec": "stop:0.065",
+            "sha": {
+              "onion": "967277233eb2c04101b21b8b77f3a4caed12be1ee24014671f82ff70a9719a33",
+              "model": "75b3b59e66d96537816d7454510ab55ccfa81fac9b0fa94388c0264ffd7bada3",
+              "net": "3e9d0dbf768757d978c55f7c8cb0d1f35373e4e5fe80fc7f90585bf1514e1a5c"
+            }
+          },
+          "truck": {
+            "short": "truck",
+            "timed_views": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\02_views\\truck\\timed.csv",
+            "timed_count": 32,
+            "onion": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\08_policy_truck\\truck\\onion.bin",
+            "model": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\08_policy_truck\\truck\\model.bin",
+            "net": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\08_policy_truck\\truck\\net\\net.bin",
+            "quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\12_quality_truck\\truck\\quality.csv",
+            "truth_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\12_quality_truck\\truck\\truth_judged\\truth.csv",
+            "cells_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\04_truth_truck\\truck\\cells.json",
+            "cells": 4096,
+            "const_level": 0.05,
+            "const_rung": 2,
+            "const_spec": "stop:0.05",
+            "sha": {
+              "onion": "b09b57566b58e807ae0782a2b9c00115ec52aac9c718694ab325a3bf9ea0062e",
+              "model": "43f9f2c6861499321b36dd95c2a9ad376a3d4f81fb9068663008f0b007ec0f2c",
+              "net": "e618f11b63f76215923fd5886d5202230de654a1b68124b005046adfe2bcde62"
+            }
+          },
+          "garden": {
+            "short": "garden",
+            "timed_views": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\02_views\\garden\\timed.csv",
+            "timed_count": 32,
+            "onion": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\09_policy_garden\\garden\\onion.bin",
+            "model": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\09_policy_garden\\garden\\model.bin",
+            "net": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\09_policy_garden\\garden\\net\\net.bin",
+            "quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\13_quality_garden\\garden\\quality.csv",
+            "truth_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\13_quality_garden\\garden\\truth_judged\\truth.csv",
+            "cells_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\05_truth_garden\\garden\\cells.json",
+            "cells": 4096,
+            "const_level": 0.08,
+            "const_rung": 4,
+            "const_spec": "stop:0.08",
+            "sha": {
+              "onion": "8111b181e1b30d5ac1eeaefa041d6b425e45aa7e066f567bacd027c5aa6f48b9",
+              "model": "c3a38943b36898b5654f24ece90dc18cae017578af618424ea1f409aed76fa9b",
+              "net": "2af97bf9dea142ae9a5cf0ec81481772022a6f81a132d2fc0de9856d27c0dcf5"
+            }
+          },
+          "stump": {
+            "short": "stump",
+            "timed_views": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\02_views\\stump\\timed.csv",
+            "timed_count": 32,
+            "onion": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\10_policy_stump\\stump\\onion.bin",
+            "model": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\10_policy_stump\\stump\\model.bin",
+            "net": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\10_policy_stump\\stump\\net\\net.bin",
+            "quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\14_quality_stump\\stump\\quality.csv",
+            "truth_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\14_quality_stump\\stump\\truth_judged\\truth.csv",
+            "cells_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\06_truth_stump\\stump\\cells.json",
+            "cells": 4096,
+            "const_level": 0.1,
+            "const_rung": 5,
+            "const_spec": "stop:0.1",
+            "sha": {
+              "onion": "b79b7ecb1c50a0b9ff6c014cce0473d360d9607c21b06100356f81125a1cf126",
+              "model": "773c0324d390cc086c6ca107cff0dd5297aadc6c7ccd801960780936ab12a28c",
+              "net": "ffdbb70a3161035ae9a751a1b7642e215904043e44aae3e787c9335b96b4b7cc"
+            }
+          }
+        },
+        "power_source": {
+          "ok": true,
+          "override": false,
+          "message": "The power plan reads 'Turbo', timed runs may start.",
+          "plan": "Turbo"
+        },
+        "res_used": 512,
+        "cells_depth_used": 12,
+        "elapsed_source_s": 0.18
+      },
+      "seconds": 0.2,
+      "metrics": {},
+      "code_sha256": "e59a85e927a2ac2bab3671a0606413effcacfd84c2a543c323b09fde8a0b7166",
+      "resume_sha256": "261e898ff5225b33056b0c0f9494ff7a0ad75020731b8dbb9c4786630c3798f9",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T16:13:41+00:00",
+      "binaries": []
+    },
+    "miss_files": {
+      "outputs": {
+        "miss": {
+          "bonsai": {
+            "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\02_miss_files\\bonsai\\onion_miss.bin",
+            "sha256": "7564e43fca11ad3e87a54f7b76808c3e570f858a391bf014af157736a901ceb4",
+            "bytes": 672,
+            "entries_removed": 216,
+            "entries_in_miss": 0,
+            "equal_to_onion": false,
+            "miss_ok": true,
+            "models_ok": true,
+            "problems": [],
+            "model_ok": 1,
+            "net_ok": 1
+          },
+          "truck": {
+            "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\02_miss_files\\truck\\onion_miss.bin",
+            "sha256": "b09b57566b58e807ae0782a2b9c00115ec52aac9c718694ab325a3bf9ea0062e",
+            "bytes": 672,
+            "entries_removed": 0,
+            "entries_in_miss": 0,
+            "equal_to_onion": true,
+            "miss_ok": true,
+            "models_ok": true,
+            "problems": [],
+            "model_ok": 1,
+            "net_ok": 1
+          },
+          "garden": {
+            "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\02_miss_files\\garden\\onion_miss.bin",
+            "sha256": "8efba17b53e293c97ceac11b70e178b064ef458c2a25808b24d2ab04eb9f6a5d",
+            "bytes": 672,
+            "entries_removed": 210,
+            "entries_in_miss": 0,
+            "equal_to_onion": false,
+            "miss_ok": true,
+            "models_ok": true,
+            "problems": [],
+            "model_ok": 1,
+            "net_ok": 1
+          },
+          "stump": {
+            "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\02_miss_files\\stump\\onion_miss.bin",
+            "sha256": "6c2f5a99c2cf5a2d178e8e6b17c3e900bb9203cb97b574f94aea59d4d2eecddf",
+            "bytes": 672,
+            "entries_removed": 216,
+            "entries_in_miss": 0,
+            "equal_to_onion": false,
+            "miss_ok": true,
+            "models_ok": true,
+            "problems": [],
+            "model_ok": 1,
+            "net_ok": 1
+          }
+        },
+        "elapsed_miss_files_s": 0.01
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "e59a85e927a2ac2bab3671a0606413effcacfd84c2a543c323b09fde8a0b7166",
+      "resume_sha256": "261e898ff5225b33056b0c0f9494ff7a0ad75020731b8dbb9c4786630c3798f9",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T16:13:41+00:00",
+      "binaries": []
+    },
+    "quality_bonsai": {
+      "outputs": {
+        "quality_slot_0": {
+          "scene": "bonsai",
+          "quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\03_quality_bonsai\\bonsai\\quality.csv",
+          "rows": 320,
+          "cells_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\03_quality_bonsai\\bonsai\\cells.json",
+          "cells_equal": true,
+          "replay_problems": [],
+          "replay_equal": true,
+          "twin_problems": [],
+          "pair_picture_problems": [],
+          "pairs_pictures_equal": true,
+          "screenshots": [
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\03_quality_bonsai\\bonsai\\screenshots\\bonsai_onion_worst_psnr_view7023_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\03_quality_bonsai\\bonsai\\screenshots\\bonsai_onion_worst_lost_region_view7000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\03_quality_bonsai\\bonsai\\screenshots\\bonsai_onion_median_view7010_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\03_quality_bonsai\\bonsai\\screenshots\\bonsai_onion_typical_band0_view7020_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\03_quality_bonsai\\bonsai\\screenshots\\bonsai_onion_typical_band1_view7021_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\03_quality_bonsai\\bonsai\\screenshots\\bonsai_onion_typical_band2_view7010_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\03_quality_bonsai\\bonsai\\screenshots\\bonsai_miss_trees_worst_psnr_view7007_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\03_quality_bonsai\\bonsai\\screenshots\\bonsai_miss_trees_worst_lost_region_view7000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\03_quality_bonsai\\bonsai\\screenshots\\bonsai_miss_trees_median_view7019_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\03_quality_bonsai\\bonsai\\screenshots\\bonsai_miss_trees_typical_band0_view7020_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\03_quality_bonsai\\bonsai\\screenshots\\bonsai_miss_trees_typical_band1_view7009_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\03_quality_bonsai\\bonsai\\screenshots\\bonsai_miss_trees_typical_band2_view7025_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\03_quality_bonsai\\bonsai\\screenshots\\bonsai_miss_net_worst_psnr_view7022_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\03_quality_bonsai\\bonsai\\screenshots\\bonsai_miss_net_worst_lost_region_view7000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\03_quality_bonsai\\bonsai\\screenshots\\bonsai_miss_net_median_view7026_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\03_quality_bonsai\\bonsai\\screenshots\\bonsai_miss_net_typical_band0_view7011_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\03_quality_bonsai\\bonsai\\screenshots\\bonsai_miss_net_typical_band1_view7027_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\03_quality_bonsai\\bonsai\\screenshots\\bonsai_miss_net_typical_band2_view7029_full_arm_difference.png"
+          ],
+          "screenshot_ids": {
+            "onion": {
+              "worst_psnr": 7023,
+              "worst_lost_region": 7000,
+              "median": 7010,
+              "typical_band0": 7020,
+              "typical_band1": 7021,
+              "typical_band2": 7010
+            },
+            "miss_trees": {
+              "worst_psnr": 7007,
+              "worst_lost_region": 7000,
+              "median": 7019,
+              "typical_band0": 7020,
+              "typical_band1": 7009,
+              "typical_band2": 7025
+            },
+            "miss_net": {
+              "worst_psnr": 7022,
+              "worst_lost_region": 7000,
+              "median": 7026,
+              "typical_band0": 7011,
+              "typical_band1": 7027,
+              "typical_band2": 7029
+            }
+          },
+          "review_sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\03_quality_bonsai\\review_bonsai.png"
+        },
+        "elapsed_quality_bonsai_s": 208.22
+      },
+      "seconds": 208.2,
+      "metrics": {
+        "quality_rows_bonsai": 320.0
+      },
+      "code_sha256": "e59a85e927a2ac2bab3671a0606413effcacfd84c2a543c323b09fde8a0b7166",
+      "resume_sha256": "261e898ff5225b33056b0c0f9494ff7a0ad75020731b8dbb9c4786630c3798f9",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T16:17:09+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x236/bin/nosp_x236_onion_frame.exe",
+          "sha256": "5f0d671bc177795abcb5c671b5c6a9c3d506329fbb1de8816f367e0cac0c896b",
+          "stage": "quality_bonsai"
+        }
+      ]
+    },
+    "quality_truck": {
+      "outputs": {
+        "quality_slot_1": {
+          "scene": "truck",
+          "quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\04_quality_truck\\truck\\quality.csv",
+          "rows": 320,
+          "cells_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\04_quality_truck\\truck\\cells.json",
+          "cells_equal": true,
+          "replay_problems": [],
+          "replay_equal": true,
+          "twin_problems": [],
+          "pair_picture_problems": [],
+          "pairs_pictures_equal": true,
+          "screenshots": [
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\04_quality_truck\\truck\\screenshots\\truck_onion_worst_psnr_view7025_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\04_quality_truck\\truck\\screenshots\\truck_onion_worst_lost_region_view7000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\04_quality_truck\\truck\\screenshots\\truck_onion_median_view7006_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\04_quality_truck\\truck\\screenshots\\truck_onion_typical_band0_view7017_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\04_quality_truck\\truck\\screenshots\\truck_onion_typical_band1_view7031_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\04_quality_truck\\truck\\screenshots\\truck_onion_typical_band2_view7001_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\04_quality_truck\\truck\\screenshots\\truck_miss_trees_worst_psnr_view7025_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\04_quality_truck\\truck\\screenshots\\truck_miss_trees_worst_lost_region_view7000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\04_quality_truck\\truck\\screenshots\\truck_miss_trees_median_view7006_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\04_quality_truck\\truck\\screenshots\\truck_miss_trees_typical_band0_view7017_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\04_quality_truck\\truck\\screenshots\\truck_miss_trees_typical_band1_view7031_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\04_quality_truck\\truck\\screenshots\\truck_miss_trees_typical_band2_view7001_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\04_quality_truck\\truck\\screenshots\\truck_miss_net_worst_psnr_view7007_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\04_quality_truck\\truck\\screenshots\\truck_miss_net_worst_lost_region_view7000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\04_quality_truck\\truck\\screenshots\\truck_miss_net_median_view7009_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\04_quality_truck\\truck\\screenshots\\truck_miss_net_typical_band0_view7009_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\04_quality_truck\\truck\\screenshots\\truck_miss_net_typical_band1_view7027_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\04_quality_truck\\truck\\screenshots\\truck_miss_net_typical_band2_view7022_full_arm_difference.png"
+          ],
+          "screenshot_ids": {
+            "onion": {
+              "worst_psnr": 7025,
+              "worst_lost_region": 7000,
+              "median": 7006,
+              "typical_band0": 7017,
+              "typical_band1": 7031,
+              "typical_band2": 7001
+            },
+            "miss_trees": {
+              "worst_psnr": 7025,
+              "worst_lost_region": 7000,
+              "median": 7006,
+              "typical_band0": 7017,
+              "typical_band1": 7031,
+              "typical_band2": 7001
+            },
+            "miss_net": {
+              "worst_psnr": 7007,
+              "worst_lost_region": 7000,
+              "median": 7009,
+              "typical_band0": 7009,
+              "typical_band1": 7027,
+              "typical_band2": 7022
+            }
+          },
+          "review_sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\04_quality_truck\\review_truck.png"
+        },
+        "elapsed_quality_truck_s": 196.23
+      },
+      "seconds": 196.2,
+      "metrics": {
+        "quality_rows_truck": 320.0
+      },
+      "code_sha256": "e59a85e927a2ac2bab3671a0606413effcacfd84c2a543c323b09fde8a0b7166",
+      "resume_sha256": "261e898ff5225b33056b0c0f9494ff7a0ad75020731b8dbb9c4786630c3798f9",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T16:20:25+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x236/bin/nosp_x236_onion_frame.exe",
+          "sha256": "5f0d671bc177795abcb5c671b5c6a9c3d506329fbb1de8816f367e0cac0c896b",
+          "stage": "quality_truck"
+        }
+      ]
+    },
+    "quality_garden": {
+      "outputs": {
+        "quality_slot_2": {
+          "scene": "garden",
+          "quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\05_quality_garden\\garden\\quality.csv",
+          "rows": 320,
+          "cells_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\05_quality_garden\\garden\\cells.json",
+          "cells_equal": true,
+          "replay_problems": [],
+          "replay_equal": true,
+          "twin_problems": [],
+          "pair_picture_problems": [],
+          "pairs_pictures_equal": true,
+          "screenshots": [
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\05_quality_garden\\garden\\screenshots\\garden_onion_worst_psnr_view7015_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\05_quality_garden\\garden\\screenshots\\garden_onion_worst_lost_region_view7000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\05_quality_garden\\garden\\screenshots\\garden_onion_median_view7021_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\05_quality_garden\\garden\\screenshots\\garden_onion_typical_band0_view7012_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\05_quality_garden\\garden\\screenshots\\garden_onion_typical_band1_view7005_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\05_quality_garden\\garden\\screenshots\\garden_onion_typical_band2_view7024_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\05_quality_garden\\garden\\screenshots\\garden_miss_trees_worst_psnr_view7017_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\05_quality_garden\\garden\\screenshots\\garden_miss_trees_worst_lost_region_view7000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\05_quality_garden\\garden\\screenshots\\garden_miss_trees_median_view7012_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\05_quality_garden\\garden\\screenshots\\garden_miss_trees_typical_band0_view7028_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\05_quality_garden\\garden\\screenshots\\garden_miss_trees_typical_band1_view7025_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\05_quality_garden\\garden\\screenshots\\garden_miss_trees_typical_band2_view7027_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\05_quality_garden\\garden\\screenshots\\garden_miss_net_worst_psnr_view7019_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\05_quality_garden\\garden\\screenshots\\garden_miss_net_worst_lost_region_view7000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\05_quality_garden\\garden\\screenshots\\garden_miss_net_median_view7011_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\05_quality_garden\\garden\\screenshots\\garden_miss_net_typical_band0_view7000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\05_quality_garden\\garden\\screenshots\\garden_miss_net_typical_band1_view7025_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\05_quality_garden\\garden\\screenshots\\garden_miss_net_typical_band2_view7001_full_arm_difference.png"
+          ],
+          "screenshot_ids": {
+            "onion": {
+              "worst_psnr": 7015,
+              "worst_lost_region": 7000,
+              "median": 7021,
+              "typical_band0": 7012,
+              "typical_band1": 7005,
+              "typical_band2": 7024
+            },
+            "miss_trees": {
+              "worst_psnr": 7017,
+              "worst_lost_region": 7000,
+              "median": 7012,
+              "typical_band0": 7028,
+              "typical_band1": 7025,
+              "typical_band2": 7027
+            },
+            "miss_net": {
+              "worst_psnr": 7019,
+              "worst_lost_region": 7000,
+              "median": 7011,
+              "typical_band0": 7000,
+              "typical_band1": 7025,
+              "typical_band2": 7001
+            }
+          },
+          "review_sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\05_quality_garden\\review_garden.png"
+        },
+        "elapsed_quality_garden_s": 373.42
+      },
+      "seconds": 373.4,
+      "metrics": {
+        "quality_rows_garden": 320.0
+      },
+      "code_sha256": "e59a85e927a2ac2bab3671a0606413effcacfd84c2a543c323b09fde8a0b7166",
+      "resume_sha256": "261e898ff5225b33056b0c0f9494ff7a0ad75020731b8dbb9c4786630c3798f9",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T16:26:39+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x236/bin/nosp_x236_onion_frame.exe",
+          "sha256": "5f0d671bc177795abcb5c671b5c6a9c3d506329fbb1de8816f367e0cac0c896b",
+          "stage": "quality_garden"
+        }
+      ]
+    },
+    "quality_stump": {
+      "outputs": {
+        "quality_slot_3": {
+          "scene": "stump",
+          "quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\06_quality_stump\\stump\\quality.csv",
+          "rows": 320,
+          "cells_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\06_quality_stump\\stump\\cells.json",
+          "cells_equal": true,
+          "replay_problems": [],
+          "replay_equal": true,
+          "twin_problems": [],
+          "pair_picture_problems": [],
+          "pairs_pictures_equal": true,
+          "screenshots": [
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\06_quality_stump\\stump\\screenshots\\stump_onion_worst_psnr_view7006_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\06_quality_stump\\stump\\screenshots\\stump_onion_worst_lost_region_view7000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\06_quality_stump\\stump\\screenshots\\stump_onion_median_view7021_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\06_quality_stump\\stump\\screenshots\\stump_onion_typical_band0_view7000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\06_quality_stump\\stump\\screenshots\\stump_onion_typical_band1_view7027_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\06_quality_stump\\stump\\screenshots\\stump_onion_typical_band2_view7017_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\06_quality_stump\\stump\\screenshots\\stump_miss_trees_worst_psnr_view7002_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\06_quality_stump\\stump\\screenshots\\stump_miss_trees_worst_lost_region_view7026_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\06_quality_stump\\stump\\screenshots\\stump_miss_trees_median_view7011_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\06_quality_stump\\stump\\screenshots\\stump_miss_trees_typical_band0_view7024_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\06_quality_stump\\stump\\screenshots\\stump_miss_trees_typical_band1_view7029_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\06_quality_stump\\stump\\screenshots\\stump_miss_trees_typical_band2_view7017_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\06_quality_stump\\stump\\screenshots\\stump_miss_net_worst_psnr_view7029_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\06_quality_stump\\stump\\screenshots\\stump_miss_net_worst_lost_region_view7000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\06_quality_stump\\stump\\screenshots\\stump_miss_net_median_view7025_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\06_quality_stump\\stump\\screenshots\\stump_miss_net_typical_band0_view7022_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\06_quality_stump\\stump\\screenshots\\stump_miss_net_typical_band1_view7027_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\06_quality_stump\\stump\\screenshots\\stump_miss_net_typical_band2_view7004_full_arm_difference.png"
+          ],
+          "screenshot_ids": {
+            "onion": {
+              "worst_psnr": 7006,
+              "worst_lost_region": 7000,
+              "median": 7021,
+              "typical_band0": 7000,
+              "typical_band1": 7027,
+              "typical_band2": 7017
+            },
+            "miss_trees": {
+              "worst_psnr": 7002,
+              "worst_lost_region": 7026,
+              "median": 7011,
+              "typical_band0": 7024,
+              "typical_band1": 7029,
+              "typical_band2": 7017
+            },
+            "miss_net": {
+              "worst_psnr": 7029,
+              "worst_lost_region": 7000,
+              "median": 7025,
+              "typical_band0": 7022,
+              "typical_band1": 7027,
+              "typical_band2": 7004
+            }
+          },
+          "review_sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\06_quality_stump\\review_stump.png"
+        },
+        "elapsed_quality_stump_s": 260.59
+      },
+      "seconds": 260.6,
+      "metrics": {
+        "quality_rows_stump": 320.0
+      },
+      "code_sha256": "e59a85e927a2ac2bab3671a0606413effcacfd84c2a543c323b09fde8a0b7166",
+      "resume_sha256": "261e898ff5225b33056b0c0f9494ff7a0ad75020731b8dbb9c4786630c3798f9",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T16:30:59+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x236/bin/nosp_x236_onion_frame.exe",
+          "sha256": "5f0d671bc177795abcb5c671b5c6a9c3d506329fbb1de8816f367e0cac0c896b",
+          "stage": "quality_stump"
+        }
+      ]
+    },
+    "time_bonsai": {
+      "outputs": {
+        "time_slot_0": {
+          "scene": "bonsai",
+          "timing_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\07_time_bonsai\\timing_bonsai.csv",
+          "overhead_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\07_time_bonsai\\overhead_bonsai.txt",
+          "frames": 1280,
+          "frames_expected": 1280,
+          "order_seed": 23605,
+          "power_before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "power_after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "timing_problems": [],
+          "route_problems": [],
+          "csv_columns_ok": true
+        },
+        "elapsed_time_bonsai_s": 623.03
+      },
+      "seconds": 623.0,
+      "metrics": {},
+      "code_sha256": "e59a85e927a2ac2bab3671a0606413effcacfd84c2a543c323b09fde8a0b7166",
+      "resume_sha256": "261e898ff5225b33056b0c0f9494ff7a0ad75020731b8dbb9c4786630c3798f9",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T16:41:23+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x236/bin/nosp_x236_onion_frame.exe",
+          "sha256": "5f0d671bc177795abcb5c671b5c6a9c3d506329fbb1de8816f367e0cac0c896b",
+          "stage": "time_bonsai"
+        }
+      ]
+    },
+    "time_truck": {
+      "outputs": {
+        "time_slot_1": {
+          "scene": "truck",
+          "timing_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\08_time_truck\\timing_truck.csv",
+          "overhead_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\08_time_truck\\overhead_truck.txt",
+          "frames": 1280,
+          "frames_expected": 1280,
+          "order_seed": 23606,
+          "power_before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "power_after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "timing_problems": [],
+          "route_problems": [],
+          "csv_columns_ok": true
+        },
+        "elapsed_time_truck_s": 597.18
+      },
+      "seconds": 597.2,
+      "metrics": {},
+      "code_sha256": "e59a85e927a2ac2bab3671a0606413effcacfd84c2a543c323b09fde8a0b7166",
+      "resume_sha256": "261e898ff5225b33056b0c0f9494ff7a0ad75020731b8dbb9c4786630c3798f9",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T16:51:20+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x236/bin/nosp_x236_onion_frame.exe",
+          "sha256": "5f0d671bc177795abcb5c671b5c6a9c3d506329fbb1de8816f367e0cac0c896b",
+          "stage": "time_truck"
+        }
+      ]
+    },
+    "time_garden": {
+      "outputs": {
+        "time_slot_2": {
+          "scene": "garden",
+          "timing_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\09_time_garden\\timing_garden.csv",
+          "overhead_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\09_time_garden\\overhead_garden.txt",
+          "frames": 1280,
+          "frames_expected": 1280,
+          "order_seed": 23607,
+          "power_before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "power_after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "timing_problems": [],
+          "route_problems": [],
+          "csv_columns_ok": true
+        },
+        "elapsed_time_garden_s": 1110.96
+      },
+      "seconds": 1111.0,
+      "metrics": {},
+      "code_sha256": "e59a85e927a2ac2bab3671a0606413effcacfd84c2a543c323b09fde8a0b7166",
+      "resume_sha256": "261e898ff5225b33056b0c0f9494ff7a0ad75020731b8dbb9c4786630c3798f9",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T17:09:51+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x236/bin/nosp_x236_onion_frame.exe",
+          "sha256": "5f0d671bc177795abcb5c671b5c6a9c3d506329fbb1de8816f367e0cac0c896b",
+          "stage": "time_garden"
+        }
+      ]
+    },
+    "time_stump": {
+      "outputs": {
+        "time_slot_3": {
+          "scene": "stump",
+          "timing_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\10_time_stump\\timing_stump.csv",
+          "overhead_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\10_time_stump\\overhead_stump.txt",
+          "frames": 1280,
+          "frames_expected": 1280,
+          "order_seed": 23608,
+          "power_before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "power_after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "timing_problems": [],
+          "route_problems": [],
+          "csv_columns_ok": true
+        },
+        "elapsed_time_stump_s": 769.79
+      },
+      "seconds": 769.8,
+      "metrics": {},
+      "code_sha256": "e59a85e927a2ac2bab3671a0606413effcacfd84c2a543c323b09fde8a0b7166",
+      "resume_sha256": "261e898ff5225b33056b0c0f9494ff7a0ad75020731b8dbb9c4786630c3798f9",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T17:22:40+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x236/bin/nosp_x236_onion_frame.exe",
+          "sha256": "5f0d671bc177795abcb5c671b5c6a9c3d506329fbb1de8816f367e0cac0c896b",
+          "stage": "time_stump"
+        }
+      ]
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 4,
+          "total": 4,
+          "report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\reports\\summary.md",
+          "detail": "every scene must satisfy validity_ok == 1: 4/4 pass; validity lines only; speed reported"
+        },
+        "summary_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\reports\\summary.json",
+        "summary_md": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\236_onion_models_in_frame\\full\\reports\\summary.md",
+        "elapsed_summary_s": 2.1
+      },
+      "seconds": 2.1,
+      "metrics": {
+        "median_ratio_miss_trees_bonsai": 0.9445500769873998,
+        "median_ratio_miss_trees_truck": 0.9829418879436332,
+        "median_ratio_miss_trees_garden": 0.9803026375045203,
+        "median_ratio_miss_trees_stump": 0.9502655312382835
+      },
+      "code_sha256": "e59a85e927a2ac2bab3671a0606413effcacfd84c2a543c323b09fde8a0b7166",
+      "resume_sha256": "261e898ff5225b33056b0c0f9494ff7a0ad75020731b8dbb9c4786630c3798f9",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T17:22:43+00:00",
+      "binaries": []
+    }
+  }
+}
