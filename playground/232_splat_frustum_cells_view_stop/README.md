@@ -4,7 +4,7 @@
 
 **Abstract:** Following idea 230's full run where per-view stop level passed 4/4 and exact cell frustum culling saved 2 % to 6 % with zero holes while the cached cell mask added ~0 % speed and caused the garden 27.18 dB hole, this variant pairs exact 3D cell frustum culling with the per-view stop-level zone cache and tree fall-back (reusing nosp_x230_splat_cells.exe read-only with verified all-1s cell masks) under decision 400 / 397's gate.
 
-**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
+**Current status:** **PASS** (4/4 units, full run 2026-11-30).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -24,7 +24,7 @@ Decided by `GateSpec`: **every** `scene`, minimum 4 unit(s).
 
 Baseline: the best constant stop level of each scene (arm const_best): the loosest ladder rung that keeps every calibration view at 30.5 dB or more, chosen on calib views before any timing; timed on the same views of the same scene in the same run.
 
-Note: PASS when arm frustum_level stays at or below 1.015 x const_best (median and 95 % upper end) on all four real scenes with every judged view at 30 dB or more (decision 400). Built and quick-run verified (wiring only); full run waits for owner OK.
+Note: PASS when arm frustum_level stays at or below 1.015 x const_best (median and 95 % upper end) on all four real scenes with every judged view at 30 dB or more (decision 400). FULL RUN 2026-11-30: PASS 4 of 4 (exit 0). Arm frustum_level beat const_best on all 4 scenes (6.30 %, 6.38 %, 4.14 %, 6.85 % faster; ratios 0.9315 to 0.9586, worst CI upper 0.9611) and held 96/96 >= 30 dB on every scene (worst 30.36 to 30.64 dB; 11.38 % to 19.10 % faster than winner 220). Reported level passed 4/4; frustum_level_model held 96/96 >= 30 dB on 4/4.
 
 - **Folder:** [`playground/232_splat_frustum_cells_view_stop/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -38,7 +38,22 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 Plan: `.ignore/implementation/plan_232_splat_frustum_cells_view_stop.md` (owner's picks, decision 400).
 Todo and queue id: `idea-232-splat-frustum-cells-view-stop`.
 
-Status: **BUILT, quick wiring run through on 2026-11-30 (wiring only), NOT RUN.** 12 unit tests pass; quick run exited 3 (`INCOMPLETE` by design) across all 19 stages with `all-1s ok`, `parity ok`, exact `frustum_level == level` PSNR parity, and `review_bonsai_trimmed.png` visually confirmed. No full run has been made yet.
+Status: **FULL RUN PASS 4 of 4 (exit 0) on 2026-11-30 (Turbo).** All 19 stages ran cleanly on the 512 x 512 one-thread CPU reference renderer (`NOSP_THERMAL_GUARD=1`), and all four full-run review sheets (`review_bonsai.png`, `review_truck.png`, `review_garden.png`, `review_stump.png`) were visually confirmed with zero holes and exact `frustum_level == level` PSNR parity. Graduation review waits until after Idea 231's full run finishes.
+
+## Full run (2026-11-30, Turbo)
+
+Source: `playground/_output/232_splat_frustum_cells_view_stop/full/reports/summary.md` (`verdict.json`, exit 0).
+
+| Scene | `const_best` | `frustum_level` ratio vs `const_best` (95 % CI) | Saving vs `const_best` | Saving vs winner 220 (`base_t03`) | `frustum_level` >= 30 dB (worst, median) | Cache hits | `level` verdict (saving) | `frustum_level_model` (saving, worst dB) | Memory (policy + cells + cache) |
+|---|---|---|---|---|---|---|---|---|---|
+| bonsai | 0.065 (rung 3) | 0.9370 (0.9321 to 0.9480) | 6.30 % | 13.77 % | 96/96 (30.64, 32.45 dB) | 81.25 % | PASS (4.91 %) | 6.63 %, 30.24 dB | 0.71 MB (162 entries, 1.30 KB) |
+| truck | 0.05 (rung 2) | 0.9362 (0.9224 to 0.9434) | 6.38 % | 11.38 % | 96/96 (30.36, 32.25 dB) | 87.50 % | PASS (3.33 %) | 6.51 %, 30.07 dB | 1.56 MB (142 entries, 1.14 KB) |
+| garden | 0.08 (rung 4) | 0.9586 (0.9523 to 0.9611) | 4.14 % | 14.91 % | 96/96 (30.45, 31.51 dB) | 84.38 % | PASS (-0.05 %) | 4.59 %, 30.60 dB | 1.51 MB (163 entries, 1.30 KB) |
+| stump | 0.10 (rung 5) | 0.9315 (0.8984 to 0.9383) | 6.85 % | 19.10 % | 96/96 (30.63, 33.32 dB) | 84.38 % | PASS (0.77 %) | 6.82 %, 30.47 dB | 1.66 MB (149 entries, 1.19 KB) |
+
+- Offline truth + policy time across the 4 scenes: 49.8 minutes (outside any frame).
+- Adaptivity: `frustum_level` used 3 distinct rungs on bonsai/truck (looser than `const_best` on 93/96 and 72/96 views) and 2 distinct rungs on garden/stump (looser on 3/96 and 34/96 views); all four scenes needed different constants (`0.065`, `0.05`, `0.08`, `0.10`).
+- Review sheets confirmed clean (all 4 scenes match the full picture with identical `level` and `frustum_level` renders and zero cell-mask holes).
 
 ## Why this variant exists
 

@@ -1,7 +1,7 @@
 # Splat line (ideas 230 and 231): findings, decisions and plans
 
 Written 2026-11-29 on the owner's request ("cache findings, decisions and plans as md files"). Kept current by the
-main session. Idea 230 has a recorded full-run verdict (2026-11-30); no full run of idea 231 exists yet.
+main session. Idea 230 (FAIL 3/4) and Idea 232 (PASS 4/4) have recorded full-run verdicts (2026-11-30); Idea 231's pre-run fixes are committed (`13f815396`) and its full run is launching now.
 
 ## 1. Findings
 
@@ -173,8 +173,8 @@ State of the work:
 | Idea | Built | Gate of 397 in the flow | Quick run with it | Full run |
 |---|---|---|---|---|
 | 230 | yes | yes (2026-11-29) | yes (2026-11-29) | FAIL 3/4 (exit 4, 2026-11-30) |
-| 231 | yes | yes (2026-11-29) | yes (2026-11-29) | waits for the owner's OK |
-| 232 | yes (2026-11-30) | yes (2026-11-29) | yes (2026-11-30) | waits for the owner's OK |
+| 231 | yes | yes (2026-11-29) | yes (2026-11-29; pre-run fixes `13f815396`) | launching now (2026-11-30) |
+| 232 | yes (2026-11-30) | yes (2026-11-29) | yes (2026-11-30) | **PASS 4/4 (exit 0, 2026-11-30)** |
 
 ## 8. Idea 230 full run (2026-11-30): FAIL 3 of 4 (exit 4)
 
@@ -191,3 +191,19 @@ Source: `playground/_output/230_splat_cells_view_stop/full/reports/summary.md` a
 - `garden` view 5008 had a 0.63 % lost region from a cache-mask hole (`cells` 28.10 dB, `both` 27.18 dB), whereas `both_model` (cache off) and `level` (no mask) kept >= 30 dB on all 96/96 views of all 4 scenes.
 - Memory (policy + cells + cache): bonsai 2.47 MB (171 entries), truck 2.42 MB (132), garden 2.24 MB (58), stump 1.45 MB (65).
 - Three pre-run fixes discovered on 230 that 231 also needs before any full run: (1) raise the view-candidate cap `3 * o.count` -> `20 * o.count` in `nosp_x231_splat_onion.cpp:1990`; (2) raise `policy_*` and `quality_*` stage timeouts in `splat_onion.json`; (3) exclude masked arms from `_floor_db` in `231/scripts/run_flow.py:236`.
+
+## 9. Idea 232 full run (2026-11-30): PASS 4 of 4 (exit 0)
+
+Source: `playground/_output/232_splat_frustum_cells_view_stop/full/reports/summary.md` and `verdict.json` (commit `13f815396`, Turbo, 512 x 512 one-thread CPU reference renderer, `NOSP_THERMAL_GUARD=1`). All validity checks passed; all 4 review sheets (`review_bonsai.png`, `review_truck.png`, `review_garden.png`, `review_stump.png`) visually confirmed clean with zero holes and exact `frustum_level == level` PSNR parity.
+
+| Scene | `const_best` | `frustum_level` ratio vs `const_best` (95 % CI) | Saving vs `const_best` | Saving vs winner 220 | `frustum_level` >= 30 dB (worst, median) | `level` verdict (saving) | `frustum_level_model` (saving, worst dB) |
+|---|---|---|---|---|---|---|---|
+| bonsai | 0.065 (rung 3) | 0.9370 (0.9321 to 0.9480) | 6.30 % | 13.77 % | 96/96 (30.64, 32.45 dB) | PASS (4.91 %) | 6.63 %, 30.24 dB |
+| truck | 0.05 (rung 2) | 0.9362 (0.9224 to 0.9434) | 6.38 % | 11.38 % | 96/96 (30.36, 32.25 dB) | PASS (3.33 %) | 6.51 %, 30.07 dB |
+| garden | 0.08 (rung 4) | 0.9586 (0.9523 to 0.9611) | 4.14 % | 14.91 % | 96/96 (30.45, 31.51 dB) | PASS (-0.05 %) | 4.59 %, 30.60 dB |
+| stump | 0.10 (rung 5) | 0.9315 (0.8984 to 0.9383) | 6.85 % | 19.10 % | 96/96 (30.63, 33.32 dB) | PASS (0.77 %) | 6.82 %, 30.47 dB |
+
+- Cache hits: bonsai 81.25 % (162 entries = 1.30 KB), truck 87.50 % (142 entries = 1.14 KB), garden 84.38 % (163 entries = 1.30 KB), stump 84.38 % (149 entries = 1.19 KB).
+- Memory (policy + cells + cache): bonsai 0.71 MB, truck 1.56 MB, garden 1.51 MB, stump 1.66 MB.
+- Adaptivity: 3 distinct rungs on bonsai/truck (looser than `const_best` on 93/96 and 72/96 views), 2 distinct rungs on garden/stump (looser on 3/96 and 34/96 views); all 4 scenes needed different constants (`0.065`, `0.05`, `0.08`, `0.10`).
+- Offline truth + policy time: 49.8 min. Graduation review waits until after Idea 231 finishes.
