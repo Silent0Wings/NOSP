@@ -591,6 +591,9 @@ bool OpacityStop220::Load(const OpacityStopLoadOptions& options, std::string& er
 
 void OpacityStop220::Unload() {
     loaded_ = false;
+    cellStart_ = nullptr;
+    cellKeep_ = nullptr;
+    cellCount_ = 0;
     cloud_ = SplatCloud{};
     robustRadius_ = 0.0f;
     nearDist_ = 0.0f;
@@ -609,6 +612,11 @@ void OpacityStop220::Unload() {
     sortScratch_ = {};
     slotScratch_ = {};
     tileRange_ = {};
+}
+
+nosp::math::Frustum OpacityStop220::ViewFrustum(const ::Camera3D& camera, int width, int height) const noexcept {
+    return nosp::render::MakeFrustumFromCamera(camera, static_cast<float>(width) / static_cast<float>(height), nearDist_,
+                                               farDist_);
 }
 
 bool OpacityStop220::RenderView(const ::Camera3D& camera, int width, int height, float stopLevel,
@@ -657,16 +665,30 @@ bool OpacityStop220::RenderView(const ::Camera3D& camera, int width, int height,
     const ::Vector3 camPos = camera.position;
     const ::Vector3 camFwd{ static_cast<float>(vb.f.x), static_cast<float>(vb.f.y), static_cast<float>(vb.f.z) };
     std::size_t nSurv = 0;
-    for (std::size_t i = 0; i < n; ++i) {
-        if (!fr.Intersects(nosp::render::SplatAabb(cloud_, i))) {
-            continue;
+    // The frustum and near tests of one splat range. Without a cell filter the range is every splat (the record's loop);
+    // with one, only the ranges of the kept cells are walked (features 231 and 232).
+    const auto testRange = [&](std::size_t first, std::size_t last) {
+        for (std::size_t i = first; i < last; ++i) {
+            if (!fr.Intersects(nosp::render::SplatAabb(cloud_, i))) {
+                continue;
+            }
+            const double z = DDot(DSub(ToDVec(cloud_.mean[i]), vb.pos), vb.f);
+            if (!(z >= static_cast<double>(nearDist_))) {
+                continue;
+            }
+            survivors_[nSurv] = static_cast<std::uint32_t>(i);
+            ++nSurv;
         }
-        const double z = DDot(DSub(ToDVec(cloud_.mean[i]), vb.pos), vb.f);
-        if (!(z >= static_cast<double>(nearDist_))) {
-            continue;
+    };
+    if (cellStart_ == nullptr) {
+        testRange(0, n);
+    } else {
+        for (std::uint32_t c = 0; c < cellCount_; ++c) {
+            if (((cellKeep_[c / 64] >> (c % 64)) & 1u) == 0u) {
+                continue;
+            }
+            testRange(std::min<std::size_t>(cellStart_[c], n), std::min<std::size_t>(cellStart_[c + 1], n));
         }
-        survivors_[nSurv] = static_cast<std::uint32_t>(i);
-        ++nSurv;
     }
     out.splatsAfterFrustum = static_cast<std::uint32_t>(nSurv);
     t[1] = NowNs();

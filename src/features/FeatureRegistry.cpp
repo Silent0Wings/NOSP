@@ -54,6 +54,8 @@ constexpr Entry kEntries[] = {
     { "223", &MakeShadowRays223, "Shadows" },
     { "175", &MakeCombined175, "Whole frame" },
     { "220", &MakeOpacityStop220, "Whole frame" },
+    { "232", &MakeSplatCells232, "Whole frame" },
+    { "231", &MakeSplatOnion231, "Whole frame" },
     { "164", &MakeTiledLights164, "Lights" },
     { "09", &MakeNodeWisePredictor09, "Ray tracing" },
     { "47", &MakeHybridSplit47, "Ray tracing" },
@@ -161,6 +163,15 @@ RecordedResult RecordedFor(std::string_view id) noexcept {
         return { "speed (CPU splat renderer, stop at 97 % opaque)",
                  "Recorded: 25.5 to 32.3 % faster than the full blend on four real scenes, every judged view at 35 dB or more; "
                  "one CPU thread (item 364)." };
+    // Batch 5 (2026-11-30): the splat line (items 400, 403; checks 236 and 237, item 404).
+    if (id == "232")
+        return { "speed (CPU splat renderer, cells and stop level per view)",
+                 "Recorded: 4.1 to 6.9 % faster than the best fixed stop level of each of four real scenes, 11.4 to 19.1 % faster "
+                 "than winner 220, every judged view at 30 dB or more; one CPU thread (item 403)." };
+    if (id == "231")
+        return { "speed (CPU splat renderer, one cache for cells and stop level)",
+                 "Recorded: 3.3, 2.0 and 2.4 % faster than the best fixed stop level on three real scenes, 0.3 % slower on the "
+                 "garden (inside the 1.5 % tolerance), every judged view at 30 dB or more; one CPU thread (item 403)." };
     if (id == "222")
         return { "file size at equal speed",
                  "Recorded: a 5448-byte sine network in place of winner 183's 1879140-byte atlas, faster or equal on 4 of 5 "

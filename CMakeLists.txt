@@ -3175,8 +3175,10 @@ if(NOSP_BUILD_TESTS)
     add_executable(nosp_check_183 ${_nosp_wf}/same_answers_183.cpp)
     add_executable(nosp_check_212 ${_nosp_wf}/same_answers_212.cpp)
     add_executable(nosp_check_205 ${_nosp_wf}/same_answers_205.cpp)
+    # Batch 5 (2026-11-30): same-answers check of the port of the splat winners 232 and 231 (one executable, two tests)
+    add_executable(nosp_check_232 ${_nosp_wf}/same_answers_232.cpp)
     foreach(_t nosp_check_168 nosp_check_174 nosp_check_14 nosp_check_157 nosp_check_175 nosp_check_169 nosp_check_171
-               nosp_check_180 nosp_check_183 nosp_check_212 nosp_check_205)
+               nosp_check_180 nosp_check_183 nosp_check_212 nosp_check_205 nosp_check_232)
         target_link_libraries(${_t} PRIVATE nosp_core)
     endforeach()
 
@@ -3216,6 +3218,14 @@ if(NOSP_BUILD_TESTS)
         WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
     add_test(NAME winners_205_growth_rule COMMAND nosp_check_205 .)
     set_tests_properties(winners_205_growth_rule PROPERTIES LABELS "winners" TIMEOUT 900
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+
+    # Batch 5 (2026-11-30): the splat winners, CPU only. Exit 77 = the full bonsai scene is not on disk (skipped).
+    add_test(NAME winners_232_splat_cells COMMAND nosp_check_232 232)
+    set_tests_properties(winners_232_splat_cells PROPERTIES LABELS "winners" TIMEOUT 600 SKIP_RETURN_CODE 77
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    add_test(NAME winners_231_splat_onion COMMAND nosp_check_232 231)
+    set_tests_properties(winners_231_splat_onion PROPERTIES LABELS "winners" TIMEOUT 600 SKIP_RETURN_CODE 77
         WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
 
     # (b) load-time checks run through nosp_app.exe. PASS = the check's success line; FAIL = its failure line.
