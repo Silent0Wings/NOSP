@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "gated": "const_best",
+  "written_by": "flow",
+  "evidence": "every timed arm on the same timed views in one run; ratio against the reference const_best (median over the timed views of each scene)",
+  "arms": [
+    {
+      "name": "full",
+      "ratio_vs_gated": {
+        "bonsai": 1.463483351622116,
+        "truck": 1.5426094776476305,
+        "garden": 1.5976008964103485,
+        "stump": 1.5805472409747432
+      },
+      "real_method": false,
+      "winner": null,
+      "note": "reference picture (full sort); time reported"
+    },
+    {
+      "name": "base_t03",
+      "ratio_vs_gated": {
+        "bonsai": 1.0873838757196306,
+        "truck": 1.056149143486688,
+        "garden": 1.124403813682406,
+        "stump": 1.1447857750110457
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "reported: winner 220's arm (stop 0.03)"
+    },
+    {
+      "name": "base_twin",
+      "ratio_vs_gated": {
+        "bonsai": 1.0865229756281067,
+        "truck": 1.0575217078862216,
+        "garden": 1.124893023421337,
+        "stump": 1.1461068817342444
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "control: the baseline again"
+    },
+    {
+      "name": "const_best",
+      "ratio_vs_gated": {
+        "bonsai": 1.0,
+        "truck": 1.0,
+        "garden": 1.0,
+        "stump": 1.0
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "reference of the ratios: winner 231's best constant stop level of the scene"
+    },
+    {
+      "name": "const_twin",
+      "ratio_vs_gated": {
+        "bonsai": 0.9980540344400513,
+        "truck": 1.0004974075115758,
+        "garden": 1.0038731833124592,
+        "stump": 0.999193557685953
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "control: the constant again"
+    },
+    {
+      "name": "onion",
+      "ratio_vs_gated": {
+        "bonsai": 0.9662180733852419,
+        "truck": 0.9803004943367224,
+        "garden": 1.0016418049890117,
+        "stump": 0.9785638755702912
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "winner 231's judged arm as it ran (warm, its own onion file)"
+    },
+    {
+      "name": "miss_trees",
+      "ratio_vs_gated": {
+        "bonsai": 0.9445500769873998,
+        "truck": 0.9829418879436332,
+        "garden": 0.9803026375045203,
+        "stump": 0.9502655312382835
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "the two tree models answer and store inside every timed frame (a miss on every frame)"
+    },
+    {
+      "name": "read_trees",
+      "ratio_vs_gated": {
+        "bonsai": 0.9455798865777145,
+        "truck": 0.982437175875484,
+        "garden": 0.9796016882293838,
+        "stump": 0.947507498112002
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "the next frame of the pair reads the entry miss_trees stored"
+    },
+    {
+      "name": "miss_net",
+      "ratio_vs_gated": {
+        "bonsai": 1.011510404616955,
+        "truck": 1.0279763905924237,
+        "garden": 1.0575220004143602,
+        "stump": 0.9588380846519862
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "the network answers and stores inside every timed frame (a miss on every frame)"
+    },
+    {
+      "name": "read_net",
+      "ratio_vs_gated": {
+        "bonsai": 1.0057782027222917,
+        "truck": 1.0201753136438718,
+        "garden": 1.0498016812532938,
+        "stump": 0.9574098016686062
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "the next frame of the pair reads the network's entry"
+    }
+  ]
+}

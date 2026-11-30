@@ -223,3 +223,36 @@ Source: `playground/_output/231_splat_single_onion_cache/full/reports/summary.md
 - Section 11 graduation (owner approved, 2026-11-30): **both Idea 232 and Idea 231 graduated to `winning_ideas/` (now frozen; `playground/230_splat_cells_view_stop/` is a hashed dependency of both winners)** with reported-arm notes:
   - **Idea 232 (`winning_ideas/232_splat_frustum_cells_view_stop/`):** `frustum_level_model` (`real_method: true`, cache off) edges `frustum_level` by `0.13 %` to `0.45 %` on 3/4 scenes (`0.9337`, `0.9349`, `0.9541`, `0.9318`) with slightly lower worst-view PSNR on 3/4 scenes (`30.07` to `30.60 dB`).
   - **Idea 231 (`winning_ideas/231_splat_single_onion_cache/`):** `both` (Idea 230's cache + exact frustum box test, `real_method: true`) beats `onion` on 4/4 scenes (`0.9349`, `0.9685`, `0.9803`, `0.9616`), `onion_cold`/`onion_net` edge `onion` on 3/4 scenes (`0.2 %` to `0.4 %`), `garden` (`1.0027`, `-0.27 %`) passed within the 1.5 % tolerance, `contrib_eps = 0`, and `calibration_clean = False` on all 4 scenes.
+
+## 11. Data-only comparison of the splat line (2026-11-30, decision 405): when it wins, when it loses
+
+Owner's direction: not about gates; collect the data, read it, compare, and say from the data alone when the splat ideas win and when they lose. The aim of the line is to give up a little quality for speed.
+
+Source: the per-view timing and quality files of the full runs of ideas 220, 230, 231, 232 and 236 (32 timed views and 96 judged views per scene and run, four scenes, one CPU thread, 512 x 512). Script and full output: `.ignore/implementation/splat_compare/splat_compare.py` and `splat_compare_2026-11-30.txt`. Speed below is the median over the timed views of the per-view time ratio against the best constant stop level of the scene (bonsai 0.065, truck 0.05, garden 0.08, stump 0.10).
+
+**Where the time is.** The blend is 80 to 92 % of every frame. Everything before it (view test, emit, sort) is 55 to 145 ms of 410 to 880 ms. So the stop level decides most of the speed, and skipping cells can only touch the smaller part.
+
+**What each step buys (same scenes, timed):**
+- full blend to stop 0.03 (winner 220): 26 to 32 % faster, 39 to 46 dB.
+- stop 0.03 to the best constant of the scene: 5 to 15 % more, 32 to 36 dB median.
+- skipping cells outside the view (at any level): 8 to 38 ms per frame saved before the blend, the view test falls by 51 to 75 %; that is 1.6 to 5.9 % of the frame.
+- a stop level per view on top of the best constant: +4.75 % (bonsai), +3.41 % (truck), -0.02 % (garden), +0.54 % (stump).
+
+**When it wins.**
+- Winner 232 (cells outside the view skipped + level per view) won on 128 of 128 timed views: +6.41 %, +6.67 %, +4.09 %, +6.97 %; its worst single view is still +0.88 %. Against winner 220's arm: +11.6 to +19.1 %.
+- It wins more when the view gets a looser level than the constant (one level looser: +7 to +14 %; same level: +2.5 to +6 %), on near views (stump: near band +12.75 %, far band +5.64 %), and when few splats are in view (truck, garden, stump: rank link 0.77 to 0.87 between splats walked and time).
+- On garden and stump nearly all of the win is the cells (blend change -0.06 and -1.2 ms; before the blend -35 and -38 ms). On bonsai most of it is the level (blend -22 ms, before the blend -8 ms). Truck is half and half.
+- Idea 236: the two tree models answering fresh in every frame (no cache) won 118 of 128 views: +5.53 %, +1.88 %, +1.92 %, +4.94 %, worst views 30.84 to 32.94 dB. Their inference is 0.10 to 0.26 ms per frame (0.02 to 0.06 % of the frame).
+
+**When it loses.**
+- A level per view alone is a coin toss on a uniform scene: garden 15 of 32 views won, stump 20 of 32. In the garden 73 % of the views share the same loosest safe level, so there is nothing per view to find.
+- Cells alone at stop 0.03 never beat the best constant (0 of 32 on every scene, -2.1 to -9.7 %); they only beat winner 220's arm (+1.6 to +5.9 %).
+- Winner 231's cache loses exactly on the views where its stored level is tighter than the best constant: truck level 0.04 against 0.05 (5 of 12 won), garden level 0.065 against 0.08 (8 of 27 won). There the blend is 12 to 28 ms slower and the cells give back only 9 to 19 ms. Garden: -0.32 %, 13 of 32 views won.
+- The cache itself buys no speed: in idea 236 the same answers read from the cache and computed fresh differ by 0.1 % or less (trees), and the cached arm of winner 231 is slower than the fresh tree answer on three scenes (bonsai 3.43 against 5.53 %, garden 0.01 against 1.92 %, stump 2.37 against 4.94 %; truck equal) because the cache keeps a safer level (worst views 32.4 to 34.6 dB where 30 is asked).
+- The small network as the fall-back loses on three scenes: -1.14 % (bonsai), -2.85 % (truck), -5.48 % (garden), +4.02 % (stump). Its inference is 1.0 to 2.0 ms per frame (0.2 to 0.5 %), so the cost is not the inference: it picks levels that are too safe (median 37.8 to 38.4 dB where 30 is asked).
+- Quality loss beyond the floor happened once: idea 230's cached cell mask left a hole on one garden view (27.18 dB). The exact view test of 232 and the wider entries of 231 do not show it.
+
+**The trade the owner asks about (quality for speed).** From the 432 truth views per scene of idea 232: at a 30 dB floor the loosest safe level is 0.08 to 0.10 (bonsai), 0.065 to 0.08 (truck), 0.08 (garden), 0.15 (stump). At a 28 dB floor nearly every view moves one level looser (garden: 99 % of views to 0.10; truck: 95 % to 0.08 or 0.10; stump: 41 % to 0.20). One level is about 3 to 4 % of the frame in the timed arms. So a 28 dB floor is worth roughly 3 to 4 % more speed and a 25 dB floor roughly 6 to 9 %: ESTIMATED from the timed levels, not timed.
+
+**Not verified.** One CPU thread and the reference renderer only; centre-looking orbit views only; four scenes; no GPU renderer; the 28 and 25 dB figures are estimates; idea 236 timed 32 views per scene.
+

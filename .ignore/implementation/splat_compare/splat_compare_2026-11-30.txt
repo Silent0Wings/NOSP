@@ -1,0 +1,617 @@
+# 1. Every timed arm, per scene: speed against the best constant, and the quality it keeps
+(speed: median over the 32 timed views of the per-view time ratio; "won" = views where the arm was faster;
+ quality: over the judged views of the same run, dB against the full sort)
+
+## Idea 230
+arm | scene | vs best constant | views won | vs 220 arm | vs full sort | median dB | worst dB | dB under best constant (median)
+base_t03 | bonsai | -11.79 % | 0/32 | +0.00 % | +25.72 % | 43.12 | 39.08 | +9.30
+base_twin | bonsai | -11.70 % | 0/32 | +0.10 % | +25.72 % | 43.12 | 39.08 | +9.30
+both | bonsai | +3.96 % | 31/32 | +13.59 % | +35.45 % | 32.42 | 30.10 | -2.05
+both_model | bonsai | +4.17 % | 29/32 | +13.98 % | +35.89 % | 32.17 | 30.72 | -2.09
+cells | bonsai | -9.68 % | 0/32 | +1.56 % | +26.70 % | 43.12 | 39.08 | +9.29
+const_twin | bonsai | -0.11 % | 8/32 | +10.40 % | +33.35 % | 33.86 | 30.03 | +0.00
+frustum_t03 | bonsai | -9.51 % | 0/32 | +1.79 % | +26.84 % | 43.12 | 39.08 | +9.30
+full | bonsai | -50.50 % | 0/32 | -34.63 % | +0.00 % | 200.00 | 200.00 | +166.14
+level | bonsai | +2.44 % | 21/32 | +11.88 % | +34.08 % | 32.42 | 30.10 | -2.05
+oracle_both | bonsai | +6.49 % | 32/32 | +16.26 % | +38.04 % | 31.66 | 30.26 | -2.09
+base_t03 | truck | -5.65 % | 0/32 | +0.00 % | +31.95 % | 38.84 | 36.90 | +4.79
+base_twin | truck | -5.62 % | 0/32 | +0.03 % | +31.86 % | 38.84 | 36.90 | +4.79
+both | truck | +2.20 % | 28/32 | +7.44 % | +36.60 % | 34.47 | 32.47 | +0.00
+both_model | truck | +2.03 % | 24/32 | +7.40 % | +36.40 % | 34.57 | 32.47 | +0.00
+cells | truck | -2.22 % | 0/32 | +2.89 % | +34.33 % | 38.84 | 36.90 | +4.79
+const_twin | truck | +0.02 % | 16/32 | +5.35 % | +35.70 % | 34.11 | 32.17 | +0.00
+frustum_t03 | truck | -2.34 % | 0/32 | +2.90 % | +34.10 % | 38.84 | 36.90 | +4.79
+full | truck | -55.16 % | 0/32 | -46.95 % | +0.00 % | 200.00 | 200.00 | +165.89
+level | truck | +2.74 % | 26/32 | +7.80 % | +36.39 % | 32.26 | 30.52 | -2.45
+oracle_both | truck | +9.42 % | 32/32 | +14.18 % | +41.75 % | 31.13 | 30.27 | -2.48
+base_t03 | garden | -9.32 % | 0/32 | +0.00 % | +29.58 % | 40.76 | 39.55 | +7.19
+base_twin | garden | -9.10 % | 0/32 | -0.05 % | +29.57 % | 40.76 | 39.55 | +7.19
+both | garden | +4.48 % | 32/32 | +12.68 % | +38.25 % | 33.45 | 27.18 | +0.00
+both_model | garden | +4.36 % | 32/32 | +12.49 % | +38.27 % | 33.45 | 32.62 | +0.00
+cells | garden | -4.62 % | 0/32 | +4.31 % | +32.32 % | 40.76 | 28.10 | +7.19
+const_twin | garden | +0.13 % | 19/32 | +8.39 % | +35.41 % | 33.58 | 32.62 | +0.00
+frustum_t03 | garden | -4.52 % | 0/32 | +4.13 % | +32.31 % | 40.76 | 39.55 | +7.19
+full | garden | -55.10 % | 0/32 | -42.00 % | +0.00 % | 200.00 | 200.00 | +166.42
+level | garden | +2.57 % | 32/32 | +10.85 % | +37.10 % | 31.53 | 30.74 | -1.93
+oracle_both | garden | +9.39 % | 32/32 | +17.22 % | +41.14 % | 31.42 | 30.34 | -1.93
+base_t03 | stump | -14.79 % | 0/32 | +0.00 % | +27.55 % | 46.21 | 44.19 | +11.62
+base_twin | stump | -14.92 % | 0/32 | +0.06 % | +27.59 % | 46.21 | 44.19 | +11.62
+both | stump | +6.88 % | 32/32 | +19.14 % | +40.89 % | 33.64 | 30.56 | +0.00
+both_model | stump | +6.76 % | 32/32 | +19.51 % | +41.52 % | 33.12 | 30.56 | +0.00
+cells | stump | -8.14 % | 0/32 | +5.66 % | +31.41 % | 46.21 | 44.19 | +11.62
+const_twin | stump | +0.15 % | 21/32 | +13.10 % | +36.99 % | 34.58 | 32.61 | +0.00
+frustum_t03 | stump | -7.97 % | 0/32 | +5.94 % | +31.48 % | 46.21 | 44.19 | +11.62
+full | stump | -58.79 % | 0/32 | -38.02 % | +0.00 % | 200.00 | 200.00 | +165.42
+level | stump | +0.25 % | 21/32 | +13.27 % | +37.34 % | 33.64 | 30.56 | +0.00
+oracle_both | stump | +13.69 % | 32/32 | +24.40 % | +45.02 % | 31.54 | 30.27 | -3.86
+
+## Idea 231
+arm | scene | vs best constant | views won | vs 220 arm | vs full sort | median dB | worst dB | dB under best constant (median)
+base_t03 | bonsai | -9.04 % | 0/32 | +0.00 % | +25.71 % | 43.54 | 39.47 | +7.32
+base_twin | bonsai | -8.93 % | 0/32 | +0.09 % | +25.63 % | 43.54 | 39.47 | +7.32
+both | bonsai | +6.56 % | 32/32 | +14.19 % | +36.17 % | 32.73 | 30.46 | -4.03
+const_twin | bonsai | -0.06 % | 14/32 | +8.14 % | +31.74 % | 36.11 | 32.33 | +0.00
+full | bonsai | -46.88 % | 0/32 | -34.61 % | +0.00 % | 200.00 | 200.00 | +163.89
+onion | bonsai | +3.31 % | 31/32 | +11.06 % | +34.04 % | 34.53 | 32.36 | -1.94
+onion_cold | bonsai | +3.53 % | 31/32 | +11.39 % | +34.21 % | 34.53 | 32.36 | -1.94
+onion_net | bonsai | +3.45 % | 30/32 | +11.32 % | +33.96 % | 34.53 | 32.36 | -1.94
+base_t03 | truck | -5.33 % | 0/32 | +0.00 % | +31.47 % | 38.81 | 37.04 | +4.78
+base_twin | truck | -5.34 % | 0/32 | +0.05 % | +31.66 % | 38.81 | 37.04 | +4.78
+both | truck | +3.50 % | 27/32 | +8.54 % | +37.49 % | 34.54 | 32.50 | +0.00
+const_twin | truck | -0.06 % | 14/32 | +5.27 % | +35.07 % | 34.03 | 32.32 | +0.00
+full | truck | -54.67 % | 0/32 | -45.92 % | +0.00 % | 200.00 | 200.00 | +165.97
+onion | truck | +1.87 % | 25/32 | +7.19 % | +36.27 % | 34.78 | 32.94 | +0.00
+onion_cold | truck | +1.46 % | 27/32 | +7.13 % | +36.35 % | 34.78 | 32.94 | +0.00
+onion_net | truck | -2.06 % | 8/32 | +3.07 % | +34.72 % | 38.11 | 33.76 | +4.76
+base_t03 | garden | -12.36 % | 0/32 | +0.00 % | +29.72 % | 40.71 | 39.29 | +9.12
+base_twin | garden | -12.61 % | 0/32 | -0.14 % | +29.37 % | 40.71 | 39.29 | +9.12
+both | garden | +1.77 % | 30/32 | +13.01 % | +38.46 % | 33.51 | 32.29 | +1.92
+const_twin | garden | -0.21 % | 11/32 | +10.82 % | +37.18 % | 31.66 | 30.47 | +0.00
+full | garden | -59.20 % | 0/32 | -42.29 % | +0.00 % | 200.00 | 200.00 | +168.34
+onion | garden | -0.32 % | 13/32 | +10.92 % | +37.54 % | 33.33 | 32.29 | +1.92
+onion_cold | garden | -0.09 % | 15/32 | +11.27 % | +37.67 % | 33.33 | 32.29 | +1.92
+onion_net | garden | -0.08 % | 15/32 | +11.34 % | +37.57 % | 33.33 | 32.29 | +1.92
+base_t03 | stump | -14.50 % | 0/32 | +0.00 % | +27.25 % | 46.07 | 44.04 | +11.65
+base_twin | stump | -14.55 % | 0/32 | +0.03 % | +27.18 % | 46.07 | 44.04 | +11.65
+both | stump | +3.83 % | 32/32 | +16.42 % | +38.71 % | 35.84 | 34.49 | +2.13
+const_twin | stump | -0.13 % | 13/32 | +12.77 % | +36.62 % | 34.29 | 32.46 | +0.00
+full | stump | -58.16 % | 0/32 | -37.47 % | +0.00 % | 200.00 | 200.00 | +165.71
+onion | stump | +2.35 % | 32/32 | +15.56 % | +38.01 % | 35.86 | 34.49 | +2.13
+onion_cold | stump | +2.21 % | 32/32 | +15.13 % | +37.87 % | 35.86 | 34.49 | +2.13
+onion_net | stump | +2.28 % | 32/32 | +15.43 % | +38.25 % | 35.86 | 34.49 | +2.13
+
+## Idea 232
+arm | scene | vs best constant | views won | vs 220 arm | vs full sort | median dB | worst dB | dB under best constant (median)
+base_t03 | bonsai | -8.87 % | 0/32 | +0.00 % | +25.55 % | 43.47 | 39.80 | +7.35
+base_twin | bonsai | -8.78 % | 0/32 | +0.08 % | +25.63 % | 43.47 | 39.80 | +7.35
+const_twin | bonsai | +0.14 % | 18/32 | +8.33 % | +31.50 % | 36.00 | 32.55 | +0.00
+frustum_level | bonsai | +6.41 % | 32/32 | +14.05 % | +35.49 % | 32.45 | 30.64 | -4.03
+frustum_level_model | bonsai | +6.83 % | 32/32 | +14.09 % | +35.83 % | 32.37 | 30.24 | -4.03
+frustum_t03 | bonsai | -6.87 % | 0/32 | +1.60 % | +26.66 % | 43.47 | 39.80 | +7.35
+full | bonsai | -45.90 % | 0/32 | -34.32 % | +0.00 % | 200.00 | 200.00 | +164.00
+level | bonsai | +4.75 % | 32/32 | +12.07 % | +34.62 % | 32.45 | 30.64 | -4.03
+oracle_frustum_level | bonsai | +5.51 % | 32/32 | +13.13 % | +34.95 % | 32.01 | 30.25 | -4.05
+base_t03 | truck | -5.52 % | 0/32 | +0.00 % | +32.35 % | 38.98 | 36.82 | +4.77
+base_twin | truck | -5.80 % | 0/32 | -0.14 % | +32.03 % | 38.98 | 36.82 | +4.77
+const_twin | truck | +0.08 % | 17/32 | +5.44 % | +35.88 % | 34.21 | 32.10 | +0.00
+frustum_level | truck | +6.67 % | 32/32 | +11.60 % | +39.96 % | 32.25 | 30.36 | -2.47
+frustum_level_model | truck | +6.73 % | 32/32 | +11.60 % | +39.60 % | 31.97 | 30.07 | -2.48
+frustum_t03 | truck | -2.09 % | 0/32 | +3.02 % | +34.04 % | 38.98 | 36.82 | +4.77
+full | truck | -56.36 % | 0/32 | -47.82 % | +0.00 % | 200.00 | 200.00 | +165.79
+level | truck | +3.41 % | 27/32 | +7.90 % | +37.88 % | 32.25 | 30.36 | -2.47
+oracle_frustum_level | truck | +3.58 % | 32/32 | +8.69 % | +38.26 % | 31.02 | 30.30 | -2.48
+base_t03 | garden | -12.02 % | 0/32 | +0.00 % | +29.87 % | 40.70 | 39.30 | +9.12
+base_twin | garden | -12.07 % | 0/32 | +0.11 % | +29.95 % | 40.70 | 39.30 | +9.12
+const_twin | garden | -0.09 % | 12/32 | +10.59 % | +37.55 % | 31.59 | 30.45 | +0.00
+frustum_level | garden | +4.09 % | 32/32 | +14.76 % | +40.38 % | 31.51 | 30.45 | +0.00
+frustum_level_model | garden | +4.52 % | 32/32 | +15.06 % | +40.48 % | 31.51 | 30.60 | +0.00
+frustum_t03 | garden | -7.34 % | 0/32 | +4.18 % | +32.92 % | 40.70 | 39.30 | +9.12
+full | garden | -60.10 % | 0/32 | -42.58 % | +0.00 % | 200.00 | 200.00 | +168.41
+level | garden | -0.02 % | 15/32 | +10.95 % | +37.82 % | 31.51 | 30.45 | +0.00
+oracle_frustum_level | garden | +0.52 % | 28/32 | +11.22 % | +38.16 % | 31.25 | 30.29 | +0.00
+base_t03 | stump | -14.91 % | 0/32 | +0.00 % | +27.13 % | 46.12 | 43.52 | +11.63
+base_twin | stump | -14.85 % | 0/32 | +0.02 % | +27.05 % | 46.12 | 43.52 | +11.63
+const_twin | stump | -0.06 % | 15/32 | +12.81 % | +36.61 % | 34.41 | 32.03 | +0.00
+frustum_level | stump | +6.97 % | 32/32 | +19.13 % | +41.47 % | 33.32 | 30.63 | +0.00
+frustum_level_model | stump | +6.63 % | 32/32 | +19.30 % | +41.45 % | 33.30 | 30.47 | +0.00
+frustum_t03 | stump | -7.92 % | 0/32 | +5.68 % | +31.78 % | 46.12 | 43.52 | +11.63
+full | stump | -57.40 % | 0/32 | -37.23 % | +0.00 % | 200.00 | 200.00 | +165.59
+level | stump | +0.54 % | 20/32 | +13.47 % | +37.60 % | 33.32 | 30.63 | +0.00
+oracle_frustum_level | stump | +5.36 % | 29/32 | +16.77 % | +38.84 % | 31.76 | 30.32 | -3.85
+
+## Idea 236
+arm | scene | vs best constant | views won | vs 220 arm | vs full sort | median dB | worst dB | dB under best constant (median)
+base_t03 | bonsai | -8.79 % | 0/32 | +0.00 % | +25.84 % | 43.66 | 39.67 | +7.32
+base_twin | bonsai | -8.70 % | 0/32 | -0.15 % | +25.98 % | 43.66 | 39.67 | +7.32
+const_twin | bonsai | +0.04 % | 17/32 | +8.05 % | +32.15 % | 36.20 | 32.36 | +0.00
+full | bonsai | -46.27 % | 0/32 | -34.85 % | +0.00 % | 200.00 | 200.00 | +163.80
+miss_net | bonsai | -1.14 % | 12/32 | +6.69 % | +31.28 % | 38.43 | 32.33 | +2.45
+miss_trees | bonsai | +5.53 % | 32/32 | +13.13 % | +35.37 % | 32.85 | 31.26 | -4.04
+onion | bonsai | +3.43 % | 31/32 | +10.87 % | +33.99 % | 34.38 | 32.36 | -1.95
+read_net | bonsai | -1.25 % | 14/32 | +6.98 % | +31.82 % | 38.43 | 32.33 | +2.45
+read_trees | bonsai | +5.77 % | 32/32 | +12.96 % | +35.63 % | 32.85 | 31.26 | -4.04
+base_t03 | truck | -5.45 % | 0/32 | +0.00 % | +31.72 % | 38.61 | 37.08 | +4.78
+base_twin | truck | -5.74 % | 0/32 | -0.30 % | +31.66 % | 38.61 | 37.08 | +4.78
+const_twin | truck | -0.06 % | 14/32 | +5.33 % | +35.19 % | 33.84 | 32.32 | +0.00
+full | truck | -54.49 % | 0/32 | -46.47 % | +0.00 % | 200.00 | 200.00 | +166.16
+miss_net | truck | -2.85 % | 6/32 | +2.58 % | +34.16 % | 37.81 | 33.76 | +4.76
+miss_trees | truck | +1.88 % | 24/32 | +7.29 % | +36.23 % | 34.76 | 32.94 | +0.00
+onion | truck | +2.13 % | 24/32 | +7.23 % | +36.14 % | 34.76 | 32.94 | +0.00
+read_net | truck | -2.01 % | 7/32 | +3.12 % | +34.65 % | 37.81 | 33.76 | +4.76
+read_trees | truck | +1.97 % | 24/32 | +7.18 % | +36.14 % | 34.76 | 32.94 | +0.00
+base_t03 | garden | -12.51 % | 0/32 | +0.00 % | +29.61 % | 40.65 | 40.01 | +9.13
+base_twin | garden | -12.31 % | 0/32 | +0.19 % | +29.71 % | 40.65 | 40.01 | +9.13
+const_twin | garden | -0.17 % | 12/32 | +11.06 % | +36.79 % | 31.61 | 30.83 | +0.00
+full | garden | -59.12 % | 0/32 | -42.06 % | +0.00 % | 200.00 | 200.00 | +168.39
+miss_net | garden | -5.48 % | 4/32 | +6.26 % | +34.94 % | 37.97 | 32.87 | +6.18
+miss_trees | garden | +1.92 % | 30/32 | +13.16 % | +38.27 % | 31.61 | 30.84 | +0.00
+onion | garden | +0.01 % | 16/32 | +11.39 % | +37.68 % | 33.30 | 32.39 | +1.92
+read_net | garden | -5.31 % | 7/32 | +6.53 % | +35.17 % | 37.97 | 32.87 | +6.18
+read_trees | garden | +2.06 % | 31/32 | +13.18 % | +38.27 % | 31.61 | 30.84 | +0.00
+base_t03 | stump | -14.52 % | 0/32 | +0.00 % | +27.33 % | 45.92 | 44.04 | +11.66
+base_twin | stump | -14.51 % | 0/32 | +0.16 % | +27.70 % | 45.92 | 44.04 | +11.66
+const_twin | stump | +0.05 % | 18/32 | +12.82 % | +36.92 % | 34.37 | 32.46 | +0.00
+full | stump | -58.72 % | 0/32 | -37.61 % | +0.00 % | 200.00 | 200.00 | +165.63
+miss_net | stump | +4.02 % | 28/32 | +15.91 % | +38.68 % | 35.76 | 33.78 | +0.00
+miss_trees | stump | +4.94 % | 32/32 | +17.19 % | +39.76 % | 33.77 | 31.02 | +0.00
+onion | stump | +2.37 % | 32/32 | +15.18 % | +38.21 % | 35.98 | 34.61 | +2.13
+read_net | stump | +4.29 % | 29/32 | +16.06 % | +38.80 % | 35.76 | 33.78 | +0.00
+read_trees | stump | +4.97 % | 32/32 | +17.30 % | +39.66 % | 33.77 | 31.02 | +0.00
+
+# 2. Lead arm of each idea, view by view: where it wins and where it loses
+
+## Idea 230, arm both against the best constant of the scene
+
+### bonsai: median +3.96 %, best view +5.67 %, worst view -0.31 %, won 31 of 32
+  by distance band: 0: +4.15 % (won 11/11); 1: +4.29 % (won 10/11); 2: +2.90 % (won 10/10)
+  by stop level picked (rung): 3: +0.15 % (won 2/3); 4: +2.20 % (won 10/10); 5: +4.53 % (won 19/19)
+  by cache: hit=0: +2.29 % (won 8/9); hit=1: +4.40 % (won 23/23)
+  by camera height: high: +4.17 % (won 16/16); low: +3.47 % (won 15/16)
+  by splats walked: fewer: +2.43 % (won 15/16); more: +4.34 % (won 16/16)
+  splats walked: median share of all splats 45.8 %
+  rank link with the time ratio (-1 to 1; negative = more of it makes the arm faster): rung -0.72, walk share -0.47, height -0.21, frame cost -0.40, dB given up -0.11
+  time moved, median ms per frame: blend -11.413, everything before the blend -8.536
+  quality: arm median 33.12 dB against best constant 33.97 dB on the timed views
+  LOST view 5018: -0.31 %, band 1, height 28 deg, rung 3, hit 0, walked 30 %, blend +11.06 ms, before blend -9.71 ms
+
+### truck: median +2.20 %, best view +8.34 %, worst view -1.02 %, won 28 of 32
+  by distance band: 0: +3.12 % (won 9/11); 1: +0.95 % (won 9/11); 2: +2.20 % (won 10/10)
+  by stop level picked (rung): 1: +0.46 % (won 10/14); 2: +3.60 % (won 14/14); 3: +6.54 % (won 4/4)
+  by cache: hit=0: +4.22 % (won 5/5); hit=1: +2.01 % (won 23/27)
+  by camera height: high: +1.76 % (won 14/16); low: +3.35 % (won 14/16)
+  by splats walked: fewer: +3.78 % (won 16/16); more: +0.49 % (won 12/16)
+  splats walked: median share of all splats 27.2 %
+  rank link with the time ratio (-1 to 1; negative = more of it makes the arm faster): rung -0.79, walk share +0.72, height -0.09, frame cost +0.71, dB given up +0.29
+  time moved, median ms per frame: blend +2.079, everything before the blend -13.931
+  quality: arm median 34.54 dB against best constant 33.33 dB on the timed views
+  LOST view 5024: -1.02 %, band 1, height 14 deg, rung 1, hit 1, walked 38 %, blend +18.51 ms, before blend -12.13 ms
+  LOST view 5026: -0.42 %, band 0, height 13 deg, rung 1, hit 1, walked 35 %, blend +14.14 ms, before blend -12.34 ms
+  LOST view 5020: -0.31 %, band 0, height 22 deg, rung 1, hit 1, walked 29 %, blend +15.76 ms, before blend -13.93 ms
+  LOST view 5011: -0.12 %, band 1, height 22 deg, rung 1, hit 1, walked 36 %, blend +12.97 ms, before blend -12.63 ms
+
+### garden: median +4.48 %, best view +7.77 %, worst view +2.51 %, won 32 of 32
+  by distance band: 0: +5.76 % (won 11/11); 1: +4.46 % (won 11/11); 2: +3.58 % (won 10/10)
+  by stop level picked (rung): 3: +4.46 % (won 31/31); 4: +7.77 % (won 1/1)
+  by cache: hit=0: +4.46 % (won 23/23); hit=1: +4.83 % (won 9/9)
+  by camera height: high: +4.25 % (won 16/16); low: +4.54 % (won 16/16)
+  by splats walked: fewer: +5.65 % (won 16/16); more: +3.62 % (won 16/16)
+  splats walked: median share of all splats 27.9 %
+  rank link with the time ratio (-1 to 1; negative = more of it makes the arm faster): rung +0.05, walk share +0.87, height +0.07, frame cost +0.87, dB given up +0.14
+  time moved, median ms per frame: blend -0.101, everything before the blend -36.540
+  quality: arm median 33.57 dB against best constant 33.57 dB on the timed views
+
+### stump: median +6.88 %, best view +15.90 %, worst view +2.11 %, won 32 of 32
+  by distance band: 0: +8.56 % (won 11/11); 1: +5.94 % (won 11/11); 2: +5.73 % (won 10/10)
+  by stop level picked (rung): 4: +2.84 % (won 4/4); 5: +6.43 % (won 19/19); 6: +13.40 % (won 9/9)
+  by cache: hit=0: +7.45 % (won 22/22); hit=1: +6.22 % (won 10/10)
+  by camera height: high: +7.07 % (won 16/16); low: +6.84 % (won 16/16)
+  by splats walked: fewer: +10.78 % (won 16/16); more: +5.56 % (won 16/16)
+  splats walked: median share of all splats 20.8 %
+  rank link with the time ratio (-1 to 1; negative = more of it makes the arm faster): rung -0.76, walk share +0.90, height +0.08, frame cost +0.89, dB given up +0.63
+  time moved, median ms per frame: blend -1.238, everything before the blend -38.433
+  quality: arm median 34.17 dB against best constant 34.39 dB on the timed views
+
+## Idea 231, arm onion against the best constant of the scene
+
+### bonsai: median +3.31 %, best view +6.89 %, worst view -0.72 %, won 31 of 32
+  by distance band: 0: +3.53 % (won 10/11); 1: +3.27 % (won 11/11); 2: +2.90 % (won 10/10)
+  by stop level picked (rung): 2: -0.72 % (won 0/1); 3: +1.45 % (won 6/6); 4: +3.39 % (won 22/22); 5: +6.28 % (won 3/3)
+  by cache: hit=1 route=0: +3.17 % (won 16/16); hit=1 route=1: +3.34 % (won 15/16)
+  by camera height: high: +3.32 % (won 16/16); low: +3.31 % (won 15/16)
+  by splats walked: fewer: +3.37 % (won 16/17); more: +3.27 % (won 15/15)
+  splats walked: median share of all splats 71.9 %
+  rank link with the time ratio (-1 to 1; negative = more of it makes the arm faster): rung -0.71, walk share -0.05, height -0.29, frame cost -0.19, dB given up -0.25
+  time moved, median ms per frame: blend -10.732, everything before the blend -4.566
+  quality: arm median 34.38 dB against best constant 36.20 dB on the timed views
+  LOST view 7020: -0.72 %, band 0, height 32 deg, rung 2, hit 1, walked 42 %, blend +10.53 ms, before blend -7.56 ms
+
+### truck: median +1.87 %, best view +6.53 %, worst view -1.60 %, won 25 of 32
+  by distance band: 0: +1.92 % (won 9/11); 1: +1.32 % (won 8/11); 2: +1.67 % (won 8/10)
+  by stop level picked (rung): 1: -0.12 % (won 5/12); 2: +2.36 % (won 17/17); 3: +6.11 % (won 3/3)
+  by cache: hit=1 route=3: +1.87 % (won 25/32)
+  by camera height: high: +1.91 % (won 12/16); low: +1.87 % (won 13/16)
+  by splats walked: fewer: +2.05 % (won 13/16); more: +1.57 % (won 12/16)
+  splats walked: median share of all splats 49.9 %
+  rank link with the time ratio (-1 to 1; negative = more of it makes the arm faster): rung -0.83, walk share +0.29, height -0.14, frame cost +0.72, dB given up +0.40
+  time moved, median ms per frame: blend +2.657, everything before the blend -10.248
+  quality: arm median 34.76 dB against best constant 33.84 dB on the timed views
+  LOST view 7027: -1.60 %, band 1, height 22 deg, rung 1, hit 1, walked 52 %, blend +18.57 ms, before blend -9.06 ms
+  LOST view 7016: -0.98 %, band 2, height 20 deg, rung 1, hit 1, walked 60 %, blend +13.62 ms, before blend -8.50 ms
+  LOST view 7013: -0.91 %, band 1, height 12 deg, rung 1, hit 1, walked 51 %, blend +14.19 ms, before blend -9.71 ms
+  LOST view 7020: -0.84 %, band 1, height 23 deg, rung 1, hit 1, walked 52 %, blend +15.51 ms, before blend -9.74 ms
+  LOST view 7028: -0.24 %, band 2, height 19 deg, rung 1, hit 1, walked 50 %, blend +11.57 ms, before blend -10.52 ms
+  LOST view 7021: -0.12 %, band 0, height 16 deg, rung 1, hit 1, walked 47 %, blend +11.71 ms, before blend -11.04 ms
+
+### garden: median -0.32 %, best view +4.45 %, worst view -1.99 %, won 13 of 32
+  by distance band: 0: +0.96 % (won 7/11); 1: -0.48 % (won 3/11); 2: -0.33 % (won 3/10)
+  by stop level picked (rung): 3: -0.40 % (won 8/27); 4: +2.39 % (won 5/5)
+  by cache: hit=1 route=0: -0.40 % (won 5/17); hit=1 route=1: +0.05 % (won 8/15)
+  by camera height: high: -0.39 % (won 5/16); low: -0.10 % (won 8/16)
+  by splats walked: fewer: +0.55 % (won 9/16); more: -0.46 % (won 4/16)
+  splats walked: median share of all splats 64.0 %
+  rank link with the time ratio (-1 to 1; negative = more of it makes the arm faster): rung -0.41, walk share +0.56, height +0.05, frame cost +0.41, dB given up +0.21
+  time moved, median ms per frame: blend +20.594, everything before the blend -18.363
+  quality: arm median 33.30 dB against best constant 31.61 dB on the timed views
+  LOST view 7030: -1.99 %, band 2, height 43 deg, rung 3, hit 1, walked 80 %, blend +26.66 ms, before blend -10.95 ms
+  LOST view 7007: -1.87 %, band 1, height 38 deg, rung 3, hit 1, walked 80 %, blend +28.01 ms, before blend -12.35 ms
+  LOST view 7031: -1.41 %, band 1, height 32 deg, rung 3, hit 1, walked 80 %, blend +24.38 ms, before blend -11.77 ms
+  LOST view 7028: -1.35 %, band 0, height 28 deg, rung 3, hit 1, walked 80 %, blend +23.98 ms, before blend -11.60 ms
+  LOST view 7019: -0.86 %, band 2, height 33 deg, rung 3, hit 1, walked 66 %, blend +25.02 ms, before blend -17.72 ms
+  LOST view 7003: -0.85 %, band 1, height 32 deg, rung 3, hit 1, walked 63 %, blend +25.42 ms, before blend -19.46 ms
+
+### stump: median +2.35 %, best view +8.10 %, worst view +0.72 %, won 32 of 32
+  by distance band: 0: +6.27 % (won 11/11); 1: +2.20 % (won 11/11); 2: +1.91 % (won 10/10)
+  by stop level picked (rung): 4: +2.10 % (won 21/21); 5: +7.09 % (won 11/11)
+  by cache: hit=1 route=1: +2.35 % (won 32/32)
+  by camera height: high: +2.32 % (won 16/16); low: +2.70 % (won 16/16)
+  by splats walked: fewer: +5.86 % (won 16/16); more: +1.91 % (won 16/16)
+  splats walked: median share of all splats 37.3 %
+  rank link with the time ratio (-1 to 1; negative = more of it makes the arm faster): rung -0.68, walk share +0.72, height -0.18, frame cost +0.91, dB given up +0.04
+  time moved, median ms per frame: blend +15.270, everything before the blend -29.892
+  quality: arm median 35.98 dB against best constant 34.37 dB on the timed views
+
+## Idea 232, arm frustum_level against the best constant of the scene
+
+### bonsai: median +6.41 %, best view +7.64 %, worst view +3.18 %, won 32 of 32
+  by distance band: 0: +6.70 % (won 11/11); 1: +6.43 % (won 11/11); 2: +4.28 % (won 10/10)
+  by stop level picked (rung): 3: +3.73 % (won 1/1); 4: +4.15 % (won 13/13); 5: +6.98 % (won 18/18)
+  by cache: hit=0: +6.25 % (won 6/6); hit=1: +6.41 % (won 26/26)
+  by camera height: high: +5.87 % (won 16/16); low: +6.56 % (won 16/16)
+  by splats walked: fewer: +4.38 % (won 16/16); more: +6.98 % (won 16/16)
+  splats walked: median share of all splats 45.0 %
+  rank link with the time ratio (-1 to 1; negative = more of it makes the arm faster): rung -0.69, walk share -0.64, height +0.22, frame cost -0.58, dB given up +0.11
+  time moved, median ms per frame: blend -21.962, everything before the blend -7.711
+  quality: arm median 32.36 dB against best constant 35.65 dB on the timed views
+
+### truck: median +6.67 %, best view +10.52 %, worst view +1.29 %, won 32 of 32
+  by distance band: 0: +6.47 % (won 11/11); 1: +7.80 % (won 11/11); 2: +6.44 % (won 10/10)
+  by stop level picked (rung): 2: +2.51 % (won 8/8); 3: +6.55 % (won 15/15); 4: +9.97 % (won 9/9)
+  by cache: hit=0: +9.97 % (won 4/4); hit=1: +6.51 % (won 28/28)
+  by camera height: high: +7.92 % (won 16/16); low: +5.27 % (won 16/16)
+  by splats walked: fewer: +8.31 % (won 16/16); more: +5.09 % (won 16/16)
+  splats walked: median share of all splats 24.5 %
+  rank link with the time ratio (-1 to 1; negative = more of it makes the arm faster): rung -0.86, walk share +0.77, height -0.44, frame cost +0.82, dB given up +0.14
+  time moved, median ms per frame: blend -14.557, everything before the blend -14.289
+  quality: arm median 31.97 dB against best constant 33.86 dB on the timed views
+
+### garden: median +4.09 %, best view +9.40 %, worst view +0.88 %, won 32 of 32
+  by distance band: 0: +6.27 % (won 11/11); 1: +4.12 % (won 11/11); 2: +3.09 % (won 10/10)
+  by stop level picked (rung): 4: +4.06 % (won 31/31); 5: +9.40 % (won 1/1)
+  by cache: hit=0: +5.25 % (won 5/5); hit=1: +4.06 % (won 27/27)
+  by camera height: high: +4.09 % (won 16/16); low: +4.37 % (won 16/16)
+  by splats walked: fewer: +5.94 % (won 16/16); more: +3.43 % (won 16/16)
+  splats walked: median share of all splats 30.4 %
+  rank link with the time ratio (-1 to 1; negative = more of it makes the arm faster): rung +0.08, walk share +0.87, height -0.02, frame cost +0.85, dB given up -0.09
+  time moved, median ms per frame: blend -0.056, everything before the blend -35.143
+  quality: arm median 31.49 dB against best constant 31.57 dB on the timed views
+
+### stump: median +6.97 %, best view +17.14 %, worst view +3.79 %, won 32 of 32
+  by distance band: 0: +12.75 % (won 11/11); 1: +6.98 % (won 11/11); 2: +5.64 % (won 10/10)
+  by stop level picked (rung): 5: +6.26 % (won 21/21); 6: +14.23 % (won 11/11)
+  by cache: hit=0: +13.28 % (won 5/5); hit=1: +6.43 % (won 27/27)
+  by camera height: high: +6.97 % (won 16/16); low: +7.01 % (won 16/16)
+  by splats walked: fewer: +10.64 % (won 16/16); more: +5.97 % (won 16/16)
+  splats walked: median share of all splats 21.0 %
+  rank link with the time ratio (-1 to 1; negative = more of it makes the arm faster): rung -0.57, walk share +0.83, height -0.14, frame cost +0.91, dB given up +0.54
+  time moved, median ms per frame: blend -1.202, everything before the blend -38.222
+  quality: arm median 33.72 dB against best constant 34.35 dB on the timed views
+
+## Idea 236, arm miss_trees against the best constant of the scene
+
+### bonsai: median +5.53 %, best view +7.17 %, worst view +1.46 %, won 32 of 32
+  by distance band: 0: +6.29 % (won 11/11); 1: +4.00 % (won 11/11); 2: +5.03 % (won 10/10)
+  by stop level picked (rung): 3: +1.71 % (won 4/4); 4: +3.85 % (won 8/8); 5: +6.30 % (won 20/20)
+  by cache: hit=0 route=4: +5.53 % (won 32/32)
+  by camera height: high: +6.01 % (won 16/16); low: +4.09 % (won 16/16)
+  by splats walked: fewer: +4.52 % (won 16/16); more: +6.01 % (won 16/16)
+  splats walked: median share of all splats 69.5 %
+  rank link with the time ratio (-1 to 1; negative = more of it makes the arm faster): rung -0.68, walk share -0.38, height -0.41, frame cost -0.01, dB given up +0.07
+  time moved, median ms per frame: blend -23.026, everything before the blend -4.087, model 0.264
+  quality: arm median 32.85 dB against best constant 36.20 dB on the timed views
+
+### truck: median +1.88 %, best view +6.32 %, worst view -1.45 %, won 24 of 32
+  by distance band: 0: +2.42 % (won 9/11); 1: +1.72 % (won 6/11); 2: +1.87 % (won 9/10)
+  by stop level picked (rung): 1: -0.29 % (won 4/12); 2: +2.56 % (won 17/17); 3: +6.18 % (won 3/3)
+  by cache: hit=0 route=4: +1.88 % (won 24/32)
+  by camera height: high: +1.88 % (won 11/16); low: +2.00 % (won 13/16)
+  by splats walked: fewer: +2.38 % (won 13/16); more: +1.81 % (won 11/16)
+  splats walked: median share of all splats 49.9 %
+  rank link with the time ratio (-1 to 1; negative = more of it makes the arm faster): rung -0.78, walk share +0.37, height -0.14, frame cost +0.69, dB given up +0.48
+  time moved, median ms per frame: blend +0.148, everything before the blend -9.530, model 0.102
+  quality: arm median 34.76 dB against best constant 33.84 dB on the timed views
+  LOST view 7020: -1.45 %, band 1, height 23 deg, rung 1, hit 0, walked 52 %, blend +17.26 ms, before blend -8.52 ms
+  LOST view 7013: -1.32 %, band 1, height 12 deg, rung 1, hit 0, walked 51 %, blend +17.11 ms, before blend -8.60 ms
+  LOST view 7027: -1.05 %, band 1, height 22 deg, rung 1, hit 0, walked 52 %, blend +15.47 ms, before blend -8.82 ms
+  LOST view 7016: -0.94 %, band 2, height 20 deg, rung 1, hit 0, walked 60 %, blend +11.58 ms, before blend -7.60 ms
+  LOST view 7018: -0.33 %, band 1, height 24 deg, rung 1, hit 0, walked 49 %, blend +10.85 ms, before blend -9.74 ms
+  LOST view 7026: -0.31 %, band 0, height 12 deg, rung 1, hit 0, walked 48 %, blend +10.23 ms, before blend -9.70 ms
+
+### garden: median +1.92 %, best view +5.18 %, worst view -0.07 %, won 30 of 32
+  by distance band: 0: +2.96 % (won 10/11); 1: +1.37 % (won 10/11); 2: +1.96 % (won 10/10)
+  by stop level picked (rung): 3: -0.07 % (won 0/1); 4: +1.82 % (won 28/29); 5: +4.84 % (won 2/2)
+  by cache: hit=0 route=4: +1.92 % (won 30/32)
+  by camera height: high: +2.07 % (won 15/16); low: +1.81 % (won 15/16)
+  by splats walked: fewer: +2.40 % (won 15/16); more: +1.60 % (won 15/16)
+  splats walked: median share of all splats 65.1 %
+  rank link with the time ratio (-1 to 1; negative = more of it makes the arm faster): rung -0.34, walk share +0.45, height +0.01, frame cost +0.39, dB given up +0.18
+  time moved, median ms per frame: blend +0.752, everything before the blend -17.771, model 0.123
+  quality: arm median 31.61 dB against best constant 31.61 dB on the timed views
+  LOST view 7023: -0.07 %, band 1, height 36 deg, rung 3, hit 0, walked 60 %, blend +19.90 ms, before blend -18.71 ms
+  LOST view 7028: -0.02 %, band 0, height 28 deg, rung 4, hit 0, walked 85 %, blend +7.68 ms, before blend -8.63 ms
+
+### stump: median +4.94 %, best view +14.04 %, worst view +3.60 %, won 32 of 32
+  by distance band: 0: +12.00 % (won 11/11); 1: +4.59 % (won 11/11); 2: +4.61 % (won 10/10)
+  by stop level picked (rung): 5: +4.60 % (won 23/23); 6: +12.02 % (won 9/9)
+  by cache: hit=0 route=4: +4.94 % (won 32/32)
+  by camera height: high: +4.73 % (won 16/16); low: +5.09 % (won 16/16)
+  by splats walked: fewer: +9.25 % (won 16/16); more: +4.57 % (won 16/16)
+  splats walked: median share of all splats 37.9 %
+  rank link with the time ratio (-1 to 1; negative = more of it makes the arm faster): rung -0.56, walk share +0.61, height -0.14, frame cost +0.86, dB given up +0.34
+  time moved, median ms per frame: blend -1.586, everything before the blend -29.230, model 0.111
+  quality: arm median 33.77 dB against best constant 34.37 dB on the timed views
+
+# 3. Time by part, median ms per frame (timed views), idea 232 and idea 236
+
+232 bonsai: arm | total | decide | frustum | emit | sort | blend | blend share
+  base_t03 | 501.38 | 0.001 | 15.909 | 24.056 | 17.541 | 443.267 | 88.4 %
+  const_best | 459.43 | 0.001 | 15.831 | 23.853 | 17.412 | 402.112 | 87.5 %
+  frustum_level | 431.55 | 0.035 | 7.766 | 23.826 | 17.823 | 383.739 | 88.9 %
+  frustum_level_model | 432.12 | 0.039 | 7.756 | 23.957 | 17.437 | 383.849 | 88.8 %
+  frustum_t03 | 493.02 | 0.030 | 7.772 | 23.913 | 17.507 | 443.199 | 89.9 %
+  full | 660.54 | 0.001 | 15.731 | 23.980 | 17.312 | 604.606 | 91.5 %
+  level | 438.16 | 0.003 | 15.823 | 23.819 | 17.781 | 381.755 | 87.1 %
+  oracle_frustum_level | 437.34 | 0.002 | 14.348 | 23.950 | 17.482 | 382.058 | 87.4 %
+
+232 truck: arm | total | decide | frustum | emit | sort | blend | blend share
+  base_t03 | 446.21 | 0.001 | 20.423 | 16.699 | 22.814 | 389.496 | 87.3 %
+  const_best | 422.38 | 0.001 | 20.397 | 16.643 | 22.744 | 364.913 | 86.4 %
+  frustum_level | 396.68 | 0.027 | 5.978 | 16.582 | 22.814 | 353.523 | 89.1 %
+  frustum_level_model | 394.01 | 0.094 | 6.021 | 16.673 | 22.754 | 351.598 | 89.2 %
+  frustum_t03 | 431.21 | 0.025 | 6.082 | 16.613 | 22.770 | 388.726 | 90.1 %
+  full | 659.16 | 0.001 | 20.476 | 16.616 | 22.689 | 598.527 | 90.8 %
+  level | 408.86 | 0.003 | 20.543 | 16.558 | 22.706 | 352.626 | 86.2 %
+  oracle_frustum_level | 409.77 | 0.002 | 18.913 | 16.596 | 22.620 | 352.336 | 86.0 %
+
+232 garden: arm | total | decide | frustum | emit | sort | blend | blend share
+  base_t03 | 881.71 | 0.001 | 53.373 | 50.838 | 38.630 | 733.667 | 83.2 %
+  const_best | 784.12 | 0.001 | 53.566 | 51.124 | 38.719 | 638.394 | 81.4 %
+  frustum_level | 754.23 | 0.031 | 18.475 | 51.184 | 38.830 | 641.309 | 85.0 %
+  frustum_level_model | 747.12 | 0.086 | 18.496 | 51.043 | 39.160 | 635.775 | 85.1 %
+  frustum_t03 | 848.78 | 0.027 | 18.474 | 50.752 | 39.068 | 736.811 | 86.8 %
+  full | 1266.56 | 0.001 | 53.792 | 50.871 | 39.059 | 1119.393 | 88.4 %
+  level | 783.54 | 0.003 | 53.583 | 51.116 | 38.930 | 638.361 | 81.5 %
+  oracle_frustum_level | 777.76 | 0.002 | 49.340 | 50.817 | 38.910 | 636.724 | 81.9 %
+
+232 stump: arm | total | decide | frustum | emit | sort | blend | blend share
+  base_t03 | 663.30 | 0.001 | 50.732 | 33.287 | 25.954 | 551.007 | 83.1 %
+  const_best | 583.40 | 0.001 | 50.814 | 33.229 | 26.173 | 468.909 | 80.4 %
+  frustum_level | 534.42 | 0.028 | 12.877 | 33.294 | 26.254 | 462.476 | 86.5 %
+  frustum_level_model | 534.05 | 0.093 | 12.896 | 33.182 | 26.166 | 462.649 | 86.6 %
+  frustum_t03 | 624.40 | 0.024 | 12.819 | 33.320 | 26.164 | 550.524 | 88.2 %
+  full | 920.34 | 0.001 | 50.723 | 33.343 | 26.161 | 809.906 | 88.0 %
+  level | 571.20 | 0.003 | 50.790 | 33.302 | 26.405 | 460.627 | 80.6 %
+  oracle_frustum_level | 556.17 | 0.002 | 46.892 | 33.335 | 26.095 | 448.935 | 80.7 %
+
+236 bonsai: arm | total | decide | frustum | emit | sort | blend | blend share | model
+  base_t03 | 508.73 | 0.001 | 16.095 | 25.212 | 18.343 | 452.937 | 89.0 % | 0.000
+  const_best | 469.44 | 0.001 | 16.195 | 25.210 | 18.203 | 411.969 | 87.8 % | 0.000
+  full | 677.84 | 0.001 | 16.134 | 25.067 | 18.251 | 623.720 | 92.0 % | 0.000
+  miss_net | 477.44 | 1.052 | 11.101 | 25.102 | 18.296 | 416.151 | 87.2 % | 1.049
+  miss_trees | 443.51 | 0.267 | 12.103 | 25.087 | 18.287 | 389.455 | 87.8 % | 0.264
+  onion | 451.67 | 0.004 | 12.182 | 25.271 | 18.178 | 399.608 | 88.5 % | 0.000
+  read_net | 476.45 | 0.003 | 11.024 | 25.068 | 18.320 | 415.938 | 87.3 % | 0.000
+  read_trees | 442.51 | 0.004 | 12.179 | 25.160 | 18.423 | 387.750 | 87.6 % | 0.000
+
+236 truck: arm | total | decide | frustum | emit | sort | blend | blend share | model
+  base_t03 | 436.88 | 0.001 | 20.643 | 15.658 | 22.881 | 376.722 | 86.2 % | 0.000
+  const_best | 413.02 | 0.001 | 20.602 | 15.596 | 22.922 | 353.188 | 85.5 % | 0.000
+  full | 647.72 | 0.001 | 20.550 | 15.595 | 22.915 | 587.912 | 90.8 % | 0.000
+  miss_net | 424.38 | 1.997 | 9.604 | 15.603 | 23.064 | 375.736 | 88.5 % | 1.994
+  miss_trees | 410.30 | 0.106 | 10.645 | 15.634 | 23.237 | 361.889 | 88.2 % | 0.102
+  onion | 410.02 | 0.003 | 10.636 | 15.645 | 22.917 | 360.889 | 88.0 % | 0.000
+  read_net | 422.08 | 0.004 | 9.606 | 15.660 | 23.147 | 375.180 | 88.9 % | 0.000
+  read_trees | 409.44 | 0.003 | 10.693 | 15.652 | 23.012 | 360.672 | 88.1 % | 0.000
+
+236 garden: arm | total | decide | frustum | emit | sort | blend | blend share | model
+  base_t03 | 880.20 | 0.001 | 54.463 | 48.774 | 38.045 | 733.960 | 83.4 % | 0.000
+  const_best | 782.03 | 0.001 | 54.043 | 48.695 | 37.536 | 627.919 | 80.3 % | 0.000
+  full | 1264.09 | 0.001 | 54.560 | 48.658 | 37.484 | 1122.274 | 88.8 % | 0.000
+  miss_net | 828.50 | 1.839 | 30.176 | 48.830 | 37.928 | 696.841 | 84.1 % | 1.835
+  miss_trees | 764.15 | 0.126 | 37.399 | 48.701 | 37.494 | 634.022 | 83.0 % | 0.123
+  onion | 773.56 | 0.003 | 36.072 | 48.881 | 37.665 | 646.426 | 83.6 % | 0.000
+  read_net | 824.38 | 0.003 | 29.974 | 48.698 | 37.170 | 692.696 | 84.0 % | 0.000
+  read_trees | 762.22 | 0.003 | 37.326 | 48.877 | 37.363 | 636.097 | 83.5 % | 0.000
+
+236 stump: arm | total | decide | frustum | emit | sort | blend | blend share | model
+  base_t03 | 659.91 | 0.001 | 51.108 | 33.959 | 25.828 | 546.610 | 82.8 % | 0.000
+  const_best | 573.53 | 0.001 | 50.965 | 34.049 | 25.699 | 461.366 | 80.4 % | 0.000
+  full | 899.19 | 0.001 | 51.173 | 33.879 | 25.786 | 790.169 | 87.9 % | 0.000
+  miss_net | 563.52 | 1.725 | 20.446 | 34.040 | 25.794 | 477.368 | 84.7 % | 1.722
+  miss_trees | 544.67 | 0.114 | 22.343 | 34.044 | 25.737 | 460.683 | 84.6 % | 0.111
+  onion | 557.90 | 0.003 | 22.056 | 34.031 | 25.649 | 477.955 | 85.7 % | 0.000
+  read_net | 561.04 | 0.003 | 20.477 | 34.121 | 25.800 | 476.906 | 85.0 % | 0.000
+  read_trees | 547.71 | 0.003 | 22.461 | 33.966 | 25.575 | 463.166 | 84.6 % | 0.000
+
+231 bonsai: arm | total | decide | frustum | emit | sort | blend | blend share | model
+  base_t03 | 509.40 | 0.001 | 16.242 | 24.727 | 18.598 | 451.707 | 88.7 % | 0.000
+  both | 437.81 | 0.031 | 8.495 | 24.588 | 18.351 | 387.041 | 88.4 % | 0.000
+  const_best | 470.47 | 0.001 | 16.170 | 24.669 | 18.456 | 410.720 | 87.3 % | 0.000
+  full | 676.33 | 0.001 | 16.171 | 24.603 | 18.657 | 619.443 | 91.6 % | 0.000
+  onion | 450.13 | 0.004 | 11.811 | 24.718 | 18.642 | 398.344 | 88.5 % | 0.000
+  onion_cold | 448.80 | 0.003 | 11.741 | 24.707 | 18.399 | 396.080 | 88.3 % | 0.000
+  onion_net | 449.95 | 0.004 | 11.853 | 24.699 | 18.680 | 396.546 | 88.1 % | 0.000
+
+231 truck: arm | total | decide | frustum | emit | sort | blend | blend share | model
+  base_t03 | 439.63 | 0.001 | 20.582 | 15.616 | 22.929 | 381.256 | 86.7 % | 0.000
+  both | 398.67 | 0.025 | 6.254 | 15.589 | 23.180 | 355.579 | 89.2 % | 0.000
+  const_best | 416.17 | 0.001 | 20.534 | 15.638 | 23.249 | 358.842 | 86.2 % | 0.000
+  full | 647.80 | 0.001 | 20.735 | 15.750 | 23.035 | 585.474 | 90.4 % | 0.000
+  onion | 411.03 | 0.004 | 10.556 | 15.632 | 23.069 | 363.537 | 88.4 % | 0.000
+  onion_cold | 409.71 | 0.106 | 10.585 | 15.650 | 23.005 | 363.712 | 88.8 % | 0.103
+  onion_net | 428.26 | 0.004 | 9.433 | 15.610 | 22.886 | 380.651 | 88.9 % | 0.000
+
+231 garden: arm | total | decide | frustum | emit | sort | blend | blend share | model
+  base_t03 | 882.24 | 0.001 | 53.909 | 49.469 | 37.595 | 735.694 | 83.4 % | 0.000
+  both | 762.87 | 0.047 | 19.246 | 49.743 | 38.023 | 648.112 | 85.0 % | 0.000
+  const_best | 784.22 | 0.001 | 54.055 | 49.881 | 37.933 | 627.976 | 80.1 % | 0.000
+  full | 1266.55 | 0.001 | 54.255 | 49.710 | 37.514 | 1124.333 | 88.8 % | 0.000
+  onion | 773.08 | 0.003 | 35.656 | 49.717 | 38.149 | 642.819 | 83.2 % | 0.000
+  onion_cold | 774.98 | 0.003 | 35.765 | 49.893 | 37.910 | 642.438 | 82.9 % | 0.000
+  onion_net | 774.92 | 0.003 | 35.568 | 49.790 | 37.959 | 646.842 | 83.5 % | 0.000
+
+231 stump: arm | total | decide | frustum | emit | sort | blend | blend share | model
+  base_t03 | 658.81 | 0.001 | 50.908 | 34.558 | 25.688 | 543.944 | 82.6 % | 0.000
+  both | 547.74 | 0.025 | 13.225 | 34.581 | 26.231 | 475.720 | 86.9 % | 0.000
+  const_best | 573.23 | 0.001 | 50.840 | 34.667 | 25.825 | 459.488 | 80.2 % | 0.000
+  full | 906.85 | 0.001 | 50.807 | 34.731 | 25.732 | 798.244 | 88.0 % | 0.000
+  onion | 556.14 | 0.004 | 21.666 | 34.727 | 25.923 | 476.760 | 85.7 % | 0.000
+  onion_cold | 557.21 | 0.003 | 21.505 | 34.792 | 26.173 | 477.029 | 85.6 % | 0.000
+  onion_net | 556.77 | 0.003 | 21.698 | 34.784 | 25.883 | 476.877 | 85.7 % | 0.000
+
+230 bonsai: arm | total | decide | frustum | emit | sort | blend | blend share
+  base_t03 | 506.26 | 0.001 | 16.179 | 24.578 | 19.171 | 445.355 | 88.0 %
+  both | 435.76 | 0.036 | 8.003 | 24.676 | 19.158 | 382.908 | 87.9 %
+  both_model | 433.72 | 0.108 | 7.980 | 24.586 | 19.236 | 380.247 | 87.7 %
+  cells | 499.74 | 0.035 | 8.062 | 24.638 | 19.522 | 446.316 | 89.3 %
+  const_best | 457.54 | 0.001 | 16.176 | 24.722 | 19.494 | 394.029 | 86.1 %
+  frustum_t03 | 497.22 | 0.031 | 8.007 | 24.604 | 19.217 | 443.909 | 89.3 %
+  full | 670.84 | 0.001 | 16.164 | 24.623 | 19.153 | 613.016 | 91.4 %
+  level | 445.59 | 0.003 | 16.235 | 24.645 | 19.302 | 383.822 | 86.1 %
+  oracle_both | 423.41 | 0.002 | 6.577 | 20.432 | 17.256 | 378.374 | 89.4 %
+
+230 truck: arm | total | decide | frustum | emit | sort | blend | blend share
+  base_t03 | 479.48 | 0.001 | 21.163 | 18.721 | 28.878 | 416.243 | 86.8 %
+  both | 445.47 | 0.029 | 6.987 | 18.788 | 29.093 | 396.802 | 89.1 %
+  both_model | 444.19 | 0.111 | 6.946 | 18.719 | 28.795 | 394.638 | 88.8 %
+  cells | 465.98 | 0.028 | 6.986 | 18.702 | 28.610 | 417.266 | 89.5 %
+  const_best | 455.09 | 0.001 | 21.149 | 18.694 | 28.995 | 392.595 | 86.3 %
+  frustum_t03 | 464.75 | 0.025 | 7.021 | 18.687 | 28.848 | 416.137 | 89.5 %
+  full | 691.80 | 0.001 | 21.178 | 18.712 | 28.981 | 627.442 | 90.7 %
+  level | 447.76 | 0.003 | 21.193 | 18.728 | 28.593 | 384.667 | 85.9 %
+  oracle_both | 412.08 | 0.002 | 5.147 | 14.093 | 20.872 | 376.063 | 91.3 %
+
+230 garden: arm | total | decide | frustum | emit | sort | blend | blend share
+  base_t03 | 887.52 | 0.001 | 54.903 | 50.096 | 41.698 | 742.118 | 83.6 %
+  both | 775.96 | 0.094 | 18.084 | 49.290 | 40.720 | 669.202 | 86.2 %
+  both_model | 780.76 | 0.096 | 18.557 | 50.213 | 41.915 | 669.323 | 85.7 %
+  cells | 847.17 | 0.038 | 17.839 | 49.183 | 40.641 | 741.841 | 87.6 %
+  const_best | 817.03 | 0.001 | 54.571 | 50.109 | 41.696 | 669.975 | 82.0 %
+  frustum_t03 | 853.61 | 0.027 | 18.515 | 49.925 | 41.995 | 742.890 | 87.0 %
+  full | 1261.02 | 0.001 | 54.737 | 50.224 | 41.766 | 1115.493 | 88.5 %
+  level | 801.69 | 0.058 | 54.670 | 49.948 | 42.043 | 652.426 | 81.4 %
+  oracle_both | 734.45 | 0.002 | 14.529 | 40.735 | 35.801 | 646.056 | 88.0 %
+
+230 stump: arm | total | decide | frustum | emit | sort | blend | blend share
+  base_t03 | 671.67 | 0.001 | 51.789 | 35.188 | 27.422 | 558.841 | 83.2 %
+  both | 531.24 | 0.043 | 13.014 | 35.296 | 27.359 | 460.682 | 86.7 %
+  both_model | 531.61 | 0.045 | 13.013 | 35.177 | 27.190 | 459.135 | 86.4 %
+  cells | 632.64 | 0.037 | 13.076 | 35.315 | 27.180 | 559.563 | 88.4 %
+  const_best | 584.96 | 0.001 | 51.784 | 35.231 | 27.119 | 474.048 | 81.0 %
+  frustum_t03 | 631.42 | 0.025 | 12.979 | 35.164 | 27.161 | 559.365 | 88.6 %
+  full | 917.24 | 0.001 | 51.878 | 35.280 | 27.321 | 810.606 | 88.4 %
+  level | 569.30 | 0.010 | 51.871 | 35.189 | 27.057 | 459.883 | 80.8 %
+  oracle_both | 506.45 | 0.002 | 11.050 | 31.337 | 24.515 | 439.228 | 86.7 %
+
+# 4. The trade: what each stop level costs in dB (truth files of idea 232, calibration + training views)
+
+bonsai (432 views): stop level | median dB | worst dB | views under 30 dB | views under 28 dB | views under 25 dB
+  0.03 | 43.30 | 38.94 | 0 | 0 | 0
+  0.04 | 40.56 | 36.24 | 0 | 0 | 0
+  0.05 | 38.45 | 34.20 | 0 | 0 | 0
+  0.065 | 35.97 | 31.81 | 0 | 0 | 0
+  0.08 | 33.99 | 29.93 | 2 | 0 | 0
+  0.1 | 31.87 | 27.92 | 86 | 2 | 0
+  0.15 | 28.04 | 24.29 | 378 | 213 | 26
+  0.2 | 25.34 | 21.70 | 432 | 416 | 186
+  loosest level that still holds 30 dB, share of views: 0.065: 0 %, 0.08: 19 %, 0.1: 68 %, 0.15: 12 %
+  loosest level that still holds 28 dB, share of views: 0.08: 0 %, 0.1: 49 %, 0.15: 47 %, 0.2: 4 %
+  loosest level that still holds 25 dB, share of views: 0.1: 6 %, 0.15: 37 %, 0.2: 57 %
+
+truck (432 views): stop level | median dB | worst dB | views under 30 dB | views under 28 dB | views under 25 dB
+  0.03 | 38.83 | 36.56 | 0 | 0 | 0
+  0.04 | 36.15 | 33.90 | 0 | 0 | 0
+  0.05 | 34.07 | 31.85 | 0 | 0 | 0
+  0.065 | 31.61 | 29.43 | 27 | 0 | 0
+  0.08 | 29.66 | 27.52 | 258 | 20 | 0
+  0.1 | 27.57 | 25.47 | 410 | 266 | 0
+  0.15 | 23.76 | 21.69 | 432 | 430 | 374
+  0.2 | 21.04 | 18.99 | 432 | 432 | 430
+  loosest level that still holds 30 dB, share of views: 0.05: 6 %, 0.065: 53 %, 0.08: 35 %, 0.1: 5 %
+  loosest level that still holds 28 dB, share of views: 0.065: 5 %, 0.08: 57 %, 0.1: 38 %, 0.15: 0 %
+  loosest level that still holds 25 dB, share of views: 0.1: 87 %, 0.15: 13 %, 0.2: 0 %
+
+garden (432 views): stop level | median dB | worst dB | views under 30 dB | views under 28 dB | views under 25 dB
+  0.03 | 40.82 | 39.30 | 0 | 0 | 0
+  0.04 | 38.15 | 36.74 | 0 | 0 | 0
+  0.05 | 36.08 | 34.73 | 0 | 0 | 0
+  0.065 | 33.64 | 32.36 | 0 | 0 | 0
+  0.08 | 31.71 | 30.49 | 0 | 0 | 0
+  0.1 | 29.64 | 28.45 | 314 | 0 | 0
+  0.15 | 25.89 | 24.74 | 432 | 429 | 16
+  0.2 | 23.21 | 22.07 | 432 | 432 | 422
+  loosest level that still holds 30 dB, share of views: 0.08: 73 %, 0.1: 27 %
+  loosest level that still holds 28 dB, share of views: 0.1: 99 %, 0.15: 1 %
+  loosest level that still holds 25 dB, share of views: 0.1: 4 %, 0.15: 94 %, 0.2: 2 %
+
+stump (432 views): stop level | median dB | worst dB | views under 30 dB | views under 28 dB | views under 25 dB
+  0.03 | 46.22 | 43.90 | 0 | 0 | 0
+  0.04 | 43.41 | 41.15 | 0 | 0 | 0
+  0.05 | 41.24 | 39.03 | 0 | 0 | 0
+  0.065 | 38.70 | 36.52 | 0 | 0 | 0
+  0.08 | 36.67 | 34.54 | 0 | 0 | 0
+  0.1 | 34.52 | 32.42 | 0 | 0 | 0
+  0.15 | 30.57 | 28.57 | 105 | 0 | 0
+  0.2 | 27.77 | 25.84 | 416 | 256 | 0
+  loosest level that still holds 30 dB, share of views: 0.1: 24 %, 0.15: 72 %, 0.2: 4 %
+  loosest level that still holds 28 dB, share of views: 0.15: 59 %, 0.2: 41 %
+  loosest level that still holds 25 dB, share of views: 0.2: 100 %
+
+# 5. Winner 220: time against the full sort by stop level (its own run, its own views)
+
+bonsai: arm | faster than full | median dB | worst dB
+  stop_t01 | +19.06 % | 54.45 | 50.18
+  stop_t02 | +23.13 % | 47.67 | 43.40
+  stop_t03 | +25.64 % | 43.74 | 39.51
+  stop_t05 | +29.53 % | 38.78 | 34.74
+  stop_t10 | +35.54 % | 32.17 | 28.39
+
+truck: arm | faster than full | median dB | worst dB
+  stop_t01 | +24.74 % | 49.39 | 47.19
+  stop_t02 | +29.41 % | 42.82 | 40.77
+  stop_t03 | +32.07 % | 39.02 | 37.00
+  stop_t05 | +35.90 % | 34.21 | 32.28
+  stop_t10 | +41.09 % | 27.72 | 25.89
+
+garden: arm | faster than full | median dB | worst dB
+  stop_t01 | +22.77 % | 51.00 | 49.39
+  stop_t02 | +27.39 % | 44.53 | 43.17
+  stop_t03 | +30.31 % | 40.73 | 39.51
+  stop_t05 | +33.55 % | 35.96 | 34.88
+  stop_t10 | +39.00 % | 29.50 | 28.56
+
+stump: arm | faster than full | median dB | worst dB
+  stop_t01 | +20.98 % | 56.91 | 54.38
+  stop_t02 | +25.56 % | 50.07 | 47.77
+  stop_t03 | +28.69 % | 46.18 | 43.93
+  stop_t05 | +32.24 % | 41.20 | 39.08
+  stop_t10 | +37.81 % | 34.47 | 32.50

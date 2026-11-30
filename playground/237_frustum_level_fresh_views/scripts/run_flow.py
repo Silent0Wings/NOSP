@@ -505,10 +505,11 @@ def body_views(ctx: Context) -> Dict[str, Any]:
         if ids and min(ids) < int(fresh_cfg["id_base"]):
             problems.append(f"{name}: a fresh view id is below the id base {fresh_cfg['id_base']}")
         per_band = count // len(band_vals) if count % len(band_vals) == 0 else -1
-        got = {float(k): int(v) for k, v in FCO.band_counts(rows).items()}
-        for b in band_vals:
-            if per_band < 0 or got.get(b, 0) != per_band:
-                problems.append(f"{name}: band {b:g} holds {got.get(b, 0)} views, expected {per_band}")
+        # the tool writes the band as its index (0, 1, 2), not as the distance factor
+        got = {int(float(k)): int(v) for k, v in FCO.band_counts(rows).items()}
+        for i, b in enumerate(band_vals):
+            if per_band < 0 or got.get(i, 0) != per_band:
+                problems.append(f"{name}: band {b:g} (index {i}) holds {got.get(i, 0)} views, expected {per_band}")
         fresh_dirs = STOP.directions(rows)
         problems += STOP.separation_problems(fresh_dirs, avoid_dirs, min_deg)
 
