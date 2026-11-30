@@ -234,12 +234,12 @@ def _arm_args(pairs: Sequence[Tuple[str, str]]) -> List[str]:
 
 
 def _floor_db(spec: str, rung: int) -> Optional[float]:
-    """The PSNR a row must reach by theory: -20 log10 of its stop level, rounded DOWN to 0.01 dB. None when no bound."""
+    """Mathematical PSNR floor for unmasked stop/frustum arms only: -20 log10 of stop level, rounded DOWN to 0.01 dB.
+    None for reference and masked arms (both, onion, onion_cold, onion_net, no_layers), whose mask holes are judged
+    by the 30 dB gate in summary rather than treated as renderer crashes."""
     level = _spec_level(spec)
     if level is None:
-        if rung < 0:
-            return None
-        level = LADDER[rung]
+        return None
     return math.floor(-20.0 * math.log10(level) * 100.0 + 1e-9) / 100.0
 
 
