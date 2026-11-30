@@ -86,6 +86,9 @@ constexpr IdeaOption kIdeas[] = {
     { "222", "222 Small sine field (one statue)", "A 5 KB sine network that skips the parts of one statue the camera cannot see, in place of 183's stored field. Trained on the GPU.", true },
     { "223", "223 Shadow rays with the learned surface", "Trains the curved surface of one statue (as 183 does), then skips the shadow rays it already answers. Trained on the GPU.", true },
     { "220", "220 Opacity stop (splat scenes)", "Pick a splat scene file (.ksplat): the app runs it with six stop levels. Nothing is trained.", true },
+    // Added 2026-11-30. 232 prepares a stop level per view for one splat scene (CPU renders; tens of minutes on a large scene).
+    // 231 is not here: its preparation took 47 to 75 minutes a scene on record and needs tree libraries the setup does not install.
+    { "232", "232 Splat cells and stop level per view", "Pick a splat scene file (.ksplat): cells outside the view are skipped and each view gets its own stop level. Prepared on the CPU; see the time estimate.", true },
 };
 
 /// The finished idea a follow-up reuses (160 and 165 the 149 network, 62 the 56 classifier, 81 the 75 pick); empty for the rest.

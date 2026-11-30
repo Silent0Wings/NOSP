@@ -239,6 +239,20 @@ X222_CANDIDATES, X222_CELL_TRIANGLES = 3, 64.0
 X222_QUICK_EPOCH_SHARE = 20.0 / 400.0
 # 220: no training; a file check and a read of the record (not recorded: allowances only).
 X220_SCENE_S, X220_LEVELS_S = 10.0, 1.0
+# 232 (winner 232 on one splat scene, added 2026-11-30): CPU renders by idea 230's tool, so the time follows the splat count
+# and the number of views. Fitted on winner 232's own full run (2026-11-30, 512 x 512): truth 314 s for 432 views of bonsai
+# (866 thousand splats) and 605 s for the garden (3.1 million); the views stage 239 s a scene for 528 views; the policy stage
+# of the record also rendered its calibration arms, which this session does in "check". Quick is 30 views at 256 x 256.
+# Second point, a real session of 2026-11-30 on the trimmed bonsai (176 thousand splats, 432 views): views 54.6 s, truth
+# 105.8 s, policy 1.6 s, check 29.6 s. The lines below go through both points; the garden and the stump (3 million splats)
+# come out 23 % and 71 % high, since the time follows the splats in view more than the splats in the file.
+X232_SCENE_FIXED_S, X232_SCENE_PER_SPLAT_S = 4.0, 2.0e-6
+X232_VIEW_FIXED_S, X232_VIEW_PER_SPLAT_S = 0.045, 0.47e-6       # one emitted view (its guard render and the retries)
+X232_TRUTH_FIXED_S, X232_TRUTH_PER_SPLAT_S = 0.15, 0.50e-6      # one view at the eight stop levels
+X232_RENDER_FIXED_S, X232_RENDER_PER_SPLAT_S = 0.12, 0.50e-6    # one picture of the check (three arms a view)
+X232_POLICY_S = {False: 10.0, True: 5.0}                         # the tree fit and the cache (CPU, as the record)
+X232_QUICK_RENDER_SHARE = 0.4                                    # 256 x 256 against 512 x 512, with the fixed load
+X232_DEFAULT_SPLATS = 1000000                                    # when the file is not a splat scene or cannot be read
 # 213 (mixed scene of finished 212 meshes): no training. Two stages, collect and scene; both are allowances, NOT measured
 # (no 213 session exists yet): 5 s each, said here so that a real run can replace them.
 X213_COLLECT_S, X213_SCENE_S = 30.0, 60.0   # measured 14 s in all for two 100k meshes (2026-11-29); nine large meshes are hashed and read, so these are generous
@@ -341,6 +355,16 @@ def _model(idea: str, quick: bool, tris: int, settings: Dict[str, Any]) -> List[
         return x223_stages(quick, tris)
     if idea == "220":
         return [{"name": "scene", "seconds": X220_SCENE_S}, {"name": "levels", "seconds": X220_LEVELS_S}]
+    if idea == "232":
+        splats = int(settings.get("splats") or 0) or X232_DEFAULT_SPLATS
+        views = int(settings.get("train", 384)) + int(settings.get("calib", 48))
+        share = X232_QUICK_RENDER_SHARE if quick else 1.0
+        return [{"name": "scene", "seconds": X232_SCENE_FIXED_S + X232_SCENE_PER_SPLAT_S * splats},
+                {"name": "views", "seconds": views * (X232_VIEW_FIXED_S + X232_VIEW_PER_SPLAT_S * splats)},
+                {"name": "truth", "seconds": 10.0 + share * views * (X232_TRUTH_FIXED_S + X232_TRUTH_PER_SPLAT_S * splats)},
+                {"name": "policy", "seconds": X232_POLICY_S[bool(quick)]},
+                {"name": "check", "seconds": 5.0 + share * 3 * int(settings.get("calib", 48)) *
+                 (X232_RENDER_FIXED_S + X232_RENDER_PER_SPLAT_S * splats)}]
     if idea == "213":
         return [{"name": "collect", "seconds": X213_COLLECT_S}, {"name": "scene", "seconds": X213_SCENE_S}]
     if idea in ("183", "190"):   # 190 is 183 timed again in the fast power mode: the same field

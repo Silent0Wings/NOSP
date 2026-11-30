@@ -31,6 +31,7 @@
 // error) when a view needs more keys.
 
 #include "nosp/Core.hpp"
+#include "nosp/math/Frustum.hpp"
 #include "nosp/render/SplatCloud.hpp"
 
 #include <cstddef>
@@ -117,8 +118,26 @@ public:
                                   std::span<std::uint8_t> rgba, OpacityStopCounters& counters,
                                   OpacityStopFrameMs& ms, std::string& error);
 
+    /// The loaded scene, writable, for a cell builder that reorders the splats (features 231 and 232). Reorder only: the
+    /// number of splats must stay the same, and it must be done before the first RenderView.
+    [[nodiscard]] render::SplatCloud& MutableCloud() noexcept { return cloud_; }
+    /// The view frustum RenderView uses for \p camera and a width x height picture (the scene's near and far distances).
+    [[nodiscard]] nosp::math::Frustum ViewFrustum(const ::Camera3D& camera, int width, int height) const noexcept;
+    /// Limits the next RenderView calls to the splats of the kept cells: cell c is the splat range
+    /// [cellStart[c], cellStart[c + 1]) and is kept when bit c of \p keep is set (cellCount + 1 starts, cellCount bits).
+    /// The arrays must stay alive; a null \p cellStart or \p keep clears the limit (every splat is tested, as the record's
+    /// winner 220). Features 231 and 232 use it; feature 220 never sets it.
+    void SetCellFilter(const std::uint32_t* cellStart, std::uint32_t cellCount, const std::uint64_t* keep) noexcept {
+        cellStart_ = (cellStart != nullptr && keep != nullptr) ? cellStart : nullptr;
+        cellKeep_ = cellStart_ != nullptr ? keep : nullptr;
+        cellCount_ = cellStart_ != nullptr ? cellCount : 0;
+    }
+
 private:
     bool loaded_ = false;
+    const std::uint32_t* cellStart_ = nullptr;       ///< cell filter: splat range starts (null = no filter)
+    const std::uint64_t* cellKeep_ = nullptr;        ///< cell filter: one bit per cell
+    std::uint32_t cellCount_ = 0;                    ///< cell filter: number of cells
     render::SplatCloud cloud_;                       ///< the scene (covariances and bounds computed)
     float robustRadius_ = 0.0f;
     float nearDist_ = 0.0f;
