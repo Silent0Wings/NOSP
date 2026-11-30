@@ -206,7 +206,7 @@ Source: `playground/_output/232_splat_frustum_cells_view_stop/full/reports/summa
 - Cache hits: bonsai 81.25 % (162 entries = 1.30 KB), truck 87.50 % (142 entries = 1.14 KB), garden 84.38 % (163 entries = 1.30 KB), stump 84.38 % (149 entries = 1.19 KB).
 - Memory (policy + cells + cache): bonsai 0.71 MB, truck 1.56 MB, garden 1.51 MB, stump 1.66 MB.
 - Adaptivity: 3 distinct rungs on bonsai/truck (looser than `const_best` on 93/96 and 72/96 views), 2 distinct rungs on garden/stump (looser on 3/96 and 34/96 views); all 4 scenes needed different constants (`0.065`, `0.05`, `0.08`, `0.10`).
-- Offline truth + policy time: 49.8 min. Graduation review waits until after Idea 231 finishes.
+- Offline truth + policy time: 49.8 min. Graduated to `winning_ideas/232_splat_frustum_cells_view_stop/` (frozen; `230_splat_cells_view_stop` hashed in `DEPENDENCIES.sha256`; owner approved with reported-arm note for `frustum_level_model`).
 
 ## 10. Idea 231 full run (2026-11-30): PASS 4 of 4 (exit 0)
 
@@ -220,6 +220,6 @@ Source: `playground/_output/231_splat_single_onion_cache/full/reports/summary.md
 | stump | 0.10 (rung 5) | 0.9765 (0.9507 to 0.9788) | 2.35 % | 15.58 % | 96/96 (34.49, 35.86 dB) | l1: 96 (100 %) | 3.84 % | 5.084 MB |
 
 - Offline truth + policy time: 212.4 min. `contrib_eps = 0` on all 4 scenes; `calibration_clean = False` on all 4 scenes (`calib_eps_*` worst `29.96 to 30.43 dB < 30.5 dB`, `truck` dropped `l0`+`l1`, `stump` dropped `l0`).
-- Section 11 graduation review (both held for owner confirmation):
-  - **Idea 232 (`frustum_level`, PASS 4/4):** `frustum_level_model` (`real_method: true`, cache off) edges `frustum_level` by `0.13 %` to `0.45 %` on 3/4 scenes (`0.9337`, `0.9349`, `0.9541`, `0.9318`).
-  - **Idea 231 (`onion`, PASS 4/4):** `both` (Idea 230's cache + exact frustum box test, `real_method: true`) beats `onion` on 4/4 scenes (`0.9349`, `0.9685`, `0.9803`, `0.9616`), and `garden` (`1.0027`) passes only within the 1.5 % tolerance.
+- Section 11 graduation (owner approved, 2026-11-30): **both Idea 232 and Idea 231 graduated to `winning_ideas/` (now frozen; `playground/230_splat_cells_view_stop/` is a hashed dependency of both winners)** with reported-arm notes:
+  - **Idea 232 (`winning_ideas/232_splat_frustum_cells_view_stop/`):** `frustum_level_model` (`real_method: true`, cache off) edges `frustum_level` by `0.13 %` to `0.45 %` on 3/4 scenes (`0.9337`, `0.9349`, `0.9541`, `0.9318`) with slightly lower worst-view PSNR on 3/4 scenes (`30.07` to `30.60 dB`).
+  - **Idea 231 (`winning_ideas/231_splat_single_onion_cache/`):** `both` (Idea 230's cache + exact frustum box test, `real_method: true`) beats `onion` on 4/4 scenes (`0.9349`, `0.9685`, `0.9803`, `0.9616`), `onion_cold`/`onion_net` edge `onion` on 3/4 scenes (`0.2 %` to `0.4 %`), `garden` (`1.0027`, `-0.27 %`) passed within the 1.5 % tolerance, `contrib_eps = 0`, and `calibration_clean = False` on all 4 scenes.

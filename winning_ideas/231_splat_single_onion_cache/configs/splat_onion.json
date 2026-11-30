@@ -1,0 +1,261 @@
+{
+  "_comment": "Idea 231 settings (.ignore/implementation/plan_231_splat_single_onion_cache.md, sections 1, 2, 3.9 and 7; the owner's answers of decision 396 are the defaults). One multi-dimensional onion cache (mask and stop level in one lookup), layers, trees and a small network as fall-back, on top of winner 220 (stop 0.03). FIXED BEFORE ANY RUN: scenes and cameras (copied from idea 220), arms, ladder, view seeds and id bases, calibration grids, gate text. Ideas 219, 220, 230 and playground/_shared are read only.",
+  "gate_status": "DECLARED, not run. Judged arm: onion (warm reading). Gated baseline: const_best (decision 397). Built, quick wiring run not yet made.",
+  "tool": "build-variants/x231/bin/nosp_x231_splat_onion.exe",
+  "tool_sha256": "015230d9294f5fe712b72b2696daa26de4500d600175b5531c7b6de75912f609",
+  "_tool_note": "Filled by the main session after the build. Empty means unpinned: the source stage ends INCOMPLETE.",
+  "tabular_python": "tools/tabular/.venv/Scripts/python.exe",
+  "tabular_versions": {"scikit-learn": "1.6.1", "lightgbm": "4.6.0"},
+  "_tabular_note": "Trees are fitted on the CPU in the tabular venv (230's fit_trees.py, called as a subprocess). Other versions stop the stage.",
+  "training_python": "tools/training/.venv/Scripts/python.exe",
+  "_training_note": "The network is trained on the GPU only (train_net.py, exit 4 without CUDA: INCOMPLETE).",
+  "parent_scripts": "playground/230_splat_cells_view_stop/scripts",
+  "parent_pins": {
+    "playground/230_splat_cells_view_stop/scripts/cells_core.py": "4a50507d19d2d06698bfb7e9058602b2bc8f7921d9af8d05217df784f7e1d3b4",
+    "playground/230_splat_cells_view_stop/scripts/tree_flat.py": "1d362eedf13b124af3c9790f0b0f0826b4cbc3a410fff4b3dff4325f36b057ff",
+    "playground/230_splat_cells_view_stop/scripts/fit_trees.py": "900025cdc70852916bee5422a7dd63894807e10dd0f51ada0786decb2f164e88"
+  },
+  "_parent_note": "sha256 of the three files of idea 230 this idea reads (imported or called). Empty means unpinned: the source stage ends INCOMPLETE. Filled by the main session.",
+  "reference_views": {
+    "idea_219": {
+      "config": "playground/219_constant_splat_cutoff_real_scenes/configs/flow.json",
+      "views_root": "playground/_output/219_constant_splat_cutoff_real_scenes/full/04_views",
+      "view_sets": ["tuning", "timed", "quality_only"]
+    },
+    "idea_220": {
+      "views_root": "playground/_output/220_opacity_stop_real_scenes/full/02_views",
+      "view_sets": ["timed", "quality_only"]
+    },
+    "_note": "Read only. Every judged view is at least views.min_angle_deg from every view listed here and from every train and calib view."
+  },
+  "scenes": [
+    {
+      "name": "bonsai",
+      "file": "external/splat_scenes/markkellogg/bonsai/bonsai.ksplat",
+      "sha256": "50398710b49871c9435c1c096f02b5ac9fa7ae2fae6ded1023538d066d850345",
+      "splats": 866002,
+      "up": [0.01933, -0.7583, -0.65161],
+      "position": [1.54163, 2.68515, -6.37228],
+      "look_at": [0.45622, 1.95338, 1.51278]
+    },
+    {
+      "name": "truck",
+      "file": "external/splat_scenes/markkellogg/truck/truck.ksplat",
+      "sha256": "e8ed0a5cc03fe7d91c5cea7a53c72e0f3a8bdd805157bee24def1ab059b23654",
+      "splats": 1214167,
+      "up": [0.0, -1.0, -0.17],
+      "position": [-5.0, -1.0, -1.0],
+      "look_at": [-1.72477, 0.05395, -0.00147]
+    },
+    {
+      "name": "garden",
+      "file": "external/splat_scenes/markkellogg/garden/garden.ksplat",
+      "sha256": "657430e0ce7d3662b2dcc333ba729b9aa8613ddb5522efe6f995311e2275b55f",
+      "splats": 3135539,
+      "up": [0.0, -1.0, -0.54],
+      "position": [-3.15634, -0.16946, -0.51552],
+      "look_at": [1.52976, 2.27776, 1.65898]
+    },
+    {
+      "name": "stump",
+      "file": "external/splat_scenes/markkellogg/stump/stump.ksplat",
+      "sha256": "60a9ed81c97ae7cedcac81e5cab05eae31b9081b1366ff4ef3b24579e85b739d",
+      "splats": 3060987,
+      "up": [0.0, -1.0, -1.0],
+      "position": [-3.3816, 1.96931, -1.7189],
+      "look_at": [-0.04979, 1.37519, 1.13443]
+    }
+  ],
+  "_scenes_note": "Copied from idea 220's configs/opacity_stop.json (test_config checks equality).",
+  "quick_scene": {
+    "name": "bonsai_trimmed",
+    "file": "external/splat_scenes/markkellogg/bonsai/bonsai_trimmed.ksplat",
+    "sha256": "161922dd7b5667ad1881ca3105e183d4da3b2f2fc4595c9e129fd772542cae43",
+    "splats": 175745,
+    "up": [0.01933, -0.7583, -0.65161],
+    "position": [1.54163, 2.68515, -6.37228],
+    "look_at": [0.45622, 1.95338, 1.51278]
+  },
+  "decode_confirmed": {
+    "bonsai": "a7b432c71e49c374134fad803f7fdb83588b96810d9d3d59176823297fc1d9d2",
+    "truck": "b3a6618a26448ee62122ce7a2939bd3d45ecf24073415450f5aeca1b22589728",
+    "garden": "f55eddba9e9a8e537b952290bc4a4368ea533ee4ae8bbf2829db0201a22d6d44",
+    "stump": "683b6dc7c91027724fee93f1edbdf562857021aa2f4144784293d91af988db5f",
+    "bonsai_trimmed": "585eefe473b2c7ed18a34a39062f3873899c2eb0b18ec08fa6541419ca1f79a5"
+  },
+  "res": 512,
+  "cells_depth": 12,
+  "contrib_eps_230": 0,
+  "contrib_eps_grid": [0.02, 0.01, 0.005, 0.002, 0],
+  "_contrib_note": "Tried in this order on calib views only (decision 396, point 6). The largest value whose calib views all hold 30.5 dB is used; 0 always remains.",
+  "ladder": [0.03, 0.04, 0.05, 0.065, 0.08, 0.10, 0.15, 0.20],
+  "max_tile_keys": 40000000,
+  "key": {
+    "az_step_deg": 15,
+    "el_step_deg": 10,
+    "dist_log_step": 0.18232156,
+    "off_axis_deg": 2.5,
+    "az_bins": 24,
+    "min_views": 3
+  },
+  "views": {
+    "bands": [0.7, 1.0, 1.4],
+    "elev_band_deg": 10.0,
+    "elev_min_deg": 8.0,
+    "min_angle_deg": 2.0,
+    "train": {"count": 384, "seed": 23101, "id_base": 30000},
+    "calib": {"count": 48, "seed": 23102, "id_base": 40000},
+    "timed": {"count": 32, "seed": 23103, "id_base": 7000},
+    "quality_only": {"count": 64, "seed": 23104, "id_base": 8000},
+    "guard": {"res": 128, "fog_share": 0.05, "fog_depth_frac": 0.15, "min_filled_share": 0.7, "max_boxes": 3},
+    "_seed_note": "Seeds 23101 to 23104 and id bases 7000, 8000, 30000, 40000 appear in no config of idea 219, 220 or 230."
+  },
+  "sanity": {
+    "min_rot_length_in_range_share": 0.999,
+    "max_median_scale_frac_of_radius": 0.1
+  },
+  "onion": {
+    "look_step_deg": 5,
+    "capacity": 1024,
+    "probes": [3, 3, 2],
+    "min_own": 2,
+    "min_zone": 3,
+    "ring_l0": [0, 1, 2, 3],
+    "ring_l1": [0, 1, 2],
+    "ring_l2": [0, 1, 2],
+    "extra_choices": [0, 1, 2, 3],
+    "net_tau_grid": [2, 1, 0, -1, -2, -3],
+    "net_tau_back_off": 1.0,
+    "route_tries": 3
+  },
+  "net": {
+    "hidden": [64, 32],
+    "pos_weight": 20,
+    "level_weight": 0.5,
+    "level_over": 0.9,
+    "target_ring": 1,
+    "learning_rate": 0.002,
+    "weight_decay": 0.0001,
+    "max_steps": 4000,
+    "patience": 300,
+    "held_share": 0.15
+  },
+  "net_seed": 23108,
+  "fit_seed": 23107,
+  "quality": {
+    "level_db": 30.0,
+    "truth_slack_db": 0.25,
+    "calib_level_db": 30.5,
+    "db_levels": [40.0, 35.0, 30.0],
+    "bad_level": 0.1,
+    "screenshot_arms": ["onion", "onion_net", "both"],
+    "_truth_note": "A rung passes a view when its PSNR is at least level_db + truth_slack_db."
+  },
+  "calibration": {
+    "zone_ring": [0, 1],
+    "cell_ring": [0, 1, 2],
+    "leaf_sizes": [2, 4, 8],
+    "gbt_tau_grid": [0.5, 0.3, 0.2, 0.1, 0.05, 0.02],
+    "gbt_tau_fallback": 0.01,
+    "level_margin_grid": {"min": 0.0, "max": 0.30, "step": 0.01},
+    "level_margin_extra": 0.02,
+    "cache_extra_choices": [0, 1, 2, 3],
+    "both_extra_choices": [0, 1, 2],
+    "_note": "Calibration uses the 48 calib views of each scene only (never judged, never trained on)."
+  },
+  "sizes": {
+    "level_rf_trees": 200,
+    "level_rf_depth": 8,
+    "level_gbt_trees": 200,
+    "level_gbt_leaves": 15,
+    "level_gbt_rate": 0.05,
+    "mask_rf_union_trees": 16,
+    "mask_rf_union_features": 4,
+    "mask_gbt_cell_trees": 60,
+    "mask_gbt_cell_leaves": 31,
+    "mask_gbt_cell_rate": 0.1,
+    "mask_gbt_cell_rows": 1500000
+  },
+  "cost_model": {
+    "pre_blend_ms_record": {"bonsai": 60, "truck": 65, "garden": 158, "stump": 115},
+    "_note": "Idea 220's measured pre-blend milliseconds at stop 0.03. Used only to pick the mask family on calib views."
+  },
+  "twin_tolerance": 0.015,
+  "timing": {
+    "repeats": 4,
+    "warm_repeats": 1,
+    "order_seed": 23105,
+    "bootstrap_resamples": 2000,
+    "bootstrap_seed": 23106,
+    "bootstrap_alpha": 0.05,
+    "infer_calls": 200
+  },
+  "arms": [
+    {"name": "full", "spec": "none", "role": "reference picture (the engine's stop level 0.0001, full sort); time reported; not judged"},
+    {"name": "base_t03", "spec": "stop:0.03", "role": "BASELINE: winner 220's arm (stop 0.03, no cells)"},
+    {"name": "base_twin", "spec": "stop:0.03", "role": "control: the baseline again; time within 1.5 % of base_t03, picture equal to base_t03"},
+    {"name": "const_best", "spec": "const_best", "role": "SECOND BASELINE, GATED: the best constant stop level of each scene (spec per scene: stop:<level>), chosen on the calib views before any timing (the largest rung with every calib view at 30.5 dB or more); no cache, no model"},
+    {"name": "const_twin", "spec": "const_best", "role": "control: the gated baseline again (the same per scene spec); time within 1.5 % of const_best, picture equal to const_best"},
+    {"name": "frustum_t03", "spec": "frustum:0.03", "role": "reported, quality pass only (not timed): idea 230's plain box test of the cells"},
+    {"name": "both", "spec": "both", "role": "reported: idea 230's deciding arm (its cache AND the box test), re-timed here"},
+    {"name": "onion", "spec": "onion", "role": "JUDGED, DECIDES: single cache (mask and level), trees on a miss, write-back, WARM reading"},
+    {"name": "onion_cold", "spec": "onion_cold", "role": "reported: as onion, written entries cleared before every frame"},
+    {"name": "onion_net", "spec": "onion_net", "role": "reported: as onion with the network as the fall-back, warm"},
+    {"name": "no_layers", "spec": "no_layers", "role": "reported, quality pass only (not timed): layer 0 only, then the trees"}
+  ],
+  "full_arm": "full",
+  "baseline_arm": "base_t03",
+  "twin_arm": "base_twin",
+  "second_baseline_arm": "const_best",
+  "second_twin_arm": "const_twin",
+  "judged_arms": ["onion"],
+  "deciding_arm": "onion",
+  "cold_arm": "onion_cold",
+  "timed_arms": ["full", "base_t03", "base_twin", "const_best", "const_twin", "both", "onion", "onion_cold", "onion_net"],
+  "quality_only_arms": ["frustum_t03", "no_layers"],
+  "gate_quantifier_phrase": "on all four real scenes",
+  "gate_text": "Idea 231 gate (owner's picks of 2026-11-29, decisions 394, 395, 396 and 397, fixed before any full run). PASS when, on all four real scenes, the arm onion (warm cache)'s median per-view frame time ratio against the best constant stop level of that scene (arm const_best) and the upper end of its 95 % range are at or below 1.015 (faster or equal, within the 1.5 % stopwatch tolerance), and every judged view is at 30 dB or more against the full sort, with the cache lookup and the model's inference time counted inside the frame time. The best constant of a scene is the loosest level of the ladder that keeps every calibration view at 30.5 dB or more, chosen on calibration views only before any timing. Winner 220's arm (stop 0.03) is timed and reported, not a criterion. A quality loss down to the floor and a larger memory use do not fail the arm: both are measured and stated. The benefit the idea claims over a constant, adapting to the view and the scene, is counted and stated. The cold cache reading and the other arms are reported. Holes (wrongly hidden parts) are reported only, never a criterion, but the 30 dB bar is a criterion.",
+  "gate_max_ratio": 1.015,
+  "_gate_max_ratio_note": "1 + twin_tolerance (the 1.5 % stopwatch tolerance), decision 397: faster or equal to const_best, within the tolerance.",
+  "gate_baseline": "the gated baseline is const_best: the best constant stop level of each scene, chosen on the calib views before any timing (arm const_best, with its control const_twin). Winner 220's arm (stop 0.03, arm base_t03) is timed and reported, with no criterion.",
+  "gate_notes": "Owner's picks of decisions 394 to 397. Measured and stated: worst and median dB of onion beside const_best and base_t03; MB of the cache, the cells file and the models; the benefit over the constant (rungs used, looser, equal, tighter). Holes (wrongly hidden parts) are reported only, never a criterion. const_best must itself hold 30 dB on every judged view, else a validity note and INCOMPLETE.",
+  "stages": {
+    "source": {"estimate_seconds": 60, "timeout_seconds": 120, "device": "CPU (pins, header checks, tabular versions, power plan)"},
+    "views": {"estimate_seconds": 960, "timeout_seconds": 1920, "device": "CPU (decode per scene, emitted view lists, untimed guard renders)"},
+    "truth_bonsai": {"estimate_seconds": 420, "timeout_seconds": 840, "device": "CPU, one thread, untimed (cells file, reorder check, ladder pass)"},
+    "truth_truck": {"estimate_seconds": 420, "timeout_seconds": 840, "device": "CPU, one thread, untimed"},
+    "truth_garden": {"estimate_seconds": 780, "timeout_seconds": 1560, "device": "CPU, one thread, untimed"},
+    "truth_stump": {"estimate_seconds": 540, "timeout_seconds": 1080, "device": "CPU, one thread, untimed"},
+    "policy_bonsai": {"estimate_seconds": 2800, "timeout_seconds": 5600, "device": "CPU trees and layers; GPU network training; CPU route renders"},
+    "policy_truck": {"estimate_seconds": 2800, "timeout_seconds": 5600, "device": "CPU trees and layers; GPU network training; CPU route renders"},
+    "policy_garden": {"estimate_seconds": 4500, "timeout_seconds": 9000, "device": "CPU trees and layers; GPU network training; CPU route renders"},
+    "policy_stump": {"estimate_seconds": 3600, "timeout_seconds": 7200, "device": "CPU trees and layers; GPU network training; CPU route renders"},
+    "quality_bonsai": {"estimate_seconds": 900, "timeout_seconds": 1800, "device": "CPU, one thread, untimed (judged truth, every judged view and arm, screenshots)"},
+    "quality_truck": {"estimate_seconds": 900, "timeout_seconds": 1800, "device": "CPU, one thread, untimed"},
+    "quality_garden": {"estimate_seconds": 1800, "timeout_seconds": 3600, "device": "CPU, one thread, untimed"},
+    "quality_stump": {"estimate_seconds": 1300, "timeout_seconds": 2600, "device": "CPU, one thread, untimed"},
+    "time_bonsai": {"estimate_seconds": 900, "timeout_seconds": 1800, "device": "CPU, one thread, Turbo plan"},
+    "time_truck": {"estimate_seconds": 900, "timeout_seconds": 1800, "device": "CPU, one thread, Turbo plan"},
+    "time_garden": {"estimate_seconds": 1800, "timeout_seconds": 3600, "device": "CPU, one thread, Turbo plan"},
+    "time_stump": {"estimate_seconds": 1300, "timeout_seconds": 2600, "device": "CPU, one thread, Turbo plan"},
+    "summary": {"estimate_seconds": 60, "timeout_seconds": 120, "device": "CPU"},
+    "_stage_note": "Per-stage estimates from plan section 2.C; limits are twice each. The estimates sum to 12780 s (213 minutes, 3.55 hours); the plan's text says about 3.2 hours. Check against the quick run before the full run."
+  },
+  "quick": {
+    "scene": "bonsai_trimmed",
+    "reference_scene": "bonsai",
+    "res": 256,
+    "cells_depth": 8,
+    "train": 96,
+    "calib": 12,
+    "timed": 3,
+    "quality_only": 3,
+    "repeats": 2,
+    "infer_calls": 20,
+    "tree_cap": 20,
+    "min_own": 1,
+    "net_max_steps": 300,
+    "guard": {"res": 128, "fog_share": 0.05, "fog_depth_frac": 0.15, "min_filled_share": 0.05, "max_boxes": 3},
+    "_note": "Wiring only. Ends INCOMPLETE (exit 3) by design."
+  }
+}

@@ -24,9 +24,10 @@ Decided by `GateSpec`: **every** `scene`, minimum 4 unit(s).
 
 Baseline: the best constant stop level of each scene (arm const_best): the loosest ladder rung that keeps every calibration view at 30.5 dB or more, chosen on calib views before any timing; timed on the same views of the same scene in the same run.
 
-Note: PASS when arm frustum_level stays at or below 1.015 x const_best (median and 95 % upper end) on all four real scenes with every judged view at 30 dB or more (decision 400). FULL RUN 2026-11-30: PASS 4 of 4 (exit 0). Arm frustum_level beat const_best on all 4 scenes (6.30 %, 6.38 %, 4.14 %, 6.85 % faster; ratios 0.9315 to 0.9586, worst CI upper 0.9611) and held 96/96 >= 30 dB on every scene (worst 30.36 to 30.64 dB; 11.38 % to 19.10 % faster than winner 220). Reported level passed 4/4; frustum_level_model held 96/96 >= 30 dB on 4/4.
+Note: PASS when arm frustum_level stays at or below 1.015 x const_best (median and 95 % upper end) on all four real scenes with every judged view at 30 dB or more (decision 400). FULL RUN 2026-11-30: PASS 4 of 4 (exit 0). Arm frustum_level beat const_best on all 4 scenes (6.30 %, 6.38 %, 4.14 %, 6.85 % faster; ratios 0.9315 to 0.9586, worst CI upper 0.9611) and held 96/96 >= 30 dB on every scene (worst 30.36 to 30.64 dB; 11.38 % to 19.10 % faster than winner 220). Reported level passed 4/4; frustum_level_model held 96/96 >= 30 dB on 4/4. Graduated to winning_ideas/232_splat_frustum_cells_view_stop/ with reported-arm note for frustum_level_model (owner approved).
 
 - **Folder:** [`playground/232_splat_frustum_cells_view_stop/`](./)
+- **Graduated:** [`winning_ideas/232_splat_frustum_cells_view_stop/`](../../winning_ideas/232_splat_frustum_cells_view_stop/GRADUATION.md), a frozen copy with its full-run data
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_232_splat_frustum_cells_view_stop.md`](../../.ignore/implementation/plan_232_splat_frustum_cells_view_stop.md)
 - **Backlog:** `idea-232-splat-frustum-cells-view-stop`, `idea-232-full-run` in `.ignore/todo/todo.md`

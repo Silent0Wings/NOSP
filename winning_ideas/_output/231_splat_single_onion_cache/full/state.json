@@ -1,0 +1,2412 @@
+{
+  "fingerprint": "8dc3d909ac7c4270",
+  "config_fingerprint": "6cd05438b7254cff",
+  "stages": {
+    "source": {
+      "outputs": {
+        "tool": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\build-variants\\x231\\bin\\nosp_x231_splat_onion.exe",
+        "source_check": {
+          "pins_match": true,
+          "decode_equal_219_220": true
+        },
+        "headers": {
+          "bonsai": {
+            "splats": 866002,
+            "sections": 1,
+            "level": 1,
+            "file_bytes": 20832000
+          },
+          "truck": {
+            "splats": 1214167,
+            "sections": 1,
+            "level": 1,
+            "file_bytes": 29209772
+          },
+          "garden": {
+            "splats": 3135539,
+            "sections": 1,
+            "level": 1,
+            "file_bytes": 75407972
+          },
+          "stump": {
+            "splats": 3060987,
+            "sections": 1,
+            "level": 1,
+            "file_bytes": 73665040
+          }
+        },
+        "tabular_versions": {
+          "python": "3.9.13",
+          "numpy": "2.0.2",
+          "scikit-learn": "1.6.1",
+          "lightgbm": "4.6.0"
+        },
+        "power_source": {
+          "ok": true,
+          "override": false,
+          "message": "The power plan reads 'Turbo', timed runs may start.",
+          "plan": "Turbo"
+        },
+        "res_used": 512,
+        "cells_depth_used": 12,
+        "elapsed_source_s": 1.3
+      },
+      "seconds": 1.3,
+      "metrics": {},
+      "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+      "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T05:51:46+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "views": {
+      "outputs": {
+        "views": {
+          "bonsai": {
+            "train": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\02_views\\bonsai\\train.csv",
+              "sha256": "4ae757acb23ec4fb44efd8a3e30f4ed4ca6af996312e535291f2b234032d799b",
+              "count": 384
+            },
+            "calib": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\02_views\\bonsai\\calib.csv",
+              "sha256": "9fb41150755f2a425251c875e5cac6cc8b0acfe46ec1eff2d24efeca58c017f3",
+              "count": 48
+            },
+            "timed": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\02_views\\bonsai\\timed.csv",
+              "sha256": "27d52cad9afee0ca4b3b79d535fb1710e3f35802c16f4614d8aa5fb4b43cc42f",
+              "count": 32
+            },
+            "quality_only": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\02_views\\bonsai\\quality_only.csv",
+              "sha256": "7ef4c0dbb371d0b99b692c26e1d94c480014fcbba41af94e4f7ad6e8fe198d12",
+              "count": 64
+            },
+            "judged": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\02_views\\bonsai\\judged.csv",
+              "sha256": "6ca4bdd8e07e3c3672fc874e28cac00c8f44f3b13de129bdc11fe4513392b047",
+              "count": 96
+            },
+            "reference_sha256": {
+              "04_views/tuning.csv": "9de589a84455c8d29e7cc68244831a70332203a622ee73623aeca552c6d9615e",
+              "04_views/timed.csv": "9f1199f7d816a768e1ca5d66a57c0009d6f9d2939307cbf4c23571297321c8a2",
+              "04_views/quality_only.csv": "6ee2240897ca35878ea9c695cfc08cc319632bf9ffc3940557bb2d0b3b6643e9",
+              "02_views/timed.csv": "9bd51bb31d59b6ed1915703ebcfc66ce075eee4d75363b0c05692d44e7975833",
+              "02_views/quality_only.csv": "cdfc81c343ca3df285fceb8d2873167faee0f155905b7100cf980efb23b1a16b"
+            },
+            "smallest_angle_deg": {
+              "judged_to_reference": 2.009987159243256,
+              "calib_to_train": 2.0031761182271395
+            },
+            "sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\02_views\\views_bonsai.png"
+          },
+          "truck": {
+            "train": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\02_views\\truck\\train.csv",
+              "sha256": "75340df6329be55dfd600b108f858f7c5c39a6fc724cefcbb2cdbba46c8b2910",
+              "count": 384
+            },
+            "calib": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\02_views\\truck\\calib.csv",
+              "sha256": "ab724535ca4996d46578f004849df97c0c7bae9da7d8571f8620295b8c6b65f5",
+              "count": 48
+            },
+            "timed": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\02_views\\truck\\timed.csv",
+              "sha256": "7aafe7a578a56765f74234f103f2150f0c1ac4abffdca81a9c3220f7299414f7",
+              "count": 32
+            },
+            "quality_only": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\02_views\\truck\\quality_only.csv",
+              "sha256": "a29ada9a42b1862d2e05243b75f065838f59b8b57147ae1045d399004c1fae8f",
+              "count": 64
+            },
+            "judged": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\02_views\\truck\\judged.csv",
+              "sha256": "e8e381e2497e470206c484613419ba24bd96e47ff20630703722e2fbd3084231",
+              "count": 96
+            },
+            "reference_sha256": {
+              "04_views/tuning.csv": "65d8b42f6fdc96d86a691051f90e0cb669e9449aa8dfb67922203a8f6535f963",
+              "04_views/timed.csv": "65ae77ff4f3f66dd0ba0d3e96fac540b7ec057563a2e5969378ed0275d5c9960",
+              "04_views/quality_only.csv": "8e323d2fbce5523c98ca6f73f6376651df64a575a70b63fc33d0e0f9705c0664",
+              "02_views/timed.csv": "45cfcf0fba249fe9ef483e319c47452174b9254ea8db78aa950906835e5f0a09",
+              "02_views/quality_only.csv": "5626afe6578d7d5a3d3cefdd33c3f64165020f7a58bd1462c51aeac45750cd0f"
+            },
+            "smallest_angle_deg": {
+              "judged_to_reference": 2.0111448972344697,
+              "calib_to_train": 2.0191264726961697
+            },
+            "sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\02_views\\views_truck.png"
+          },
+          "garden": {
+            "train": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\02_views\\garden\\train.csv",
+              "sha256": "e32b055c7845c22c8649348bef8723b53ee51888e12893fc57e0da9c1546b635",
+              "count": 384
+            },
+            "calib": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\02_views\\garden\\calib.csv",
+              "sha256": "cbee1c3d265662d19637a7d662dbab1a109fd49c021627f750f51e3d5d2bc361",
+              "count": 48
+            },
+            "timed": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\02_views\\garden\\timed.csv",
+              "sha256": "1d612905273454bbc3bb7e6b129e1c38548285ea279a055702e717a0e6c1e27d",
+              "count": 32
+            },
+            "quality_only": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\02_views\\garden\\quality_only.csv",
+              "sha256": "cd52c3187b08a6c5ae55662300b2b46fa089a4a2203ebfcb4d98255387d763c0",
+              "count": 64
+            },
+            "judged": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\02_views\\garden\\judged.csv",
+              "sha256": "31182ce654cb1b7f3b1d74ea85389365cc39b0826d6069b4a9fdd115d0d1b01b",
+              "count": 96
+            },
+            "reference_sha256": {
+              "04_views/tuning.csv": "8a5c6ae1bd4e1229207afac971eeaf6d436c6236b939908c08c9b217c9269c3e",
+              "04_views/timed.csv": "039e2a029bc17b9f12daea83a9e68834c88ef1b46113e9604b5b919dacd92c53",
+              "04_views/quality_only.csv": "7016755d708b088c33457db69609cf8204a114ff4de95c4b14f47901f97a41d6",
+              "02_views/timed.csv": "ef5c9c31b037b174c20dec3ce974bc94ec7cb6cdcbd37b7c92b7a11f4cc81ce5",
+              "02_views/quality_only.csv": "ea2a2cf88e22c3efcb169bdb7b9735a858c6c74f8d5c1697efde89136814a1bc"
+            },
+            "smallest_angle_deg": {
+              "judged_to_reference": 2.010093127736292,
+              "calib_to_train": 2.012986447382669
+            },
+            "sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\02_views\\views_garden.png"
+          },
+          "stump": {
+            "train": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\02_views\\stump\\train.csv",
+              "sha256": "8bf8ca5eedcd619f51e179d77382963591a796cc0b9f5e798ca5c4540b78cf18",
+              "count": 384
+            },
+            "calib": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\02_views\\stump\\calib.csv",
+              "sha256": "46fbb636702139bc4898e884e276d59618309cf6be3c34a9c912ae9b15a673d9",
+              "count": 48
+            },
+            "timed": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\02_views\\stump\\timed.csv",
+              "sha256": "8fb42273f5b03c8c5421780bfa2b66dc9d84bbda3d4734844152959e513623b4",
+              "count": 32
+            },
+            "quality_only": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\02_views\\stump\\quality_only.csv",
+              "sha256": "8a8ccc5d9e9885e2f150a85cbf8ffa6c5b41cc7ddbf83347bbe8bbf45c37d05d",
+              "count": 64
+            },
+            "judged": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\02_views\\stump\\judged.csv",
+              "sha256": "fc4d716a81b30526ca5323b7edd9f5b7df717da9c121fad434f4f7b445be0801",
+              "count": 96
+            },
+            "reference_sha256": {
+              "04_views/tuning.csv": "e9b6ce5ea3d43a4e292a85287718a0d632aaefff8133a244d98f3a72a0acc095",
+              "04_views/timed.csv": "b4431a1bd46d756e9c3f71246fd984c3365987d37cc3376179ac70ab7793c9d0",
+              "04_views/quality_only.csv": "f6a85b2b6072706baf61a83684d48ea5e08801161c1fae41f9a4fb2bc73352b2",
+              "02_views/timed.csv": "99823f377d410621b38839c4b970e8e72c56aaffaa22e4fece7a330d592b88b0",
+              "02_views/quality_only.csv": "cc5eba89f95d00f5d2f72a1d04e54da3e572d25edc1c21faa3f734b5fc627833"
+            },
+            "smallest_angle_deg": {
+              "judged_to_reference": 2.0110497517448027,
+              "calib_to_train": 2.0147012652195815
+            },
+            "sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\02_views\\views_stump.png"
+          }
+        },
+        "elapsed_views_s": 947.84
+      },
+      "seconds": 947.8,
+      "metrics": {},
+      "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+      "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T06:09:37+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x231/bin/nosp_x231_splat_onion.exe",
+          "sha256": "015230d9294f5fe712b72b2696daa26de4500d600175b5531c7b6de75912f609",
+          "stage": "views"
+        }
+      ],
+      "paused_s": 123.1
+    },
+    "truth_bonsai": {
+      "outputs": {
+        "truth_slot_0": {
+          "scene": "bonsai",
+          "cells_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\03_truth_bonsai\\bonsai\\cells.json",
+          "cells": 4096,
+          "reorder": {
+            "views": "2",
+            "psnr_min": "98.7411888",
+            "max_abs_diff": "0.0044170022"
+          },
+          "truth": {
+            "train": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\03_truth_bonsai\\bonsai\\truth_train",
+            "calib": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\03_truth_bonsai\\bonsai\\truth_calib"
+          },
+          "needed_share_in_frustum_median": 0.8637317198065184,
+          "train_rung_histogram": [
+            0,
+            0,
+            0,
+            2,
+            91,
+            254,
+            37,
+            0
+          ]
+        },
+        "elapsed_truth_bonsai_s": 304.38
+      },
+      "seconds": 304.4,
+      "metrics": {},
+      "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+      "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T06:14:43+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x231/bin/nosp_x231_splat_onion.exe",
+          "sha256": "015230d9294f5fe712b72b2696daa26de4500d600175b5531c7b6de75912f609",
+          "stage": "truth_bonsai"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "truth_truck": {
+      "outputs": {
+        "truth_slot_1": {
+          "scene": "truck",
+          "cells_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\04_truth_truck\\truck\\cells.json",
+          "cells": 4096,
+          "reorder": {
+            "views": "2",
+            "psnr_min": "99.4545239",
+            "max_abs_diff": "0.00257992744"
+          },
+          "truth": {
+            "train": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\04_truth_truck\\truck\\truth_train",
+            "calib": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\04_truth_truck\\truck\\truth_calib"
+          },
+          "needed_share_in_frustum_median": 0.7152552897864576,
+          "train_rung_histogram": [
+            0,
+            0,
+            41,
+            193,
+            122,
+            28,
+            0,
+            0
+          ]
+        },
+        "elapsed_truth_truck_s": 313.98
+      },
+      "seconds": 314.0,
+      "metrics": {},
+      "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+      "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T06:21:01+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x231/bin/nosp_x231_splat_onion.exe",
+          "sha256": "015230d9294f5fe712b72b2696daa26de4500d600175b5531c7b6de75912f609",
+          "stage": "truth_truck"
+        }
+      ],
+      "paused_s": 61.6
+    },
+    "truth_garden": {
+      "outputs": {
+        "truth_slot_2": {
+          "scene": "garden",
+          "cells_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\05_truth_garden\\garden\\cells.json",
+          "cells": 4096,
+          "reorder": {
+            "views": "2",
+            "psnr_min": "92.0790218",
+            "max_abs_diff": "0.010499835"
+          },
+          "truth": {
+            "train": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\05_truth_garden\\garden\\truth_train",
+            "calib": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\05_truth_garden\\garden\\truth_calib"
+          },
+          "needed_share_in_frustum_median": 0.7550132499435487,
+          "train_rung_histogram": [
+            0,
+            0,
+            0,
+            0,
+            321,
+            63,
+            0,
+            0
+          ]
+        },
+        "elapsed_truth_garden_s": 586.91
+      },
+      "seconds": 586.9,
+      "metrics": {},
+      "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+      "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T06:31:51+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x231/bin/nosp_x231_splat_onion.exe",
+          "sha256": "015230d9294f5fe712b72b2696daa26de4500d600175b5531c7b6de75912f609",
+          "stage": "truth_garden"
+        }
+      ],
+      "paused_s": 61.6
+    },
+    "truth_stump": {
+      "outputs": {
+        "truth_slot_3": {
+          "scene": "stump",
+          "cells_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\06_truth_stump\\stump\\cells.json",
+          "cells": 4096,
+          "reorder": {
+            "views": "2",
+            "psnr_min": "106.435596",
+            "max_abs_diff": "0.00149291754"
+          },
+          "truth": {
+            "train": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\06_truth_stump\\stump\\truth_train",
+            "calib": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\06_truth_stump\\stump\\truth_calib"
+          },
+          "needed_share_in_frustum_median": 0.8239156055353812,
+          "train_rung_histogram": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            158,
+            221,
+            5
+          ]
+        },
+        "elapsed_truth_stump_s": 409.06
+      },
+      "seconds": 409.1,
+      "metrics": {},
+      "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+      "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T06:38:41+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x231/bin/nosp_x231_splat_onion.exe",
+          "sha256": "015230d9294f5fe712b72b2696daa26de4500d600175b5531c7b6de75912f609",
+          "stage": "truth_stump"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "policy_bonsai": {
+      "outputs": {
+        "policy_slot_0": {
+          "scene": "bonsai",
+          "cells": 4096,
+          "const_best": {
+            "rung": 3,
+            "level": 0.065,
+            "spec": "stop:0.065"
+          },
+          "contrib_eps": 0.0,
+          "contrib_eps_record": {
+            "chosen": 0.0,
+            "tried": {
+              "0p02": {
+                "median_db": 32.5875094,
+                "worst_db": 30.4328315,
+                "views_at_calib_db": 47
+              },
+              "0p01": {
+                "median_db": 32.58756865,
+                "worst_db": 30.4322582,
+                "views_at_calib_db": 47
+              },
+              "0p005": {
+                "median_db": 32.5874072,
+                "worst_db": 30.4318562,
+                "views_at_calib_db": 47
+              },
+              "0p002": {
+                "median_db": 32.5874694,
+                "worst_db": 30.4318666,
+                "views_at_calib_db": 47
+              },
+              "0": {
+                "median_db": 32.58745145,
+                "worst_db": 30.4318663,
+                "views_at_calib_db": 47
+              }
+            }
+          },
+          "policy": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\07_policy_bonsai\\bonsai\\policy230.bin",
+          "policy_sha256": "6633c2b8aa6821eeb1c2550c8589cb57c817b4c3f47cd5119b61ec69b128065f",
+          "model": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\07_policy_bonsai\\bonsai\\model.bin",
+          "model_sha256": "75b3b59e66d96537816d7454510ab55ccfa81fac9b0fa94388c0264ffd7bada3",
+          "onion": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\07_policy_bonsai\\bonsai\\onion.bin",
+          "onion_sha256": "967277233eb2c04101b21b8b77f3a4caed12be1ee24014671f82ff70a9719a33",
+          "net": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\07_policy_bonsai\\bonsai\\net\\net.bin",
+          "net_sha256": "3e9d0dbf768757d978c55f7c8cb0d1f35373e4e5fe80fc7f90585bf1514e1a5c",
+          "net_result": {
+            "device": "cuda",
+            "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+            "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+            "params": 137857,
+            "rows_fit": 326,
+            "rows_held": 58,
+            "steps_run": 4000,
+            "best_step": 3992,
+            "val_loss": 0.12367574125528336,
+            "seconds": 18.972081600000003,
+            "parity_max": 1.52587890625e-05,
+            "gpu_forward_us_median": 381.45000000078255
+          },
+          "mask_family": "rf_union",
+          "mask_model": 0,
+          "level_family": "forest",
+          "level_margin": 0.04,
+          "net_margin": 0.02,
+          "net_tau": 1.0,
+          "gbt_tau": 0.01,
+          "rf_setting": {
+            "leaf_size": 2,
+            "cell_ring": 1
+          },
+          "extra": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "layers": {
+            "drop_l0": false,
+            "drop_l1": false,
+            "l2_all": 0
+          },
+          "model_ok": 1,
+          "net_ok": 1,
+          "route_checks": [
+            {
+              "route": "l0",
+              "arm": "onion",
+              "tries": 1,
+              "passed": true,
+              "switched_off": false,
+              "worst_db": 32.5966856,
+              "equal_base_picture": null
+            },
+            {
+              "route": "l1",
+              "arm": "onion",
+              "tries": 1,
+              "passed": true,
+              "switched_off": false,
+              "worst_db": 32.5221585,
+              "equal_base_picture": null
+            },
+            {
+              "route": "l2",
+              "arm": "onion",
+              "tries": 0,
+              "passed": true,
+              "switched_off": false,
+              "worst_db": 39.0599051,
+              "equal_base_picture": true
+            },
+            {
+              "route": "model",
+              "arm": "onion",
+              "tries": 0,
+              "passed": true,
+              "switched_off": false,
+              "worst_db": 31.153274,
+              "equal_base_picture": null
+            },
+            {
+              "route": "model",
+              "arm": "onion_net",
+              "tries": 0,
+              "passed": true,
+              "switched_off": false,
+              "worst_db": 34.57812,
+              "equal_base_picture": null
+            }
+          ],
+          "onion_entries": 216,
+          "parity": {
+            "trees": {
+              "keys_equal": true,
+              "level_max_abs_diff": 1.010338199658456e-06,
+              "rung_rule_equal": true,
+              "rf_bits_equal": true,
+              "lib_worst_parity": 1.0092768225611337e-06
+            },
+            "net": {
+              "logit_max_abs_diff": 1.52587890625e-05,
+              "level_max_abs_diff": 1.9073486328125e-06
+            }
+          },
+          "infer_prelim_ns": {
+            "onion_lookup": 0.0,
+            "zone_rf": 19100.0,
+            "zone_gbt": 49747100.0,
+            "zone_net": 1033400.0,
+            "net_forward": 53900.0,
+            "store": 0.0
+          },
+          "infer_ns_median": {
+            "onion_lookup": 0.0,
+            "zone_rf": 19100.0,
+            "zone_gbt": 49741500.0,
+            "zone_net": 1034100.0,
+            "net_forward": 53900.0,
+            "store": 0.0
+          },
+          "memory_mb": {
+            "cells_file": 0.493,
+            "onion_file": 0.114,
+            "onion_table": 0.537,
+            "model_file": 2.651,
+            "net_file": 0.552,
+            "policy230_file": 1.938,
+            "total": 6.284
+          },
+          "policy230": {
+            "both_extra_rungs": 0,
+            "cache_entries": 176,
+            "cache_clean": true,
+            "rf_clean": true,
+            "gbt_clean": false,
+            "calib_clean": false,
+            "oracle_equal_base": true
+          },
+          "fit": {
+            "views_train": 384,
+            "views_calib": 48,
+            "cells": 4096,
+            "models": {
+              "level_rf": {
+                "rows": 384,
+                "seconds": 0.6,
+                "parity_max": 1.0092768225611337e-06,
+                "trees": 200,
+                "nodes": 54698,
+                "mode": 0
+              },
+              "level_gbt": {
+                "rows": 384,
+                "seconds": 0.14,
+                "parity_max": 7.866396727340685e-07,
+                "trees": 200,
+                "nodes": 5662,
+                "mode": 1
+              },
+              "mask_rf_leaf2": {
+                "rows": 384,
+                "seconds": 0.55,
+                "parity_max": 0.0,
+                "trees": 16,
+                "nodes": 5298,
+                "leaves": 2657,
+                "leaf_size": 2
+              },
+              "mask_rf_leaf4": {
+                "rows": 384,
+                "seconds": 0.48,
+                "parity_max": 0.0,
+                "trees": 16,
+                "nodes": 2382,
+                "leaves": 1199,
+                "leaf_size": 4
+              },
+              "mask_rf_leaf8": {
+                "rows": 384,
+                "seconds": 0.4,
+                "parity_max": 0.0,
+                "trees": 16,
+                "nodes": 1196,
+                "leaves": 606,
+                "leaf_size": 8
+              },
+              "mask_gbt": {
+                "rows": 1500000,
+                "calib_rows": 196608,
+                "seconds": 3.56,
+                "parity_max": 4.794719061784747e-07,
+                "trees": 60,
+                "nodes": 3660
+              }
+            },
+            "worst_parity": 1.0092768225611337e-06,
+            "versions": {
+              "python": "3.9.13",
+              "numpy": "2.0.2",
+              "scikit-learn": "1.6.1",
+              "lightgbm": "4.6.0"
+            }
+          },
+          "fit230": {
+            "views_train": 384,
+            "views_calib": 48,
+            "cells": 4096,
+            "models": {
+              "level_rf": {
+                "rows": 384,
+                "seconds": 0.6,
+                "parity_max": 1.0092768225611337e-06,
+                "trees": 200,
+                "nodes": 54698,
+                "mode": 0
+              },
+              "level_gbt": {
+                "rows": 384,
+                "seconds": 0.14,
+                "parity_max": 7.866396727340685e-07,
+                "trees": 200,
+                "nodes": 5662,
+                "mode": 1
+              },
+              "mask_rf_leaf2": {
+                "rows": 384,
+                "seconds": 0.55,
+                "parity_max": 0.0,
+                "trees": 16,
+                "nodes": 5298,
+                "leaves": 2657,
+                "leaf_size": 2
+              },
+              "mask_rf_leaf4": {
+                "rows": 384,
+                "seconds": 0.48,
+                "parity_max": 0.0,
+                "trees": 16,
+                "nodes": 2382,
+                "leaves": 1199,
+                "leaf_size": 4
+              },
+              "mask_rf_leaf8": {
+                "rows": 384,
+                "seconds": 0.4,
+                "parity_max": 0.0,
+                "trees": 16,
+                "nodes": 1196,
+                "leaves": 606,
+                "leaf_size": 8
+              },
+              "mask_gbt": {
+                "rows": 1500000,
+                "calib_rows": 196608,
+                "seconds": 3.56,
+                "parity_max": 4.794719061784747e-07,
+                "trees": 60,
+                "nodes": 3660
+              }
+            },
+            "worst_parity": 1.0092768225611337e-06,
+            "versions": {
+              "python": "3.9.13",
+              "numpy": "2.0.2",
+              "scikit-learn": "1.6.1",
+              "lightgbm": "4.6.0"
+            }
+          },
+          "calibration_clean": false,
+          "pre_blend_ms": 60.0,
+          "dom": [
+            11,
+            13,
+            126,
+            130
+          ],
+          "models": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\07_policy_bonsai\\bonsai\\models",
+          "kept_share_calib": {
+            "rf_union": 0.6404141050867472,
+            "gbt_cell": 0.5871934812698661
+          }
+        },
+        "elapsed_policy_bonsai_s": 2542.86
+      },
+      "seconds": 2542.9,
+      "metrics": {},
+      "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+      "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T07:53:29+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x231/bin/nosp_x231_splat_onion.exe",
+          "sha256": "015230d9294f5fe712b72b2696daa26de4500d600175b5531c7b6de75912f609",
+          "stage": "policy_bonsai"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "policy_truck": {
+      "outputs": {
+        "policy_slot_1": {
+          "scene": "truck",
+          "cells": 4096,
+          "const_best": {
+            "rung": 2,
+            "level": 0.05,
+            "spec": "stop:0.05"
+          },
+          "contrib_eps": 0.0,
+          "contrib_eps_record": {
+            "chosen": 0.0,
+            "tried": {
+              "0p02": {
+                "median_db": 31.972376750000002,
+                "worst_db": 30.3868714,
+                "views_at_calib_db": 47
+              },
+              "0p01": {
+                "median_db": 32.0790865,
+                "worst_db": 30.3983101,
+                "views_at_calib_db": 47
+              },
+              "0p005": {
+                "median_db": 32.078058,
+                "worst_db": 30.3977314,
+                "views_at_calib_db": 47
+              },
+              "0p002": {
+                "median_db": 32.0775058,
+                "worst_db": 30.3974717,
+                "views_at_calib_db": 47
+              },
+              "0": {
+                "median_db": 32.077464,
+                "worst_db": 30.3974747,
+                "views_at_calib_db": 47
+              }
+            }
+          },
+          "policy": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\08_policy_truck\\truck\\policy230.bin",
+          "policy_sha256": "f1ec24aebae05b1fe61d3af7d20de68939de5769092d3406ffc6dfbc87b87eb5",
+          "model": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\08_policy_truck\\truck\\model.bin",
+          "model_sha256": "43f9f2c6861499321b36dd95c2a9ad376a3d4f81fb9068663008f0b007ec0f2c",
+          "onion": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\08_policy_truck\\truck\\onion.bin",
+          "onion_sha256": "b09b57566b58e807ae0782a2b9c00115ec52aac9c718694ab325a3bf9ea0062e",
+          "net": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\08_policy_truck\\truck\\net\\net.bin",
+          "net_sha256": "e618f11b63f76215923fd5886d5202230de654a1b68124b005046adfe2bcde62",
+          "net_result": {
+            "device": "cuda",
+            "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+            "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+            "params": 137857,
+            "rows_fit": 326,
+            "rows_held": 58,
+            "steps_run": 3873,
+            "best_step": 3573,
+            "val_loss": 0.190623939037323,
+            "seconds": 22.3334458,
+            "parity_max": 1.71661376953125e-05,
+            "gpu_forward_us_median": 554.7999999997444
+          },
+          "mask_family": "rf_union",
+          "mask_model": 0,
+          "level_family": "boosted",
+          "level_margin": 0.02,
+          "net_margin": 0.02,
+          "net_tau": 0.0,
+          "gbt_tau": 0.01,
+          "rf_setting": {
+            "leaf_size": 4,
+            "cell_ring": 1
+          },
+          "extra": [
+            1,
+            0,
+            1,
+            0
+          ],
+          "layers": {
+            "drop_l0": true,
+            "drop_l1": true,
+            "l2_all": 0
+          },
+          "model_ok": 1,
+          "net_ok": 1,
+          "route_checks": [
+            {
+              "route": "l0",
+              "arm": "onion",
+              "tries": 0,
+              "passed": true,
+              "switched_off": false,
+              "worst_db": 36.8503092,
+              "equal_base_picture": null
+            },
+            {
+              "route": "l1",
+              "arm": "onion",
+              "tries": 0,
+              "passed": true,
+              "switched_off": false,
+              "worst_db": 36.8503092,
+              "equal_base_picture": null
+            },
+            {
+              "route": "l2",
+              "arm": "onion",
+              "tries": 0,
+              "passed": true,
+              "switched_off": false,
+              "worst_db": 36.8503092,
+              "equal_base_picture": true
+            },
+            {
+              "route": "model",
+              "arm": "onion",
+              "tries": 1,
+              "passed": true,
+              "switched_off": false,
+              "worst_db": 32.4260429,
+              "equal_base_picture": null
+            },
+            {
+              "route": "model",
+              "arm": "onion_net",
+              "tries": 0,
+              "passed": true,
+              "switched_off": false,
+              "worst_db": 35.4485736,
+              "equal_base_picture": null
+            }
+          ],
+          "onion_entries": 0,
+          "parity": {
+            "trees": {
+              "keys_equal": true,
+              "level_max_abs_diff": 1.054886302531699e-06,
+              "rung_rule_equal": true,
+              "rf_bits_equal": true,
+              "lib_worst_parity": 1.0606643368049617e-06
+            },
+            "net": {
+              "logit_max_abs_diff": 1.52587890625e-05,
+              "level_max_abs_diff": 1.6689300537109375e-06
+            }
+          },
+          "infer_prelim_ns": {
+            "onion_lookup": 0.0,
+            "zone_rf": 17100.0,
+            "zone_gbt": 39195400.0,
+            "zone_net": 1976400.0,
+            "net_forward": 106400.0,
+            "store": 0.0
+          },
+          "infer_ns_median": {
+            "onion_lookup": 0.0,
+            "zone_rf": 17100.0,
+            "zone_gbt": 39207900.0,
+            "zone_net": 1959800.0,
+            "net_forward": 105600.0,
+            "store": 0.0
+          },
+          "memory_mb": {
+            "cells_file": 0.48,
+            "onion_file": 0.001,
+            "onion_table": 0.537,
+            "model_file": 0.891,
+            "net_file": 0.552,
+            "policy230_file": 1.751,
+            "total": 4.211
+          },
+          "policy230": {
+            "both_extra_rungs": 1,
+            "cache_entries": 144,
+            "cache_clean": false,
+            "rf_clean": true,
+            "gbt_clean": false,
+            "calib_clean": false,
+            "oracle_equal_base": true
+          },
+          "fit": {
+            "views_train": 384,
+            "views_calib": 48,
+            "cells": 4096,
+            "models": {
+              "level_rf": {
+                "rows": 384,
+                "seconds": 0.55,
+                "parity_max": 1.0606643368049617e-06,
+                "trees": 200,
+                "nodes": 51560,
+                "mode": 0
+              },
+              "level_gbt": {
+                "rows": 384,
+                "seconds": 0.13,
+                "parity_max": 1.012069689387829e-06,
+                "trees": 200,
+                "nodes": 5664,
+                "mode": 1
+              },
+              "mask_rf_leaf2": {
+                "rows": 384,
+                "seconds": 0.54,
+                "parity_max": 0.0,
+                "trees": 16,
+                "nodes": 5320,
+                "leaves": 2668,
+                "leaf_size": 2
+              },
+              "mask_rf_leaf4": {
+                "rows": 384,
+                "seconds": 0.47,
+                "parity_max": 0.0,
+                "trees": 16,
+                "nodes": 2474,
+                "leaves": 1245,
+                "leaf_size": 4
+              },
+              "mask_rf_leaf8": {
+                "rows": 384,
+                "seconds": 0.42,
+                "parity_max": 0.0,
+                "trees": 16,
+                "nodes": 1154,
+                "leaves": 585,
+                "leaf_size": 8
+              },
+              "mask_gbt": {
+                "rows": 1500000,
+                "calib_rows": 196608,
+                "seconds": 3.32,
+                "parity_max": 5.954787096751346e-07,
+                "trees": 60,
+                "nodes": 3660
+              }
+            },
+            "worst_parity": 1.0606643368049617e-06,
+            "versions": {
+              "python": "3.9.13",
+              "numpy": "2.0.2",
+              "scikit-learn": "1.6.1",
+              "lightgbm": "4.6.0"
+            }
+          },
+          "fit230": {
+            "views_train": 384,
+            "views_calib": 48,
+            "cells": 4096,
+            "models": {
+              "level_rf": {
+                "rows": 384,
+                "seconds": 0.55,
+                "parity_max": 1.0606643368049617e-06,
+                "trees": 200,
+                "nodes": 51560,
+                "mode": 0
+              },
+              "level_gbt": {
+                "rows": 384,
+                "seconds": 0.13,
+                "parity_max": 1.012069689387829e-06,
+                "trees": 200,
+                "nodes": 5664,
+                "mode": 1
+              },
+              "mask_rf_leaf2": {
+                "rows": 384,
+                "seconds": 0.54,
+                "parity_max": 0.0,
+                "trees": 16,
+                "nodes": 5320,
+                "leaves": 2668,
+                "leaf_size": 2
+              },
+              "mask_rf_leaf4": {
+                "rows": 384,
+                "seconds": 0.47,
+                "parity_max": 0.0,
+                "trees": 16,
+                "nodes": 2474,
+                "leaves": 1245,
+                "leaf_size": 4
+              },
+              "mask_rf_leaf8": {
+                "rows": 384,
+                "seconds": 0.42,
+                "parity_max": 0.0,
+                "trees": 16,
+                "nodes": 1154,
+                "leaves": 585,
+                "leaf_size": 8
+              },
+              "mask_gbt": {
+                "rows": 1500000,
+                "calib_rows": 196608,
+                "seconds": 3.32,
+                "parity_max": 5.954787096751346e-07,
+                "trees": 60,
+                "nodes": 3660
+              }
+            },
+            "worst_parity": 1.0606643368049617e-06,
+            "versions": {
+              "python": "3.9.13",
+              "numpy": "2.0.2",
+              "scikit-learn": "1.6.1",
+              "lightgbm": "4.6.0"
+            }
+          },
+          "calibration_clean": false,
+          "pre_blend_ms": 65.0,
+          "dom": [
+            9,
+            11,
+            126,
+            130
+          ],
+          "models": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\08_policy_truck\\truck\\models",
+          "kept_share_calib": {
+            "rf_union": 0.48185048542196696,
+            "gbt_cell": 0.45169098786795114
+          }
+        },
+        "elapsed_policy_truck_s": 2254.24
+      },
+      "seconds": 2254.2,
+      "metrics": {},
+      "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+      "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T08:31:04+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x231/bin/nosp_x231_splat_onion.exe",
+          "sha256": "015230d9294f5fe712b72b2696daa26de4500d600175b5531c7b6de75912f609",
+          "stage": "policy_truck"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "policy_garden": {
+      "outputs": {
+        "policy_slot_2": {
+          "scene": "garden",
+          "cells": 4096,
+          "const_best": {
+            "rung": 4,
+            "level": 0.08,
+            "spec": "stop:0.08"
+          },
+          "contrib_eps": 0.0,
+          "contrib_eps_record": {
+            "chosen": 0.0,
+            "tried": {
+              "0p02": {
+                "median_db": 31.7805039,
+                "worst_db": 29.9763312,
+                "views_at_calib_db": 47
+              },
+              "0p01": {
+                "median_db": 31.7670089,
+                "worst_db": 29.9678676,
+                "views_at_calib_db": 47
+              },
+              "0p005": {
+                "median_db": 31.76645255,
+                "worst_db": 29.9646277,
+                "views_at_calib_db": 47
+              },
+              "0p002": {
+                "median_db": 31.7664336,
+                "worst_db": 29.9642545,
+                "views_at_calib_db": 47
+              },
+              "0": {
+                "median_db": 31.7664322,
+                "worst_db": 29.9642222,
+                "views_at_calib_db": 47
+              }
+            }
+          },
+          "policy": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\09_policy_garden\\garden\\policy230.bin",
+          "policy_sha256": "3a09d79a8c80c045bfcf1813cd8e737aa513f912e298f4a9536c6cfbdc3d064a",
+          "model": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\09_policy_garden\\garden\\model.bin",
+          "model_sha256": "c3a38943b36898b5654f24ece90dc18cae017578af618424ea1f409aed76fa9b",
+          "onion": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\09_policy_garden\\garden\\onion.bin",
+          "onion_sha256": "8111b181e1b30d5ac1eeaefa041d6b425e45aa7e066f567bacd027c5aa6f48b9",
+          "net": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\09_policy_garden\\garden\\net\\net.bin",
+          "net_sha256": "2af97bf9dea142ae9a5cf0ec81481772022a6f81a132d2fc0de9856d27c0dcf5",
+          "net_result": {
+            "device": "cuda",
+            "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+            "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+            "params": 137857,
+            "rows_fit": 326,
+            "rows_held": 58,
+            "steps_run": 2193,
+            "best_step": 1893,
+            "val_loss": 0.27946707606315613,
+            "seconds": 10.792867699999999,
+            "parity_max": 1.1444091796875e-05,
+            "gpu_forward_us_median": 404.3500000001643
+          },
+          "mask_family": "rf_union",
+          "mask_model": 0,
+          "level_family": "boosted",
+          "level_margin": 0.02,
+          "net_margin": 0.02,
+          "net_tau": -1.0,
+          "gbt_tau": 0.01,
+          "rf_setting": {
+            "leaf_size": 2,
+            "cell_ring": 2
+          },
+          "extra": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "layers": {
+            "drop_l0": false,
+            "drop_l1": false,
+            "l2_all": 0
+          },
+          "model_ok": 1,
+          "net_ok": 1,
+          "route_checks": [
+            {
+              "route": "l0",
+              "arm": "onion",
+              "tries": 1,
+              "passed": true,
+              "switched_off": false,
+              "worst_db": 32.5402024,
+              "equal_base_picture": null
+            },
+            {
+              "route": "l1",
+              "arm": "onion",
+              "tries": 0,
+              "passed": true,
+              "switched_off": false,
+              "worst_db": 32.005297,
+              "equal_base_picture": null
+            },
+            {
+              "route": "l2",
+              "arm": "onion",
+              "tries": 0,
+              "passed": true,
+              "switched_off": false,
+              "worst_db": 39.9256387,
+              "equal_base_picture": true
+            },
+            {
+              "route": "model",
+              "arm": "onion",
+              "tries": 0,
+              "passed": true,
+              "switched_off": false,
+              "worst_db": 30.8958777,
+              "equal_base_picture": null
+            },
+            {
+              "route": "model",
+              "arm": "onion_net",
+              "tries": 0,
+              "passed": true,
+              "switched_off": false,
+              "worst_db": 32.0503148,
+              "equal_base_picture": null
+            }
+          ],
+          "onion_entries": 210,
+          "parity": {
+            "trees": {
+              "keys_equal": true,
+              "level_max_abs_diff": 1.302486136944836e-06,
+              "rung_rule_equal": true,
+              "rf_bits_equal": true,
+              "lib_worst_parity": 1.2618182594348326e-06
+            },
+            "net": {
+              "logit_max_abs_diff": 1.1444091796875e-05,
+              "level_max_abs_diff": 1.5497207641601562e-06
+            }
+          },
+          "infer_prelim_ns": {
+            "onion_lookup": 0.0,
+            "zone_rf": 18700.0,
+            "zone_gbt": 45485200.0,
+            "zone_net": 1874100.0,
+            "net_forward": 101400.0,
+            "store": 0.0
+          },
+          "infer_ns_median": {
+            "onion_lookup": 0.0,
+            "zone_rf": 18600.0,
+            "zone_gbt": 45314700.0,
+            "zone_net": 1874500.0,
+            "net_forward": 102200.0,
+            "store": 0.0
+          },
+          "memory_mb": {
+            "cells_file": 0.476,
+            "onion_file": 0.111,
+            "onion_table": 0.537,
+            "model_file": 1.651,
+            "net_file": 0.552,
+            "policy230_file": 1.685,
+            "total": 5.011
+          },
+          "policy230": {
+            "both_extra_rungs": 1,
+            "cache_entries": 65,
+            "cache_clean": true,
+            "rf_clean": true,
+            "gbt_clean": false,
+            "calib_clean": false,
+            "oracle_equal_base": true
+          },
+          "fit": {
+            "views_train": 384,
+            "views_calib": 48,
+            "cells": 4096,
+            "models": {
+              "level_rf": {
+                "rows": 384,
+                "seconds": 0.53,
+                "parity_max": 9.99989485661601e-07,
+                "trees": 200,
+                "nodes": 41066,
+                "mode": 0
+              },
+              "level_gbt": {
+                "rows": 384,
+                "seconds": 0.13,
+                "parity_max": 1.2618182594348326e-06,
+                "trees": 200,
+                "nodes": 5698,
+                "mode": 1
+              },
+              "mask_rf_leaf2": {
+                "rows": 384,
+                "seconds": 0.54,
+                "parity_max": 0.0,
+                "trees": 16,
+                "nodes": 5226,
+                "leaves": 2621,
+                "leaf_size": 2
+              },
+              "mask_rf_leaf4": {
+                "rows": 384,
+                "seconds": 0.47,
+                "parity_max": 0.0,
+                "trees": 16,
+                "nodes": 2446,
+                "leaves": 1231,
+                "leaf_size": 4
+              },
+              "mask_rf_leaf8": {
+                "rows": 384,
+                "seconds": 0.43,
+                "parity_max": 0.0,
+                "trees": 16,
+                "nodes": 1170,
+                "leaves": 593,
+                "leaf_size": 8
+              },
+              "mask_gbt": {
+                "rows": 1500000,
+                "calib_rows": 196608,
+                "seconds": 3.58,
+                "parity_max": 6.08690204018103e-07,
+                "trees": 60,
+                "nodes": 3660
+              }
+            },
+            "worst_parity": 1.2618182594348326e-06,
+            "versions": {
+              "python": "3.9.13",
+              "numpy": "2.0.2",
+              "scikit-learn": "1.6.1",
+              "lightgbm": "4.6.0"
+            }
+          },
+          "fit230": {
+            "views_train": 384,
+            "views_calib": 48,
+            "cells": 4096,
+            "models": {
+              "level_rf": {
+                "rows": 384,
+                "seconds": 0.53,
+                "parity_max": 9.99989485661601e-07,
+                "trees": 200,
+                "nodes": 41066,
+                "mode": 0
+              },
+              "level_gbt": {
+                "rows": 384,
+                "seconds": 0.13,
+                "parity_max": 1.2618182594348326e-06,
+                "trees": 200,
+                "nodes": 5698,
+                "mode": 1
+              },
+              "mask_rf_leaf2": {
+                "rows": 384,
+                "seconds": 0.54,
+                "parity_max": 0.0,
+                "trees": 16,
+                "nodes": 5226,
+                "leaves": 2621,
+                "leaf_size": 2
+              },
+              "mask_rf_leaf4": {
+                "rows": 384,
+                "seconds": 0.47,
+                "parity_max": 0.0,
+                "trees": 16,
+                "nodes": 2446,
+                "leaves": 1231,
+                "leaf_size": 4
+              },
+              "mask_rf_leaf8": {
+                "rows": 384,
+                "seconds": 0.43,
+                "parity_max": 0.0,
+                "trees": 16,
+                "nodes": 1170,
+                "leaves": 593,
+                "leaf_size": 8
+              },
+              "mask_gbt": {
+                "rows": 1500000,
+                "calib_rows": 196608,
+                "seconds": 3.58,
+                "parity_max": 6.08690204018103e-07,
+                "trees": 60,
+                "nodes": 3660
+              }
+            },
+            "worst_parity": 1.2618182594348326e-06,
+            "versions": {
+              "python": "3.9.13",
+              "numpy": "2.0.2",
+              "scikit-learn": "1.6.1",
+              "lightgbm": "4.6.0"
+            }
+          },
+          "calibration_clean": false,
+          "pre_blend_ms": 158.0,
+          "dom": [
+            11,
+            13,
+            126,
+            130
+          ],
+          "models": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\09_policy_garden\\garden\\models",
+          "kept_share_calib": {
+            "rf_union": 0.6990274505701678,
+            "gbt_cell": 0.6262568213949818
+          }
+        },
+        "elapsed_policy_garden_s": 3696.26
+      },
+      "seconds": 3696.3,
+      "metrics": {},
+      "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+      "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T09:32:42+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x231/bin/nosp_x231_splat_onion.exe",
+          "sha256": "015230d9294f5fe712b72b2696daa26de4500d600175b5531c7b6de75912f609",
+          "stage": "policy_garden"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "policy_stump": {
+      "outputs": {
+        "policy_slot_3": {
+          "scene": "stump",
+          "cells": 4096,
+          "const_best": {
+            "rung": 5,
+            "level": 0.1,
+            "spec": "stop:0.1"
+          },
+          "contrib_eps": 0.0,
+          "contrib_eps_record": {
+            "chosen": 0.0,
+            "tried": {
+              "0p02": {
+                "median_db": 32.76317865,
+                "worst_db": 30.387205,
+                "views_at_calib_db": 47
+              },
+              "0p01": {
+                "median_db": 32.760428250000004,
+                "worst_db": 30.3848521,
+                "views_at_calib_db": 47
+              },
+              "0p005": {
+                "median_db": 32.759772850000004,
+                "worst_db": 30.379767,
+                "views_at_calib_db": 47
+              },
+              "0p002": {
+                "median_db": 32.759723699999995,
+                "worst_db": 30.3797573,
+                "views_at_calib_db": 47
+              },
+              "0": {
+                "median_db": 32.75971875,
+                "worst_db": 30.3797552,
+                "views_at_calib_db": 47
+              }
+            }
+          },
+          "policy": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\10_policy_stump\\stump\\policy230.bin",
+          "policy_sha256": "40fa89e4ad2fc2de0525133365bccc312e76e8ba1b62495ecc691977cf12f9f7",
+          "model": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\10_policy_stump\\stump\\model.bin",
+          "model_sha256": "773c0324d390cc086c6ca107cff0dd5297aadc6c7ccd801960780936ab12a28c",
+          "onion": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\10_policy_stump\\stump\\onion.bin",
+          "onion_sha256": "b79b7ecb1c50a0b9ff6c014cce0473d360d9607c21b06100356f81125a1cf126",
+          "net": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\10_policy_stump\\stump\\net\\net.bin",
+          "net_sha256": "ffdbb70a3161035ae9a751a1b7642e215904043e44aae3e787c9335b96b4b7cc",
+          "net_result": {
+            "device": "cuda",
+            "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+            "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+            "params": 137857,
+            "rows_fit": 326,
+            "rows_held": 58,
+            "steps_run": 3703,
+            "best_step": 3403,
+            "val_loss": 0.11807003617286682,
+            "seconds": 19.3862702,
+            "parity_max": 1.52587890625e-05,
+            "gpu_forward_us_median": 389.00000000019475
+          },
+          "mask_family": "rf_union",
+          "mask_model": 0,
+          "level_family": "boosted",
+          "level_margin": 0.02,
+          "net_margin": 0.02,
+          "net_tau": 1.0,
+          "gbt_tau": 0.01,
+          "rf_setting": {
+            "leaf_size": 2,
+            "cell_ring": 1
+          },
+          "extra": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "layers": {
+            "drop_l0": true,
+            "drop_l1": false,
+            "l2_all": 0
+          },
+          "model_ok": 1,
+          "net_ok": 1,
+          "route_checks": [
+            {
+              "route": "l0",
+              "arm": "onion",
+              "tries": 0,
+              "passed": true,
+              "switched_off": false,
+              "worst_db": 44.2496686,
+              "equal_base_picture": null
+            },
+            {
+              "route": "l1",
+              "arm": "onion",
+              "tries": 1,
+              "passed": true,
+              "switched_off": false,
+              "worst_db": 34.2089685,
+              "equal_base_picture": null
+            },
+            {
+              "route": "l2",
+              "arm": "onion",
+              "tries": 0,
+              "passed": true,
+              "switched_off": false,
+              "worst_db": 44.2496686,
+              "equal_base_picture": true
+            },
+            {
+              "route": "model",
+              "arm": "onion",
+              "tries": 0,
+              "passed": true,
+              "switched_off": false,
+              "worst_db": 30.8800368,
+              "equal_base_picture": null
+            },
+            {
+              "route": "model",
+              "arm": "onion_net",
+              "tries": 0,
+              "passed": true,
+              "switched_off": false,
+              "worst_db": 33.5883462,
+              "equal_base_picture": null
+            }
+          ],
+          "onion_entries": 216,
+          "parity": {
+            "trees": {
+              "keys_equal": true,
+              "level_max_abs_diff": 7.188078879893922e-07,
+              "rung_rule_equal": true,
+              "rf_bits_equal": true,
+              "lib_worst_parity": 7.094990897016373e-07
+            },
+            "net": {
+              "logit_max_abs_diff": 1.33514404296875e-05,
+              "level_max_abs_diff": 2.205371856689453e-06
+            }
+          },
+          "infer_prelim_ns": {
+            "onion_lookup": 0.0,
+            "zone_rf": 19200.0,
+            "zone_gbt": 34791300.0,
+            "zone_net": 1683000.0,
+            "net_forward": 91200.0,
+            "store": 0.0
+          },
+          "infer_ns_median": {
+            "onion_lookup": 0.0,
+            "zone_rf": 19100.0,
+            "zone_gbt": 35237500.0,
+            "zone_net": 1720800.0,
+            "net_forward": 91700.0,
+            "store": 0.0
+          },
+          "memory_mb": {
+            "cells_file": 0.494,
+            "onion_file": 0.114,
+            "onion_table": 0.537,
+            "model_file": 1.654,
+            "net_file": 0.552,
+            "policy230_file": 1.734,
+            "total": 5.084
+          },
+          "policy230": {
+            "both_extra_rungs": 1,
+            "cache_entries": 155,
+            "cache_clean": true,
+            "rf_clean": true,
+            "gbt_clean": false,
+            "calib_clean": false,
+            "oracle_equal_base": true
+          },
+          "fit": {
+            "views_train": 384,
+            "views_calib": 48,
+            "cells": 4096,
+            "models": {
+              "level_rf": {
+                "rows": 384,
+                "seconds": 0.57,
+                "parity_max": 6.120762034989014e-07,
+                "trees": 200,
+                "nodes": 54520,
+                "mode": 0
+              },
+              "level_gbt": {
+                "rows": 384,
+                "seconds": 0.14,
+                "parity_max": 7.094990897016373e-07,
+                "trees": 200,
+                "nodes": 5734,
+                "mode": 1
+              },
+              "mask_rf_leaf2": {
+                "rows": 384,
+                "seconds": 0.54,
+                "parity_max": 0.0,
+                "trees": 16,
+                "nodes": 5232,
+                "leaves": 2624,
+                "leaf_size": 2
+              },
+              "mask_rf_leaf4": {
+                "rows": 384,
+                "seconds": 0.44,
+                "parity_max": 0.0,
+                "trees": 16,
+                "nodes": 2410,
+                "leaves": 1213,
+                "leaf_size": 4
+              },
+              "mask_rf_leaf8": {
+                "rows": 384,
+                "seconds": 0.42,
+                "parity_max": 0.0,
+                "trees": 16,
+                "nodes": 1142,
+                "leaves": 579,
+                "leaf_size": 8
+              },
+              "mask_gbt": {
+                "rows": 1500000,
+                "calib_rows": 196608,
+                "seconds": 3.41,
+                "parity_max": 4.945226390606905e-07,
+                "trees": 60,
+                "nodes": 3660
+              }
+            },
+            "worst_parity": 7.094990897016373e-07,
+            "versions": {
+              "python": "3.9.13",
+              "numpy": "2.0.2",
+              "scikit-learn": "1.6.1",
+              "lightgbm": "4.6.0"
+            }
+          },
+          "fit230": {
+            "views_train": 384,
+            "views_calib": 48,
+            "cells": 4096,
+            "models": {
+              "level_rf": {
+                "rows": 384,
+                "seconds": 0.57,
+                "parity_max": 6.120762034989014e-07,
+                "trees": 200,
+                "nodes": 54520,
+                "mode": 0
+              },
+              "level_gbt": {
+                "rows": 384,
+                "seconds": 0.14,
+                "parity_max": 7.094990897016373e-07,
+                "trees": 200,
+                "nodes": 5734,
+                "mode": 1
+              },
+              "mask_rf_leaf2": {
+                "rows": 384,
+                "seconds": 0.54,
+                "parity_max": 0.0,
+                "trees": 16,
+                "nodes": 5232,
+                "leaves": 2624,
+                "leaf_size": 2
+              },
+              "mask_rf_leaf4": {
+                "rows": 384,
+                "seconds": 0.44,
+                "parity_max": 0.0,
+                "trees": 16,
+                "nodes": 2410,
+                "leaves": 1213,
+                "leaf_size": 4
+              },
+              "mask_rf_leaf8": {
+                "rows": 384,
+                "seconds": 0.42,
+                "parity_max": 0.0,
+                "trees": 16,
+                "nodes": 1142,
+                "leaves": 579,
+                "leaf_size": 8
+              },
+              "mask_gbt": {
+                "rows": 1500000,
+                "calib_rows": 196608,
+                "seconds": 3.41,
+                "parity_max": 4.945226390606905e-07,
+                "trees": 60,
+                "nodes": 3660
+              }
+            },
+            "worst_parity": 7.094990897016373e-07,
+            "versions": {
+              "python": "3.9.13",
+              "numpy": "2.0.2",
+              "scikit-learn": "1.6.1",
+              "lightgbm": "4.6.0"
+            }
+          },
+          "calibration_clean": false,
+          "pre_blend_ms": 115.0,
+          "dom": [
+            10,
+            12,
+            126,
+            130
+          ],
+          "models": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\10_policy_stump\\stump\\models",
+          "kept_share_calib": {
+            "rf_union": 0.37985191405038093,
+            "gbt_cell": 0.3180374363998715
+          }
+        },
+        "elapsed_policy_stump_s": 2636.66
+      },
+      "seconds": 2636.7,
+      "metrics": {},
+      "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+      "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T10:16:40+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x231/bin/nosp_x231_splat_onion.exe",
+          "sha256": "015230d9294f5fe712b72b2696daa26de4500d600175b5531c7b6de75912f609",
+          "stage": "policy_stump"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "quality_bonsai": {
+      "outputs": {
+        "quality_slot_0": {
+          "scene": "bonsai",
+          "quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\11_quality_bonsai\\bonsai\\quality.csv",
+          "rows": 1056,
+          "screenshots": [
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\11_quality_bonsai\\bonsai\\screenshots\\bonsai_onion_worst_psnr_view7023_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\11_quality_bonsai\\bonsai\\screenshots\\bonsai_onion_worst_lost_region_view7000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\11_quality_bonsai\\bonsai\\screenshots\\bonsai_onion_median_view7025_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\11_quality_bonsai\\bonsai\\screenshots\\bonsai_onion_typical_band0_view8036_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\11_quality_bonsai\\bonsai\\screenshots\\bonsai_onion_typical_band1_view8015_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\11_quality_bonsai\\bonsai\\screenshots\\bonsai_onion_typical_band2_view7022_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\11_quality_bonsai\\bonsai\\screenshots\\bonsai_onion_net_worst_psnr_view7023_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\11_quality_bonsai\\bonsai\\screenshots\\bonsai_onion_net_worst_lost_region_view7000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\11_quality_bonsai\\bonsai\\screenshots\\bonsai_onion_net_median_view7025_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\11_quality_bonsai\\bonsai\\screenshots\\bonsai_onion_net_typical_band0_view8036_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\11_quality_bonsai\\bonsai\\screenshots\\bonsai_onion_net_typical_band1_view8015_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\11_quality_bonsai\\bonsai\\screenshots\\bonsai_onion_net_typical_band2_view7022_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\11_quality_bonsai\\bonsai\\screenshots\\bonsai_both_worst_psnr_view7023_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\11_quality_bonsai\\bonsai\\screenshots\\bonsai_both_worst_lost_region_view7000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\11_quality_bonsai\\bonsai\\screenshots\\bonsai_both_median_view8051_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\11_quality_bonsai\\bonsai\\screenshots\\bonsai_both_typical_band0_view8004_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\11_quality_bonsai\\bonsai\\screenshots\\bonsai_both_typical_band1_view7012_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\11_quality_bonsai\\bonsai\\screenshots\\bonsai_both_typical_band2_view7022_full_arm_difference.png"
+          ],
+          "ladder_check": null,
+          "screenshot_ids": {
+            "onion": {
+              "worst_psnr": 7023,
+              "worst_lost_region": 7000,
+              "median": 7025,
+              "typical_band0": 8036,
+              "typical_band1": 8015,
+              "typical_band2": 7022
+            },
+            "onion_net": {
+              "worst_psnr": 7023,
+              "worst_lost_region": 7000,
+              "median": 7025,
+              "typical_band0": 8036,
+              "typical_band1": 8015,
+              "typical_band2": 7022
+            },
+            "both": {
+              "worst_psnr": 7023,
+              "worst_lost_region": 7000,
+              "median": 8051,
+              "typical_band0": 8004,
+              "typical_band1": 7012,
+              "typical_band2": 7022
+            }
+          },
+          "review_sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\11_quality_bonsai\\review_bonsai.png",
+          "oracle": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\11_quality_bonsai\\bonsai\\oracle_judged.bin",
+          "judged_truth_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\11_quality_bonsai\\bonsai\\truth_judged",
+          "keep_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\11_quality_bonsai\\bonsai\\keep",
+          "hidden": {
+            "frustum_t03": {
+              "median_count": 0.0,
+              "max_count": 0,
+              "largest_contrib": 0.0
+            },
+            "both": {
+              "median_count": 0.0,
+              "max_count": 0,
+              "largest_contrib": 0.0
+            },
+            "onion": {
+              "median_count": 0.0,
+              "max_count": 1,
+              "largest_contrib": 0.04285833239555359
+            },
+            "onion_cold": {
+              "median_count": 0.0,
+              "max_count": 1,
+              "largest_contrib": 0.04285833239555359
+            },
+            "onion_net": {
+              "median_count": 0.0,
+              "max_count": 1,
+              "largest_contrib": 0.04285833239555359
+            },
+            "no_layers": {
+              "median_count": 0.0,
+              "max_count": 1,
+              "largest_contrib": 0.04285833239555359
+            }
+          },
+          "contrib_eps": 0.0,
+          "cold_equal_warm": true
+        },
+        "elapsed_quality_bonsai_s": 659.95
+      },
+      "seconds": 659.9,
+      "metrics": {
+        "quality_rows_bonsai": 1056.0
+      },
+      "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+      "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T10:27:42+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x231/bin/nosp_x231_splat_onion.exe",
+          "sha256": "015230d9294f5fe712b72b2696daa26de4500d600175b5531c7b6de75912f609",
+          "stage": "quality_bonsai"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "quality_truck": {
+      "outputs": {
+        "quality_slot_1": {
+          "scene": "truck",
+          "quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\12_quality_truck\\truck\\quality.csv",
+          "rows": 1056,
+          "screenshots": [
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\12_quality_truck\\truck\\screenshots\\truck_onion_worst_psnr_view7025_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\12_quality_truck\\truck\\screenshots\\truck_onion_worst_lost_region_view7000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\12_quality_truck\\truck\\screenshots\\truck_onion_median_view7006_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\12_quality_truck\\truck\\screenshots\\truck_onion_typical_band0_view7017_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\12_quality_truck\\truck\\screenshots\\truck_onion_typical_band1_view7024_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\12_quality_truck\\truck\\screenshots\\truck_onion_typical_band2_view8052_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\12_quality_truck\\truck\\screenshots\\truck_onion_net_worst_psnr_view7007_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\12_quality_truck\\truck\\screenshots\\truck_onion_net_worst_lost_region_view7000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\12_quality_truck\\truck\\screenshots\\truck_onion_net_median_view8048_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\12_quality_truck\\truck\\screenshots\\truck_onion_net_typical_band0_view8005_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\12_quality_truck\\truck\\screenshots\\truck_onion_net_typical_band1_view7005_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\12_quality_truck\\truck\\screenshots\\truck_onion_net_typical_band2_view8020_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\12_quality_truck\\truck\\screenshots\\truck_both_worst_psnr_view7024_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\12_quality_truck\\truck\\screenshots\\truck_both_worst_lost_region_view7000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\12_quality_truck\\truck\\screenshots\\truck_both_median_view7004_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\12_quality_truck\\truck\\screenshots\\truck_both_typical_band0_view8053_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\12_quality_truck\\truck\\screenshots\\truck_both_typical_band1_view7008_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\12_quality_truck\\truck\\screenshots\\truck_both_typical_band2_view7004_full_arm_difference.png"
+          ],
+          "ladder_check": null,
+          "screenshot_ids": {
+            "onion": {
+              "worst_psnr": 7025,
+              "worst_lost_region": 7000,
+              "median": 7006,
+              "typical_band0": 7017,
+              "typical_band1": 7024,
+              "typical_band2": 8052
+            },
+            "onion_net": {
+              "worst_psnr": 7007,
+              "worst_lost_region": 7000,
+              "median": 8048,
+              "typical_band0": 8005,
+              "typical_band1": 7005,
+              "typical_band2": 8020
+            },
+            "both": {
+              "worst_psnr": 7024,
+              "worst_lost_region": 7000,
+              "median": 7004,
+              "typical_band0": 8053,
+              "typical_band1": 7008,
+              "typical_band2": 7004
+            }
+          },
+          "review_sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\12_quality_truck\\review_truck.png",
+          "oracle": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\12_quality_truck\\truck\\oracle_judged.bin",
+          "judged_truth_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\12_quality_truck\\truck\\truth_judged",
+          "keep_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\12_quality_truck\\truck\\keep",
+          "hidden": {
+            "frustum_t03": {
+              "median_count": 0.0,
+              "max_count": 0,
+              "largest_contrib": 0.0
+            },
+            "both": {
+              "median_count": 0.0,
+              "max_count": 1,
+              "largest_contrib": 0.11807497590780258
+            },
+            "onion": {
+              "median_count": 0.0,
+              "max_count": 0,
+              "largest_contrib": 0.0
+            },
+            "onion_cold": {
+              "median_count": 0.0,
+              "max_count": 0,
+              "largest_contrib": 0.0
+            },
+            "onion_net": {
+              "median_count": 0.0,
+              "max_count": 0,
+              "largest_contrib": 0.0
+            },
+            "no_layers": {
+              "median_count": 0.0,
+              "max_count": 0,
+              "largest_contrib": 0.0
+            }
+          },
+          "contrib_eps": 0.0,
+          "cold_equal_warm": true
+        },
+        "elapsed_quality_truck_s": 666.76
+      },
+      "seconds": 666.8,
+      "metrics": {
+        "quality_rows_truck": 1056.0
+      },
+      "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+      "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T10:38:50+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x231/bin/nosp_x231_splat_onion.exe",
+          "sha256": "015230d9294f5fe712b72b2696daa26de4500d600175b5531c7b6de75912f609",
+          "stage": "quality_truck"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "quality_garden": {
+      "outputs": {
+        "quality_slot_2": {
+          "scene": "garden",
+          "quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\13_quality_garden\\garden\\quality.csv",
+          "rows": 1056,
+          "screenshots": [
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\13_quality_garden\\garden\\screenshots\\garden_onion_worst_psnr_view8022_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\13_quality_garden\\garden\\screenshots\\garden_onion_worst_lost_region_view7000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\13_quality_garden\\garden\\screenshots\\garden_onion_median_view8006_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\13_quality_garden\\garden\\screenshots\\garden_onion_typical_band0_view7008_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\13_quality_garden\\garden\\screenshots\\garden_onion_typical_band1_view7021_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\13_quality_garden\\garden\\screenshots\\garden_onion_typical_band2_view8006_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\13_quality_garden\\garden\\screenshots\\garden_onion_net_worst_psnr_view8022_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\13_quality_garden\\garden\\screenshots\\garden_onion_net_worst_lost_region_view7000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\13_quality_garden\\garden\\screenshots\\garden_onion_net_median_view8006_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\13_quality_garden\\garden\\screenshots\\garden_onion_net_typical_band0_view7008_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\13_quality_garden\\garden\\screenshots\\garden_onion_net_typical_band1_view7021_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\13_quality_garden\\garden\\screenshots\\garden_onion_net_typical_band2_view8006_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\13_quality_garden\\garden\\screenshots\\garden_both_worst_psnr_view8022_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\13_quality_garden\\garden\\screenshots\\garden_both_worst_lost_region_view7000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\13_quality_garden\\garden\\screenshots\\garden_both_median_view7012_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\13_quality_garden\\garden\\screenshots\\garden_both_typical_band0_view8030_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\13_quality_garden\\garden\\screenshots\\garden_both_typical_band1_view8005_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\13_quality_garden\\garden\\screenshots\\garden_both_typical_band2_view8038_full_arm_difference.png"
+          ],
+          "ladder_check": null,
+          "screenshot_ids": {
+            "onion": {
+              "worst_psnr": 8022,
+              "worst_lost_region": 7000,
+              "median": 8006,
+              "typical_band0": 7008,
+              "typical_band1": 7021,
+              "typical_band2": 8006
+            },
+            "onion_net": {
+              "worst_psnr": 8022,
+              "worst_lost_region": 7000,
+              "median": 8006,
+              "typical_band0": 7008,
+              "typical_band1": 7021,
+              "typical_band2": 8006
+            },
+            "both": {
+              "worst_psnr": 8022,
+              "worst_lost_region": 7000,
+              "median": 7012,
+              "typical_band0": 8030,
+              "typical_band1": 8005,
+              "typical_band2": 8038
+            }
+          },
+          "review_sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\13_quality_garden\\review_garden.png",
+          "oracle": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\13_quality_garden\\garden\\oracle_judged.bin",
+          "judged_truth_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\13_quality_garden\\garden\\truth_judged",
+          "keep_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\13_quality_garden\\garden\\keep",
+          "hidden": {
+            "frustum_t03": {
+              "median_count": 0.0,
+              "max_count": 0,
+              "largest_contrib": 0.0
+            },
+            "both": {
+              "median_count": 0.0,
+              "max_count": 2,
+              "largest_contrib": 0.007021831348538399
+            },
+            "onion": {
+              "median_count": 0.0,
+              "max_count": 0,
+              "largest_contrib": 0.0
+            },
+            "onion_cold": {
+              "median_count": 0.0,
+              "max_count": 0,
+              "largest_contrib": 0.0
+            },
+            "onion_net": {
+              "median_count": 0.0,
+              "max_count": 0,
+              "largest_contrib": 0.0
+            },
+            "no_layers": {
+              "median_count": 0.0,
+              "max_count": 0,
+              "largest_contrib": 0.0
+            }
+          },
+          "contrib_eps": 0.0,
+          "cold_equal_warm": true
+        },
+        "elapsed_quality_garden_s": 1198.42
+      },
+      "seconds": 1198.4,
+      "metrics": {
+        "quality_rows_garden": 1056.0
+      },
+      "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+      "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T10:58:50+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x231/bin/nosp_x231_splat_onion.exe",
+          "sha256": "015230d9294f5fe712b72b2696daa26de4500d600175b5531c7b6de75912f609",
+          "stage": "quality_garden"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "quality_stump": {
+      "outputs": {
+        "quality_slot_3": {
+          "scene": "stump",
+          "quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\14_quality_stump\\stump\\quality.csv",
+          "rows": 1056,
+          "screenshots": [
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\14_quality_stump\\stump\\screenshots\\stump_onion_worst_psnr_view8017_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\14_quality_stump\\stump\\screenshots\\stump_onion_worst_lost_region_view7000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\14_quality_stump\\stump\\screenshots\\stump_onion_median_view8004_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\14_quality_stump\\stump\\screenshots\\stump_onion_typical_band0_view8050_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\14_quality_stump\\stump\\screenshots\\stump_onion_typical_band1_view7027_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\14_quality_stump\\stump\\screenshots\\stump_onion_typical_band2_view7017_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\14_quality_stump\\stump\\screenshots\\stump_onion_net_worst_psnr_view8017_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\14_quality_stump\\stump\\screenshots\\stump_onion_net_worst_lost_region_view7000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\14_quality_stump\\stump\\screenshots\\stump_onion_net_median_view8004_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\14_quality_stump\\stump\\screenshots\\stump_onion_net_typical_band0_view8050_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\14_quality_stump\\stump\\screenshots\\stump_onion_net_typical_band1_view7027_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\14_quality_stump\\stump\\screenshots\\stump_onion_net_typical_band2_view7017_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\14_quality_stump\\stump\\screenshots\\stump_both_worst_psnr_view8017_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\14_quality_stump\\stump\\screenshots\\stump_both_worst_lost_region_view7000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\14_quality_stump\\stump\\screenshots\\stump_both_median_view8010_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\14_quality_stump\\stump\\screenshots\\stump_both_typical_band0_view8038_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\14_quality_stump\\stump\\screenshots\\stump_both_typical_band1_view7027_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\14_quality_stump\\stump\\screenshots\\stump_both_typical_band2_view7017_full_arm_difference.png"
+          ],
+          "ladder_check": null,
+          "screenshot_ids": {
+            "onion": {
+              "worst_psnr": 8017,
+              "worst_lost_region": 7000,
+              "median": 8004,
+              "typical_band0": 8050,
+              "typical_band1": 7027,
+              "typical_band2": 7017
+            },
+            "onion_net": {
+              "worst_psnr": 8017,
+              "worst_lost_region": 7000,
+              "median": 8004,
+              "typical_band0": 8050,
+              "typical_band1": 7027,
+              "typical_band2": 7017
+            },
+            "both": {
+              "worst_psnr": 8017,
+              "worst_lost_region": 7000,
+              "median": 8010,
+              "typical_band0": 8038,
+              "typical_band1": 7027,
+              "typical_band2": 7017
+            }
+          },
+          "review_sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\14_quality_stump\\review_stump.png",
+          "oracle": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\14_quality_stump\\stump\\oracle_judged.bin",
+          "judged_truth_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\14_quality_stump\\stump\\truth_judged",
+          "keep_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\14_quality_stump\\stump\\keep",
+          "hidden": {
+            "frustum_t03": {
+              "median_count": 0.0,
+              "max_count": 0,
+              "largest_contrib": 0.0
+            },
+            "both": {
+              "median_count": 0.0,
+              "max_count": 6,
+              "largest_contrib": 0.012783505953848362
+            },
+            "onion": {
+              "median_count": 0.0,
+              "max_count": 6,
+              "largest_contrib": 0.012783505953848362
+            },
+            "onion_cold": {
+              "median_count": 0.0,
+              "max_count": 6,
+              "largest_contrib": 0.012783505953848362
+            },
+            "onion_net": {
+              "median_count": 0.0,
+              "max_count": 6,
+              "largest_contrib": 0.012783505953848362
+            },
+            "no_layers": {
+              "median_count": 0.0,
+              "max_count": 0,
+              "largest_contrib": 0.0
+            }
+          },
+          "contrib_eps": 0.0,
+          "cold_equal_warm": true
+        },
+        "elapsed_quality_stump_s": 837.95
+      },
+      "seconds": 838.0,
+      "metrics": {
+        "quality_rows_stump": 1056.0
+      },
+      "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+      "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T11:12:49+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x231/bin/nosp_x231_splat_onion.exe",
+          "sha256": "015230d9294f5fe712b72b2696daa26de4500d600175b5531c7b6de75912f609",
+          "stage": "quality_stump"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "time_bonsai": {
+      "outputs": {
+        "time_slot_0": {
+          "scene": "bonsai",
+          "timing_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\15_time_bonsai\\timing_bonsai.csv",
+          "overhead_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\15_time_bonsai\\overhead_bonsai.txt",
+          "frames": 1152,
+          "order_seed": 23105,
+          "power_before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "power_after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          }
+        },
+        "elapsed_time_bonsai_s": 558.89
+      },
+      "seconds": 558.9,
+      "metrics": {},
+      "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+      "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T11:22:10+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x231/bin/nosp_x231_splat_onion.exe",
+          "sha256": "015230d9294f5fe712b72b2696daa26de4500d600175b5531c7b6de75912f609",
+          "stage": "time_bonsai"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "time_truck": {
+      "outputs": {
+        "time_slot_1": {
+          "scene": "truck",
+          "timing_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\16_time_truck\\timing_truck.csv",
+          "overhead_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\16_time_truck\\overhead_truck.txt",
+          "frames": 1152,
+          "order_seed": 23106,
+          "power_before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "power_after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          }
+        },
+        "elapsed_time_truck_s": 542.13
+      },
+      "seconds": 542.1,
+      "metrics": {},
+      "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+      "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T11:31:14+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x231/bin/nosp_x231_splat_onion.exe",
+          "sha256": "015230d9294f5fe712b72b2696daa26de4500d600175b5531c7b6de75912f609",
+          "stage": "time_truck"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "time_garden": {
+      "outputs": {
+        "time_slot_2": {
+          "scene": "garden",
+          "timing_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\17_time_garden\\timing_garden.csv",
+          "overhead_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\17_time_garden\\overhead_garden.txt",
+          "frames": 1152,
+          "order_seed": 23107,
+          "power_before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "power_after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          }
+        },
+        "elapsed_time_garden_s": 1002.53
+      },
+      "seconds": 1002.5,
+      "metrics": {},
+      "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+      "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T11:47:58+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x231/bin/nosp_x231_splat_onion.exe",
+          "sha256": "015230d9294f5fe712b72b2696daa26de4500d600175b5531c7b6de75912f609",
+          "stage": "time_garden"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "time_stump": {
+      "outputs": {
+        "time_slot_3": {
+          "scene": "stump",
+          "timing_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\18_time_stump\\timing_stump.csv",
+          "overhead_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\18_time_stump\\overhead_stump.txt",
+          "frames": 1152,
+          "order_seed": 23108,
+          "power_before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "power_after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          }
+        },
+        "elapsed_time_stump_s": 705.13
+      },
+      "seconds": 705.1,
+      "metrics": {},
+      "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+      "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T11:59:44+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x231/bin/nosp_x231_splat_onion.exe",
+          "sha256": "015230d9294f5fe712b72b2696daa26de4500d600175b5531c7b6de75912f609",
+          "stage": "time_stump"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 4,
+          "total": 4,
+          "report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\reports\\summary.md",
+          "detail": "every scene must satisfy median_ratio_vs_const_at_most_limit == 1 and ci_upper_vs_const_at_most_limit == 1 and all_views_at_level == 1: 4/4 pass; arm onion decides; see summary.md"
+        },
+        "summary_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\reports\\summary.json",
+        "summary_md": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\full\\reports\\summary.md",
+        "elapsed_summary_s": 1.72
+      },
+      "seconds": 1.7,
+      "metrics": {
+        "median_ratio_onion_bonsai": 0.8903881903338707,
+        "median_ratio_onion_truck": 0.9316161975479622,
+        "median_ratio_onion_garden": 0.8909192709238289,
+        "median_ratio_onion_stump": 0.8441788008027322
+      },
+      "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+      "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T11:59:47+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    }
+  }
+}
