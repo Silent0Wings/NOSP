@@ -265,6 +265,8 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [230_splat_cells_view_stop](#230_splat_cells_view_stop): Idea 220's splat opacity stop extended with 4096 3D cells and a per-view zone cache plus tree models for cell mask and stop level.
 - [231_splat_single_onion_cache](#231_splat_single_onion_cache): Idea 230's cell mask and per-view stop level placed behind one multi-dimensional onion cache with no exact cell frustum test.
 - [232_splat_frustum_cells_view_stop](#232_splat_frustum_cells_view_stop): Idea 230's exact 3D cell frustum culling and per-view stop level without the cached in-frustum cell mask or mask models.
+- [236_onion_models_in_frame](#236_onion_models_in_frame): A check of winner 231: its tree models and its small network timed inside the frame, and a written-back cache entry read on a second visit.
+- [237_frustum_level_fresh_views](#237_frustum_level_fresh_views): A check of winner 232: its stop level per view judged on 192 fresh centre-looking views per scene against the 30 dB floor.
 
 ## Ideas
 
@@ -12492,3 +12494,102 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\232_splat_frustum_c
 - other ideas named in its code (may be a comment): `219_constant_splat_cutoff_real_scenes`, `220_opacity_stop_real_scenes`, `230_splat_cells_view_stop`
 
 **Outputs:** `playground\_output\232_splat_frustum_cells_view_stop\quick\` (smoke run) and `playground\_output\232_splat_frustum_cells_view_stop\full\` (the verdict); numbered stage folders: `01_source`, `02_views`, `03_?`, `04_?`, `05_?`, `06_?`, `07_summary`; each mode also has `verdict.json` and `state.json`
+
+## 236_onion_models_in_frame
+
+**A check of winner 231: its tree models and its small network timed inside the frame, and a written-back cache entry read on a second visit.**
+
+- **Verdict:** PASS (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\236_onion_models_in_frame\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-30T15:26:51+00:00
+- **Last full run:** PASS (exit 0), finished 2026-11-30T17:22:52+00:00
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem this idea's own C++ tool (builds into build-variants, not into build\bin)
+playground\236_onion_models_in_frame\cpp\build_tool.bat
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\236_onion_models_in_frame\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\236_onion_models_in_frame\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\236_onion_models_in_frame\run_all.bat
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\236_onion_models_in_frame\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\236_onion_models_in_frame -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [_stage]: the tool, winner 231's sources and scene files pinned, the MANIFEST, the parent state and every reused file checked, power plan recorded
+2. `miss_files` [_stage]: per scene: winner 231's onion file without its entries; validity 8 and 9
+3. `? (name not resolved)`: stages built in a loop: see the flow
+4. `? (name not resolved)`: stages built in a loop: see the flow
+5. `summary` [_stage]: numbers per scene, validity lines, reported lines, reported_arms.json, the verdict
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
+
+**Inputs:**
+- configs: `playground\236_onion_models_in_frame\configs\onion_in_frame.json`
+- other ideas named in its code (may be a comment): `219_constant_splat_cutoff_real_scenes`, `220_opacity_stop_real_scenes`, `230_splat_cells_view_stop`, `231_splat_single_onion_cache`
+
+**Outputs:** `playground\_output\236_onion_models_in_frame\quick\` (smoke run) and `playground\_output\236_onion_models_in_frame\full\` (the verdict); numbered stage folders: `01_source`, `02_miss_files`, `03_?`, `04_?`, `05_summary`; each mode also has `verdict.json` and `state.json`
+
+## 237_frustum_level_fresh_views
+
+**A check of winner 232: its stop level per view judged on 192 fresh centre-looking views per scene against the 30 dB floor.**
+
+- **Verdict:** PASS (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\237_frustum_level_fresh_views\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-30T15:25:26+00:00
+- **Last full run:** PASS (exit 0), finished 2026-11-30T18:10:16+00:00
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\237_frustum_level_fresh_views\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\237_frustum_level_fresh_views\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\237_frustum_level_fresh_views\run_all.bat
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\237_frustum_level_fresh_views\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\237_frustum_level_fresh_views -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [_stage]: pins of the tool, the parent scripts, the scene files and winner 232's outputs; parent constants; power plan recorded only
+2. `views` [_stage]: per scene: decode check, avoid list, fresh views with the seed rule, separation and measure-only angles, contact sheet
+3. `? (name not resolved)`: stages built in a loop: see the flow
+4. `summary` [_stage]: floor numbers per scene, validity lines, gate rows, summary.md and summary.json, the GateSpec decision
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
+
+**Inputs:**
+- configs: `playground\237_frustum_level_fresh_views\configs\fresh_views.json`
+- other ideas named in its code (may be a comment): `219_constant_splat_cutoff_real_scenes`, `220_opacity_stop_real_scenes`, `230_splat_cells_view_stop`, `231_splat_single_onion_cache`, `232_splat_frustum_cells_view_stop`
+
+**Outputs:** `playground\_output\237_frustum_level_fresh_views\quick\` (smoke run) and `playground\_output\237_frustum_level_fresh_views\full\` (the verdict); numbered stage folders: `01_source`, `02_views`, `03_?`, `04_summary`; each mode also has `verdict.json` and `state.json`

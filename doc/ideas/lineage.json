@@ -8,10 +8,10 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 226,
+  "ideas": 228,
   "roots": 51,
-  "variant_edges": 209,
-  "builds_on_edges": 146
+  "variant_edges": 211,
+  "builds_on_edges": 149
  },
  "roots": [
   "01_axis_split_model1",
@@ -5116,7 +5116,9 @@
     "idea-231-splat-inferred-combination",
     "idea-231-full-run"
    ],
-   "children": []
+   "children": [
+    "236_onion_models_in_frame"
+   ]
   },
   {
    "id": "232_splat_frustum_cells_view_stop",
@@ -5136,6 +5138,53 @@
    "backlog": [
     "idea-232-splat-frustum-cells-view-stop",
     "idea-232-full-run"
+   ],
+   "children": [
+    "237_frustum_level_fresh_views"
+   ]
+  },
+  {
+   "id": "236_onion_models_in_frame",
+   "number": 236,
+   "family": "culling",
+   "summary": "A check of winner 231: its tree models and its small network timed inside the frame, and a written-back cache entry read on a second visit. Winner 231's timed views were all cache hits, so its fall-back models never ran inside a timed frame and its write-back was never read back.",
+   "parent": "231_splat_single_onion_cache",
+   "parent_source": "one_line",
+   "parents": [
+    "231_splat_single_onion_cache"
+   ],
+   "builds_on": [],
+   "status": "PASS",
+   "plans": [
+    "plan_236_onion_models_in_frame.md"
+   ],
+   "backlog": [
+    "check-231-models-in-frame",
+    "check-231-write-back-second-visit"
+   ],
+   "children": []
+  },
+  {
+   "id": "237_frustum_level_fresh_views",
+   "number": 237,
+   "family": "culling",
+   "summary": "A check of winner 232: its stop level per view judged on 192 fresh centre-looking views per scene against the 30 dB floor. Winner 232 sits 0.36 to 0.64 dB above its 30 dB floor on its 96 judged views per scene.",
+   "parent": "232_splat_frustum_cells_view_stop",
+   "parent_source": "one_line",
+   "parents": [
+    "232_splat_frustum_cells_view_stop"
+   ],
+   "builds_on": [
+    "219_constant_splat_cutoff_real_scenes",
+    "220_opacity_stop_real_scenes",
+    "230_splat_cells_view_stop"
+   ],
+   "status": "PASS",
+   "plans": [
+    "plan_237_frustum_level_fresh_views.md"
+   ],
+   "backlog": [
+    "check-232-fresh-views-floor"
    ],
    "children": []
   }
@@ -6915,6 +6964,31 @@
    "from": "230_splat_cells_view_stop",
    "to": "232_splat_frustum_cells_view_stop",
    "kind": "variant"
+  },
+  {
+   "from": "231_splat_single_onion_cache",
+   "to": "236_onion_models_in_frame",
+   "kind": "variant"
+  },
+  {
+   "from": "232_splat_frustum_cells_view_stop",
+   "to": "237_frustum_level_fresh_views",
+   "kind": "variant"
+  },
+  {
+   "from": "219_constant_splat_cutoff_real_scenes",
+   "to": "237_frustum_level_fresh_views",
+   "kind": "builds_on"
+  },
+  {
+   "from": "220_opacity_stop_real_scenes",
+   "to": "237_frustum_level_fresh_views",
+   "kind": "builds_on"
+  },
+  {
+   "from": "230_splat_cells_view_stop",
+   "to": "237_frustum_level_fresh_views",
+   "kind": "builds_on"
   }
  ],
  "fail_class_counts": {

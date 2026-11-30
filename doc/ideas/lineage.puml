@@ -237,6 +237,8 @@ package "culling" {
   rectangle "230 splat cells view stop\n<size:9>FAIL</size>" as n230 #C62828
   rectangle "231 splat single onion cache\n<size:9>PASS</size>" as n231 #2E7D32
   rectangle "232 splat frustum cells view stop\n<size:9>PASS</size>" as n232 #2E7D32
+  rectangle "236 onion models in frame\n<size:9>PASS</size>" as n236 #2E7D32
+  rectangle "237 frustum level fresh views\n<size:9>PASS</size>" as n237 #2E7D32
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828
@@ -604,4 +606,9 @@ n169 --> n229
 n220 --> n230
 n230 --> n231
 n230 --> n232
+n231 --> n236
+n232 --> n237
+n219 ..> n237
+n220 ..> n237
+n230 ..> n237
 @enduml

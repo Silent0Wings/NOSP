@@ -1,0 +1,511 @@
+{
+  "validity": {
+    "pins of the tool, the parent scripts, the scene files and winner 232's outputs equal their pins": true,
+    "winner 232's policy file equals its recorded sha256": true,
+    "rebuilt cells file equals winner 232's cells file (sha256)": true,
+    "decode radius equals winner 232's decode report": true,
+    "replay on winner 232's own judged views equals its rows (PSNR, hit, rung)": true,
+    "fresh views: full count, unique ids, equal per band, 2 degrees from every avoided list": true,
+    "every quality row ok, full equals the engine, const_best and frustum_level at their floors": true,
+    "review pictures written (the main session reads them before the result is accepted)": true
+  },
+  "broken": [],
+  "gate_rows": [
+    {
+      "unit": "bonsai",
+      "share_at_level": 1.0,
+      "all_views_at_level": 1,
+      "worst_db": 30.3450393
+    },
+    {
+      "unit": "truck",
+      "share_at_level": 1.0,
+      "all_views_at_level": 1,
+      "worst_db": 30.2180148
+    },
+    {
+      "unit": "garden",
+      "share_at_level": 1.0,
+      "all_views_at_level": 1,
+      "worst_db": 30.5490713
+    },
+    {
+      "unit": "stump",
+      "share_at_level": 1.0,
+      "all_views_at_level": 1,
+      "worst_db": 30.4094915
+    }
+  ],
+  "scenes": [
+    {
+      "scene": "bonsai",
+      "judged": {
+        "views": 192,
+        "at_level": 192,
+        "worst_db": 30.3450393,
+        "median_db": 32.774827,
+        "room_db": 0.3450392999999998,
+        "under": []
+      },
+      "const": {
+        "views": 192,
+        "at_level": 192,
+        "worst_db": 32.0532094,
+        "median_db": 36.46835375,
+        "room_db": 2.0532094,
+        "under": []
+      },
+      "holds": 0,
+      "hits": {
+        "hit": {
+          "views": 141,
+          "worst_db": 30.4266515,
+          "median_db": 32.8197734
+        },
+        "miss": {
+          "views": 51,
+          "worst_db": 30.3450393,
+          "median_db": 32.6241208
+        },
+        "hit_share": 0.734375
+      },
+      "rungs": {
+        "histogram": {
+          "0": 0,
+          "3": 3,
+          "4": 54,
+          "5": 135
+        },
+        "distinct": 3,
+        "looser": 189,
+        "equal": 3,
+        "tighter": 0
+      },
+      "under": [],
+      "gate_row": {
+        "unit": "bonsai",
+        "share_at_level": 1.0,
+        "all_views_at_level": 1,
+        "worst_db": 30.3450393
+      },
+      "arm_floor": {
+        "full": {
+          "views": 192,
+          "at_level": 192,
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "room_db": 170.0
+        },
+        "const_best": {
+          "views": 192,
+          "at_level": 192,
+          "worst_db": 32.0532094,
+          "median_db": 36.46835375,
+          "room_db": 2.0532094
+        },
+        "frustum_level": {
+          "views": 192,
+          "at_level": 192,
+          "worst_db": 30.3450393,
+          "median_db": 32.774827,
+          "room_db": 0.3450392999999998
+        }
+      },
+      "const_level": 0.065,
+      "const_rung": 3,
+      "record": {
+        "const_level": 0.065,
+        "const_rung": 3,
+        "worst_db": 30.6355304,
+        "median_db": 32.448001649999995,
+        "hit_share": 0.8125,
+        "judged_views": 96
+      },
+      "seed_used": 23701,
+      "seeds_failed": [],
+      "smallest": {
+        "avoided": 2.0006211922166353,
+        "measure_only": {
+          "230_train": 0.035580605181277224,
+          "230_calib": 0.2795608915727148,
+          "231_train": 0.10053118675207195,
+          "231_calib": 0.3725111383716607
+        }
+      },
+      "nearer": {
+        "avoided": 0,
+        "230_train": 111,
+        "230_calib": 31,
+        "231_train": 108,
+        "231_calib": 28
+      },
+      "min_angle_deg": 2.0,
+      "sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\02_views\\views_bonsai.png",
+      "review_sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\03_quality_bonsai\\review_bonsai.png",
+      "screenshots": [
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\03_quality_bonsai\\bonsai\\screenshots\\bonsai_frustum_level_worst_view70004_full_arm_difference.png",
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\03_quality_bonsai\\bonsai\\screenshots\\bonsai_frustum_level_median_view70090_full_arm_difference.png",
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\03_quality_bonsai\\bonsai\\screenshots\\bonsai_const_best_const_worst_view70101_full_arm_difference.png"
+      ],
+      "cells_equal": true,
+      "replay_equal": true,
+      "render_ok": true,
+      "decode_equal": true,
+      "fresh_ok": true,
+      "total": 192
+    },
+    {
+      "scene": "truck",
+      "judged": {
+        "views": 192,
+        "at_level": 192,
+        "worst_db": 30.2180148,
+        "median_db": 32.28246125,
+        "room_db": 0.21801479999999884,
+        "under": []
+      },
+      "const": {
+        "views": 192,
+        "at_level": 192,
+        "worst_db": 32.0726031,
+        "median_db": 34.0842557,
+        "room_db": 2.072603100000002,
+        "under": []
+      },
+      "holds": 0,
+      "hits": {
+        "hit": {
+          "views": 173,
+          "worst_db": 30.2180148,
+          "median_db": 32.2810692
+        },
+        "miss": {
+          "views": 19,
+          "worst_db": 30.6011398,
+          "median_db": 32.2838533
+        },
+        "hit_share": 0.9010416666666666
+      },
+      "rungs": {
+        "histogram": {
+          "0": 0,
+          "2": 68,
+          "3": 76,
+          "4": 48
+        },
+        "distinct": 3,
+        "looser": 124,
+        "equal": 68,
+        "tighter": 0
+      },
+      "under": [],
+      "gate_row": {
+        "unit": "truck",
+        "share_at_level": 1.0,
+        "all_views_at_level": 1,
+        "worst_db": 30.2180148
+      },
+      "arm_floor": {
+        "full": {
+          "views": 192,
+          "at_level": 192,
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "room_db": 170.0
+        },
+        "const_best": {
+          "views": 192,
+          "at_level": 192,
+          "worst_db": 32.0726031,
+          "median_db": 34.0842557,
+          "room_db": 2.072603100000002
+        },
+        "frustum_level": {
+          "views": 192,
+          "at_level": 192,
+          "worst_db": 30.2180148,
+          "median_db": 32.28246125,
+          "room_db": 0.21801479999999884
+        }
+      },
+      "const_level": 0.05,
+      "const_rung": 2,
+      "record": {
+        "const_level": 0.05,
+        "const_rung": 2,
+        "worst_db": 30.3613024,
+        "median_db": 32.2500196,
+        "hit_share": 0.875,
+        "judged_views": 96
+      },
+      "seed_used": 23701,
+      "seeds_failed": [],
+      "smallest": {
+        "avoided": 2.005058285922221,
+        "measure_only": {
+          "230_train": 0.12098097508499327,
+          "230_calib": 0.2954441919385213,
+          "231_train": 0.11840701226557052,
+          "231_calib": 0.39133694042725253
+        }
+      },
+      "nearer": {
+        "avoided": 0,
+        "230_train": 110,
+        "230_calib": 17,
+        "231_train": 105,
+        "231_calib": 16
+      },
+      "min_angle_deg": 2.0,
+      "sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\02_views\\views_truck.png",
+      "review_sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\04_quality_truck\\review_truck.png",
+      "screenshots": [
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\04_quality_truck\\truck\\screenshots\\truck_frustum_level_worst_view70074_full_arm_difference.png",
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\04_quality_truck\\truck\\screenshots\\truck_frustum_level_median_view70094_full_arm_difference.png",
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\04_quality_truck\\truck\\screenshots\\truck_const_best_const_worst_view70057_full_arm_difference.png"
+      ],
+      "cells_equal": true,
+      "replay_equal": true,
+      "render_ok": true,
+      "decode_equal": true,
+      "fresh_ok": true,
+      "total": 192
+    },
+    {
+      "scene": "garden",
+      "judged": {
+        "views": 192,
+        "at_level": 192,
+        "worst_db": 30.5490713,
+        "median_db": 31.65860915,
+        "room_db": 0.5490713000000014,
+        "under": []
+      },
+      "const": {
+        "views": 192,
+        "at_level": 192,
+        "worst_db": 30.5490713,
+        "median_db": 31.69773305,
+        "room_db": 0.5490713000000014,
+        "under": []
+      },
+      "holds": 0,
+      "hits": {
+        "hit": {
+          "views": 160,
+          "worst_db": 30.5490713,
+          "median_db": 31.737492449999998
+        },
+        "miss": {
+          "views": 32,
+          "worst_db": 30.738447,
+          "median_db": 31.26759415
+        },
+        "hit_share": 0.8333333333333334
+      },
+      "rungs": {
+        "histogram": {
+          "0": 0,
+          "3": 2,
+          "4": 181,
+          "5": 9
+        },
+        "distinct": 3,
+        "looser": 9,
+        "equal": 181,
+        "tighter": 2
+      },
+      "under": [],
+      "gate_row": {
+        "unit": "garden",
+        "share_at_level": 1.0,
+        "all_views_at_level": 1,
+        "worst_db": 30.5490713
+      },
+      "arm_floor": {
+        "full": {
+          "views": 192,
+          "at_level": 192,
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "room_db": 170.0
+        },
+        "const_best": {
+          "views": 192,
+          "at_level": 192,
+          "worst_db": 30.5490713,
+          "median_db": 31.69773305,
+          "room_db": 0.5490713000000014
+        },
+        "frustum_level": {
+          "views": 192,
+          "at_level": 192,
+          "worst_db": 30.5490713,
+          "median_db": 31.65860915,
+          "room_db": 0.5490713000000014
+        }
+      },
+      "const_level": 0.08,
+      "const_rung": 4,
+      "record": {
+        "const_level": 0.08,
+        "const_rung": 4,
+        "worst_db": 30.4476762,
+        "median_db": 31.51479235,
+        "hit_share": 0.84375,
+        "judged_views": 96
+      },
+      "seed_used": 23702,
+      "seeds_failed": [
+        23701
+      ],
+      "smallest": {
+        "avoided": 2.0027404354879526,
+        "measure_only": {
+          "230_train": 0.061699372658548954,
+          "230_calib": 0.150031725132146,
+          "231_train": 0.05412640984870499,
+          "231_calib": 0.5463691317532002
+        }
+      },
+      "nearer": {
+        "avoided": 0,
+        "230_train": 102,
+        "230_calib": 21,
+        "231_train": 106,
+        "231_calib": 17
+      },
+      "min_angle_deg": 2.0,
+      "sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\02_views\\views_garden.png",
+      "review_sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\05_quality_garden\\review_garden.png",
+      "screenshots": [
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\05_quality_garden\\garden\\screenshots\\garden_frustum_level_worst_view70071_full_arm_difference.png",
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\05_quality_garden\\garden\\screenshots\\garden_frustum_level_median_view70088_full_arm_difference.png",
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\05_quality_garden\\garden\\screenshots\\garden_const_best_const_worst_view70071_full_arm_difference.png"
+      ],
+      "cells_equal": true,
+      "replay_equal": true,
+      "render_ok": true,
+      "decode_equal": true,
+      "fresh_ok": true,
+      "total": 192
+    },
+    {
+      "scene": "stump",
+      "judged": {
+        "views": 192,
+        "at_level": 192,
+        "worst_db": 30.4094915,
+        "median_db": 33.52200675,
+        "room_db": 0.40949150000000145,
+        "under": []
+      },
+      "const": {
+        "views": 192,
+        "at_level": 192,
+        "worst_db": 32.8987453,
+        "median_db": 34.438175900000005,
+        "room_db": 2.8987453000000016,
+        "under": []
+      },
+      "holds": 0,
+      "hits": {
+        "hit": {
+          "views": 157,
+          "worst_db": 30.4094915,
+          "median_db": 33.5238155
+        },
+        "miss": {
+          "views": 35,
+          "worst_db": 30.8614425,
+          "median_db": 33.3975559
+        },
+        "hit_share": 0.8177083333333334
+      },
+      "rungs": {
+        "histogram": {
+          "0": 0,
+          "5": 114,
+          "6": 78
+        },
+        "distinct": 2,
+        "looser": 78,
+        "equal": 114,
+        "tighter": 0
+      },
+      "under": [],
+      "gate_row": {
+        "unit": "stump",
+        "share_at_level": 1.0,
+        "all_views_at_level": 1,
+        "worst_db": 30.4094915
+      },
+      "arm_floor": {
+        "full": {
+          "views": 192,
+          "at_level": 192,
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "room_db": 170.0
+        },
+        "const_best": {
+          "views": 192,
+          "at_level": 192,
+          "worst_db": 32.8987453,
+          "median_db": 34.438175900000005,
+          "room_db": 2.8987453000000016
+        },
+        "frustum_level": {
+          "views": 192,
+          "at_level": 192,
+          "worst_db": 30.4094915,
+          "median_db": 33.52200675,
+          "room_db": 0.40949150000000145
+        }
+      },
+      "const_level": 0.1,
+      "const_rung": 5,
+      "record": {
+        "const_level": 0.1,
+        "const_rung": 5,
+        "worst_db": 30.6319941,
+        "median_db": 33.31900295,
+        "hit_share": 0.84375,
+        "judged_views": 96
+      },
+      "seed_used": 23701,
+      "seeds_failed": [],
+      "smallest": {
+        "avoided": 2.002714182748287,
+        "measure_only": {
+          "230_train": 0.12019073603075144,
+          "230_calib": 0.29426401479689346,
+          "231_train": 0.11837171530354215,
+          "231_calib": 0.38987535068405277
+        }
+      },
+      "nearer": {
+        "avoided": 0,
+        "230_train": 109,
+        "230_calib": 21,
+        "231_train": 103,
+        "231_calib": 22
+      },
+      "min_angle_deg": 2.0,
+      "sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\02_views\\views_stump.png",
+      "review_sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\06_quality_stump\\review_stump.png",
+      "screenshots": [
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\06_quality_stump\\stump\\screenshots\\stump_frustum_level_worst_view70118_full_arm_difference.png",
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\06_quality_stump\\stump\\screenshots\\stump_frustum_level_median_view70062_full_arm_difference.png",
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\237_frustum_level_fresh_views\\full\\06_quality_stump\\stump\\screenshots\\stump_const_best_const_worst_view70124_full_arm_difference.png"
+      ],
+      "cells_equal": true,
+      "replay_equal": true,
+      "render_ok": true,
+      "decode_equal": true,
+      "fresh_ok": true,
+      "total": 192
+    }
+  ],
+  "verdict": "PASS"
+}

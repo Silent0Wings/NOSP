@@ -256,3 +256,11 @@ Source: the per-view timing and quality files of the full runs of ideas 220, 230
 
 **Not verified.** One CPU thread and the reference renderer only; centre-looking orbit views only; four scenes; no GPU renderer; the 28 and 25 dB figures are estimates; idea 236 timed 32 views per scene.
 
+## 12. Full runs of the two checks (2026-11-30)
+
+**Idea 237 (winner 232 on fresh views, quality only): PASS 4 of 4 (exit 0).** 768 of 768 fresh views at 30 dB or more. Worst / median: bonsai 30.35 / 32.77 dB, truck 30.22 / 32.28 dB, garden 30.55 / 31.66 dB, stump 30.41 / 33.52 dB; room above the floor 0.22 to 0.55 dB. Cache hit share 73 %, 90 %, 83 %, 82 %; views the cache missed (model answers) worst 30.35 to 30.86 dB. The level is looser than the best constant on 98 % (bonsai), 65 % (truck), 5 % (garden) and 41 % (stump) of the fresh views. Replay of winner 232's judged rows and of its cells file: equal. Picture read (truck, worst view): the arm shows a faint swirl in the bright sky, the truck and the street are intact. The first full run ended INCOMPLETE: the flow compared the band column (an index 0, 1, 2) with the distance factors (0.7, 1.4, 2.0); the views were right (64 per band); the check was fixed in idea 237's own flow and the run repeated on the same views. Not verified: speed on the fresh views; views not looking at the centre.
+
+**Idea 236 (winner 231's models inside the frame): valid on 4 of 4 (exit 0), speed reported only.** Numbers in section 11. Validity: pins, replay of winner 231's rows (1e-6 dB), twins within 1.5 % (0.9981 to 1.0039), routes (every miss frame "model", every read frame "written"), miss and read pictures equal on every view. Winner 231's warm cache replayed at 0.9662, 0.9803, 1.0016, 0.9786 against its record 0.9669, 0.9803, 1.0027, 0.9765. Picture read (garden): arms and full sort look alike, difference panel near black.
+
+Neither idea graduates; winners 231 and 232 are unchanged.
+
