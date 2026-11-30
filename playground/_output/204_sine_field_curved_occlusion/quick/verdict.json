@@ -1,0 +1,126 @@
+{
+  "idea": "204_sine_field_curved_occlusion",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "at least 4 of the 5 statues: at equal wrongly hidden pixels, matched on the INNER VALIDATION views (no held label chooses the threshold; read on the held views), the sine field skips at least 5 percentage points more triangles than the atlas (median over held views, worst of the 3 seeds), and its GPU device pass (all cells, one camera, batch 1; host preparation not counted) is at most 2 times the atlas's in this run. A count, not a winner: a PASS here must not be graduated.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {},
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "INCOMPLETE: quick run (one statue, one seed, the 2 x 32 size): wiring only, never a result",
+  "finished_utc": "2026-11-27T09:25:14+00:00",
+  "provenance": {
+    "flow_sha256": "701d1ab3547260b6590a48606fd3bd65a77d8de0507e99f6ac048ef8898924c9",
+    "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "7f443fbdaf306e8af5db6e01f2ec6ac1c4eb51fe908269a9314521f46ddd36bb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "gpu_train.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "ec82cd0ea37ae3637ffd7fc4195b57c4ac1f439f",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "7f65dd80b25169aa0d1878536dbb0e09d2fdc2532a3bf271cc2f18ec9cded4ca",
+        "resume_sha256": "5252ecbb2f5102203722f2f95296c4b80d550505f22766409e09a5b4cda6f919",
+        "finished_utc": "2026-11-27T09:25:00+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "7f65dd80b25169aa0d1878536dbb0e09d2fdc2532a3bf271cc2f18ec9cded4ca",
+        "resume_sha256": "5252ecbb2f5102203722f2f95296c4b80d550505f22766409e09a5b4cda6f919",
+        "finished_utc": "2026-11-27T09:25:06+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "7f65dd80b25169aa0d1878536dbb0e09d2fdc2532a3bf271cc2f18ec9cded4ca",
+        "resume_sha256": "5252ecbb2f5102203722f2f95296c4b80d550505f22766409e09a5b4cda6f919",
+        "finished_utc": "2026-11-27T09:25:07+00:00"
+      },
+      {
+        "name": "inference",
+        "status": "ran",
+        "code_sha256": "7f65dd80b25169aa0d1878536dbb0e09d2fdc2532a3bf271cc2f18ec9cded4ca",
+        "resume_sha256": "5252ecbb2f5102203722f2f95296c4b80d550505f22766409e09a5b4cda6f919",
+        "finished_utc": "2026-11-27T09:25:07+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "7f65dd80b25169aa0d1878536dbb0e09d2fdc2532a3bf271cc2f18ec9cded4ca",
+        "resume_sha256": "5252ecbb2f5102203722f2f95296c4b80d550505f22766409e09a5b4cda6f919",
+        "finished_utc": "2026-11-27T09:25:07+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "at_least",
+      "unit": "statue",
+      "criteria": [
+        {
+          "metric": "delta_pp_worst",
+          "op": ">=",
+          "threshold": 5.0
+        },
+        {
+          "metric": "cost_ratio",
+          "op": "<=",
+          "threshold": 2.0
+        }
+      ],
+      "quantifier_phrase": "at least 4 of the 5 statues",
+      "at_least": 4,
+      "required_units": [],
+      "min_units": 5,
+      "baseline": "winner 183's atlas at its own threshold, against the sine field matched on the validation views",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 108,
+      "min_seeds_full": 3,
+      "notes": "a statue passes when the worst seed's skip gain (points, matched on validation, read on held views) is at least the limit AND its GPU device-pass cost ratio is at most the limit; wrongly hidden cells and pixels are reported only; T500k_1 is not counted. A count, not a winner: a PASS here must not be graduated.",
+      "describe": "at least 4 statue: delta_pp_worst >= 5 and cost_ratio <= 2"
+    },
+    "units": {
+      "views": null,
+      "seeds": 1
+    },
+    "predictions": []
+  }
+}

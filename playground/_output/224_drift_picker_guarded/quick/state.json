@@ -1,0 +1,255 @@
+{
+  "fingerprint": "825e24ac34d84bb2",
+  "config_fingerprint": "6d4cc03c097c7cdb",
+  "stages": {
+    "source": {
+      "outputs": {
+        "pins_checked": 35,
+        "seeds_checked": {
+          "held": [
+            20262401,
+            20262402,
+            20262403,
+            20262404,
+            20262405,
+            20262406
+          ],
+          "quick": [
+            20262411
+          ]
+        },
+        "seconds_source": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "8ee3881bf6aafa8c48f7c1e413c6b29537fbb1237e063d3c00fee60a9348d18c",
+      "resume_sha256": "9ba5dc580a3d727e46508d39244d7eecd22ee98215b2f21f1b20d021d1938eb9",
+      "finished_utc": "2026-11-28T22:21:29+00:00",
+      "binaries": []
+    },
+    "meshes": {
+      "outputs": {
+        "held": [
+          "Q1_T100k_1",
+          "Q1_T100k_3"
+        ],
+        "held_info": {
+          "Q1_T100k_1": {
+            "tree": "02_meshes/tree/Q1_T100k_1/tree.bin",
+            "groups": "02_meshes/prepare/batch1/Q1_T100k_1/groups.csv",
+            "triangles": 81509,
+            "members": [
+              "clutter_6a7665623afa428a9cbed7e9187cb86d",
+              "architecture_e5b1cdbc006f45928ed3b3d4b4043304",
+              "architecture_845816d6493147fab7a884d74c22c69b"
+            ]
+          },
+          "Q1_T100k_3": {
+            "tree": "02_meshes/tree/Q1_T100k_3/tree.bin",
+            "groups": "02_meshes/prepare/batch1/Q1_T100k_3/groups.csv",
+            "triangles": 81380,
+            "members": [
+              "architecture_870f1367c3bd4f5fb2256513cd40402f",
+              "lowpoly_08f98aacb6dd4fe2944db7d93624d12b",
+              "thin_de99909c8ede482dbd0e081936c97247",
+              "interior_e6113364a9ce4495876a15af3e021606",
+              "interior_c58a848ec15f4179a6258bac5a922ed1",
+              "architecture_845816d6493147fab7a884d74c22c69b"
+            ]
+          }
+        },
+        "seconds_meshes": 6.8
+      },
+      "seconds": 6.8,
+      "metrics": {},
+      "code_sha256": "8ee3881bf6aafa8c48f7c1e413c6b29537fbb1237e063d3c00fee60a9348d18c",
+      "resume_sha256": "9ba5dc580a3d727e46508d39244d7eecd22ee98215b2f21f1b20d021d1938eb9",
+      "finished_utc": "2026-11-28T22:21:35+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+          "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+          "stage": "meshes"
+        }
+      ]
+    },
+    "motion": {
+      "outputs": {
+        "motions": {
+          "Q1_T100k_1": {
+            "held": {
+              "file": "03_motion/Q1_T100k_1/held.bin",
+              "paths": 2,
+              "first_id": 178,
+              "frames": 64
+            }
+          },
+          "Q1_T100k_3": {
+            "held": {
+              "file": "03_motion/Q1_T100k_3/held.bin",
+              "paths": 2,
+              "first_id": 178,
+              "frames": 64
+            }
+          }
+        },
+        "motion_bytes": 7935000.0,
+        "seconds_motion": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "8ee3881bf6aafa8c48f7c1e413c6b29537fbb1237e063d3c00fee60a9348d18c",
+      "resume_sha256": "9ba5dc580a3d727e46508d39244d7eecd22ee98215b2f21f1b20d021d1938eb9",
+      "finished_utc": "2026-11-28T22:21:35+00:00",
+      "binaries": []
+    },
+    "count": {
+      "outputs": {
+        "count": "04_count/count.json",
+        "count_report": "04_count/count.md",
+        "net": {
+          "margin": 0.1,
+          "gap": 4,
+          "retries": 3
+        },
+        "go": false,
+        "wiring_only": true,
+        "seconds_count": 0.8
+      },
+      "seconds": 0.8,
+      "metrics": {},
+      "code_sha256": "8ee3881bf6aafa8c48f7c1e413c6b29537fbb1237e063d3c00fee60a9348d18c",
+      "resume_sha256": "9ba5dc580a3d727e46508d39244d7eecd22ee98215b2f21f1b20d021d1938eb9",
+      "finished_utc": "2026-11-28T22:21:36+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x224/bin/nosp_x224_drift_picker.exe",
+          "sha256": "961a4fd0c0df7acd91d0bd6b3bb431be64ceb1c23ba7898f83936b05b81b7bf1",
+          "stage": "count"
+        }
+      ]
+    },
+    "inference": {
+      "outputs": {
+        "inference": "05_inference/inference.json",
+        "seconds_inference": 0.4
+      },
+      "seconds": 0.4,
+      "metrics": {},
+      "code_sha256": "8ee3881bf6aafa8c48f7c1e413c6b29537fbb1237e063d3c00fee60a9348d18c",
+      "resume_sha256": "9ba5dc580a3d727e46508d39244d7eecd22ee98215b2f21f1b20d021d1938eb9",
+      "finished_utc": "2026-11-28T22:21:37+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x224/bin/nosp_x224_drift_picker.exe",
+          "sha256": "961a4fd0c0df7acd91d0bd6b3bb431be64ceb1c23ba7898f83936b05b81b7bf1",
+          "stage": "inference"
+        }
+      ]
+    },
+    "timing": {
+      "outputs": {
+        "timed": {
+          "Q1_T100k_1": {
+            "timing": "06_timing/Q1_T100k_1/run_timing.csv",
+            "update": "06_timing/Q1_T100k_1/run_update.csv",
+            "profile": "06_timing/Q1_T100k_1/run_profile.csv",
+            "fallback": "06_timing/Q1_T100k_1/run_fallback.csv",
+            "totals": "06_timing/Q1_T100k_1/run_totals.csv"
+          },
+          "Q1_T100k_3": {
+            "timing": "06_timing/Q1_T100k_3/run_timing.csv",
+            "update": "06_timing/Q1_T100k_3/run_update.csv",
+            "profile": "06_timing/Q1_T100k_3/run_profile.csv",
+            "fallback": "06_timing/Q1_T100k_3/run_fallback.csv",
+            "totals": "06_timing/Q1_T100k_3/run_totals.csv"
+          }
+        },
+        "timed_arms": [
+          "baseline",
+          "baseline_twin",
+          "growth",
+          "picker_s1337",
+          "picker_s2024",
+          "picker_s7",
+          "nonet_s1337",
+          "nonet_s2024",
+          "nonet_s7",
+          "ref217_net",
+          "growth_net",
+          "perfect"
+        ],
+        "pickers": [
+          "picker_s1337",
+          "picker_s2024",
+          "picker_s7"
+        ],
+        "nonet_arms": [
+          "nonet_s1337",
+          "nonet_s2024",
+          "nonet_s7"
+        ],
+        "other_arms": [
+          "ref217_net",
+          "growth_net"
+        ],
+        "net_arms": [
+          "picker_s1337",
+          "picker_s2024",
+          "picker_s7",
+          "ref217_net",
+          "growth_net"
+        ],
+        "power": {
+          "before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          }
+        },
+        "rows_complete": true,
+        "seconds_timing": 3.8
+      },
+      "seconds": 3.8,
+      "metrics": {},
+      "code_sha256": "8ee3881bf6aafa8c48f7c1e413c6b29537fbb1237e063d3c00fee60a9348d18c",
+      "resume_sha256": "9ba5dc580a3d727e46508d39244d7eecd22ee98215b2f21f1b20d021d1938eb9",
+      "finished_utc": "2026-11-28T22:21:41+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x224/bin/nosp_x224_drift_picker.exe",
+          "sha256": "961a4fd0c0df7acd91d0bd6b3bb431be64ceb1c23ba7898f83936b05b81b7bf1",
+          "stage": "timing"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "scores": "07_score/scores.json",
+        "stats": "stats.json",
+        "seconds_score": 3.9
+      },
+      "seconds": 3.9,
+      "metrics": {
+        "time_vs_growth_med": 1.182209452,
+        "time_vs_growth_hi": 1.406548933,
+        "time_vs_engine_med": 0.794920289,
+        "tree_vs_growth_med_pct": -8.950250147,
+        "tree_vs_growth_max_mesh_pct": -7.552323455,
+        "aa_ratio": 0.992840251,
+        "aa_half_width": 0.005313831
+      },
+      "code_sha256": "8ee3881bf6aafa8c48f7c1e413c6b29537fbb1237e063d3c00fee60a9348d18c",
+      "resume_sha256": "9ba5dc580a3d727e46508d39244d7eecd22ee98215b2f21f1b20d021d1938eb9",
+      "finished_utc": "2026-11-28T22:21:45+00:00",
+      "binaries": []
+    }
+  }
+}

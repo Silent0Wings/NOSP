@@ -1,0 +1,14 @@
+{
+  "idea": "215_constant_splat_cutoff_timed",
+  "verdict": "ERROR",
+  "exit_code": 1,
+  "gate": "(not evaluated: integrity check failed)",
+  "passed": null,
+  "total": null,
+  "key_metrics": {},
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "integrity BROKEN: no-fake-data: random-in-eval (1 hit(s)): rng = random.Random(int(seed))",
+  "finished_utc": "2026-11-27T22:20:51+00:00"
+}

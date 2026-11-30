@@ -1,0 +1,14 @@
+{
+  "idea": "229_scene_shadow_fair_baseline",
+  "verdict": "ERROR",
+  "exit_code": 1,
+  "gate": "(not evaluated: integrity check failed)",
+  "passed": null,
+  "total": null,
+  "key_metrics": {},
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "integrity BROKEN: verdict-matches-gate: quantifier_phrase 'passes at every scene size' is not quoted verbatim from the declared gate",
+  "finished_utc": "2026-11-29T14:17:32+00:00"
+}

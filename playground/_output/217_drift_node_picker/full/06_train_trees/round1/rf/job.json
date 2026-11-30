@@ -1,0 +1,230 @@
+{
+ "data": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\217_drift_node_picker\\full\\06_train_trees\\round1\\rf\\data.npz",
+ "out_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\217_drift_node_picker\\full\\06_train_trees\\round1\\rf",
+ "result": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\217_drift_node_picker\\full\\06_train_trees\\round1\\rf\\result.json",
+ "family": "rf",
+ "configs": [
+  {
+   "cid": "rf_choice_t2_d3",
+   "target": "choice",
+   "size": {
+    "trees": 2,
+    "depth": 3
+   },
+   "order": 0,
+   "natural": 0.5
+  },
+  {
+   "cid": "rf_choice_t2_d4",
+   "target": "choice",
+   "size": {
+    "trees": 2,
+    "depth": 4
+   },
+   "order": 1,
+   "natural": 0.5
+  },
+  {
+   "cid": "rf_choice_t2_d6",
+   "target": "choice",
+   "size": {
+    "trees": 2,
+    "depth": 6
+   },
+   "order": 2,
+   "natural": 0.5
+  },
+  {
+   "cid": "rf_choice_t4_d3",
+   "target": "choice",
+   "size": {
+    "trees": 4,
+    "depth": 3
+   },
+   "order": 3,
+   "natural": 0.5
+  },
+  {
+   "cid": "rf_choice_t4_d4",
+   "target": "choice",
+   "size": {
+    "trees": 4,
+    "depth": 4
+   },
+   "order": 4,
+   "natural": 0.5
+  },
+  {
+   "cid": "rf_choice_t4_d6",
+   "target": "choice",
+   "size": {
+    "trees": 4,
+    "depth": 6
+   },
+   "order": 5,
+   "natural": 0.5
+  },
+  {
+   "cid": "rf_choice_t8_d3",
+   "target": "choice",
+   "size": {
+    "trees": 8,
+    "depth": 3
+   },
+   "order": 6,
+   "natural": 0.5
+  },
+  {
+   "cid": "rf_choice_t8_d4",
+   "target": "choice",
+   "size": {
+    "trees": 8,
+    "depth": 4
+   },
+   "order": 7,
+   "natural": 0.5
+  },
+  {
+   "cid": "rf_choice_t8_d6",
+   "target": "choice",
+   "size": {
+    "trees": 8,
+    "depth": 6
+   },
+   "order": 8,
+   "natural": 0.5
+  },
+  {
+   "cid": "rf_ratio_t2_d3",
+   "target": "ratio",
+   "size": {
+    "trees": 2,
+    "depth": 3
+   },
+   "order": 0,
+   "natural": 0.4054651081081644
+  },
+  {
+   "cid": "rf_ratio_t2_d4",
+   "target": "ratio",
+   "size": {
+    "trees": 2,
+    "depth": 4
+   },
+   "order": 1,
+   "natural": 0.4054651081081644
+  },
+  {
+   "cid": "rf_ratio_t2_d6",
+   "target": "ratio",
+   "size": {
+    "trees": 2,
+    "depth": 6
+   },
+   "order": 2,
+   "natural": 0.4054651081081644
+  },
+  {
+   "cid": "rf_ratio_t4_d3",
+   "target": "ratio",
+   "size": {
+    "trees": 4,
+    "depth": 3
+   },
+   "order": 3,
+   "natural": 0.4054651081081644
+  },
+  {
+   "cid": "rf_ratio_t4_d4",
+   "target": "ratio",
+   "size": {
+    "trees": 4,
+    "depth": 4
+   },
+   "order": 4,
+   "natural": 0.4054651081081644
+  },
+  {
+   "cid": "rf_ratio_t4_d6",
+   "target": "ratio",
+   "size": {
+    "trees": 4,
+    "depth": 6
+   },
+   "order": 5,
+   "natural": 0.4054651081081644
+  },
+  {
+   "cid": "rf_ratio_t8_d3",
+   "target": "ratio",
+   "size": {
+    "trees": 8,
+    "depth": 3
+   },
+   "order": 6,
+   "natural": 0.4054651081081644
+  },
+  {
+   "cid": "rf_ratio_t8_d4",
+   "target": "ratio",
+   "size": {
+    "trees": 8,
+    "depth": 4
+   },
+   "order": 7,
+   "natural": 0.4054651081081644
+  },
+  {
+   "cid": "rf_ratio_t8_d6",
+   "target": "ratio",
+   "size": {
+    "trees": 8,
+    "depth": 6
+   },
+   "order": 8,
+   "natural": 0.4054651081081644
+  }
+ ],
+ "folds": [
+  [
+   2,
+   4
+  ],
+  [
+   0,
+   5
+  ],
+  [
+   7,
+   1
+  ],
+  [
+   6,
+   3
+  ]
+ ],
+ "meshes": 8,
+ "seeds": [
+  1337,
+  2024,
+  7
+ ],
+ "log_r": 0.4054651081081644,
+ "tree_rows_max": 500000,
+ "subsample_seed": 20261327,
+ "parity_rows": 20000,
+ "quantiles": [
+  0.5,
+  0.6,
+  0.7,
+  0.8,
+  0.9,
+  0.95,
+  0.98,
+  0.99
+ ],
+ "require_versions": {
+  "scikit-learn": "1.6.1",
+  "lightgbm": "4.6.0"
+ }
+}

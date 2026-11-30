@@ -1,0 +1,149 @@
+{
+  "idea": "199_shaped_velocity_aware_onion",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "Idea 199 count validity gate (measurement only, step 1). Validity: for every run (one per mesh and seed), the pins match, every replay path of 180's held paths is replayed on all of its frames for every arm, the labels and the stored answers cover every pose the flow asked for, and every wrongly hidden share lies between 0 and 1. The raw reach ratios, the go rule per tier (worst seed; a censored radial reach gives only an upper bound and needs the cautious ratio at least 2), the guarded reaches, the stale shares, the coverage volumes and the path-point check are reported in the detail and never decide the verdict. PASS means the count is valid, never a win.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {},
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "quick run: one mesh per tier, few anchors, wiring only, never a verdict",
+  "finished_utc": "2026-11-27T12:01:31+00:00",
+  "provenance": {
+    "flow_sha256": "41ad7ae8be46a0a445125a9bdad94cb8de47bd21bdb46fd1ce0e22d514037873",
+    "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "4ffae0d0b8f2e21bf3849299492d38a395b9e316",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "3fd48fbc4a97f4a5aca6ef2cd32a34e91ac8b937d42740ea21bde5bca50687e3",
+        "resume_sha256": "313c9655e4531a8099e9d5b469ab05ae7012df0c48647eae4e2670747bd1749b",
+        "finished_utc": "2026-11-27T12:01:01+00:00"
+      },
+      {
+        "name": "probes",
+        "status": "ran",
+        "code_sha256": "3fd48fbc4a97f4a5aca6ef2cd32a34e91ac8b937d42740ea21bde5bca50687e3",
+        "resume_sha256": "313c9655e4531a8099e9d5b469ab05ae7012df0c48647eae4e2670747bd1749b",
+        "finished_utc": "2026-11-27T12:01:02+00:00"
+      },
+      {
+        "name": "truth",
+        "status": "ran",
+        "code_sha256": "3fd48fbc4a97f4a5aca6ef2cd32a34e91ac8b937d42740ea21bde5bca50687e3",
+        "resume_sha256": "313c9655e4531a8099e9d5b469ab05ae7012df0c48647eae4e2670747bd1749b",
+        "finished_utc": "2026-11-27T12:01:15+00:00"
+      },
+      {
+        "name": "anchors",
+        "status": "ran",
+        "code_sha256": "3fd48fbc4a97f4a5aca6ef2cd32a34e91ac8b937d42740ea21bde5bca50687e3",
+        "resume_sha256": "313c9655e4531a8099e9d5b469ab05ae7012df0c48647eae4e2670747bd1749b",
+        "finished_utc": "2026-11-27T12:01:21+00:00"
+      },
+      {
+        "name": "reaches",
+        "status": "ran",
+        "code_sha256": "3fd48fbc4a97f4a5aca6ef2cd32a34e91ac8b937d42740ea21bde5bca50687e3",
+        "resume_sha256": "313c9655e4531a8099e9d5b469ab05ae7012df0c48647eae4e2670747bd1749b",
+        "finished_utc": "2026-11-27T12:01:21+00:00"
+      },
+      {
+        "name": "replay",
+        "status": "ran",
+        "code_sha256": "3fd48fbc4a97f4a5aca6ef2cd32a34e91ac8b937d42740ea21bde5bca50687e3",
+        "resume_sha256": "313c9655e4531a8099e9d5b469ab05ae7012df0c48647eae4e2670747bd1749b",
+        "finished_utc": "2026-11-27T12:01:23+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "3fd48fbc4a97f4a5aca6ef2cd32a34e91ac8b937d42740ea21bde5bca50687e3",
+        "resume_sha256": "313c9655e4531a8099e9d5b469ab05ae7012df0c48647eae4e2670747bd1749b",
+        "finished_utc": "2026-11-27T12:01:23+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "run",
+      "criteria": [
+        {
+          "metric": "pins_match",
+          "op": "==",
+          "threshold": 1
+        },
+        {
+          "metric": "finished",
+          "op": "==",
+          "threshold": 1
+        },
+        {
+          "metric": "covered",
+          "op": "==",
+          "threshold": 1
+        },
+        {
+          "metric": "shares_in_unit",
+          "op": "==",
+          "threshold": 1
+        }
+      ],
+      "quantifier_phrase": "for every run",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 1,
+      "baseline": "none: the count is checked for validity only",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "validity of the count only; reaches, ratios, stale shares and the path-point check are reported, never gated",
+      "describe": "every run: pins_match == 1 and finished == 1 and covered == 1 and shares_in_unit == 1"
+    },
+    "units": {
+      "views": 2,
+      "seeds": 1
+    },
+    "predictions": []
+  }
+}

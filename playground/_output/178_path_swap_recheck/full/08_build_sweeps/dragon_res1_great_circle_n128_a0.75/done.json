@@ -1,0 +1,35 @@
+{
+  "key": {
+    "fingerprint": "829670d831a0b7e4",
+    "tools": {
+      "nosp_swap_scheduler.exe": "4c41df8ec5741c151d92e8f244e3c883942d2db63e15140a9976db5fc6753dc1",
+      "nosp_x178_swap_cost.exe": "069e6487265551678b3cd72d3a2dbd565c46ed04524001440bf9807c90642900"
+    },
+    "cell": "dragon_res1_great_circle_n128_a0.75",
+    "rays": 64,
+    "k": 5
+  },
+  "outputs": {
+    "id": "dragon_res1_great_circle_n128_a0.75",
+    "mesh": {
+      "name": "dragon_res1",
+      "spec": "external/3d/dragon_res1.obj.txt",
+      "obj": "external/3d/dragon_res1.obj.txt"
+    },
+    "path": "great_circle",
+    "segments": 128,
+    "alpha": 0.75,
+    "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\full\\01_paths\\dragon_res1\\great_circle.csv",
+    "bucket": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\full\\08_build_sweeps\\dragon_res1_great_circle_n128_a0.75\\bucket.nospswb",
+    "build_wall_s": 90.9,
+    "build_tool_s": 90.336992,
+    "tree_bytes": [
+      7753104,
+      9178064,
+      6939984,
+      8622864,
+      7976656,
+      14807120
+    ]
+  }
+}

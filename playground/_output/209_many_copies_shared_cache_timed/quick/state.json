@@ -1,0 +1,977 @@
+{
+  "fingerprint": "d96886bc1004ab3d",
+  "config_fingerprint": "ba392e96b02f073b",
+  "stages": {
+    "source": {
+      "outputs": {
+        "source": {
+          "pins": 65,
+          "meshes_checked": 9
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+      "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
+      "finished_utc": "2026-11-26T22:41:20+00:00",
+      "binaries": []
+    },
+    "scenes": {
+      "outputs": {
+        "scenes": {
+          "scenes": {
+            "S160_single": {
+              "paths": {
+                "mix_1_o5090": "02_scenes/S160_single/S160_single.mix_1_o5090.path.txt",
+                "mix_2_o5090": "02_scenes/S160_single/S160_single.mix_2_o5090.path.txt",
+                "mix_3_o5090": "02_scenes/S160_single/S160_single.mix_3_o5090.path.txt",
+                "mix_4_o5090": "02_scenes/S160_single/S160_single.mix_4_o5090.path.txt",
+                "slow_5_o5090": "02_scenes/S160_single/S160_single.slow_5_o5090.path.txt",
+                "slow_6_o5090": "02_scenes/S160_single/S160_single.slow_6_o5090.path.txt",
+                "fast_7_o5090": "02_scenes/S160_single/S160_single.fast_7_o5090.path.txt",
+                "fast_8_o5090": "02_scenes/S160_single/S160_single.fast_8_o5090.path.txt",
+                "inplace_9_o5090": "02_scenes/S160_single/S160_single.inplace_9_o5090.path.txt",
+                "mix_1_o6090": "02_scenes/S160_single/S160_single.mix_1_o6090.path.txt",
+                "mix_2_o6090": "02_scenes/S160_single/S160_single.mix_2_o6090.path.txt",
+                "mix_3_o6090": "02_scenes/S160_single/S160_single.mix_3_o6090.path.txt",
+                "mix_4_o6090": "02_scenes/S160_single/S160_single.mix_4_o6090.path.txt",
+                "slow_5_o6090": "02_scenes/S160_single/S160_single.slow_5_o6090.path.txt",
+                "slow_6_o6090": "02_scenes/S160_single/S160_single.slow_6_o6090.path.txt",
+                "fast_7_o6090": "02_scenes/S160_single/S160_single.fast_7_o6090.path.txt",
+                "fast_8_o6090": "02_scenes/S160_single/S160_single.fast_8_o6090.path.txt",
+                "inplace_9_o6090": "02_scenes/S160_single/S160_single.inplace_9_o6090.path.txt",
+                "mix_1_o7090": "02_scenes/S160_single/S160_single.mix_1_o7090.path.txt",
+                "mix_2_o7090": "02_scenes/S160_single/S160_single.mix_2_o7090.path.txt",
+                "mix_3_o7090": "02_scenes/S160_single/S160_single.mix_3_o7090.path.txt",
+                "mix_4_o7090": "02_scenes/S160_single/S160_single.mix_4_o7090.path.txt",
+                "slow_5_o7090": "02_scenes/S160_single/S160_single.slow_5_o7090.path.txt",
+                "slow_6_o7090": "02_scenes/S160_single/S160_single.slow_6_o7090.path.txt",
+                "fast_7_o7090": "02_scenes/S160_single/S160_single.fast_7_o7090.path.txt",
+                "fast_8_o7090": "02_scenes/S160_single/S160_single.fast_8_o7090.path.txt",
+                "inplace_9_o7090": "02_scenes/S160_single/S160_single.inplace_9_o7090.path.txt"
+              },
+              "eyes": {
+                "mix_1_o5090": "02_scenes/S160_single/S160_single.mix_1_o5090.eyes.npy",
+                "mix_2_o5090": "02_scenes/S160_single/S160_single.mix_2_o5090.eyes.npy",
+                "mix_3_o5090": "02_scenes/S160_single/S160_single.mix_3_o5090.eyes.npy",
+                "mix_4_o5090": "02_scenes/S160_single/S160_single.mix_4_o5090.eyes.npy",
+                "slow_5_o5090": "02_scenes/S160_single/S160_single.slow_5_o5090.eyes.npy",
+                "slow_6_o5090": "02_scenes/S160_single/S160_single.slow_6_o5090.eyes.npy",
+                "fast_7_o5090": "02_scenes/S160_single/S160_single.fast_7_o5090.eyes.npy",
+                "fast_8_o5090": "02_scenes/S160_single/S160_single.fast_8_o5090.eyes.npy",
+                "inplace_9_o5090": "02_scenes/S160_single/S160_single.inplace_9_o5090.eyes.npy",
+                "mix_1_o6090": "02_scenes/S160_single/S160_single.mix_1_o6090.eyes.npy",
+                "mix_2_o6090": "02_scenes/S160_single/S160_single.mix_2_o6090.eyes.npy",
+                "mix_3_o6090": "02_scenes/S160_single/S160_single.mix_3_o6090.eyes.npy",
+                "mix_4_o6090": "02_scenes/S160_single/S160_single.mix_4_o6090.eyes.npy",
+                "slow_5_o6090": "02_scenes/S160_single/S160_single.slow_5_o6090.eyes.npy",
+                "slow_6_o6090": "02_scenes/S160_single/S160_single.slow_6_o6090.eyes.npy",
+                "fast_7_o6090": "02_scenes/S160_single/S160_single.fast_7_o6090.eyes.npy",
+                "fast_8_o6090": "02_scenes/S160_single/S160_single.fast_8_o6090.eyes.npy",
+                "inplace_9_o6090": "02_scenes/S160_single/S160_single.inplace_9_o6090.eyes.npy",
+                "mix_1_o7090": "02_scenes/S160_single/S160_single.mix_1_o7090.eyes.npy",
+                "mix_2_o7090": "02_scenes/S160_single/S160_single.mix_2_o7090.eyes.npy",
+                "mix_3_o7090": "02_scenes/S160_single/S160_single.mix_3_o7090.eyes.npy",
+                "mix_4_o7090": "02_scenes/S160_single/S160_single.mix_4_o7090.eyes.npy",
+                "slow_5_o7090": "02_scenes/S160_single/S160_single.slow_5_o7090.eyes.npy",
+                "slow_6_o7090": "02_scenes/S160_single/S160_single.slow_6_o7090.eyes.npy",
+                "fast_7_o7090": "02_scenes/S160_single/S160_single.fast_7_o7090.eyes.npy",
+                "fast_8_o7090": "02_scenes/S160_single/S160_single.fast_8_o7090.eyes.npy",
+                "inplace_9_o7090": "02_scenes/S160_single/S160_single.inplace_9_o7090.eyes.npy"
+              },
+              "M": "02_scenes/S160_single/S160_single.M.npy",
+              "mesh_of": "02_scenes/S160_single/S160_single.mesh_of.npy",
+              "copies": 160,
+              "skipped": {},
+              "scene": "02_scenes/S160_single/S160_single.scene.txt",
+              "kind": "single"
+            },
+            "S160_mixed": {
+              "paths": {
+                "mix_1_o5090": "02_scenes/S160_mixed/S160_mixed.mix_1_o5090.path.txt",
+                "mix_2_o5090": "02_scenes/S160_mixed/S160_mixed.mix_2_o5090.path.txt",
+                "mix_3_o5090": "02_scenes/S160_mixed/S160_mixed.mix_3_o5090.path.txt",
+                "mix_4_o5090": "02_scenes/S160_mixed/S160_mixed.mix_4_o5090.path.txt",
+                "slow_5_o5090": "02_scenes/S160_mixed/S160_mixed.slow_5_o5090.path.txt",
+                "slow_6_o5090": "02_scenes/S160_mixed/S160_mixed.slow_6_o5090.path.txt",
+                "fast_7_o5090": "02_scenes/S160_mixed/S160_mixed.fast_7_o5090.path.txt",
+                "fast_8_o5090": "02_scenes/S160_mixed/S160_mixed.fast_8_o5090.path.txt",
+                "inplace_9_o5090": "02_scenes/S160_mixed/S160_mixed.inplace_9_o5090.path.txt",
+                "mix_1_o6090": "02_scenes/S160_mixed/S160_mixed.mix_1_o6090.path.txt",
+                "mix_2_o6090": "02_scenes/S160_mixed/S160_mixed.mix_2_o6090.path.txt",
+                "mix_3_o6090": "02_scenes/S160_mixed/S160_mixed.mix_3_o6090.path.txt",
+                "mix_4_o6090": "02_scenes/S160_mixed/S160_mixed.mix_4_o6090.path.txt",
+                "slow_5_o6090": "02_scenes/S160_mixed/S160_mixed.slow_5_o6090.path.txt",
+                "slow_6_o6090": "02_scenes/S160_mixed/S160_mixed.slow_6_o6090.path.txt",
+                "fast_7_o6090": "02_scenes/S160_mixed/S160_mixed.fast_7_o6090.path.txt",
+                "fast_8_o6090": "02_scenes/S160_mixed/S160_mixed.fast_8_o6090.path.txt",
+                "inplace_9_o6090": "02_scenes/S160_mixed/S160_mixed.inplace_9_o6090.path.txt",
+                "mix_1_o7090": "02_scenes/S160_mixed/S160_mixed.mix_1_o7090.path.txt",
+                "mix_2_o7090": "02_scenes/S160_mixed/S160_mixed.mix_2_o7090.path.txt",
+                "mix_3_o7090": "02_scenes/S160_mixed/S160_mixed.mix_3_o7090.path.txt",
+                "mix_4_o7090": "02_scenes/S160_mixed/S160_mixed.mix_4_o7090.path.txt",
+                "slow_5_o7090": "02_scenes/S160_mixed/S160_mixed.slow_5_o7090.path.txt",
+                "slow_6_o7090": "02_scenes/S160_mixed/S160_mixed.slow_6_o7090.path.txt",
+                "fast_7_o7090": "02_scenes/S160_mixed/S160_mixed.fast_7_o7090.path.txt",
+                "fast_8_o7090": "02_scenes/S160_mixed/S160_mixed.fast_8_o7090.path.txt",
+                "inplace_9_o7090": "02_scenes/S160_mixed/S160_mixed.inplace_9_o7090.path.txt"
+              },
+              "eyes": {
+                "mix_1_o5090": "02_scenes/S160_mixed/S160_mixed.mix_1_o5090.eyes.npy",
+                "mix_2_o5090": "02_scenes/S160_mixed/S160_mixed.mix_2_o5090.eyes.npy",
+                "mix_3_o5090": "02_scenes/S160_mixed/S160_mixed.mix_3_o5090.eyes.npy",
+                "mix_4_o5090": "02_scenes/S160_mixed/S160_mixed.mix_4_o5090.eyes.npy",
+                "slow_5_o5090": "02_scenes/S160_mixed/S160_mixed.slow_5_o5090.eyes.npy",
+                "slow_6_o5090": "02_scenes/S160_mixed/S160_mixed.slow_6_o5090.eyes.npy",
+                "fast_7_o5090": "02_scenes/S160_mixed/S160_mixed.fast_7_o5090.eyes.npy",
+                "fast_8_o5090": "02_scenes/S160_mixed/S160_mixed.fast_8_o5090.eyes.npy",
+                "inplace_9_o5090": "02_scenes/S160_mixed/S160_mixed.inplace_9_o5090.eyes.npy",
+                "mix_1_o6090": "02_scenes/S160_mixed/S160_mixed.mix_1_o6090.eyes.npy",
+                "mix_2_o6090": "02_scenes/S160_mixed/S160_mixed.mix_2_o6090.eyes.npy",
+                "mix_3_o6090": "02_scenes/S160_mixed/S160_mixed.mix_3_o6090.eyes.npy",
+                "mix_4_o6090": "02_scenes/S160_mixed/S160_mixed.mix_4_o6090.eyes.npy",
+                "slow_5_o6090": "02_scenes/S160_mixed/S160_mixed.slow_5_o6090.eyes.npy",
+                "slow_6_o6090": "02_scenes/S160_mixed/S160_mixed.slow_6_o6090.eyes.npy",
+                "fast_7_o6090": "02_scenes/S160_mixed/S160_mixed.fast_7_o6090.eyes.npy",
+                "fast_8_o6090": "02_scenes/S160_mixed/S160_mixed.fast_8_o6090.eyes.npy",
+                "inplace_9_o6090": "02_scenes/S160_mixed/S160_mixed.inplace_9_o6090.eyes.npy",
+                "mix_1_o7090": "02_scenes/S160_mixed/S160_mixed.mix_1_o7090.eyes.npy",
+                "mix_2_o7090": "02_scenes/S160_mixed/S160_mixed.mix_2_o7090.eyes.npy",
+                "mix_3_o7090": "02_scenes/S160_mixed/S160_mixed.mix_3_o7090.eyes.npy",
+                "mix_4_o7090": "02_scenes/S160_mixed/S160_mixed.mix_4_o7090.eyes.npy",
+                "slow_5_o7090": "02_scenes/S160_mixed/S160_mixed.slow_5_o7090.eyes.npy",
+                "slow_6_o7090": "02_scenes/S160_mixed/S160_mixed.slow_6_o7090.eyes.npy",
+                "fast_7_o7090": "02_scenes/S160_mixed/S160_mixed.fast_7_o7090.eyes.npy",
+                "fast_8_o7090": "02_scenes/S160_mixed/S160_mixed.fast_8_o7090.eyes.npy",
+                "inplace_9_o7090": "02_scenes/S160_mixed/S160_mixed.inplace_9_o7090.eyes.npy"
+              },
+              "M": "02_scenes/S160_mixed/S160_mixed.M.npy",
+              "mesh_of": "02_scenes/S160_mixed/S160_mixed.mesh_of.npy",
+              "copies": 160,
+              "skipped": {},
+              "scene": "02_scenes/S160_mixed/S160_mixed.scene.txt",
+              "kind": "mixed",
+              "names": [
+                "T100k_1",
+                "T100k_2",
+                "T100k_3",
+                "T250k_1",
+                "T250k_2",
+                "T250k_3",
+                "T500k_1",
+                "T500k_2",
+                "T500k_3"
+              ]
+            }
+          },
+          "train_eyes": {
+            "S160": "02_scenes/S160_single/train_eyes_S160_single.npy"
+          },
+          "rig": [
+            1.04999995,
+            0.5,
+            0.490914166
+          ],
+          "unit": 3.79344463
+        }
+      },
+      "seconds": 5.0,
+      "metrics": {},
+      "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+      "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
+      "finished_utc": "2026-11-26T22:41:25+00:00",
+      "binaries": []
+    },
+    "retrain": {
+      "outputs": {
+        "retrain": {
+          "mesh": "T100k_1",
+          "fits": {
+            "1337": {
+              "raw": "03_retrain/T100k_1/seed1337_all.raw",
+              "record": {
+                "device": "cuda",
+                "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU",
+                "seconds": 2.592,
+                "seed": 1337,
+                "fit_poses": 922,
+                "held_poses": 102,
+                "parts": 1464,
+                "network_rows": 16197696,
+                "best_held_loss": 0.13749675452709198,
+                "base_rate_held_loss": 0.6326271736649793,
+                "base_rate_logit": -0.6755849783025508,
+                "trained": true,
+                "held_loss_per_epoch": [
+                  0.5160509347915649,
+                  0.2488676756620407,
+                  0.185114786028862,
+                  0.178706094622612,
+                  0.1751561015844345,
+                  0.1678331196308136,
+                  0.15960192680358887,
+                  0.1515793353319168,
+                  0.14568524062633514,
+                  0.14157037436962128,
+                  0.13931795954704285,
+                  0.13749675452709198
+                ],
+                "precision": "fp32",
+                "cpu_fallback": false,
+                "calibration": {
+                  "threshold": 0.9310689568519592,
+                  "cut": -2.6032267118210006,
+                  "cut_logit_target": -2.6032265424728394,
+                  "hidden_share": 0.7415287153112611,
+                  "wrong_hidden_share": 0.009994447529150472,
+                  "visible_asked": 16209,
+                  "asked": 149328,
+                  "max_wrong_share": 0.01,
+                  "poses": 102
+                }
+              },
+              "parts": 1464
+            },
+            "2024": {
+              "raw": "03_retrain/T100k_1/seed2024_all.raw",
+              "record": {
+                "device": "cuda",
+                "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU",
+                "seconds": 1.235,
+                "seed": 2024,
+                "fit_poses": 922,
+                "held_poses": 102,
+                "parts": 1464,
+                "network_rows": 16197696,
+                "best_held_loss": 0.1378423124551773,
+                "base_rate_held_loss": 0.6279767837189011,
+                "base_rate_logit": -0.672229952354381,
+                "trained": true,
+                "held_loss_per_epoch": [
+                  0.500588059425354,
+                  0.24985022842884064,
+                  0.18586808443069458,
+                  0.17758674919605255,
+                  0.17134861648082733,
+                  0.16346123814582825,
+                  0.15447421371936798,
+                  0.14660850167274475,
+                  0.14249762892723083,
+                  0.14029164612293243,
+                  0.139174684882164,
+                  0.1378423124551773
+                ],
+                "precision": "fp32",
+                "cpu_fallback": false,
+                "calibration": {
+                  "threshold": 0.9312558174133301,
+                  "cut": -2.6061419005157527,
+                  "cut_logit_target": -2.606141686439514,
+                  "hidden_share": 0.7430756455587699,
+                  "wrong_hidden_share": 0.00996509044747699,
+                  "visible_asked": 15755,
+                  "asked": 149328,
+                  "max_wrong_share": 0.01,
+                  "poses": 102
+                }
+              },
+              "parts": 1464
+            },
+            "7": {
+              "raw": "03_retrain/T100k_1/seed7_all.raw",
+              "record": {
+                "device": "cuda",
+                "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU",
+                "seconds": 1.24,
+                "seed": 7,
+                "fit_poses": 922,
+                "held_poses": 102,
+                "parts": 1464,
+                "network_rows": 16197696,
+                "best_held_loss": 0.14591556787490845,
+                "base_rate_held_loss": 0.6386273353886319,
+                "base_rate_logit": -0.6799432494927306,
+                "trained": true,
+                "held_loss_per_epoch": [
+                  0.5480433106422424,
+                  0.2448815554380417,
+                  0.19094215333461761,
+                  0.18518446385860443,
+                  0.18139591813087463,
+                  0.17606373131275177,
+                  0.16891857981681824,
+                  0.16195228695869446,
+                  0.15607142448425293,
+                  0.1516800969839096,
+                  0.14842340350151062,
+                  0.14591556787490845
+                ],
+                "precision": "fp32",
+                "cpu_fallback": false,
+                "calibration": {
+                  "threshold": 0.9340735673904419,
+                  "cut": -2.651015738166758,
+                  "cut_logit_target": -2.651015281677246,
+                  "hidden_share": 0.7349191042537233,
+                  "wrong_hidden_share": 0.009942251592546287,
+                  "visible_asked": 16797,
+                  "asked": 149328,
+                  "max_wrong_share": 0.01,
+                  "poses": 102
+                }
+              },
+              "parts": 1464
+            }
+          },
+          "trained_range_units": [
+            1.6,
+            16.0
+          ],
+          "distances_drawn_units": [
+            1.618681443566738,
+            15.996672500752634
+          ],
+          "train_poses": 1024,
+          "recipe": {
+            "cap_margin_deg": 6.0,
+            "distance_units": [
+              1.6,
+              9.5
+            ],
+            "embedding": 8,
+            "epochs": 12,
+            "held_fraction": 0.1,
+            "hidden": [
+              24,
+              16
+            ],
+            "learning_rate": 0.003,
+            "max_wrongly_hidden_share": 0.01,
+            "pose_seed": 20261491,
+            "poses_per_step": 32,
+            "quick_epochs": 20,
+            "quick_train_poses": 96,
+            "train_poses": 1024,
+            "wrong_hidden_weight": 4.0
+          }
+        }
+      },
+      "seconds": 9.7,
+      "metrics": {},
+      "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+      "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
+      "finished_utc": "2026-11-26T22:41:34+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x209/bin/nosp_x209_many_copies.exe",
+          "sha256": "49c7fc2d19a239c7a0183c13a86f28de63f8918f58166f883daaabc7adfaa854",
+          "stage": "retrain"
+        }
+      ]
+    },
+    "export": {
+      "outputs": {
+        "export": {
+          "weights": {
+            "1337": "04_export/T100k_1/seed1337_all.x149net",
+            "2024": "04_export/T100k_1/seed2024_all.x149net",
+            "7": "04_export/T100k_1/seed7_all.x149net"
+          },
+          "sha256": {
+            "1337": "21dbd67807b14643b3e37cd46b97f3cbb70182eda725828ef56d16f204459782",
+            "2024": "fc263ea998da9931812894dee107194e1407cb07e3e3a2b5e508c59b1e56281d",
+            "7": "7f6b4e4d2439668608704c0620eadd397b008d99f2aaa91194290f5886aeb366"
+          },
+          "precision": "fp32"
+        },
+        "prediction_provenance": [
+          {
+            "network": "04_export/T100k_1/seed1337_all.x149net",
+            "sha256": "21dbd67807b14643b3e37cd46b97f3cbb70182eda725828ef56d16f204459782"
+          },
+          {
+            "network": "04_export/T100k_1/seed2024_all.x149net",
+            "sha256": "fc263ea998da9931812894dee107194e1407cb07e3e3a2b5e508c59b1e56281d"
+          },
+          {
+            "network": "04_export/T100k_1/seed7_all.x149net",
+            "sha256": "7f6b4e4d2439668608704c0620eadd397b008d99f2aaa91194290f5886aeb366"
+          }
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+      "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
+      "finished_utc": "2026-11-26T22:41:34+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "tool": {
+          "self_check_log": "05_tool/self_check.log",
+          "shared_self_check_log": "05_tool/shared_selfcheck.log"
+        }
+      },
+      "seconds": 0.7,
+      "metrics": {},
+      "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+      "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
+      "finished_utc": "2026-11-26T22:41:35+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x209/bin/nosp_x209_many_copies.exe",
+          "sha256": "49c7fc2d19a239c7a0183c13a86f28de63f8918f58166f883daaabc7adfaa854",
+          "stage": "tool"
+        }
+      ]
+    },
+    "parity": {
+      "outputs": {
+        "parity": {
+          "per_scene": {
+            "S160_single": {
+              "shared": {
+                "frames": 60,
+                "frames_differing": 0,
+                "replay_total": {
+                  "kept": 4681,
+                  "hits": 4421,
+                  "held_hits": 4421,
+                  "misses": 260,
+                  "answered": 106,
+                  "whole": 154,
+                  "calls": 85,
+                  "batches": 27,
+                  "entries_end": 85,
+                  "bytes_end": 4080
+                }
+              },
+              "per_copy": {
+                "frames": 60,
+                "frames_differing": 0,
+                "replay_total": {
+                  "kept": 4681,
+                  "hits": 4393,
+                  "held_hits": 4393,
+                  "misses": 288,
+                  "answered": 103,
+                  "whole": 185,
+                  "calls": 103,
+                  "batches": 28,
+                  "entries_end": 103,
+                  "bytes_end": 4944
+                }
+              },
+              "shared_fixed2": {
+                "frames": 60,
+                "frames_differing": 0,
+                "replay_total": {
+                  "kept": 4681,
+                  "hits": 4338,
+                  "held_hits": 4336,
+                  "misses": 343,
+                  "answered": 161,
+                  "whole": 182,
+                  "calls": 160,
+                  "batches": 45,
+                  "entries_end": 160,
+                  "bytes_end": 7680
+                }
+              },
+              "shared_old_net": {
+                "frames": 60,
+                "frames_differing": 0,
+                "replay_total": {
+                  "kept": 4681,
+                  "hits": 4421,
+                  "held_hits": 4421,
+                  "misses": 260,
+                  "answered": 106,
+                  "whole": 154,
+                  "calls": 85,
+                  "batches": 27,
+                  "entries_end": 85,
+                  "bytes_end": 4080
+                }
+              }
+            },
+            "S160_mixed": {
+              "shared": {
+                "frames": 60,
+                "frames_differing": 58,
+                "replay_total": {
+                  "kept": 4779,
+                  "hits": 4465,
+                  "held_hits": 4465,
+                  "misses": 314,
+                  "answered": 120,
+                  "whole": 194,
+                  "calls": 114,
+                  "batches": 32,
+                  "entries_end": 114,
+                  "bytes_end": 5472
+                }
+              },
+              "per_copy": {
+                "frames": 60,
+                "frames_differing": 0,
+                "replay_total": {
+                  "kept": 4779,
+                  "hits": 4464,
+                  "held_hits": 4464,
+                  "misses": 315,
+                  "answered": 119,
+                  "whole": 196,
+                  "calls": 119,
+                  "batches": 32,
+                  "entries_end": 119,
+                  "bytes_end": 5712
+                }
+              },
+              "shared_fixed2": {
+                "frames": 60,
+                "frames_differing": 57,
+                "replay_total": {
+                  "kept": 4779,
+                  "hits": 4419,
+                  "held_hits": 4419,
+                  "misses": 360,
+                  "answered": 166,
+                  "whole": 194,
+                  "calls": 165,
+                  "batches": 51,
+                  "entries_end": 165,
+                  "bytes_end": 7920
+                }
+              },
+              "shared_old_net": {
+                "frames": 60,
+                "frames_differing": 58,
+                "replay_total": {
+                  "kept": 4779,
+                  "hits": 4465,
+                  "held_hits": 4465,
+                  "misses": 314,
+                  "answered": 120,
+                  "whole": 194,
+                  "calls": 114,
+                  "batches": 32,
+                  "entries_end": 114,
+                  "bytes_end": 5472
+                }
+              },
+              "_note": {
+                "frames": 0,
+                "frames_differing": 173,
+                "replay_total": {}
+              }
+            }
+          },
+          "holes": {
+            "S160_single": "06_parity/S160_single/S160_single_holes.csv",
+            "S160_mixed": "06_parity/S160_mixed/S160_mixed_holes.csv"
+          },
+          "frames": 60,
+          "note": "counts only: the masks are on the GPU; the mask hash is recorded in the plans CSV"
+        }
+      },
+      "seconds": 14.5,
+      "metrics": {},
+      "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+      "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
+      "finished_utc": "2026-11-26T22:41:50+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x209/bin/nosp_x209_many_copies.exe",
+          "sha256": "49c7fc2d19a239c7a0183c13a86f28de63f8918f58166f883daaabc7adfaa854",
+          "stage": "parity"
+        }
+      ]
+    },
+    "timing": {
+      "outputs": {
+        "timing": {
+          "runs": {
+            "S160|walk_through|mix_1_o5090|seed1337|cold": {
+              "size": "S160",
+              "key": "S160_single",
+              "set": "walk_through",
+              "path": "mix_1_o5090",
+              "seed": 1337,
+              "cold": true,
+              "csv": "07_timing/S160_single/mix_1_o5090_seed1337_cold.csv",
+              "stats": "07_timing/S160_single/mix_1_o5090_seed1337_cold_stats.csv"
+            },
+            "S160|walk_through|mix_1_o5090|seed1337": {
+              "size": "S160",
+              "key": "S160_single",
+              "set": "walk_through",
+              "path": "mix_1_o5090",
+              "seed": 1337,
+              "csv": "07_timing/S160_single/mix_1_o5090_seed1337.csv",
+              "stats": "07_timing/S160_single/mix_1_o5090_seed1337_stats.csv"
+            },
+            "S160|walk_through|mix_2_o5090|seed1337|cold": {
+              "size": "S160",
+              "key": "S160_single",
+              "set": "walk_through",
+              "path": "mix_2_o5090",
+              "seed": 1337,
+              "cold": true,
+              "csv": "07_timing/S160_single/mix_2_o5090_seed1337_cold.csv",
+              "stats": "07_timing/S160_single/mix_2_o5090_seed1337_cold_stats.csv"
+            },
+            "S160|walk_through|mix_2_o5090|seed1337": {
+              "size": "S160",
+              "key": "S160_single",
+              "set": "walk_through",
+              "path": "mix_2_o5090",
+              "seed": 1337,
+              "csv": "07_timing/S160_single/mix_2_o5090_seed1337.csv",
+              "stats": "07_timing/S160_single/mix_2_o5090_seed1337_stats.csv"
+            }
+          },
+          "power_before": {
+            "ok": true,
+            "plan": "Turbo",
+            "required": "Turbo",
+            "mode": "quick",
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start."
+          },
+          "power_after": {
+            "ok": true,
+            "plan": "Turbo",
+            "required": "Turbo",
+            "mode": "quick",
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start."
+          }
+        }
+      },
+      "seconds": 9.2,
+      "metrics": {},
+      "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+      "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
+      "finished_utc": "2026-11-26T22:41:59+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x209/bin/nosp_x209_many_copies.exe",
+          "sha256": "49c7fc2d19a239c7a0183c13a86f28de63f8918f58166f883daaabc7adfaa854",
+          "stage": "timing"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "score": {
+          "rows": [
+            {
+              "unit": "S160",
+              "whole_med": 0.19122770293947638,
+              "whole_hi": 0.20403691457336032,
+              "live_med": 0.43749705042130105,
+              "live_hi": 0.5855482433363862
+            },
+            {
+              "unit": "S640",
+              "whole_med": NaN,
+              "whole_hi": NaN,
+              "live_med": NaN,
+              "live_hi": NaN
+            }
+          ],
+          "ratio": {
+            "S160": {
+              "whole": {
+                "per_seed": {
+                  "1337": {
+                    "median": 0.19122770293947638,
+                    "ci_lo": 0.17841849130559245,
+                    "ci_hi": 0.20403691457336032
+                  }
+                },
+                "median": 0.19122770293947638,
+                "ci_hi": 0.20403691457336032
+              },
+              "live": {
+                "per_seed": {
+                  "1337": {
+                    "median": 0.43749705042130105,
+                    "ci_lo": 0.2894458575062159,
+                    "ci_hi": 0.5855482433363862
+                  }
+                },
+                "median": 0.43749705042130105,
+                "ci_hi": 0.5855482433363862
+              },
+              "live_frustum": {
+                "per_seed": {
+                  "1337": {
+                    "median": 0.43749705042130105,
+                    "ci_lo": 0.2894458575062159,
+                    "ci_hi": 0.5855482433363862
+                  }
+                },
+                "median": 0.43749705042130105,
+                "ci_hi": 0.5855482433363862
+              },
+              "live_hiz": {
+                "per_seed": {
+                  "1337": {
+                    "median": 0.400389881825008,
+                    "ci_lo": 0.2720886186469896,
+                    "ci_hi": 0.5286911450030264
+                  }
+                },
+                "median": 0.400389881825008,
+                "ci_hi": 0.5286911450030264
+              },
+              "per_copy": {
+                "per_seed": {
+                  "1337": {
+                    "median": 0.7293617922990068,
+                    "ci_lo": 0.46239619739969245,
+                    "ci_hi": 0.9963273871983211
+                  }
+                },
+                "median": 0.7293617922990068,
+                "ci_hi": 0.9963273871983211
+              },
+              "shared_fixed2": {
+                "per_seed": {
+                  "1337": {
+                    "median": 0.6194274891657332,
+                    "ci_lo": 0.43076987194848765,
+                    "ci_hi": 0.8080851063829787
+                  }
+                },
+                "median": 0.6194274891657332,
+                "ci_hi": 0.8080851063829787
+              },
+              "shared_old_net": {
+                "per_seed": {
+                  "1337": {
+                    "median": 1.026458898793821,
+                    "ci_lo": 1.0204191295002687,
+                    "ci_hi": 1.0324986680873736
+                  }
+                },
+                "median": 1.026458898793821,
+                "ci_hi": 1.0324986680873736
+              },
+              "tables_168": {
+                "per_seed": {
+                  "1337": {
+                    "median": 0.5918095051091148,
+                    "ci_lo": 0.41178613115315094,
+                    "ci_hi": 0.7718328790650786
+                  }
+                },
+                "median": 0.5918095051091148,
+                "ci_hi": 0.7718328790650786
+              }
+            }
+          },
+          "live_pick": {
+            "S160": "live_frustum"
+          },
+          "aa": {
+            "median": 1.0004086284226605,
+            "half_width": 0.00011252221923552241,
+            "ok": true
+          },
+          "stats": {
+            "S160": {
+              "shared": {
+                "answered_per_frame": 6.8125,
+                "batches_per_frame": 0.625,
+                "bytes_end": 3279808.0,
+                "calls": 5.3125,
+                "drawn": 53.4375,
+                "entries_end": 112.0,
+                "hit_rate": 0.783347,
+                "kept": 60.5625,
+                "misses_per_frame": 13.9375,
+                "whole_per_frame": 7.125
+              },
+              "tables_168": {
+                "calls": -1.0,
+                "copies_without_table_per_frame": 0.0,
+                "drawn": 60.5625,
+                "hit_rate": -1.0,
+                "kept": 60.5625,
+                "kept_parts_per_frame": 85217.6,
+                "lookups_beyond_last_shell_per_frame": 55.3125,
+                "table_copies_per_frame": 60.5625
+              },
+              "whole_b": {
+                "calls": -1.0,
+                "drawn": 160.0,
+                "hit_rate": -1.0,
+                "kept": 160.0
+              },
+              "live_frustum": {
+                "calls": -1.0,
+                "drawn": 60.5625,
+                "hit_rate": -1.0,
+                "kept": 60.5625
+              },
+              "whole": {
+                "calls": -1.0,
+                "drawn": 160.0,
+                "hit_rate": -1.0,
+                "kept": 160.0
+              },
+              "shared_fixed2": {
+                "answered_per_frame": 7.75,
+                "batches_per_frame": 0.6875,
+                "bytes_end": 4377958.0,
+                "calls": 7.6875,
+                "drawn": 47.6875,
+                "entries_end": 149.5,
+                "hit_rate": 0.6900615,
+                "kept": 60.5625,
+                "misses_per_frame": 20.625,
+                "whole_per_frame": 12.875
+              },
+              "shared_old_net": {
+                "answered_per_frame": 6.8125,
+                "batches_per_frame": 0.625,
+                "bytes_end": 3279808.0,
+                "calls": 5.3125,
+                "drawn": 53.4375,
+                "entries_end": 112.0,
+                "hit_rate": 0.783347,
+                "kept": 60.5625,
+                "misses_per_frame": 13.9375,
+                "whole_per_frame": 7.125
+              },
+              "live_hiz": {
+                "calls": -1.0,
+                "culled_by_pyramid_per_frame": 0.0,
+                "drawn": 60.5625,
+                "hit_rate": -1.0,
+                "kept": 60.5625
+              },
+              "per_copy": {
+                "answered_per_frame": 7.75,
+                "batches_per_frame": 0.75,
+                "bytes_end": 4172970.0,
+                "calls": 7.75,
+                "drawn": 47.1875,
+                "entries_end": 142.5,
+                "hit_rate": 0.6831255,
+                "kept": 60.5625,
+                "misses_per_frame": 21.125,
+                "whole_per_frame": 13.375
+              }
+            }
+          },
+          "parts": {
+            "S160|tables_168": {
+              "decide": 4193.75,
+              "submit": 4781.25,
+              "gpu": 578368.0
+            },
+            "S160|shared_old_net": {
+              "decide": 22806.25,
+              "submit": 4168.75,
+              "gpu": 238592.0,
+              "batch": 100.0,
+              "draw": 3250.0
+            },
+            "S160|shared": {
+              "decide": 22681.25,
+              "submit": 4287.5,
+              "gpu": 243584.0,
+              "batch": 100.0,
+              "draw": 3175.0
+            },
+            "S160|shared_fixed2": {
+              "decide": 23262.5,
+              "submit": 272106.25,
+              "gpu": 299776.0,
+              "batch": 750.0,
+              "draw": 3100.0
+            },
+            "S160|per_copy": {
+              "decide": 22537.5,
+              "submit": 4156.25,
+              "gpu": 244672.0,
+              "batch": 100.0,
+              "draw": 3225.0
+            }
+          },
+          "cold": {
+            "S160|shared": 574720.0,
+            "S160|per_copy": 686912.0
+          },
+          "cold_stats": {
+            "S160": {
+              "shared": {
+                "answered_per_frame": 7.9375,
+                "batches_per_frame": 0.6875,
+                "bytes_end": 1464200.0,
+                "calls": 6.25,
+                "drawn": 49.5625,
+                "entries_end": 50.0,
+                "hit_rate": 0.7148175,
+                "kept": 60.5625,
+                "misses_per_frame": 18.9375,
+                "whole_per_frame": 11.0
+              },
+              "per_copy": {
+                "answered_per_frame": 7.75,
+                "batches_per_frame": 0.75,
+                "bytes_end": 1815608.0,
+                "calls": 7.75,
+                "drawn": 47.1875,
+                "entries_end": 62.0,
+                "hit_rate": 0.6831255,
+                "kept": 60.5625,
+                "misses_per_frame": 21.125,
+                "whole_per_frame": 13.375
+              }
+            }
+          },
+          "frame_ns": {
+            "S160": {
+              "1337": {
+                "mix_1_o5090": {
+                  "whole_b": 1363080.0,
+                  "whole": 1362370.0,
+                  "tables_168": 590287.0,
+                  "shared_old_net": 238208.0,
+                  "shared": 243072.0,
+                  "shared_fixed2": 300800.0,
+                  "live_hiz": 893356.0,
+                  "per_copy": 243968.0,
+                  "live_frustum": 839784.0
+                },
+                "mix_2_o5090": {
+                  "whole_b": 1216140.0,
+                  "whole": 1215780.0,
+                  "tables_168": 321396.0,
+                  "shared_old_net": 240256.0,
+                  "shared": 248064.0,
+                  "shared_fixed2": 575862.0,
+                  "live_hiz": 469204.0,
+                  "per_copy": 536475.0,
+                  "live_frustum": 423644.0
+                }
+              }
+            }
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "7db7ac1f03c763f21946f6d71c25e132014fcdace1bc5b5b1d23c55e5348a127",
+      "resume_sha256": "cd2149fb5e8b76ad237e7591b0e66c3969618fe97972c6552cf4c1a170aa933d",
+      "finished_utc": "2026-11-26T22:41:59+00:00",
+      "binaries": []
+    }
+  }
+}

@@ -1,0 +1,425 @@
+{
+  "fingerprint": "b4031b0ce230a14e",
+  "config_fingerprint": "bf2e2a51e4246c2c",
+  "stages": {
+    "source": {
+      "outputs": {
+        "pins_match": true,
+        "pins_n": 90
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "19e7d563c963413c57a2d0635c7e570a4a8e4af61fef4f82c14bf6a911969bb2",
+      "resume_sha256": "f8377fd280af648e853a129c75a02d6e797b6b78c584a37ed2a6f1e7c25a8e4d",
+      "finished_utc": "2026-11-27T09:32:19+00:00",
+      "binaries": []
+    },
+    "probes": {
+      "outputs": {
+        "registry": {
+          "T100k_1": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\02_probes\\registry_T100k_1.json",
+          "T100k_2": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\02_probes\\registry_T100k_2.json",
+          "T100k_3": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\02_probes\\registry_T100k_3.json",
+          "T250k_1": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\02_probes\\registry_T250k_1.json",
+          "T250k_2": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\02_probes\\registry_T250k_2.json",
+          "T250k_3": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\02_probes\\registry_T250k_3.json",
+          "T500k_1": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\02_probes\\registry_T500k_1.json",
+          "T500k_2": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\02_probes\\registry_T500k_2.json",
+          "T500k_3": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\02_probes\\registry_T500k_3.json"
+        },
+        "pose_csv": {
+          "T100k_1": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\02_probes\\poses_T100k_1.csv",
+          "T100k_2": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\02_probes\\poses_T100k_2.csv",
+          "T100k_3": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\02_probes\\poses_T100k_3.csv",
+          "T250k_1": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\02_probes\\poses_T250k_1.csv",
+          "T250k_2": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\02_probes\\poses_T250k_2.csv",
+          "T250k_3": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\02_probes\\poses_T250k_3.csv",
+          "T500k_1": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\02_probes\\poses_T500k_1.csv",
+          "T500k_2": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\02_probes\\poses_T500k_2.csv",
+          "T500k_3": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\02_probes\\poses_T500k_3.csv"
+        }
+      },
+      "seconds": 10.1,
+      "metrics": {},
+      "code_sha256": "19e7d563c963413c57a2d0635c7e570a4a8e4af61fef4f82c14bf6a911969bb2",
+      "resume_sha256": "f8377fd280af648e853a129c75a02d6e797b6b78c584a37ed2a6f1e7c25a8e4d",
+      "finished_utc": "2026-11-27T09:32:29+00:00",
+      "binaries": []
+    },
+    "truth": {
+      "outputs": {
+        "truth": {
+          "T100k_1": {
+            "counts": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\03_truth\\T100k_1_truth_counts.bin",
+            "parts": 1464,
+            "rows": 30275
+          },
+          "T100k_2": {
+            "counts": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\03_truth\\T100k_2_truth_counts.bin",
+            "parts": 1902,
+            "rows": 30296
+          },
+          "T100k_3": {
+            "counts": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\03_truth\\T100k_3_truth_counts.bin",
+            "parts": 1372,
+            "rows": 30300
+          },
+          "T250k_1": {
+            "counts": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\03_truth\\T250k_1_truth_counts.bin",
+            "parts": 3315,
+            "rows": 30281
+          },
+          "T250k_2": {
+            "counts": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\03_truth\\T250k_2_truth_counts.bin",
+            "parts": 3284,
+            "rows": 30285
+          },
+          "T250k_3": {
+            "counts": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\03_truth\\T250k_3_truth_counts.bin",
+            "parts": 3177,
+            "rows": 30293
+          },
+          "T500k_1": {
+            "counts": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\03_truth\\T500k_1_truth_counts.bin",
+            "parts": 6318,
+            "rows": 30294
+          },
+          "T500k_2": {
+            "counts": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\03_truth\\T500k_2_truth_counts.bin",
+            "parts": 6889,
+            "rows": 30280
+          },
+          "T500k_3": {
+            "counts": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\03_truth\\T500k_3_truth_counts.bin",
+            "parts": 6308,
+            "rows": 30278
+          }
+        }
+      },
+      "seconds": 108.5,
+      "metrics": {},
+      "code_sha256": "19e7d563c963413c57a2d0635c7e570a4a8e4af61fef4f82c14bf6a911969bb2",
+      "resume_sha256": "f8377fd280af648e853a129c75a02d6e797b6b78c584a37ed2a6f1e7c25a8e4d",
+      "finished_utc": "2026-11-27T09:34:18+00:00",
+      "binaries": []
+    },
+    "anchors": {
+      "outputs": {
+        "infer": {
+          "T100k_1": {
+            "1337": {
+              "hidden": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T100k_1_s1337_hidden.npy",
+              "rows_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T100k_1_infer_rows.json",
+              "parts": 1464,
+              "shape": [
+                26759,
+                1464
+              ]
+            },
+            "2024": {
+              "hidden": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T100k_1_s2024_hidden.npy",
+              "rows_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T100k_1_infer_rows.json",
+              "parts": 1464,
+              "shape": [
+                26759,
+                1464
+              ]
+            },
+            "7": {
+              "hidden": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T100k_1_s7_hidden.npy",
+              "rows_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T100k_1_infer_rows.json",
+              "parts": 1464,
+              "shape": [
+                26759,
+                1464
+              ]
+            }
+          },
+          "T100k_2": {
+            "1337": {
+              "hidden": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T100k_2_s1337_hidden.npy",
+              "rows_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T100k_2_infer_rows.json",
+              "parts": 1902,
+              "shape": [
+                26776,
+                1902
+              ]
+            },
+            "2024": {
+              "hidden": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T100k_2_s2024_hidden.npy",
+              "rows_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T100k_2_infer_rows.json",
+              "parts": 1902,
+              "shape": [
+                26776,
+                1902
+              ]
+            },
+            "7": {
+              "hidden": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T100k_2_s7_hidden.npy",
+              "rows_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T100k_2_infer_rows.json",
+              "parts": 1902,
+              "shape": [
+                26776,
+                1902
+              ]
+            }
+          },
+          "T100k_3": {
+            "1337": {
+              "hidden": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T100k_3_s1337_hidden.npy",
+              "rows_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T100k_3_infer_rows.json",
+              "parts": 1372,
+              "shape": [
+                26780,
+                1372
+              ]
+            },
+            "2024": {
+              "hidden": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T100k_3_s2024_hidden.npy",
+              "rows_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T100k_3_infer_rows.json",
+              "parts": 1372,
+              "shape": [
+                26780,
+                1372
+              ]
+            },
+            "7": {
+              "hidden": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T100k_3_s7_hidden.npy",
+              "rows_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T100k_3_infer_rows.json",
+              "parts": 1372,
+              "shape": [
+                26780,
+                1372
+              ]
+            }
+          },
+          "T250k_1": {
+            "1337": {
+              "hidden": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T250k_1_s1337_hidden.npy",
+              "rows_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T250k_1_infer_rows.json",
+              "parts": 3315,
+              "shape": [
+                26765,
+                3315
+              ]
+            },
+            "2024": {
+              "hidden": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T250k_1_s2024_hidden.npy",
+              "rows_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T250k_1_infer_rows.json",
+              "parts": 3315,
+              "shape": [
+                26765,
+                3315
+              ]
+            },
+            "7": {
+              "hidden": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T250k_1_s7_hidden.npy",
+              "rows_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T250k_1_infer_rows.json",
+              "parts": 3315,
+              "shape": [
+                26765,
+                3315
+              ]
+            }
+          },
+          "T250k_2": {
+            "1337": {
+              "hidden": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T250k_2_s1337_hidden.npy",
+              "rows_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T250k_2_infer_rows.json",
+              "parts": 3284,
+              "shape": [
+                26767,
+                3284
+              ]
+            },
+            "2024": {
+              "hidden": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T250k_2_s2024_hidden.npy",
+              "rows_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T250k_2_infer_rows.json",
+              "parts": 3284,
+              "shape": [
+                26767,
+                3284
+              ]
+            },
+            "7": {
+              "hidden": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T250k_2_s7_hidden.npy",
+              "rows_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T250k_2_infer_rows.json",
+              "parts": 3284,
+              "shape": [
+                26767,
+                3284
+              ]
+            }
+          },
+          "T250k_3": {
+            "1337": {
+              "hidden": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T250k_3_s1337_hidden.npy",
+              "rows_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T250k_3_infer_rows.json",
+              "parts": 3177,
+              "shape": [
+                26771,
+                3177
+              ]
+            },
+            "2024": {
+              "hidden": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T250k_3_s2024_hidden.npy",
+              "rows_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T250k_3_infer_rows.json",
+              "parts": 3177,
+              "shape": [
+                26771,
+                3177
+              ]
+            },
+            "7": {
+              "hidden": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T250k_3_s7_hidden.npy",
+              "rows_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T250k_3_infer_rows.json",
+              "parts": 3177,
+              "shape": [
+                26771,
+                3177
+              ]
+            }
+          },
+          "T500k_1": {
+            "1337": {
+              "hidden": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T500k_1_s1337_hidden.npy",
+              "rows_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T500k_1_infer_rows.json",
+              "parts": 6318,
+              "shape": [
+                26774,
+                6318
+              ]
+            },
+            "2024": {
+              "hidden": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T500k_1_s2024_hidden.npy",
+              "rows_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T500k_1_infer_rows.json",
+              "parts": 6318,
+              "shape": [
+                26774,
+                6318
+              ]
+            },
+            "7": {
+              "hidden": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T500k_1_s7_hidden.npy",
+              "rows_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T500k_1_infer_rows.json",
+              "parts": 6318,
+              "shape": [
+                26774,
+                6318
+              ]
+            }
+          },
+          "T500k_2": {
+            "1337": {
+              "hidden": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T500k_2_s1337_hidden.npy",
+              "rows_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T500k_2_infer_rows.json",
+              "parts": 6889,
+              "shape": [
+                26762,
+                6889
+              ]
+            },
+            "2024": {
+              "hidden": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T500k_2_s2024_hidden.npy",
+              "rows_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T500k_2_infer_rows.json",
+              "parts": 6889,
+              "shape": [
+                26762,
+                6889
+              ]
+            },
+            "7": {
+              "hidden": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T500k_2_s7_hidden.npy",
+              "rows_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T500k_2_infer_rows.json",
+              "parts": 6889,
+              "shape": [
+                26762,
+                6889
+              ]
+            }
+          },
+          "T500k_3": {
+            "1337": {
+              "hidden": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T500k_3_s1337_hidden.npy",
+              "rows_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T500k_3_infer_rows.json",
+              "parts": 6308,
+              "shape": [
+                26770,
+                6308
+              ]
+            },
+            "2024": {
+              "hidden": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T500k_3_s2024_hidden.npy",
+              "rows_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T500k_3_infer_rows.json",
+              "parts": 6308,
+              "shape": [
+                26770,
+                6308
+              ]
+            },
+            "7": {
+              "hidden": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T500k_3_s7_hidden.npy",
+              "rows_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\04_anchors\\T500k_3_infer_rows.json",
+              "parts": 6308,
+              "shape": [
+                26770,
+                6308
+              ]
+            }
+          }
+        }
+      },
+      "seconds": 115.0,
+      "metrics": {},
+      "code_sha256": "19e7d563c963413c57a2d0635c7e570a4a8e4af61fef4f82c14bf6a911969bb2",
+      "resume_sha256": "f8377fd280af648e853a129c75a02d6e797b6b78c584a37ed2a6f1e7c25a8e4d",
+      "finished_utc": "2026-11-27T09:36:13+00:00",
+      "binaries": []
+    },
+    "reaches": {
+      "outputs": {
+        "reaches_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\05_reaches\\reaches.csv",
+        "medians_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\05_reaches\\medians.json",
+        "pathcheck_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\05_reaches\\pathcheck.json",
+        "checks_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\05_reaches\\checks.json",
+        "reach_rows": 3888
+      },
+      "seconds": 5.4,
+      "metrics": {},
+      "code_sha256": "19e7d563c963413c57a2d0635c7e570a4a8e4af61fef4f82c14bf6a911969bb2",
+      "resume_sha256": "f8377fd280af648e853a129c75a02d6e797b6b78c584a37ed2a6f1e7c25a8e4d",
+      "finished_utc": "2026-11-27T09:36:18+00:00",
+      "binaries": []
+    },
+    "replay": {
+      "outputs": {
+        "replay_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\06_replay\\replay.csv",
+        "replay_checks": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\199_shaped_velocity_aware_onion\\full\\06_replay\\replay_checks.json",
+        "replay_rows": 162
+      },
+      "seconds": 472.7,
+      "metrics": {},
+      "code_sha256": "19e7d563c963413c57a2d0635c7e570a4a8e4af61fef4f82c14bf6a911969bb2",
+      "resume_sha256": "f8377fd280af648e853a129c75a02d6e797b6b78c584a37ed2a6f1e7c25a8e4d",
+      "finished_utc": "2026-11-27T09:44:11+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 27,
+          "total": 27,
+          "report": "reports/summary.md",
+          "detail": "every run must satisfy pins_match == 1 and finished == 1 and covered == 1 and shares_in_unit == 1: 27/27 pass; MEASUREMENT ONLY. PASS means the count is valid, never a win. The go / no-go read-out of the lopsidedness rule is reported in summary.md and never decides the verdict."
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "19e7d563c963413c57a2d0635c7e570a4a8e4af61fef4f82c14bf6a911969bb2",
+      "resume_sha256": "f8377fd280af648e853a129c75a02d6e797b6b78c584a37ed2a6f1e7c25a8e4d",
+      "finished_utc": "2026-11-27T09:44:11+00:00",
+      "binaries": []
+    }
+  }
+}

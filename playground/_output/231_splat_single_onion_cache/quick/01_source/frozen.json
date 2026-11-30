@@ -1,0 +1,266 @@
+{
+  "arms": [
+    {
+      "name": "full",
+      "spec": "none",
+      "role": "reference picture (the engine's stop level 0.0001, full sort); time reported; not judged"
+    },
+    {
+      "name": "base_t03",
+      "spec": "stop:0.03",
+      "role": "BASELINE: winner 220's arm (stop 0.03, no cells)"
+    },
+    {
+      "name": "base_twin",
+      "spec": "stop:0.03",
+      "role": "control: the baseline again; time within 1.5 % of base_t03, picture equal to base_t03"
+    },
+    {
+      "name": "const_best",
+      "spec": "const_best",
+      "role": "SECOND BASELINE, GATED: the best constant stop level of each scene (spec per scene: stop:<level>), chosen on the calib views before any timing (the largest rung with every calib view at 30.5 dB or more); no cache, no model"
+    },
+    {
+      "name": "const_twin",
+      "spec": "const_best",
+      "role": "control: the gated baseline again (the same per scene spec); time within 1.5 % of const_best, picture equal to const_best"
+    },
+    {
+      "name": "frustum_t03",
+      "spec": "frustum:0.03",
+      "role": "reported, quality pass only (not timed): idea 230's plain box test of the cells"
+    },
+    {
+      "name": "both",
+      "spec": "both",
+      "role": "reported: idea 230's deciding arm (its cache AND the box test), re-timed here"
+    },
+    {
+      "name": "onion",
+      "spec": "onion",
+      "role": "JUDGED, DECIDES: single cache (mask and level), trees on a miss, write-back, WARM reading"
+    },
+    {
+      "name": "onion_cold",
+      "spec": "onion_cold",
+      "role": "reported: as onion, written entries cleared before every frame"
+    },
+    {
+      "name": "onion_net",
+      "spec": "onion_net",
+      "role": "reported: as onion with the network as the fall-back, warm"
+    },
+    {
+      "name": "no_layers",
+      "spec": "no_layers",
+      "role": "reported, quality pass only (not timed): layer 0 only, then the trees"
+    }
+  ],
+  "scenes": [
+    {
+      "name": "bonsai_trimmed",
+      "file": "external/splat_scenes/markkellogg/bonsai/bonsai_trimmed.ksplat",
+      "sha256": "161922dd7b5667ad1881ca3105e183d4da3b2f2fc4595c9e129fd772542cae43",
+      "splats": 175745,
+      "up": [
+        0.01933,
+        -0.7583,
+        -0.65161
+      ],
+      "position": [
+        1.54163,
+        2.68515,
+        -6.37228
+      ],
+      "look_at": [
+        0.45622,
+        1.95338,
+        1.51278
+      ]
+    }
+  ],
+  "ladder": [
+    0.03,
+    0.04,
+    0.05,
+    0.065,
+    0.08,
+    0.1,
+    0.15,
+    0.2
+  ],
+  "views": {
+    "bands": [
+      0.7,
+      1.0,
+      1.4
+    ],
+    "elev_band_deg": 10.0,
+    "elev_min_deg": 8.0,
+    "min_angle_deg": 2.0,
+    "train": {
+      "count": 384,
+      "seed": 23101,
+      "id_base": 30000
+    },
+    "calib": {
+      "count": 48,
+      "seed": 23102,
+      "id_base": 40000
+    },
+    "timed": {
+      "count": 32,
+      "seed": 23103,
+      "id_base": 7000
+    },
+    "quality_only": {
+      "count": 64,
+      "seed": 23104,
+      "id_base": 8000
+    },
+    "guard": {
+      "res": 128,
+      "fog_share": 0.05,
+      "fog_depth_frac": 0.15,
+      "min_filled_share": 0.7,
+      "max_boxes": 3
+    },
+    "_seed_note": "Seeds 23101 to 23104 and id bases 7000, 8000, 30000, 40000 appear in no config of idea 219, 220 or 230."
+  },
+  "quality": {
+    "level_db": 30.0,
+    "truth_slack_db": 0.25,
+    "calib_level_db": 30.5,
+    "db_levels": [
+      40.0,
+      35.0,
+      30.0
+    ],
+    "bad_level": 0.1,
+    "screenshot_arms": [
+      "onion",
+      "onion_net",
+      "both"
+    ],
+    "_truth_note": "A rung passes a view when its PSNR is at least level_db + truth_slack_db."
+  },
+  "key": {
+    "az_step_deg": 15,
+    "el_step_deg": 10,
+    "dist_log_step": 0.18232156,
+    "off_axis_deg": 2.5,
+    "az_bins": 24,
+    "min_views": 3
+  },
+  "onion": {
+    "look_step_deg": 5,
+    "capacity": 1024,
+    "probes": [
+      3,
+      3,
+      2
+    ],
+    "min_own": 2,
+    "min_zone": 3,
+    "ring_l0": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "ring_l1": [
+      0,
+      1,
+      2
+    ],
+    "ring_l2": [
+      0,
+      1,
+      2
+    ],
+    "extra_choices": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "net_tau_grid": [
+      2,
+      1,
+      0,
+      -1,
+      -2,
+      -3
+    ],
+    "net_tau_back_off": 1.0,
+    "route_tries": 3
+  },
+  "calibration": {
+    "zone_ring": [
+      0,
+      1
+    ],
+    "cell_ring": [
+      0,
+      1,
+      2
+    ],
+    "leaf_sizes": [
+      2,
+      4,
+      8
+    ],
+    "gbt_tau_grid": [
+      0.5,
+      0.3,
+      0.2,
+      0.1,
+      0.05,
+      0.02
+    ],
+    "gbt_tau_fallback": 0.01,
+    "level_margin_grid": {
+      "min": 0.0,
+      "max": 0.3,
+      "step": 0.01
+    },
+    "level_margin_extra": 0.02,
+    "cache_extra_choices": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "both_extra_choices": [
+      0,
+      1,
+      2
+    ],
+    "_note": "Calibration uses the 48 calib views of each scene only (never judged, never trained on)."
+  },
+  "sizes": {
+    "level_rf_trees": 200,
+    "level_rf_depth": 8,
+    "level_gbt_trees": 200,
+    "level_gbt_leaves": 15,
+    "level_gbt_rate": 0.05,
+    "mask_rf_union_trees": 16,
+    "mask_rf_union_features": 4,
+    "mask_gbt_cell_trees": 60,
+    "mask_gbt_cell_leaves": 31,
+    "mask_gbt_cell_rate": 0.1,
+    "mask_gbt_cell_rows": 1500000
+  },
+  "timing": {
+    "repeats": 4,
+    "warm_repeats": 1,
+    "order_seed": 23105,
+    "bootstrap_resamples": 2000,
+    "bootstrap_seed": 23106,
+    "bootstrap_alpha": 0.05,
+    "infer_calls": 200
+  },
+  "gate_text": "Idea 231 gate (owner's picks of 2026-11-29, decisions 394, 395, 396 and 397, fixed before any full run). PASS when, on all four real scenes, the arm onion (warm cache)'s median per-view frame time ratio against the best constant stop level of that scene (arm const_best) and the upper end of its 95 % range are at or below 1.015 (faster or equal, within the 1.5 % stopwatch tolerance), and every judged view is at 30 dB or more against the full sort, with the cache lookup and the model's inference time counted inside the frame time. The best constant of a scene is the loosest level of the ladder that keeps every calibration view at 30.5 dB or more, chosen on calibration views only before any timing. Winner 220's arm (stop 0.03) is timed and reported, not a criterion. A quality loss down to the floor and a larger memory use do not fail the arm: both are measured and stated. The benefit the idea claims over a constant, adapting to the view and the scene, is counted and stated. The cold cache reading and the other arms are reported. Holes (wrongly hidden parts) are reported only, never a criterion, but the 30 dB bar is a criterion.",
+  "res": 256,
+  "cells_depth": 8
+}

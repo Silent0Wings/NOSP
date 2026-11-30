@@ -1,0 +1,24 @@
+{
+  "key": {
+    "fingerprint": "829670d831a0b7e4",
+    "tools": {
+      "nosp_swap_scheduler.exe": "4c41df8ec5741c151d92e8f244e3c883942d2db63e15140a9976db5fc6753dc1",
+      "nosp_x178_swap_cost.exe": "069e6487265551678b3cd72d3a2dbd565c46ed04524001440bf9807c90642900"
+    },
+    "cell": "bunny_great_circle_n64_a0.75",
+    "loads": "6a584136d6a6fb109b55ce19eb12804e7297ed41c525cd5bc138d6cbdccca180",
+    "rate": 88270.26990222832,
+    "heldout": 32
+  },
+  "outputs": {
+    "id": "bunny_great_circle_n64_a0.75",
+    "free_dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\full\\06_control\\bunny_great_circle_n64_a0.75\\free\\schedule_lambda0.nospsws",
+    "free_dump": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\full\\06_control\\bunny_great_circle_n64_a0.75\\free\\runs.csv",
+    "free_gain_vs_whole_pct": 0.9037513584225665,
+    "measured_dataset": null,
+    "measured_dump": null,
+    "lambda_unit_cost_per_ms": 1306507.4375526241,
+    "gate1": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\full\\06_control\\bunny_great_circle_n64_a0.75\\gate1.json",
+    "gate1_exit": 0
+  }
+}

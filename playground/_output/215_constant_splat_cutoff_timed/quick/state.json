@@ -1,0 +1,258 @@
+{
+  "fingerprint": "e8a3e8fb71daa597",
+  "config_fingerprint": "c5e119096bc1680d",
+  "stages": {
+    "source": {
+      "outputs": {
+        "tool": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\build-variants\\x215\\bin\\nosp_x215_splat_timed.exe",
+        "pins_match": true,
+        "medians_match": null,
+        "medians_recomputed": {},
+        "power_source": {
+          "ok": true,
+          "override": false,
+          "message": "The power plan reads 'Turbo', timed runs may start.",
+          "plan": "Turbo"
+        },
+        "frozen": {
+          "arms": [
+            {
+              "name": "full",
+              "spec": "none",
+              "role": "baseline: no cutoff, full sort"
+            },
+            {
+              "name": "full_lean",
+              "spec": "lean",
+              "role": "reported: the full sort without the per-splat near-depth call that only a cutoff needs (same image); the gate arm's ratio against it is printed beside the ratio against full"
+            },
+            {
+              "name": "full_twin",
+              "spec": "none",
+              "role": "control: noise floor, must be within 1.5 % of full"
+            },
+            {
+              "name": "const_inf",
+              "spec": "inf",
+              "role": "control: the cutoff code path, nothing removed"
+            },
+            {
+              "name": "const_m00",
+              "spec": "cut:0.0",
+              "role": "reported, mild end (shell median)"
+            },
+            {
+              "name": "const_d05",
+              "spec": "cut:0.05",
+              "role": "candidate: 90 % of views at 30 dB in 202 (the gate arm)"
+            },
+            {
+              "name": "const_d10",
+              "spec": "cut:0.10",
+              "role": "candidate: 75 % of views at 30 dB in 202"
+            },
+            {
+              "name": "const_d15",
+              "spec": "cut:0.15",
+              "role": "candidate: 90 % of views at 25 dB in 202"
+            }
+          ],
+          "shell_median": [
+            0.6332484185,
+            0.611566156,
+            0.5749803485
+          ],
+          "shell_scales": [
+            1.5,
+            2.5,
+            4.0
+          ],
+          "gate_arm": "const_d05",
+          "gate_level": {
+            "name": "q30_90",
+            "psnr_db": 30.0,
+            "share": 0.9
+          },
+          "twin_tolerance": 0.015,
+          "lean_arm": "full_lean",
+          "fresh_views": {
+            "directions_per_shell": 300,
+            "seed": 21501,
+            "min_angle_deg": 0.5
+          },
+          "timing": {
+            "repeats": 7,
+            "warm_repeats": 1,
+            "order_seed": 21502,
+            "_order_note": "The arms of each (view, repeat) run in a seeded shuffled order inside the tool (SplitMix64 from order_seed, the view index and the repeat). A rerun gives the same order.",
+            "bootstrap_resamples": 2000,
+            "bootstrap_seed": 21501,
+            "bootstrap_alpha": 0.05
+          },
+          "record_202": {
+            "full_keys": 28727335,
+            "removal_pct": {
+              "const_m00": 27.92,
+              "const_d05": 37.47,
+              "const_d10": 47.38,
+              "const_d15": 57.17
+            },
+            "quality_const_d05": {
+              "arm": "const_d05",
+              "psnr_db": 30.0,
+              "share": 0.9061,
+              "worst_db": 25.13,
+              "share_tolerance": 0.0001,
+              "worst_db_tolerance": 0.01,
+              "_note": "Idea 202's record for the constant arm lowered by 0.05 on the 309 old views (its reports/summary.md): 0.9061 of the views at 30 dB or more, worst view 25.13 dB. Tolerances: one unit of the last printed digit (one view of 309 is 0.0032 of the share, so the count must match exactly)."
+            }
+          }
+        },
+        "elapsed_source_s": 0.02
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "5515fa9b40c42ebde14796611e6cc30178210a371247439c70b6931064f32572",
+      "resume_sha256": "f7163783efa5c0c57ddea621ce8c3851597e8b5f3a73a52ea40f3e9a37196997",
+      "finished_utc": "2026-11-27T23:50:39+00:00",
+      "binaries": []
+    },
+    "views": {
+      "outputs": {
+        "fresh_views": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\215_constant_splat_cutoff_timed\\quick\\02_views\\fresh_views.csv",
+        "fresh_count": 48,
+        "nearest_to_33": {
+          "smallest_deg": 0.7902615592600097,
+          "median_deg": 3.6739705480123757,
+          "old_directions": 1536,
+          "floor_deg": 0.5,
+          "floor_ok": true,
+          "dropped_under_floor": 0,
+          "emitted": 48,
+          "note": "dataset read, not pinned in quick"
+        },
+        "elapsed_views_s": 0.22
+      },
+      "seconds": 0.2,
+      "metrics": {
+        "fresh_views": 48.0
+      },
+      "code_sha256": "5515fa9b40c42ebde14796611e6cc30178210a371247439c70b6931064f32572",
+      "resume_sha256": "f7163783efa5c0c57ddea621ce8c3851597e8b5f3a73a52ea40f3e9a37196997",
+      "finished_utc": "2026-11-27T23:50:40+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x215/bin/nosp_x215_splat_timed.exe",
+          "sha256": "a684fd9406044ffbce6edaedd6c06dc0594efd46c4fcab929bf48e078f19a9ba",
+          "stage": "views"
+        }
+      ]
+    },
+    "anchor": {
+      "outputs": {
+        "anchor_ok": null,
+        "anchor_note": "not run in quick (the record is for idea 185's full views)",
+        "elapsed_anchor_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "5515fa9b40c42ebde14796611e6cc30178210a371247439c70b6931064f32572",
+      "resume_sha256": "f7163783efa5c0c57ddea621ce8c3851597e8b5f3a73a52ea40f3e9a37196997",
+      "finished_utc": "2026-11-27T23:50:40+00:00",
+      "binaries": []
+    },
+    "quality": {
+      "outputs": {
+        "quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\215_constant_splat_cutoff_timed\\quick\\04_quality\\quality.csv",
+        "parity_rows": 384,
+        "screenshots": [
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\215_constant_splat_cutoff_timed\\quick\\04_quality\\screenshots\\view8_const_d05_full_left.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\215_constant_splat_cutoff_timed\\quick\\04_quality\\screenshots\\view4_const_d05_full_left.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\215_constant_splat_cutoff_timed\\quick\\04_quality\\screenshots\\view0_const_d05_full_left.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\215_constant_splat_cutoff_timed\\quick\\04_quality\\screenshots\\view17_const_d05_full_left.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\215_constant_splat_cutoff_timed\\quick\\04_quality\\screenshots\\view35_const_d05_full_left.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\215_constant_splat_cutoff_timed\\quick\\04_quality\\screenshots\\view8_const_d10_full_left.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\215_constant_splat_cutoff_timed\\quick\\04_quality\\screenshots\\view43_const_d10_full_left.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\215_constant_splat_cutoff_timed\\quick\\04_quality\\screenshots\\view10_const_d10_full_left.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\215_constant_splat_cutoff_timed\\quick\\04_quality\\screenshots\\view19_const_d10_full_left.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\215_constant_splat_cutoff_timed\\quick\\04_quality\\screenshots\\view35_const_d10_full_left.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\215_constant_splat_cutoff_timed\\quick\\04_quality\\screenshots\\view13_const_d15_full_left.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\215_constant_splat_cutoff_timed\\quick\\04_quality\\screenshots\\view42_const_d15_full_left.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\215_constant_splat_cutoff_timed\\quick\\04_quality\\screenshots\\view3_const_d15_full_left.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\215_constant_splat_cutoff_timed\\quick\\04_quality\\screenshots\\view19_const_d15_full_left.png",
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\215_constant_splat_cutoff_timed\\quick\\04_quality\\screenshots\\view35_const_d15_full_left.png"
+        ],
+        "screenshot_ids": {
+          "const_d05": [
+            8,
+            4,
+            0,
+            17,
+            35
+          ],
+          "const_d10": [
+            8,
+            43,
+            10,
+            19,
+            35
+          ],
+          "const_d15": [
+            13,
+            42,
+            3,
+            19,
+            35
+          ]
+        },
+        "elapsed_quality_s": 3.84
+      },
+      "seconds": 3.8,
+      "metrics": {
+        "quality_rows": 384.0
+      },
+      "code_sha256": "5515fa9b40c42ebde14796611e6cc30178210a371247439c70b6931064f32572",
+      "resume_sha256": "f7163783efa5c0c57ddea621ce8c3851597e8b5f3a73a52ea40f3e9a37196997",
+      "finished_utc": "2026-11-27T23:50:44+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x215/bin/nosp_x215_splat_timed.exe",
+          "sha256": "a684fd9406044ffbce6edaedd6c06dc0594efd46c4fcab929bf48e078f19a9ba",
+          "stage": "quality"
+        }
+      ]
+    },
+    "time": {
+      "outputs": {
+        "timing_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\215_constant_splat_cutoff_timed\\quick\\05_time\\timing.csv",
+        "overhead_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\215_constant_splat_cutoff_timed\\quick\\05_time\\overhead.txt",
+        "frames": 768,
+        "power_before": {
+          "ok": true,
+          "override": false,
+          "message": "The power plan reads 'Turbo', timed runs may start.",
+          "plan": "Turbo"
+        },
+        "power_after": {
+          "ok": true,
+          "override": false,
+          "message": "The power plan reads 'Turbo', timed runs may start.",
+          "plan": "Turbo"
+        },
+        "elapsed_time_s": 2.97
+      },
+      "seconds": 3.0,
+      "metrics": {},
+      "code_sha256": "5515fa9b40c42ebde14796611e6cc30178210a371247439c70b6931064f32572",
+      "resume_sha256": "f7163783efa5c0c57ddea621ce8c3851597e8b5f3a73a52ea40f3e9a37196997",
+      "finished_utc": "2026-11-27T23:50:47+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x215/bin/nosp_x215_splat_timed.exe",
+          "sha256": "a684fd9406044ffbce6edaedd6c06dc0594efd46c4fcab929bf48e078f19a9ba",
+          "stage": "time"
+        }
+      ]
+    }
+  }
+}

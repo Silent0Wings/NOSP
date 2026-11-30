@@ -1,0 +1,3 @@
+rf_seed1337=rf:C:/Users/Gica/Github_Clones/NOSP-/playground/_output/217_drift_node_picker/full/08_second_round/round2/rf/rf_ratio_t2_d4/seed1337.bin:0.640516547
+rf_seed2024=rf:C:/Users/Gica/Github_Clones/NOSP-/playground/_output/217_drift_node_picker/full/08_second_round/round2/rf/rf_ratio_t2_d4/seed2024.bin:0.640516547
+rf_seed7=rf:C:/Users/Gica/Github_Clones/NOSP-/playground/_output/217_drift_node_picker/full/08_second_round/round2/rf/rf_ratio_t2_d4/seed7.bin:0.640516547

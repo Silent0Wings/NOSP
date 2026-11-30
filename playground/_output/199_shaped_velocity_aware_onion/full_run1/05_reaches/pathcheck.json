@@ -1,0 +1,6 @@
+{
+ "points": 324,
+ "deviation_median": 1.8584173901981813e-08,
+ "deviation_p90": 4.9238013227016286e-08,
+ "reference": "raw band medians of the anchors at the 1-point margin, same mesh and seed"
+}

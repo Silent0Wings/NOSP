@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "gated": "const_best",
+  "written_by": "flow",
+  "evidence": "every arm timed on the same timed views in one run; ratio against const_best (median over the timed views of each scene)",
+  "arms": [
+    {
+      "name": "full",
+      "ratio_vs_gated": {
+        "bonsai": 1.5040633275085005,
+        "truck": 1.5474789193363696,
+        "garden": 1.550553587691478,
+        "stump": 1.5830298539889245
+      },
+      "real_method": false,
+      "winner": null,
+      "note": "reference picture (the engine's stop level 0.0001); time reported"
+    },
+    {
+      "name": "base_t03",
+      "ratio_vs_gated": {
+        "bonsai": 1.1175563095519516,
+        "truck": 1.0548930765322293,
+        "garden": 1.0927547032837468,
+        "stump": 1.146793244585028
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "reported: winner 220's arm (stop 0.03, no cells); not a criterion"
+    },
+    {
+      "name": "base_twin",
+      "ratio_vs_gated": {
+        "bonsai": 1.116787993868951,
+        "truck": 1.0548260688077011,
+        "garden": 1.0905288739533034,
+        "stump": 1.1461703435645068
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "reported control: winner 220's arm again"
+    },
+    {
+      "name": "const_best",
+      "ratio_vs_gated": {
+        "bonsai": 1.0,
+        "truck": 1.0,
+        "garden": 1.0,
+        "stump": 1.0
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "GATED baseline: the best constant stop level of the scene (chosen on calib views)"
+    },
+    {
+      "name": "const_twin",
+      "ratio_vs_gated": {
+        "bonsai": 1.0010805562120724,
+        "truck": 0.9987628104659677,
+        "garden": 0.9989333465270306,
+        "stump": 0.998976346076246
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "control: the best constant again"
+    },
+    {
+      "name": "frustum_t03",
+      "ratio_vs_gated": {
+        "bonsai": 1.0950588946693924,
+        "truck": 1.0221581742307033,
+        "garden": 1.0470092652398884,
+        "stump": 1.0790394750779018
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "reported: cells skipped by the exact box test against the frustum only"
+    },
+    {
+      "name": "cells",
+      "ratio_vs_gated": {
+        "bonsai": 1.0969123384960218,
+        "truck": 1.0220044458788673,
+        "garden": 1.0476357268202934,
+        "stump": 1.0809657005442723
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "judged: cache mask (model on a miss), stop 0.03"
+    },
+    {
+      "name": "level",
+      "ratio_vs_gated": {
+        "bonsai": 0.978586612099666,
+        "truck": 0.973018720377934,
+        "garden": 0.9738349291282005,
+        "stump": 0.9971231278999295
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "judged: stop level per view from the cache (model on a miss)"
+    },
+    {
+      "name": "both",
+      "ratio_vs_gated": {
+        "bonsai": 0.960316468450096,
+        "truck": 0.9790346518967519,
+        "garden": 0.9569650979462965,
+        "stump": 0.9300449301137514
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "judged, DECIDES: cells and level together"
+    },
+    {
+      "name": "both_model",
+      "ratio_vs_gated": {
+        "bonsai": 0.958472417064004,
+        "truck": 0.9804474329927968,
+        "garden": 0.9563425454990013,
+        "stump": 0.9327913654153139
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "reported: as both with the cache off (the model answers every view)"
+    },
+    {
+      "name": "oracle_both",
+      "ratio_vs_gated": {
+        "bonsai": 0.9361156972614992,
+        "truck": 0.9040836218943855,
+        "garden": 0.909304121867873,
+        "stump": 0.8598515776535718
+      },
+      "real_method": false,
+      "winner": null,
+      "note": "reported ceiling: own measured mask and loosest level, no error"
+    }
+  ]
+}

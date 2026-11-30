@@ -1,0 +1,160 @@
+{
+ "files": {
+  "playground/_output/218_sine_field_timed/small_networks/happy_buddha/seed1337/meta.json": "423658191b21a0107b7f3242eb76c6f16d57ed8854ee63408de53e298390f871",
+  "playground/_output/218_sine_field_timed/small_networks/happy_buddha/seed1337/sine.npz": "a43be19d192f7290c91729cfc0f1dc5919276d2df776fd158e635f2f6bec6ff0",
+  "playground/_output/218_sine_field_timed/small_networks/happy_buddha/seed2024/meta.json": "4b149d41123ed9453fa9db6d97cd320a004575b0af3482a5c31f8f7d3cc689cc",
+  "playground/_output/218_sine_field_timed/small_networks/happy_buddha/seed2024/sine.npz": "cc0f339a27b0f6c09580284fea62071170cbc282ad8e409cba5eae2e7b6d2e84",
+  "playground/_output/218_sine_field_timed/small_networks/happy_buddha/seed7/meta.json": "f082549c1a3e2c2143fc0f474c246c97f975e22b8d3ed9a412ecac75a43e433c",
+  "playground/_output/218_sine_field_timed/small_networks/happy_buddha/seed7/sine.npz": "a65fd736977b378a5b17da8cec94fff40fb13cc2a0d5d878beaee5a03c25e44d"
+ },
+ "fit_seconds": 1114.8372206999998,
+ "inputs": {
+  "playground/179_curved_occlusion_large_meshes/scripts/field_core.py": "0b9440d006368c0d142ca7cf87f96e0f8c7cc7be45ab11d7a7fb0d590aa59ae1",
+  "playground/204_sine_field_curved_occlusion/configs/sine.json": "dcf1501b3fb2f4b1e9199905c9453386585fb5d04a9a92dd872dacefc2bbb864",
+  "playground/204_sine_field_curved_occlusion/scripts/run_flow.py": "1f6c8407384b3cdf644d7a32fe67da8261d1f7fe5466c647ddd9f29f067ea1aa",
+  "playground/204_sine_field_curved_occlusion/scripts/sine_core.py": "545b9842fca568109cc96d47a7700f5f062c0c6aca20e2daa1d1f985e8173b7d",
+  "playground/_output/183_curved_occlusion_statues/full/03_tool/views/happy_buddha_train.csv": "e34e0b9c56fb63d04ce4b910885474d58ed489bfd7f293ca805c2c5067839fd7",
+  "playground/_output/183_curved_occlusion_statues/full/04_labels/happy_buddha/train_flags.bin": "bbc441a31004863e8cf624c89eefc1ef4f187407a93d93e93fb07343389cddb9",
+  "playground/_output/183_curved_occlusion_statues/full/04_labels/happy_buddha/train_pixels.bin": "29fdfaaa94494b2049ad0e875ef6cde6f2ccacde141fcae8b6f3c27fe7c56c74",
+  "playground/_output/183_curved_occlusion_statues/full/04_labels/happy_buddha/train_units.bin": "f02ab7f33e510102335e7ca4c8b9af585b83e44081b9bdabf74383413bcb533d",
+  "playground/_output/183_curved_occlusion_statues/full/06_train/happy_buddha/seed1337/atlas.x179f.bin": "15f3700ce4abe2bc38831364a660e76344ba47b84628cc0bdbe2b1300885f422",
+  "playground/_output/183_curved_occlusion_statues/full/06_train/happy_buddha/seed2024/atlas.x179f.bin": "89da21d33c29347ce99d3382162b90302adefa085a19f042c2339d67802452f4",
+  "playground/_output/183_curved_occlusion_statues/full/06_train/happy_buddha/seed7/atlas.x179f.bin": "8c5c79cd7ee1fc64acf0d0461c99380b638efe72e04160c039641130ddcbcdfd",
+  "playground/_shared/gpu_train.py": "1b53a6eec9dd4199471fbe444c004bac95f22fada64cf7aabf716d4e7efbc120"
+ },
+ "key": "cd14ac704de8a48f9641577100bd5f7320e2e782accb1843c17a3aec908ded3a",
+ "mesh": "happy_buddha",
+ "models": {
+  "1337": {
+   "best_epoch": 400,
+   "best_val_loss": 0.3921152241528034,
+   "converged": false,
+   "epochs_run": 400,
+   "hidden": [
+    32,
+    32
+   ],
+   "lr": 0.0003,
+   "max_epochs": 400,
+   "params": 1347,
+   "path": "playground/_output/218_sine_field_timed/small_networks/happy_buddha/seed1337/sine.npz",
+   "patience": 20,
+   "planar": [
+    0.8875054121017456,
+    0.07335011661052704
+   ],
+   "size": "2x32",
+   "stopped_by": "max_epochs",
+   "w0": 30.0
+  },
+  "2024": {
+   "best_epoch": 400,
+   "best_val_loss": 0.3737105689942837,
+   "converged": false,
+   "epochs_run": 400,
+   "hidden": [
+    32,
+    32
+   ],
+   "lr": 0.0003,
+   "max_epochs": 400,
+   "params": 1347,
+   "path": "playground/_output/218_sine_field_timed/small_networks/happy_buddha/seed2024/sine.npz",
+   "patience": 20,
+   "planar": [
+    1.1576465368270874,
+    0.0096296900883317
+   ],
+   "size": "2x32",
+   "stopped_by": "max_epochs",
+   "w0": 30.0
+  },
+  "7": {
+   "best_epoch": 400,
+   "best_val_loss": 0.3692343011498451,
+   "converged": false,
+   "epochs_run": 400,
+   "hidden": [
+    32,
+    32
+   ],
+   "lr": 0.0003,
+   "max_epochs": 400,
+   "params": 1347,
+   "path": "playground/_output/218_sine_field_timed/small_networks/happy_buddha/seed7/sine.npz",
+   "patience": 20,
+   "planar": [
+    1.082694411277771,
+    0.024067947641015053
+   ],
+   "size": "2x32",
+   "stopped_by": "max_epochs",
+   "w0": 30.0
+  }
+ },
+ "selection": {
+  "candidates": {
+   "2x32_w0_10_lr_0.0003": {
+    "best_epoch": 399,
+    "best_val_loss": 0.39686059206724167,
+    "epochs_run": 400,
+    "lr": 0.0003,
+    "seconds": 223.70994389999998,
+    "stopped_by": "max_epochs"
+   },
+   "2x32_w0_30_lr_0.0001": {
+    "best_epoch": 399,
+    "best_val_loss": 0.4048956669867039,
+    "epochs_run": 400,
+    "lr": 0.0001,
+    "seconds": 223.21638299999995,
+    "stopped_by": "max_epochs"
+   },
+   "2x32_w0_30_lr_0.0003": {
+    "best_epoch": 400,
+    "best_val_loss": 0.3921152241528034,
+    "epochs_run": 400,
+    "lr": 0.0003,
+    "seconds": 221.62060340000005,
+    "stopped_by": "max_epochs"
+   }
+  },
+  "winner": "2x32_w0_30_lr_0.0003"
+ },
+ "settings": {
+  "batch_views": 64,
+  "candidates": [
+   {
+    "key": "2x32_w0_10_lr_0.0003",
+    "lr": 0.0003,
+    "w0": 10.0
+   },
+   {
+    "key": "2x32_w0_30_lr_0.0003",
+    "lr": 0.0003,
+    "w0": 30.0
+   },
+   {
+    "key": "2x32_w0_30_lr_0.0001",
+    "lr": 0.0001,
+    "w0": 30.0
+   }
+  ],
+  "chunk_views": 32,
+  "hidden": [
+   32,
+   32
+  ],
+  "kappa": 1.0,
+  "max_epochs": 400,
+  "patience": 20,
+  "seeds": [
+   1337,
+   2024,
+   7
+  ],
+  "selection_seed": 1337,
+  "size": "2x32",
+  "validation_views": 256
+ }
+}

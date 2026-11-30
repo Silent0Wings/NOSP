@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "gated": "const_best",
+  "written_by": "flow",
+  "evidence": "every arm timed on the same timed views in one run; ratio against const_best",
+  "arms": [
+    {
+      "name": "full",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.3089563604319256
+      },
+      "real_method": false,
+      "winner": null,
+      "note": "reference picture (stop 0.0001); time reported"
+    },
+    {
+      "name": "base_t03",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.0678715333873985
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "reported: winner 220's arm (stop 0.03, no cells); not a criterion"
+    },
+    {
+      "name": "base_twin",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.0894637595883994
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "reported control: winner 220's arm again"
+    },
+    {
+      "name": "const_best",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.0
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "GATED baseline: best constant stop level of the scene (chosen on calib views)"
+    },
+    {
+      "name": "const_twin",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 0.997759111999642
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "control: best constant again"
+    },
+    {
+      "name": "frustum_t03",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.098231679178692
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "reported: exact 3D cell frustum culling at stop 0.03"
+    },
+    {
+      "name": "level",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.0235682883355797
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "judged (reported verdict): per-view stop level from zone cache (model on miss)"
+    },
+    {
+      "name": "frustum_level",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.005016883743367
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "judged, DECIDES: exact 3D cell frustum culling + per-view stop level"
+    },
+    {
+      "name": "frustum_level_model",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.002093285673256
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "reported: as frustum_level with cache switched off"
+    },
+    {
+      "name": "oracle_frustum_level",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.0003399168924711
+      },
+      "real_method": false,
+      "winner": null,
+      "note": "reported ceiling: exact cell frustum culling + loosest passing rung"
+    }
+  ]
+}

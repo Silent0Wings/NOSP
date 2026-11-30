@@ -1,0 +1,22 @@
+{
+ "Q": {
+  "net": {
+   "time_vs_growth_med": 1.007826260178245,
+   "time_vs_growth_hi": 1.2250644758492724,
+   "time_vs_engine_med": 0.7033067747521936,
+   "tree_vs_growth_med_pct": -7.494466455553778,
+   "tree_vs_growth_max_mesh_pct": -5.158171573438642,
+   "aa_ratio": 0.9986380076164103,
+   "aa_half_width": 0.007641121083764579
+  },
+  "nonet": {
+   "time_vs_growth_med": 0.9656627423234501,
+   "time_vs_growth_hi": 1.1697727882741478,
+   "time_vs_engine_med": 0.673513228067308,
+   "tree_vs_growth_med_pct": -7.494466455553778,
+   "tree_vs_growth_max_mesh_pct": -5.158171573438642,
+   "aa_ratio": 0.9986380076164103,
+   "aa_half_width": 0.007641121083764579
+  }
+ }
+}

@@ -1,0 +1,3 @@
+views=2
+psnr_min=101.858692
+max_abs_diff=0.00412997603

@@ -1,0 +1,74 @@
+{
+  "bonsai": {
+    "wxyz/display": {
+      "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\full\\03_look\\look_bonsai_rot-wxyz_colour-display.png",
+      "sha256": "a7b432c71e49c374134fad803f7fdb83588b96810d9d3d59176823297fc1d9d2"
+    },
+    "wxyz/linear": {
+      "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\full\\03_look\\look_bonsai_rot-wxyz_colour-linear.png",
+      "sha256": "f89e4b387a1f94eb6c23080bf62aa7bdb06ab5196db494037e3f73774430d099"
+    },
+    "xyzw/display": {
+      "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\full\\03_look\\look_bonsai_rot-xyzw_colour-display.png",
+      "sha256": "654eb8a20bf8d321582062ed6d6c872409c98653f92ac95538dd8d48fb87c899"
+    },
+    "xyzw/linear": {
+      "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\full\\03_look\\look_bonsai_rot-xyzw_colour-linear.png",
+      "sha256": "173590beaa7ba7ca6a9944c1952013f325058bc4a46bddd703ad6785b3301c75"
+    }
+  },
+  "truck": {
+    "wxyz/display": {
+      "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\full\\03_look\\look_truck_rot-wxyz_colour-display.png",
+      "sha256": "b3a6618a26448ee62122ce7a2939bd3d45ecf24073415450f5aeca1b22589728"
+    },
+    "wxyz/linear": {
+      "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\full\\03_look\\look_truck_rot-wxyz_colour-linear.png",
+      "sha256": "bb51237400e51e4a8c2995ef67e74f0c5fb603ec37a3a3c01e34df6d108981fa"
+    },
+    "xyzw/display": {
+      "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\full\\03_look\\look_truck_rot-xyzw_colour-display.png",
+      "sha256": "dd5a16953f70b60ef8657af8ff29080fd0148aaff2b40695280d4ac22ff785e3"
+    },
+    "xyzw/linear": {
+      "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\full\\03_look\\look_truck_rot-xyzw_colour-linear.png",
+      "sha256": "cf2a53f75837ae1ea01b89c1fd43affa90befac96f7d9b5b142ce2871e6cef95"
+    }
+  },
+  "garden": {
+    "wxyz/display": {
+      "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\full\\03_look\\look_garden_rot-wxyz_colour-display.png",
+      "sha256": "f55eddba9e9a8e537b952290bc4a4368ea533ee4ae8bbf2829db0201a22d6d44"
+    },
+    "wxyz/linear": {
+      "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\full\\03_look\\look_garden_rot-wxyz_colour-linear.png",
+      "sha256": "a1ba8bb477a67a9e5f8939c7067cbeaa058a0099299f098e9dbb822ecb2e45f6"
+    },
+    "xyzw/display": {
+      "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\full\\03_look\\look_garden_rot-xyzw_colour-display.png",
+      "sha256": "6a9fbccc5416c3a7593a4e40e5edf1c9c8b66a300f3786a8ccecf991a5383c1e"
+    },
+    "xyzw/linear": {
+      "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\full\\03_look\\look_garden_rot-xyzw_colour-linear.png",
+      "sha256": "d70c07c57b8684dfa711fe220b871152c010ce495f332e017fa3d15ff20536ab"
+    }
+  },
+  "stump": {
+    "wxyz/display": {
+      "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\full\\03_look\\look_stump_rot-wxyz_colour-display.png",
+      "sha256": "683b6dc7c91027724fee93f1edbdf562857021aa2f4144784293d91af988db5f"
+    },
+    "wxyz/linear": {
+      "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\full\\03_look\\look_stump_rot-wxyz_colour-linear.png",
+      "sha256": "77b3039a2a2033e55c489c37532cc4fd704f0dee07660d0d732fd8f53ee7c4cf"
+    },
+    "xyzw/display": {
+      "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\full\\03_look\\look_stump_rot-xyzw_colour-display.png",
+      "sha256": "50f5e7e00e80e7e02e465d8ebbb2648eac0cd5512788527dfd3763b0495aef45"
+    },
+    "xyzw/linear": {
+      "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\219_constant_splat_cutoff_real_scenes\\full\\03_look\\look_stump_rot-xyzw_colour-linear.png",
+      "sha256": "39a7055d66179c4804a0ced743b1e01c7d3dda624dc42a204db84a53bbf38b0f"
+    }
+  }
+}

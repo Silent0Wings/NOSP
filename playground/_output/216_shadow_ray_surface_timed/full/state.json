@@ -1,0 +1,1138 @@
+{
+  "fingerprint": "228017da13aaf1f1",
+  "config_fingerprint": "17952fd35705be8d",
+  "stages": {
+    "source": {
+      "outputs": {
+        "source": {
+          "meshes": [
+            "armadillo",
+            "happy_buddha",
+            "lucy_2m5",
+            "thai_statue_2m5",
+            "dragon_res1"
+          ],
+          "seeds": [
+            1337,
+            2024,
+            7
+          ],
+          "pins_checked": 58,
+          "seed_check": {
+            "files_read": [
+              "playground/179_curved_occlusion_large_meshes/configs/field.yaml",
+              "playground/183_curved_occlusion_statues/configs/statues.yaml",
+              "playground/183_curved_occlusion_statues/configs/timed.json",
+              "playground/183_curved_occlusion_statues/configs/gate.yaml",
+              "playground/190_curved_statues_turbo_confirm/configs/retime.json",
+              "playground/190_curved_statues_turbo_confirm/configs/gate.yaml",
+              "playground/190_curved_statues_turbo_confirm/configs/commands_from_183.json",
+              "playground/197_curved_surface_traversal_cutoff/configs/count.json",
+              "playground/204_sine_field_curved_occlusion/configs/sine.json"
+            ],
+            "numbers_seen": 49,
+            "fresh_seeds": {
+              "views[mesh 0]": 216501,
+              "lights[set 0][mesh 0]": 216600,
+              "lights[set 1][mesh 0]": 216700,
+              "lights[set 2][mesh 0]": 216800,
+              "views[mesh 1]": 216502,
+              "lights[set 0][mesh 1]": 216601,
+              "lights[set 1][mesh 1]": 216701,
+              "lights[set 2][mesh 1]": 216801,
+              "views[mesh 2]": 216503,
+              "lights[set 0][mesh 2]": 216602,
+              "lights[set 1][mesh 2]": 216702,
+              "lights[set 2][mesh 2]": 216802,
+              "views[mesh 3]": 216504,
+              "lights[set 0][mesh 3]": 216603,
+              "lights[set 1][mesh 3]": 216703,
+              "lights[set 2][mesh 3]": 216803,
+              "views[mesh 4]": 216505,
+              "lights[set 0][mesh 4]": 216604,
+              "lights[set 1][mesh 4]": 216704,
+              "lights[set 2][mesh 4]": 216804,
+              "quick views[mesh 0]": 266501,
+              "quick lights[set 0][mesh 0]": 266600,
+              "quick lights[set 1][mesh 0]": 266700,
+              "quick lights[set 2][mesh 0]": 266800,
+              "quick views[mesh 1]": 266502,
+              "quick lights[set 0][mesh 1]": 266601,
+              "quick lights[set 1][mesh 1]": 266701,
+              "quick lights[set 2][mesh 1]": 266801,
+              "quick views[mesh 2]": 266503,
+              "quick lights[set 0][mesh 2]": 266602,
+              "quick lights[set 1][mesh 2]": 266702,
+              "quick lights[set 2][mesh 2]": 266802,
+              "quick views[mesh 3]": 266504,
+              "quick lights[set 0][mesh 3]": 266603,
+              "quick lights[set 1][mesh 3]": 266703,
+              "quick lights[set 2][mesh 3]": 266803,
+              "quick views[mesh 4]": 266505,
+              "quick lights[set 0][mesh 4]": 266604,
+              "quick lights[set 1][mesh 4]": 266704,
+              "quick lights[set 2][mesh 4]": 266804
+            }
+          },
+          "power": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          }
+        },
+        "seconds_source": 0.29
+      },
+      "seconds": 0.3,
+      "metrics": {},
+      "code_sha256": "1abd656d6e8b945da4c7f7606f85a98f5ab2e424d5ced3df8a7f24cb962f4e08",
+      "resume_sha256": "37486eb39ac18e069fa8393e5d91e5d12d5a79e33978051856ea496de0b3d655",
+      "finished_utc": "2026-11-28T17:57:03+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "tool": {
+          "self_check_log": "02_tool/self_check.log"
+        },
+        "seconds_tool": 0.516
+      },
+      "seconds": 0.5,
+      "metrics": {},
+      "code_sha256": "1abd656d6e8b945da4c7f7606f85a98f5ab2e424d5ced3df8a7f24cb962f4e08",
+      "resume_sha256": "37486eb39ac18e069fa8393e5d91e5d12d5a79e33978051856ea496de0b3d655",
+      "finished_utc": "2026-11-28T17:57:03+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x216/bin/nosp_x216_shadow_timed.exe",
+          "sha256": "b2bb518e0055653a4aa13ada584b567a85b9e9aeca3d12b898f65ea465631e56",
+          "stage": "tool"
+        }
+      ]
+    },
+    "views": {
+      "outputs": {
+        "views": {
+          "items": {
+            "armadillo": {
+              "views_csv": "03_views/views_fill_armadillo.csv",
+              "views_far_csv": "03_views/views_far_armadillo.csv",
+              "fovy_deg": {
+                "far": 45.0,
+                "fill": 11.352108403814263
+              },
+              "zoom": {
+                "fill": 1.7006623065653697,
+                "pilot_fill": 1.0,
+                "pilot_median_rays_per_gated_light": 99247.5,
+                "pilot_median_hit_pixels": 285347.5,
+                "counted_median_rays_per_gated_light": 239271.0,
+                "fits": [
+                  {
+                    "fill": 1.0,
+                    "median_rays_per_gated_light": 99247.5
+                  },
+                  {
+                    "fill": 1.5550552825905073,
+                    "median_rays_per_gated_light": 211598.0
+                  },
+                  {
+                    "fill": 1.6561347676841942,
+                    "median_rays_per_gated_light": 230092.0
+                  },
+                  {
+                    "fill": 1.6914163947119734,
+                    "median_rays_per_gated_light": 237397.5
+                  },
+                  {
+                    "fill": 1.7006623065653697,
+                    "median_rays_per_gated_light": 239271.0
+                  }
+                ],
+                "frame_height_share_of_sphere_pct": 58.800621154447995,
+                "at_max_fill": false
+              },
+              "lights_csv": "03_views/lights_armadillo.csv",
+              "views": 36,
+              "lights_per_view": 9,
+              "frames_per_view": 3,
+              "lights_by_set": {
+                "on_range": 108,
+                "between": 108,
+                "outside": 108
+              },
+              "seed_offset": 0,
+              "views197_csv": "03_views/views197_armadillo.csv",
+              "lights197_csv": "03_views/lights197_armadillo.csv",
+              "views197": 108,
+              "centre": [
+                5.7220458984375e-06,
+                21.41944122314453,
+                -0.000255584716796875
+              ],
+              "radius": 92.99835968017578,
+              "gated_light_angles": {
+                "training_eyes": {
+                  "lights": 108,
+                  "lights_with_an_eye_on_their_shell": 108,
+                  "smallest_deg": 0.3990482002250607,
+                  "median_deg": 2.9457710493075933
+                },
+                "held_eyes": {
+                  "lights": 108,
+                  "lights_with_an_eye_on_their_shell": 108,
+                  "smallest_deg": 1.4430417674790978,
+                  "median_deg": 13.791378765767398
+                }
+              },
+              "closest_held_angle_deg": 5.4272768020491755
+            },
+            "happy_buddha": {
+              "views_csv": "03_views/views_fill_happy_buddha.csv",
+              "views_far_csv": "03_views/views_far_happy_buddha.csv",
+              "fovy_deg": {
+                "far": 45.0,
+                "fill": 12.432918318922894
+              },
+              "zoom": {
+                "fill": 1.5518033826372872,
+                "pilot_fill": 1.0,
+                "pilot_median_rays_per_gated_light": 129747.5,
+                "pilot_median_hit_pixels": 285726.0,
+                "counted_median_rays_per_gated_light": 238287.0,
+                "fits": [
+                  {
+                    "fill": 1.0,
+                    "median_rays_per_gated_light": 129747.5
+                  },
+                  {
+                    "fill": 1.3600539045379794,
+                    "median_rays_per_gated_light": 201289.5
+                  },
+                  {
+                    "fill": 1.485084556677848,
+                    "median_rays_per_gated_light": 222998.0
+                  },
+                  {
+                    "fill": 1.5406582673436002,
+                    "median_rays_per_gated_light": 236565.0
+                  },
+                  {
+                    "fill": 1.5518033826372872,
+                    "median_rays_per_gated_light": 238287.0
+                  }
+                ],
+                "frame_height_share_of_sphere_pct": 64.44115351137472,
+                "at_max_fill": false
+              },
+              "lights_csv": "03_views/lights_happy_buddha.csv",
+              "views": 36,
+              "lights_per_view": 9,
+              "frames_per_view": 3,
+              "lights_by_set": {
+                "on_range": 108,
+                "between": 108,
+                "outside": 108
+              },
+              "seed_offset": 0,
+              "views197_csv": "03_views/views197_happy_buddha.csv",
+              "lights197_csv": "03_views/lights197_happy_buddha.csv",
+              "views197": 108,
+              "centre": [
+                -0.005439300090074539,
+                0.14876854419708252,
+                -0.0066899992525577545
+              ],
+              "radius": 0.10583765804767609,
+              "gated_light_angles": {
+                "training_eyes": {
+                  "lights": 108,
+                  "lights_with_an_eye_on_their_shell": 108,
+                  "smallest_deg": 0.591300111160855,
+                  "median_deg": 2.9078805630561675
+                },
+                "held_eyes": {
+                  "lights": 108,
+                  "lights_with_an_eye_on_their_shell": 108,
+                  "smallest_deg": 2.587082842405269,
+                  "median_deg": 14.116822359144157
+                }
+              },
+              "closest_held_angle_deg": 5.442676198531548
+            },
+            "lucy_2m5": {
+              "views_csv": "03_views/views_fill_lucy_2m5.csv",
+              "views_far_csv": "03_views/views_far_lucy_2m5.csv",
+              "fovy_deg": {
+                "far": 45.0,
+                "fill": 9.841904614592622
+              },
+              "zoom": {
+                "fill": 1.9632235184487785,
+                "pilot_fill": 1.0,
+                "pilot_median_rays_per_gated_light": 68194.5,
+                "pilot_median_hit_pixels": 164409.0,
+                "counted_median_rays_per_gated_light": 239030.0,
+                "fits": [
+                  {
+                    "fill": 1.0,
+                    "median_rays_per_gated_light": 68194.5
+                  },
+                  {
+                    "fill": 1.8759918447997777,
+                    "median_rays_per_gated_light": 222408.5
+                  },
+                  {
+                    "fill": 1.948771306187643,
+                    "median_rays_per_gated_light": 236479.5
+                  },
+                  {
+                    "fill": 1.9632235184487785,
+                    "median_rays_per_gated_light": 239030.0
+                  }
+                ],
+                "frame_height_share_of_sphere_pct": 50.93663511071526,
+                "at_max_fill": false
+              },
+              "lights_csv": "03_views/lights_lucy_2m5.csv",
+              "views": 36,
+              "lights_per_view": 9,
+              "frames_per_view": 3,
+              "lights_by_set": {
+                "on_range": 108,
+                "between": 108,
+                "outside": 108
+              },
+              "seed_offset": 0,
+              "views197_csv": "03_views/views197_lucy_2m5.csv",
+              "lights197_csv": "03_views/lights197_lucy_2m5.csv",
+              "views197": 108,
+              "centre": [
+                690.69091796875,
+                -121.53779602050781,
+                192.58221435546875
+              ],
+              "radius": 920.38720703125,
+              "gated_light_angles": {
+                "training_eyes": {
+                  "lights": 108,
+                  "lights_with_an_eye_on_their_shell": 108,
+                  "smallest_deg": 0.18644257885423568,
+                  "median_deg": 3.116775104422042
+                },
+                "held_eyes": {
+                  "lights": 108,
+                  "lights_with_an_eye_on_their_shell": 108,
+                  "smallest_deg": 0.8937322748504933,
+                  "median_deg": 13.71700939183333
+                }
+              },
+              "closest_held_angle_deg": 5.426339652085775
+            },
+            "thai_statue_2m5": {
+              "views_csv": "03_views/views_fill_thai_statue_2m5.csv",
+              "views_far_csv": "03_views/views_far_thai_statue_2m5.csv",
+              "fovy_deg": {
+                "far": 45.0,
+                "fill": 9.661793750330189
+              },
+              "zoom": {
+                "fill": 2.0,
+                "pilot_fill": 1.0,
+                "pilot_median_rays_per_gated_light": 98540.0,
+                "pilot_median_hit_pixels": 199911.0,
+                "counted_median_rays_per_gated_light": 218984.0,
+                "fits": [
+                  {
+                    "fill": 1.0,
+                    "median_rays_per_gated_light": 98540.0
+                  },
+                  {
+                    "fill": 1.5606278107836455,
+                    "median_rays_per_gated_light": 191698.0
+                  },
+                  {
+                    "fill": 1.7462087971595104,
+                    "median_rays_per_gated_light": 199319.0
+                  },
+                  {
+                    "fill": 1.9161409082438203,
+                    "median_rays_per_gated_light": 211681.5
+                  },
+                  {
+                    "fill": 2.0,
+                    "median_rays_per_gated_light": 218984.0
+                  }
+                ],
+                "frame_height_share_of_sphere_pct": 50.0,
+                "at_max_fill": true
+              },
+              "lights_csv": "03_views/lights_thai_statue_2m5.csv",
+              "views": 36,
+              "lights_per_view": 9,
+              "frames_per_view": 3,
+              "lights_by_set": {
+                "on_range": 108,
+                "between": 108,
+                "outside": 108
+              },
+              "seed_offset": 0,
+              "views197_csv": "03_views/views197_thai_statue_2m5.csv",
+              "lights197_csv": "03_views/lights197_thai_statue_2m5.csv",
+              "views197": 108,
+              "centre": [
+                -0.36704254150390625,
+                7.514503479003906,
+                1.7548141479492188
+              ],
+              "radius": 240.3619842529297,
+              "gated_light_angles": {
+                "training_eyes": {
+                  "lights": 108,
+                  "lights_with_an_eye_on_their_shell": 108,
+                  "smallest_deg": 0.5416399467291547,
+                  "median_deg": 3.3678771446224873
+                },
+                "held_eyes": {
+                  "lights": 108,
+                  "lights_with_an_eye_on_their_shell": 108,
+                  "smallest_deg": 1.4564785614917963,
+                  "median_deg": 13.595848811018913
+                }
+              },
+              "closest_held_angle_deg": 5.030619433945216
+            },
+            "dragon_res1": {
+              "views_csv": "03_views/views_fill_dragon_res1.csv",
+              "views_far_csv": "03_views/views_far_dragon_res1.csv",
+              "fovy_deg": {
+                "far": 45.0,
+                "fill": 13.861273317761599
+              },
+              "zoom": {
+                "fill": 1.390560956828588,
+                "pilot_fill": 1.0,
+                "pilot_median_rays_per_gated_light": 125695.5,
+                "pilot_median_hit_pixels": 348327.0,
+                "counted_median_rays_per_gated_light": 239856.0,
+                "fits": [
+                  {
+                    "fill": 1.0,
+                    "median_rays_per_gated_light": 125695.5
+                  },
+                  {
+                    "fill": 1.3818018058508423,
+                    "median_rays_per_gated_light": 236986.0
+                  },
+                  {
+                    "fill": 1.390560956828588,
+                    "median_rays_per_gated_light": 239856.0
+                  }
+                ],
+                "frame_height_share_of_sphere_pct": 71.91342422562123,
+                "at_max_fill": false
+              },
+              "lights_csv": "03_views/lights_dragon_res1.csv",
+              "views": 36,
+              "lights_per_view": 9,
+              "frames_per_view": 3,
+              "lights_by_set": {
+                "on_range": 108,
+                "between": 108,
+                "outside": 108
+              },
+              "seed_offset": 0,
+              "views197_csv": "03_views/views197_dragon_res1.csv",
+              "lights197_csv": "03_views/lights197_dragon_res1.csv",
+              "views197": 108,
+              "centre": [
+                -0.005878899246454239,
+                0.12495125085115433,
+                -0.004603400826454163
+              ],
+              "radius": 0.11044333875179291,
+              "gated_light_angles": {
+                "training_eyes": {
+                  "lights": 108,
+                  "lights_with_an_eye_on_their_shell": 108,
+                  "smallest_deg": 0.39644177656175666,
+                  "median_deg": 2.973398195385334
+                },
+                "held_eyes": {
+                  "lights": 108,
+                  "lights_with_an_eye_on_their_shell": 108,
+                  "smallest_deg": 1.9431008441135817,
+                  "median_deg": 13.805353611078978
+                }
+              },
+              "closest_held_angle_deg": 5.046257142804299
+            }
+          }
+        },
+        "seconds_views": 164.928
+      },
+      "seconds": 164.9,
+      "metrics": {},
+      "code_sha256": "1abd656d6e8b945da4c7f7606f85a98f5ab2e424d5ced3df8a7f24cb962f4e08",
+      "resume_sha256": "37486eb39ac18e069fa8393e5d91e5d12d5a79e33978051856ea496de0b3d655",
+      "finished_utc": "2026-11-28T17:59:48+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x216/bin/nosp_x216_shadow_timed.exe",
+          "sha256": "b2bb518e0055653a4aa13ada584b567a85b9e9aeca3d12b898f65ea465631e56",
+          "stage": "views"
+        }
+      ]
+    },
+    "truth": {
+      "outputs": {
+        "truth": {
+          "items": {
+            "armadillo": {
+              "truth_csv": "04_truth/armadillo/truth.csv",
+              "truth_counts": "04_truth/armadillo/truth_counts.i32",
+              "points": 23247798,
+              "facing": 94542314,
+              "cells": 5406,
+              "median_rays_per_gated_light": 239271.0,
+              "frame_filled": true,
+              "zoom": 1.7006623065653697,
+              "picture_cut_off_pct": 20.77869742950992
+            },
+            "happy_buddha": {
+              "truth_csv": "04_truth/happy_buddha/truth.csv",
+              "truth_counts": "04_truth/happy_buddha/truth_counts.i32",
+              "points": 18124030,
+              "facing": 79448975,
+              "cells": 16992,
+              "median_rays_per_gated_light": 238287.0,
+              "frame_filled": true,
+              "zoom": 1.5518033826372872,
+              "picture_cut_off_pct": 26.528401617029974
+            },
+            "lucy_2m5": {
+              "truth_csv": "04_truth/lucy_2m5/truth.csv",
+              "truth_counts": "04_truth/lucy_2m5/truth_counts.i32",
+              "points": 20661473,
+              "facing": 82799339,
+              "cells": 38276,
+              "median_rays_per_gated_light": 239030.0,
+              "frame_filled": true,
+              "zoom": 1.9632235184487785,
+              "picture_cut_off_pct": 8.528269521147081
+            },
+            "thai_statue_2m5": {
+              "truth_csv": "04_truth/thai_statue_2m5/truth.csv",
+              "truth_counts": "04_truth/thai_statue_2m5/truth_counts.i32",
+              "points": 16685588,
+              "facing": 76652121,
+              "cells": 38750,
+              "median_rays_per_gated_light": 218984.0,
+              "frame_filled": true,
+              "zoom": 2.0,
+              "picture_cut_off_pct": 45.3510562200179
+            },
+            "dragon_res1": {
+              "truth_csv": "04_truth/dragon_res1/truth.csv",
+              "truth_counts": "04_truth/dragon_res1/truth_counts.i32",
+              "points": 22516202,
+              "facing": 99489804,
+              "cells": 13616,
+              "median_rays_per_gated_light": 239856.0,
+              "frame_filled": true,
+              "zoom": 1.390560956828588,
+              "picture_cut_off_pct": 0.8948771348917361
+            }
+          }
+        },
+        "seconds_truth": 78.895
+      },
+      "seconds": 78.9,
+      "metrics": {},
+      "code_sha256": "1abd656d6e8b945da4c7f7606f85a98f5ab2e424d5ced3df8a7f24cb962f4e08",
+      "resume_sha256": "37486eb39ac18e069fa8393e5d91e5d12d5a79e33978051856ea496de0b3d655",
+      "finished_utc": "2026-11-28T18:01:07+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x216/bin/nosp_x216_shadow_timed.exe",
+          "sha256": "b2bb518e0055653a4aa13ada584b567a85b9e9aeca3d12b898f65ea465631e56",
+          "stage": "truth"
+        }
+      ]
+    },
+    "verify": {
+      "outputs": {
+        "verify": {
+          "armadillo": {
+            "any_hit_rays_checked": 94542314,
+            "mismatches": 0,
+            "masks": {
+              "1337": {
+                "lights": 324,
+                "cells": 5406,
+                "tool_differ_near_threshold": 1,
+                "tool_hard": 0,
+                "outside_lights": 108,
+                "vertex_pass_differs_from_compute_pass_cells": 0,
+                "reference_differ_near_threshold": 1,
+                "reference_hard": 0,
+                "cells_inside_the_band": 411,
+                "band": 0.001,
+                "half_vs_exact_max": 0.0019086363849249999,
+                "cells_the_exact_table_decides_otherwise": 46
+              },
+              "2024": {
+                "lights": 324,
+                "cells": 5406,
+                "tool_differ_near_threshold": 0,
+                "tool_hard": 0,
+                "outside_lights": 108,
+                "vertex_pass_differs_from_compute_pass_cells": 0,
+                "reference_differ_near_threshold": 0,
+                "reference_hard": 0,
+                "cells_inside_the_band": 411,
+                "band": 0.001,
+                "half_vs_exact_max": 0.0019086366002372124,
+                "cells_the_exact_table_decides_otherwise": 53
+              },
+              "7": {
+                "lights": 324,
+                "cells": 5406,
+                "tool_differ_near_threshold": 0,
+                "tool_hard": 0,
+                "outside_lights": 108,
+                "vertex_pass_differs_from_compute_pass_cells": 0,
+                "reference_differ_near_threshold": 0,
+                "reference_hard": 0,
+                "cells_inside_the_band": 460,
+                "band": 0.001,
+                "half_vs_exact_max": 0.0018150826183920277,
+                "cells_the_exact_table_decides_otherwise": 58
+              }
+            },
+            "cells_scored_in_a_step_unlike_scored_once": 0,
+            "verify_csv": {
+              "1337": "05_verify/armadillo/verify/seed1337/verify.csv",
+              "2024": "05_verify/armadillo/verify/seed2024/verify.csv",
+              "7": "05_verify/armadillo/verify/seed7/verify.csv"
+            },
+            "check_197": {
+              "per_seed_saving_pct": {
+                "1337": 12.712469024059025,
+                "2024": 12.88942399926507,
+                "7": 13.473718070364583
+              },
+              "saving_pct_lowest_seed": 12.712469024059025,
+              "views": 108,
+              "ours_pct": 12.712469024059025,
+              "record_pct": 12.712469024059025,
+              "difference_points": 0.0,
+              "within": true,
+              "compared": true,
+              "rays": 661381,
+              "rays_with_other_test_counts_than_the_cpu_walk": 0
+            }
+          },
+          "happy_buddha": {
+            "any_hit_rays_checked": 79448975,
+            "mismatches": 0,
+            "masks": {
+              "1337": {
+                "lights": 324,
+                "cells": 16992,
+                "tool_differ_near_threshold": 0,
+                "tool_hard": 0,
+                "outside_lights": 108,
+                "vertex_pass_differs_from_compute_pass_cells": 0,
+                "reference_differ_near_threshold": 0,
+                "reference_hard": 0,
+                "cells_inside_the_band": 1501,
+                "band": 0.001,
+                "half_vs_exact_max": 0.0016441069466806013,
+                "cells_the_exact_table_decides_otherwise": 178
+              },
+              "2024": {
+                "lights": 324,
+                "cells": 16992,
+                "tool_differ_near_threshold": 1,
+                "tool_hard": 0,
+                "outside_lights": 108,
+                "vertex_pass_differs_from_compute_pass_cells": 0,
+                "reference_differ_near_threshold": 0,
+                "reference_hard": 0,
+                "cells_inside_the_band": 1511,
+                "band": 0.001,
+                "half_vs_exact_max": 0.0016441069466806013,
+                "cells_the_exact_table_decides_otherwise": 175
+              },
+              "7": {
+                "lights": 324,
+                "cells": 16992,
+                "tool_differ_near_threshold": 0,
+                "tool_hard": 0,
+                "outside_lights": 108,
+                "vertex_pass_differs_from_compute_pass_cells": 0,
+                "reference_differ_near_threshold": 0,
+                "reference_hard": 0,
+                "cells_inside_the_band": 1509,
+                "band": 0.001,
+                "half_vs_exact_max": 0.0016099541890248759,
+                "cells_the_exact_table_decides_otherwise": 163
+              }
+            },
+            "cells_scored_in_a_step_unlike_scored_once": 0,
+            "verify_csv": {
+              "1337": "05_verify/happy_buddha/verify/seed1337/verify.csv",
+              "2024": "05_verify/happy_buddha/verify/seed2024/verify.csv",
+              "7": "05_verify/happy_buddha/verify/seed7/verify.csv"
+            },
+            "check_197": {
+              "per_seed_saving_pct": {
+                "1337": 19.19870931141206,
+                "2024": 20.277647872217052,
+                "7": 20.363509137870693
+              },
+              "saving_pct_lowest_seed": 19.19870931141206,
+              "views": 108,
+              "ours_pct": 19.19870931141206,
+              "record_pct": 19.19870931141206,
+              "difference_points": 0.0,
+              "within": true,
+              "compared": true,
+              "rays": 557098,
+              "rays_with_other_test_counts_than_the_cpu_walk": 0
+            }
+          },
+          "lucy_2m5": {
+            "any_hit_rays_checked": 82799339,
+            "mismatches": 0,
+            "masks": {
+              "1337": {
+                "lights": 324,
+                "cells": 38276,
+                "tool_differ_near_threshold": 2,
+                "tool_hard": 0,
+                "outside_lights": 108,
+                "vertex_pass_differs_from_compute_pass_cells": 0,
+                "reference_differ_near_threshold": 0,
+                "reference_hard": 0,
+                "cells_inside_the_band": 3765,
+                "band": 0.001,
+                "half_vs_exact_max": 0.0019617955458794967,
+                "cells_the_exact_table_decides_otherwise": 383
+              },
+              "2024": {
+                "lights": 324,
+                "cells": 38276,
+                "tool_differ_near_threshold": 0,
+                "tool_hard": 0,
+                "outside_lights": 108,
+                "vertex_pass_differs_from_compute_pass_cells": 0,
+                "reference_differ_near_threshold": 0,
+                "reference_hard": 0,
+                "cells_inside_the_band": 3839,
+                "band": 0.001,
+                "half_vs_exact_max": 0.0019617955458794967,
+                "cells_the_exact_table_decides_otherwise": 370
+              },
+              "7": {
+                "lights": 324,
+                "cells": 38276,
+                "tool_differ_near_threshold": 1,
+                "tool_hard": 0,
+                "outside_lights": 108,
+                "vertex_pass_differs_from_compute_pass_cells": 0,
+                "reference_differ_near_threshold": 0,
+                "reference_hard": 0,
+                "cells_inside_the_band": 3891,
+                "band": 0.001,
+                "half_vs_exact_max": 0.0019617955458794967,
+                "cells_the_exact_table_decides_otherwise": 375
+              }
+            },
+            "cells_scored_in_a_step_unlike_scored_once": 0,
+            "verify_csv": {
+              "1337": "05_verify/lucy_2m5/verify/seed1337/verify.csv",
+              "2024": "05_verify/lucy_2m5/verify/seed2024/verify.csv",
+              "7": "05_verify/lucy_2m5/verify/seed7/verify.csv"
+            },
+            "check_197": {
+              "per_seed_saving_pct": {
+                "1337": 15.659552085744476,
+                "2024": 16.55561266984482,
+                "7": 15.799031187887962
+              },
+              "saving_pct_lowest_seed": 15.659552085744476,
+              "views": 108,
+              "ours_pct": 15.659552085744476,
+              "record_pct": 15.659552085744476,
+              "difference_points": 0.0,
+              "within": true,
+              "compared": true,
+              "rays": 366482,
+              "rays_with_other_test_counts_than_the_cpu_walk": 0
+            }
+          },
+          "thai_statue_2m5": {
+            "any_hit_rays_checked": 76652121,
+            "mismatches": 0,
+            "masks": {
+              "1337": {
+                "lights": 324,
+                "cells": 38750,
+                "tool_differ_near_threshold": 0,
+                "tool_hard": 0,
+                "outside_lights": 108,
+                "vertex_pass_differs_from_compute_pass_cells": 0,
+                "reference_differ_near_threshold": 0,
+                "reference_hard": 0,
+                "cells_inside_the_band": 4106,
+                "band": 0.001,
+                "half_vs_exact_max": 0.0016227454057943236,
+                "cells_the_exact_table_decides_otherwise": 342
+              },
+              "2024": {
+                "lights": 324,
+                "cells": 38750,
+                "tool_differ_near_threshold": 0,
+                "tool_hard": 0,
+                "outside_lights": 108,
+                "vertex_pass_differs_from_compute_pass_cells": 0,
+                "reference_differ_near_threshold": 0,
+                "reference_hard": 0,
+                "cells_inside_the_band": 3962,
+                "band": 0.001,
+                "half_vs_exact_max": 0.0016227452218473548,
+                "cells_the_exact_table_decides_otherwise": 338
+              },
+              "7": {
+                "lights": 324,
+                "cells": 38750,
+                "tool_differ_near_threshold": 1,
+                "tool_hard": 0,
+                "outside_lights": 108,
+                "vertex_pass_differs_from_compute_pass_cells": 0,
+                "reference_differ_near_threshold": 1,
+                "reference_hard": 0,
+                "cells_inside_the_band": 4069,
+                "band": 0.001,
+                "half_vs_exact_max": 0.0016220716912747624,
+                "cells_the_exact_table_decides_otherwise": 305
+              }
+            },
+            "cells_scored_in_a_step_unlike_scored_once": 0,
+            "verify_csv": {
+              "1337": "05_verify/thai_statue_2m5/verify/seed1337/verify.csv",
+              "2024": "05_verify/thai_statue_2m5/verify/seed2024/verify.csv",
+              "7": "05_verify/thai_statue_2m5/verify/seed7/verify.csv"
+            },
+            "check_197": {
+              "per_seed_saving_pct": {
+                "1337": 18.71581298956552,
+                "2024": 18.683948372404185,
+                "7": 18.299109908823716
+              },
+              "saving_pct_lowest_seed": 18.299109908823716,
+              "views": 108,
+              "ours_pct": 18.299109908823716,
+              "record_pct": 18.299109908823716,
+              "difference_points": 0.0,
+              "within": true,
+              "compared": true,
+              "rays": 427793,
+              "rays_with_other_test_counts_than_the_cpu_walk": 0
+            }
+          },
+          "dragon_res1": {
+            "any_hit_rays_checked": 99489804,
+            "mismatches": 0,
+            "masks": {
+              "1337": {
+                "lights": 324,
+                "cells": 13616,
+                "tool_differ_near_threshold": 1,
+                "tool_hard": 0,
+                "outside_lights": 108,
+                "vertex_pass_differs_from_compute_pass_cells": 0,
+                "reference_differ_near_threshold": 0,
+                "reference_hard": 0,
+                "cells_inside_the_band": 1113,
+                "band": 0.001,
+                "half_vs_exact_max": 0.0019771971404811683,
+                "cells_the_exact_table_decides_otherwise": 146
+              },
+              "2024": {
+                "lights": 324,
+                "cells": 13616,
+                "tool_differ_near_threshold": 0,
+                "tool_hard": 0,
+                "outside_lights": 108,
+                "vertex_pass_differs_from_compute_pass_cells": 0,
+                "reference_differ_near_threshold": 0,
+                "reference_hard": 0,
+                "cells_inside_the_band": 1140,
+                "band": 0.001,
+                "half_vs_exact_max": 0.001892344662477452,
+                "cells_the_exact_table_decides_otherwise": 137
+              },
+              "7": {
+                "lights": 324,
+                "cells": 13616,
+                "tool_differ_near_threshold": 0,
+                "tool_hard": 0,
+                "outside_lights": 108,
+                "vertex_pass_differs_from_compute_pass_cells": 0,
+                "reference_differ_near_threshold": 0,
+                "reference_hard": 0,
+                "cells_inside_the_band": 1200,
+                "band": 0.001,
+                "half_vs_exact_max": 0.0018695506519963434,
+                "cells_the_exact_table_decides_otherwise": 159
+              }
+            },
+            "cells_scored_in_a_step_unlike_scored_once": 0,
+            "verify_csv": {
+              "1337": "05_verify/dragon_res1/verify/seed1337/verify.csv",
+              "2024": "05_verify/dragon_res1/verify/seed2024/verify.csv",
+              "7": "05_verify/dragon_res1/verify/seed7/verify.csv"
+            },
+            "check_197": {
+              "per_seed_saving_pct": {
+                "1337": 16.862240151033646,
+                "2024": 17.568826359460143,
+                "7": 17.046277438934514
+              },
+              "saving_pct_lowest_seed": 16.862240151033646,
+              "views": 108,
+              "ours_pct": 16.862240151033646,
+              "record_pct": 16.862240151033646,
+              "difference_points": 0.0,
+              "within": true,
+              "compared": true,
+              "rays": 785673,
+              "rays_with_other_test_counts_than_the_cpu_walk": 0
+            }
+          }
+        },
+        "seconds_verify": 265.884
+      },
+      "seconds": 265.9,
+      "metrics": {},
+      "code_sha256": "1abd656d6e8b945da4c7f7606f85a98f5ab2e424d5ced3df8a7f24cb962f4e08",
+      "resume_sha256": "37486eb39ac18e069fa8393e5d91e5d12d5a79e33978051856ea496de0b3d655",
+      "finished_utc": "2026-11-28T18:05:33+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x216/bin/nosp_x216_shadow_timed.exe",
+          "sha256": "b2bb518e0055653a4aa13ada584b567a85b9e9aeca3d12b898f65ea465631e56",
+          "stage": "verify"
+        }
+      ]
+    },
+    "timing": {
+      "outputs": {
+        "timing": {
+          "items": {
+            "armadillo|1337": {
+              "time_csv": "06_timing/armadillo/fill/seed1337/time.csv",
+              "far_time_csv": "06_timing/armadillo/far/seed1337/time.csv"
+            },
+            "armadillo|2024": {
+              "time_csv": "06_timing/armadillo/fill/seed2024/time.csv"
+            },
+            "armadillo|7": {
+              "time_csv": "06_timing/armadillo/fill/seed7/time.csv"
+            },
+            "happy_buddha|1337": {
+              "time_csv": "06_timing/happy_buddha/fill/seed1337/time.csv",
+              "far_time_csv": "06_timing/happy_buddha/far/seed1337/time.csv"
+            },
+            "happy_buddha|2024": {
+              "time_csv": "06_timing/happy_buddha/fill/seed2024/time.csv"
+            },
+            "happy_buddha|7": {
+              "time_csv": "06_timing/happy_buddha/fill/seed7/time.csv"
+            },
+            "lucy_2m5|1337": {
+              "time_csv": "06_timing/lucy_2m5/fill/seed1337/time.csv",
+              "far_time_csv": "06_timing/lucy_2m5/far/seed1337/time.csv"
+            },
+            "lucy_2m5|2024": {
+              "time_csv": "06_timing/lucy_2m5/fill/seed2024/time.csv"
+            },
+            "lucy_2m5|7": {
+              "time_csv": "06_timing/lucy_2m5/fill/seed7/time.csv"
+            },
+            "thai_statue_2m5|1337": {
+              "time_csv": "06_timing/thai_statue_2m5/fill/seed1337/time.csv",
+              "far_time_csv": "06_timing/thai_statue_2m5/far/seed1337/time.csv"
+            },
+            "thai_statue_2m5|2024": {
+              "time_csv": "06_timing/thai_statue_2m5/fill/seed2024/time.csv"
+            },
+            "thai_statue_2m5|7": {
+              "time_csv": "06_timing/thai_statue_2m5/fill/seed7/time.csv"
+            },
+            "dragon_res1|1337": {
+              "time_csv": "06_timing/dragon_res1/fill/seed1337/time.csv",
+              "far_time_csv": "06_timing/dragon_res1/far/seed1337/time.csv"
+            },
+            "dragon_res1|2024": {
+              "time_csv": "06_timing/dragon_res1/fill/seed2024/time.csv"
+            },
+            "dragon_res1|7": {
+              "time_csv": "06_timing/dragon_res1/fill/seed7/time.csv"
+            }
+          },
+          "seconds": 1268.2,
+          "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 (GL 4.3)",
+          "score_pass": "vertex",
+          "power_before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "power_after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          }
+        },
+        "seconds_timing": 1268.239
+      },
+      "seconds": 1268.2,
+      "metrics": {},
+      "code_sha256": "1abd656d6e8b945da4c7f7606f85a98f5ab2e424d5ced3df8a7f24cb962f4e08",
+      "resume_sha256": "37486eb39ac18e069fa8393e5d91e5d12d5a79e33978051856ea496de0b3d655",
+      "finished_utc": "2026-11-28T18:26:41+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x216/bin/nosp_x216_shadow_timed.exe",
+          "sha256": "b2bb518e0055653a4aa13ada584b567a85b9e9aeca3d12b898f65ea465631e56",
+          "stage": "timing"
+        }
+      ]
+    },
+    "profile": {
+      "outputs": {
+        "profile": {
+          "mesh": "armadillo",
+          "file": "07_profile/profile.csv",
+          "shares": "07_profile/profile_shares.json",
+          "arms": [
+            "any_hit",
+            "any_hit_b",
+            "any_hit_b_wall",
+            "any_hit_wall",
+            "best_possible",
+            "best_possible_wall",
+            "scoring_on_cpu",
+            "scoring_pass_alone",
+            "shadow_map_1024",
+            "shadow_map_1024_wall",
+            "shadow_map_2048",
+            "shadow_map_2048_wall",
+            "shadow_map_4096",
+            "shadow_map_4096_wall",
+            "stored_mask",
+            "stored_mask_wall",
+            "surface",
+            "surface_host_detail",
+            "surface_per_light",
+            "surface_per_light_wall",
+            "surface_static",
+            "surface_static_wall",
+            "surface_wall"
+          ],
+          "power_before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "power_after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          }
+        },
+        "seconds_profile": 3.583
+      },
+      "seconds": 3.6,
+      "metrics": {},
+      "code_sha256": "1abd656d6e8b945da4c7f7606f85a98f5ab2e424d5ced3df8a7f24cb962f4e08",
+      "resume_sha256": "37486eb39ac18e069fa8393e5d91e5d12d5a79e33978051856ea496de0b3d655",
+      "finished_utc": "2026-11-28T18:26:45+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x216/bin/nosp_x216_shadow_timed.exe",
+          "sha256": "b2bb518e0055653a4aa13ada584b567a85b9e9aeca3d12b898f65ea465631e56",
+          "stage": "profile"
+        }
+      ]
+    },
+    "shots": {
+      "outputs": {
+        "shots": {
+          "count": 300,
+          "index": "08_shots/screenshots.json"
+        },
+        "seconds_shots": 23.701
+      },
+      "seconds": 23.7,
+      "metrics": {},
+      "code_sha256": "1abd656d6e8b945da4c7f7606f85a98f5ab2e424d5ced3df8a7f24cb962f4e08",
+      "resume_sha256": "37486eb39ac18e069fa8393e5d91e5d12d5a79e33978051856ea496de0b3d655",
+      "finished_utc": "2026-11-28T18:27:09+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x216/bin/nosp_x216_shadow_timed.exe",
+          "sha256": "b2bb518e0055653a4aa13ada584b567a85b9e9aeca3d12b898f65ea465631e56",
+          "stage": "shots"
+        }
+      ]
+    },
+    "quality": {
+      "outputs": {
+        "quality": {
+          "file": "09_quality/quality.json",
+          "rows": 450
+        },
+        "seconds_quality": 0.252
+      },
+      "seconds": 0.3,
+      "metrics": {},
+      "code_sha256": "1abd656d6e8b945da4c7f7606f85a98f5ab2e424d5ced3df8a7f24cb962f4e08",
+      "resume_sha256": "37486eb39ac18e069fa8393e5d91e5d12d5a79e33978051856ea496de0b3d655",
+      "finished_utc": "2026-11-28T18:27:09+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 3,
+          "total": 5,
+          "report": "10_summary/summary.md",
+          "detail": "at least 4 statue must satisfy surface_median_ratio_worst_seed < 1 and surface_upper_ratio_worst_seed < 1: 3/5 pass; option A (decision 345, unit and load by decision 347): per statue, the largest median and the largest upper end over 3 model seeds; wrong shadows reported only"
+        },
+        "seconds_summary": 7.293
+      },
+      "seconds": 7.3,
+      "metrics": {
+        "surface_ratio_worst_seed_armadillo": 0.9481448832256887,
+        "surface_ratio_worst_seed_happy_buddha": 0.9014686627855595,
+        "surface_ratio_worst_seed_lucy_2m5": 0.9776742432251779,
+        "surface_ratio_worst_seed_thai_statue_2m5": 0.9783754057215213,
+        "surface_ratio_worst_seed_dragon_res1": 0.8916772344353064
+      },
+      "code_sha256": "1abd656d6e8b945da4c7f7606f85a98f5ab2e424d5ced3df8a7f24cb962f4e08",
+      "resume_sha256": "37486eb39ac18e069fa8393e5d91e5d12d5a79e33978051856ea496de0b3d655",
+      "finished_utc": "2026-11-28T18:27:16+00:00",
+      "binaries": []
+    }
+  }
+}

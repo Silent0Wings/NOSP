@@ -1,0 +1,371 @@
+{
+ "P": 4,
+ "P_rule": {
+  "P": 4,
+  "rule": "the P of idea 195 below feedback on uploaded and stall bytes in every tier, lowest mean upload ratio",
+  "recorded": {
+   "P2_T100k": {
+    "upload_ratio": 1.1730415262905527,
+    "stall_ratio": 0.7401286616062812
+   },
+   "P2_T250k": {
+    "upload_ratio": 1.0073667789446488,
+    "stall_ratio": 0.48284389489953633
+   },
+   "P2_T500k": {
+    "upload_ratio": 0.9549296533737434,
+    "stall_ratio": 0.5416170956810151
+   },
+   "P4_T100k": {
+    "upload_ratio": 0.972490913893886,
+    "stall_ratio": 0.7587317734825365
+   },
+   "P4_T250k": {
+    "upload_ratio": 0.8382704249810404,
+    "stall_ratio": 0.6108127253992787
+   },
+   "P4_T500k": {
+    "upload_ratio": 0.8237055836812573,
+    "stall_ratio": 0.6684256855817531
+   }
+  }
+ },
+ "times": {
+  "T100k": {
+   "t_net_us": 6.532844164919637,
+   "t_plan_us": 21.317806603773583,
+   "t_plan_feedback_us": 11.859473270440253,
+   "learned_decide_us": 27.85065076869322,
+   "learned_plan_step_us": 14.988255590496156,
+   "feedback_fast_plan_step_us": 10.398991090146751
+  },
+  "T250k": {
+   "t_net_us": 14.653760482180292,
+   "t_plan_us": 68.95293937805731,
+   "t_plan_feedback_us": 24.420531970649893,
+   "learned_decide_us": 83.6066998602376,
+   "learned_plan_step_us": 62.03726851851853,
+   "feedback_fast_plan_step_us": 21.469706498951783
+  },
+  "T500k": {
+   "t_net_us": 30.587875611460518,
+   "t_plan_us": 165.2161032494759,
+   "t_plan_feedback_us": 49.96968029350104,
+   "learned_decide_us": 195.80397886093644,
+   "learned_plan_step_us": 173.41007599580712,
+   "feedback_fast_plan_step_us": 44.4211609014675
+  }
+ },
+ "metrics": {
+  "coarse": {
+   "feedback": {
+    "T100k": {
+     "run_fraction": 0.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 1.0,
+     "cost_plan_when_needed": 1.0,
+     "upload_ratio": 1.0,
+     "stall_ratio": 1.0,
+     "violations": 0.0
+    }
+   },
+   "learned_192": {
+    "T100k": {
+     "run_fraction": 1.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 2.3483885104839346,
+     "cost_plan_when_needed": 2.3483885104839346,
+     "upload_ratio": 3.073235585230418,
+     "stall_ratio": 0.291196388261851,
+     "violations": 0.0
+    }
+   },
+   "every_view_P": {
+    "T100k": {
+     "run_fraction": 1.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 2.3483885104839346,
+     "cost_plan_when_needed": 2.3483885104839346,
+     "upload_ratio": 1.4120406873682385,
+     "stall_ratio": 0.7242287434161024,
+     "violations": 0.0
+    }
+   },
+   "on_demand": {
+    "T100k": {
+     "run_fraction": 0.3584905660377358,
+     "plan_needed_fraction": 0.7893081761006288,
+     "plan_changed_fraction": 0.24754901960784312,
+     "cost_plan_every_view": 1.9950101548998758,
+     "cost_plan_when_needed": 1.6162844347552756,
+     "upload_ratio": 1.333674445134124,
+     "stall_ratio": 0.7776523702031602,
+     "violations": 0.0
+    }
+   },
+   "on_demand_no_P": {
+    "T100k": {
+     "run_fraction": 0.3584905660377358,
+     "plan_needed_fraction": 0.3584905660377358,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 1.9950101548998758,
+     "cost_plan_when_needed": 0.8418751263999009,
+     "upload_ratio": 2.669532564992982,
+     "stall_ratio": 0.3393528969149736,
+     "violations": 0.0
+    }
+   },
+   "on_demand_P_runs": {
+    "T100k": {
+     "run_fraction": 0.3584905660377358,
+     "plan_needed_fraction": 0.7264150943396226,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 1.9950101548998758,
+     "cost_plan_when_needed": 1.5032319809807688,
+     "upload_ratio": 1.2266436276401214,
+     "stall_ratio": 0.947328818660647,
+     "violations": 0.0
+    }
+   },
+   "ahead": {
+    "ok": false
+   }
+  },
+  "slow": {
+   "feedback": {
+    "T100k": {
+     "run_fraction": 0.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 1.0,
+     "cost_plan_when_needed": 1.0,
+     "upload_ratio": 1.0,
+     "stall_ratio": 1.0,
+     "violations": 0.0
+    }
+   },
+   "learned_192": {
+    "T100k": {
+     "run_fraction": 1.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 2.3483885104839346,
+     "cost_plan_when_needed": 2.3483885104839346,
+     "upload_ratio": 4.0642018736924115,
+     "stall_ratio": 2.120509408857631,
+     "violations": 0.0
+    }
+   },
+   "every_view_P": {
+    "T100k": {
+     "run_fraction": 1.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 2.3483885104839346,
+     "cost_plan_when_needed": 2.3483885104839346,
+     "upload_ratio": 3.2546511020893316,
+     "stall_ratio": 4.186783247798264,
+     "violations": 0.0
+    }
+   },
+   "on_demand": {
+    "T100k": {
+     "run_fraction": 0.6526315789473685,
+     "plan_needed_fraction": 0.9637426900584796,
+     "plan_changed_fraction": 0.07687991021324356,
+     "cost_plan_every_view": 2.1570390541630307,
+     "cost_plan_when_needed": 2.0918653062502184,
+     "upload_ratio": 3.249256104759725,
+     "stall_ratio": 4.186783247798264,
+     "violations": 0.0
+    }
+   },
+   "on_demand_no_P": {
+    "T100k": {
+     "run_fraction": 0.6526315789473685,
+     "plan_needed_fraction": 0.6526315789473685,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 2.1570390541630307,
+     "cost_plan_when_needed": 1.5326325015789888,
+     "upload_ratio": 4.038584169588037,
+     "stall_ratio": 2.120509408857631,
+     "violations": 0.0
+    }
+   },
+   "on_demand_P_runs": {
+    "T100k": {
+     "run_fraction": 0.6526315789473685,
+     "plan_needed_fraction": 0.9555555555555554,
+     "plan_changed_fraction": 0.0011223344556677889,
+     "cost_plan_every_view": 2.1570390541630307,
+     "cost_plan_when_needed": 2.077148653495712,
+     "upload_ratio": 3.242317098145984,
+     "stall_ratio": 4.186783247798264,
+     "violations": 0.0
+    }
+   },
+   "ahead": {
+    "ok": false
+   }
+  }
+ },
+ "motion_scoring": {
+  "coarse": {
+   "T100k": {
+    "median_turn_deg": 4.050159755393713,
+    "median_move_pct": 3.840151469856553
+   }
+  },
+  "slow": {
+   "T100k": {
+    "median_turn_deg": 0.50630946312293,
+    "median_move_pct": 0.4800189337320691
+   }
+  }
+ },
+ "chosen": {
+  "T100k": {
+   "coarse": {
+    "theta_deg": 20.0,
+    "d_fraction": 0.1,
+    "rule_met": false,
+    "run_fraction": 0.45495495495495497,
+    "cost_plan_every_view": 2.0481479971876215,
+    "cost_plan_when_needed": 1.825030661990606,
+    "upload_ratio": 1.8972042798396311,
+    "stall_ratio": 1.970840883162204
+   },
+   "slow": {
+    "theta_deg": 1.0,
+    "d_fraction": 0.005,
+    "rule_met": false,
+    "run_fraction": 0.7312238133950347,
+    "cost_plan_every_view": 2.2003319398175023,
+    "cost_plan_when_needed": 2.169194617438723,
+    "upload_ratio": 5.190751726479792,
+    "stall_ratio": 6.220536735591729
+   }
+  }
+ },
+ "tune_tables": {
+  "T100k": {
+   "coarse": [
+    {
+     "theta_deg": 0.0,
+     "d_fraction": 0.0,
+     "reference": true,
+     "run_fraction": 1.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 2.3483885104839346,
+     "cost_plan_when_needed": 2.3483885104839346,
+     "upload_ratio": 2.0229004192399587,
+     "stall_ratio": 2.0499127575330514,
+     "feasible": false
+    },
+    {
+     "theta_deg": 20.0,
+     "d_fraction": 0.1,
+     "reference": false,
+     "run_fraction": 0.45495495495495497,
+     "plan_needed_fraction": 0.8758758758758759,
+     "plan_changed_fraction": 0.14814814814814814,
+     "cost_plan_every_view": 2.0481479971876215,
+     "cost_plan_when_needed": 1.825030661990606,
+     "upload_ratio": 1.8972042798396311,
+     "stall_ratio": 1.970840883162204,
+     "feasible": false
+    }
+   ],
+   "slow": [
+    {
+     "theta_deg": 0.0,
+     "d_fraction": 0.0,
+     "reference": true,
+     "run_fraction": 1.0,
+     "plan_needed_fraction": 1.0,
+     "plan_changed_fraction": 0.0,
+     "cost_plan_every_view": 2.3483885104839346,
+     "cost_plan_when_needed": 2.3483885104839346,
+     "upload_ratio": 5.1954873507199,
+     "stall_ratio": 6.224197096348438,
+     "feasible": false
+    },
+    {
+     "theta_deg": 1.0,
+     "d_fraction": 0.005,
+     "reference": false,
+     "run_fraction": 0.7312238133950347,
+     "plan_needed_fraction": 0.9826777562378838,
+     "plan_changed_fraction": 0.021449565380526545,
+     "cost_plan_every_view": 2.2003319398175023,
+     "cost_plan_when_needed": 2.169194617438723,
+     "upload_ratio": 5.190751726479792,
+     "stall_ratio": 6.220536735591729,
+     "feasible": false
+    }
+   ]
+  }
+ },
+ "tune_motion": {
+  "T100k": {
+   "coarse": {
+    "median_turn_deg": 6.55862204937795,
+    "median_move_pct": 4.950913404597715
+   },
+   "slow": {
+    "median_turn_deg": 0.8189217096199386,
+    "median_move_pct": 0.6188641755747144
+   }
+  }
+ },
+ "gpu": {
+  "cpu_numpy_float32": {
+   "1": {
+    "per_call_us": 221.74999999791112,
+    "per_view_us": 221.74999999791112
+   },
+   "2": {
+    "per_call_us": 299.30000000000234,
+    "per_view_us": 149.65000000000117
+   },
+   "4": {
+    "per_call_us": 377.9000000001531,
+    "per_view_us": 94.47500000003828
+   },
+   "8": {
+    "per_call_us": 609.649999999462,
+    "per_view_us": 76.20624999993275
+   }
+  },
+  "gpu_cuda": {
+   "status": "measured",
+   "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+   "torch": "2.8.0+cu126",
+   "batches": {
+    "1": {
+     "per_call_us": 302.09999999897263,
+     "per_view_us": 302.09999999897263
+    },
+    "2": {
+     "per_call_us": 302.8000000000475,
+     "per_view_us": 151.40000000002374
+    },
+    "4": {
+     "per_call_us": 308.7499999985255,
+     "per_view_us": 77.18749999963137
+    },
+    "8": {
+     "per_call_us": 323.50000000036516,
+     "per_view_us": 40.437500000045645
+    }
+   }
+  },
+  "power_plan": "Turbo",
+  "indicative": false,
+  "note": "inference only; one hidden layer; one network call per run of the on-demand arm"
+ }
+}

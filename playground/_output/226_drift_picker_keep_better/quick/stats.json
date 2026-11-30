@@ -1,0 +1,31 @@
+{
+ "Q": {
+  "keep": {
+   "time_vs_growth_med": 1.1377851345993681,
+   "time_vs_growth_hi": 1.328267821905691,
+   "time_vs_engine_med": 0.6741820885152987,
+   "tree_vs_growth_med_pct": -6.877443422147866,
+   "tree_vs_growth_max_mesh_pct": -4.104968147569766,
+   "aa_ratio": 1.0293980641254707,
+   "aa_half_width": 0.011315402954983567
+  },
+  "nonet": {
+   "time_vs_growth_med": 1.0835864809221256,
+   "time_vs_growth_hi": 1.205640862800245,
+   "time_vs_engine_med": 0.6475284576979476,
+   "tree_vs_growth_med_pct": -6.830279128858529,
+   "tree_vs_growth_max_mesh_pct": -4.001044648122598,
+   "aa_ratio": 1.0293980641254707,
+   "aa_half_width": 0.011315402954983567
+  },
+  "net": {
+   "time_vs_growth_med": 1.0977942684438728,
+   "time_vs_growth_hi": 1.2535099457914674,
+   "time_vs_engine_med": 0.6522208539135195,
+   "tree_vs_growth_med_pct": -6.830279128858529,
+   "tree_vs_growth_max_mesh_pct": -4.001044648122598,
+   "aa_ratio": 1.0293980641254707,
+   "aa_half_width": 0.011315402954983567
+  }
+ }
+}

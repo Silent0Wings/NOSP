@@ -1,0 +1,4850 @@
+{
+  "fingerprint": "3f2a9c74c296a7c2",
+  "config_fingerprint": "d60e9705dd401456",
+  "stages": {
+    "source": {
+      "outputs": {
+        "splits_ok": true,
+        "pins_checked": true,
+        "tool_self_check": "01_source/self_check.log",
+        "parity_rows": 512,
+        "parity_growth_roots": 36,
+        "seconds_source": 0.9
+      },
+      "seconds": 0.9,
+      "metrics": {},
+      "code_sha256": "41186df3882a37f58cd482bd2543666c708afcd6029ca94e7c672b09be988b5f",
+      "resume_sha256": "f567ebce29974631be80857cb53507143d54b3c6bbd338f6e047db0aa728eb69",
+      "finished_utc": "2026-11-27T23:16:12+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x217/bin/nosp_x217_drift_picker.exe",
+          "sha256": "538ef859dc17b0060139c0ea92a40bae6dbe7bc7dfbbd82bd277c32de123d38a",
+          "stage": "source"
+        },
+        {
+          "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+          "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+          "stage": "source"
+        }
+      ]
+    },
+    "meshes": {
+      "outputs": {
+        "held": [
+          "Q1_T100k_1",
+          "Q1_T100k_3"
+        ],
+        "held_info": {
+          "Q1_T100k_1": {
+            "tree": "02_meshes/tree/Q1_T100k_1/tree.bin",
+            "groups": "02_meshes/prepare/batch1/Q1_T100k_1/groups.csv",
+            "groups_sha256": "7df79767bc7ee75f9b117db85d877cf6f77939e9b40fe5998f3581ae65deb336",
+            "tree_sha256": "e9573c3631e1002b72ec7fed5e5e569d70a38fea9e2a940d91c4138b8ac95296",
+            "triangles": 93216,
+            "members": [
+              "thin_718f759b61924936997ef0dc0ba0d7a2",
+              "architecture_31ef4e67a388429398846816a0556d7e",
+              "interior_8160094ef724462d80ad46660461f5d1",
+              "interior_c58a848ec15f4179a6258bac5a922ed1",
+              "lowpoly_9750bf6006a340988972e718f2c262f7",
+              "architecture_e5b1cdbc006f45928ed3b3d4b4043304",
+              "architecture_870f1367c3bd4f5fb2256513cd40402f"
+            ],
+            "obj_sha256": "ddad6041c78d4d0b284ebcb9689467afea8f6048b4946c7bc00f114e673e07ea",
+            "groups_count": 1477,
+            "largest_member_overlap": 0.2857142857142857,
+            "largest_member_overlap_with": "C3_T100k_1"
+          },
+          "Q1_T100k_3": {
+            "tree": "02_meshes/tree/Q1_T100k_3/tree.bin",
+            "groups": "02_meshes/prepare/batch1/Q1_T100k_3/groups.csv",
+            "groups_sha256": "b0c54cde1cb6107f174eb6235d4686b5f77c461e6594a32646accf9f3e765eca",
+            "tree_sha256": "5b3897807af848d84e805bdcc51912a6ee8929c74b9b6bd8867407a59bf65752",
+            "triangles": 81067,
+            "members": [
+              "clutter_8019ed6efcaf4425a7d8db0c3b2be78e"
+            ],
+            "obj_sha256": "b13323e2eb56032eab7b3a5effd0541a1d01ea1e9924e50dc9134cdf81bfbf8e",
+            "groups_count": 1287,
+            "largest_member_overlap": 0.0,
+            "largest_member_overlap_with": "C1_T100k_1"
+          }
+        },
+        "held_dropped": {
+          "Q1_T100k_2": [
+            "133754 triangles, outside 80000 to 130000"
+          ]
+        },
+        "held_seeds_used": [
+          20261941
+        ],
+        "seconds_meshes": 9.0
+      },
+      "seconds": 9.0,
+      "metrics": {},
+      "code_sha256": "41186df3882a37f58cd482bd2543666c708afcd6029ca94e7c672b09be988b5f",
+      "resume_sha256": "f567ebce29974631be80857cb53507143d54b3c6bbd338f6e047db0aa728eb69",
+      "finished_utc": "2026-11-27T23:16:21+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+          "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+          "stage": "meshes"
+        }
+      ]
+    },
+    "motion": {
+      "outputs": {
+        "motions": {
+          "C1_T100k_1": {
+            "train": {
+              "file": "03_motion/C1_T100k_1/train.bin",
+              "paths": 2,
+              "first_id": 140,
+              "frames": 64,
+              "groups": 1889
+            },
+            "validation": {
+              "file": "03_motion/C1_T100k_1/validation.bin",
+              "paths": 2,
+              "first_id": 142,
+              "frames": 64,
+              "groups": 1889
+            }
+          },
+          "C1_T100k_2": {
+            "train": {
+              "file": "03_motion/C1_T100k_2/train.bin",
+              "paths": 2,
+              "first_id": 140,
+              "frames": 64,
+              "groups": 1910
+            },
+            "validation": {
+              "file": "03_motion/C1_T100k_2/validation.bin",
+              "paths": 2,
+              "first_id": 142,
+              "frames": 64,
+              "groups": 1910
+            }
+          },
+          "Q1_T100k_1": {
+            "held": {
+              "file": "03_motion/Q1_T100k_1/held.bin",
+              "paths": 2,
+              "first_id": 144,
+              "frames": 64,
+              "groups": 1477
+            }
+          },
+          "Q1_T100k_3": {
+            "held": {
+              "file": "03_motion/Q1_T100k_3/held.bin",
+              "paths": 2,
+              "first_id": 144,
+              "frames": 64,
+              "groups": 1287
+            }
+          }
+        },
+        "motion_bytes": 31832136.0,
+        "seconds_motion": 0.1
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "41186df3882a37f58cd482bd2543666c708afcd6029ca94e7c672b09be988b5f",
+      "resume_sha256": "f567ebce29974631be80857cb53507143d54b3c6bbd338f6e047db0aa728eb69",
+      "finished_utc": "2026-11-27T23:16:21+00:00",
+      "binaries": []
+    },
+    "ceiling": {
+      "outputs": {
+        "r_star": 1.35,
+        "r_dump": [
+          1.2,
+          1.35,
+          1.5
+        ],
+        "tau_drift": 2.5,
+        "tau_table": [
+          {
+            "tau": 1.05,
+            "median_time_ratio": 8.708887896014641,
+            "median_sah_ratio": 0.869188598984737,
+            "min_sah_ratio": 0.8587008894163165,
+            "max_sah_ratio": 0.8796763085531574,
+            "status": "eligible",
+            "per_mesh_sah_ratio": {
+              "C1_T100k_1": 0.8587008894163165,
+              "C1_T100k_2": 0.8796763085531574
+            },
+            "per_mesh_time_ratio": {
+              "C1_T100k_1": 8.344118342936195,
+              "C1_T100k_2": 9.073657449093089
+            }
+          },
+          {
+            "tau": 1.1,
+            "median_time_ratio": 5.510911155335508,
+            "median_sah_ratio": 0.8734308614704565,
+            "min_sah_ratio": 0.8642648565456349,
+            "max_sah_ratio": 0.8825968663952781,
+            "status": "eligible",
+            "per_mesh_sah_ratio": {
+              "C1_T100k_1": 0.8642648565456349,
+              "C1_T100k_2": 0.8825968663952781
+            },
+            "per_mesh_time_ratio": {
+              "C1_T100k_1": 5.236743127492808,
+              "C1_T100k_2": 5.785079183178208
+            }
+          },
+          {
+            "tau": 1.2,
+            "median_time_ratio": 3.2274699907164637,
+            "median_sah_ratio": 0.8749389964164929,
+            "min_sah_ratio": 0.8638332220648154,
+            "max_sah_ratio": 0.8860447707681702,
+            "status": "eligible",
+            "per_mesh_sah_ratio": {
+              "C1_T100k_1": 0.8638332220648154,
+              "C1_T100k_2": 0.8860447707681702
+            },
+            "per_mesh_time_ratio": {
+              "C1_T100k_1": 3.022837209419812,
+              "C1_T100k_2": 3.4321027720131156
+            }
+          },
+          {
+            "tau": 1.35,
+            "median_time_ratio": 2.375869155934104,
+            "median_sah_ratio": 0.8911185607359156,
+            "min_sah_ratio": 0.8889825326924004,
+            "max_sah_ratio": 0.8932545887794308,
+            "status": "eligible",
+            "per_mesh_sah_ratio": {
+              "C1_T100k_1": 0.8889825326924004,
+              "C1_T100k_2": 0.8932545887794308
+            },
+            "per_mesh_time_ratio": {
+              "C1_T100k_1": 2.2161422351551407,
+              "C1_T100k_2": 2.5355960767130674
+            }
+          },
+          {
+            "tau": 1.5,
+            "median_time_ratio": 1.9400533209738444,
+            "median_sah_ratio": 0.8997664595735433,
+            "min_sah_ratio": 0.8932408637330336,
+            "max_sah_ratio": 0.9062920554140529,
+            "status": "eligible",
+            "per_mesh_sah_ratio": {
+              "C1_T100k_1": 0.8932408637330336,
+              "C1_T100k_2": 0.9062920554140529
+            },
+            "per_mesh_time_ratio": {
+              "C1_T100k_1": 1.9112444818286611,
+              "C1_T100k_2": 1.9688621601190277
+            }
+          },
+          {
+            "tau": 1.75,
+            "median_time_ratio": 1.4727318720316744,
+            "median_sah_ratio": 0.9226896166736949,
+            "min_sah_ratio": 0.9197298465728828,
+            "max_sah_ratio": 0.9256493867745068,
+            "status": "eligible",
+            "per_mesh_sah_ratio": {
+              "C1_T100k_1": 0.9197298465728828,
+              "C1_T100k_2": 0.9256493867745068
+            },
+            "per_mesh_time_ratio": {
+              "C1_T100k_1": 1.3904756131137768,
+              "C1_T100k_2": 1.5549881309495721
+            }
+          },
+          {
+            "tau": 2.0,
+            "median_time_ratio": 1.3568453497587716,
+            "median_sah_ratio": 0.9376514941878077,
+            "min_sah_ratio": 0.9326440502405144,
+            "max_sah_ratio": 0.9426589381351009,
+            "status": "eligible",
+            "per_mesh_sah_ratio": {
+              "C1_T100k_1": 0.9326440502405144,
+              "C1_T100k_2": 0.9426589381351009
+            },
+            "per_mesh_time_ratio": {
+              "C1_T100k_1": 1.344302738057048,
+              "C1_T100k_2": 1.3693879614604951
+            }
+          },
+          {
+            "tau": 2.5,
+            "median_time_ratio": 1.0289129434764277,
+            "median_sah_ratio": 1.0,
+            "min_sah_ratio": 1.0,
+            "max_sah_ratio": 1.0,
+            "status": "chosen",
+            "per_mesh_sah_ratio": {
+              "C1_T100k_1": 1.0,
+              "C1_T100k_2": 1.0
+            },
+            "per_mesh_time_ratio": {
+              "C1_T100k_1": 1.0136797604042211,
+              "C1_T100k_2": 1.0441461265486343
+            }
+          },
+          {
+            "tau": 3.0,
+            "median_time_ratio": 0.8230783516154226,
+            "median_sah_ratio": 1.0571648010373447,
+            "min_sah_ratio": 1.0541788873822233,
+            "max_sah_ratio": 1.0601507146924662,
+            "status": "rejected: tree",
+            "per_mesh_sah_ratio": {
+              "C1_T100k_1": 1.0601507146924662,
+              "C1_T100k_2": 1.0541788873822233
+            },
+            "per_mesh_time_ratio": {
+              "C1_T100k_1": 0.8619461515727894,
+              "C1_T100k_2": 0.7842105516580559
+            }
+          },
+          {
+            "tau": 4.0,
+            "median_time_ratio": 0.6333320349368445,
+            "median_sah_ratio": 1.138207655944532,
+            "min_sah_ratio": 1.115343907615179,
+            "max_sah_ratio": 1.161071404273885,
+            "status": "rejected: tree",
+            "per_mesh_sah_ratio": {
+              "C1_T100k_1": 1.115343907615179,
+              "C1_T100k_2": 1.161071404273885
+            },
+            "per_mesh_time_ratio": {
+              "C1_T100k_1": 0.6913276196105476,
+              "C1_T100k_2": 0.5753364502631414
+            }
+          },
+          {
+            "tau": 6.0,
+            "median_time_ratio": 0.5307644773412749,
+            "median_sah_ratio": 1.2550729762549946,
+            "min_sah_ratio": 1.1687698136856508,
+            "max_sah_ratio": 1.3413761388243384,
+            "status": "rejected: tree",
+            "per_mesh_sah_ratio": {
+              "C1_T100k_1": 1.1687698136856508,
+              "C1_T100k_2": 1.3413761388243384
+            },
+            "per_mesh_time_ratio": {
+              "C1_T100k_1": 0.5689532503639488,
+              "C1_T100k_2": 0.4925757043186009
+            }
+          }
+        ],
+        "ceiling_validation": {
+          "r_star": 1.35,
+          "avoided_median": 0.14194515816455316,
+          "tree_pct_median": -8.585644062854836,
+          "tau_drift_avoided_median": 0.0,
+          "tau_drift_tree_pct_median": 0.0,
+          "per_mesh": {
+            "C1_T100k_1": {
+              "oracle": {
+                "avoided": 0.24989393296563434,
+                "tree_pct": -8.059024474158727
+              },
+              "tau_drift": {
+                "avoided": 0.0,
+                "tree_pct": 0.0
+              },
+              "baseline": {
+                "avoided": -0.6024607551972847,
+                "tree_pct": -7.510552560811179
+              },
+              "growth_nodes": 18856.0
+            },
+            "C1_T100k_2": {
+              "oracle": {
+                "avoided": 0.033996383363471994,
+                "tree_pct": -9.112263651550945
+              },
+              "tau_drift": {
+                "avoided": 0.0,
+                "tree_pct": 0.0
+              },
+              "baseline": {
+                "avoided": -0.6574321880650995,
+                "tree_pct": -11.099640467190508
+              },
+              "growth_nodes": 13825.0
+            }
+          }
+        },
+        "ceiling": "04_ceiling/ceiling.json",
+        "power_ceiling": {
+          "before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          }
+        },
+        "seconds_ceiling": 26.4
+      },
+      "seconds": 26.4,
+      "metrics": {},
+      "code_sha256": "41186df3882a37f58cd482bd2543666c708afcd6029ca94e7c672b09be988b5f",
+      "resume_sha256": "f567ebce29974631be80857cb53507143d54b3c6bbd338f6e047db0aa728eb69",
+      "finished_utc": "2026-11-27T23:16:48+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x217/bin/nosp_x217_drift_picker.exe",
+          "sha256": "538ef859dc17b0060139c0ea92a40bae6dbe7bc7dfbbd82bd277c32de123d38a",
+          "stage": "ceiling"
+        }
+      ]
+    },
+    "dump": {
+      "outputs": {
+        "dumped": {
+          "C1_T100k_1": {
+            "train": {
+              "rows": "05_dump/round1/C1_T100k_1/train_rows.bin",
+              "meta": "05_dump/round1/C1_T100k_1/train_rows.txt"
+            },
+            "validation": {
+              "rows": "05_dump/round1/C1_T100k_1/validation_rows.bin",
+              "meta": "05_dump/round1/C1_T100k_1/validation_rows.txt"
+            }
+          },
+          "C1_T100k_2": {
+            "train": {
+              "rows": "05_dump/round1/C1_T100k_2/train_rows.bin",
+              "meta": "05_dump/round1/C1_T100k_2/train_rows.txt"
+            },
+            "validation": {
+              "rows": "05_dump/round1/C1_T100k_2/validation_rows.bin",
+              "meta": "05_dump/round1/C1_T100k_2/validation_rows.txt"
+            }
+          }
+        },
+        "folds": [
+          [
+            "C1_T100k_1"
+          ],
+          [
+            "C1_T100k_2"
+          ]
+        ],
+        "dump_arms": [
+          "growth=growth:2.5",
+          "oracle_0=oracle:1.2",
+          "oracle_1=oracle:1.35",
+          "oracle_2=oracle:1.5"
+        ],
+        "seconds_dump": 5.5
+      },
+      "seconds": 5.5,
+      "metrics": {},
+      "code_sha256": "41186df3882a37f58cd482bd2543666c708afcd6029ca94e7c672b09be988b5f",
+      "resume_sha256": "f567ebce29974631be80857cb53507143d54b3c6bbd338f6e047db0aa728eb69",
+      "finished_utc": "2026-11-27T23:16:53+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x217/bin/nosp_x217_drift_picker.exe",
+          "sha256": "538ef859dc17b0060139c0ea92a40bae6dbe7bc7dfbbd82bd277c32de123d38a",
+          "stage": "dump"
+        }
+      ]
+    },
+    "train_trees": {
+      "outputs": {
+        "models_trees": {
+          "rf": {
+            "rf_choice_t2_d3": {
+              "family": "rf",
+              "target": "choice",
+              "size": {
+                "trees": 2,
+                "depth": 3
+              },
+              "order": 0,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.0014161326736243408,
+                0.04497291502119341,
+                0.047151596870851464,
+                0.1253010752688172,
+                0.33506600903747896,
+                0.5,
+                0.5289435600578871
+              ],
+              "parity_max": 3.624679445479728e-08,
+              "nodes": {
+                "fold0": 18,
+                "fold1": 28,
+                "seed1337": 26
+              },
+              "folds": {
+                "0": "06_train_trees/round1/rf/rf_choice_t2_d3/fold0.bin",
+                "1": "06_train_trees/round1/rf/rf_choice_t2_d3/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/rf/rf_choice_t2_d3/seed1337.bin"
+              }
+            },
+            "rf_choice_t2_d4": {
+              "family": "rf",
+              "target": "choice",
+              "size": {
+                "trees": 2,
+                "depth": 4
+              },
+              "order": 1,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.0005675781784541572,
+                0.022337056740389973,
+                0.07550738022921445,
+                0.09605672105672106,
+                0.49287735937470717,
+                0.5,
+                0.7321428571428572
+              ],
+              "parity_max": 4.537747255728419e-08,
+              "nodes": {
+                "fold0": 30,
+                "fold1": 50,
+                "seed1337": 50
+              },
+              "folds": {
+                "0": "06_train_trees/round1/rf/rf_choice_t2_d4/fold0.bin",
+                "1": "06_train_trees/round1/rf/rf_choice_t2_d4/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/rf/rf_choice_t2_d4/seed1337.bin"
+              }
+            },
+            "rf_choice_t2_d6": {
+              "family": "rf",
+              "target": "choice",
+              "size": {
+                "trees": 2,
+                "depth": 6
+              },
+              "order": 2,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.0,
+                0.00402067777139575,
+                0.025599304790784823,
+                0.1,
+                0.5,
+                0.532967032967033,
+                1.0
+              ],
+              "parity_max": 3.9736429924275285e-08,
+              "nodes": {
+                "fold0": 64,
+                "fold1": 142,
+                "seed1337": 166
+              },
+              "folds": {
+                "0": "06_train_trees/round1/rf/rf_choice_t2_d6/fold0.bin",
+                "1": "06_train_trees/round1/rf/rf_choice_t2_d6/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/rf/rf_choice_t2_d6/seed1337.bin"
+              }
+            },
+            "rf_choice_t4_d3": {
+              "family": "rf",
+              "target": "choice",
+              "size": {
+                "trees": 4,
+                "depth": 3
+              },
+              "order": 3,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.001676030137938281,
+                0.03442821226960164,
+                0.051773985725701445,
+                0.1026742266800976,
+                0.340351951798581,
+                0.5,
+                0.5967689855410381
+              ],
+              "parity_max": 3.950140470276864e-08,
+              "nodes": {
+                "fold0": 40,
+                "fold1": 58,
+                "seed1337": 54
+              },
+              "folds": {
+                "0": "06_train_trees/round1/rf/rf_choice_t4_d3/fold0.bin",
+                "1": "06_train_trees/round1/rf/rf_choice_t4_d3/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/rf/rf_choice_t4_d3/seed1337.bin"
+              }
+            },
+            "rf_choice_t4_d4": {
+              "family": "rf",
+              "target": "choice",
+              "size": {
+                "trees": 4,
+                "depth": 4
+              },
+              "order": 4,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.0006311745958929047,
+                0.0206135718373363,
+                0.05394267737286221,
+                0.12578206595151814,
+                0.3666997200330508,
+                0.5,
+                0.6402162977867204
+              ],
+              "parity_max": 5.4555052586557906e-08,
+              "nodes": {
+                "fold0": 68,
+                "fold1": 106,
+                "seed1337": 100
+              },
+              "folds": {
+                "0": "06_train_trees/round1/rf/rf_choice_t4_d4/fold0.bin",
+                "1": "06_train_trees/round1/rf/rf_choice_t4_d4/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/rf/rf_choice_t4_d4/seed1337.bin"
+              }
+            },
+            "rf_choice_t4_d6": {
+              "family": "rf",
+              "target": "choice",
+              "size": {
+                "trees": 4,
+                "depth": 6
+              },
+              "order": 5,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                6.572641963000539e-05,
+                0.009806921029442053,
+                0.047389749666888026,
+                0.26131160930312075,
+                0.5,
+                0.5170816026079184,
+                0.75
+              ],
+              "parity_max": 4.773269024482829e-08,
+              "nodes": {
+                "fold0": 150,
+                "fold1": 282,
+                "seed1337": 310
+              },
+              "folds": {
+                "0": "06_train_trees/round1/rf/rf_choice_t4_d6/fold0.bin",
+                "1": "06_train_trees/round1/rf/rf_choice_t4_d6/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/rf/rf_choice_t4_d6/seed1337.bin"
+              }
+            },
+            "rf_choice_t8_d3": {
+              "family": "rf",
+              "target": "choice",
+              "size": {
+                "trees": 8,
+                "depth": 3
+              },
+              "order": 6,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.0010877248148745433,
+                0.03053982350889527,
+                0.054829572310100626,
+                0.10065447335962692,
+                0.3173386359393158,
+                0.5,
+                0.5264206973018163
+              ],
+              "parity_max": 6.0481315178329e-08,
+              "nodes": {
+                "fold0": 86,
+                "fold1": 118,
+                "seed1337": 106
+              },
+              "folds": {
+                "0": "06_train_trees/round1/rf/rf_choice_t8_d3/fold0.bin",
+                "1": "06_train_trees/round1/rf/rf_choice_t8_d3/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/rf/rf_choice_t8_d3/seed1337.bin"
+              }
+            },
+            "rf_choice_t8_d4": {
+              "family": "rf",
+              "target": "choice",
+              "size": {
+                "trees": 8,
+                "depth": 4
+              },
+              "order": 7,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.0004549434260140334,
+                0.01795251821899882,
+                0.05886610219920434,
+                0.12722436665976336,
+                0.32768415611217694,
+                0.5,
+                0.5989016055640827
+              ],
+              "parity_max": 7.348436137366576e-08,
+              "nodes": {
+                "fold0": 146,
+                "fold1": 208,
+                "seed1337": 196
+              },
+              "folds": {
+                "0": "06_train_trees/round1/rf/rf_choice_t8_d4/fold0.bin",
+                "1": "06_train_trees/round1/rf/rf_choice_t8_d4/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/rf/rf_choice_t8_d4/seed1337.bin"
+              }
+            },
+            "rf_choice_t8_d6": {
+              "family": "rf",
+              "target": "choice",
+              "size": {
+                "trees": 8,
+                "depth": 6
+              },
+              "order": 8,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                3.286320981500269e-05,
+                0.008221414025004104,
+                0.05316678149622522,
+                0.21320817098819525,
+                0.4825581395348837,
+                0.5,
+                0.75
+              ],
+              "parity_max": 6.55161680462868e-08,
+              "nodes": {
+                "fold0": 314,
+                "fold1": 536,
+                "seed1337": 612
+              },
+              "folds": {
+                "0": "06_train_trees/round1/rf/rf_choice_t8_d6/fold0.bin",
+                "1": "06_train_trees/round1/rf/rf_choice_t8_d6/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/rf/rf_choice_t8_d6/seed1337.bin"
+              }
+            },
+            "rf_ratio_t2_d3": {
+              "family": "rf",
+              "target": "ratio",
+              "size": {
+                "trees": 2,
+                "depth": 3
+              },
+              "order": 0,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.001712496198755371,
+                0.006158520692815735,
+                0.04186899457417779,
+                0.15096386781526588,
+                0.20602277494381388,
+                0.24250908685750414,
+                0.30010459245033816
+              ],
+              "parity_max": 1.2445800862126433e-08,
+              "nodes": {
+                "fold0": 30,
+                "fold1": 30,
+                "seed1337": 30
+              },
+              "folds": {
+                "0": "06_train_trees/round1/rf/rf_ratio_t2_d3/fold0.bin",
+                "1": "06_train_trees/round1/rf/rf_ratio_t2_d3/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/rf/rf_ratio_t2_d3/seed1337.bin"
+              }
+            },
+            "rf_ratio_t2_d4": {
+              "family": "rf",
+              "target": "ratio",
+              "size": {
+                "trees": 2,
+                "depth": 4
+              },
+              "order": 1,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.0008055888422518448,
+                0.013074075273000444,
+                0.03899441649087903,
+                0.16246931933662534,
+                0.17282920533100526,
+                0.24466200945106603,
+                0.30010459245033816,
+                0.3092439348208612
+              ],
+              "parity_max": 1.7355651249495452e-08,
+              "nodes": {
+                "fold0": 62,
+                "fold1": 62,
+                "seed1337": 62
+              },
+              "folds": {
+                "0": "06_train_trees/round1/rf/rf_ratio_t2_d4/fold0.bin",
+                "1": "06_train_trees/round1/rf/rf_ratio_t2_d4/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/rf/rf_ratio_t2_d4/seed1337.bin"
+              }
+            },
+            "rf_ratio_t2_d6": {
+              "family": "rf",
+              "target": "ratio",
+              "size": {
+                "trees": 2,
+                "depth": 6
+              },
+              "order": 2,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.00020859561457401882,
+                0.002376434355907159,
+                0.04501610409851549,
+                0.1287703932076429,
+                0.21905694077800553,
+                0.30010459245033816,
+                0.3148051135491844,
+                0.31688519699395423
+              ],
+              "parity_max": 3.130796055739182e-08,
+              "nodes": {
+                "fold0": 250,
+                "fold1": 238,
+                "seed1337": 254
+              },
+              "folds": {
+                "0": "06_train_trees/round1/rf/rf_ratio_t2_d6/fold0.bin",
+                "1": "06_train_trees/round1/rf/rf_ratio_t2_d6/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/rf/rf_ratio_t2_d6/seed1337.bin"
+              }
+            },
+            "rf_ratio_t4_d3": {
+              "family": "rf",
+              "target": "ratio",
+              "size": {
+                "trees": 4,
+                "depth": 3
+              },
+              "order": 3,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.0016048206029540097,
+                0.005675772230385672,
+                0.009951407230935893,
+                0.04072738947798088,
+                0.11725674229850347,
+                0.15891836733440326,
+                0.24988186209627083,
+                0.30010459245033816
+              ],
+              "parity_max": 1.528687187946076e-08,
+              "nodes": {
+                "fold0": 60,
+                "fold1": 60,
+                "seed1337": 60
+              },
+              "folds": {
+                "0": "06_train_trees/round1/rf/rf_ratio_t4_d3/fold0.bin",
+                "1": "06_train_trees/round1/rf/rf_ratio_t4_d3/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/rf/rf_ratio_t4_d3/seed1337.bin"
+              }
+            },
+            "rf_ratio_t4_d4": {
+              "family": "rf",
+              "target": "ratio",
+              "size": {
+                "trees": 4,
+                "depth": 4
+              },
+              "order": 4,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.0007401053066851885,
+                0.0034327502463161273,
+                0.017701752758518808,
+                0.03823405079362444,
+                0.11975940392127307,
+                0.17614503513543966,
+                0.23563208030554061,
+                0.30010459245033816
+              ],
+              "parity_max": 2.5528798131002617e-08,
+              "nodes": {
+                "fold0": 124,
+                "fold1": 124,
+                "seed1337": 124
+              },
+              "folds": {
+                "0": "06_train_trees/round1/rf/rf_ratio_t4_d4/fold0.bin",
+                "1": "06_train_trees/round1/rf/rf_ratio_t4_d4/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/rf/rf_ratio_t4_d4/seed1337.bin"
+              }
+            },
+            "rf_ratio_t4_d6": {
+              "family": "rf",
+              "target": "ratio",
+              "size": {
+                "trees": 4,
+                "depth": 6
+              },
+              "order": 5,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.00022219761096187746,
+                0.007251639827405466,
+                0.049384035565741745,
+                0.14042994408037576,
+                0.19383098516949304,
+                0.26021858337768394,
+                0.30010459245033816,
+                0.31770471026421426
+              ],
+              "parity_max": 5.8170461669782014e-08,
+              "nodes": {
+                "fold0": 498,
+                "fold1": 492,
+                "seed1337": 508
+              },
+              "folds": {
+                "0": "06_train_trees/round1/rf/rf_ratio_t4_d6/fold0.bin",
+                "1": "06_train_trees/round1/rf/rf_ratio_t4_d6/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/rf/rf_ratio_t4_d6/seed1337.bin"
+              }
+            },
+            "rf_ratio_t8_d3": {
+              "family": "rf",
+              "target": "ratio",
+              "size": {
+                "trees": 8,
+                "depth": 3
+              },
+              "order": 6,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.0016597474135685874,
+                0.0054129056230488495,
+                0.012108906541000464,
+                0.03851995688621028,
+                0.13163572878657293,
+                0.1686956382026292,
+                0.2364583942011514,
+                0.2471343177214942,
+                0.30010459245033816
+              ],
+              "parity_max": 2.446075450523999e-08,
+              "nodes": {
+                "fold0": 120,
+                "fold1": 120,
+                "seed1337": 120
+              },
+              "folds": {
+                "0": "06_train_trees/round1/rf/rf_ratio_t8_d3/fold0.bin",
+                "1": "06_train_trees/round1/rf/rf_ratio_t8_d3/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/rf/rf_ratio_t8_d3/seed1337.bin"
+              }
+            },
+            "rf_ratio_t8_d4": {
+              "family": "rf",
+              "target": "ratio",
+              "size": {
+                "trees": 8,
+                "depth": 4
+              },
+              "order": 7,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.0005719578396044584,
+                0.0019182803094199277,
+                0.01927323611471141,
+                0.03984826373824504,
+                0.12112410613759675,
+                0.17498285246433934,
+                0.2377810910004195,
+                0.24970257628982512,
+                0.30010459245033816
+              ],
+              "parity_max": 3.803948089853293e-08,
+              "nodes": {
+                "fold0": 248,
+                "fold1": 248,
+                "seed1337": 248
+              },
+              "folds": {
+                "0": "06_train_trees/round1/rf/rf_ratio_t8_d4/fold0.bin",
+                "1": "06_train_trees/round1/rf/rf_ratio_t8_d4/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/rf/rf_ratio_t8_d4/seed1337.bin"
+              }
+            },
+            "rf_ratio_t8_d6": {
+              "family": "rf",
+              "target": "ratio",
+              "size": {
+                "trees": 8,
+                "depth": 6
+              },
+              "order": 8,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.00014372187692078593,
+                0.006238829038415836,
+                0.05340235441161821,
+                0.13567785057683746,
+                0.18781083706243107,
+                0.2500063855631682,
+                0.28508461402540736,
+                0.30010459245033816
+              ],
+              "parity_max": 4.948065035481619e-08,
+              "nodes": {
+                "fold0": 998,
+                "fold1": 984,
+                "seed1337": 1016
+              },
+              "folds": {
+                "0": "06_train_trees/round1/rf/rf_ratio_t8_d6/fold0.bin",
+                "1": "06_train_trees/round1/rf/rf_ratio_t8_d6/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/rf/rf_ratio_t8_d6/seed1337.bin"
+              }
+            }
+          },
+          "gbt": {
+            "gbt_choice_t8_l4_r10": {
+              "family": "gbt",
+              "target": "choice",
+              "size": {
+                "trees": 8,
+                "leaves": 4,
+                "rate": 0.1
+              },
+              "order": 0,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.010005466129130244,
+                0.016637101379035266,
+                0.031237516424602884,
+                0.05651420307036335,
+                0.08259451296255223,
+                0.16596511631975616,
+                0.5
+              ],
+              "parity_max": 3.3245884933919e-08,
+              "nodes": {
+                "fold0": 56,
+                "fold1": 56,
+                "seed1337": 56
+              },
+              "folds": {
+                "0": "06_train_trees/round1/gbt/gbt_choice_t8_l4_r10/fold0.bin",
+                "1": "06_train_trees/round1/gbt/gbt_choice_t8_l4_r10/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/gbt/gbt_choice_t8_l4_r10/seed1337.bin"
+              }
+            },
+            "gbt_choice_t8_l4_r30": {
+              "family": "gbt",
+              "target": "choice",
+              "size": {
+                "trees": 8,
+                "leaves": 4,
+                "rate": 0.3
+              },
+              "order": 1,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.0033483645612519424,
+                0.015613086932771972,
+                0.0398484902011048,
+                0.08497410127559517,
+                0.1838528173923639,
+                0.28224040828587643,
+                0.5
+              ],
+              "parity_max": 6.92366676768863e-08,
+              "nodes": {
+                "fold0": 56,
+                "fold1": 56,
+                "seed1337": 56
+              },
+              "folds": {
+                "0": "06_train_trees/round1/gbt/gbt_choice_t8_l4_r30/fold0.bin",
+                "1": "06_train_trees/round1/gbt/gbt_choice_t8_l4_r30/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/gbt/gbt_choice_t8_l4_r30/seed1337.bin"
+              }
+            },
+            "gbt_choice_t8_l8_r10": {
+              "family": "gbt",
+              "target": "choice",
+              "size": {
+                "trees": 8,
+                "leaves": 8,
+                "rate": 0.1
+              },
+              "order": 2,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.009583653339434095,
+                0.01314020871552283,
+                0.025151472891822124,
+                0.05372743413879321,
+                0.14055024346223285,
+                0.23828443779810587,
+                0.5
+              ],
+              "parity_max": 4.1268513550907215e-08,
+              "nodes": {
+                "fold0": 120,
+                "fold1": 120,
+                "seed1337": 120
+              },
+              "folds": {
+                "0": "06_train_trees/round1/gbt/gbt_choice_t8_l8_r10/fold0.bin",
+                "1": "06_train_trees/round1/gbt/gbt_choice_t8_l8_r10/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/gbt/gbt_choice_t8_l8_r10/seed1337.bin"
+              }
+            },
+            "gbt_choice_t8_l8_r30": {
+              "family": "gbt",
+              "target": "choice",
+              "size": {
+                "trees": 8,
+                "leaves": 8,
+                "rate": 0.3
+              },
+              "order": 3,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.0023245210341163655,
+                0.0025585042022377505,
+                0.007664927416839126,
+                0.026712208974057818,
+                0.13709235534837924,
+                0.2977332587378547,
+                0.4375264293369631,
+                0.5
+              ],
+              "parity_max": 1.0105163705809161e-07,
+              "nodes": {
+                "fold0": 120,
+                "fold1": 120,
+                "seed1337": 120
+              },
+              "folds": {
+                "0": "06_train_trees/round1/gbt/gbt_choice_t8_l8_r30/fold0.bin",
+                "1": "06_train_trees/round1/gbt/gbt_choice_t8_l8_r30/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/gbt/gbt_choice_t8_l8_r30/seed1337.bin"
+              }
+            },
+            "gbt_choice_t16_l4_r10": {
+              "family": "gbt",
+              "target": "choice",
+              "size": {
+                "trees": 16,
+                "leaves": 4,
+                "rate": 0.1
+              },
+              "order": 4,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.005479423054868895,
+                0.007080831553310141,
+                0.01906814262301907,
+                0.044641620565698474,
+                0.07509181251351922,
+                0.14344080634941903,
+                0.24159690482191462,
+                0.5
+              ],
+              "parity_max": 5.5617689564968487e-08,
+              "nodes": {
+                "fold0": 112,
+                "fold1": 112,
+                "seed1337": 112
+              },
+              "folds": {
+                "0": "06_train_trees/round1/gbt/gbt_choice_t16_l4_r10/fold0.bin",
+                "1": "06_train_trees/round1/gbt/gbt_choice_t16_l4_r10/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/gbt/gbt_choice_t16_l4_r10/seed1337.bin"
+              }
+            },
+            "gbt_choice_t16_l4_r30": {
+              "family": "gbt",
+              "target": "choice",
+              "size": {
+                "trees": 16,
+                "leaves": 4,
+                "rate": 0.3
+              },
+              "order": 5,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.00031494274209059776,
+                0.0034456523897702404,
+                0.016135775194840506,
+                0.05921960917264876,
+                0.19754451950426688,
+                0.3425968845906741,
+                0.47241474093002717,
+                0.5
+              ],
+              "parity_max": 1.3520492370133752e-07,
+              "nodes": {
+                "fold0": 112,
+                "fold1": 112,
+                "seed1337": 112
+              },
+              "folds": {
+                "0": "06_train_trees/round1/gbt/gbt_choice_t16_l4_r30/fold0.bin",
+                "1": "06_train_trees/round1/gbt/gbt_choice_t16_l4_r30/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/gbt/gbt_choice_t16_l4_r30/seed1337.bin"
+              }
+            },
+            "gbt_choice_t16_l8_r10": {
+              "family": "gbt",
+              "target": "choice",
+              "size": {
+                "trees": 16,
+                "leaves": 8,
+                "rate": 0.1
+              },
+              "order": 6,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.005012557159831448,
+                0.00707631264462631,
+                0.013557160401180122,
+                0.036962627516563366,
+                0.09091115940209843,
+                0.22638916106949522,
+                0.32726506039826725,
+                0.5
+              ],
+              "parity_max": 1.0172119879747754e-07,
+              "nodes": {
+                "fold0": 240,
+                "fold1": 240,
+                "seed1337": 240
+              },
+              "folds": {
+                "0": "06_train_trees/round1/gbt/gbt_choice_t16_l8_r10/fold0.bin",
+                "1": "06_train_trees/round1/gbt/gbt_choice_t16_l8_r10/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/gbt/gbt_choice_t16_l8_r10/seed1337.bin"
+              }
+            },
+            "gbt_choice_t16_l8_r30": {
+              "family": "gbt",
+              "target": "choice",
+              "size": {
+                "trees": 16,
+                "leaves": 8,
+                "rate": 0.3
+              },
+              "order": 7,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.00045265123198534867,
+                0.0006775100192341294,
+                0.001043254107260853,
+                0.00825953988126638,
+                0.04044861348207768,
+                0.18891317955296366,
+                0.3517918601716086,
+                0.4822546239180082,
+                0.5
+              ],
+              "parity_max": 1.6785944156882948e-07,
+              "nodes": {
+                "fold0": 240,
+                "fold1": 240,
+                "seed1337": 240
+              },
+              "folds": {
+                "0": "06_train_trees/round1/gbt/gbt_choice_t16_l8_r30/fold0.bin",
+                "1": "06_train_trees/round1/gbt/gbt_choice_t16_l8_r30/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/gbt/gbt_choice_t16_l8_r30/seed1337.bin"
+              }
+            },
+            "gbt_choice_t32_l4_r10": {
+              "family": "gbt",
+              "target": "choice",
+              "size": {
+                "trees": 32,
+                "leaves": 4,
+                "rate": 0.1
+              },
+              "order": 8,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.0018470720590997268,
+                0.0031885193895482833,
+                0.006256881878463067,
+                0.01858250386454347,
+                0.061016832716849,
+                0.10250038344907647,
+                0.20570838389840412,
+                0.31504701429619264,
+                0.5
+              ],
+              "parity_max": 1.6363708144062628e-07,
+              "nodes": {
+                "fold0": 224,
+                "fold1": 224,
+                "seed1337": 224
+              },
+              "folds": {
+                "0": "06_train_trees/round1/gbt/gbt_choice_t32_l4_r10/fold0.bin",
+                "1": "06_train_trees/round1/gbt/gbt_choice_t32_l4_r10/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/gbt/gbt_choice_t32_l4_r10/seed1337.bin"
+              }
+            },
+            "gbt_choice_t32_l4_r30": {
+              "family": "gbt",
+              "target": "choice",
+              "size": {
+                "trees": 32,
+                "leaves": 4,
+                "rate": 0.3
+              },
+              "order": 9,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                -8.35125670143183e-05,
+                0.0010206920597589614,
+                0.004151401707438605,
+                0.01415381058852882,
+                0.06792399154558959,
+                0.21416520711267395,
+                0.4380931922116613,
+                0.5,
+                0.5539846730087616
+              ],
+              "parity_max": 2.5273099812928024e-07,
+              "nodes": {
+                "fold0": 224,
+                "fold1": 224,
+                "seed1337": 224
+              },
+              "folds": {
+                "0": "06_train_trees/round1/gbt/gbt_choice_t32_l4_r30/fold0.bin",
+                "1": "06_train_trees/round1/gbt/gbt_choice_t32_l4_r30/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/gbt/gbt_choice_t32_l4_r30/seed1337.bin"
+              }
+            },
+            "gbt_choice_t32_l8_r10": {
+              "family": "gbt",
+              "target": "choice",
+              "size": {
+                "trees": 32,
+                "leaves": 8,
+                "rate": 0.1
+              },
+              "order": 10,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.0007802742747049842,
+                0.0010380948015787982,
+                0.0034726947737332226,
+                0.013821546413406776,
+                0.051899088718080584,
+                0.14408859172668456,
+                0.31550316375156945,
+                0.4234854955174363,
+                0.5
+              ],
+              "parity_max": 1.8143144309146209e-07,
+              "nodes": {
+                "fold0": 480,
+                "fold1": 480,
+                "seed1337": 480
+              },
+              "folds": {
+                "0": "06_train_trees/round1/gbt/gbt_choice_t32_l8_r10/fold0.bin",
+                "1": "06_train_trees/round1/gbt/gbt_choice_t32_l8_r10/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/gbt/gbt_choice_t32_l8_r10/seed1337.bin"
+              }
+            },
+            "gbt_choice_t32_l8_r30": {
+              "family": "gbt",
+              "target": "choice",
+              "size": {
+                "trees": 32,
+                "leaves": 8,
+                "rate": 0.3
+              },
+              "order": 11,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                -0.00022289842516314988,
+                0.0003458577939185085,
+                0.0009182951698421297,
+                0.006303671870433838,
+                0.042731136949686964,
+                0.19523324544535456,
+                0.37294739538159327,
+                0.5,
+                0.5051250448823367
+              ],
+              "parity_max": 2.907814418140475e-07,
+              "nodes": {
+                "fold0": 480,
+                "fold1": 480,
+                "seed1337": 480
+              },
+              "folds": {
+                "0": "06_train_trees/round1/gbt/gbt_choice_t32_l8_r30/fold0.bin",
+                "1": "06_train_trees/round1/gbt/gbt_choice_t32_l8_r30/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/gbt/gbt_choice_t32_l8_r30/seed1337.bin"
+              }
+            },
+            "gbt_ratio_t8_l4_r10": {
+              "family": "gbt",
+              "target": "ratio",
+              "size": {
+                "trees": 8,
+                "leaves": 4,
+                "rate": 0.1
+              },
+              "order": 0,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.019921157250632305,
+                0.021628067881794753,
+                0.030640362355966524,
+                0.07998575615351,
+                0.1124727660155925,
+                0.13266288825484462,
+                0.14180895914536623,
+                0.30010459245033816
+              ],
+              "parity_max": 1.6103005984202667e-08,
+              "nodes": {
+                "fold0": 56,
+                "fold1": 56,
+                "seed1337": 56
+              },
+              "folds": {
+                "0": "06_train_trees/round1/gbt/gbt_ratio_t8_l4_r10/fold0.bin",
+                "1": "06_train_trees/round1/gbt/gbt_ratio_t8_l4_r10/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/gbt/gbt_ratio_t8_l4_r10/seed1337.bin"
+              }
+            },
+            "gbt_ratio_t8_l4_r30": {
+              "family": "gbt",
+              "target": "ratio",
+              "size": {
+                "trees": 8,
+                "leaves": 4,
+                "rate": 0.3
+              },
+              "order": 1,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.005008972337249279,
+                0.01138809014666635,
+                0.018477648109063653,
+                0.03476005489664445,
+                0.11556526448827092,
+                0.15751803228213723,
+                0.1986356931172145,
+                0.22924991943443035,
+                0.30010459245033816
+              ],
+              "parity_max": 3.4538923943117084e-08,
+              "nodes": {
+                "fold0": 56,
+                "fold1": 56,
+                "seed1337": 56
+              },
+              "folds": {
+                "0": "06_train_trees/round1/gbt/gbt_ratio_t8_l4_r30/fold0.bin",
+                "1": "06_train_trees/round1/gbt/gbt_ratio_t8_l4_r30/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/gbt/gbt_ratio_t8_l4_r30/seed1337.bin"
+              }
+            },
+            "gbt_ratio_t8_l8_r10": {
+              "family": "gbt",
+              "target": "ratio",
+              "size": {
+                "trees": 8,
+                "leaves": 8,
+                "rate": 0.1
+              },
+              "order": 2,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.017158393724780938,
+                0.02010585096721508,
+                0.03327263009346647,
+                0.07483242935282355,
+                0.10722893259255091,
+                0.1411960859446732,
+                0.16244433065976327,
+                0.30010459245033816
+              ],
+              "parity_max": 1.7679160219108425e-08,
+              "nodes": {
+                "fold0": 120,
+                "fold1": 120,
+                "seed1337": 120
+              },
+              "folds": {
+                "0": "06_train_trees/round1/gbt/gbt_ratio_t8_l8_r10/fold0.bin",
+                "1": "06_train_trees/round1/gbt/gbt_ratio_t8_l8_r10/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/gbt/gbt_ratio_t8_l8_r10/seed1337.bin"
+              }
+            },
+            "gbt_ratio_t8_l8_r30": {
+              "family": "gbt",
+              "target": "ratio",
+              "size": {
+                "trees": 8,
+                "leaves": 8,
+                "rate": 0.3
+              },
+              "order": 3,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.003973330537055517,
+                0.015920834480748228,
+                0.041571578428325505,
+                0.1071027515670343,
+                0.16049577325789213,
+                0.21396355810348727,
+                0.26162056306683656,
+                0.30010459245033816
+              ],
+              "parity_max": 4.216609988949571e-08,
+              "nodes": {
+                "fold0": 120,
+                "fold1": 120,
+                "seed1337": 120
+              },
+              "folds": {
+                "0": "06_train_trees/round1/gbt/gbt_ratio_t8_l8_r30/fold0.bin",
+                "1": "06_train_trees/round1/gbt/gbt_ratio_t8_l8_r30/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/gbt/gbt_ratio_t8_l8_r30/seed1337.bin"
+              }
+            },
+            "gbt_ratio_t16_l4_r10": {
+              "family": "gbt",
+              "target": "ratio",
+              "size": {
+                "trees": 16,
+                "leaves": 4,
+                "rate": 0.1
+              },
+              "order": 4,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.012713829054758484,
+                0.0153766236271639,
+                0.021805051772231004,
+                0.032725572008463606,
+                0.0960855049688758,
+                0.12607115249063128,
+                0.1628894076267481,
+                0.18497425652661093,
+                0.30010459245033816
+              ],
+              "parity_max": 2.8279695279964656e-08,
+              "nodes": {
+                "fold0": 112,
+                "fold1": 112,
+                "seed1337": 112
+              },
+              "folds": {
+                "0": "06_train_trees/round1/gbt/gbt_ratio_t16_l4_r10/fold0.bin",
+                "1": "06_train_trees/round1/gbt/gbt_ratio_t16_l4_r10/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/gbt/gbt_ratio_t16_l4_r10/seed1337.bin"
+              }
+            },
+            "gbt_ratio_t16_l4_r30": {
+              "family": "gbt",
+              "target": "ratio",
+              "size": {
+                "trees": 16,
+                "leaves": 4,
+                "rate": 0.3
+              },
+              "order": 5,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.0014008801761896924,
+                0.007780034535180866,
+                0.0131015320929112,
+                0.04649116952143116,
+                0.12295491267645485,
+                0.17442229230504935,
+                0.22696851647870167,
+                0.26458919318779756,
+                0.30010459245033816
+              ],
+              "parity_max": 5.312876572016734e-08,
+              "nodes": {
+                "fold0": 112,
+                "fold1": 112,
+                "seed1337": 112
+              },
+              "folds": {
+                "0": "06_train_trees/round1/gbt/gbt_ratio_t16_l4_r30/fold0.bin",
+                "1": "06_train_trees/round1/gbt/gbt_ratio_t16_l4_r30/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/gbt/gbt_ratio_t16_l4_r30/seed1337.bin"
+              }
+            },
+            "gbt_ratio_t16_l8_r10": {
+              "family": "gbt",
+              "target": "ratio",
+              "size": {
+                "trees": 16,
+                "leaves": 8,
+                "rate": 0.1
+              },
+              "order": 6,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.008655444765157456,
+                0.008793300738159884,
+                0.016977932626105974,
+                0.03661001169386257,
+                0.09025218530168329,
+                0.13326218746312166,
+                0.18603271828471907,
+                0.21851356760997653,
+                0.30010459245033816
+              ],
+              "parity_max": 5.2382733484179766e-08,
+              "nodes": {
+                "fold0": 240,
+                "fold1": 240,
+                "seed1337": 240
+              },
+              "folds": {
+                "0": "06_train_trees/round1/gbt/gbt_ratio_t16_l8_r10/fold0.bin",
+                "1": "06_train_trees/round1/gbt/gbt_ratio_t16_l8_r10/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/gbt/gbt_ratio_t16_l8_r10/seed1337.bin"
+              }
+            },
+            "gbt_ratio_t16_l8_r30": {
+              "family": "gbt",
+              "target": "ratio",
+              "size": {
+                "trees": 16,
+                "leaves": 8,
+                "rate": 0.3
+              },
+              "order": 7,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.000607018524099253,
+                0.0006389895775455521,
+                0.014499987872731077,
+                0.04299761532099588,
+                0.1146184185825073,
+                0.17069467663995308,
+                0.24060589043263142,
+                0.2929256906779024,
+                0.30010459245033816
+              ],
+              "parity_max": 8.743715396164475e-08,
+              "nodes": {
+                "fold0": 240,
+                "fold1": 240,
+                "seed1337": 240
+              },
+              "folds": {
+                "0": "06_train_trees/round1/gbt/gbt_ratio_t16_l8_r30/fold0.bin",
+                "1": "06_train_trees/round1/gbt/gbt_ratio_t16_l8_r30/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/gbt/gbt_ratio_t16_l8_r30/seed1337.bin"
+              }
+            },
+            "gbt_ratio_t32_l4_r10": {
+              "family": "gbt",
+              "target": "ratio",
+              "size": {
+                "trees": 32,
+                "leaves": 4,
+                "rate": 0.1
+              },
+              "order": 8,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.00638770681992821,
+                0.011610969459403675,
+                0.018225282224192226,
+                0.04442233143042566,
+                0.10924727693386825,
+                0.1535997664783321,
+                0.1952163882904991,
+                0.23703251233485986,
+                0.30010459245033816
+              ],
+              "parity_max": 9.862796990223188e-08,
+              "nodes": {
+                "fold0": 224,
+                "fold1": 224,
+                "seed1337": 224
+              },
+              "folds": {
+                "0": "06_train_trees/round1/gbt/gbt_ratio_t32_l4_r10/fold0.bin",
+                "1": "06_train_trees/round1/gbt/gbt_ratio_t32_l4_r10/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/gbt/gbt_ratio_t32_l4_r10/seed1337.bin"
+              }
+            },
+            "gbt_ratio_t32_l4_r30": {
+              "family": "gbt",
+              "target": "ratio",
+              "size": {
+                "trees": 32,
+                "leaves": 4,
+                "rate": 0.3
+              },
+              "order": 9,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.00038945353207765423,
+                0.003064975913579216,
+                0.019488629289234824,
+                0.04884252021401262,
+                0.12447306267975775,
+                0.1837883611337077,
+                0.24405940289259467,
+                0.27937940902604447,
+                0.30010459245033816
+              ],
+              "parity_max": 1.1703721636280306e-07,
+              "nodes": {
+                "fold0": 224,
+                "fold1": 224,
+                "seed1337": 224
+              },
+              "folds": {
+                "0": "06_train_trees/round1/gbt/gbt_ratio_t32_l4_r30/fold0.bin",
+                "1": "06_train_trees/round1/gbt/gbt_ratio_t32_l4_r30/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/gbt/gbt_ratio_t32_l4_r30/seed1337.bin"
+              }
+            },
+            "gbt_ratio_t32_l8_r10": {
+              "family": "gbt",
+              "target": "ratio",
+              "size": {
+                "trees": 32,
+                "leaves": 8,
+                "rate": 0.1
+              },
+              "order": 10,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.002656608673401798,
+                0.005811758952318817,
+                0.01615831183890064,
+                0.04228097687312877,
+                0.10150949489311398,
+                0.1493248255539729,
+                0.21839731453559272,
+                0.26531064459323467,
+                0.30010459245033816
+              ],
+              "parity_max": 1.1386126907986238e-07,
+              "nodes": {
+                "fold0": 480,
+                "fold1": 480,
+                "seed1337": 480
+              },
+              "folds": {
+                "0": "06_train_trees/round1/gbt/gbt_ratio_t32_l8_r10/fold0.bin",
+                "1": "06_train_trees/round1/gbt/gbt_ratio_t32_l8_r10/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/gbt/gbt_ratio_t32_l8_r10/seed1337.bin"
+              }
+            },
+            "gbt_ratio_t32_l8_r30": {
+              "family": "gbt",
+              "target": "ratio",
+              "size": {
+                "trees": 32,
+                "leaves": 8,
+                "rate": 0.3
+              },
+              "order": 11,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.00022930085275205928,
+                0.0016673438131054603,
+                0.013454944459467297,
+                0.04380170557285945,
+                0.11318532837805184,
+                0.16908368656047887,
+                0.24476700234509663,
+                0.30010459245033816,
+                0.3070097515085755
+              ],
+              "parity_max": 1.739553125434945e-07,
+              "nodes": {
+                "fold0": 480,
+                "fold1": 480,
+                "seed1337": 480
+              },
+              "folds": {
+                "0": "06_train_trees/round1/gbt/gbt_ratio_t32_l8_r30/fold0.bin",
+                "1": "06_train_trees/round1/gbt/gbt_ratio_t32_l8_r30/fold1.bin"
+              },
+              "seeds": {
+                "1337": "06_train_trees/round1/gbt/gbt_ratio_t32_l8_r30/seed1337.bin"
+              }
+            }
+          }
+        },
+        "tabular_versions": {
+          "python": "3.9.13",
+          "numpy": "2.0.2",
+          "scikit-learn": "1.6.1",
+          "lightgbm": "4.6.0"
+        },
+        "seconds_train_trees": 11.8
+      },
+      "seconds": 11.8,
+      "metrics": {},
+      "code_sha256": "41186df3882a37f58cd482bd2543666c708afcd6029ca94e7c672b09be988b5f",
+      "resume_sha256": "f567ebce29974631be80857cb53507143d54b3c6bbd338f6e047db0aa728eb69",
+      "finished_utc": "2026-11-27T23:17:05+00:00",
+      "binaries": []
+    },
+    "train_networks": {
+      "outputs": {
+        "models_nets": {
+          "mlp": {
+            "mlp_choice_h8_k0": {
+              "family": "mlp",
+              "target": "choice",
+              "size": {
+                "hidden": 8,
+                "rounds": 0
+              },
+              "order": 0,
+              "folds": {
+                "0": "07_train_networks/round1/mlp/mlp_choice_h8_k0/fold0.bin",
+                "1": "07_train_networks/round1/mlp/mlp_choice_h8_k0/fold1.bin"
+              },
+              "seeds": {
+                "1337": "07_train_networks/round1/mlp/mlp_choice_h8_k0/seed1337.bin"
+              },
+              "flags": [],
+              "natural": 0.0,
+              "fits": {
+                "fold0": {
+                  "best_step": 194,
+                  "steps_run": 494,
+                  "val_loss": 0.05789360776543617,
+                  "seconds": 3.06,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "fold1": {
+                  "best_step": 114,
+                  "steps_run": 414,
+                  "val_loss": 0.07343313097953796,
+                  "seconds": 1.51,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "seed1337": {
+                  "best_step": 273,
+                  "steps_run": 573,
+                  "val_loss": 0.05708315968513489,
+                  "seconds": 1.79,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                }
+              },
+              "taus": [
+                -6.380070686340332,
+                -5.86683464050293,
+                -5.201613903045654,
+                -4.276524353027343,
+                -2.9930243492126465,
+                -2.247459399700166,
+                -1.2807649993896486,
+                -0.8387163877487183,
+                0.0
+              ]
+            },
+            "mlp_ratio_h8_k0": {
+              "family": "mlp",
+              "target": "ratio",
+              "size": {
+                "hidden": 8,
+                "rounds": 0
+              },
+              "order": 0,
+              "folds": {
+                "0": "07_train_networks/round1/mlp/mlp_ratio_h8_k0/fold0.bin",
+                "1": "07_train_networks/round1/mlp/mlp_ratio_h8_k0/fold1.bin"
+              },
+              "seeds": {
+                "1337": "07_train_networks/round1/mlp/mlp_ratio_h8_k0/seed1337.bin"
+              },
+              "flags": [],
+              "natural": 0.30010459245033816,
+              "fits": {
+                "fold0": {
+                  "best_step": 78,
+                  "steps_run": 378,
+                  "val_loss": 0.0037822138983756304,
+                  "seconds": 1.08,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "fold1": {
+                  "best_step": 306,
+                  "steps_run": 606,
+                  "val_loss": 0.007282895036041737,
+                  "seconds": 1.99,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "seed1337": {
+                  "best_step": 423,
+                  "steps_run": 723,
+                  "val_loss": 0.004550087731331587,
+                  "seconds": 2.21,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                }
+              },
+              "taus": [
+                0.006463740020990372,
+                0.015300936996936798,
+                0.03536264076828955,
+                0.06641726195812225,
+                0.11187949329614641,
+                0.16572840958833665,
+                0.23883031457662576,
+                0.2816794562339783,
+                0.30010459245033816
+              ]
+            }
+          },
+          "gnn": {
+            "gnn_choice_h8_k1": {
+              "family": "gnn",
+              "target": "choice",
+              "size": {
+                "hidden": 8,
+                "rounds": 1
+              },
+              "order": 0,
+              "folds": {
+                "0": "07_train_networks/round1/gnn/gnn_choice_h8_k1/fold0.bin",
+                "1": "07_train_networks/round1/gnn/gnn_choice_h8_k1/fold1.bin"
+              },
+              "seeds": {
+                "1337": "07_train_networks/round1/gnn/gnn_choice_h8_k1/seed1337.bin"
+              },
+              "flags": [],
+              "natural": 0.0,
+              "fits": {
+                "fold0": {
+                  "best_step": 69,
+                  "steps_run": 369,
+                  "val_loss": 0.05064454674720764,
+                  "seconds": 2.26,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "fold1": {
+                  "best_step": 103,
+                  "steps_run": 403,
+                  "val_loss": 0.0695626363158226,
+                  "seconds": 2.54,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "seed1337": {
+                  "best_step": 222,
+                  "steps_run": 522,
+                  "val_loss": 0.05598067864775658,
+                  "seconds": 3.04,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                }
+              },
+              "taus": [
+                -7.572000503540039,
+                -6.8041685104370115,
+                -5.813140535354617,
+                -4.527551746368408,
+                -3.4333720207214355,
+                -2.800596046447754,
+                -2.0869414472579977,
+                -1.6008702516555786,
+                0.0
+              ]
+            },
+            "gnn_choice_h8_k2": {
+              "family": "gnn",
+              "target": "choice",
+              "size": {
+                "hidden": 8,
+                "rounds": 2
+              },
+              "order": 1,
+              "folds": {
+                "0": "07_train_networks/round1/gnn/gnn_choice_h8_k2/fold0.bin",
+                "1": "07_train_networks/round1/gnn/gnn_choice_h8_k2/fold1.bin"
+              },
+              "seeds": {
+                "1337": "07_train_networks/round1/gnn/gnn_choice_h8_k2/seed1337.bin"
+              },
+              "flags": [],
+              "natural": 0.0,
+              "fits": {
+                "fold0": {
+                  "best_step": 48,
+                  "steps_run": 348,
+                  "val_loss": 0.045667633414268494,
+                  "seconds": 2.27,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "fold1": {
+                  "best_step": 81,
+                  "steps_run": 381,
+                  "val_loss": 0.07428601384162903,
+                  "seconds": 2.6,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "seed1337": {
+                  "best_step": 164,
+                  "steps_run": 464,
+                  "val_loss": 0.05596319958567619,
+                  "seconds": 3.26,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                }
+              },
+              "taus": [
+                -8.600739479064941,
+                -6.958070373535157,
+                -5.5067640304565435,
+                -4.271780967712402,
+                -3.3478012084960938,
+                -2.8576190114021327,
+                -2.319849519729614,
+                -1.9670603859424596,
+                0.0
+              ]
+            },
+            "gnn_choice_h16_k1": {
+              "family": "gnn",
+              "target": "choice",
+              "size": {
+                "hidden": 16,
+                "rounds": 1
+              },
+              "order": 2,
+              "folds": {
+                "0": "07_train_networks/round1/gnn/gnn_choice_h16_k1/fold0.bin",
+                "1": "07_train_networks/round1/gnn/gnn_choice_h16_k1/fold1.bin"
+              },
+              "seeds": {
+                "1337": "07_train_networks/round1/gnn/gnn_choice_h16_k1/seed1337.bin"
+              },
+              "flags": [],
+              "natural": 0.0,
+              "fits": {
+                "fold0": {
+                  "best_step": 46,
+                  "steps_run": 346,
+                  "val_loss": 0.05262991786003113,
+                  "seconds": 1.73,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "fold1": {
+                  "best_step": 52,
+                  "steps_run": 352,
+                  "val_loss": 0.07399727404117584,
+                  "seconds": 1.89,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "seed1337": {
+                  "best_step": 87,
+                  "steps_run": 387,
+                  "val_loss": 0.05737548694014549,
+                  "seconds": 1.91,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                }
+              },
+              "taus": [
+                -9.503485679626465,
+                -8.24054355621338,
+                -6.508877182006836,
+                -4.929601669311523,
+                -3.399236583709716,
+                -2.6107481956481955,
+                -1.9263087511062622,
+                -1.5461734700202945,
+                0.0
+              ]
+            },
+            "gnn_choice_h16_k2": {
+              "family": "gnn",
+              "target": "choice",
+              "size": {
+                "hidden": 16,
+                "rounds": 2
+              },
+              "order": 3,
+              "folds": {
+                "0": "07_train_networks/round1/gnn/gnn_choice_h16_k2/fold0.bin",
+                "1": "07_train_networks/round1/gnn/gnn_choice_h16_k2/fold1.bin"
+              },
+              "seeds": {
+                "1337": "07_train_networks/round1/gnn/gnn_choice_h16_k2/seed1337.bin"
+              },
+              "flags": [],
+              "natural": 0.0,
+              "fits": {
+                "fold0": {
+                  "best_step": 48,
+                  "steps_run": 348,
+                  "val_loss": 0.041156426072120667,
+                  "seconds": 2.32,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "fold1": {
+                  "best_step": 69,
+                  "steps_run": 369,
+                  "val_loss": 0.06673004478216171,
+                  "seconds": 2.75,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "seed1337": {
+                  "best_step": 69,
+                  "steps_run": 369,
+                  "val_loss": 0.051239948719739914,
+                  "seconds": 2.67,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                }
+              },
+              "taus": [
+                -11.170557022094727,
+                -9.410611724853519,
+                -7.39051914215088,
+                -5.932203483581542,
+                -4.305097961425781,
+                -3.231569969654083,
+                -2.069412584304811,
+                -1.5563506245613106,
+                0.0
+              ]
+            },
+            "gnn_ratio_h8_k1": {
+              "family": "gnn",
+              "target": "ratio",
+              "size": {
+                "hidden": 8,
+                "rounds": 1
+              },
+              "order": 0,
+              "folds": {
+                "0": "07_train_networks/round1/gnn/gnn_ratio_h8_k1/fold0.bin",
+                "1": "07_train_networks/round1/gnn/gnn_ratio_h8_k1/fold1.bin"
+              },
+              "seeds": {
+                "1337": "07_train_networks/round1/gnn/gnn_ratio_h8_k1/seed1337.bin"
+              },
+              "flags": [],
+              "natural": 0.30010459245033816,
+              "fits": {
+                "fold0": {
+                  "best_step": 40,
+                  "steps_run": 340,
+                  "val_loss": 0.0033064335584640503,
+                  "seconds": 1.69,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "fold1": {
+                  "best_step": 37,
+                  "steps_run": 337,
+                  "val_loss": 0.006861095316708088,
+                  "seconds": 1.61,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "seed1337": {
+                  "best_step": 220,
+                  "steps_run": 520,
+                  "val_loss": 0.004566349554806948,
+                  "seconds": 2.6,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                }
+              },
+              "taus": [
+                0.006009355187416077,
+                0.012220507860183713,
+                0.02541238218545913,
+                0.0504685774445534,
+                0.12031181901693344,
+                0.17989549413323397,
+                0.2587089961767196,
+                0.30010459245033816,
+                0.3202836245298384
+              ]
+            },
+            "gnn_ratio_h8_k2": {
+              "family": "gnn",
+              "target": "ratio",
+              "size": {
+                "hidden": 8,
+                "rounds": 2
+              },
+              "order": 1,
+              "folds": {
+                "0": "07_train_networks/round1/gnn/gnn_ratio_h8_k2/fold0.bin",
+                "1": "07_train_networks/round1/gnn/gnn_ratio_h8_k2/fold1.bin"
+              },
+              "seeds": {
+                "1337": "07_train_networks/round1/gnn/gnn_ratio_h8_k2/seed1337.bin"
+              },
+              "flags": [],
+              "natural": 0.30010459245033816,
+              "fits": {
+                "fold0": {
+                  "best_step": 33,
+                  "steps_run": 333,
+                  "val_loss": 0.003258755896240473,
+                  "seconds": 2.26,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "fold1": {
+                  "best_step": 33,
+                  "steps_run": 333,
+                  "val_loss": 0.006438686512410641,
+                  "seconds": 2.26,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "seed1337": {
+                  "best_step": 81,
+                  "steps_run": 381,
+                  "val_loss": 0.0042317998595535755,
+                  "seconds": 2.59,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                }
+              },
+              "taus": [
+                0.004990074783563614,
+                0.008984610438346863,
+                0.017674327641725534,
+                0.03768534213304523,
+                0.11383181810379037,
+                0.17763370424509037,
+                0.25005677342414856,
+                0.2975260746479034,
+                0.30010459245033816
+              ]
+            },
+            "gnn_ratio_h16_k1": {
+              "family": "gnn",
+              "target": "ratio",
+              "size": {
+                "hidden": 16,
+                "rounds": 1
+              },
+              "order": 2,
+              "folds": {
+                "0": "07_train_networks/round1/gnn/gnn_ratio_h16_k1/fold0.bin",
+                "1": "07_train_networks/round1/gnn/gnn_ratio_h16_k1/fold1.bin"
+              },
+              "seeds": {
+                "1337": "07_train_networks/round1/gnn/gnn_ratio_h16_k1/seed1337.bin"
+              },
+              "flags": [],
+              "natural": 0.30010459245033816,
+              "fits": {
+                "fold0": {
+                  "best_step": 61,
+                  "steps_run": 361,
+                  "val_loss": 0.003621545387431979,
+                  "seconds": 1.9,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "fold1": {
+                  "best_step": 56,
+                  "steps_run": 356,
+                  "val_loss": 0.008237255737185478,
+                  "seconds": 1.84,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "seed1337": {
+                  "best_step": 79,
+                  "steps_run": 379,
+                  "val_loss": 0.005155279766768217,
+                  "seconds": 1.87,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                }
+              },
+              "taus": [
+                0.00934208557009697,
+                0.016124285757541656,
+                0.02601644694805145,
+                0.04695449471473698,
+                0.10630778968334198,
+                0.16140528768300993,
+                0.23478233844041818,
+                0.29108602970838543,
+                0.30010459245033816
+              ]
+            },
+            "gnn_ratio_h16_k2": {
+              "family": "gnn",
+              "target": "ratio",
+              "size": {
+                "hidden": 16,
+                "rounds": 2
+              },
+              "order": 3,
+              "folds": {
+                "0": "07_train_networks/round1/gnn/gnn_ratio_h16_k2/fold0.bin",
+                "1": "07_train_networks/round1/gnn/gnn_ratio_h16_k2/fold1.bin"
+              },
+              "seeds": {
+                "1337": "07_train_networks/round1/gnn/gnn_ratio_h16_k2/seed1337.bin"
+              },
+              "flags": [],
+              "natural": 0.30010459245033816,
+              "fits": {
+                "fold0": {
+                  "best_step": 71,
+                  "steps_run": 371,
+                  "val_loss": 0.0031390180811285973,
+                  "seconds": 2.63,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "fold1": {
+                  "best_step": 82,
+                  "steps_run": 382,
+                  "val_loss": 0.007097272202372551,
+                  "seconds": 2.59,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "seed1337": {
+                  "best_step": 77,
+                  "steps_run": 377,
+                  "val_loss": 0.004763728007674217,
+                  "seconds": 2.57,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                }
+              },
+              "taus": [
+                0.010164313018321991,
+                0.018186652660369874,
+                0.033266443014144866,
+                0.06353079080581665,
+                0.13347308486700063,
+                0.20130779147148126,
+                0.2871151864528656,
+                0.30010459245033816,
+                0.35514649033546414
+              ]
+            }
+          }
+        },
+        "seconds_train_networks": 70.8
+      },
+      "seconds": 70.8,
+      "metrics": {},
+      "code_sha256": "41186df3882a37f58cd482bd2543666c708afcd6029ca94e7c672b09be988b5f",
+      "resume_sha256": "f567ebce29974631be80857cb53507143d54b3c6bbd338f6e047db0aa728eb69",
+      "finished_utc": "2026-11-27T23:18:16+00:00",
+      "binaries": []
+    },
+    "second_round": {
+      "outputs": {
+        "second_round_pickers": {
+          "rf": "rf_choice_t8_d6",
+          "gbt": "gbt_choice_t32_l8_r30",
+          "mlp": "mlp_choice_h8_k0",
+          "gnn": "gnn_choice_h16_k2"
+        },
+        "dumped2": {
+          "C1_T100k_1": {
+            "train": {
+              "rows": "08_second_round/round2/C1_T100k_1/train_rows.bin",
+              "meta": "08_second_round/round2/C1_T100k_1/train_rows.txt"
+            },
+            "validation": {
+              "rows": "08_second_round/round2/C1_T100k_1/validation_rows.bin",
+              "meta": "08_second_round/round2/C1_T100k_1/validation_rows.txt"
+            }
+          },
+          "C1_T100k_2": {
+            "train": {
+              "rows": "08_second_round/round2/C1_T100k_2/train_rows.bin",
+              "meta": "08_second_round/round2/C1_T100k_2/train_rows.txt"
+            },
+            "validation": {
+              "rows": "08_second_round/round2/C1_T100k_2/validation_rows.bin",
+              "meta": "08_second_round/round2/C1_T100k_2/validation_rows.txt"
+            }
+          }
+        },
+        "models": {
+          "rf": {
+            "rf_choice_t2_d3": {
+              "family": "rf",
+              "target": "choice",
+              "size": {
+                "trees": 2,
+                "depth": 3
+              },
+              "order": 0,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.00016779007187270838,
+                0.015762617814921116,
+                0.08958863390021501,
+                0.15524953022857796,
+                0.337118760618073,
+                0.4830185853908576,
+                0.5
+              ],
+              "parity_max": 4.388960628265437e-08,
+              "nodes": {
+                "fold0": 28,
+                "fold1": 30,
+                "seed1337": 30
+              },
+              "folds": {
+                "0": "08_second_round/round2/rf/rf_choice_t2_d3/fold0.bin",
+                "1": "08_second_round/round2/rf/rf_choice_t2_d3/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/rf/rf_choice_t2_d3/seed1337.bin"
+              }
+            },
+            "rf_choice_t2_d4": {
+              "family": "rf",
+              "target": "choice",
+              "size": {
+                "trees": 2,
+                "depth": 4
+              },
+              "order": 1,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.0,
+                0.006387921022067364,
+                0.0749137490376775,
+                0.21344181218708025,
+                0.3280704238648164,
+                0.5,
+                0.6469298245614035
+              ],
+              "parity_max": 3.5553647803610033e-08,
+              "nodes": {
+                "fold0": 48,
+                "fold1": 60,
+                "seed1337": 58
+              },
+              "folds": {
+                "0": "08_second_round/round2/rf/rf_choice_t2_d4/fold0.bin",
+                "1": "08_second_round/round2/rf/rf_choice_t2_d4/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/rf/rf_choice_t2_d4/seed1337.bin"
+              }
+            },
+            "rf_choice_t2_d6": {
+              "family": "rf",
+              "target": "choice",
+              "size": {
+                "trees": 2,
+                "depth": 6
+              },
+              "order": 2,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.0,
+                0.10457893335699708,
+                0.21036585365853658,
+                0.5,
+                0.5669642857142857,
+                0.7103658536585366
+              ],
+              "parity_max": 4.708266054809229e-08,
+              "nodes": {
+                "fold0": 108,
+                "fold1": 180,
+                "seed1337": 198
+              },
+              "folds": {
+                "0": "08_second_round/round2/rf/rf_choice_t2_d6/fold0.bin",
+                "1": "08_second_round/round2/rf/rf_choice_t2_d6/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/rf/rf_choice_t2_d6/seed1337.bin"
+              }
+            },
+            "rf_choice_t4_d3": {
+              "family": "rf",
+              "target": "choice",
+              "size": {
+                "trees": 4,
+                "depth": 3
+              },
+              "order": 3,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.0006445373184419078,
+                0.019648655493347565,
+                0.09285245699403515,
+                0.18070179700563202,
+                0.32619989553151896,
+                0.5,
+                0.5434156107782175
+              ],
+              "parity_max": 4.500622430292367e-08,
+              "nodes": {
+                "fold0": 58,
+                "fold1": 60,
+                "seed1337": 58
+              },
+              "folds": {
+                "0": "08_second_round/round2/rf/rf_choice_t4_d3/fold0.bin",
+                "1": "08_second_round/round2/rf/rf_choice_t4_d3/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/rf/rf_choice_t4_d3/seed1337.bin"
+              }
+            },
+            "rf_choice_t4_d4": {
+              "family": "rf",
+              "target": "choice",
+              "size": {
+                "trees": 4,
+                "depth": 4
+              },
+              "order": 4,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.0,
+                0.014519016107772006,
+                0.07061346546864297,
+                0.1966059477499271,
+                0.3583116377908544,
+                0.5,
+                0.5558336680623854
+              ],
+              "parity_max": 4.367193273679959e-08,
+              "nodes": {
+                "fold0": 100,
+                "fold1": 116,
+                "seed1337": 114
+              },
+              "folds": {
+                "0": "08_second_round/round2/rf/rf_choice_t4_d4/fold0.bin",
+                "1": "08_second_round/round2/rf/rf_choice_t4_d4/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/rf/rf_choice_t4_d4/seed1337.bin"
+              }
+            },
+            "rf_choice_t4_d6": {
+              "family": "rf",
+              "target": "choice",
+              "size": {
+                "trees": 4,
+                "depth": 6
+              },
+              "order": 5,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.0,
+                0.006469792401947476,
+                0.10949715291801965,
+                0.27974353288987436,
+                0.5,
+                0.7,
+                0.7980339588918677
+              ],
+              "parity_max": 5.321357643417457e-08,
+              "nodes": {
+                "fold0": 246,
+                "fold1": 334,
+                "seed1337": 380
+              },
+              "folds": {
+                "0": "08_second_round/round2/rf/rf_choice_t4_d6/fold0.bin",
+                "1": "08_second_round/round2/rf/rf_choice_t4_d6/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/rf/rf_choice_t4_d6/seed1337.bin"
+              }
+            },
+            "rf_choice_t8_d3": {
+              "family": "rf",
+              "target": "choice",
+              "size": {
+                "trees": 8,
+                "depth": 3
+              },
+              "order": 6,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.000711372731893688,
+                0.03051333140251481,
+                0.1016698295417528,
+                0.196789585560191,
+                0.3304668616001495,
+                0.437361315976424,
+                0.5
+              ],
+              "parity_max": 5.185066898061308e-08,
+              "nodes": {
+                "fold0": 114,
+                "fold1": 120,
+                "seed1337": 118
+              },
+              "folds": {
+                "0": "08_second_round/round2/rf/rf_choice_t8_d3/fold0.bin",
+                "1": "08_second_round/round2/rf/rf_choice_t8_d3/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/rf/rf_choice_t8_d3/seed1337.bin"
+              }
+            },
+            "rf_choice_t8_d4": {
+              "family": "rf",
+              "target": "choice",
+              "size": {
+                "trees": 8,
+                "depth": 4
+              },
+              "order": 7,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.000125874496502014,
+                0.021542615828071526,
+                0.11692911960981024,
+                0.20435206740176992,
+                0.38371739723927883,
+                0.5,
+                0.5176008024280199
+              ],
+              "parity_max": 6.900014482003058e-08,
+              "nodes": {
+                "fold0": 198,
+                "fold1": 230,
+                "seed1337": 236
+              },
+              "folds": {
+                "0": "08_second_round/round2/rf/rf_choice_t8_d4/fold0.bin",
+                "1": "08_second_round/round2/rf/rf_choice_t8_d4/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/rf/rf_choice_t8_d4/seed1337.bin"
+              }
+            },
+            "rf_choice_t8_d6": {
+              "family": "rf",
+              "target": "choice",
+              "size": {
+                "trees": 8,
+                "depth": 6
+              },
+              "order": 8,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.0,
+                0.011069594590729665,
+                0.14447438773213567,
+                0.3195808239147512,
+                0.5,
+                0.6805555555555556,
+                0.75
+              ],
+              "parity_max": 6.98016110467492e-08,
+              "nodes": {
+                "fold0": 476,
+                "fold1": 686,
+                "seed1337": 768
+              },
+              "folds": {
+                "0": "08_second_round/round2/rf/rf_choice_t8_d6/fold0.bin",
+                "1": "08_second_round/round2/rf/rf_choice_t8_d6/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/rf/rf_choice_t8_d6/seed1337.bin"
+              }
+            },
+            "rf_ratio_t2_d3": {
+              "family": "rf",
+              "target": "ratio",
+              "size": {
+                "trees": 2,
+                "depth": 3
+              },
+              "order": 0,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.004982717954830121,
+                0.027563457620167327,
+                0.1032092145396799,
+                0.23952380903319698,
+                0.30010459245033816,
+                0.36620319323590045,
+                0.48075645089816266,
+                0.5558704911205062
+              ],
+              "parity_max": 2.1455743237641656e-08,
+              "nodes": {
+                "fold0": 30,
+                "fold1": 30,
+                "seed1337": 30
+              },
+              "folds": {
+                "0": "08_second_round/round2/rf/rf_ratio_t2_d3/fold0.bin",
+                "1": "08_second_round/round2/rf/rf_ratio_t2_d3/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/rf/rf_ratio_t2_d3/seed1337.bin"
+              }
+            },
+            "rf_ratio_t2_d4": {
+              "family": "rf",
+              "target": "ratio",
+              "size": {
+                "trees": 2,
+                "depth": 4
+              },
+              "order": 1,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.0009734091820340724,
+                0.0062631648635860975,
+                0.03462226349634333,
+                0.07859986157134444,
+                0.2186853738277103,
+                0.2946251083239926,
+                0.30010459245033816,
+                0.45241233216990023,
+                0.5478056698518478
+              ],
+              "parity_max": 4.732450942235289e-08,
+              "nodes": {
+                "fold0": 62,
+                "fold1": 62,
+                "seed1337": 62
+              },
+              "folds": {
+                "0": "08_second_round/round2/rf/rf_ratio_t2_d4/fold0.bin",
+                "1": "08_second_round/round2/rf/rf_ratio_t2_d4/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/rf/rf_ratio_t2_d4/seed1337.bin"
+              }
+            },
+            "rf_ratio_t2_d6": {
+              "family": "rf",
+              "target": "ratio",
+              "size": {
+                "trees": 2,
+                "depth": 6
+              },
+              "order": 2,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.00016503844875532159,
+                0.023813735075909975,
+                0.10039108257766088,
+                0.21574826378836104,
+                0.30010459245033816,
+                0.3534472676124061,
+                0.4844376804628765,
+                0.635399506850353
+              ],
+              "parity_max": 8.645948490482169e-08,
+              "nodes": {
+                "fold0": 254,
+                "fold1": 250,
+                "seed1337": 254
+              },
+              "folds": {
+                "0": "08_second_round/round2/rf/rf_ratio_t2_d6/fold0.bin",
+                "1": "08_second_round/round2/rf/rf_ratio_t2_d6/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/rf/rf_ratio_t2_d6/seed1337.bin"
+              }
+            },
+            "rf_ratio_t4_d3": {
+              "family": "rf",
+              "target": "ratio",
+              "size": {
+                "trees": 4,
+                "depth": 3
+              },
+              "order": 3,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.003414257647260491,
+                0.014552367777042332,
+                0.04589362695509063,
+                0.09315631456323786,
+                0.22567902214168306,
+                0.30010459245033816,
+                0.3631197409789827,
+                0.4522881942405731,
+                0.6332720223549327
+              ],
+              "parity_max": 3.910114942939913e-08,
+              "nodes": {
+                "fold0": 60,
+                "fold1": 60,
+                "seed1337": 60
+              },
+              "folds": {
+                "0": "08_second_round/round2/rf/rf_ratio_t4_d3/fold0.bin",
+                "1": "08_second_round/round2/rf/rf_ratio_t4_d3/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/rf/rf_ratio_t4_d3/seed1337.bin"
+              }
+            },
+            "rf_ratio_t4_d4": {
+              "family": "rf",
+              "target": "ratio",
+              "size": {
+                "trees": 4,
+                "depth": 4
+              },
+              "order": 4,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.000898489753682442,
+                0.01727027825810187,
+                0.0330416231923335,
+                0.07936526213863071,
+                0.21500388391190978,
+                0.30010459245033816,
+                0.30443638883807134,
+                0.4737217899859979,
+                0.6497105885095704
+              ],
+              "parity_max": 6.008494035647516e-08,
+              "nodes": {
+                "fold0": 124,
+                "fold1": 124,
+                "seed1337": 124
+              },
+              "folds": {
+                "0": "08_second_round/round2/rf/rf_ratio_t4_d4/fold0.bin",
+                "1": "08_second_round/round2/rf/rf_ratio_t4_d4/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/rf/rf_ratio_t4_d4/seed1337.bin"
+              }
+            },
+            "rf_ratio_t4_d6": {
+              "family": "rf",
+              "target": "ratio",
+              "size": {
+                "trees": 4,
+                "depth": 6
+              },
+              "order": 5,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.0002290011543001939,
+                0.020689615933060086,
+                0.08785057271382062,
+                0.19206686204374981,
+                0.30010459245033816,
+                0.33272102101283735,
+                0.4907761832452171,
+                0.6756648905624795
+              ],
+              "parity_max": 6.696441090525695e-08,
+              "nodes": {
+                "fold0": 508,
+                "fold1": 504,
+                "seed1337": 508
+              },
+              "folds": {
+                "0": "08_second_round/round2/rf/rf_ratio_t4_d6/fold0.bin",
+                "1": "08_second_round/round2/rf/rf_ratio_t4_d6/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/rf/rf_ratio_t4_d6/seed1337.bin"
+              }
+            },
+            "rf_ratio_t8_d3": {
+              "family": "rf",
+              "target": "ratio",
+              "size": {
+                "trees": 8,
+                "depth": 3
+              },
+              "order": 6,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.004239772079425457,
+                0.008713646857903434,
+                0.050005763827610065,
+                0.09950257598159283,
+                0.2133645867924809,
+                0.30010459245033816,
+                0.3655407621271777,
+                0.4729198575012605,
+                0.664279256245219
+              ],
+              "parity_max": 3.7715773781865636e-08,
+              "nodes": {
+                "fold0": 120,
+                "fold1": 120,
+                "seed1337": 120
+              },
+              "folds": {
+                "0": "08_second_round/round2/rf/rf_ratio_t8_d3/fold0.bin",
+                "1": "08_second_round/round2/rf/rf_ratio_t8_d3/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/rf/rf_ratio_t8_d3/seed1337.bin"
+              }
+            },
+            "rf_ratio_t8_d4": {
+              "family": "rf",
+              "target": "ratio",
+              "size": {
+                "trees": 8,
+                "depth": 4
+              },
+              "order": 7,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.0010874047525624706,
+                0.017088649687268524,
+                0.034921397473085376,
+                0.08676997175435057,
+                0.19908037318264477,
+                0.30010459245033816,
+                0.313633404676642,
+                0.4771560229431871,
+                0.690176745045434
+              ],
+              "parity_max": 8.709919230298624e-08,
+              "nodes": {
+                "fold0": 248,
+                "fold1": 248,
+                "seed1337": 248
+              },
+              "folds": {
+                "0": "08_second_round/round2/rf/rf_ratio_t8_d4/fold0.bin",
+                "1": "08_second_round/round2/rf/rf_ratio_t8_d4/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/rf/rf_ratio_t8_d4/seed1337.bin"
+              }
+            },
+            "rf_ratio_t8_d6": {
+              "family": "rf",
+              "target": "ratio",
+              "size": {
+                "trees": 8,
+                "depth": 6
+              },
+              "order": 8,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.00017563569444843023,
+                0.0018906141999917038,
+                0.023014034623009702,
+                0.07942319393200999,
+                0.1912594221900222,
+                0.30010459245033816,
+                0.33499861866193986,
+                0.4998036902796812,
+                0.6946262803988439
+              ],
+              "parity_max": 8.625821001917444e-08,
+              "nodes": {
+                "fold0": 1012,
+                "fold1": 1012,
+                "seed1337": 1016
+              },
+              "folds": {
+                "0": "08_second_round/round2/rf/rf_ratio_t8_d6/fold0.bin",
+                "1": "08_second_round/round2/rf/rf_ratio_t8_d6/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/rf/rf_ratio_t8_d6/seed1337.bin"
+              }
+            }
+          },
+          "gbt": {
+            "gbt_choice_t8_l4_r10": {
+              "family": "gbt",
+              "target": "choice",
+              "size": {
+                "trees": 8,
+                "leaves": 4,
+                "rate": 0.1
+              },
+              "order": 0,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.016146007650315486,
+                0.030125620925897354,
+                0.07141134170902036,
+                0.13284560768119646,
+                0.1733774907403968,
+                0.2068443929959302,
+                0.5
+              ],
+              "parity_max": 2.529074494272976e-08,
+              "nodes": {
+                "fold0": 56,
+                "fold1": 56,
+                "seed1337": 56
+              },
+              "folds": {
+                "0": "08_second_round/round2/gbt/gbt_choice_t8_l4_r10/fold0.bin",
+                "1": "08_second_round/round2/gbt/gbt_choice_t8_l4_r10/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gbt/gbt_choice_t8_l4_r10/seed1337.bin"
+              }
+            },
+            "gbt_choice_t8_l4_r30": {
+              "family": "gbt",
+              "target": "choice",
+              "size": {
+                "trees": 8,
+                "leaves": 4,
+                "rate": 0.3
+              },
+              "order": 1,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.005095865987222957,
+                0.01105041611951679,
+                0.04480441085391152,
+                0.09968052072376406,
+                0.23612252343923296,
+                0.35766095054732083,
+                0.5,
+                0.5154853763651454
+              ],
+              "parity_max": 6.067347213534191e-08,
+              "nodes": {
+                "fold0": 56,
+                "fold1": 56,
+                "seed1337": 56
+              },
+              "folds": {
+                "0": "08_second_round/round2/gbt/gbt_choice_t8_l4_r30/fold0.bin",
+                "1": "08_second_round/round2/gbt/gbt_choice_t8_l4_r30/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gbt/gbt_choice_t8_l4_r30/seed1337.bin"
+              }
+            },
+            "gbt_choice_t8_l8_r10": {
+              "family": "gbt",
+              "target": "choice",
+              "size": {
+                "trees": 8,
+                "leaves": 8,
+                "rate": 0.1
+              },
+              "order": 2,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.015309921646773006,
+                0.028976486298086693,
+                0.06630332176428837,
+                0.10987313428242529,
+                0.25218215659064963,
+                0.3792810684302812,
+                0.5
+              ],
+              "parity_max": 7.008343805292583e-08,
+              "nodes": {
+                "fold0": 120,
+                "fold1": 120,
+                "seed1337": 120
+              },
+              "folds": {
+                "0": "08_second_round/round2/gbt/gbt_choice_t8_l8_r10/fold0.bin",
+                "1": "08_second_round/round2/gbt/gbt_choice_t8_l8_r10/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gbt/gbt_choice_t8_l8_r10/seed1337.bin"
+              }
+            },
+            "gbt_choice_t8_l8_r30": {
+              "family": "gbt",
+              "target": "choice",
+              "size": {
+                "trees": 8,
+                "leaves": 8,
+                "rate": 0.3
+              },
+              "order": 3,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.0028703903490189383,
+                0.007778651750261017,
+                0.027180794365542795,
+                0.09391563202246489,
+                0.2326731161912257,
+                0.46120510313467333,
+                0.5,
+                0.6973657609156088
+              ],
+              "parity_max": 9.962586777767513e-08,
+              "nodes": {
+                "fold0": 120,
+                "fold1": 120,
+                "seed1337": 120
+              },
+              "folds": {
+                "0": "08_second_round/round2/gbt/gbt_choice_t8_l8_r30/fold0.bin",
+                "1": "08_second_round/round2/gbt/gbt_choice_t8_l8_r30/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gbt/gbt_choice_t8_l8_r30/seed1337.bin"
+              }
+            },
+            "gbt_choice_t16_l4_r10": {
+              "family": "gbt",
+              "target": "choice",
+              "size": {
+                "trees": 16,
+                "leaves": 4,
+                "rate": 0.1
+              },
+              "order": 4,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.010054572700793013,
+                0.014742009314211145,
+                0.044474920156832576,
+                0.09520033440924168,
+                0.1685362475890336,
+                0.2611480265321845,
+                0.33268819925499876,
+                0.5
+              ],
+              "parity_max": 7.194572115842846e-08,
+              "nodes": {
+                "fold0": 112,
+                "fold1": 112,
+                "seed1337": 112
+              },
+              "folds": {
+                "0": "08_second_round/round2/gbt/gbt_choice_t16_l4_r10/fold0.bin",
+                "1": "08_second_round/round2/gbt/gbt_choice_t16_l4_r10/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gbt/gbt_choice_t16_l4_r10/seed1337.bin"
+              }
+            },
+            "gbt_choice_t16_l4_r30": {
+              "family": "gbt",
+              "target": "choice",
+              "size": {
+                "trees": 16,
+                "leaves": 4,
+                "rate": 0.3
+              },
+              "order": 5,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.0001963564771911653,
+                0.000938750286383185,
+                0.012790598589057945,
+                0.04291555042884696,
+                0.13867176600659012,
+                0.2736282411724946,
+                0.499421474745442,
+                0.5,
+                0.6589722490298643
+              ],
+              "parity_max": 2.0277828771675388e-07,
+              "nodes": {
+                "fold0": 112,
+                "fold1": 112,
+                "seed1337": 112
+              },
+              "folds": {
+                "0": "08_second_round/round2/gbt/gbt_choice_t16_l4_r30/fold0.bin",
+                "1": "08_second_round/round2/gbt/gbt_choice_t16_l4_r30/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gbt/gbt_choice_t16_l4_r30/seed1337.bin"
+              }
+            },
+            "gbt_choice_t16_l8_r10": {
+              "family": "gbt",
+              "target": "choice",
+              "size": {
+                "trees": 16,
+                "leaves": 8,
+                "rate": 0.1
+              },
+              "order": 6,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.00832483853257521,
+                0.01193978628486616,
+                0.03289843451066059,
+                0.09945752907114619,
+                0.1748683222843192,
+                0.35839624072351606,
+                0.5,
+                0.5203195468668735
+              ],
+              "parity_max": 1.939023673847018e-07,
+              "nodes": {
+                "fold0": 240,
+                "fold1": 240,
+                "seed1337": 240
+              },
+              "folds": {
+                "0": "08_second_round/round2/gbt/gbt_choice_t16_l8_r10/fold0.bin",
+                "1": "08_second_round/round2/gbt/gbt_choice_t16_l8_r10/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gbt/gbt_choice_t16_l8_r10/seed1337.bin"
+              }
+            },
+            "gbt_choice_t16_l8_r30": {
+              "family": "gbt",
+              "target": "choice",
+              "size": {
+                "trees": 16,
+                "leaves": 8,
+                "rate": 0.3
+              },
+              "order": 7,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                -0.0003608028452965421,
+                0.0003584599682548476,
+                0.006963656201899682,
+                0.02795645503374723,
+                0.1116140612891174,
+                0.29919185016663596,
+                0.5,
+                0.5864625356248623,
+                0.8171961696916276
+              ],
+              "parity_max": 2.0576996373478096e-07,
+              "nodes": {
+                "fold0": 240,
+                "fold1": 240,
+                "seed1337": 240
+              },
+              "folds": {
+                "0": "08_second_round/round2/gbt/gbt_choice_t16_l8_r30/fold0.bin",
+                "1": "08_second_round/round2/gbt/gbt_choice_t16_l8_r30/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gbt/gbt_choice_t16_l8_r30/seed1337.bin"
+              }
+            },
+            "gbt_choice_t32_l4_r10": {
+              "family": "gbt",
+              "target": "choice",
+              "size": {
+                "trees": 32,
+                "leaves": 4,
+                "rate": 0.1
+              },
+              "order": 8,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.0042848596288929015,
+                0.016805254220118936,
+                0.04506161889678229,
+                0.12139675513157644,
+                0.22182534023460715,
+                0.3729594019717582,
+                0.48481337456349816,
+                0.5
+              ],
+              "parity_max": 1.7943444119428165e-07,
+              "nodes": {
+                "fold0": 224,
+                "fold1": 224,
+                "seed1337": 224
+              },
+              "folds": {
+                "0": "08_second_round/round2/gbt/gbt_choice_t32_l4_r10/fold0.bin",
+                "1": "08_second_round/round2/gbt/gbt_choice_t32_l4_r10/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gbt/gbt_choice_t32_l4_r10/seed1337.bin"
+              }
+            },
+            "gbt_choice_t32_l4_r30": {
+              "family": "gbt",
+              "target": "choice",
+              "size": {
+                "trees": 32,
+                "leaves": 4,
+                "rate": 0.3
+              },
+              "order": 9,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                -0.00012617936459254195,
+                0.00461620279883715,
+                0.009508645255997055,
+                0.03407700611467978,
+                0.1653767971737965,
+                0.33323299474636525,
+                0.5,
+                0.6111003708778566,
+                0.7791778622661173
+              ],
+              "parity_max": 2.9063207107604683e-07,
+              "nodes": {
+                "fold0": 224,
+                "fold1": 224,
+                "seed1337": 224
+              },
+              "folds": {
+                "0": "08_second_round/round2/gbt/gbt_choice_t32_l4_r30/fold0.bin",
+                "1": "08_second_round/round2/gbt/gbt_choice_t32_l4_r30/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gbt/gbt_choice_t32_l4_r30/seed1337.bin"
+              }
+            },
+            "gbt_choice_t32_l8_r10": {
+              "family": "gbt",
+              "target": "choice",
+              "size": {
+                "trees": 32,
+                "leaves": 8,
+                "rate": 0.1
+              },
+              "order": 10,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.0018614880460149212,
+                0.0025321388176417314,
+                0.0072215045455302435,
+                0.0302797594626034,
+                0.11885675330711312,
+                0.23403954023655194,
+                0.4330828056381877,
+                0.5,
+                0.6542789755076178
+              ],
+              "parity_max": 2.5328459152262894e-07,
+              "nodes": {
+                "fold0": 480,
+                "fold1": 480,
+                "seed1337": 480
+              },
+              "folds": {
+                "0": "08_second_round/round2/gbt/gbt_choice_t32_l8_r10/fold0.bin",
+                "1": "08_second_round/round2/gbt/gbt_choice_t32_l8_r10/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gbt/gbt_choice_t32_l8_r10/seed1337.bin"
+              }
+            },
+            "gbt_choice_t32_l8_r30": {
+              "family": "gbt",
+              "target": "choice",
+              "size": {
+                "trees": 32,
+                "leaves": 8,
+                "rate": 0.3
+              },
+              "order": 11,
+              "natural": 0.5,
+              "flags": [],
+              "taus": [
+                0.0003483987141712835,
+                0.0003652895843385788,
+                0.0013528214344268282,
+                0.024098097489617862,
+                0.1310081707439373,
+                0.32376304554826735,
+                0.5,
+                0.6648452274979507,
+                0.901137256098616
+              ],
+              "parity_max": 4.482053947985065e-07,
+              "nodes": {
+                "fold0": 480,
+                "fold1": 480,
+                "seed1337": 480
+              },
+              "folds": {
+                "0": "08_second_round/round2/gbt/gbt_choice_t32_l8_r30/fold0.bin",
+                "1": "08_second_round/round2/gbt/gbt_choice_t32_l8_r30/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gbt/gbt_choice_t32_l8_r30/seed1337.bin"
+              }
+            },
+            "gbt_ratio_t8_l4_r10": {
+              "family": "gbt",
+              "target": "ratio",
+              "size": {
+                "trees": 8,
+                "leaves": 4,
+                "rate": 0.1
+              },
+              "order": 0,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.04382656517782746,
+                0.08533129115411141,
+                0.1538989479570714,
+                0.23776257260979797,
+                0.30010459245033816,
+                0.3255789593432489,
+                0.36678377767507875
+              ],
+              "parity_max": 5.805749270226812e-08,
+              "nodes": {
+                "fold0": 56,
+                "fold1": 56,
+                "seed1337": 56
+              },
+              "folds": {
+                "0": "08_second_round/round2/gbt/gbt_ratio_t8_l4_r10/fold0.bin",
+                "1": "08_second_round/round2/gbt/gbt_ratio_t8_l4_r10/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gbt/gbt_ratio_t8_l4_r10/seed1337.bin"
+              }
+            },
+            "gbt_ratio_t8_l4_r30": {
+              "family": "gbt",
+              "target": "ratio",
+              "size": {
+                "trees": 8,
+                "leaves": 4,
+                "rate": 0.3
+              },
+              "order": 1,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.01553668634448017,
+                0.023595167549726192,
+                0.040074066465103954,
+                0.07774107497160487,
+                0.19085967276112087,
+                0.30010459245033816,
+                0.308714967617255,
+                0.4571438096433898,
+                0.5360764461663556
+              ],
+              "parity_max": 6.06683702719657e-08,
+              "nodes": {
+                "fold0": 56,
+                "fold1": 56,
+                "seed1337": 56
+              },
+              "folds": {
+                "0": "08_second_round/round2/gbt/gbt_ratio_t8_l4_r30/fold0.bin",
+                "1": "08_second_round/round2/gbt/gbt_ratio_t8_l4_r30/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gbt/gbt_ratio_t8_l4_r30/seed1337.bin"
+              }
+            },
+            "gbt_ratio_t8_l8_r10": {
+              "family": "gbt",
+              "target": "ratio",
+              "size": {
+                "trees": 8,
+                "leaves": 8,
+                "rate": 0.1
+              },
+              "order": 2,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.03967394380166843,
+                0.05310078851985769,
+                0.07497449481869148,
+                0.1583321762476753,
+                0.21133989291488955,
+                0.30010459245033816,
+                0.3128349352062757,
+                0.3828091191050168
+              ],
+              "parity_max": 3.94005638670869e-08,
+              "nodes": {
+                "fold0": 120,
+                "fold1": 120,
+                "seed1337": 120
+              },
+              "folds": {
+                "0": "08_second_round/round2/gbt/gbt_ratio_t8_l8_r10/fold0.bin",
+                "1": "08_second_round/round2/gbt/gbt_ratio_t8_l8_r10/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gbt/gbt_ratio_t8_l8_r10/seed1337.bin"
+              }
+            },
+            "gbt_ratio_t8_l8_r30": {
+              "family": "gbt",
+              "target": "ratio",
+              "size": {
+                "trees": 8,
+                "leaves": 8,
+                "rate": 0.3
+              },
+              "order": 3,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.00832458040823094,
+                0.017335091249341794,
+                0.03417072658925839,
+                0.08093426528197599,
+                0.19406183912012678,
+                0.30010459245033816,
+                0.31295571116511434,
+                0.4592915977806872,
+                0.5353399773158196
+              ],
+              "parity_max": 1.2693822459830528e-07,
+              "nodes": {
+                "fold0": 120,
+                "fold1": 120,
+                "seed1337": 120
+              },
+              "folds": {
+                "0": "08_second_round/round2/gbt/gbt_ratio_t8_l8_r30/fold0.bin",
+                "1": "08_second_round/round2/gbt/gbt_ratio_t8_l8_r30/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gbt/gbt_ratio_t8_l8_r30/seed1337.bin"
+              }
+            },
+            "gbt_ratio_t16_l4_r10": {
+              "family": "gbt",
+              "target": "ratio",
+              "size": {
+                "trees": 16,
+                "leaves": 4,
+                "rate": 0.1
+              },
+              "order": 4,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.02385673358184821,
+                0.027637230302714297,
+                0.04391020273368845,
+                0.08426293545745937,
+                0.18453935453755735,
+                0.2834911258065704,
+                0.30010459245033816,
+                0.406639557392874,
+                0.47416776364173024
+              ],
+              "parity_max": 8.947741658715813e-08,
+              "nodes": {
+                "fold0": 112,
+                "fold1": 112,
+                "seed1337": 112
+              },
+              "folds": {
+                "0": "08_second_round/round2/gbt/gbt_ratio_t16_l4_r10/fold0.bin",
+                "1": "08_second_round/round2/gbt/gbt_ratio_t16_l4_r10/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gbt/gbt_ratio_t16_l4_r10/seed1337.bin"
+              }
+            },
+            "gbt_ratio_t16_l4_r30": {
+              "family": "gbt",
+              "target": "ratio",
+              "size": {
+                "trees": 16,
+                "leaves": 4,
+                "rate": 0.3
+              },
+              "order": 5,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.003719080392626676,
+                0.013906758082229784,
+                0.035234566380670435,
+                0.07980765451366825,
+                0.21600467695303957,
+                0.30010459245033816,
+                0.3444711789299599,
+                0.49746577590775415,
+                0.5729015048407817
+              ],
+              "parity_max": 1.2988945152780929e-07,
+              "nodes": {
+                "fold0": 112,
+                "fold1": 112,
+                "seed1337": 112
+              },
+              "folds": {
+                "0": "08_second_round/round2/gbt/gbt_ratio_t16_l4_r30/fold0.bin",
+                "1": "08_second_round/round2/gbt/gbt_ratio_t16_l4_r30/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gbt/gbt_ratio_t16_l4_r30/seed1337.bin"
+              }
+            },
+            "gbt_ratio_t16_l8_r10": {
+              "family": "gbt",
+              "target": "ratio",
+              "size": {
+                "trees": 16,
+                "leaves": 8,
+                "rate": 0.1
+              },
+              "order": 6,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.020050130480976185,
+                0.02875029301184221,
+                0.04019903784836648,
+                0.08407615470284598,
+                0.19004950368871673,
+                0.2912509526160372,
+                0.30010459245033816,
+                0.42738497722934143,
+                0.5098177496783137
+              ],
+              "parity_max": 1.1044165648677051e-07,
+              "nodes": {
+                "fold0": 240,
+                "fold1": 240,
+                "seed1337": 240
+              },
+              "folds": {
+                "0": "08_second_round/round2/gbt/gbt_ratio_t16_l8_r10/fold0.bin",
+                "1": "08_second_round/round2/gbt/gbt_ratio_t16_l8_r10/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gbt/gbt_ratio_t16_l8_r10/seed1337.bin"
+              }
+            },
+            "gbt_ratio_t16_l8_r30": {
+              "family": "gbt",
+              "target": "ratio",
+              "size": {
+                "trees": 16,
+                "leaves": 8,
+                "rate": 0.3
+              },
+              "order": 7,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.003711434438540972,
+                0.01238558023019831,
+                0.03299344580086545,
+                0.08772051514491787,
+                0.20742093418134616,
+                0.30010459245033816,
+                0.34381265514567544,
+                0.4926308615099571,
+                0.5754293419335964
+              ],
+              "parity_max": 1.356163671362154e-07,
+              "nodes": {
+                "fold0": 240,
+                "fold1": 240,
+                "seed1337": 240
+              },
+              "folds": {
+                "0": "08_second_round/round2/gbt/gbt_ratio_t16_l8_r30/fold0.bin",
+                "1": "08_second_round/round2/gbt/gbt_ratio_t16_l8_r30/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gbt/gbt_ratio_t16_l8_r30/seed1337.bin"
+              }
+            },
+            "gbt_ratio_t32_l4_r10": {
+              "family": "gbt",
+              "target": "ratio",
+              "size": {
+                "trees": 32,
+                "leaves": 4,
+                "rate": 0.1
+              },
+              "order": 8,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.011988654317331126,
+                0.024779807499936822,
+                0.036172440103041915,
+                0.0888382231813494,
+                0.2142816170156333,
+                0.30010459245033816,
+                0.3358477995271317,
+                0.4652480356433379,
+                0.54636739846504
+              ],
+              "parity_max": 1.602257413413355e-07,
+              "nodes": {
+                "fold0": 224,
+                "fold1": 224,
+                "seed1337": 224
+              },
+              "folds": {
+                "0": "08_second_round/round2/gbt/gbt_ratio_t32_l4_r10/fold0.bin",
+                "1": "08_second_round/round2/gbt/gbt_ratio_t32_l4_r10/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gbt/gbt_ratio_t32_l4_r10/seed1337.bin"
+              }
+            },
+            "gbt_ratio_t32_l4_r30": {
+              "family": "gbt",
+              "target": "ratio",
+              "size": {
+                "trees": 32,
+                "leaves": 4,
+                "rate": 0.3
+              },
+              "order": 9,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.003755948006463069,
+                0.011999143840138629,
+                0.03423094010484708,
+                0.08144167894580757,
+                0.20661644658304987,
+                0.30010459245033816,
+                0.34250672537149757,
+                0.5037446990315722,
+                0.5803460485776052
+              ],
+              "parity_max": 2.3183160791084845e-07,
+              "nodes": {
+                "fold0": 224,
+                "fold1": 224,
+                "seed1337": 224
+              },
+              "folds": {
+                "0": "08_second_round/round2/gbt/gbt_ratio_t32_l4_r30/fold0.bin",
+                "1": "08_second_round/round2/gbt/gbt_ratio_t32_l4_r30/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gbt/gbt_ratio_t32_l4_r30/seed1337.bin"
+              }
+            },
+            "gbt_ratio_t32_l8_r10": {
+              "family": "gbt",
+              "target": "ratio",
+              "size": {
+                "trees": 32,
+                "leaves": 8,
+                "rate": 0.1
+              },
+              "order": 10,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.006607775986984683,
+                0.015879731919120545,
+                0.034876604821401425,
+                0.0884890753573744,
+                0.22854294803750586,
+                0.30010459245033816,
+                0.3473935192449038,
+                0.4850689613468335,
+                0.5964123662282248
+              ],
+              "parity_max": 1.8094914899791092e-07,
+              "nodes": {
+                "fold0": 480,
+                "fold1": 480,
+                "seed1337": 480
+              },
+              "folds": {
+                "0": "08_second_round/round2/gbt/gbt_ratio_t32_l8_r10/fold0.bin",
+                "1": "08_second_round/round2/gbt/gbt_ratio_t32_l8_r10/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gbt/gbt_ratio_t32_l8_r10/seed1337.bin"
+              }
+            },
+            "gbt_ratio_t32_l8_r30": {
+              "family": "gbt",
+              "target": "ratio",
+              "size": {
+                "trees": 32,
+                "leaves": 8,
+                "rate": 0.3
+              },
+              "order": 11,
+              "natural": 0.30010459245033816,
+              "flags": [],
+              "taus": [
+                0.004375823266125569,
+                0.008825016156515642,
+                0.031229768114526144,
+                0.09596747244712693,
+                0.20643817706378742,
+                0.30010459245033816,
+                0.34132968588693463,
+                0.5004731106467095,
+                0.5989171933599546
+              ],
+              "parity_max": 2.2644203034882793e-07,
+              "nodes": {
+                "fold0": 480,
+                "fold1": 480,
+                "seed1337": 480
+              },
+              "folds": {
+                "0": "08_second_round/round2/gbt/gbt_ratio_t32_l8_r30/fold0.bin",
+                "1": "08_second_round/round2/gbt/gbt_ratio_t32_l8_r30/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gbt/gbt_ratio_t32_l8_r30/seed1337.bin"
+              }
+            }
+          },
+          "mlp": {
+            "mlp_choice_h8_k0": {
+              "family": "mlp",
+              "target": "choice",
+              "size": {
+                "hidden": 8,
+                "rounds": 0
+              },
+              "order": 0,
+              "folds": {
+                "0": "08_second_round/round2/mlp/mlp_choice_h8_k0/fold0.bin",
+                "1": "08_second_round/round2/mlp/mlp_choice_h8_k0/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/mlp/mlp_choice_h8_k0/seed1337.bin"
+              },
+              "flags": [],
+              "natural": 0.0,
+              "fits": {
+                "fold0": {
+                  "best_step": 254,
+                  "steps_run": 554,
+                  "val_loss": 0.08666474372148514,
+                  "seconds": 1.66,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "fold1": {
+                  "best_step": 83,
+                  "steps_run": 383,
+                  "val_loss": 0.11810661107301712,
+                  "seconds": 1.07,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "seed1337": {
+                  "best_step": 289,
+                  "steps_run": 589,
+                  "val_loss": 0.08951977640390396,
+                  "seconds": 1.58,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                }
+              },
+              "taus": [
+                -5.765393257141113,
+                -5.061886310577393,
+                -4.245504379272461,
+                -3.124149799346924,
+                -2.0114402055740346,
+                -1.2500711679458618,
+                -0.5139003598690028,
+                -0.22244153916836004,
+                0.0
+              ]
+            },
+            "mlp_ratio_h8_k0": {
+              "family": "mlp",
+              "target": "ratio",
+              "size": {
+                "hidden": 8,
+                "rounds": 0
+              },
+              "order": 0,
+              "folds": {
+                "0": "08_second_round/round2/mlp/mlp_ratio_h8_k0/fold0.bin",
+                "1": "08_second_round/round2/mlp/mlp_ratio_h8_k0/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/mlp/mlp_ratio_h8_k0/seed1337.bin"
+              },
+              "flags": [],
+              "natural": 0.30010459245033816,
+              "fits": {
+                "fold0": {
+                  "best_step": 51,
+                  "steps_run": 351,
+                  "val_loss": 0.010591351427137852,
+                  "seconds": 1.02,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "fold1": {
+                  "best_step": 12,
+                  "steps_run": 312,
+                  "val_loss": 0.024021383374929428,
+                  "seconds": 0.87,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "seed1337": {
+                  "best_step": 206,
+                  "steps_run": 506,
+                  "val_loss": 0.014824624173343182,
+                  "seconds": 1.45,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                }
+              },
+              "taus": [
+                0.01041482388973236,
+                0.03047136962413788,
+                0.08062497600913028,
+                0.14492575824260712,
+                0.25329739451408406,
+                0.30010459245033816,
+                0.3558242082595811,
+                0.5008732080459595,
+                0.5931932330131531
+              ]
+            }
+          },
+          "gnn": {
+            "gnn_choice_h8_k1": {
+              "family": "gnn",
+              "target": "choice",
+              "size": {
+                "hidden": 8,
+                "rounds": 1
+              },
+              "order": 0,
+              "folds": {
+                "0": "08_second_round/round2/gnn/gnn_choice_h8_k1/fold0.bin",
+                "1": "08_second_round/round2/gnn/gnn_choice_h8_k1/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gnn/gnn_choice_h8_k1/seed1337.bin"
+              },
+              "flags": [],
+              "natural": 0.0,
+              "fits": {
+                "fold0": {
+                  "best_step": 284,
+                  "steps_run": 584,
+                  "val_loss": 0.08280538022518158,
+                  "seconds": 2.92,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "fold1": {
+                  "best_step": 80,
+                  "steps_run": 380,
+                  "val_loss": 0.11095371097326279,
+                  "seconds": 1.93,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "seed1337": {
+                  "best_step": 235,
+                  "steps_run": 535,
+                  "val_loss": 0.08714199811220169,
+                  "seconds": 2.46,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                }
+              },
+              "taus": [
+                -7.543818950653076,
+                -6.596882343292236,
+                -5.256385374069215,
+                -3.73456654548645,
+                -2.4160866737365723,
+                -1.6106828749179851,
+                -0.7893995642662048,
+                -0.38570046097042265,
+                0.0
+              ]
+            },
+            "gnn_choice_h8_k2": {
+              "family": "gnn",
+              "target": "choice",
+              "size": {
+                "hidden": 8,
+                "rounds": 2
+              },
+              "order": 1,
+              "folds": {
+                "0": "08_second_round/round2/gnn/gnn_choice_h8_k2/fold0.bin",
+                "1": "08_second_round/round2/gnn/gnn_choice_h8_k2/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gnn/gnn_choice_h8_k2/seed1337.bin"
+              },
+              "flags": [],
+              "natural": 0.0,
+              "fits": {
+                "fold0": {
+                  "best_step": 154,
+                  "steps_run": 454,
+                  "val_loss": 0.0851542055606842,
+                  "seconds": 3.3,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "fold1": {
+                  "best_step": 79,
+                  "steps_run": 379,
+                  "val_loss": 0.11550828069448471,
+                  "seconds": 2.7,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "seed1337": {
+                  "best_step": 155,
+                  "steps_run": 455,
+                  "val_loss": 0.0899353176355362,
+                  "seconds": 3.22,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                }
+              },
+              "taus": [
+                -8.015464782714844,
+                -6.859693717956544,
+                -5.137595176696777,
+                -3.7363043785095202,
+                -2.6361687183380123,
+                -1.930397319793707,
+                -1.215070128440857,
+                -0.8313028216362,
+                0.0
+              ]
+            },
+            "gnn_choice_h16_k1": {
+              "family": "gnn",
+              "target": "choice",
+              "size": {
+                "hidden": 16,
+                "rounds": 1
+              },
+              "order": 2,
+              "folds": {
+                "0": "08_second_round/round2/gnn/gnn_choice_h16_k1/fold0.bin",
+                "1": "08_second_round/round2/gnn/gnn_choice_h16_k1/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gnn/gnn_choice_h16_k1/seed1337.bin"
+              },
+              "flags": [],
+              "natural": 0.0,
+              "fits": {
+                "fold0": {
+                  "best_step": 41,
+                  "steps_run": 341,
+                  "val_loss": 0.08000457286834717,
+                  "seconds": 1.67,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "fold1": {
+                  "best_step": 47,
+                  "steps_run": 347,
+                  "val_loss": 0.11213292181491852,
+                  "seconds": 1.65,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "seed1337": {
+                  "best_step": 86,
+                  "steps_run": 386,
+                  "val_loss": 0.08675989508628845,
+                  "seconds": 1.79,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                }
+              },
+              "taus": [
+                -8.481070518493652,
+                -7.132580184936525,
+                -5.364661264419557,
+                -3.8861920356750486,
+                -2.5287602663040127,
+                -1.7103263556957247,
+                -1.0630015134811401,
+                -0.7885238593816759,
+                0.0
+              ]
+            },
+            "gnn_choice_h16_k2": {
+              "family": "gnn",
+              "target": "choice",
+              "size": {
+                "hidden": 16,
+                "rounds": 2
+              },
+              "order": 3,
+              "folds": {
+                "0": "08_second_round/round2/gnn/gnn_choice_h16_k2/fold0.bin",
+                "1": "08_second_round/round2/gnn/gnn_choice_h16_k2/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gnn/gnn_choice_h16_k2/seed1337.bin"
+              },
+              "flags": [],
+              "natural": 0.0,
+              "fits": {
+                "fold0": {
+                  "best_step": 42,
+                  "steps_run": 342,
+                  "val_loss": 0.07882820069789886,
+                  "seconds": 2.25,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "fold1": {
+                  "best_step": 51,
+                  "steps_run": 351,
+                  "val_loss": 0.10895335674285889,
+                  "seconds": 2.56,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "seed1337": {
+                  "best_step": 72,
+                  "steps_run": 372,
+                  "val_loss": 0.08155343681573868,
+                  "seconds": 2.52,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                }
+              },
+              "taus": [
+                -8.965147495269775,
+                -7.335217952728273,
+                -5.272552013397217,
+                -3.7038458347320544,
+                -2.4623398542404167,
+                -1.8104997873306274,
+                -1.3448244357109067,
+                -0.9977895021438599,
+                0.0
+              ]
+            },
+            "gnn_ratio_h8_k1": {
+              "family": "gnn",
+              "target": "ratio",
+              "size": {
+                "hidden": 8,
+                "rounds": 1
+              },
+              "order": 0,
+              "folds": {
+                "0": "08_second_round/round2/gnn/gnn_ratio_h8_k1/fold0.bin",
+                "1": "08_second_round/round2/gnn/gnn_ratio_h8_k1/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gnn/gnn_ratio_h8_k1/seed1337.bin"
+              },
+              "flags": [],
+              "natural": 0.30010459245033816,
+              "fits": {
+                "fold0": {
+                  "best_step": 19,
+                  "steps_run": 319,
+                  "val_loss": 0.0074110873974859715,
+                  "seconds": 1.6,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "fold1": {
+                  "best_step": 72,
+                  "steps_run": 372,
+                  "val_loss": 0.01935460790991783,
+                  "seconds": 1.87,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "seed1337": {
+                  "best_step": 62,
+                  "steps_run": 362,
+                  "val_loss": 0.011618494056165218,
+                  "seconds": 1.96,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                }
+              },
+              "taus": [
+                0.015088248997926712,
+                0.029691696166992188,
+                0.04683201164007183,
+                0.0784301832318306,
+                0.20875301808118835,
+                0.30010459245033816,
+                0.34402966499328613,
+                0.5376941049098981,
+                0.6716943508386611
+              ]
+            },
+            "gnn_ratio_h8_k2": {
+              "family": "gnn",
+              "target": "ratio",
+              "size": {
+                "hidden": 8,
+                "rounds": 2
+              },
+              "order": 1,
+              "folds": {
+                "0": "08_second_round/round2/gnn/gnn_ratio_h8_k2/fold0.bin",
+                "1": "08_second_round/round2/gnn/gnn_ratio_h8_k2/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gnn/gnn_ratio_h8_k2/seed1337.bin"
+              },
+              "flags": [],
+              "natural": 0.30010459245033816,
+              "fits": {
+                "fold0": {
+                  "best_step": 80,
+                  "steps_run": 380,
+                  "val_loss": 0.007847142405807972,
+                  "seconds": 2.72,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "fold1": {
+                  "best_step": 18,
+                  "steps_run": 318,
+                  "val_loss": 0.018491990864276886,
+                  "seconds": 2.55,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "seed1337": {
+                  "best_step": 31,
+                  "steps_run": 331,
+                  "val_loss": 0.010323338210582733,
+                  "seconds": 2.53,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                }
+              },
+              "taus": [
+                0.01006314903497696,
+                0.01367589086294174,
+                0.021041772514581676,
+                0.05528857111930848,
+                0.17965584099292764,
+                0.30010459245033816,
+                0.30688542723655693,
+                0.4990328800678265,
+                0.6513403058052063
+              ]
+            },
+            "gnn_ratio_h16_k1": {
+              "family": "gnn",
+              "target": "ratio",
+              "size": {
+                "hidden": 16,
+                "rounds": 1
+              },
+              "order": 2,
+              "folds": {
+                "0": "08_second_round/round2/gnn/gnn_ratio_h16_k1/fold0.bin",
+                "1": "08_second_round/round2/gnn/gnn_ratio_h16_k1/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gnn/gnn_ratio_h16_k1/seed1337.bin"
+              },
+              "flags": [],
+              "natural": 0.30010459245033816,
+              "fits": {
+                "fold0": {
+                  "best_step": 28,
+                  "steps_run": 328,
+                  "val_loss": 0.00777492905035615,
+                  "seconds": 1.68,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "fold1": {
+                  "best_step": 49,
+                  "steps_run": 349,
+                  "val_loss": 0.022580362856388092,
+                  "seconds": 1.68,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "seed1337": {
+                  "best_step": 49,
+                  "steps_run": 349,
+                  "val_loss": 0.012046902440488338,
+                  "seconds": 1.55,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                }
+              },
+              "taus": [
+                0.003764435648918152,
+                0.013854563236236572,
+                0.031077198684215546,
+                0.08312757313251495,
+                0.20661768764257454,
+                0.30010459245033816,
+                0.32812711000442457,
+                0.5002724528312683,
+                0.6499657213687885
+              ]
+            },
+            "gnn_ratio_h16_k2": {
+              "family": "gnn",
+              "target": "ratio",
+              "size": {
+                "hidden": 16,
+                "rounds": 2
+              },
+              "order": 3,
+              "folds": {
+                "0": "08_second_round/round2/gnn/gnn_ratio_h16_k2/fold0.bin",
+                "1": "08_second_round/round2/gnn/gnn_ratio_h16_k2/fold1.bin"
+              },
+              "seeds": {
+                "1337": "08_second_round/round2/gnn/gnn_ratio_h16_k2/seed1337.bin"
+              },
+              "flags": [],
+              "natural": 0.30010459245033816,
+              "fits": {
+                "fold0": {
+                  "best_step": 127,
+                  "steps_run": 427,
+                  "val_loss": 0.008300812914967537,
+                  "seconds": 2.87,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "fold1": {
+                  "best_step": 91,
+                  "steps_run": 391,
+                  "val_loss": 0.01881439797580242,
+                  "seconds": 2.55,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                },
+                "seed1337": {
+                  "best_step": 64,
+                  "steps_run": 364,
+                  "val_loss": 0.011120785027742386,
+                  "seconds": 2.52,
+                  "device": "cuda",
+                  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+                }
+              },
+              "taus": [
+                0.010112255811691284,
+                0.02421254515647888,
+                0.04554610997438424,
+                0.09015792608261108,
+                0.20020514726638813,
+                0.30010459245033816,
+                0.3337009772658345,
+                0.533913340568543,
+                0.6688157320022583
+              ]
+            }
+          }
+        },
+        "seconds_second_round": 82.4
+      },
+      "seconds": 82.4,
+      "metrics": {},
+      "code_sha256": "41186df3882a37f58cd482bd2543666c708afcd6029ca94e7c672b09be988b5f",
+      "resume_sha256": "f567ebce29974631be80857cb53507143d54b3c6bbd338f6e047db0aa728eb69",
+      "finished_utc": "2026-11-27T23:19:38+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x217/bin/nosp_x217_drift_picker.exe",
+          "sha256": "538ef859dc17b0060139c0ea92a40bae6dbe7bc7dfbbd82bd277c32de123d38a",
+          "stage": "second_round"
+        }
+      ]
+    },
+    "count": {
+      "outputs": {
+        "count": "09_count/count.json",
+        "count_report": "09_count/count.md",
+        "gated": "rf",
+        "chosen": {
+          "rf": {
+            "avoided": 0.4106053531437655,
+            "avoided_per_mesh": {
+              "C1_T100k_1": 0.42511667373780226,
+              "C1_T100k_2": 0.39609403254972875
+            },
+            "tree_pct": 0.38515260876157975,
+            "max_mesh_pct": 2.2967059988661775,
+            "tree_per_mesh": {
+              "C1_T100k_1": 2.2967059988661775,
+              "C1_T100k_2": -1.526400781343018
+            },
+            "usable": true,
+            "infer_us": 1.1796875,
+            "net_saving": 0.06615889585125469,
+            "cfg": "rf_choice_t4_d3",
+            "tau": 0.32619989553151896,
+            "tau_index": 4,
+            "target": "choice",
+            "size": {
+              "trees": 4,
+              "depth": 3
+            },
+            "arm": "x__rf_choice_t4_d3__4",
+            "file": "08_second_round/round2/rf/rf_choice_t4_d3/seed1337.bin",
+            "files": {
+              "1337": "08_second_round/round2/rf/rf_choice_t4_d3/seed1337.bin"
+            }
+          },
+          "gbt": {
+            "avoided": 0.35293160076444985,
+            "avoided_per_mesh": {
+              "C1_T100k_1": 0.13703860840050908,
+              "C1_T100k_2": 0.5688245931283906
+            },
+            "tree_pct": -0.4961119211950804,
+            "max_mesh_pct": 1.6605861218088824,
+            "tree_per_mesh": {
+              "C1_T100k_1": -2.6528099641990432,
+              "C1_T100k_2": 1.6605861218088824
+            },
+            "usable": true,
+            "infer_us": 1.466406,
+            "net_saving": 0.03468885591710839,
+            "cfg": "gbt_ratio_t8_l4_r30",
+            "tau": 0.308714967617255,
+            "tau_index": 6,
+            "target": "ratio",
+            "size": {
+              "trees": 8,
+              "leaves": 4,
+              "rate": 0.3
+            },
+            "arm": "x__gbt_ratio_t8_l4_r30__6",
+            "file": "08_second_round/round2/gbt/gbt_ratio_t8_l4_r30/seed1337.bin",
+            "files": {
+              "1337": "08_second_round/round2/gbt/gbt_ratio_t8_l4_r30/seed1337.bin"
+            }
+          },
+          "mlp": {
+            "avoided": 0.32564177268894706,
+            "avoided_per_mesh": {
+              "C1_T100k_1": 0.09938481120067888,
+              "C1_T100k_2": 0.5518987341772152
+            },
+            "tree_pct": -2.7291011458389525,
+            "max_mesh_pct": -1.5617458575871268,
+            "tree_per_mesh": {
+              "C1_T100k_1": -3.896456434090778,
+              "C1_T100k_2": -1.5617458575871268
+            },
+            "usable": true,
+            "infer_us": 0.8289065,
+            "net_saving": 0.05769837351783892,
+            "cfg": "mlp_ratio_h8_k0",
+            "tau": 0.3558242082595811,
+            "tau_index": 6,
+            "target": "ratio",
+            "size": {
+              "hidden": 8,
+              "rounds": 0
+            },
+            "arm": "x__mlp_ratio_h8_k0__6",
+            "file": "08_second_round/round2/mlp/mlp_ratio_h8_k0/seed1337.bin",
+            "files": {
+              "1337": "08_second_round/round2/mlp/mlp_ratio_h8_k0/seed1337.bin"
+            }
+          },
+          "gnn": {
+            "avoided": 0.37356738344709806,
+            "avoided_per_mesh": {
+              "C1_T100k_1": 0.4372613491726771,
+              "C1_T100k_2": 0.309873417721519
+            },
+            "tree_pct": -1.4731077253650637,
+            "max_mesh_pct": -0.6810769464568933,
+            "tree_per_mesh": {
+              "C1_T100k_1": -0.6810769464568933,
+              "C1_T100k_2": -2.265138504273234
+            },
+            "usable": true,
+            "infer_us": 1.1718755,
+            "net_saving": 0.055357822648731576,
+            "cfg": "gnn_ratio_h8_k1",
+            "tau": 0.34402966499328613,
+            "tau_index": 6,
+            "target": "ratio",
+            "size": {
+              "hidden": 8,
+              "rounds": 1
+            },
+            "arm": "x__gnn_ratio_h8_k1__6",
+            "file": "08_second_round/round2/gnn/gnn_ratio_h8_k1/seed1337.bin",
+            "files": {
+              "1337": "08_second_round/round2/gnn/gnn_ratio_h8_k1/seed1337.bin"
+            }
+          }
+        },
+        "go": true,
+        "one_input": {
+          "avoided": -0.5305706080383852,
+          "avoided_per_mesh": {
+            "C1_T100k_1": -0.386349172677132,
+            "C1_T100k_2": -0.6747920433996384
+          },
+          "tree_pct": -6.328993968830965,
+          "max_mesh_pct": -1.6555489130012258,
+          "tree_per_mesh": {
+            "C1_T100k_1": -1.6555489130012258,
+            "C1_T100k_2": -11.002439024660704
+          },
+          "usable": true,
+          "infer_us": 0.784375,
+          "net_saving": -0.1986612718390418,
+          "tau": 1.4043707847595215,
+          "input": 8,
+          "arm": "one8__5"
+        },
+        "seconds_count": 20.9
+      },
+      "seconds": 20.9,
+      "metrics": {},
+      "code_sha256": "41186df3882a37f58cd482bd2543666c708afcd6029ca94e7c672b09be988b5f",
+      "resume_sha256": "f567ebce29974631be80857cb53507143d54b3c6bbd338f6e047db0aa728eb69",
+      "finished_utc": "2026-11-27T23:19:59+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x217/bin/nosp_x217_drift_picker.exe",
+          "sha256": "538ef859dc17b0060139c0ea92a40bae6dbe7bc7dfbbd82bd277c32de123d38a",
+          "stage": "count"
+        }
+      ]
+    },
+    "inference": {
+      "outputs": {
+        "inference": "10_inference/inference.json",
+        "seconds_inference": 1.6
+      },
+      "seconds": 1.6,
+      "metrics": {},
+      "code_sha256": "41186df3882a37f58cd482bd2543666c708afcd6029ca94e7c672b09be988b5f",
+      "resume_sha256": "f567ebce29974631be80857cb53507143d54b3c6bbd338f6e047db0aa728eb69",
+      "finished_utc": "2026-11-27T23:20:01+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x217/bin/nosp_x217_drift_picker.exe",
+          "sha256": "538ef859dc17b0060139c0ea92a40bae6dbe7bc7dfbbd82bd277c32de123d38a",
+          "stage": "inference"
+        }
+      ]
+    },
+    "timing": {
+      "outputs": {
+        "timed": {
+          "Q1_T100k_1": {
+            "timing": "11_timing/Q1_T100k_1/run_timing.csv",
+            "update": "11_timing/Q1_T100k_1/run_update.csv",
+            "profile": "11_timing/Q1_T100k_1/run_profile.csv",
+            "fallback": "11_timing/Q1_T100k_1/run_fallback.csv",
+            "totals": "11_timing/Q1_T100k_1/run_totals.csv"
+          },
+          "Q1_T100k_3": {
+            "timing": "11_timing/Q1_T100k_3/run_timing.csv",
+            "update": "11_timing/Q1_T100k_3/run_update.csv",
+            "profile": "11_timing/Q1_T100k_3/run_profile.csv",
+            "fallback": "11_timing/Q1_T100k_3/run_fallback.csv",
+            "totals": "11_timing/Q1_T100k_3/run_totals.csv"
+          }
+        },
+        "timed_arms": [
+          "baseline",
+          "baseline_b",
+          "growth",
+          "tau_drift",
+          "picker_s1337",
+          "gbt",
+          "mlp",
+          "gnn",
+          "perfect",
+          "always_refit"
+        ],
+        "pickers": [
+          "picker_s1337"
+        ],
+        "other_arms": [
+          "gbt",
+          "mlp",
+          "gnn"
+        ],
+        "power": {
+          "before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          }
+        },
+        "rows_complete": true,
+        "seconds_timing": 5.9
+      },
+      "seconds": 5.9,
+      "metrics": {},
+      "code_sha256": "41186df3882a37f58cd482bd2543666c708afcd6029ca94e7c672b09be988b5f",
+      "resume_sha256": "f567ebce29974631be80857cb53507143d54b3c6bbd338f6e047db0aa728eb69",
+      "finished_utc": "2026-11-27T23:20:07+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x217/bin/nosp_x217_drift_picker.exe",
+          "sha256": "538ef859dc17b0060139c0ea92a40bae6dbe7bc7dfbbd82bd277c32de123d38a",
+          "stage": "timing"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "scores": "12_score/scores.json",
+        "stats": "stats.json",
+        "seconds_score": 3.2
+      },
+      "seconds": 3.2,
+      "metrics": {
+        "time_vs_growth_med": 0.647323703,
+        "time_vs_growth_hi": 0.804000085,
+        "time_vs_engine_med": 0.434000971,
+        "time_vs_tau_med": 0.647204336,
+        "time_vs_tau_hi": 0.80722907,
+        "tree_vs_growth_med_pct": 7.689438758,
+        "tree_vs_growth_max_mesh_pct": 13.761016241,
+        "tree_vs_tau_med_pct": 7.689438758,
+        "aa_ratio": 0.994479061,
+        "aa_half_width": 0.00281032
+      },
+      "code_sha256": "41186df3882a37f58cd482bd2543666c708afcd6029ca94e7c672b09be988b5f",
+      "resume_sha256": "f567ebce29974631be80857cb53507143d54b3c6bbd338f6e047db0aa728eb69",
+      "finished_utc": "2026-11-27T23:20:10+00:00",
+      "binaries": []
+    }
+  }
+}

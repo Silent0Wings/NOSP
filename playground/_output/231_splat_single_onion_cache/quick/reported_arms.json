@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "gated": "const_best",
+  "written_by": "flow",
+  "evidence": "every timed arm on the same timed views in one run; ratio against the gated baseline const_best (median over the timed views of each scene)",
+  "arms": [
+    {
+      "name": "full",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.2520329398727816
+      },
+      "real_method": false,
+      "winner": null,
+      "note": "reference picture (the engine's stop level 0.0001); time reported"
+    },
+    {
+      "name": "base_t03",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.0789691442187734
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "reported, no criterion: winner 220's arm (stop 0.03, no cells)"
+    },
+    {
+      "name": "base_twin",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.0798473235448025
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "control: the baseline again"
+    },
+    {
+      "name": "const_best",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.0
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "GATED baseline: the best constant stop level of the scene (chosen on the calib views), no cache, no model"
+    },
+    {
+      "name": "const_twin",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 0.9934282989912651
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "control: the gated baseline again"
+    },
+    {
+      "name": "both",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.0293221360942566
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "reported: idea 230's deciding arm (cache and box test)"
+    },
+    {
+      "name": "onion",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 0.9811204468474941
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "judged, DECIDES: single cache, trees on a miss, warm"
+    },
+    {
+      "name": "onion_cold",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 0.9996804151524863
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "reported: cold reading (written entries cleared before each frame)"
+    },
+    {
+      "name": "onion_net",
+      "ratio_vs_gated": {
+        "bonsai_trimmed": 1.0005703638921633
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "reported: the network as the fall-back, warm"
+    }
+  ]
+}

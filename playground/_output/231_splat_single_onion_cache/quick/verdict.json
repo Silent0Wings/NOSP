@@ -1,0 +1,263 @@
+{
+  "idea": "231_splat_single_onion_cache",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "Idea 231 gate (owner's picks of 2026-11-29, decisions 394, 395, 396 and 397, fixed before any full run). PASS when, on all four real scenes, the arm onion (warm cache)'s median per-view frame time ratio against the best constant stop level of that scene (arm const_best) and the upper end of its 95 % range are at or below 1.015 (faster or equal, within the 1.5 % stopwatch tolerance), and every judged view is at 30 dB or more against the full sort, with the cache lookup and the model's inference time counted inside the frame time. The best constant of a scene is the loosest level of the ladder that keeps every calibration view at 30.5 dB or more, chosen on calibration views only before any timing. Winner 220's arm (stop 0.03) is timed and reported, not a criterion. A quality loss down to the floor and a larger memory use do not fail the arm: both are measured and stated. The benefit the idea claims over a constant, adapting to the view and the scene, is counted and stated. The cold cache reading and the other arms are reported. Holes (wrongly hidden parts) are reported only, never a criterion, but the 30 dB bar is a criterion.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "quality_rows_bonsai_trimmed": 66.0,
+    "median_ratio_onion_bonsai_trimmed": 0.9107877000635888
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "quick run: wiring only; the gate is not judged (one scene, few views). Report: C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\231_splat_single_onion_cache\\quick\\reports\\summary.md",
+  "finished_utc": "2026-11-30T02:53:54+00:00",
+  "provenance": {
+    "flow_sha256": "b8d76b222c280947b42748d50fd12c2dbc8e7067574cf70facaf244ff5efee7f",
+    "shared_sha256": "2bc8179a20c47f33f25702f998e8dc4f8cf5f4ae0524bb1f72e83f5bcece7543",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "f5906a0d50c60ff1ee3d6a74399a465450b87ee710127bb1016e63dea7db28b9",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "gpu_train.py",
+      "import_scan.py",
+      "pipeline.py",
+      "power_guard.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "de71e60a38a3a4824d45a971036e39193d8319b0",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "Microsoft Remote Display Adapter",
+          "driver": "10.0.26100.9818"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x231/bin/nosp_x231_splat_onion.exe",
+        "sha256": "015230d9294f5fe712b72b2696daa26de4500d600175b5531c7b6de75912f609",
+        "stage": "views"
+      },
+      {
+        "path": "build-variants/x231/bin/nosp_x231_splat_onion.exe",
+        "sha256": "015230d9294f5fe712b72b2696daa26de4500d600175b5531c7b6de75912f609",
+        "stage": "truth_bonsai"
+      },
+      {
+        "path": "build-variants/x231/bin/nosp_x231_splat_onion.exe",
+        "sha256": "015230d9294f5fe712b72b2696daa26de4500d600175b5531c7b6de75912f609",
+        "stage": "policy_bonsai"
+      },
+      {
+        "path": "build-variants/x231/bin/nosp_x231_splat_onion.exe",
+        "sha256": "015230d9294f5fe712b72b2696daa26de4500d600175b5531c7b6de75912f609",
+        "stage": "quality_bonsai"
+      },
+      {
+        "path": "build-variants/x231/bin/nosp_x231_splat_onion.exe",
+        "sha256": "015230d9294f5fe712b72b2696daa26de4500d600175b5531c7b6de75912f609",
+        "stage": "time_bonsai"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+        "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+        "finished_utc": "2026-11-30T02:51:36+00:00"
+      },
+      {
+        "name": "views",
+        "status": "ran",
+        "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+        "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+        "finished_utc": "2026-11-30T02:51:57+00:00"
+      },
+      {
+        "name": "truth_bonsai",
+        "status": "ran",
+        "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+        "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+        "finished_utc": "2026-11-30T02:52:15+00:00"
+      },
+      {
+        "name": "truth_truck",
+        "status": "ran",
+        "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+        "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+        "finished_utc": "2026-11-30T02:52:15+00:00"
+      },
+      {
+        "name": "truth_garden",
+        "status": "ran",
+        "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+        "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+        "finished_utc": "2026-11-30T02:52:15+00:00"
+      },
+      {
+        "name": "truth_stump",
+        "status": "ran",
+        "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+        "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+        "finished_utc": "2026-11-30T02:52:15+00:00"
+      },
+      {
+        "name": "policy_bonsai",
+        "status": "ran",
+        "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+        "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+        "finished_utc": "2026-11-30T02:53:18+00:00"
+      },
+      {
+        "name": "policy_truck",
+        "status": "ran",
+        "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+        "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+        "finished_utc": "2026-11-30T02:53:18+00:00"
+      },
+      {
+        "name": "policy_garden",
+        "status": "ran",
+        "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+        "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+        "finished_utc": "2026-11-30T02:53:18+00:00"
+      },
+      {
+        "name": "policy_stump",
+        "status": "ran",
+        "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+        "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+        "finished_utc": "2026-11-30T02:53:18+00:00"
+      },
+      {
+        "name": "quality_bonsai",
+        "status": "ran",
+        "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+        "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+        "finished_utc": "2026-11-30T02:53:39+00:00"
+      },
+      {
+        "name": "quality_truck",
+        "status": "ran",
+        "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+        "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+        "finished_utc": "2026-11-30T02:53:39+00:00"
+      },
+      {
+        "name": "quality_garden",
+        "status": "ran",
+        "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+        "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+        "finished_utc": "2026-11-30T02:53:39+00:00"
+      },
+      {
+        "name": "quality_stump",
+        "status": "ran",
+        "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+        "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+        "finished_utc": "2026-11-30T02:53:39+00:00"
+      },
+      {
+        "name": "time_bonsai",
+        "status": "ran",
+        "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+        "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+        "finished_utc": "2026-11-30T02:53:45+00:00"
+      },
+      {
+        "name": "time_truck",
+        "status": "ran",
+        "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+        "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+        "finished_utc": "2026-11-30T02:53:45+00:00"
+      },
+      {
+        "name": "time_garden",
+        "status": "ran",
+        "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+        "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+        "finished_utc": "2026-11-30T02:53:45+00:00"
+      },
+      {
+        "name": "time_stump",
+        "status": "ran",
+        "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+        "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+        "finished_utc": "2026-11-30T02:53:45+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "3253216d1d8aa7380a4a8c664050b0eab5c69cbea8340a95ac1aa44f25f924f6",
+        "resume_sha256": "d83dd8d6be0a36ac54796c830469d0d6055c1a4349ec1b5c181ad85be8435fd0",
+        "finished_utc": "2026-11-30T02:53:45+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "scene",
+      "criteria": [
+        {
+          "metric": "median_ratio_vs_const_at_most_limit",
+          "op": "==",
+          "threshold": 1
+        },
+        {
+          "metric": "ci_upper_vs_const_at_most_limit",
+          "op": "==",
+          "threshold": 1
+        },
+        {
+          "metric": "all_views_at_level",
+          "op": "==",
+          "threshold": 1
+        }
+      ],
+      "quantifier_phrase": "on all four real scenes",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 4,
+      "baseline": "the gated baseline is const_best: the best constant stop level of each scene, chosen on the calib views before any timing (arm const_best, with its control const_twin). Winner 220's arm (stop 0.03, arm base_t03) is timed and reported, with no criterion.",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "Owner's picks of decisions 394 to 397. Measured and stated: worst and median dB of onion beside const_best and base_t03; MB of the cache, the cells file and the models; the benefit over the constant (rungs used, looser, equal, tighter). Holes (wrongly hidden parts) are reported only, never a criterion. const_best must itself hold 30 dB on every judged view, else a validity note and INCOMPLETE.",
+      "describe": "every scene: median_ratio_vs_const_at_most_limit == 1 and ci_upper_vs_const_at_most_limit == 1 and all_views_at_level == 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}

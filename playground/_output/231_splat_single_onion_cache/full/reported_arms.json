@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "gated": "const_best",
+  "written_by": "flow",
+  "evidence": "every timed arm on the same timed views in one run; ratio against the gated baseline const_best (median over the timed views of each scene)",
+  "arms": [
+    {
+      "name": "full",
+      "ratio_vs_gated": {
+        "bonsai": 1.4679534280413726,
+        "truck": 1.542893834122527,
+        "garden": 1.595544473854393,
+        "stump": 1.5822066835587996
+      },
+      "real_method": false,
+      "winner": null,
+      "note": "reference picture (the engine's stop level 0.0001); time reported"
+    },
+    {
+      "name": "base_t03",
+      "ratio_vs_gated": {
+        "bonsai": 1.0877902980701908,
+        "truck": 1.0562270813038557,
+        "garden": 1.1243773305403422,
+        "stump": 1.146334386194797
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "reported, no criterion: winner 220's arm (stop 0.03, no cells)"
+    },
+    {
+      "name": "base_twin",
+      "ratio_vs_gated": {
+        "bonsai": 1.0891240134992006,
+        "truck": 1.053437631582479,
+        "garden": 1.1239403412947477,
+        "stump": 1.1436835900988922
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "control: the baseline again"
+    },
+    {
+      "name": "const_best",
+      "ratio_vs_gated": {
+        "bonsai": 1.0,
+        "truck": 1.0,
+        "garden": 1.0,
+        "stump": 1.0
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "GATED baseline: the best constant stop level of the scene (chosen on the calib views), no cache, no model"
+    },
+    {
+      "name": "const_twin",
+      "ratio_vs_gated": {
+        "bonsai": 1.001400056781666,
+        "truck": 1.0005144971155637,
+        "garden": 0.9996713673339759,
+        "stump": 1.0003603372973529
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "control: the gated baseline again"
+    },
+    {
+      "name": "both",
+      "ratio_vs_gated": {
+        "bonsai": 0.9349321331143732,
+        "truck": 0.9684795717061148,
+        "garden": 0.9802828136955113,
+        "stump": 0.9616284929296897
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "reported: idea 230's deciding arm (cache and box test)"
+    },
+    {
+      "name": "onion",
+      "ratio_vs_gated": {
+        "bonsai": 0.9669218540274521,
+        "truck": 0.9803180544611101,
+        "garden": 1.0026687932453786,
+        "stump": 0.9764503705782097
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "judged, DECIDES: single cache, trees on a miss, warm"
+    },
+    {
+      "name": "onion_cold",
+      "ratio_vs_gated": {
+        "bonsai": 0.9645999277399926,
+        "truck": 0.9848123108239286,
+        "garden": 1.000416972292277,
+        "stump": 0.9721349772161916
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "reported: cold reading (written entries cleared before each frame)"
+    },
+    {
+      "name": "onion_net",
+      "ratio_vs_gated": {
+        "bonsai": 0.9652591289742275,
+        "truck": 1.0218979333052371,
+        "garden": 1.0007929010703038,
+        "stump": 0.975608808995523
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "reported: the network as the fall-back, warm"
+    }
+  ]
+}

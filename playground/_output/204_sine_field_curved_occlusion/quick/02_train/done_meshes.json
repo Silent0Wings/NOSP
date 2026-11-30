@@ -1,0 +1,65 @@
+{
+ "fingerprint": "6b94faaa61fc3dee",
+ "items": {
+  "armadillo": {
+   "outputs": {
+    "models": {
+     "1337": {
+      "path": "playground/_output/204_sine_field_curved_occlusion/quick/02_train/armadillo/seed1337/sine.npz",
+      "size": "2x32",
+      "w0": 10.0,
+      "lr": 0.0003,
+      "hidden": [
+       32,
+       32
+      ],
+      "params": 1347,
+      "planar": [
+       1.0067249536514282,
+       0.006863671820610762
+      ],
+      "best_val_loss": 0.708951935172081,
+      "best_epoch": 3,
+      "epochs_run": 3,
+      "stopped_by": "max_epochs",
+      "max_epochs": 3,
+      "patience": 2,
+      "converged": false
+     }
+    },
+    "selection": {
+     "candidates": {
+      "2x32_w0_10_lr_0.0003": {
+       "best_val_loss": 0.708951935172081,
+       "best_epoch": 3,
+       "epochs_run": 3,
+       "stopped_by": "max_epochs",
+       "seconds": 2.7356894,
+       "lr": 0.0003
+      },
+      "2x32_w0_30_lr_0.0003": {
+       "best_val_loss": 0.7197204977273941,
+       "best_epoch": 3,
+       "epochs_run": 3,
+       "stopped_by": "max_epochs",
+       "seconds": 0.5659235999999996,
+       "lr": 0.0003
+      },
+      "2x32_w0_30_lr_0.0001": {
+       "best_val_loss": 0.7486735880374908,
+       "best_epoch": 3,
+       "epochs_run": 3,
+       "stopped_by": "max_epochs",
+       "seconds": 0.5663112000000003,
+       "lr": 0.0001
+      }
+     },
+     "winner": "2x32_w0_10_lr_0.0003"
+    },
+    "fit_seconds": 3.8679242
+   },
+   "binaries": [],
+   "finished_utc": "2026-11-27T09:25:06+00:00"
+  }
+ }
+}

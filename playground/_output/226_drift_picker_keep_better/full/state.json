@@ -1,0 +1,1244 @@
+{
+  "fingerprint": "0f2dd57943bb21f7",
+  "config_fingerprint": "07266685daa3f178",
+  "stages": {
+    "source": {
+      "outputs": {
+        "pins_checked": 42,
+        "seeds_checked": {
+          "draw A": [
+            20262601,
+            20262602,
+            20262603,
+            20262604,
+            20262605,
+            20262606
+          ],
+          "draw B": [
+            20262611,
+            20262612,
+            20262613,
+            20262614,
+            20262615,
+            20262616
+          ],
+          "draw C": [
+            20262621,
+            20262622,
+            20262623,
+            20262624,
+            20262625,
+            20262626
+          ],
+          "quick": [
+            20262631
+          ]
+        },
+        "net": {
+          "margin": 0.1,
+          "gap": 32,
+          "retries": 3
+        },
+        "idea224_count_read": {
+          "picked": {
+            "margin": 0.1,
+            "gap": 32,
+            "retries": 3
+          },
+          "go": true,
+          "file": "playground/_output/224_drift_picker_guarded/full/04_count/count.json"
+        },
+        "turbo_checked": {
+          "ok": true,
+          "override": false,
+          "message": "The power plan reads 'Turbo', timed runs may start.",
+          "plan": "Turbo"
+        },
+        "arms": [
+          "baseline",
+          "baseline_twin",
+          "growth",
+          "keep_s1337",
+          "keep_s2024",
+          "keep_s7",
+          "nonet_s1337",
+          "nonet_s2024",
+          "nonet_s7",
+          "net_s1337",
+          "net_s2024",
+          "net_s7",
+          "growth_keep",
+          "perfect"
+        ],
+        "seconds_source": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "21bac615de99b870a10d7b2e4cf36c1dbd788f115d7d633c9f75d71da106e759",
+      "resume_sha256": "705aadbce01313ceb1bc3ecd07e31960f6dbf9572a76bdad56f0e5b6a632e76b",
+      "finished_utc": "2026-11-29T00:19:24+00:00",
+      "binaries": []
+    },
+    "meshes": {
+      "outputs": {
+        "draws": {
+          "A": {
+            "held": [
+              "HA1_T100k_3",
+              "HA2_T100k_1",
+              "HA2_T100k_3",
+              "HA3_T100k_2",
+              "HA3_T100k_3",
+              "HA4_T100k_1",
+              "HA4_T100k_2",
+              "HA4_T100k_3",
+              "HAS1_T100k_1",
+              "HAS1_T100k_3",
+              "HAS2_T100k_1",
+              "HAS2_T100k_2"
+            ],
+            "held_info": {
+              "HA1_T100k_3": {
+                "tree": "02_meshes/tree/HA1_T100k_3/tree.bin",
+                "groups": "02_meshes/prepare/A_batch1/HA1_T100k_3/groups.csv",
+                "triangles": 85810,
+                "members": [
+                  "thin_de99909c8ede482dbd0e081936c97247",
+                  "lowpoly_c789ae2785584256873929f3fd2621a2",
+                  "organic_6fb9ded6d2694346abd221051987707f",
+                  "architecture_845816d6493147fab7a884d74c22c69b",
+                  "organic_1cbaa543782c4a23ba09c5535653065d"
+                ]
+              },
+              "HA2_T100k_1": {
+                "tree": "02_meshes/tree/HA2_T100k_1/tree.bin",
+                "groups": "02_meshes/prepare/A_batch1/HA2_T100k_1/groups.csv",
+                "triangles": 118070,
+                "members": [
+                  "thin_c4809405c7f54c85aa3ed910a8f8b33d",
+                  "organic_6fb9ded6d2694346abd221051987707f",
+                  "clutter_1060361948a049489e30ecfd98d0fcb0",
+                  "organic_6fb9ded6d2694346abd221051987707f",
+                  "interior_660b7c0022424891b548547bdd530ac9"
+                ]
+              },
+              "HA2_T100k_3": {
+                "tree": "02_meshes/tree/HA2_T100k_3/tree.bin",
+                "groups": "02_meshes/prepare/A_batch1/HA2_T100k_3/groups.csv",
+                "triangles": 101778,
+                "members": [
+                  "lowpoly_da4100e56b114cc6bacb5d4c4b85f188",
+                  "architecture_31ef4e67a388429398846816a0556d7e",
+                  "interior_e6113364a9ce4495876a15af3e021606",
+                  "architecture_845816d6493147fab7a884d74c22c69b",
+                  "interior_e6113364a9ce4495876a15af3e021606",
+                  "thin_de99909c8ede482dbd0e081936c97247",
+                  "organic_1cbaa543782c4a23ba09c5535653065d"
+                ]
+              },
+              "HA3_T100k_2": {
+                "tree": "02_meshes/tree/HA3_T100k_2/tree.bin",
+                "groups": "02_meshes/prepare/A_batch1/HA3_T100k_2/groups.csv",
+                "triangles": 93053,
+                "members": [
+                  "architecture_870f1367c3bd4f5fb2256513cd40402f",
+                  "clutter_6a7665623afa428a9cbed7e9187cb86d"
+                ]
+              },
+              "HA3_T100k_3": {
+                "tree": "02_meshes/tree/HA3_T100k_3/tree.bin",
+                "groups": "02_meshes/prepare/A_batch1/HA3_T100k_3/groups.csv",
+                "triangles": 81243,
+                "members": [
+                  "interior_64566aa3646e4b5e87ec45e7e2775def",
+                  "thin_c4809405c7f54c85aa3ed910a8f8b33d",
+                  "thin_de99909c8ede482dbd0e081936c97247",
+                  "clutter_1060361948a049489e30ecfd98d0fcb0",
+                  "lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593",
+                  "organic_6fb9ded6d2694346abd221051987707f",
+                  "thin_5c833c5c09034a46b928f6fbef3f9999"
+                ]
+              },
+              "HA4_T100k_1": {
+                "tree": "02_meshes/tree/HA4_T100k_1/tree.bin",
+                "groups": "02_meshes/prepare/A_batch1/HA4_T100k_1/groups.csv",
+                "triangles": 112987,
+                "members": [
+                  "interior_c58a848ec15f4179a6258bac5a922ed1",
+                  "organic_6fb9ded6d2694346abd221051987707f",
+                  "lowpoly_08f98aacb6dd4fe2944db7d93624d12b",
+                  "clutter_8019ed6efcaf4425a7d8db0c3b2be78e"
+                ]
+              },
+              "HA4_T100k_2": {
+                "tree": "02_meshes/tree/HA4_T100k_2/tree.bin",
+                "groups": "02_meshes/prepare/A_batch1/HA4_T100k_2/groups.csv",
+                "triangles": 87829,
+                "members": [
+                  "architecture_31ef4e67a388429398846816a0556d7e",
+                  "interior_64566aa3646e4b5e87ec45e7e2775def",
+                  "interior_8160094ef724462d80ad46660461f5d1",
+                  "organic_ca3ca69b0fdf496dac1f9a9cfb830c90"
+                ]
+              },
+              "HA4_T100k_3": {
+                "tree": "02_meshes/tree/HA4_T100k_3/tree.bin",
+                "groups": "02_meshes/prepare/A_batch1/HA4_T100k_3/groups.csv",
+                "triangles": 129014,
+                "members": [
+                  "architecture_870f1367c3bd4f5fb2256513cd40402f",
+                  "thin_de99909c8ede482dbd0e081936c97247",
+                  "architecture_62609419e7fc4ac78882bc1d1b5b78e9",
+                  "lowpoly_9668b2004b8847b28232eab6d1f22068",
+                  "interior_c58a848ec15f4179a6258bac5a922ed1",
+                  "architecture_845816d6493147fab7a884d74c22c69b",
+                  "organic_1cbaa543782c4a23ba09c5535653065d"
+                ]
+              },
+              "HAS1_T100k_1": {
+                "tree": "02_meshes/tree/HAS1_T100k_1/tree.bin",
+                "groups": "02_meshes/prepare/A_batch2/HAS1_T100k_1/groups.csv",
+                "triangles": 104944,
+                "members": [
+                  "interior_c58a848ec15f4179a6258bac5a922ed1",
+                  "organic_cefd12d475764ecd9b21c6abdb77d7eb"
+                ]
+              },
+              "HAS1_T100k_3": {
+                "tree": "02_meshes/tree/HAS1_T100k_3/tree.bin",
+                "groups": "02_meshes/prepare/A_batch2/HAS1_T100k_3/groups.csv",
+                "triangles": 80753,
+                "members": [
+                  "thin_c4809405c7f54c85aa3ed910a8f8b33d",
+                  "interior_64566aa3646e4b5e87ec45e7e2775def",
+                  "interior_c2651a434cff49e0a2e41a3828d38a89",
+                  "lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593",
+                  "interior_8160094ef724462d80ad46660461f5d1",
+                  "lowpoly_722cec53a18f40c89c574f92a7864cf2"
+                ]
+              },
+              "HAS2_T100k_1": {
+                "tree": "02_meshes/tree/HAS2_T100k_1/tree.bin",
+                "groups": "02_meshes/prepare/A_batch2/HAS2_T100k_1/groups.csv",
+                "triangles": 95844,
+                "members": [
+                  "architecture_870f1367c3bd4f5fb2256513cd40402f",
+                  "thin_718f759b61924936997ef0dc0ba0d7a2",
+                  "organic_1cbaa543782c4a23ba09c5535653065d"
+                ]
+              },
+              "HAS2_T100k_2": {
+                "tree": "02_meshes/tree/HAS2_T100k_2/tree.bin",
+                "groups": "02_meshes/prepare/A_batch2/HAS2_T100k_2/groups.csv",
+                "triangles": 110763,
+                "members": [
+                  "clutter_1060361948a049489e30ecfd98d0fcb0",
+                  "thin_5c833c5c09034a46b928f6fbef3f9999",
+                  "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+                  "lowpoly_08f98aacb6dd4fe2944db7d93624d12b",
+                  "lowpoly_da4100e56b114cc6bacb5d4c4b85f188",
+                  "clutter_6a7665623afa428a9cbed7e9187cb86d"
+                ]
+              }
+            },
+            "seeds": [
+              20262601,
+              20262602,
+              20262603,
+              20262604,
+              20262605,
+              20262606
+            ],
+            "path_ids": [
+              230,
+              245
+            ]
+          },
+          "B": {
+            "held": [
+              "HB1_T100k_1",
+              "HB1_T100k_2",
+              "HB1_T100k_3",
+              "HB2_T100k_1",
+              "HB2_T100k_2",
+              "HB2_T100k_3",
+              "HB3_T100k_1",
+              "HB3_T100k_2",
+              "HB3_T100k_3",
+              "HB4_T100k_2",
+              "HB4_T100k_3",
+              "HBS1_T100k_1"
+            ],
+            "held_info": {
+              "HB1_T100k_1": {
+                "tree": "02_meshes/tree/HB1_T100k_1/tree.bin",
+                "groups": "02_meshes/prepare/B_batch3/HB1_T100k_1/groups.csv",
+                "triangles": 86396,
+                "members": [
+                  "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+                  "interior_660b7c0022424891b548547bdd530ac9"
+                ]
+              },
+              "HB1_T100k_2": {
+                "tree": "02_meshes/tree/HB1_T100k_2/tree.bin",
+                "groups": "02_meshes/prepare/B_batch3/HB1_T100k_2/groups.csv",
+                "triangles": 111000,
+                "members": [
+                  "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+                  "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+                  "thin_c4809405c7f54c85aa3ed910a8f8b33d",
+                  "architecture_845816d6493147fab7a884d74c22c69b",
+                  "architecture_845816d6493147fab7a884d74c22c69b",
+                  "thin_84d49dc0a9214b17ad48eda985f80dea"
+                ]
+              },
+              "HB1_T100k_3": {
+                "tree": "02_meshes/tree/HB1_T100k_3/tree.bin",
+                "groups": "02_meshes/prepare/B_batch3/HB1_T100k_3/groups.csv",
+                "triangles": 119609,
+                "members": [
+                  "lowpoly_08f98aacb6dd4fe2944db7d93624d12b",
+                  "interior_c2651a434cff49e0a2e41a3828d38a89",
+                  "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+                  "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+                  "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+                  "clutter_8019ed6efcaf4425a7d8db0c3b2be78e"
+                ]
+              },
+              "HB2_T100k_1": {
+                "tree": "02_meshes/tree/HB2_T100k_1/tree.bin",
+                "groups": "02_meshes/prepare/B_batch3/HB2_T100k_1/groups.csv",
+                "triangles": 93976,
+                "members": [
+                  "lowpoly_c789ae2785584256873929f3fd2621a2",
+                  "architecture_870f1367c3bd4f5fb2256513cd40402f",
+                  "architecture_31ef4e67a388429398846816a0556d7e",
+                  "organic_1cbaa543782c4a23ba09c5535653065d"
+                ]
+              },
+              "HB2_T100k_2": {
+                "tree": "02_meshes/tree/HB2_T100k_2/tree.bin",
+                "groups": "02_meshes/prepare/B_batch3/HB2_T100k_2/groups.csv",
+                "triangles": 84238,
+                "members": [
+                  "organic_6fb9ded6d2694346abd221051987707f",
+                  "architecture_870f1367c3bd4f5fb2256513cd40402f",
+                  "thin_718f759b61924936997ef0dc0ba0d7a2",
+                  "architecture_845816d6493147fab7a884d74c22c69b",
+                  "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+                  "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+                  "interior_c58a848ec15f4179a6258bac5a922ed1"
+                ]
+              },
+              "HB2_T100k_3": {
+                "tree": "02_meshes/tree/HB2_T100k_3/tree.bin",
+                "groups": "02_meshes/prepare/B_batch3/HB2_T100k_3/groups.csv",
+                "triangles": 93309,
+                "members": [
+                  "lowpoly_da4100e56b114cc6bacb5d4c4b85f188",
+                  "interior_c58a848ec15f4179a6258bac5a922ed1",
+                  "clutter_6a7665623afa428a9cbed7e9187cb86d",
+                  "interior_e6113364a9ce4495876a15af3e021606"
+                ]
+              },
+              "HB3_T100k_1": {
+                "tree": "02_meshes/tree/HB3_T100k_1/tree.bin",
+                "groups": "02_meshes/prepare/B_batch3/HB3_T100k_1/groups.csv",
+                "triangles": 81298,
+                "members": [
+                  "architecture_845816d6493147fab7a884d74c22c69b",
+                  "thin_5c833c5c09034a46b928f6fbef3f9999",
+                  "interior_e6113364a9ce4495876a15af3e021606",
+                  "organic_6fb9ded6d2694346abd221051987707f"
+                ]
+              },
+              "HB3_T100k_2": {
+                "tree": "02_meshes/tree/HB3_T100k_2/tree.bin",
+                "groups": "02_meshes/prepare/B_batch3/HB3_T100k_2/groups.csv",
+                "triangles": 88017,
+                "members": [
+                  "thin_de99909c8ede482dbd0e081936c97247",
+                  "architecture_62609419e7fc4ac78882bc1d1b5b78e9",
+                  "clutter_8019ed6efcaf4425a7d8db0c3b2be78e"
+                ]
+              },
+              "HB3_T100k_3": {
+                "tree": "02_meshes/tree/HB3_T100k_3/tree.bin",
+                "groups": "02_meshes/prepare/B_batch3/HB3_T100k_3/groups.csv",
+                "triangles": 82466,
+                "members": [
+                  "interior_8160094ef724462d80ad46660461f5d1",
+                  "organic_1cbaa543782c4a23ba09c5535653065d"
+                ]
+              },
+              "HB4_T100k_2": {
+                "tree": "02_meshes/tree/HB4_T100k_2/tree.bin",
+                "groups": "02_meshes/prepare/B_batch3/HB4_T100k_2/groups.csv",
+                "triangles": 104254,
+                "members": [
+                  "interior_e6113364a9ce4495876a15af3e021606",
+                  "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+                  "architecture_31ef4e67a388429398846816a0556d7e",
+                  "lowpoly_c789ae2785584256873929f3fd2621a2",
+                  "interior_660b7c0022424891b548547bdd530ac9"
+                ]
+              },
+              "HB4_T100k_3": {
+                "tree": "02_meshes/tree/HB4_T100k_3/tree.bin",
+                "groups": "02_meshes/prepare/B_batch3/HB4_T100k_3/groups.csv",
+                "triangles": 122537,
+                "members": [
+                  "interior_64566aa3646e4b5e87ec45e7e2775def",
+                  "lowpoly_c789ae2785584256873929f3fd2621a2",
+                  "interior_8160094ef724462d80ad46660461f5d1",
+                  "interior_660b7c0022424891b548547bdd530ac9"
+                ]
+              },
+              "HBS1_T100k_1": {
+                "tree": "02_meshes/tree/HBS1_T100k_1/tree.bin",
+                "groups": "02_meshes/prepare/B_batch4/HBS1_T100k_1/groups.csv",
+                "triangles": 97231,
+                "members": [
+                  "interior_64566aa3646e4b5e87ec45e7e2775def",
+                  "organic_1cbaa543782c4a23ba09c5535653065d",
+                  "clutter_1060361948a049489e30ecfd98d0fcb0",
+                  "interior_8160094ef724462d80ad46660461f5d1"
+                ]
+              }
+            },
+            "seeds": [
+              20262611,
+              20262612,
+              20262613,
+              20262614,
+              20262615,
+              20262616
+            ],
+            "path_ids": [
+              246,
+              261
+            ]
+          },
+          "C": {
+            "held": [
+              "HC1_T100k_2",
+              "HC1_T100k_3",
+              "HC2_T100k_1",
+              "HC2_T100k_2",
+              "HC2_T100k_3",
+              "HC3_T100k_2",
+              "HC3_T100k_3",
+              "HC4_T100k_1",
+              "HC4_T100k_2",
+              "HC4_T100k_3",
+              "HCS1_T100k_2",
+              "HCS2_T100k_1"
+            ],
+            "held_info": {
+              "HC1_T100k_2": {
+                "tree": "02_meshes/tree/HC1_T100k_2/tree.bin",
+                "groups": "02_meshes/prepare/C_batch5/HC1_T100k_2/groups.csv",
+                "triangles": 104500,
+                "members": [
+                  "interior_c2651a434cff49e0a2e41a3828d38a89",
+                  "thin_84d49dc0a9214b17ad48eda985f80dea"
+                ]
+              },
+              "HC1_T100k_3": {
+                "tree": "02_meshes/tree/HC1_T100k_3/tree.bin",
+                "groups": "02_meshes/prepare/C_batch5/HC1_T100k_3/groups.csv",
+                "triangles": 87526,
+                "members": [
+                  "organic_ca3ca69b0fdf496dac1f9a9cfb830c90",
+                  "interior_8160094ef724462d80ad46660461f5d1",
+                  "interior_e6113364a9ce4495876a15af3e021606"
+                ]
+              },
+              "HC2_T100k_1": {
+                "tree": "02_meshes/tree/HC2_T100k_1/tree.bin",
+                "groups": "02_meshes/prepare/C_batch5/HC2_T100k_1/groups.csv",
+                "triangles": 88208,
+                "members": [
+                  "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+                  "lowpoly_da4100e56b114cc6bacb5d4c4b85f188",
+                  "organic_cefd12d475764ecd9b21c6abdb77d7eb"
+                ]
+              },
+              "HC2_T100k_2": {
+                "tree": "02_meshes/tree/HC2_T100k_2/tree.bin",
+                "groups": "02_meshes/prepare/C_batch5/HC2_T100k_2/groups.csv",
+                "triangles": 114692,
+                "members": [
+                  "lowpoly_9668b2004b8847b28232eab6d1f22068",
+                  "architecture_845816d6493147fab7a884d74c22c69b",
+                  "clutter_1060361948a049489e30ecfd98d0fcb0",
+                  "interior_e6113364a9ce4495876a15af3e021606",
+                  "lowpoly_da4100e56b114cc6bacb5d4c4b85f188",
+                  "lowpoly_9668b2004b8847b28232eab6d1f22068",
+                  "lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593",
+                  "interior_8160094ef724462d80ad46660461f5d1",
+                  "interior_e6113364a9ce4495876a15af3e021606",
+                  "thin_5c833c5c09034a46b928f6fbef3f9999"
+                ]
+              },
+              "HC2_T100k_3": {
+                "tree": "02_meshes/tree/HC2_T100k_3/tree.bin",
+                "groups": "02_meshes/prepare/C_batch5/HC2_T100k_3/groups.csv",
+                "triangles": 125423,
+                "members": [
+                  "lowpoly_c789ae2785584256873929f3fd2621a2",
+                  "lowpoly_9668b2004b8847b28232eab6d1f22068",
+                  "clutter_6a7665623afa428a9cbed7e9187cb86d",
+                  "architecture_62609419e7fc4ac78882bc1d1b5b78e9",
+                  "architecture_e5b1cdbc006f45928ed3b3d4b4043304",
+                  "organic_ca3ca69b0fdf496dac1f9a9cfb830c90"
+                ]
+              },
+              "HC3_T100k_2": {
+                "tree": "02_meshes/tree/HC3_T100k_2/tree.bin",
+                "groups": "02_meshes/prepare/C_batch5/HC3_T100k_2/groups.csv",
+                "triangles": 120140,
+                "members": [
+                  "architecture_31ef4e67a388429398846816a0556d7e",
+                  "lowpoly_9750bf6006a340988972e718f2c262f7",
+                  "organic_6fb9ded6d2694346abd221051987707f",
+                  "architecture_870f1367c3bd4f5fb2256513cd40402f",
+                  "thin_84d49dc0a9214b17ad48eda985f80dea"
+                ]
+              },
+              "HC3_T100k_3": {
+                "tree": "02_meshes/tree/HC3_T100k_3/tree.bin",
+                "groups": "02_meshes/prepare/C_batch5/HC3_T100k_3/groups.csv",
+                "triangles": 127551,
+                "members": [
+                  "interior_c58a848ec15f4179a6258bac5a922ed1",
+                  "interior_8160094ef724462d80ad46660461f5d1",
+                  "thin_de99909c8ede482dbd0e081936c97247",
+                  "lowpoly_9750bf6006a340988972e718f2c262f7",
+                  "clutter_8019ed6efcaf4425a7d8db0c3b2be78e"
+                ]
+              },
+              "HC4_T100k_1": {
+                "tree": "02_meshes/tree/HC4_T100k_1/tree.bin",
+                "groups": "02_meshes/prepare/C_batch5/HC4_T100k_1/groups.csv",
+                "triangles": 109005,
+                "members": [
+                  "lowpoly_08f98aacb6dd4fe2944db7d93624d12b",
+                  "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+                  "thin_c4809405c7f54c85aa3ed910a8f8b33d",
+                  "lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593",
+                  "thin_de99909c8ede482dbd0e081936c97247",
+                  "architecture_62609419e7fc4ac78882bc1d1b5b78e9",
+                  "thin_718f759b61924936997ef0dc0ba0d7a2",
+                  "interior_c58a848ec15f4179a6258bac5a922ed1",
+                  "clutter_1060361948a049489e30ecfd98d0fcb0",
+                  "lowpoly_da4100e56b114cc6bacb5d4c4b85f188",
+                  "interior_f910a53a1f674b089d01d3b382efc6dc"
+                ]
+              },
+              "HC4_T100k_2": {
+                "tree": "02_meshes/tree/HC4_T100k_2/tree.bin",
+                "groups": "02_meshes/prepare/C_batch5/HC4_T100k_2/groups.csv",
+                "triangles": 106359,
+                "members": [
+                  "interior_8160094ef724462d80ad46660461f5d1",
+                  "clutter_8019ed6efcaf4425a7d8db0c3b2be78e"
+                ]
+              },
+              "HC4_T100k_3": {
+                "tree": "02_meshes/tree/HC4_T100k_3/tree.bin",
+                "groups": "02_meshes/prepare/C_batch5/HC4_T100k_3/groups.csv",
+                "triangles": 98283,
+                "members": [
+                  "lowpoly_08f98aacb6dd4fe2944db7d93624d12b",
+                  "interior_64566aa3646e4b5e87ec45e7e2775def",
+                  "architecture_62609419e7fc4ac78882bc1d1b5b78e9",
+                  "architecture_845816d6493147fab7a884d74c22c69b",
+                  "lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593",
+                  "thin_c4809405c7f54c85aa3ed910a8f8b33d",
+                  "organic_1cbaa543782c4a23ba09c5535653065d"
+                ]
+              },
+              "HCS1_T100k_2": {
+                "tree": "02_meshes/tree/HCS1_T100k_2/tree.bin",
+                "groups": "02_meshes/prepare/C_batch6/HCS1_T100k_2/groups.csv",
+                "triangles": 91371,
+                "members": [
+                  "thin_84d49dc0a9214b17ad48eda985f80dea",
+                  "clutter_1060361948a049489e30ecfd98d0fcb0",
+                  "clutter_1060361948a049489e30ecfd98d0fcb0",
+                  "interior_64566aa3646e4b5e87ec45e7e2775def"
+                ]
+              },
+              "HCS2_T100k_1": {
+                "tree": "02_meshes/tree/HCS2_T100k_1/tree.bin",
+                "groups": "02_meshes/prepare/C_batch6/HCS2_T100k_1/groups.csv",
+                "triangles": 90148,
+                "members": [
+                  "architecture_870f1367c3bd4f5fb2256513cd40402f",
+                  "thin_c4809405c7f54c85aa3ed910a8f8b33d",
+                  "organic_ca3ca69b0fdf496dac1f9a9cfb830c90"
+                ]
+              }
+            },
+            "seeds": [
+              20262621,
+              20262622,
+              20262623,
+              20262624,
+              20262625,
+              20262626
+            ],
+            "path_ids": [
+              262,
+              277
+            ]
+          }
+        },
+        "seconds_meshes": 148.6
+      },
+      "seconds": 148.6,
+      "metrics": {},
+      "code_sha256": "21bac615de99b870a10d7b2e4cf36c1dbd788f115d7d633c9f75d71da106e759",
+      "resume_sha256": "705aadbce01313ceb1bc3ecd07e31960f6dbf9572a76bdad56f0e5b6a632e76b",
+      "finished_utc": "2026-11-29T00:21:53+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+          "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+          "stage": "meshes"
+        }
+      ]
+    },
+    "motion": {
+      "outputs": {
+        "motions": {
+          "A": {
+            "HA1_T100k_3": {
+              "file": "03_motion/A/HA1_T100k_3/held.bin",
+              "paths": 16,
+              "first_id": 230,
+              "frames": 400
+            },
+            "HA2_T100k_1": {
+              "file": "03_motion/A/HA2_T100k_1/held.bin",
+              "paths": 16,
+              "first_id": 230,
+              "frames": 400
+            },
+            "HA2_T100k_3": {
+              "file": "03_motion/A/HA2_T100k_3/held.bin",
+              "paths": 16,
+              "first_id": 230,
+              "frames": 400
+            },
+            "HA3_T100k_2": {
+              "file": "03_motion/A/HA3_T100k_2/held.bin",
+              "paths": 16,
+              "first_id": 230,
+              "frames": 400
+            },
+            "HA3_T100k_3": {
+              "file": "03_motion/A/HA3_T100k_3/held.bin",
+              "paths": 16,
+              "first_id": 230,
+              "frames": 400
+            },
+            "HA4_T100k_1": {
+              "file": "03_motion/A/HA4_T100k_1/held.bin",
+              "paths": 16,
+              "first_id": 230,
+              "frames": 400
+            },
+            "HA4_T100k_2": {
+              "file": "03_motion/A/HA4_T100k_2/held.bin",
+              "paths": 16,
+              "first_id": 230,
+              "frames": 400
+            },
+            "HA4_T100k_3": {
+              "file": "03_motion/A/HA4_T100k_3/held.bin",
+              "paths": 16,
+              "first_id": 230,
+              "frames": 400
+            },
+            "HAS1_T100k_1": {
+              "file": "03_motion/A/HAS1_T100k_1/held.bin",
+              "paths": 16,
+              "first_id": 230,
+              "frames": 400
+            },
+            "HAS1_T100k_3": {
+              "file": "03_motion/A/HAS1_T100k_3/held.bin",
+              "paths": 16,
+              "first_id": 230,
+              "frames": 400
+            },
+            "HAS2_T100k_1": {
+              "file": "03_motion/A/HAS2_T100k_1/held.bin",
+              "paths": 16,
+              "first_id": 230,
+              "frames": 400
+            },
+            "HAS2_T100k_2": {
+              "file": "03_motion/A/HAS2_T100k_2/held.bin",
+              "paths": 16,
+              "first_id": 230,
+              "frames": 400
+            }
+          },
+          "B": {
+            "HB1_T100k_1": {
+              "file": "03_motion/B/HB1_T100k_1/held.bin",
+              "paths": 16,
+              "first_id": 246,
+              "frames": 400
+            },
+            "HB1_T100k_2": {
+              "file": "03_motion/B/HB1_T100k_2/held.bin",
+              "paths": 16,
+              "first_id": 246,
+              "frames": 400
+            },
+            "HB1_T100k_3": {
+              "file": "03_motion/B/HB1_T100k_3/held.bin",
+              "paths": 16,
+              "first_id": 246,
+              "frames": 400
+            },
+            "HB2_T100k_1": {
+              "file": "03_motion/B/HB2_T100k_1/held.bin",
+              "paths": 16,
+              "first_id": 246,
+              "frames": 400
+            },
+            "HB2_T100k_2": {
+              "file": "03_motion/B/HB2_T100k_2/held.bin",
+              "paths": 16,
+              "first_id": 246,
+              "frames": 400
+            },
+            "HB2_T100k_3": {
+              "file": "03_motion/B/HB2_T100k_3/held.bin",
+              "paths": 16,
+              "first_id": 246,
+              "frames": 400
+            },
+            "HB3_T100k_1": {
+              "file": "03_motion/B/HB3_T100k_1/held.bin",
+              "paths": 16,
+              "first_id": 246,
+              "frames": 400
+            },
+            "HB3_T100k_2": {
+              "file": "03_motion/B/HB3_T100k_2/held.bin",
+              "paths": 16,
+              "first_id": 246,
+              "frames": 400
+            },
+            "HB3_T100k_3": {
+              "file": "03_motion/B/HB3_T100k_3/held.bin",
+              "paths": 16,
+              "first_id": 246,
+              "frames": 400
+            },
+            "HB4_T100k_2": {
+              "file": "03_motion/B/HB4_T100k_2/held.bin",
+              "paths": 16,
+              "first_id": 246,
+              "frames": 400
+            },
+            "HB4_T100k_3": {
+              "file": "03_motion/B/HB4_T100k_3/held.bin",
+              "paths": 16,
+              "first_id": 246,
+              "frames": 400
+            },
+            "HBS1_T100k_1": {
+              "file": "03_motion/B/HBS1_T100k_1/held.bin",
+              "paths": 16,
+              "first_id": 246,
+              "frames": 400
+            }
+          },
+          "C": {
+            "HC1_T100k_2": {
+              "file": "03_motion/C/HC1_T100k_2/held.bin",
+              "paths": 16,
+              "first_id": 262,
+              "frames": 400
+            },
+            "HC1_T100k_3": {
+              "file": "03_motion/C/HC1_T100k_3/held.bin",
+              "paths": 16,
+              "first_id": 262,
+              "frames": 400
+            },
+            "HC2_T100k_1": {
+              "file": "03_motion/C/HC2_T100k_1/held.bin",
+              "paths": 16,
+              "first_id": 262,
+              "frames": 400
+            },
+            "HC2_T100k_2": {
+              "file": "03_motion/C/HC2_T100k_2/held.bin",
+              "paths": 16,
+              "first_id": 262,
+              "frames": 400
+            },
+            "HC2_T100k_3": {
+              "file": "03_motion/C/HC2_T100k_3/held.bin",
+              "paths": 16,
+              "first_id": 262,
+              "frames": 400
+            },
+            "HC3_T100k_2": {
+              "file": "03_motion/C/HC3_T100k_2/held.bin",
+              "paths": 16,
+              "first_id": 262,
+              "frames": 400
+            },
+            "HC3_T100k_3": {
+              "file": "03_motion/C/HC3_T100k_3/held.bin",
+              "paths": 16,
+              "first_id": 262,
+              "frames": 400
+            },
+            "HC4_T100k_1": {
+              "file": "03_motion/C/HC4_T100k_1/held.bin",
+              "paths": 16,
+              "first_id": 262,
+              "frames": 400
+            },
+            "HC4_T100k_2": {
+              "file": "03_motion/C/HC4_T100k_2/held.bin",
+              "paths": 16,
+              "first_id": 262,
+              "frames": 400
+            },
+            "HC4_T100k_3": {
+              "file": "03_motion/C/HC4_T100k_3/held.bin",
+              "paths": 16,
+              "first_id": 262,
+              "frames": 400
+            },
+            "HCS1_T100k_2": {
+              "file": "03_motion/C/HCS1_T100k_2/held.bin",
+              "paths": 16,
+              "first_id": 262,
+              "frames": 400
+            },
+            "HCS2_T100k_1": {
+              "file": "03_motion/C/HCS2_T100k_1/held.bin",
+              "paths": 16,
+              "first_id": 262,
+              "frames": 400
+            }
+          }
+        },
+        "motion_bytes": 8819405232.0,
+        "seconds_motion": 17.0
+      },
+      "seconds": 17.0,
+      "metrics": {},
+      "code_sha256": "21bac615de99b870a10d7b2e4cf36c1dbd788f115d7d633c9f75d71da106e759",
+      "resume_sha256": "705aadbce01313ceb1bc3ecd07e31960f6dbf9572a76bdad56f0e5b6a632e76b",
+      "finished_utc": "2026-11-29T00:22:10+00:00",
+      "binaries": []
+    },
+    "inference": {
+      "outputs": {
+        "inference": "04_inference/inference.json",
+        "seconds_inference": 2.0
+      },
+      "seconds": 2.0,
+      "metrics": {},
+      "code_sha256": "21bac615de99b870a10d7b2e4cf36c1dbd788f115d7d633c9f75d71da106e759",
+      "resume_sha256": "705aadbce01313ceb1bc3ecd07e31960f6dbf9572a76bdad56f0e5b6a632e76b",
+      "finished_utc": "2026-11-29T00:22:12+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x226/bin/nosp_x226_drift_picker.exe",
+          "sha256": "934337c0d2a19cb3023e185fd416e656394b4eff0a7c457ddabfb92f86364f43",
+          "stage": "inference"
+        }
+      ]
+    },
+    "timing": {
+      "outputs": {
+        "timed": {
+          "A": {
+            "HA1_T100k_3": {
+              "timing": "05_timing/A/HA1_T100k_3/run_timing.csv",
+              "update": "05_timing/A/HA1_T100k_3/run_update.csv",
+              "profile": "05_timing/A/HA1_T100k_3/run_profile.csv",
+              "fallback": "05_timing/A/HA1_T100k_3/run_fallback.csv",
+              "totals": "05_timing/A/HA1_T100k_3/run_totals.csv"
+            },
+            "HA2_T100k_1": {
+              "timing": "05_timing/A/HA2_T100k_1/run_timing.csv",
+              "update": "05_timing/A/HA2_T100k_1/run_update.csv",
+              "profile": "05_timing/A/HA2_T100k_1/run_profile.csv",
+              "fallback": "05_timing/A/HA2_T100k_1/run_fallback.csv",
+              "totals": "05_timing/A/HA2_T100k_1/run_totals.csv"
+            },
+            "HA2_T100k_3": {
+              "timing": "05_timing/A/HA2_T100k_3/run_timing.csv",
+              "update": "05_timing/A/HA2_T100k_3/run_update.csv",
+              "profile": "05_timing/A/HA2_T100k_3/run_profile.csv",
+              "fallback": "05_timing/A/HA2_T100k_3/run_fallback.csv",
+              "totals": "05_timing/A/HA2_T100k_3/run_totals.csv"
+            },
+            "HA3_T100k_2": {
+              "timing": "05_timing/A/HA3_T100k_2/run_timing.csv",
+              "update": "05_timing/A/HA3_T100k_2/run_update.csv",
+              "profile": "05_timing/A/HA3_T100k_2/run_profile.csv",
+              "fallback": "05_timing/A/HA3_T100k_2/run_fallback.csv",
+              "totals": "05_timing/A/HA3_T100k_2/run_totals.csv"
+            },
+            "HA3_T100k_3": {
+              "timing": "05_timing/A/HA3_T100k_3/run_timing.csv",
+              "update": "05_timing/A/HA3_T100k_3/run_update.csv",
+              "profile": "05_timing/A/HA3_T100k_3/run_profile.csv",
+              "fallback": "05_timing/A/HA3_T100k_3/run_fallback.csv",
+              "totals": "05_timing/A/HA3_T100k_3/run_totals.csv"
+            },
+            "HA4_T100k_1": {
+              "timing": "05_timing/A/HA4_T100k_1/run_timing.csv",
+              "update": "05_timing/A/HA4_T100k_1/run_update.csv",
+              "profile": "05_timing/A/HA4_T100k_1/run_profile.csv",
+              "fallback": "05_timing/A/HA4_T100k_1/run_fallback.csv",
+              "totals": "05_timing/A/HA4_T100k_1/run_totals.csv"
+            },
+            "HA4_T100k_2": {
+              "timing": "05_timing/A/HA4_T100k_2/run_timing.csv",
+              "update": "05_timing/A/HA4_T100k_2/run_update.csv",
+              "profile": "05_timing/A/HA4_T100k_2/run_profile.csv",
+              "fallback": "05_timing/A/HA4_T100k_2/run_fallback.csv",
+              "totals": "05_timing/A/HA4_T100k_2/run_totals.csv"
+            },
+            "HA4_T100k_3": {
+              "timing": "05_timing/A/HA4_T100k_3/run_timing.csv",
+              "update": "05_timing/A/HA4_T100k_3/run_update.csv",
+              "profile": "05_timing/A/HA4_T100k_3/run_profile.csv",
+              "fallback": "05_timing/A/HA4_T100k_3/run_fallback.csv",
+              "totals": "05_timing/A/HA4_T100k_3/run_totals.csv"
+            },
+            "HAS1_T100k_1": {
+              "timing": "05_timing/A/HAS1_T100k_1/run_timing.csv",
+              "update": "05_timing/A/HAS1_T100k_1/run_update.csv",
+              "profile": "05_timing/A/HAS1_T100k_1/run_profile.csv",
+              "fallback": "05_timing/A/HAS1_T100k_1/run_fallback.csv",
+              "totals": "05_timing/A/HAS1_T100k_1/run_totals.csv"
+            },
+            "HAS1_T100k_3": {
+              "timing": "05_timing/A/HAS1_T100k_3/run_timing.csv",
+              "update": "05_timing/A/HAS1_T100k_3/run_update.csv",
+              "profile": "05_timing/A/HAS1_T100k_3/run_profile.csv",
+              "fallback": "05_timing/A/HAS1_T100k_3/run_fallback.csv",
+              "totals": "05_timing/A/HAS1_T100k_3/run_totals.csv"
+            },
+            "HAS2_T100k_1": {
+              "timing": "05_timing/A/HAS2_T100k_1/run_timing.csv",
+              "update": "05_timing/A/HAS2_T100k_1/run_update.csv",
+              "profile": "05_timing/A/HAS2_T100k_1/run_profile.csv",
+              "fallback": "05_timing/A/HAS2_T100k_1/run_fallback.csv",
+              "totals": "05_timing/A/HAS2_T100k_1/run_totals.csv"
+            },
+            "HAS2_T100k_2": {
+              "timing": "05_timing/A/HAS2_T100k_2/run_timing.csv",
+              "update": "05_timing/A/HAS2_T100k_2/run_update.csv",
+              "profile": "05_timing/A/HAS2_T100k_2/run_profile.csv",
+              "fallback": "05_timing/A/HAS2_T100k_2/run_fallback.csv",
+              "totals": "05_timing/A/HAS2_T100k_2/run_totals.csv"
+            }
+          },
+          "B": {
+            "HB1_T100k_1": {
+              "timing": "05_timing/B/HB1_T100k_1/run_timing.csv",
+              "update": "05_timing/B/HB1_T100k_1/run_update.csv",
+              "profile": "05_timing/B/HB1_T100k_1/run_profile.csv",
+              "fallback": "05_timing/B/HB1_T100k_1/run_fallback.csv",
+              "totals": "05_timing/B/HB1_T100k_1/run_totals.csv"
+            },
+            "HB1_T100k_2": {
+              "timing": "05_timing/B/HB1_T100k_2/run_timing.csv",
+              "update": "05_timing/B/HB1_T100k_2/run_update.csv",
+              "profile": "05_timing/B/HB1_T100k_2/run_profile.csv",
+              "fallback": "05_timing/B/HB1_T100k_2/run_fallback.csv",
+              "totals": "05_timing/B/HB1_T100k_2/run_totals.csv"
+            },
+            "HB1_T100k_3": {
+              "timing": "05_timing/B/HB1_T100k_3/run_timing.csv",
+              "update": "05_timing/B/HB1_T100k_3/run_update.csv",
+              "profile": "05_timing/B/HB1_T100k_3/run_profile.csv",
+              "fallback": "05_timing/B/HB1_T100k_3/run_fallback.csv",
+              "totals": "05_timing/B/HB1_T100k_3/run_totals.csv"
+            },
+            "HB2_T100k_1": {
+              "timing": "05_timing/B/HB2_T100k_1/run_timing.csv",
+              "update": "05_timing/B/HB2_T100k_1/run_update.csv",
+              "profile": "05_timing/B/HB2_T100k_1/run_profile.csv",
+              "fallback": "05_timing/B/HB2_T100k_1/run_fallback.csv",
+              "totals": "05_timing/B/HB2_T100k_1/run_totals.csv"
+            },
+            "HB2_T100k_2": {
+              "timing": "05_timing/B/HB2_T100k_2/run_timing.csv",
+              "update": "05_timing/B/HB2_T100k_2/run_update.csv",
+              "profile": "05_timing/B/HB2_T100k_2/run_profile.csv",
+              "fallback": "05_timing/B/HB2_T100k_2/run_fallback.csv",
+              "totals": "05_timing/B/HB2_T100k_2/run_totals.csv"
+            },
+            "HB2_T100k_3": {
+              "timing": "05_timing/B/HB2_T100k_3/run_timing.csv",
+              "update": "05_timing/B/HB2_T100k_3/run_update.csv",
+              "profile": "05_timing/B/HB2_T100k_3/run_profile.csv",
+              "fallback": "05_timing/B/HB2_T100k_3/run_fallback.csv",
+              "totals": "05_timing/B/HB2_T100k_3/run_totals.csv"
+            },
+            "HB3_T100k_1": {
+              "timing": "05_timing/B/HB3_T100k_1/run_timing.csv",
+              "update": "05_timing/B/HB3_T100k_1/run_update.csv",
+              "profile": "05_timing/B/HB3_T100k_1/run_profile.csv",
+              "fallback": "05_timing/B/HB3_T100k_1/run_fallback.csv",
+              "totals": "05_timing/B/HB3_T100k_1/run_totals.csv"
+            },
+            "HB3_T100k_2": {
+              "timing": "05_timing/B/HB3_T100k_2/run_timing.csv",
+              "update": "05_timing/B/HB3_T100k_2/run_update.csv",
+              "profile": "05_timing/B/HB3_T100k_2/run_profile.csv",
+              "fallback": "05_timing/B/HB3_T100k_2/run_fallback.csv",
+              "totals": "05_timing/B/HB3_T100k_2/run_totals.csv"
+            },
+            "HB3_T100k_3": {
+              "timing": "05_timing/B/HB3_T100k_3/run_timing.csv",
+              "update": "05_timing/B/HB3_T100k_3/run_update.csv",
+              "profile": "05_timing/B/HB3_T100k_3/run_profile.csv",
+              "fallback": "05_timing/B/HB3_T100k_3/run_fallback.csv",
+              "totals": "05_timing/B/HB3_T100k_3/run_totals.csv"
+            },
+            "HB4_T100k_2": {
+              "timing": "05_timing/B/HB4_T100k_2/run_timing.csv",
+              "update": "05_timing/B/HB4_T100k_2/run_update.csv",
+              "profile": "05_timing/B/HB4_T100k_2/run_profile.csv",
+              "fallback": "05_timing/B/HB4_T100k_2/run_fallback.csv",
+              "totals": "05_timing/B/HB4_T100k_2/run_totals.csv"
+            },
+            "HB4_T100k_3": {
+              "timing": "05_timing/B/HB4_T100k_3/run_timing.csv",
+              "update": "05_timing/B/HB4_T100k_3/run_update.csv",
+              "profile": "05_timing/B/HB4_T100k_3/run_profile.csv",
+              "fallback": "05_timing/B/HB4_T100k_3/run_fallback.csv",
+              "totals": "05_timing/B/HB4_T100k_3/run_totals.csv"
+            },
+            "HBS1_T100k_1": {
+              "timing": "05_timing/B/HBS1_T100k_1/run_timing.csv",
+              "update": "05_timing/B/HBS1_T100k_1/run_update.csv",
+              "profile": "05_timing/B/HBS1_T100k_1/run_profile.csv",
+              "fallback": "05_timing/B/HBS1_T100k_1/run_fallback.csv",
+              "totals": "05_timing/B/HBS1_T100k_1/run_totals.csv"
+            }
+          },
+          "C": {
+            "HC1_T100k_2": {
+              "timing": "05_timing/C/HC1_T100k_2/run_timing.csv",
+              "update": "05_timing/C/HC1_T100k_2/run_update.csv",
+              "profile": "05_timing/C/HC1_T100k_2/run_profile.csv",
+              "fallback": "05_timing/C/HC1_T100k_2/run_fallback.csv",
+              "totals": "05_timing/C/HC1_T100k_2/run_totals.csv"
+            },
+            "HC1_T100k_3": {
+              "timing": "05_timing/C/HC1_T100k_3/run_timing.csv",
+              "update": "05_timing/C/HC1_T100k_3/run_update.csv",
+              "profile": "05_timing/C/HC1_T100k_3/run_profile.csv",
+              "fallback": "05_timing/C/HC1_T100k_3/run_fallback.csv",
+              "totals": "05_timing/C/HC1_T100k_3/run_totals.csv"
+            },
+            "HC2_T100k_1": {
+              "timing": "05_timing/C/HC2_T100k_1/run_timing.csv",
+              "update": "05_timing/C/HC2_T100k_1/run_update.csv",
+              "profile": "05_timing/C/HC2_T100k_1/run_profile.csv",
+              "fallback": "05_timing/C/HC2_T100k_1/run_fallback.csv",
+              "totals": "05_timing/C/HC2_T100k_1/run_totals.csv"
+            },
+            "HC2_T100k_2": {
+              "timing": "05_timing/C/HC2_T100k_2/run_timing.csv",
+              "update": "05_timing/C/HC2_T100k_2/run_update.csv",
+              "profile": "05_timing/C/HC2_T100k_2/run_profile.csv",
+              "fallback": "05_timing/C/HC2_T100k_2/run_fallback.csv",
+              "totals": "05_timing/C/HC2_T100k_2/run_totals.csv"
+            },
+            "HC2_T100k_3": {
+              "timing": "05_timing/C/HC2_T100k_3/run_timing.csv",
+              "update": "05_timing/C/HC2_T100k_3/run_update.csv",
+              "profile": "05_timing/C/HC2_T100k_3/run_profile.csv",
+              "fallback": "05_timing/C/HC2_T100k_3/run_fallback.csv",
+              "totals": "05_timing/C/HC2_T100k_3/run_totals.csv"
+            },
+            "HC3_T100k_2": {
+              "timing": "05_timing/C/HC3_T100k_2/run_timing.csv",
+              "update": "05_timing/C/HC3_T100k_2/run_update.csv",
+              "profile": "05_timing/C/HC3_T100k_2/run_profile.csv",
+              "fallback": "05_timing/C/HC3_T100k_2/run_fallback.csv",
+              "totals": "05_timing/C/HC3_T100k_2/run_totals.csv"
+            },
+            "HC3_T100k_3": {
+              "timing": "05_timing/C/HC3_T100k_3/run_timing.csv",
+              "update": "05_timing/C/HC3_T100k_3/run_update.csv",
+              "profile": "05_timing/C/HC3_T100k_3/run_profile.csv",
+              "fallback": "05_timing/C/HC3_T100k_3/run_fallback.csv",
+              "totals": "05_timing/C/HC3_T100k_3/run_totals.csv"
+            },
+            "HC4_T100k_1": {
+              "timing": "05_timing/C/HC4_T100k_1/run_timing.csv",
+              "update": "05_timing/C/HC4_T100k_1/run_update.csv",
+              "profile": "05_timing/C/HC4_T100k_1/run_profile.csv",
+              "fallback": "05_timing/C/HC4_T100k_1/run_fallback.csv",
+              "totals": "05_timing/C/HC4_T100k_1/run_totals.csv"
+            },
+            "HC4_T100k_2": {
+              "timing": "05_timing/C/HC4_T100k_2/run_timing.csv",
+              "update": "05_timing/C/HC4_T100k_2/run_update.csv",
+              "profile": "05_timing/C/HC4_T100k_2/run_profile.csv",
+              "fallback": "05_timing/C/HC4_T100k_2/run_fallback.csv",
+              "totals": "05_timing/C/HC4_T100k_2/run_totals.csv"
+            },
+            "HC4_T100k_3": {
+              "timing": "05_timing/C/HC4_T100k_3/run_timing.csv",
+              "update": "05_timing/C/HC4_T100k_3/run_update.csv",
+              "profile": "05_timing/C/HC4_T100k_3/run_profile.csv",
+              "fallback": "05_timing/C/HC4_T100k_3/run_fallback.csv",
+              "totals": "05_timing/C/HC4_T100k_3/run_totals.csv"
+            },
+            "HCS1_T100k_2": {
+              "timing": "05_timing/C/HCS1_T100k_2/run_timing.csv",
+              "update": "05_timing/C/HCS1_T100k_2/run_update.csv",
+              "profile": "05_timing/C/HCS1_T100k_2/run_profile.csv",
+              "fallback": "05_timing/C/HCS1_T100k_2/run_fallback.csv",
+              "totals": "05_timing/C/HCS1_T100k_2/run_totals.csv"
+            },
+            "HCS2_T100k_1": {
+              "timing": "05_timing/C/HCS2_T100k_1/run_timing.csv",
+              "update": "05_timing/C/HCS2_T100k_1/run_update.csv",
+              "profile": "05_timing/C/HCS2_T100k_1/run_profile.csv",
+              "fallback": "05_timing/C/HCS2_T100k_1/run_fallback.csv",
+              "totals": "05_timing/C/HCS2_T100k_1/run_totals.csv"
+            }
+          }
+        },
+        "timed_arms": [
+          "baseline",
+          "baseline_twin",
+          "growth",
+          "keep_s1337",
+          "keep_s2024",
+          "keep_s7",
+          "nonet_s1337",
+          "nonet_s2024",
+          "nonet_s7",
+          "net_s1337",
+          "net_s2024",
+          "net_s7",
+          "growth_keep",
+          "perfect"
+        ],
+        "keeps": [
+          "keep_s1337",
+          "keep_s2024",
+          "keep_s7"
+        ],
+        "nonet_arms": [
+          "nonet_s1337",
+          "nonet_s2024",
+          "nonet_s7"
+        ],
+        "net_arms": [
+          "net_s1337",
+          "net_s2024",
+          "net_s7"
+        ],
+        "power": {
+          "before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          }
+        },
+        "rows_complete": true,
+        "seconds_timing": 2693.5
+      },
+      "seconds": 2693.5,
+      "metrics": {},
+      "code_sha256": "21bac615de99b870a10d7b2e4cf36c1dbd788f115d7d633c9f75d71da106e759",
+      "resume_sha256": "705aadbce01313ceb1bc3ecd07e31960f6dbf9572a76bdad56f0e5b6a632e76b",
+      "finished_utc": "2026-11-29T01:07:05+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x226/bin/nosp_x226_drift_picker.exe",
+          "sha256": "934337c0d2a19cb3023e185fd416e656394b4eff0a7c457ddabfb92f86364f43",
+          "stage": "timing"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "scores": "06_score/scores.json",
+        "stats": "stats.json",
+        "seconds_score": 31.2
+      },
+      "seconds": 31.2,
+      "metrics": {
+        "drawA_time_vs_growth_med": 0.935368951,
+        "drawA_time_vs_growth_hi": 0.955341184,
+        "drawA_time_vs_engine_med": 0.668331778,
+        "drawA_tree_vs_growth_med_pct": -3.769957765,
+        "drawA_tree_vs_growth_max_mesh_pct": -1.515140397,
+        "drawA_aa_ratio": 0.997396835,
+        "drawA_aa_half_width": 0.008549117,
+        "drawB_time_vs_growth_med": 0.945676406,
+        "drawB_time_vs_growth_hi": 0.965299369,
+        "drawB_time_vs_engine_med": 0.683063182,
+        "drawB_tree_vs_growth_med_pct": -4.318922915,
+        "drawB_tree_vs_growth_max_mesh_pct": -0.861784056,
+        "drawB_aa_ratio": 0.9974816,
+        "drawB_aa_half_width": 0.009439872,
+        "drawC_time_vs_growth_med": 0.941293033,
+        "drawC_time_vs_growth_hi": 0.960035747,
+        "drawC_time_vs_engine_med": 0.680537408,
+        "drawC_tree_vs_growth_med_pct": -5.91763164,
+        "drawC_tree_vs_growth_max_mesh_pct": 0.585296038,
+        "drawC_aa_ratio": 0.998876267,
+        "drawC_aa_half_width": 0.007928147
+      },
+      "code_sha256": "21bac615de99b870a10d7b2e4cf36c1dbd788f115d7d633c9f75d71da106e759",
+      "resume_sha256": "705aadbce01313ceb1bc3ecd07e31960f6dbf9572a76bdad56f0e5b6a632e76b",
+      "finished_utc": "2026-11-29T01:07:36+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 3,
+          "total": 3,
+          "report": "07_summary/summary.md",
+          "detail": "every draw must satisfy faster_than_growth == 1 and below_engine_time == 1 and tree_within_tolerance == 1 and aa_control_ok == 1: 3/3 pass; Gate C with four legs (decision 358), unchanged from ideas 221, 224 and 225, on every one of three new draws of 12 fresh held meshes; the gated arm is idea 217's picker (mlp_ratio_h8_k0 at 0.4055) with keep-better, a rule with no parameter; nothing is trained or picked here."
+        },
+        "seconds_summary": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "21bac615de99b870a10d7b2e4cf36c1dbd788f115d7d633c9f75d71da106e759",
+      "resume_sha256": "705aadbce01313ceb1bc3ecd07e31960f6dbf9572a76bdad56f0e5b6a632e76b",
+      "finished_utc": "2026-11-29T01:07:36+00:00",
+      "binaries": []
+    }
+  }
+}

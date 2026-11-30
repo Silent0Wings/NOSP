@@ -1,0 +1,65 @@
+{
+ "views_train": 384,
+ "views_calib": 48,
+ "cells": 4096,
+ "models": {
+  "level_rf": {
+   "rows": 384,
+   "seconds": 0.52,
+   "parity_max": 9.765962212249235e-07,
+   "trees": 200,
+   "nodes": 53908,
+   "mode": 0
+  },
+  "level_gbt": {
+   "rows": 384,
+   "seconds": 0.13,
+   "parity_max": 8.743979785785783e-07,
+   "trees": 200,
+   "nodes": 5720,
+   "mode": 1
+  },
+  "mask_rf_leaf2": {
+   "rows": 384,
+   "seconds": 0.58,
+   "parity_max": 0.0,
+   "trees": 16,
+   "nodes": 5288,
+   "leaves": 2652,
+   "leaf_size": 2
+  },
+  "mask_rf_leaf4": {
+   "rows": 384,
+   "seconds": 0.48,
+   "parity_max": 0.0,
+   "trees": 16,
+   "nodes": 2482,
+   "leaves": 1249,
+   "leaf_size": 4
+  },
+  "mask_rf_leaf8": {
+   "rows": 384,
+   "seconds": 0.42,
+   "parity_max": 0.0,
+   "trees": 16,
+   "nodes": 1152,
+   "leaves": 584,
+   "leaf_size": 8
+  },
+  "mask_gbt": {
+   "rows": 1500000,
+   "calib_rows": 196608,
+   "seconds": 3.36,
+   "parity_max": 6.6044677971e-07,
+   "trees": 60,
+   "nodes": 3660
+  }
+ },
+ "worst_parity": 9.765962212249235e-07,
+ "versions": {
+  "python": "3.9.13",
+  "numpy": "2.0.2",
+  "scikit-learn": "1.6.1",
+  "lightgbm": "4.6.0"
+ }
+}

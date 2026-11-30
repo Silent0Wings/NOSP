@@ -1,0 +1,16 @@
+{
+ "per_seed_saving_pct": {
+  "1337": 15.659552085744476,
+  "2024": 16.55561266984482,
+  "7": 15.799031187887962
+ },
+ "saving_pct_lowest_seed": 15.659552085744476,
+ "views": 108,
+ "ours_pct": 15.659552085744476,
+ "record_pct": 15.659552085744476,
+ "difference_points": 0.0,
+ "within": true,
+ "compared": true,
+ "rays": 366482,
+ "rays_with_other_test_counts_than_the_cpu_walk": 0
+}

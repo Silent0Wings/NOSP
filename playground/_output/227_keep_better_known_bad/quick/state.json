@@ -1,0 +1,107 @@
+{
+  "fingerprint": "8f92197672255d2b",
+  "config_fingerprint": "9bfd5c2a30081bf5",
+  "stages": {
+    "source": {
+      "outputs": {
+        "pins_checked": 30,
+        "draws": {
+          "225C": {
+            "label": "idea 225 draw C",
+            "gated": true,
+            "meshes": [
+              "HC1_T100k_1",
+              "HC1_T100k_2"
+            ],
+            "path_ids": [
+              212,
+              227
+            ],
+            "tree": {
+              "HC1_T100k_1": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HC1_T100k_1/tree.bin",
+              "HC1_T100k_2": "playground/_output/225_drift_picker_confirm/full/02_meshes/tree/HC1_T100k_2/tree.bin"
+            },
+            "motion": {
+              "HC1_T100k_1": "playground/_output/225_drift_picker_confirm/full/03_motion/C/HC1_T100k_1/held.bin",
+              "HC1_T100k_2": "playground/_output/225_drift_picker_confirm/full/03_motion/C/HC1_T100k_2/held.bin"
+            }
+          }
+        },
+        "arms": [
+          "growth",
+          "nonet_s1337",
+          "nonet_s2024",
+          "nonet_s7",
+          "keep_s1337",
+          "keep_s2024",
+          "keep_s7",
+          "net_s1337",
+          "net_s2024",
+          "net_s7"
+        ],
+        "net": [
+          0.1,
+          32,
+          3
+        ],
+        "seconds_source": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "983d479fd3bf910f097f57a2d0a3290ad3e4e26904d636e18e851b98de7ef3ee",
+      "resume_sha256": "d616655b2a64cfb0d95215e03d75970b941842ed13c1ea6f56224a0770e0e307",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-29T07:41:43+00:00",
+      "binaries": []
+    },
+    "replay": {
+      "outputs": {
+        "replay": "02_replay/replay.json",
+        "seconds_replay": 4.7
+      },
+      "seconds": 4.7,
+      "metrics": {},
+      "code_sha256": "983d479fd3bf910f097f57a2d0a3290ad3e4e26904d636e18e851b98de7ef3ee",
+      "resume_sha256": "d616655b2a64cfb0d95215e03d75970b941842ed13c1ea6f56224a0770e0e307",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-29T07:41:47+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x226/bin/nosp_x226_drift_picker.exe",
+          "sha256": "934337c0d2a19cb3023e185fd416e656394b4eff0a7c457ddabfb92f86364f43",
+          "stage": "replay"
+        }
+      ]
+    },
+    "consistency": {
+      "outputs": {
+        "consistency": "03_consistency/consistency.json",
+        "seconds_consistency": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "983d479fd3bf910f097f57a2d0a3290ad3e4e26904d636e18e851b98de7ef3ee",
+      "resume_sha256": "d616655b2a64cfb0d95215e03d75970b941842ed13c1ea6f56224a0770e0e307",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-29T07:41:47+00:00",
+      "binaries": []
+    },
+    "score": {
+      "outputs": {
+        "scores": "04_score/scores.json",
+        "stats": "stats.json",
+        "seconds_score": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "draw225C_keep_tree_median_pct": -9.377324154,
+        "draw225C_keep_tree_max_mesh_pct": 0.025451652
+      },
+      "code_sha256": "983d479fd3bf910f097f57a2d0a3290ad3e4e26904d636e18e851b98de7ef3ee",
+      "resume_sha256": "d616655b2a64cfb0d95215e03d75970b941842ed13c1ea6f56224a0770e0e307",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-29T07:41:47+00:00",
+      "binaries": []
+    }
+  }
+}

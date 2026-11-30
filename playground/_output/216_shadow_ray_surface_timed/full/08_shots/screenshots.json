@@ -1,0 +1,1502 @@
+[
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v0_on_range_any_hit.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v0_on_range_any_hit_b.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v0_on_range_any_hit_b_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v0_on_range_any_hit_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v0_on_range_best_possible.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v0_on_range_best_possible_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v0_on_range_shadow_map_1024.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v0_on_range_shadow_map_1024_diff.png",
+  "wrong_pixels": "2052"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v0_on_range_shadow_map_2048.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v0_on_range_shadow_map_2048_diff.png",
+  "wrong_pixels": "810"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v0_on_range_shadow_map_4096.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v0_on_range_shadow_map_4096_diff.png",
+  "wrong_pixels": "316"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v0_on_range_stored_mask.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v0_on_range_stored_mask_diff.png",
+  "wrong_pixels": "260"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v0_on_range_surface.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v0_on_range_surface_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v0_on_range_surface_per_light.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v0_on_range_surface_per_light_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v0_on_range_surface_static.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v0_on_range_surface_static_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v1_on_range_any_hit.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v1_on_range_any_hit_b.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v1_on_range_any_hit_b_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v1_on_range_any_hit_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v1_on_range_best_possible.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v1_on_range_best_possible_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v1_on_range_shadow_map_1024.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v1_on_range_shadow_map_1024_diff.png",
+  "wrong_pixels": "377"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v1_on_range_shadow_map_2048.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v1_on_range_shadow_map_2048_diff.png",
+  "wrong_pixels": "109"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v1_on_range_shadow_map_4096.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v1_on_range_shadow_map_4096_diff.png",
+  "wrong_pixels": "58"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v1_on_range_stored_mask.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v1_on_range_stored_mask_diff.png",
+  "wrong_pixels": "145"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v1_on_range_surface.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v1_on_range_surface_diff.png",
+  "wrong_pixels": "123"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v1_on_range_surface_per_light.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v1_on_range_surface_per_light_diff.png",
+  "wrong_pixels": "123"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v1_on_range_surface_static.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v1_on_range_surface_static_diff.png",
+  "wrong_pixels": "123"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v2_on_range_any_hit.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v2_on_range_any_hit_b.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v2_on_range_any_hit_b_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v2_on_range_any_hit_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v2_on_range_best_possible.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v2_on_range_best_possible_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v2_on_range_shadow_map_1024.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v2_on_range_shadow_map_1024_diff.png",
+  "wrong_pixels": "250"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v2_on_range_shadow_map_2048.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v2_on_range_shadow_map_2048_diff.png",
+  "wrong_pixels": "124"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v2_on_range_shadow_map_4096.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v2_on_range_shadow_map_4096_diff.png",
+  "wrong_pixels": "66"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v2_on_range_stored_mask.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v2_on_range_stored_mask_diff.png",
+  "wrong_pixels": "138"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v2_on_range_surface.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v2_on_range_surface_diff.png",
+  "wrong_pixels": "41"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v2_on_range_surface_per_light.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v2_on_range_surface_per_light_diff.png",
+  "wrong_pixels": "41"
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v2_on_range_surface_static.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "armadillo",
+  "file": "08_shots/armadillo/v2_on_range_surface_static_diff.png",
+  "wrong_pixels": "41"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v0_on_range_any_hit.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v0_on_range_any_hit_b.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v0_on_range_any_hit_b_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v0_on_range_any_hit_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v0_on_range_best_possible.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v0_on_range_best_possible_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v0_on_range_shadow_map_1024.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v0_on_range_shadow_map_1024_diff.png",
+  "wrong_pixels": "1279"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v0_on_range_shadow_map_2048.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v0_on_range_shadow_map_2048_diff.png",
+  "wrong_pixels": "490"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v0_on_range_shadow_map_4096.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v0_on_range_shadow_map_4096_diff.png",
+  "wrong_pixels": "247"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v0_on_range_stored_mask.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v0_on_range_stored_mask_diff.png",
+  "wrong_pixels": "226"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v0_on_range_surface.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v0_on_range_surface_diff.png",
+  "wrong_pixels": "62"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v0_on_range_surface_per_light.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v0_on_range_surface_per_light_diff.png",
+  "wrong_pixels": "62"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v0_on_range_surface_static.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v0_on_range_surface_static_diff.png",
+  "wrong_pixels": "62"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v1_on_range_any_hit.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v1_on_range_any_hit_b.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v1_on_range_any_hit_b_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v1_on_range_any_hit_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v1_on_range_best_possible.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v1_on_range_best_possible_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v1_on_range_shadow_map_1024.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v1_on_range_shadow_map_1024_diff.png",
+  "wrong_pixels": "2189"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v1_on_range_shadow_map_2048.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v1_on_range_shadow_map_2048_diff.png",
+  "wrong_pixels": "957"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v1_on_range_shadow_map_4096.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v1_on_range_shadow_map_4096_diff.png",
+  "wrong_pixels": "479"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v1_on_range_stored_mask.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v1_on_range_stored_mask_diff.png",
+  "wrong_pixels": "952"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v1_on_range_surface.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v1_on_range_surface_diff.png",
+  "wrong_pixels": "46"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v1_on_range_surface_per_light.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v1_on_range_surface_per_light_diff.png",
+  "wrong_pixels": "46"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v1_on_range_surface_static.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v1_on_range_surface_static_diff.png",
+  "wrong_pixels": "46"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v2_on_range_any_hit.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v2_on_range_any_hit_b.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v2_on_range_any_hit_b_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v2_on_range_any_hit_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v2_on_range_best_possible.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v2_on_range_best_possible_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v2_on_range_shadow_map_1024.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v2_on_range_shadow_map_1024_diff.png",
+  "wrong_pixels": "2027"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v2_on_range_shadow_map_2048.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v2_on_range_shadow_map_2048_diff.png",
+  "wrong_pixels": "853"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v2_on_range_shadow_map_4096.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v2_on_range_shadow_map_4096_diff.png",
+  "wrong_pixels": "413"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v2_on_range_stored_mask.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v2_on_range_stored_mask_diff.png",
+  "wrong_pixels": "1554"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v2_on_range_surface.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v2_on_range_surface_diff.png",
+  "wrong_pixels": "297"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v2_on_range_surface_per_light.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v2_on_range_surface_per_light_diff.png",
+  "wrong_pixels": "297"
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v2_on_range_surface_static.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "happy_buddha",
+  "file": "08_shots/happy_buddha/v2_on_range_surface_static_diff.png",
+  "wrong_pixels": "297"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v0_on_range_any_hit.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v0_on_range_any_hit_b.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v0_on_range_any_hit_b_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v0_on_range_any_hit_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v0_on_range_best_possible.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v0_on_range_best_possible_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v0_on_range_shadow_map_1024.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v0_on_range_shadow_map_1024_diff.png",
+  "wrong_pixels": "1959"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v0_on_range_shadow_map_2048.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v0_on_range_shadow_map_2048_diff.png",
+  "wrong_pixels": "726"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v0_on_range_shadow_map_4096.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v0_on_range_shadow_map_4096_diff.png",
+  "wrong_pixels": "332"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v0_on_range_stored_mask.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v0_on_range_stored_mask_diff.png",
+  "wrong_pixels": "2616"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v0_on_range_surface.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v0_on_range_surface_diff.png",
+  "wrong_pixels": "121"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v0_on_range_surface_per_light.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v0_on_range_surface_per_light_diff.png",
+  "wrong_pixels": "121"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v0_on_range_surface_static.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v0_on_range_surface_static_diff.png",
+  "wrong_pixels": "121"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v1_on_range_any_hit.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v1_on_range_any_hit_b.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v1_on_range_any_hit_b_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v1_on_range_any_hit_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v1_on_range_best_possible.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v1_on_range_best_possible_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v1_on_range_shadow_map_1024.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v1_on_range_shadow_map_1024_diff.png",
+  "wrong_pixels": "184"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v1_on_range_shadow_map_2048.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v1_on_range_shadow_map_2048_diff.png",
+  "wrong_pixels": "54"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v1_on_range_shadow_map_4096.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v1_on_range_shadow_map_4096_diff.png",
+  "wrong_pixels": "21"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v1_on_range_stored_mask.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v1_on_range_stored_mask_diff.png",
+  "wrong_pixels": "516"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v1_on_range_surface.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v1_on_range_surface_diff.png",
+  "wrong_pixels": "60"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v1_on_range_surface_per_light.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v1_on_range_surface_per_light_diff.png",
+  "wrong_pixels": "60"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v1_on_range_surface_static.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v1_on_range_surface_static_diff.png",
+  "wrong_pixels": "60"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v2_on_range_any_hit.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v2_on_range_any_hit_b.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v2_on_range_any_hit_b_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v2_on_range_any_hit_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v2_on_range_best_possible.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v2_on_range_best_possible_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v2_on_range_shadow_map_1024.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v2_on_range_shadow_map_1024_diff.png",
+  "wrong_pixels": "1591"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v2_on_range_shadow_map_2048.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v2_on_range_shadow_map_2048_diff.png",
+  "wrong_pixels": "611"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v2_on_range_shadow_map_4096.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v2_on_range_shadow_map_4096_diff.png",
+  "wrong_pixels": "304"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v2_on_range_stored_mask.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v2_on_range_stored_mask_diff.png",
+  "wrong_pixels": "4184"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v2_on_range_surface.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v2_on_range_surface_diff.png",
+  "wrong_pixels": "28"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v2_on_range_surface_per_light.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v2_on_range_surface_per_light_diff.png",
+  "wrong_pixels": "28"
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v2_on_range_surface_static.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "lucy_2m5",
+  "file": "08_shots/lucy_2m5/v2_on_range_surface_static_diff.png",
+  "wrong_pixels": "28"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v0_on_range_any_hit.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v0_on_range_any_hit_b.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v0_on_range_any_hit_b_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v0_on_range_any_hit_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v0_on_range_best_possible.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v0_on_range_best_possible_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v0_on_range_shadow_map_1024.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v0_on_range_shadow_map_1024_diff.png",
+  "wrong_pixels": "595"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v0_on_range_shadow_map_2048.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v0_on_range_shadow_map_2048_diff.png",
+  "wrong_pixels": "272"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v0_on_range_shadow_map_4096.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v0_on_range_shadow_map_4096_diff.png",
+  "wrong_pixels": "154"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v0_on_range_stored_mask.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v0_on_range_stored_mask_diff.png",
+  "wrong_pixels": "729"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v0_on_range_surface.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v0_on_range_surface_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v0_on_range_surface_per_light.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v0_on_range_surface_per_light_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v0_on_range_surface_static.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v0_on_range_surface_static_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v1_on_range_any_hit.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v1_on_range_any_hit_b.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v1_on_range_any_hit_b_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v1_on_range_any_hit_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v1_on_range_best_possible.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v1_on_range_best_possible_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v1_on_range_shadow_map_1024.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v1_on_range_shadow_map_1024_diff.png",
+  "wrong_pixels": "797"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v1_on_range_shadow_map_2048.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v1_on_range_shadow_map_2048_diff.png",
+  "wrong_pixels": "377"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v1_on_range_shadow_map_4096.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v1_on_range_shadow_map_4096_diff.png",
+  "wrong_pixels": "221"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v1_on_range_stored_mask.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v1_on_range_stored_mask_diff.png",
+  "wrong_pixels": "940"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v1_on_range_surface.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v1_on_range_surface_diff.png",
+  "wrong_pixels": "1"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v1_on_range_surface_per_light.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v1_on_range_surface_per_light_diff.png",
+  "wrong_pixels": "1"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v1_on_range_surface_static.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v1_on_range_surface_static_diff.png",
+  "wrong_pixels": "1"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v2_on_range_any_hit.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v2_on_range_any_hit_b.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v2_on_range_any_hit_b_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v2_on_range_any_hit_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v2_on_range_best_possible.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v2_on_range_best_possible_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v2_on_range_shadow_map_1024.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v2_on_range_shadow_map_1024_diff.png",
+  "wrong_pixels": "1316"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v2_on_range_shadow_map_2048.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v2_on_range_shadow_map_2048_diff.png",
+  "wrong_pixels": "578"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v2_on_range_shadow_map_4096.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v2_on_range_shadow_map_4096_diff.png",
+  "wrong_pixels": "252"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v2_on_range_stored_mask.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v2_on_range_stored_mask_diff.png",
+  "wrong_pixels": "1874"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v2_on_range_surface.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v2_on_range_surface_diff.png",
+  "wrong_pixels": "33"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v2_on_range_surface_per_light.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v2_on_range_surface_per_light_diff.png",
+  "wrong_pixels": "33"
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v2_on_range_surface_static.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "thai_statue_2m5",
+  "file": "08_shots/thai_statue_2m5/v2_on_range_surface_static_diff.png",
+  "wrong_pixels": "33"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v0_on_range_any_hit.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v0_on_range_any_hit_b.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v0_on_range_any_hit_b_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v0_on_range_any_hit_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v0_on_range_best_possible.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v0_on_range_best_possible_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v0_on_range_shadow_map_1024.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v0_on_range_shadow_map_1024_diff.png",
+  "wrong_pixels": "536"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v0_on_range_shadow_map_2048.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v0_on_range_shadow_map_2048_diff.png",
+  "wrong_pixels": "190"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v0_on_range_shadow_map_4096.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v0_on_range_shadow_map_4096_diff.png",
+  "wrong_pixels": "71"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v0_on_range_stored_mask.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v0_on_range_stored_mask_diff.png",
+  "wrong_pixels": "1441"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v0_on_range_surface.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v0_on_range_surface_diff.png",
+  "wrong_pixels": "35"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v0_on_range_surface_per_light.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v0_on_range_surface_per_light_diff.png",
+  "wrong_pixels": "35"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v0_on_range_surface_static.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v0_on_range_surface_static_diff.png",
+  "wrong_pixels": "35"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v1_on_range_any_hit.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v1_on_range_any_hit_b.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v1_on_range_any_hit_b_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v1_on_range_any_hit_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v1_on_range_best_possible.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v1_on_range_best_possible_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v1_on_range_shadow_map_1024.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v1_on_range_shadow_map_1024_diff.png",
+  "wrong_pixels": "684"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v1_on_range_shadow_map_2048.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v1_on_range_shadow_map_2048_diff.png",
+  "wrong_pixels": "275"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v1_on_range_shadow_map_4096.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v1_on_range_shadow_map_4096_diff.png",
+  "wrong_pixels": "90"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v1_on_range_stored_mask.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v1_on_range_stored_mask_diff.png",
+  "wrong_pixels": "193"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v1_on_range_surface.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v1_on_range_surface_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v1_on_range_surface_per_light.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v1_on_range_surface_per_light_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v1_on_range_surface_static.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v1_on_range_surface_static_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v2_on_range_any_hit.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v2_on_range_any_hit_b.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v2_on_range_any_hit_b_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v2_on_range_any_hit_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v2_on_range_best_possible.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v2_on_range_best_possible_diff.png",
+  "wrong_pixels": "0"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v2_on_range_shadow_map_1024.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v2_on_range_shadow_map_1024_diff.png",
+  "wrong_pixels": "2114"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v2_on_range_shadow_map_2048.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v2_on_range_shadow_map_2048_diff.png",
+  "wrong_pixels": "696"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v2_on_range_shadow_map_4096.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v2_on_range_shadow_map_4096_diff.png",
+  "wrong_pixels": "235"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v2_on_range_stored_mask.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v2_on_range_stored_mask_diff.png",
+  "wrong_pixels": "665"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v2_on_range_surface.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v2_on_range_surface_diff.png",
+  "wrong_pixels": "69"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v2_on_range_surface_per_light.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v2_on_range_surface_per_light_diff.png",
+  "wrong_pixels": "69"
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v2_on_range_surface_static.png",
+  "wrong_pixels": ""
+ },
+ {
+  "mesh": "dragon_res1",
+  "file": "08_shots/dragon_res1/v2_on_range_surface_static_diff.png",
+  "wrong_pixels": "69"
+ }
+]

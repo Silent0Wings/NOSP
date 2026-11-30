@@ -1,0 +1,1121 @@
+{
+  "fingerprint": "3a21c21e122367fc",
+  "config_fingerprint": "ffcf92a1ed8ad802",
+  "stages": {
+    "source": {
+      "outputs": {
+        "source": {
+          "scenes": {
+            "S160_mixed": {
+              "size": "S160",
+              "scene": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.scene.txt",
+              "M": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.M.npy",
+              "mesh_of": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.mesh_of.npy",
+              "names": [
+                "T100k_1",
+                "T100k_2",
+                "T100k_3",
+                "T250k_1",
+                "T250k_2",
+                "T250k_3",
+                "T500k_1",
+                "T500k_2",
+                "T500k_3"
+              ],
+              "copies": 160
+            }
+          },
+          "networks": {
+            "1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\04_export\\T100k_1\\seed1337_all.x149net",
+            "2024": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\04_export\\T100k_1\\seed2024_all.x149net",
+            "7": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\04_export\\T100k_1\\seed7_all.x149net"
+          },
+          "network_sha256": {
+            "1337:T100k_1": "f3c16afc80e69357c79067351ae4126b33cdd4971383a5095afc43e3e66a42dd",
+            "1337:T100k_2": "2f14b41553c7104e6a9dbdb235cbf7ebbc38bed9557888dd9dbc68ef6380b07f",
+            "1337:T100k_3": "ea6e5ee71e44997465fd40b83ccd36905b0358510e0ce4139640a2b3eb713d4c",
+            "1337:T250k_1": "08b09b5c035ed3068f2ce07652f1ecc76ac2986f2b7766f5ee6286f47362f44e",
+            "1337:T250k_2": "9c11e7a41bb13ba6d9042de20c368767b98caff3640a0ecd3594a175332f482c",
+            "1337:T250k_3": "09ddf5cab9074ef4c1ebe28278d6e16fce052d04ea33d93d699f975e4b37f14d",
+            "1337:T500k_1": "e382d02f6968095580505fcb2908b603d1ae62ceea45473de694d9fe68c7d31f",
+            "1337:T500k_2": "df20cbc1ad1108cb785c093f610feca827c5aadc5f5150c9c881cb0b82df65f1",
+            "1337:T500k_3": "3f9c41a380cddbef2bef6774f0c5a6d1e7dd248d50b6f2872d3d92caed928862",
+            "2024:T100k_1": "67f8ea459e7710ba2cc7ba916d3d64e70632f112e98e59b2852c3ea5f85b92e9",
+            "2024:T100k_2": "50a66dfb535fbb0b91710c00377e7897c560f8a32df14d3c619dc554f6e9f0b3",
+            "2024:T100k_3": "49cc16691869b8738a2a7b8999fc86518848e19e1dcbb814fbed0901fb966d61",
+            "2024:T250k_1": "e207e614c2cacd2cfbbabfbe6f4a16910469d832266c41e2cf51025cf8ec4f9b",
+            "2024:T250k_2": "68668d7ebfae1956af7784fb439a49b7a853b177cc9ab139f3f6be51aee4a39d",
+            "2024:T250k_3": "8e0fbc406c1943dbdea9cf786e85dcbdbb1d0632d4578fdec26fd07ab0e5e24a",
+            "2024:T500k_1": "affcd2580d1d8b52a858c1f1fee438362f18b8493d527ac0f63d56d3a9094414",
+            "2024:T500k_2": "1274bf8f8be85f67cdb13f3a508dbcf6d36bd27d09582b387d1fd5be8b7a7601",
+            "2024:T500k_3": "0b10da8223e282b993e640c0a9ce4dfa209d50e2d397218c4a69caa962254217",
+            "7:T100k_1": "acaea2f7b14edc18fcde7b3d0d49ef0a651f1a16290996285189eaf92db01d91",
+            "7:T100k_2": "bd8fb4fe0e20732dd5a874ad24c1fbe90dddf838a3283491e1307393d937ec3b",
+            "7:T100k_3": "472ed81e082424586f8e77d89d3b5975165ad0b849c13fed8a42192291cf5e62",
+            "7:T250k_1": "5382f0c3319fa11c0f7563a8d64452fd7a655e25e715b92884aeee29b199c8a9",
+            "7:T250k_2": "97c6767b38858e8dea2d01067f8d5585d7e0326bfd51e9e74f38b37bc0260162",
+            "7:T250k_3": "8af344104a279beea8966eda94199a09da9f9f800db456daff321489c9a5c526",
+            "7:T500k_1": "076b7085453d4405501a91da1844be053f201e3e280b4f78507a7b6ef0cc1ac1",
+            "7:T500k_2": "67f121b9ebaf1923153be0d19c468c7fde1d36a91adf0e6570e273ae0aa74fae",
+            "7:T500k_3": "b5703de5d8491d487df9431394a49a14e4259567127fe79bd12cc4eb97328255"
+          },
+          "networks_27": [
+            {
+              "mesh": "T100k_1",
+              "seed": 1337,
+              "network": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\04_export\\T100k_1\\seed1337_all.x149net",
+              "model_sha256": "f3c16afc80e69357c79067351ae4126b33cdd4971383a5095afc43e3e66a42dd"
+            },
+            {
+              "mesh": "T100k_2",
+              "seed": 1337,
+              "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_2/seed1337_all.x149net",
+              "model_sha256": "2f14b41553c7104e6a9dbdb235cbf7ebbc38bed9557888dd9dbc68ef6380b07f"
+            },
+            {
+              "mesh": "T100k_3",
+              "seed": 1337,
+              "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_3/seed1337_all.x149net",
+              "model_sha256": "ea6e5ee71e44997465fd40b83ccd36905b0358510e0ce4139640a2b3eb713d4c"
+            },
+            {
+              "mesh": "T250k_1",
+              "seed": 1337,
+              "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_1/seed1337_all.x149net",
+              "model_sha256": "08b09b5c035ed3068f2ce07652f1ecc76ac2986f2b7766f5ee6286f47362f44e"
+            },
+            {
+              "mesh": "T250k_2",
+              "seed": 1337,
+              "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_2/seed1337_all.x149net",
+              "model_sha256": "9c11e7a41bb13ba6d9042de20c368767b98caff3640a0ecd3594a175332f482c"
+            },
+            {
+              "mesh": "T250k_3",
+              "seed": 1337,
+              "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_3/seed1337_all.x149net",
+              "model_sha256": "09ddf5cab9074ef4c1ebe28278d6e16fce052d04ea33d93d699f975e4b37f14d"
+            },
+            {
+              "mesh": "T500k_1",
+              "seed": 1337,
+              "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_1/seed1337_all.x149net",
+              "model_sha256": "e382d02f6968095580505fcb2908b603d1ae62ceea45473de694d9fe68c7d31f"
+            },
+            {
+              "mesh": "T500k_2",
+              "seed": 1337,
+              "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_2/seed1337_all.x149net",
+              "model_sha256": "df20cbc1ad1108cb785c093f610feca827c5aadc5f5150c9c881cb0b82df65f1"
+            },
+            {
+              "mesh": "T500k_3",
+              "seed": 1337,
+              "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_3/seed1337_all.x149net",
+              "model_sha256": "3f9c41a380cddbef2bef6774f0c5a6d1e7dd248d50b6f2872d3d92caed928862"
+            },
+            {
+              "mesh": "T100k_1",
+              "seed": 2024,
+              "network": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\04_export\\T100k_1\\seed2024_all.x149net",
+              "model_sha256": "67f8ea459e7710ba2cc7ba916d3d64e70632f112e98e59b2852c3ea5f85b92e9"
+            },
+            {
+              "mesh": "T100k_2",
+              "seed": 2024,
+              "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_2/seed2024_all.x149net",
+              "model_sha256": "50a66dfb535fbb0b91710c00377e7897c560f8a32df14d3c619dc554f6e9f0b3"
+            },
+            {
+              "mesh": "T100k_3",
+              "seed": 2024,
+              "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_3/seed2024_all.x149net",
+              "model_sha256": "49cc16691869b8738a2a7b8999fc86518848e19e1dcbb814fbed0901fb966d61"
+            },
+            {
+              "mesh": "T250k_1",
+              "seed": 2024,
+              "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_1/seed2024_all.x149net",
+              "model_sha256": "e207e614c2cacd2cfbbabfbe6f4a16910469d832266c41e2cf51025cf8ec4f9b"
+            },
+            {
+              "mesh": "T250k_2",
+              "seed": 2024,
+              "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_2/seed2024_all.x149net",
+              "model_sha256": "68668d7ebfae1956af7784fb439a49b7a853b177cc9ab139f3f6be51aee4a39d"
+            },
+            {
+              "mesh": "T250k_3",
+              "seed": 2024,
+              "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_3/seed2024_all.x149net",
+              "model_sha256": "8e0fbc406c1943dbdea9cf786e85dcbdbb1d0632d4578fdec26fd07ab0e5e24a"
+            },
+            {
+              "mesh": "T500k_1",
+              "seed": 2024,
+              "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_1/seed2024_all.x149net",
+              "model_sha256": "affcd2580d1d8b52a858c1f1fee438362f18b8493d527ac0f63d56d3a9094414"
+            },
+            {
+              "mesh": "T500k_2",
+              "seed": 2024,
+              "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_2/seed2024_all.x149net",
+              "model_sha256": "1274bf8f8be85f67cdb13f3a508dbcf6d36bd27d09582b387d1fd5be8b7a7601"
+            },
+            {
+              "mesh": "T500k_3",
+              "seed": 2024,
+              "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_3/seed2024_all.x149net",
+              "model_sha256": "0b10da8223e282b993e640c0a9ce4dfa209d50e2d397218c4a69caa962254217"
+            },
+            {
+              "mesh": "T100k_1",
+              "seed": 7,
+              "network": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\04_export\\T100k_1\\seed7_all.x149net",
+              "model_sha256": "acaea2f7b14edc18fcde7b3d0d49ef0a651f1a16290996285189eaf92db01d91"
+            },
+            {
+              "mesh": "T100k_2",
+              "seed": 7,
+              "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_2/seed7_all.x149net",
+              "model_sha256": "bd8fb4fe0e20732dd5a874ad24c1fbe90dddf838a3283491e1307393d937ec3b"
+            },
+            {
+              "mesh": "T100k_3",
+              "seed": 7,
+              "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_3/seed7_all.x149net",
+              "model_sha256": "472ed81e082424586f8e77d89d3b5975165ad0b849c13fed8a42192291cf5e62"
+            },
+            {
+              "mesh": "T250k_1",
+              "seed": 7,
+              "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_1/seed7_all.x149net",
+              "model_sha256": "5382f0c3319fa11c0f7563a8d64452fd7a655e25e715b92884aeee29b199c8a9"
+            },
+            {
+              "mesh": "T250k_2",
+              "seed": 7,
+              "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_2/seed7_all.x149net",
+              "model_sha256": "97c6767b38858e8dea2d01067f8d5585d7e0326bfd51e9e74f38b37bc0260162"
+            },
+            {
+              "mesh": "T250k_3",
+              "seed": 7,
+              "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T250k_3/seed7_all.x149net",
+              "model_sha256": "8af344104a279beea8966eda94199a09da9f9f800db456daff321489c9a5c526"
+            },
+            {
+              "mesh": "T500k_1",
+              "seed": 7,
+              "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_1/seed7_all.x149net",
+              "model_sha256": "076b7085453d4405501a91da1844be053f201e3e280b4f78507a7b6ef0cc1ac1"
+            },
+            {
+              "mesh": "T500k_2",
+              "seed": 7,
+              "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_2/seed7_all.x149net",
+              "model_sha256": "67f121b9ebaf1923153be0d19c468c7fde1d36a91adf0e6570e273ae0aa74fae"
+            },
+            {
+              "mesh": "T500k_3",
+              "seed": 7,
+              "network": "playground/_output/149_gpu_resident_visibility/full/05_export/T500k_3/seed7_all.x149net",
+              "model_sha256": "b5703de5d8491d487df9431394a49a14e4259567127fe79bd12cc4eb97328255"
+            }
+          ],
+          "pins_checked": 72,
+          "meshes_checked": 9
+        }
+      },
+      "seconds": 0.2,
+      "metrics": {},
+      "code_sha256": "f9e03123ca88c0770cfc963f5b61afde154675ba7e1c24586097c3c1d052e61f",
+      "resume_sha256": "d3560cefd2565346d759749fa13e8dceb62500100161ac7c9021719330d9f020",
+      "finished_utc": "2026-11-27T07:36:47+00:00",
+      "binaries": []
+    },
+    "scenes": {
+      "outputs": {
+        "scenes": {
+          "scenes": {
+            "S160_mixed": {
+              "size": "S160",
+              "scene": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.scene.txt",
+              "M": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.M.npy",
+              "mesh_of": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_mixed\\S160_mixed.mesh_of.npy",
+              "names": [
+                "T100k_1",
+                "T100k_2",
+                "T100k_3",
+                "T250k_1",
+                "T250k_2",
+                "T250k_3",
+                "T500k_1",
+                "T500k_2",
+                "T500k_3"
+              ],
+              "copies": 160,
+              "paths": {
+                "mix_1_o11090": "02_scenes/S160_mixed/S160_mixed.mix_1_o11090.path.txt",
+                "mix_2_o11090": "02_scenes/S160_mixed/S160_mixed.mix_2_o11090.path.txt",
+                "mix_3_o11090": "02_scenes/S160_mixed/S160_mixed.mix_3_o11090.path.txt",
+                "mix_4_o11090": "02_scenes/S160_mixed/S160_mixed.mix_4_o11090.path.txt",
+                "slow_5_o11090": "02_scenes/S160_mixed/S160_mixed.slow_5_o11090.path.txt",
+                "slow_6_o11090": "02_scenes/S160_mixed/S160_mixed.slow_6_o11090.path.txt",
+                "fast_7_o11090": "02_scenes/S160_mixed/S160_mixed.fast_7_o11090.path.txt",
+                "fast_8_o11090": "02_scenes/S160_mixed/S160_mixed.fast_8_o11090.path.txt",
+                "inplace_9_o11090": "02_scenes/S160_mixed/S160_mixed.inplace_9_o11090.path.txt",
+                "mix_1_o12090": "02_scenes/S160_mixed/S160_mixed.mix_1_o12090.path.txt",
+                "mix_2_o12090": "02_scenes/S160_mixed/S160_mixed.mix_2_o12090.path.txt",
+                "mix_3_o12090": "02_scenes/S160_mixed/S160_mixed.mix_3_o12090.path.txt",
+                "mix_4_o12090": "02_scenes/S160_mixed/S160_mixed.mix_4_o12090.path.txt",
+                "slow_5_o12090": "02_scenes/S160_mixed/S160_mixed.slow_5_o12090.path.txt",
+                "slow_6_o12090": "02_scenes/S160_mixed/S160_mixed.slow_6_o12090.path.txt",
+                "fast_7_o12090": "02_scenes/S160_mixed/S160_mixed.fast_7_o12090.path.txt",
+                "fast_8_o12090": "02_scenes/S160_mixed/S160_mixed.fast_8_o12090.path.txt",
+                "inplace_9_o12090": "02_scenes/S160_mixed/S160_mixed.inplace_9_o12090.path.txt",
+                "mix_1_o13090": "02_scenes/S160_mixed/S160_mixed.mix_1_o13090.path.txt",
+                "mix_2_o13090": "02_scenes/S160_mixed/S160_mixed.mix_2_o13090.path.txt",
+                "mix_3_o13090": "02_scenes/S160_mixed/S160_mixed.mix_3_o13090.path.txt",
+                "mix_4_o13090": "02_scenes/S160_mixed/S160_mixed.mix_4_o13090.path.txt",
+                "slow_5_o13090": "02_scenes/S160_mixed/S160_mixed.slow_5_o13090.path.txt",
+                "slow_6_o13090": "02_scenes/S160_mixed/S160_mixed.slow_6_o13090.path.txt",
+                "fast_7_o13090": "02_scenes/S160_mixed/S160_mixed.fast_7_o13090.path.txt",
+                "fast_8_o13090": "02_scenes/S160_mixed/S160_mixed.fast_8_o13090.path.txt",
+                "inplace_9_o13090": "02_scenes/S160_mixed/S160_mixed.inplace_9_o13090.path.txt"
+              },
+              "eyes": {
+                "mix_1_o11090": "02_scenes/S160_mixed/S160_mixed.mix_1_o11090.eyes.npy",
+                "mix_2_o11090": "02_scenes/S160_mixed/S160_mixed.mix_2_o11090.eyes.npy",
+                "mix_3_o11090": "02_scenes/S160_mixed/S160_mixed.mix_3_o11090.eyes.npy",
+                "mix_4_o11090": "02_scenes/S160_mixed/S160_mixed.mix_4_o11090.eyes.npy",
+                "slow_5_o11090": "02_scenes/S160_mixed/S160_mixed.slow_5_o11090.eyes.npy",
+                "slow_6_o11090": "02_scenes/S160_mixed/S160_mixed.slow_6_o11090.eyes.npy",
+                "fast_7_o11090": "02_scenes/S160_mixed/S160_mixed.fast_7_o11090.eyes.npy",
+                "fast_8_o11090": "02_scenes/S160_mixed/S160_mixed.fast_8_o11090.eyes.npy",
+                "inplace_9_o11090": "02_scenes/S160_mixed/S160_mixed.inplace_9_o11090.eyes.npy",
+                "mix_1_o12090": "02_scenes/S160_mixed/S160_mixed.mix_1_o12090.eyes.npy",
+                "mix_2_o12090": "02_scenes/S160_mixed/S160_mixed.mix_2_o12090.eyes.npy",
+                "mix_3_o12090": "02_scenes/S160_mixed/S160_mixed.mix_3_o12090.eyes.npy",
+                "mix_4_o12090": "02_scenes/S160_mixed/S160_mixed.mix_4_o12090.eyes.npy",
+                "slow_5_o12090": "02_scenes/S160_mixed/S160_mixed.slow_5_o12090.eyes.npy",
+                "slow_6_o12090": "02_scenes/S160_mixed/S160_mixed.slow_6_o12090.eyes.npy",
+                "fast_7_o12090": "02_scenes/S160_mixed/S160_mixed.fast_7_o12090.eyes.npy",
+                "fast_8_o12090": "02_scenes/S160_mixed/S160_mixed.fast_8_o12090.eyes.npy",
+                "inplace_9_o12090": "02_scenes/S160_mixed/S160_mixed.inplace_9_o12090.eyes.npy",
+                "mix_1_o13090": "02_scenes/S160_mixed/S160_mixed.mix_1_o13090.eyes.npy",
+                "mix_2_o13090": "02_scenes/S160_mixed/S160_mixed.mix_2_o13090.eyes.npy",
+                "mix_3_o13090": "02_scenes/S160_mixed/S160_mixed.mix_3_o13090.eyes.npy",
+                "mix_4_o13090": "02_scenes/S160_mixed/S160_mixed.mix_4_o13090.eyes.npy",
+                "slow_5_o13090": "02_scenes/S160_mixed/S160_mixed.slow_5_o13090.eyes.npy",
+                "slow_6_o13090": "02_scenes/S160_mixed/S160_mixed.slow_6_o13090.eyes.npy",
+                "fast_7_o13090": "02_scenes/S160_mixed/S160_mixed.fast_7_o13090.eyes.npy",
+                "fast_8_o13090": "02_scenes/S160_mixed/S160_mixed.fast_8_o13090.eyes.npy",
+                "inplace_9_o13090": "02_scenes/S160_mixed/S160_mixed.inplace_9_o13090.eyes.npy"
+              },
+              "skipped": {},
+              "kind": "mixed"
+            }
+          },
+          "path_seeds": [
+            11091,
+            11092,
+            11093,
+            11094,
+            11095,
+            11096,
+            11097,
+            11098,
+            11099,
+            12091,
+            12092,
+            12093,
+            12094,
+            12095,
+            12096,
+            12097,
+            12098,
+            12099,
+            13091,
+            13092,
+            13093,
+            13094,
+            13095,
+            13096,
+            13097,
+            13098,
+            13099
+          ],
+          "used_209": [
+            2091,
+            2092,
+            2093,
+            2094,
+            2095,
+            2096,
+            2097,
+            2098,
+            2099,
+            4091,
+            4092,
+            4093,
+            4094,
+            4095,
+            4096,
+            4097,
+            4098,
+            4099,
+            5091,
+            5092,
+            5093,
+            5094,
+            5095,
+            5096,
+            5097,
+            5098,
+            5099,
+            6091,
+            6092,
+            6093,
+            6094,
+            6095,
+            6096,
+            6097,
+            6098,
+            6099,
+            7091,
+            7092,
+            7093,
+            7094,
+            7095,
+            7096,
+            7097,
+            7098,
+            7099
+          ],
+          "checked_against": {
+            "idea_209_offsets": [
+              2090,
+              4090,
+              5090,
+              6090,
+              7090
+            ],
+            "ideas_211_212_offsets": [
+              8090,
+              9090,
+              10090
+            ],
+            "new_offsets": [
+              11090,
+              12090,
+              13090
+            ],
+            "clashes": []
+          }
+        }
+      },
+      "seconds": 2.2,
+      "metrics": {},
+      "code_sha256": "f9e03123ca88c0770cfc963f5b61afde154675ba7e1c24586097c3c1d052e61f",
+      "resume_sha256": "d3560cefd2565346d759749fa13e8dceb62500100161ac7c9021719330d9f020",
+      "finished_utc": "2026-11-27T07:36:49+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "tool": {
+          "batch_self_check_log": "03_tool/batch_selfcheck.log",
+          "shared_self_check_log": "03_tool/shared_selfcheck.log"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "f9e03123ca88c0770cfc963f5b61afde154675ba7e1c24586097c3c1d052e61f",
+      "resume_sha256": "d3560cefd2565346d759749fa13e8dceb62500100161ac7c9021719330d9f020",
+      "finished_utc": "2026-11-27T07:36:49+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x213/bin/nosp_x213_many_copies.exe",
+          "sha256": "05bc15be6df10464556dec6264877418eaa35d1fb6e0c7b0a630d2f713952387",
+          "stage": "tool"
+        }
+      ]
+    },
+    "parity": {
+      "outputs": {
+        "parity": {
+          "per_scene": {
+            "S160_mixed": {
+              "shared": {
+                "frames": 60,
+                "frames_differing": 0,
+                "replay_total": {
+                  "kept": 4837,
+                  "hits": 4352,
+                  "held_hits": 4352,
+                  "misses": 485,
+                  "answered": 156,
+                  "whole": 329,
+                  "calls": 154,
+                  "batches": 17,
+                  "entries_end": 154,
+                  "bytes_end": 7392
+                }
+              }
+            }
+          },
+          "holes": {
+            "S160_mixed": "04_parity/S160_mixed/S160_mixed_holes.csv"
+          },
+          "verdicts": {
+            "S160_mixed": {
+              "verdict": "PASS",
+              "problems": [],
+              "csv": "04_parity/S160_mixed/S160_mixed_parity.csv"
+            }
+          },
+          "frames": 60,
+          "holes_arms": [
+            "shared",
+            "shared_batch"
+          ],
+          "note": "counts only: the masks are on the GPU; the mask hash is recorded in the plans CSV"
+        }
+      },
+      "seconds": 18.7,
+      "metrics": {},
+      "code_sha256": "f9e03123ca88c0770cfc963f5b61afde154675ba7e1c24586097c3c1d052e61f",
+      "resume_sha256": "d3560cefd2565346d759749fa13e8dceb62500100161ac7c9021719330d9f020",
+      "finished_utc": "2026-11-27T07:37:08+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x213/bin/nosp_x213_many_copies.exe",
+          "sha256": "05bc15be6df10464556dec6264877418eaa35d1fb6e0c7b0a630d2f713952387",
+          "stage": "parity"
+        }
+      ]
+    },
+    "timing": {
+      "outputs": {
+        "timing": {
+          "runs": {
+            "S160|walk_through|mix_1_o11090|seed1337|cold": {
+              "size": "S160",
+              "key": "S160_mixed",
+              "set": "walk_through",
+              "path": "mix_1_o11090",
+              "seed": 1337,
+              "cold": true,
+              "csv": "05_timing/S160_mixed/mix_1_o11090_seed1337_cold.csv",
+              "stats": "05_timing/S160_mixed/mix_1_o11090_seed1337_cold_stats.csv"
+            },
+            "S160|walk_through|mix_1_o11090|seed1337": {
+              "size": "S160",
+              "key": "S160_mixed",
+              "set": "walk_through",
+              "path": "mix_1_o11090",
+              "seed": 1337,
+              "csv": "05_timing/S160_mixed/mix_1_o11090_seed1337.csv",
+              "stats": "05_timing/S160_mixed/mix_1_o11090_seed1337_stats.csv"
+            },
+            "S160|walk_through|mix_2_o11090|seed1337|cold": {
+              "size": "S160",
+              "key": "S160_mixed",
+              "set": "walk_through",
+              "path": "mix_2_o11090",
+              "seed": 1337,
+              "cold": true,
+              "csv": "05_timing/S160_mixed/mix_2_o11090_seed1337_cold.csv",
+              "stats": "05_timing/S160_mixed/mix_2_o11090_seed1337_cold_stats.csv"
+            },
+            "S160|walk_through|mix_2_o11090|seed1337": {
+              "size": "S160",
+              "key": "S160_mixed",
+              "set": "walk_through",
+              "path": "mix_2_o11090",
+              "seed": 1337,
+              "csv": "05_timing/S160_mixed/mix_2_o11090_seed1337.csv",
+              "stats": "05_timing/S160_mixed/mix_2_o11090_seed1337_stats.csv"
+            }
+          },
+          "power_before": {
+            "ok": true,
+            "plan": "Turbo",
+            "required": "Turbo",
+            "mode": "quick",
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start."
+          },
+          "power_after": {
+            "ok": true,
+            "plan": "Turbo",
+            "required": "Turbo",
+            "mode": "quick",
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start."
+          }
+        }
+      },
+      "seconds": 41.6,
+      "metrics": {},
+      "code_sha256": "f9e03123ca88c0770cfc963f5b61afde154675ba7e1c24586097c3c1d052e61f",
+      "resume_sha256": "d3560cefd2565346d759749fa13e8dceb62500100161ac7c9021719330d9f020",
+      "finished_utc": "2026-11-27T07:37:50+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x213/bin/nosp_x213_many_copies.exe",
+          "sha256": "05bc15be6df10464556dec6264877418eaa35d1fb6e0c7b0a630d2f713952387",
+          "stage": "timing"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "score": {
+          "rows": [
+            {
+              "unit": "S160",
+              "vs_shared_med": NaN,
+              "vs_shared_hi": NaN,
+              "vs_live_med": NaN,
+              "vs_live_hi": NaN,
+              "vs_tables_168_med": NaN,
+              "vs_tables_168_hi": NaN,
+              "worst_path_vs_live": NaN
+            },
+            {
+              "unit": "S640",
+              "vs_shared_med": NaN,
+              "vs_shared_hi": NaN,
+              "vs_live_med": NaN,
+              "vs_live_hi": NaN,
+              "vs_tables_168_med": NaN,
+              "vs_tables_168_hi": NaN,
+              "worst_path_vs_live": NaN
+            }
+          ],
+          "ratio": {
+            "S160": {
+              "shared": {
+                "per_seed": {
+                  "1337": {
+                    "median": NaN,
+                    "ci_lo": NaN,
+                    "ci_hi": NaN
+                  }
+                },
+                "median": NaN,
+                "ci_hi": NaN
+              },
+              "live": {
+                "per_seed": {
+                  "1337": {
+                    "median": NaN,
+                    "ci_lo": NaN,
+                    "ci_hi": NaN
+                  }
+                },
+                "median": NaN,
+                "ci_hi": NaN
+              },
+              "tables_168": {
+                "per_seed": {
+                  "1337": {
+                    "median": NaN,
+                    "ci_lo": NaN,
+                    "ci_hi": NaN
+                  }
+                },
+                "median": NaN,
+                "ci_hi": NaN
+              },
+              "whole": {
+                "per_seed": {
+                  "1337": {
+                    "median": NaN,
+                    "ci_lo": NaN,
+                    "ci_hi": NaN
+                  }
+                },
+                "median": NaN,
+                "ci_hi": NaN
+              },
+              "live_frustum": {
+                "per_seed": {
+                  "1337": {
+                    "median": NaN,
+                    "ci_lo": NaN,
+                    "ci_hi": NaN
+                  }
+                },
+                "median": NaN,
+                "ci_hi": NaN
+              },
+              "live_hiz": {
+                "per_seed": {
+                  "1337": {
+                    "median": NaN,
+                    "ci_lo": NaN,
+                    "ci_hi": NaN
+                  }
+                },
+                "median": NaN,
+                "ci_hi": NaN
+              },
+              "per_copy": {
+                "per_seed": {
+                  "1337": {
+                    "median": NaN,
+                    "ci_lo": NaN,
+                    "ci_hi": NaN
+                  }
+                },
+                "median": NaN,
+                "ci_hi": NaN
+              }
+            }
+          },
+          "ratio_median": {
+            "S160": {
+              "shared": {
+                "per_seed": {
+                  "1337": {
+                    "median": NaN,
+                    "ci_lo": NaN,
+                    "ci_hi": NaN
+                  }
+                },
+                "median": NaN,
+                "ci_hi": NaN
+              },
+              "live": {
+                "per_seed": {
+                  "1337": {
+                    "median": NaN,
+                    "ci_lo": NaN,
+                    "ci_hi": NaN
+                  }
+                },
+                "median": NaN,
+                "ci_hi": NaN
+              },
+              "tables_168": {
+                "per_seed": {
+                  "1337": {
+                    "median": NaN,
+                    "ci_lo": NaN,
+                    "ci_hi": NaN
+                  }
+                },
+                "median": NaN,
+                "ci_hi": NaN
+              },
+              "whole": {
+                "per_seed": {
+                  "1337": {
+                    "median": NaN,
+                    "ci_lo": NaN,
+                    "ci_hi": NaN
+                  }
+                },
+                "median": NaN,
+                "ci_hi": NaN
+              },
+              "live_frustum": {
+                "per_seed": {
+                  "1337": {
+                    "median": NaN,
+                    "ci_lo": NaN,
+                    "ci_hi": NaN
+                  }
+                },
+                "median": NaN,
+                "ci_hi": NaN
+              },
+              "live_hiz": {
+                "per_seed": {
+                  "1337": {
+                    "median": NaN,
+                    "ci_lo": NaN,
+                    "ci_hi": NaN
+                  }
+                },
+                "median": NaN,
+                "ci_hi": NaN
+              },
+              "per_copy": {
+                "per_seed": {
+                  "1337": {
+                    "median": NaN,
+                    "ci_lo": NaN,
+                    "ci_hi": NaN
+                  }
+                },
+                "median": NaN,
+                "ci_hi": NaN
+              }
+            }
+          },
+          "live_pick": {
+            "S160": "live_frustum"
+          },
+          "aa": {
+            "max_dev": 0.015,
+            "ok": false,
+            "S160": {
+              "mean_ratio": 0.99375214455621,
+              "mean_ok": true,
+              "median_ratio": 0.993302557204172,
+              "median_ok": true,
+              "ok": true
+            },
+            "S640": {
+              "mean_ratio": NaN,
+              "mean_ok": false,
+              "median_ratio": NaN,
+              "median_ok": false,
+              "ok": false
+            }
+          },
+          "worst": {
+            "S160": {
+              "per_seed": {
+                "1337": NaN
+              },
+              "worst": NaN
+            },
+            "S640": {
+              "per_seed": {},
+              "worst": NaN
+            }
+          },
+          "stats": {
+            "S160": {
+              "live_frustum": {
+                "calls": -1.0,
+                "drawn": 72.8125,
+                "hit_rate": -1.0,
+                "kept": 72.8125
+              },
+              "live_frustum_b": {
+                "calls": -1.0,
+                "drawn": 72.8125,
+                "hit_rate": -1.0,
+                "kept": 72.8125
+              },
+              "whole_b": {
+                "calls": -1.0,
+                "drawn": 160.0,
+                "hit_rate": -1.0,
+                "kept": 160.0
+              },
+              "live_hiz": {
+                "calls": -1.0,
+                "culled_by_pyramid_per_frame": 0.0,
+                "drawn": 72.8125,
+                "hit_rate": -1.0,
+                "kept": 72.8125
+              },
+              "shared": {
+                "answered_per_frame": 9.1875,
+                "batches_per_frame": 0.625,
+                "bytes_end": 8710374.0,
+                "calls": 9.0625,
+                "drawn": 51.1875,
+                "entries_end": 103.5,
+                "hit_rate": 0.6461285,
+                "kept": 72.8125,
+                "misses_per_frame": 30.8125,
+                "timed_allocs": 0.0,
+                "whole_per_frame": 21.625
+              },
+              "whole": {
+                "calls": -1.0,
+                "drawn": 160.0,
+                "hit_rate": -1.0,
+                "kept": 160.0
+              },
+              "tables_168": {
+                "calls": -1.0,
+                "copies_without_table_per_frame": 0.0,
+                "drawn": 72.8125,
+                "hit_rate": -1.0,
+                "kept": 72.8125,
+                "kept_parts_per_frame": 196909.7,
+                "lookups_beyond_last_shell_per_frame": 52.375,
+                "table_copies_per_frame": 72.8125
+              },
+              "shared_batch": {
+                "answers_per_frame": 9.0625,
+                "arrived_per_frame": 0.0,
+                "batches_per_frame": 3.75,
+                "bytes_end": 8710374.0,
+                "calls": 9.0625,
+                "delay_frames_max": 0.0,
+                "delay_frames_mean": 0.0,
+                "drawn": 51.1875,
+                "entries_end": 103.5,
+                "hit_rate": 0.6461285,
+                "inflight_mean": 0.0,
+                "kept": 72.8125,
+                "misses_per_frame": 30.8125,
+                "served_per_frame": 9.1875,
+                "timed_allocs": 0.0,
+                "whole_per_frame": 21.625,
+                "whole_while_waiting_per_frame": 0.0
+              },
+              "per_copy": {
+                "answered_per_frame": 9.1875,
+                "batches_per_frame": 0.625,
+                "bytes_end": 8792578.0,
+                "calls": 9.1875,
+                "drawn": 50.875,
+                "entries_end": 104.5,
+                "hit_rate": 0.643294,
+                "kept": 72.8125,
+                "misses_per_frame": 31.125,
+                "timed_allocs": 0.0,
+                "whole_per_frame": 21.9375
+              }
+            }
+          },
+          "parts": {
+            "S160|per_copy": {
+              "decide": 12450.0,
+              "submit": 2912.5,
+              "gpu": 502976.0,
+              "batch": 100.0,
+              "list": 0.0,
+              "draw": 2075.0,
+              "answers": 0.0
+            },
+            "S160|shared": {
+              "decide": 12081.25,
+              "submit": 2875.0,
+              "gpu": 506368.0,
+              "batch": 100.0,
+              "list": 0.0,
+              "draw": 1950.0,
+              "answers": 0.0
+            },
+            "S160|tables_168": {
+              "decide": 3468.75,
+              "submit": 3362.5,
+              "gpu": 751936.0
+            },
+            "S160|shared_batch": {
+              "decide": 14762.5,
+              "submit": 4693.75,
+              "gpu": 482688.0,
+              "batch": 100.0,
+              "list": 0.0,
+              "draw": 2250.0,
+              "answers": 0.0
+            }
+          },
+          "cold": {
+            "S160|shared": 661440.0,
+            "S160|per_copy": 660672.0
+          },
+          "cold_stats": {
+            "S160": {
+              "shared": {
+                "answered_per_frame": 9.1875,
+                "batches_per_frame": 0.625,
+                "bytes_end": 5700410.0,
+                "calls": 9.0625,
+                "drawn": 51.1875,
+                "entries_end": 72.5,
+                "hit_rate": 0.6461285,
+                "kept": 72.8125,
+                "misses_per_frame": 30.8125,
+                "timed_allocs": 0.0,
+                "whole_per_frame": 21.625
+              },
+              "per_copy": {
+                "answered_per_frame": 9.1875,
+                "batches_per_frame": 0.625,
+                "bytes_end": 5782614.0,
+                "calls": 9.1875,
+                "drawn": 50.875,
+                "entries_end": 73.5,
+                "hit_rate": 0.643294,
+                "kept": 72.8125,
+                "misses_per_frame": 31.125,
+                "timed_allocs": 0.0,
+                "whole_per_frame": 21.9375
+              }
+            }
+          },
+          "wins": {
+            "whole": {
+              "S160": {
+                "base": "whole",
+                "wins": 2,
+                "paths": 2,
+                "worst_ratio": 0.18265694896698131
+              },
+              "S640": {
+                "base": "whole",
+                "wins": 0,
+                "paths": 0,
+                "worst_ratio": NaN
+              }
+            },
+            "live_frustum": {
+              "S160": {
+                "base": "live_frustum",
+                "wins": 2,
+                "paths": 2,
+                "worst_ratio": 0.5239783141934915
+              },
+              "S640": {
+                "base": "live_frustum",
+                "wins": 0,
+                "paths": 0,
+                "worst_ratio": NaN
+              }
+            },
+            "live_hiz": {
+              "S160": {
+                "base": "live_hiz",
+                "wins": 2,
+                "paths": 2,
+                "worst_ratio": 0.4954016953152655
+              },
+              "S640": {
+                "base": "live_hiz",
+                "wins": 0,
+                "paths": 0,
+                "worst_ratio": NaN
+              }
+            },
+            "shared": {
+              "S160": {
+                "base": "shared",
+                "wins": 2,
+                "paths": 2,
+                "worst_ratio": 0.9897779969592517
+              },
+              "S640": {
+                "base": "shared",
+                "wins": 0,
+                "paths": 0,
+                "worst_ratio": NaN
+              }
+            },
+            "per_copy": {
+              "S160": {
+                "base": "per_copy",
+                "wins": 2,
+                "paths": 2,
+                "worst_ratio": 0.996020751876442
+              },
+              "S640": {
+                "base": "per_copy",
+                "wins": 0,
+                "paths": 0,
+                "worst_ratio": NaN
+              }
+            },
+            "tables_168": {
+              "S160": {
+                "base": "tables_168",
+                "wins": 2,
+                "paths": 2,
+                "worst_ratio": 0.717933088176513
+              },
+              "S640": {
+                "base": "tables_168",
+                "wins": 0,
+                "paths": 0,
+                "worst_ratio": NaN
+              }
+            },
+            "live": {
+              "S160": {
+                "base": "live_frustum",
+                "wins": 2,
+                "paths": 2,
+                "worst_ratio": 0.5239783141934915
+              }
+            }
+          },
+          "tails": {
+            "S160": {
+              "per_copy": 48356.99999999994,
+              "shared": 49865.99999999999,
+              "shared_batch": 76379.99999999988
+            }
+          },
+          "pooled": {
+            "S160": {
+              "whole": {
+                "mean": 3314676.6666666665,
+                "median": 3302190.0
+              },
+              "live_frustum": {
+                "mean": 1044148.5333333333,
+                "median": 1015555.0
+              },
+              "live_hiz": {
+                "mean": 1107928.5666666667,
+                "median": 1072690.0
+              },
+              "tables_168": {
+                "mean": 769971.2,
+                "median": 751936.0
+              },
+              "per_copy": {
+                "mean": 556569.7333333333,
+                "median": 502976.0
+              },
+              "shared": {
+                "mean": 562611.1333333333,
+                "median": 506368.0
+              },
+              "shared_batch": {
+                "mean": 536942.9333333333,
+                "median": 482688.0
+              }
+            }
+          },
+          "tails_basis": "per-frame host time of the profile rows (decide + batch + list + draw)",
+          "path_means": {
+            "S160": {
+              "mix_1_o11090": {
+                "per_copy": 497612.8,
+                "shared": 505813.3333333333,
+                "tables_168": 685994.6666666666,
+                "whole_b": 3251840.0,
+                "whole": 3272912.0,
+                "live_frustum_b": 918382.5333333333,
+                "live_frustum": 918253.7333333333,
+                "live_hiz": 978321.3333333334,
+                "shared_batch": 460808.5333333333
+              },
+              "mix_2_o11090": {
+                "per_copy": 615526.6666666666,
+                "shared": 619408.9333333333,
+                "tables_168": 853947.7333333333,
+                "whole_b": 3336110.0,
+                "whole": 3356441.3333333335,
+                "live_frustum_b": 1169614.8,
+                "live_frustum": 1170043.3333333333,
+                "live_hiz": 1237535.8,
+                "shared_batch": 613077.3333333334
+              }
+            }
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "f9e03123ca88c0770cfc963f5b61afde154675ba7e1c24586097c3c1d052e61f",
+      "resume_sha256": "d3560cefd2565346d759749fa13e8dceb62500100161ac7c9021719330d9f020",
+      "finished_utc": "2026-11-27T07:37:50+00:00",
+      "binaries": []
+    }
+  }
+}

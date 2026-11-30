@@ -1,0 +1,166 @@
+{
+  "fingerprint": "5622e2fffb5d2201",
+  "config_fingerprint": "eacdbccd91877deb",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": [
+          "T100k_1"
+        ],
+        "P": 4,
+        "P_rule": {
+          "P": 4,
+          "rule": "the P of idea 195 below feedback on uploaded and stall bytes in every tier, lowest mean upload ratio",
+          "recorded": {
+            "P2_T100k": {
+              "upload_ratio": 1.1730415262905527,
+              "stall_ratio": 0.7401286616062812
+            },
+            "P2_T250k": {
+              "upload_ratio": 1.0073667789446488,
+              "stall_ratio": 0.48284389489953633
+            },
+            "P2_T500k": {
+              "upload_ratio": 0.9549296533737434,
+              "stall_ratio": 0.5416170956810151
+            },
+            "P4_T100k": {
+              "upload_ratio": 0.972490913893886,
+              "stall_ratio": 0.7587317734825365
+            },
+            "P4_T250k": {
+              "upload_ratio": 0.8382704249810404,
+              "stall_ratio": 0.6108127253992787
+            },
+            "P4_T500k": {
+              "upload_ratio": 0.8237055836812573,
+              "stall_ratio": 0.6684256855817531
+            }
+          }
+        },
+        "times": {
+          "T100k": {
+            "t_net_us": 6.532844164919637,
+            "t_plan_us": 21.317806603773583,
+            "t_plan_feedback_us": 11.859473270440253,
+            "learned_decide_us": 27.85065076869322,
+            "learned_plan_step_us": 14.988255590496156,
+            "feedback_fast_plan_step_us": 10.398991090146751
+          },
+          "T250k": {
+            "t_net_us": 14.653760482180292,
+            "t_plan_us": 68.95293937805731,
+            "t_plan_feedback_us": 24.420531970649893,
+            "learned_decide_us": 83.6066998602376,
+            "learned_plan_step_us": 62.03726851851853,
+            "feedback_fast_plan_step_us": 21.469706498951783
+          },
+          "T500k": {
+            "t_net_us": 30.587875611460518,
+            "t_plan_us": 165.2161032494759,
+            "t_plan_feedback_us": 49.96968029350104,
+            "learned_decide_us": 195.80397886093644,
+            "learned_plan_step_us": 173.41007599580712,
+            "feedback_fast_plan_step_us": 44.4211609014675
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "62314207b32029fa0e2bd9a56c440f54a62f1c1c05290871c9b3db3a98c55a1d",
+      "resume_sha256": "4e92054a2db420d4baed5f2f9eaff43211574f4f9050f73f4fcf8c4455c0c950",
+      "finished_utc": "2026-11-27T01:46:54+00:00",
+      "binaries": []
+    },
+    "labels": {
+      "outputs": {
+        "labels_equal": {
+          "T100k_1": true
+        },
+        "files": {
+          "T100k_1|20280100|score|coarse": "playground/_output/206_mip_residency_on_demand/quick/02_labels/labels/T100k_1_20280100_score_coarse.npz",
+          "T100k_1|20280100|score|slow": "playground/_output/206_mip_residency_on_demand/quick/02_labels/labels/T100k_1_20280100_score_slow.npz",
+          "T100k_1|20280200|score|coarse": "playground/_output/206_mip_residency_on_demand/quick/02_labels/labels/T100k_1_20280200_score_coarse.npz",
+          "T100k_1|20280200|score|slow": "playground/_output/206_mip_residency_on_demand/quick/02_labels/labels/T100k_1_20280200_score_slow.npz",
+          "T100k_1|20280300|score|coarse": "playground/_output/206_mip_residency_on_demand/quick/02_labels/labels/T100k_1_20280300_score_coarse.npz",
+          "T100k_1|20280300|score|slow": "playground/_output/206_mip_residency_on_demand/quick/02_labels/labels/T100k_1_20280300_score_slow.npz",
+          "T100k_1|tune|coarse": "playground/_output/206_mip_residency_on_demand/quick/02_labels/labels/T100k_1_tune_coarse.npz",
+          "T100k_1|tune|slow": "playground/_output/206_mip_residency_on_demand/quick/02_labels/labels/T100k_1_tune_slow.npz"
+        }
+      },
+      "seconds": 0.3,
+      "metrics": {},
+      "code_sha256": "62314207b32029fa0e2bd9a56c440f54a62f1c1c05290871c9b3db3a98c55a1d",
+      "resume_sha256": "4e92054a2db420d4baed5f2f9eaff43211574f4f9050f73f4fcf8c4455c0c950",
+      "finished_utc": "2026-11-27T01:46:54+00:00",
+      "binaries": []
+    },
+    "tune": {
+      "outputs": {
+        "tune_file": "playground/_output/206_mip_residency_on_demand/quick/03_tune/tune.json",
+        "chosen": {
+          "T100k": {
+            "coarse": {
+              "theta_deg": 20.0,
+              "d_fraction": 0.1,
+              "rule_met": false,
+              "run_fraction": 0.45495495495495497,
+              "cost_plan_every_view": 2.0481479971876215,
+              "cost_plan_when_needed": 1.825030661990606,
+              "upload_ratio": 1.8972042798396311,
+              "stall_ratio": 1.970840883162204
+            },
+            "slow": {
+              "theta_deg": 1.0,
+              "d_fraction": 0.005,
+              "rule_met": false,
+              "run_fraction": 0.7312238133950347,
+              "cost_plan_every_view": 2.2003319398175023,
+              "cost_plan_when_needed": 2.169194617438723,
+              "upload_ratio": 5.190751726479792,
+              "stall_ratio": 6.220536735591729
+            }
+          }
+        }
+      },
+      "seconds": 12.5,
+      "metrics": {},
+      "code_sha256": "62314207b32029fa0e2bd9a56c440f54a62f1c1c05290871c9b3db3a98c55a1d",
+      "resume_sha256": "4e92054a2db420d4baed5f2f9eaff43211574f4f9050f73f4fcf8c4455c0c950",
+      "finished_utc": "2026-11-27T01:47:07+00:00",
+      "binaries": []
+    },
+    "count": {
+      "outputs": {
+        "results_file": "playground/_output/206_mip_residency_on_demand/quick/04_count/results.json",
+        "keys": [
+          "T100k_1|20280100|score|coarse",
+          "T100k_1|20280100|score|slow",
+          "T100k_1|20280300|score|coarse",
+          "T100k_1|20280300|score|slow"
+        ],
+        "left_out_not_binding": [
+          "T100k_1|20280200|score|coarse",
+          "T100k_1|20280200|score|slow"
+        ]
+      },
+      "seconds": 3.5,
+      "metrics": {},
+      "code_sha256": "62314207b32029fa0e2bd9a56c440f54a62f1c1c05290871c9b3db3a98c55a1d",
+      "resume_sha256": "4e92054a2db420d4baed5f2f9eaff43211574f4f9050f73f4fcf8c4455c0c950",
+      "finished_utc": "2026-11-27T01:47:10+00:00",
+      "binaries": []
+    },
+    "gpu_infer": {
+      "outputs": {
+        "gpu_file": "playground/_output/206_mip_residency_on_demand/quick/05_gpu_infer/gpu_infer.json"
+      },
+      "seconds": 0.6,
+      "metrics": {},
+      "code_sha256": "62314207b32029fa0e2bd9a56c440f54a62f1c1c05290871c9b3db3a98c55a1d",
+      "resume_sha256": "4e92054a2db420d4baed5f2f9eaff43211574f4f9050f73f4fcf8c4455c0c950",
+      "finished_utc": "2026-11-27T01:47:11+00:00",
+      "binaries": []
+    }
+  }
+}

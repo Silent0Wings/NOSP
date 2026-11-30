@@ -1,0 +1,97 @@
+{
+  "views": 309,
+  "warmup": 50,
+  "timing_passes": 5,
+  "gpu_note": "GPU rows: torch on CUDA; ONNX Runtime's CUDA provider is not installed in this environment.",
+  "gpu_method": "torch 2.8.0+cu126 on cuda (torch.cuda.synchronize around each timed call; transfers included)",
+  "gpu_providers": [],
+  "parts_us": {
+    "feature_build": {
+      "poses": 309,
+      "passes": 5,
+      "p50_us": 11.1,
+      "p95_us": 11.3,
+      "mean_us": 11.14401294498382
+    },
+    "feature_build_185": {
+      "poses": 309,
+      "passes": 5,
+      "p50_us": 1135.8,
+      "p95_us": 1156.1999999999998,
+      "mean_us": 1134.7181229773462
+    },
+    "feature_build_fast": {
+      "poses": 309,
+      "passes": 5,
+      "p50_us": 11.1,
+      "p95_us": 11.3,
+      "mean_us": 11.14401294498382
+    },
+    "feature_build_fast_compute_only": {
+      "poses": 309,
+      "passes": 5,
+      "p50_us": 8.9,
+      "p95_us": 9.0,
+      "mean_us": 8.883495145631068
+    },
+    "network_cpu_batch1": {
+      "poses": 309,
+      "passes": 5,
+      "p50_us": 30.9,
+      "p95_us": 36.1,
+      "mean_us": 31.49482200647249
+    },
+    "network_cpu_batched": {
+      "views": 309,
+      "reps": 5,
+      "per_view_p50_us": 5.644012944983818,
+      "per_view_min_us": 5.3705501618122975
+    },
+    "network_gpu_torch_batch1": {
+      "poses": 309,
+      "passes": 5,
+      "p50_us": 622.2,
+      "p95_us": 645.34,
+      "mean_us": 624.031715210356
+    },
+    "network_gpu_torch_batched": {
+      "views": 309,
+      "reps": 5,
+      "per_view_p50_us": 2.693527508090615,
+      "per_view_min_us": 2.6663430420711975
+    },
+    "network_gpu_ort_batch1": null,
+    "network_gpu_ort_batched": null,
+    "pose_table_lookup": {
+      "poses": 309,
+      "passes": 5,
+      "p50_us": 20.5,
+      "p95_us": 21.159999999999997,
+      "mean_us": 20.523948220064725
+    }
+  },
+  "feature_name": "feature build, fast Python version (idea 193, equal to 185 on the test views)",
+  "fast_features_max_abs_diff_to_185": 2.9787750710497107e-08,
+  "shares_learned_cpu_percent": {
+    "feature_build": 26.135828893240436,
+    "network_cpu_batch1": 73.86417110675957
+  },
+  "shares_learned_gpu_batch1_percent": {
+    "feature_build": 1.7544771393182734,
+    "network_gpu_torch_batch1": 98.24552286068172
+  },
+  "shares_table_percent": {
+    "pose_table_lookup": 100.00000000000001
+  },
+  "splat_pass": {
+    "measured": false,
+    "statement": "the evaluator counts sort keys and does not time the splat pass; the time saved by a cutoff is therefore not measured here, and no speed-up in time is claimed",
+    "rough_wall_us_per_view": {
+      "runs": 42,
+      "min": 142817.2279715924,
+      "max": 179500.2187340005,
+      "mean": 157083.61625083513
+    },
+    "rough_note": "ROUGH upper figure: wall time of one evaluator run divided by its views. Each run renders every method in its CSV, loads the mesh and computes PSNR, so it is not per arm and not sort or raster time alone."
+  }
+}

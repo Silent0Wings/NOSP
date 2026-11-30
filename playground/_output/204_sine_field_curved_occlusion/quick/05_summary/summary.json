@@ -1,0 +1,409 @@
+{
+ "rows": [
+  {
+   "unit": "armadillo",
+   "delta_pp_worst": -25.80764516800407,
+   "cost_ratio": 1.3805455142861813
+  }
+ ],
+ "verdict": {
+  "verdict": "NO GO",
+  "passed": 0,
+  "total": 5,
+  "passed_units": [],
+  "detail": "armadillo: gain -25.80764516800407 pp, cost ratio 1.3805455142861813, fail"
+ },
+ "gate": "FAIL",
+ "scores": {
+  "armadillo": {
+   "1337": {
+    "mesh": "armadillo",
+    "seed": 1337,
+    "views": 108,
+    "atlas_tau": -1.0896185636520386,
+    "reproduction": {
+     "got_skipped": 0.315149272714659,
+     "ref_skipped": 0.315149272714659,
+     "got_wrong_px": 0.0008611999747240662,
+     "ref_wrong_px": 0.0008611999747240662,
+     "tolerance": 0.0005
+    },
+    "sine_tau_validation_179": -0.4925660695115181,
+    "sine_matched_validation": {
+     "tau": -0.3077571367564267,
+     "median_wrong_px": 0.0021452950627532897,
+     "target_wrong_px": 0.002499393715544922
+    },
+    "sine_matched_held": {
+     "tau": -0.3693349875815927,
+     "median_wrong_px": 0.0007403077355645971,
+     "target_wrong_px": 0.0008611999747240662
+    },
+    "validation_179_stats": {
+     "val_median_P": 0.0,
+     "val_p95_P": 0.018373192300970505,
+     "val_p99_P": 0.03862878631811478
+    },
+    "summary": {
+     "atlas": {
+      "tri": {
+       "median": 0.315149272714659,
+       "min": 0.1561408782924404,
+       "max": 0.5163379044007123,
+       "views": 108
+      },
+      "wrong_px": {
+       "median": 0.0008611999747240662,
+       "p95": 0.0046097379561991355,
+       "max": 0.018155277803120155,
+       "views": 108
+      },
+      "facing": {
+       "median": 0.18804999822075896,
+       "min": 0.051031487513572206,
+       "max": 0.45332683402388496,
+       "views": 108
+      },
+      "cells_hidden_share": {
+       "median": 0.31511283758786535,
+       "min": 0.1561228264890862,
+       "max": 0.5162782093969663,
+       "views": 108
+      },
+      "cells_wrongly_hidden": {
+       "median": 9.5,
+       "min": 0.0,
+       "max": 65.0,
+       "views": 108
+      },
+      "cells_wrongly_kept": {
+       "median": 1317.0,
+       "min": 850.0,
+       "max": 1852.0,
+       "views": 108
+      }
+     },
+     "sine_validation": {
+      "tri": {
+       "median": 0.002035011446939389,
+       "min": 0.0,
+       "max": 0.09601554008741299,
+       "views": 108
+      },
+      "wrong_px": {
+       "median": 0.0,
+       "p95": 0.031104355533977366,
+       "max": 0.05007750089424109,
+       "views": 108
+      },
+      "facing": {
+       "median": 0.0014855357681437548,
+       "min": 0.0,
+       "max": 0.09400244798041615,
+       "views": 108
+      },
+      "cells_hidden_share": {
+       "median": 0.0020347761746207916,
+       "min": 0.0,
+       "max": 0.09600443951165372,
+       "views": 108
+      },
+      "cells_wrongly_hidden": {
+       "median": 0.0,
+       "min": 0.0,
+       "max": 131.0,
+       "views": 108
+      },
+      "cells_wrongly_kept": {
+       "median": 2907.0,
+       "min": 2503.0,
+       "max": 3388.0,
+       "views": 108
+      }
+     },
+     "sine_matched_validation": {
+      "tri": {
+       "median": 0.05707282103461832,
+       "min": 0.0,
+       "max": 0.19055107184977915,
+       "views": 108
+      },
+      "wrong_px": {
+       "median": 0.0027256047085157113,
+       "p95": 0.058510503218824755,
+       "max": 0.0846185482212626,
+       "views": 108
+      },
+      "facing": {
+       "median": 0.04316032314908614,
+       "min": 0.0,
+       "max": 0.16650049850448653,
+       "views": 108
+      },
+      "cells_hidden_share": {
+       "median": 0.0570662227155013,
+       "min": 0.0,
+       "max": 0.1905290418054014,
+       "views": 108
+      },
+      "cells_wrongly_hidden": {
+       "median": 20.0,
+       "min": 0.0,
+       "max": 210.0,
+       "views": 108
+      },
+      "cells_wrongly_kept": {
+       "median": 2738.5,
+       "min": 2257.0,
+       "max": 3184.0,
+       "views": 108
+      }
+     },
+     "sine_matched_held": {
+      "tri": {
+       "median": 0.03357768887449992,
+       "min": 0.0,
+       "max": 0.14189579816386466,
+       "views": 108
+      },
+      "wrong_px": {
+       "median": 0.0007403077355645971,
+       "p95": 0.04857217185313292,
+       "max": 0.07197203372403865,
+       "views": 108
+      },
+      "facing": {
+       "median": 0.024158784558524566,
+       "min": 0.0,
+       "max": 0.13610771113831088,
+       "views": 108
+      },
+      "cells_hidden_share": {
+       "median": 0.03357380688124306,
+       "min": 0.0,
+       "max": 0.14187939326674065,
+       "views": 108
+      },
+      "cells_wrongly_hidden": {
+       "median": 6.5,
+       "min": 0.0,
+       "max": 179.0,
+       "views": 108
+      },
+      "cells_wrongly_kept": {
+       "median": 2825.0,
+       "min": 2423.0,
+       "max": 3261.0,
+       "views": 108
+      }
+     },
+     "exact": {
+      "tri": {
+       "median": 0.5592003330018731,
+       "min": 0.46294197904863216,
+       "max": 0.6822838378465879,
+       "views": 108
+      },
+      "wrong_px": {
+       "median": 0.0,
+       "p95": 0.0,
+       "max": 0.0,
+       "views": 108
+      },
+      "facing": {
+       "median": 0.373922335460797,
+       "min": 0.1976229961304588,
+       "max": 0.5812819887886912,
+       "views": 108
+      },
+      "cells_hidden_share": {
+       "median": 0.5591934887162413,
+       "min": 0.46300406955234924,
+       "max": 0.68220495745468,
+       "views": 108
+      },
+      "cells_wrongly_hidden": {
+       "median": 0.0,
+       "min": 0.0,
+       "max": 0.0,
+       "views": 108
+      },
+      "cells_wrongly_kept": {
+       "median": 0.0,
+       "min": 0.0,
+       "max": 0.0,
+       "views": 108
+      }
+     }
+    },
+    "delta_pp": -25.80764516800407,
+    "delta_pp_held_reported": -28.157158384015908,
+    "stored_mask_widened_share": 0.5251948292209143,
+    "stored_mask_widened_k": 2,
+    "bytes": {
+     "atlas": 1879140,
+     "sine": 5388
+    },
+    "w0": 10.0,
+    "lr": 0.0003,
+    "size": "2x32",
+    "stopped_by": "max_epochs",
+    "best_epoch": 3,
+    "file": "playground/_output/204_sine_field_curved_occlusion/quick/03_score/armadillo_seed1337_views.csv"
+   }
+  }
+ },
+ "train_selection": {
+  "armadillo": {
+   "candidates": {
+    "2x32_w0_10_lr_0.0003": {
+     "best_val_loss": 0.708951935172081,
+     "best_epoch": 3,
+     "epochs_run": 3,
+     "stopped_by": "max_epochs",
+     "seconds": 2.7356894,
+     "lr": 0.0003
+    },
+    "2x32_w0_30_lr_0.0003": {
+     "best_val_loss": 0.7197204977273941,
+     "best_epoch": 3,
+     "epochs_run": 3,
+     "stopped_by": "max_epochs",
+     "seconds": 0.5659235999999996,
+     "lr": 0.0003
+    },
+    "2x32_w0_30_lr_0.0001": {
+     "best_val_loss": 0.7486735880374908,
+     "best_epoch": 3,
+     "epochs_run": 3,
+     "stopped_by": "max_epochs",
+     "seconds": 0.5663112000000003,
+     "lr": 0.0001
+    }
+   },
+   "winner": "2x32_w0_10_lr_0.0003"
+  }
+ },
+ "inference": {
+  "file": "playground/_output/204_sine_field_curved_occlusion/quick/04_inference/inference.csv",
+  "rows": [
+   {
+    "mesh": "armadillo",
+    "arm": "atlas",
+    "device": "cuda",
+    "cameras_per_call": 1,
+    "units": 5406,
+    "pass_microseconds_p50": 304.3,
+    "pass_microseconds_p95": 317.12,
+    "host_prep_microseconds_p50": 753.9,
+    "host_prep_microseconds_p95": 846.86,
+    "what_is_timed": "device pass + synchronize (gated); host prep in its own columns (reported)"
+   },
+   {
+    "mesh": "armadillo",
+    "arm": "sine",
+    "device": "cuda",
+    "cameras_per_call": 1,
+    "units": 5406,
+    "pass_microseconds_p50": 420.1,
+    "pass_microseconds_p95": 471.0,
+    "host_prep_microseconds_p50": 186.6,
+    "host_prep_microseconds_p95": 195.6,
+    "what_is_timed": "device pass + synchronize (gated); host prep in its own columns (reported)"
+   },
+   {
+    "mesh": "armadillo",
+    "arm": "atlas",
+    "device": "cpu",
+    "cameras_per_call": 1,
+    "units": 5406,
+    "pass_microseconds_p50": 1464.6,
+    "pass_microseconds_p95": 1514.2,
+    "host_prep_microseconds_p50": "",
+    "host_prep_microseconds_p95": "",
+    "what_is_timed": "whole call on the CPU, preparation included (reported only; atlas float64, sine float32)"
+   },
+   {
+    "mesh": "armadillo",
+    "arm": "sine",
+    "device": "cpu",
+    "cameras_per_call": 1,
+    "units": 5406,
+    "pass_microseconds_p50": 871.4,
+    "pass_microseconds_p95": 963.36,
+    "host_prep_microseconds_p50": "",
+    "host_prep_microseconds_p95": "",
+    "what_is_timed": "whole call on the CPU, preparation included (reported only; atlas float64, sine float32)"
+   },
+   {
+    "mesh": "armadillo",
+    "arm": "atlas",
+    "device": "cuda",
+    "cameras_per_call": 16,
+    "units": 5406,
+    "pass_microseconds_p50": 21.119,
+    "pass_microseconds_p95": 23.779,
+    "host_prep_microseconds_p50": 310.069,
+    "host_prep_microseconds_p95": 330.724,
+    "what_is_timed": "device pass + synchronize (gated); host prep in its own columns (reported)"
+   },
+   {
+    "mesh": "armadillo",
+    "arm": "sine",
+    "device": "cuda",
+    "cameras_per_call": 16,
+    "units": 5406,
+    "pass_microseconds_p50": 42.931,
+    "pass_microseconds_p95": 43.486,
+    "host_prep_microseconds_p50": 11.756,
+    "host_prep_microseconds_p95": 12.746,
+    "what_is_timed": "device pass + synchronize (gated); host prep in its own columns (reported)"
+   },
+   {
+    "mesh": "armadillo",
+    "arm": "atlas",
+    "device": "cpu",
+    "cameras_per_call": 16,
+    "units": 5406,
+    "pass_microseconds_p50": 455.531,
+    "pass_microseconds_p95": 483.495,
+    "host_prep_microseconds_p50": "",
+    "host_prep_microseconds_p95": "",
+    "what_is_timed": "whole call on the CPU, preparation included (reported only; atlas float64, sine float32)"
+   },
+   {
+    "mesh": "armadillo",
+    "arm": "sine",
+    "device": "cpu",
+    "cameras_per_call": 16,
+    "units": 5406,
+    "pass_microseconds_p50": 1695.256,
+    "pass_microseconds_p95": 1719.04,
+    "host_prep_microseconds_p50": "",
+    "host_prep_microseconds_p95": "",
+    "what_is_timed": "whole call on the CPU, preparation included (reported only; atlas float64, sine float32)"
+   }
+  ],
+  "cost_ratio": {
+   "armadillo": 1.3805455142861813
+  },
+  "timed_seconds": {
+   "cpu": 0.1834219000000008,
+   "cuda": 0.03993589999999969
+  },
+  "note": "the times come from the training library and are not frame times"
+ },
+ "time_parts": {
+  "training (all candidates and seeds)": 3.8679242,
+  "scoring": 0.4960040000000001,
+  "inference CPU": 0.1834219000000008,
+  "inference GPU": 0.03993589999999969
+ },
+ "stage_seconds": {
+  "source": 0.7528395999999999,
+  "train": 6.699324600000001,
+  "score": 0.4960040000000001,
+  "inference": 0.35873869999999997
+ },
+ "tier_limit_179": 0.029692260363015668
+}

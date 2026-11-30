@@ -1,0 +1,5 @@
+rf=rf:C:/Users/Gica/Github_Clones/NOSP-/playground/_output/217_drift_node_picker/quick/08_second_round/round2/rf/rf_choice_t4_d3/seed1337.bin:0.326199896
+gbt=gbt:C:/Users/Gica/Github_Clones/NOSP-/playground/_output/217_drift_node_picker/quick/08_second_round/round2/gbt/gbt_ratio_t8_l4_r30/seed1337.bin:0.308714968
+mlp=mlp:C:/Users/Gica/Github_Clones/NOSP-/playground/_output/217_drift_node_picker/quick/08_second_round/round2/mlp/mlp_ratio_h8_k0/seed1337.bin:0.355824208
+gnn=gnn:C:/Users/Gica/Github_Clones/NOSP-/playground/_output/217_drift_node_picker/quick/08_second_round/round2/gnn/gnn_ratio_h8_k1/seed1337.bin:0.344029665
+rf_seed1337=rf:C:/Users/Gica/Github_Clones/NOSP-/playground/_output/217_drift_node_picker/quick/08_second_round/round2/rf/rf_choice_t4_d3/seed1337.bin:0.326199896

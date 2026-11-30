@@ -1,0 +1,92 @@
+{
+  "K": 5,
+  "alpha": 0.75,
+  "builder": "PathWeightedBuilder",
+  "ci": 1.2,
+  "ct": 1.0,
+  "entries": [
+    {
+      "bytes": 115504,
+      "crc32": 617865354,
+      "medoid_segment": 2,
+      "pooled_tree_kept": true,
+      "whole_path_reference": false
+    },
+    {
+      "bytes": 99568,
+      "crc32": 2255438497,
+      "medoid_segment": 5,
+      "pooled_tree_kept": true,
+      "whole_path_reference": false
+    },
+    {
+      "bytes": 109104,
+      "crc32": 193406665,
+      "medoid_segment": 6,
+      "pooled_tree_kept": true,
+      "whole_path_reference": false
+    },
+    {
+      "bytes": 110384,
+      "crc32": 3759484481,
+      "medoid_segment": 10,
+      "pooled_tree_kept": true,
+      "whole_path_reference": false
+    },
+    {
+      "bytes": 111280,
+      "crc32": 1669611477,
+      "medoid_segment": 13,
+      "pooled_tree_kept": true,
+      "whole_path_reference": false
+    },
+    {
+      "bytes": 178992,
+      "crc32": 1935009138,
+      "medoid_segment": 4294967295,
+      "pooled_tree_kept": false,
+      "whole_path_reference": true
+    }
+  ],
+  "frames_N_path": 720,
+  "grid_resolution_M": 16,
+  "group_of_segment": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    4,
+    4,
+    4,
+    4
+  ],
+  "mesh": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\external\\3d\\dragon_res4.obj.txt",
+  "mesh_path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\external\\3d\\dragon_res4.obj.txt",
+  "mesh_sha256": "7267941007a6a4f987cd338e87b7d437b12288356379f5bf7f165e41510a6466",
+  "pose_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\01_paths\\dragon_res4\\great_circle.csv",
+  "pose_sha256": "5b5a2d7892f27b3a5dc9e776f3e59c9257d99a126dd4e038083f6c2e9c23292f",
+  "power_ac_line_status": 1,
+  "ray_fp": "278ef366a9490b0961130ff72083e84c3d8d8dbec53e65aafef5407e6b1b92a5",
+  "segmentation_fp": "eddccd99860de3373a1300b5240734e63b389135a7e0079e03d2ae857cc6ca4a",
+  "segments_N": 16,
+  "smoke": false,
+  "subcommand": "build",
+  "threads": 16,
+  "timings_s": {
+    "bucket": 1.7504294,
+    "cost_matrix": 0.1534295,
+    "rays": 0.0251846,
+    "save": 0.0036895,
+    "segmentation": 0.0001827,
+    "total": 1.9357334
+  },
+  "tool": "nosp_swap_scheduler"
+}

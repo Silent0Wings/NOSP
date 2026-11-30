@@ -1,0 +1,20 @@
+[
+ {
+  "mesh": "T100k_1",
+  "seed": 1337,
+  "covered": 1,
+  "shares_in_unit": 1
+ },
+ {
+  "mesh": "T250k_1",
+  "seed": 1337,
+  "covered": 1,
+  "shares_in_unit": 1
+ },
+ {
+  "mesh": "T500k_1",
+  "seed": 1337,
+  "covered": 1,
+  "shares_in_unit": 1
+ }
+]

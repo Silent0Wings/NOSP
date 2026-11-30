@@ -1,0 +1,30 @@
+{
+  "truth_dir_train": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\03_truth_bonsai\\bonsai_trimmed\\truth_train",
+  "truth_dir_calib": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\03_truth_bonsai\\bonsai_trimmed\\truth_calib",
+  "ladder": [
+    0.03,
+    0.04,
+    0.05,
+    0.065,
+    0.08,
+    0.1,
+    0.15,
+    0.2
+  ],
+  "level_db": 30.0,
+  "slack_db": 0.25,
+  "seed": 23207,
+  "sizes": {
+    "level_rf_trees": 20,
+    "level_rf_depth": 8,
+    "level_gbt_trees": 20,
+    "level_gbt_leaves": 15,
+    "level_gbt_rate": 0.05
+  },
+  "require_versions": {
+    "scikit-learn": "1.6.1",
+    "lightgbm": "4.6.0"
+  },
+  "out_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\07_policy_bonsai\\bonsai_trimmed\\models",
+  "result": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\07_policy_bonsai\\bonsai_trimmed\\models\\result.json"
+}

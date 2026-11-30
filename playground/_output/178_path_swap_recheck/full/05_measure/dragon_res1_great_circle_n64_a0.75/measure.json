@@ -1,0 +1,78 @@
+{
+  "K": 5,
+  "N": 64,
+  "allow_battery": false,
+  "bucket": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\full\\03_build_first\\dragon_res1_great_circle_n64_a0.75\\bucket.nospswb",
+  "cold_available": true,
+  "cold_method": "FILE_FLAG_NO_BUFFERING read of the tree's bytes (Windows file cache bypassed) + rebuild",
+  "cost_unit_weights": {
+    "box_test": 1.0,
+    "triangle_test": 1.2
+  },
+  "cost_units_per_ms_all_trees": 68146.75301533473,
+  "frames": 720,
+  "gl_renderer": "AMD Radeon(TM) Graphics",
+  "gpu_measured": true,
+  "gpu_method": "glBufferData of the node buffer and the index buffer (two new buffers) + glFinish",
+  "mesh": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\external\\3d\\dragon_res1.obj.txt",
+  "mesh_sha256": "a3cd6780c8d6e7edaf38c30ffd098aa54354c054f33d966db13f9e2478b4bc07",
+  "pose_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\full\\01_paths\\dragon_res1\\great_circle.csv",
+  "pose_sha256": "82f3458be9fe6b5de8b6e45ed2bdbf18987025bce2f4cd5bc22bb0822dabd946",
+  "power_ac_line_status": 1,
+  "ray_work_measured": true,
+  "ray_work_trees": [
+    {
+      "cost_units": 52348843.599999994,
+      "path_total_max_ms": 837.5467999999997,
+      "path_total_median_ms": 797.3842,
+      "path_total_min_ms": 780.7334999999998,
+      "sum_of_segment_median_ms": 786.5033999999998,
+      "tree": 0
+    },
+    {
+      "cost_units": 48454708.80000002,
+      "path_total_max_ms": 755.4866999999999,
+      "path_total_median_ms": 728.5507999999999,
+      "path_total_min_ms": 703.8353000000001,
+      "sum_of_segment_median_ms": 713.5031000000001,
+      "tree": 1
+    },
+    {
+      "cost_units": 53358292.8,
+      "path_total_max_ms": 845.7181,
+      "path_total_median_ms": 817.1743999999999,
+      "path_total_min_ms": 800.5073000000002,
+      "sum_of_segment_median_ms": 806.1577,
+      "tree": 2
+    },
+    {
+      "cost_units": 49760052.800000004,
+      "path_total_max_ms": 795.0148999999999,
+      "path_total_median_ms": 745.3232999999999,
+      "path_total_min_ms": 733.6497,
+      "sum_of_segment_median_ms": 739.0479000000001,
+      "tree": 3
+    },
+    {
+      "cost_units": 50492334.4,
+      "path_total_max_ms": 832.7882000000001,
+      "path_total_median_ms": 762.3435,
+      "path_total_min_ms": 745.0016,
+      "sum_of_segment_median_ms": 753.1939000000001,
+      "tree": 4
+    },
+    {
+      "cost_units": 30843189.600000005,
+      "path_total_max_ms": 411.0811000000001,
+      "path_total_median_ms": 389.4053,
+      "path_total_min_ms": 381.6316999999999,
+      "sum_of_segment_median_ms": 387.52229999999986,
+      "tree": 5
+    }
+  ],
+  "rays_per_frame": 4096,
+  "reps": 31,
+  "subcommand": "measure",
+  "threads": 1,
+  "tool": "nosp_x178_swap_cost"
+}

@@ -1,0 +1,49 @@
+{
+  "fingerprint": "c6eca08e833688ea",
+  "config_fingerprint": "3e765a79fae1e201",
+  "stages": {
+    "source": {
+      "outputs": {
+        "source": "01_source/source.json",
+        "seconds_source": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "1848d258cae1aa8a8f356586944676684d04edb91e91c1003bdf96653c4c8664",
+      "resume_sha256": "07eb6767599e40d69acbc514ba5a80f57c0d515152678526a6d51b8c46b1305b",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-29T07:28:14+00:00",
+      "binaries": []
+    },
+    "rescore": {
+      "outputs": {
+        "rescore": "02_rescore/rescore.json",
+        "seconds_rescore": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "wins_live_frustum_S160": 2.0,
+        "wins_tables_168_S160": 2.0
+      },
+      "code_sha256": "1848d258cae1aa8a8f356586944676684d04edb91e91c1003bdf96653c4c8664",
+      "resume_sha256": "07eb6767599e40d69acbc514ba5a80f57c0d515152678526a6d51b8c46b1305b",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-29T07:28:14+00:00",
+      "binaries": []
+    },
+    "consistency": {
+      "outputs": {
+        "consistency": "03_consistency/consistency.json",
+        "consistency_ok": null,
+        "seconds_consistency": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "1848d258cae1aa8a8f356586944676684d04edb91e91c1003bdf96653c4c8664",
+      "resume_sha256": "07eb6767599e40d69acbc514ba5a80f57c0d515152678526a6d51b8c46b1305b",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-29T07:28:14+00:00",
+      "binaries": []
+    }
+  }
+}

@@ -1,0 +1,294 @@
+{
+  "fingerprint": "de133c44b776c1b6",
+  "config_fingerprint": "27828971c15d2ffb",
+  "stages": {
+    "source": {
+      "outputs": {
+        "pins_checked": 42,
+        "seeds_checked": {
+          "draw A": [
+            20262601,
+            20262602,
+            20262603,
+            20262604,
+            20262605,
+            20262606
+          ],
+          "draw B": [
+            20262611,
+            20262612,
+            20262613,
+            20262614,
+            20262615,
+            20262616
+          ],
+          "draw C": [
+            20262621,
+            20262622,
+            20262623,
+            20262624,
+            20262625,
+            20262626
+          ],
+          "quick": [
+            20262631
+          ]
+        },
+        "net": {
+          "margin": 0.1,
+          "gap": 32,
+          "retries": 3
+        },
+        "idea224_count_read": {
+          "picked": {
+            "margin": 0.1,
+            "gap": 32,
+            "retries": 3
+          },
+          "go": true,
+          "file": "playground/_output/224_drift_picker_guarded/full/04_count/count.json"
+        },
+        "turbo_checked": null,
+        "arms": [
+          "baseline",
+          "baseline_twin",
+          "growth",
+          "keep_s1337",
+          "keep_s2024",
+          "keep_s7",
+          "nonet_s1337",
+          "nonet_s2024",
+          "nonet_s7",
+          "net_s1337",
+          "net_s2024",
+          "net_s7",
+          "growth_keep",
+          "perfect"
+        ],
+        "seconds_source": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "21bac615de99b870a10d7b2e4cf36c1dbd788f115d7d633c9f75d71da106e759",
+      "resume_sha256": "705aadbce01313ceb1bc3ecd07e31960f6dbf9572a76bdad56f0e5b6a632e76b",
+      "finished_utc": "2026-11-29T00:13:50+00:00",
+      "binaries": []
+    },
+    "meshes": {
+      "outputs": {
+        "draws": {
+          "Q": {
+            "held": [
+              "Q1_T100k_1",
+              "Q1_T100k_2"
+            ],
+            "held_info": {
+              "Q1_T100k_1": {
+                "tree": "02_meshes/tree/Q1_T100k_1/tree.bin",
+                "groups": "02_meshes/prepare/Q_batch1/Q1_T100k_1/groups.csv",
+                "triangles": 109565,
+                "members": [
+                  "interior_64566aa3646e4b5e87ec45e7e2775def",
+                  "lowpoly_da4100e56b114cc6bacb5d4c4b85f188",
+                  "architecture_31ef4e67a388429398846816a0556d7e",
+                  "clutter_1060361948a049489e30ecfd98d0fcb0",
+                  "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+                  "thin_718f759b61924936997ef0dc0ba0d7a2",
+                  "architecture_62609419e7fc4ac78882bc1d1b5b78e9",
+                  "architecture_e5b1cdbc006f45928ed3b3d4b4043304",
+                  "architecture_e5b1cdbc006f45928ed3b3d4b4043304",
+                  "lowpoly_9750bf6006a340988972e718f2c262f7",
+                  "architecture_31ef4e67a388429398846816a0556d7e",
+                  "lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593",
+                  "organic_6fb9ded6d2694346abd221051987707f",
+                  "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+                  "organic_6fb9ded6d2694346abd221051987707f",
+                  "architecture_870f1367c3bd4f5fb2256513cd40402f"
+                ]
+              },
+              "Q1_T100k_2": {
+                "tree": "02_meshes/tree/Q1_T100k_2/tree.bin",
+                "groups": "02_meshes/prepare/Q_batch1/Q1_T100k_2/groups.csv",
+                "triangles": 106453,
+                "members": [
+                  "interior_e6113364a9ce4495876a15af3e021606",
+                  "architecture_870f1367c3bd4f5fb2256513cd40402f",
+                  "interior_64566aa3646e4b5e87ec45e7e2775def",
+                  "organic_ca3ca69b0fdf496dac1f9a9cfb830c90"
+                ]
+              }
+            },
+            "seeds": [
+              20262631
+            ],
+            "path_ids": [
+              278,
+              279
+            ]
+          }
+        },
+        "seconds_meshes": 8.4
+      },
+      "seconds": 8.4,
+      "metrics": {},
+      "code_sha256": "21bac615de99b870a10d7b2e4cf36c1dbd788f115d7d633c9f75d71da106e759",
+      "resume_sha256": "705aadbce01313ceb1bc3ecd07e31960f6dbf9572a76bdad56f0e5b6a632e76b",
+      "finished_utc": "2026-11-29T00:13:58+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+          "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+          "stage": "meshes"
+        }
+      ]
+    },
+    "motion": {
+      "outputs": {
+        "motions": {
+          "Q": {
+            "Q1_T100k_1": {
+              "file": "03_motion/Q/Q1_T100k_1/held.bin",
+              "paths": 2,
+              "first_id": 278,
+              "frames": 64
+            },
+            "Q1_T100k_2": {
+              "file": "03_motion/Q/Q1_T100k_2/held.bin",
+              "paths": 2,
+              "first_id": 278,
+              "frames": 64
+            }
+          }
+        },
+        "motion_bytes": 10487832.0,
+        "seconds_motion": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "21bac615de99b870a10d7b2e4cf36c1dbd788f115d7d633c9f75d71da106e759",
+      "resume_sha256": "705aadbce01313ceb1bc3ecd07e31960f6dbf9572a76bdad56f0e5b6a632e76b",
+      "finished_utc": "2026-11-29T00:13:58+00:00",
+      "binaries": []
+    },
+    "inference": {
+      "outputs": {
+        "inference": "04_inference/inference.json",
+        "seconds_inference": 0.4
+      },
+      "seconds": 0.4,
+      "metrics": {},
+      "code_sha256": "21bac615de99b870a10d7b2e4cf36c1dbd788f115d7d633c9f75d71da106e759",
+      "resume_sha256": "705aadbce01313ceb1bc3ecd07e31960f6dbf9572a76bdad56f0e5b6a632e76b",
+      "finished_utc": "2026-11-29T00:13:59+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x226/bin/nosp_x226_drift_picker.exe",
+          "sha256": "934337c0d2a19cb3023e185fd416e656394b4eff0a7c457ddabfb92f86364f43",
+          "stage": "inference"
+        }
+      ]
+    },
+    "timing": {
+      "outputs": {
+        "timed": {
+          "Q": {
+            "Q1_T100k_1": {
+              "timing": "05_timing/Q/Q1_T100k_1/run_timing.csv",
+              "update": "05_timing/Q/Q1_T100k_1/run_update.csv",
+              "profile": "05_timing/Q/Q1_T100k_1/run_profile.csv",
+              "fallback": "05_timing/Q/Q1_T100k_1/run_fallback.csv",
+              "totals": "05_timing/Q/Q1_T100k_1/run_totals.csv"
+            },
+            "Q1_T100k_2": {
+              "timing": "05_timing/Q/Q1_T100k_2/run_timing.csv",
+              "update": "05_timing/Q/Q1_T100k_2/run_update.csv",
+              "profile": "05_timing/Q/Q1_T100k_2/run_profile.csv",
+              "fallback": "05_timing/Q/Q1_T100k_2/run_fallback.csv",
+              "totals": "05_timing/Q/Q1_T100k_2/run_totals.csv"
+            }
+          }
+        },
+        "timed_arms": [
+          "baseline",
+          "baseline_twin",
+          "growth",
+          "keep_s1337",
+          "keep_s2024",
+          "keep_s7",
+          "nonet_s1337",
+          "nonet_s2024",
+          "nonet_s7",
+          "net_s1337",
+          "net_s2024",
+          "net_s7",
+          "growth_keep",
+          "perfect"
+        ],
+        "keeps": [
+          "keep_s1337",
+          "keep_s2024",
+          "keep_s7"
+        ],
+        "nonet_arms": [
+          "nonet_s1337",
+          "nonet_s2024",
+          "nonet_s7"
+        ],
+        "net_arms": [
+          "net_s1337",
+          "net_s2024",
+          "net_s7"
+        ],
+        "power": {
+          "before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          }
+        },
+        "rows_complete": true,
+        "seconds_timing": 6.0
+      },
+      "seconds": 6.0,
+      "metrics": {},
+      "code_sha256": "21bac615de99b870a10d7b2e4cf36c1dbd788f115d7d633c9f75d71da106e759",
+      "resume_sha256": "705aadbce01313ceb1bc3ecd07e31960f6dbf9572a76bdad56f0e5b6a632e76b",
+      "finished_utc": "2026-11-29T00:14:05+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x226/bin/nosp_x226_drift_picker.exe",
+          "sha256": "934337c0d2a19cb3023e185fd416e656394b4eff0a7c457ddabfb92f86364f43",
+          "stage": "timing"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "scores": "06_score/scores.json",
+        "stats": "stats.json",
+        "seconds_score": 7.2
+      },
+      "seconds": 7.2,
+      "metrics": {
+        "drawQ_time_vs_growth_med": 1.137785135,
+        "drawQ_time_vs_growth_hi": 1.328267822,
+        "drawQ_time_vs_engine_med": 0.674182089,
+        "drawQ_tree_vs_growth_med_pct": -6.877443422,
+        "drawQ_tree_vs_growth_max_mesh_pct": -4.104968148,
+        "drawQ_aa_ratio": 1.029398064,
+        "drawQ_aa_half_width": 0.011315403
+      },
+      "code_sha256": "21bac615de99b870a10d7b2e4cf36c1dbd788f115d7d633c9f75d71da106e759",
+      "resume_sha256": "705aadbce01313ceb1bc3ecd07e31960f6dbf9572a76bdad56f0e5b6a632e76b",
+      "finished_utc": "2026-11-29T00:14:12+00:00",
+      "binaries": []
+    }
+  }
+}

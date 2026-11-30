@@ -1,0 +1,160 @@
+{
+ "files": {
+  "playground/_output/218_sine_field_timed/small_networks/thai_statue_2m5/seed1337/meta.json": "d42821dd71e6cd5fe4070bf261a0fd3ebf22f4bbc79b8747e163993271e88a7b",
+  "playground/_output/218_sine_field_timed/small_networks/thai_statue_2m5/seed1337/sine.npz": "88531f0329185533bd389c7642db84e3bdbe5ae6bbc84758513726797da45ead",
+  "playground/_output/218_sine_field_timed/small_networks/thai_statue_2m5/seed2024/meta.json": "7516419f9eed115ea1787fe043b8e73907a44500f25e96005c902c2599ad98d0",
+  "playground/_output/218_sine_field_timed/small_networks/thai_statue_2m5/seed2024/sine.npz": "2d5d71a7afa544afb21707694bbc299c5b0b7eb855324194903bada2800b7a64",
+  "playground/_output/218_sine_field_timed/small_networks/thai_statue_2m5/seed7/meta.json": "1042104f2c9f68154c38fe5556f9e742e267fc992777145396758cad943148c2",
+  "playground/_output/218_sine_field_timed/small_networks/thai_statue_2m5/seed7/sine.npz": "62923443f043e768fa7e0e120006884b2ee8d9e984b76aa7a99ef27639b33a2f"
+ },
+ "fit_seconds": 2412.3495277,
+ "inputs": {
+  "playground/179_curved_occlusion_large_meshes/scripts/field_core.py": "0b9440d006368c0d142ca7cf87f96e0f8c7cc7be45ab11d7a7fb0d590aa59ae1",
+  "playground/204_sine_field_curved_occlusion/configs/sine.json": "dcf1501b3fb2f4b1e9199905c9453386585fb5d04a9a92dd872dacefc2bbb864",
+  "playground/204_sine_field_curved_occlusion/scripts/run_flow.py": "1f6c8407384b3cdf644d7a32fe67da8261d1f7fe5466c647ddd9f29f067ea1aa",
+  "playground/204_sine_field_curved_occlusion/scripts/sine_core.py": "545b9842fca568109cc96d47a7700f5f062c0c6aca20e2daa1d1f985e8173b7d",
+  "playground/_output/183_curved_occlusion_statues/full/03_tool/views/thai_statue_2m5_train.csv": "113bff91e6097ba9854150f96306e085d5d85e1bde095abb17b6760e8b4aa362",
+  "playground/_output/183_curved_occlusion_statues/full/04_labels/thai_statue_2m5/train_flags.bin": "4e8d49c41f7f791c43d5dd65071ecc7326f9b176ef30748f9ca80ca7acc7a93a",
+  "playground/_output/183_curved_occlusion_statues/full/04_labels/thai_statue_2m5/train_pixels.bin": "875c387b4bcab21c0ced15f50c941e6f9f721911f24b8bf4e727bd6b26b16fa6",
+  "playground/_output/183_curved_occlusion_statues/full/04_labels/thai_statue_2m5/train_units.bin": "a63aa113763d5210768e8da575c7eecd6ab9bcd7056686f044a68c3621fe6928",
+  "playground/_output/183_curved_occlusion_statues/full/06_train/thai_statue_2m5/seed1337/atlas.x179f.bin": "3e68f7a1a7579a9b92449f1217a20bf33a16de7d3755abb2fcbb47ac12f86aef",
+  "playground/_output/183_curved_occlusion_statues/full/06_train/thai_statue_2m5/seed2024/atlas.x179f.bin": "919625bfe9487a5782aa519d9d368b71fda9590bfb98cd2900cbb9055004e6d3",
+  "playground/_output/183_curved_occlusion_statues/full/06_train/thai_statue_2m5/seed7/atlas.x179f.bin": "8216d53f5071d082a186ab94944f98b583af51cc662c42cae5b71bd4df806c3e",
+  "playground/_shared/gpu_train.py": "1b53a6eec9dd4199471fbe444c004bac95f22fada64cf7aabf716d4e7efbc120"
+ },
+ "key": "1a6739bc055746cbd86bdbf0564e46535a8d229f32a34625485e7f6ac7d84e61",
+ "mesh": "thai_statue_2m5",
+ "models": {
+  "1337": {
+   "best_epoch": 398,
+   "best_val_loss": 0.43395359441637993,
+   "converged": false,
+   "epochs_run": 400,
+   "hidden": [
+    32,
+    32
+   ],
+   "lr": 0.0003,
+   "max_epochs": 400,
+   "params": 1347,
+   "path": "playground/_output/218_sine_field_timed/small_networks/thai_statue_2m5/seed1337/sine.npz",
+   "patience": 20,
+   "planar": [
+    0.7824947834014893,
+    0.024917444214224815
+   ],
+   "size": "2x32",
+   "stopped_by": "max_epochs",
+   "w0": 30.0
+  },
+  "2024": {
+   "best_epoch": 394,
+   "best_val_loss": 0.4095153845846653,
+   "converged": false,
+   "epochs_run": 400,
+   "hidden": [
+    32,
+    32
+   ],
+   "lr": 0.0003,
+   "max_epochs": 400,
+   "params": 1347,
+   "path": "playground/_output/218_sine_field_timed/small_networks/thai_statue_2m5/seed2024/sine.npz",
+   "patience": 20,
+   "planar": [
+    0.8034257292747498,
+    0.028671694919466972
+   ],
+   "size": "2x32",
+   "stopped_by": "max_epochs",
+   "w0": 30.0
+  },
+  "7": {
+   "best_epoch": 397,
+   "best_val_loss": 0.42118004709482193,
+   "converged": false,
+   "epochs_run": 400,
+   "hidden": [
+    32,
+    32
+   ],
+   "lr": 0.0003,
+   "max_epochs": 400,
+   "params": 1347,
+   "path": "playground/_output/218_sine_field_timed/small_networks/thai_statue_2m5/seed7/sine.npz",
+   "patience": 20,
+   "planar": [
+    1.0182548761367798,
+    0.02374972589313984
+   ],
+   "size": "2x32",
+   "stopped_by": "max_epochs",
+   "w0": 30.0
+  }
+ },
+ "selection": {
+  "candidates": {
+   "2x32_w0_10_lr_0.0003": {
+    "best_epoch": 398,
+    "best_val_loss": 0.43408213928341866,
+    "epochs_run": 400,
+    "lr": 0.0003,
+    "seconds": 482.35850889999983,
+    "stopped_by": "max_epochs"
+   },
+   "2x32_w0_30_lr_0.0001": {
+    "best_epoch": 400,
+    "best_val_loss": 0.4597696624696255,
+    "epochs_run": 400,
+    "lr": 0.0001,
+    "seconds": 482.5322369000005,
+    "stopped_by": "max_epochs"
+   },
+   "2x32_w0_30_lr_0.0003": {
+    "best_epoch": 398,
+    "best_val_loss": 0.43395359441637993,
+    "epochs_run": 400,
+    "lr": 0.0003,
+    "seconds": 482.37060399999973,
+    "stopped_by": "max_epochs"
+   }
+  },
+  "winner": "2x32_w0_30_lr_0.0003"
+ },
+ "settings": {
+  "batch_views": 64,
+  "candidates": [
+   {
+    "key": "2x32_w0_10_lr_0.0003",
+    "lr": 0.0003,
+    "w0": 10.0
+   },
+   {
+    "key": "2x32_w0_30_lr_0.0003",
+    "lr": 0.0003,
+    "w0": 30.0
+   },
+   {
+    "key": "2x32_w0_30_lr_0.0001",
+    "lr": 0.0001,
+    "w0": 30.0
+   }
+  ],
+  "chunk_views": 32,
+  "hidden": [
+   32,
+   32
+  ],
+  "kappa": 1.0,
+  "max_epochs": 400,
+  "patience": 20,
+  "seeds": [
+   1337,
+   2024,
+   7
+  ],
+  "selection_seed": 1337,
+  "size": "2x32",
+  "validation_views": 256
+ }
+}

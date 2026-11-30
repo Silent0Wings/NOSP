@@ -1,0 +1,61 @@
+{
+  "H": 8,
+  "K": 5,
+  "N": 64,
+  "allow_battery": false,
+  "best_static_tree_nominal": 1,
+  "bucket": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\full\\02_build_control\\bunny_great_circle_n64_a0.75\\bucket.nospswb",
+  "built_runs": {
+    "R1HalfFrameTest": 1,
+    "R1NominalTrain": 1,
+    "R2Test": 32,
+    "R2Train": 0,
+    "R2Val": 0
+  },
+  "datasets": [
+    {
+      "dataset": "schedule_lambda0.nospsws",
+      "lambda": 0.0,
+      "lookup_dropped_events": {
+        "R1HalfFrameTest": 0,
+        "R1NominalTrain": 0,
+        "R2Test": 0,
+        "R2Train": 0,
+        "R2Val": 0
+      },
+      "multiplier": 0.0,
+      "nominal_events": 5,
+      "runs": 34,
+      "skipped_runs": {
+        "R1HalfFrameTest": 0,
+        "R1NominalTrain": 0,
+        "R2Test": 0,
+        "R2Train": 0,
+        "R2Val": 0
+      }
+    }
+  ],
+  "grid_resolution_M": 64,
+  "lambda_multipliers": [
+    0.0
+  ],
+  "lambda_unit_cost_per_ms": 1306507.4375526241,
+  "load_ms_pinned_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\full\\05_measure\\bunny_great_circle_n64_a0.75\\load_times_warm.csv",
+  "load_ms_pinned_sha256": "6a584136d6a6fb109b55ce19eb12804e7297ed41c525cd5bc138d6cbdccca180",
+  "load_reps": 31,
+  "load_timing": "pinned",
+  "median_load_ms": 0.3563,
+  "mesh_sha256": "856d20b21999d576f71f8aaee2d926df22fb10c800d7b8f7cbda13f65c030a9f",
+  "pose_sha256": "6bb08c343b1d977ec4e8b782c374f2ab4d10d155806e845ffc3c83b7e27e42ca",
+  "power_ac_line_status": 1,
+  "quick": false,
+  "skipped_runs": {
+    "R1HalfFrameTest": 0,
+    "R2Test": 0,
+    "R2Train": 0,
+    "R2Val": 0
+  },
+  "store": "disk",
+  "subcommand": "label",
+  "tool": "nosp_swap_scheduler"
+}

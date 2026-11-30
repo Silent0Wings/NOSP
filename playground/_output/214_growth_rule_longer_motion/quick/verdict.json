@@ -1,0 +1,137 @@
+{
+  "idea": "214_growth_rule_longer_motion",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "Idea 214 validity gate (measurement only). Validity: on every mesh and motion kind of the run, the pinned tool, trees and groups tables are unchanged, and each timed file has the header and the row count the design states. The time, SAH, rebuild and phase numbers are reported and never decide the verdict; a failed A/A control ends the run INCOMPLETE.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {},
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "quick run: wiring only, never a verdict",
+  "finished_utc": "2026-11-27T09:19:46+00:00",
+  "provenance": {
+    "flow_sha256": "d090762bb197f49f79aba5020fe2a519852e511574c2501a66107730587dd416",
+    "shared_sha256": "5cb29641ffbb8f7a33ec83e519149985ab54d2237680b70132604755e4b9b108",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "5a1cdf4315d74f16e01ea8e66a2b41f7bdf8f3461722e134c1ea020a6c16de30",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "power_guard.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "ec82cd0ea37ae3637ffd7fc4195b57c4ac1f439f",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+        "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+        "stage": "source"
+      },
+      {
+        "path": "build-variants/x184/bin/nosp_x184_refit_reset.exe",
+        "sha256": "ba0ce49facff576122d7cd195a4547250e5a73c8bddc06b2ec081a33bc08eb93",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "22a1ce87b4d1dac6bf8d8d90cf475155ade398c4a505e8d8d7a024954f1fd1f2",
+        "resume_sha256": "093e5a765ece9a02a410deb7d33dad061c412c09ee7a6f7a2cb24ff1deee914a",
+        "finished_utc": "2026-11-27T09:19:30+00:00"
+      },
+      {
+        "name": "motion",
+        "status": "ran",
+        "code_sha256": "22a1ce87b4d1dac6bf8d8d90cf475155ade398c4a505e8d8d7a024954f1fd1f2",
+        "resume_sha256": "093e5a765ece9a02a410deb7d33dad061c412c09ee7a6f7a2cb24ff1deee914a",
+        "finished_utc": "2026-11-27T09:19:30+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "22a1ce87b4d1dac6bf8d8d90cf475155ade398c4a505e8d8d7a024954f1fd1f2",
+        "resume_sha256": "093e5a765ece9a02a410deb7d33dad061c412c09ee7a6f7a2cb24ff1deee914a",
+        "finished_utc": "2026-11-27T09:19:38+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "22a1ce87b4d1dac6bf8d8d90cf475155ade398c4a505e8d8d7a024954f1fd1f2",
+        "resume_sha256": "093e5a765ece9a02a410deb7d33dad061c412c09ee7a6f7a2cb24ff1deee914a",
+        "finished_utc": "2026-11-27T09:19:38+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "22a1ce87b4d1dac6bf8d8d90cf475155ade398c4a505e8d8d7a024954f1fd1f2",
+        "resume_sha256": "093e5a765ece9a02a410deb7d33dad061c412c09ee7a6f7a2cb24ff1deee914a",
+        "finished_utc": "2026-11-27T09:19:38+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "run",
+      "criteria": [
+        {
+          "metric": "pins_match",
+          "op": "==",
+          "threshold": 1
+        },
+        {
+          "metric": "rows_complete",
+          "op": "==",
+          "threshold": 1
+        }
+      ],
+      "quantifier_phrase": "on every mesh and motion kind of the run",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 1,
+      "baseline": "none: a validity gate; the engine rule is the reference of the reported numbers only",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "validity only; no time or quality criterion is gated",
+      "describe": "every run: pins_match == 1 and rows_complete == 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}

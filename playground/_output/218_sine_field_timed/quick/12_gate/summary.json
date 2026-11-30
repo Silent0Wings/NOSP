@@ -1,0 +1,1904 @@
+{
+ "cells": {
+  "armadillo": {
+   "aa": {
+    "field_b": {
+     "aa_abs_error": 0.0038688251653049566,
+     "aa_halfwidth": 0.004255080409147238,
+     "ok": true,
+     "pairs": 12,
+     "ratio": 1.003868825165305
+    },
+    "whole_b": {
+     "aa_abs_error": 0.00015807260171663007,
+     "aa_halfwidth": 0.00024968794852409104,
+     "ok": true,
+     "pairs": 12,
+     "ratio": 0.9998419273982834
+    }
+   },
+   "extra_skip": {
+    "per_seed": {
+     "1337": -2.3344818814605817
+    },
+    "worst_pp": -2.3344818814605817,
+    "worst_seed": "1337"
+   },
+   "row": {
+    "extra_skip_pp": -2.3344818814605817,
+    "ratio_median": 1.080906078899531,
+    "ratio_upper": 1.089644826486505,
+    "unit": "armadillo",
+    "whole_ratio_median": 1.0420567228296866,
+    "whole_ratio_upper": 1.0680507702342776,
+    "worst_seed": "1337"
+   },
+   "sine_over_field": {
+    "seeds": {
+     "1337": {
+      "hi": 1.089644826486505,
+      "lo": 1.0464033744185934,
+      "median": 1.080906078899531,
+      "views": 12
+     }
+    },
+    "upper_max": 1.089644826486505,
+    "worst_median": 1.080906078899531,
+    "worst_seed": "1337"
+   },
+   "sine_over_whole": {
+    "seeds": {
+     "1337": {
+      "hi": 1.0680507702342776,
+      "lo": 0.9879445897408662,
+      "median": 1.0420567228296866,
+      "views": 12
+     }
+    },
+    "upper_max": 1.0680507702342776,
+    "worst_median": 1.0420567228296866,
+    "worst_seed": "1337"
+   }
+  },
+  "dragon_res1": {
+   "aa": {
+    "field_b": {
+     "aa_abs_error": 0.0008451214312016342,
+     "aa_halfwidth": 0.004746997115893881,
+     "ok": true,
+     "pairs": 12,
+     "ratio": 0.9991548785687984
+    },
+    "whole_b": {
+     "aa_abs_error": 0.0021328794582393673,
+     "aa_halfwidth": 0.0033759840657549,
+     "ok": true,
+     "pairs": 12,
+     "ratio": 1.0021328794582394
+    }
+   },
+   "extra_skip": {
+    "per_seed": {
+     "1337": 0.3635470625902193
+    },
+    "worst_pp": 0.3635470625902193,
+    "worst_seed": "1337"
+   },
+   "row": {
+    "extra_skip_pp": 0.3635470625902193,
+    "ratio_median": 1.043508844395145,
+    "ratio_upper": 1.0884676157887712,
+    "unit": "dragon_res1",
+    "whole_ratio_median": 0.9377895139471986,
+    "whole_ratio_upper": 0.9865375446285933,
+    "worst_seed": "1337"
+   },
+   "sine_over_field": {
+    "seeds": {
+     "1337": {
+      "hi": 1.0884676157887712,
+      "lo": 1.029190467979792,
+      "median": 1.043508844395145,
+      "views": 12
+     }
+    },
+    "upper_max": 1.0884676157887712,
+    "worst_median": 1.043508844395145,
+    "worst_seed": "1337"
+   },
+   "sine_over_whole": {
+    "seeds": {
+     "1337": {
+      "hi": 0.9865375446285933,
+      "lo": 0.8868530399551472,
+      "median": 0.9377895139471986,
+      "views": 12
+     }
+    },
+    "upper_max": 0.9865375446285933,
+    "worst_median": 0.9377895139471986,
+    "worst_seed": "1337"
+   }
+  }
+ },
+ "export": {
+  "masks": {
+   "armadillo": {
+    "bytes": 8316,
+    "exact": "playground/_output/218_sine_field_timed/quick/07_export/masks/armadillo_exact.x218m.bin",
+    "rows": 12
+   },
+   "dragon_res1": {
+    "bytes": 20652,
+    "exact": "playground/_output/218_sine_field_timed/quick/07_export/masks/dragon_res1_exact.x218m.bin",
+    "rows": 12
+   }
+  },
+  "models": {
+   "armadillo_seed1337": {
+    "atlas_bytes": 1879140,
+    "bytes": 19016,
+    "file_against_204_max_abs": 8.881784197001252e-15,
+    "model": "playground/_output/218_sine_field_timed/quick/07_export/models/armadillo_seed1337.sine.x218",
+    "parity": {
+     "answer_from": "draw commands",
+     "boundary_cells": 5,
+     "cells": 10812,
+     "differing_cells": 0,
+     "differing_share": 0.0,
+     "max_abs": 7.524068645792248e-06,
+     "mean_abs": 1.0452779264660468e-06,
+     "tolerance": 0.001
+    },
+    "parity_views": [
+     0,
+     63
+    ],
+    "rho_max": 2.4849066734313965,
+    "rho_min": 1.0986123085021973,
+    "tau": -1.0884411083042271,
+    "tool_gpu_against_cpu_max_abs": 6.91413879e-06,
+    "w0": 10.0
+   },
+   "dragon_res1_seed1337": {
+    "atlas_bytes": 1879140,
+    "bytes": 19016,
+    "file_against_204_max_abs": 7.993605777301127e-15,
+    "model": "playground/_output/218_sine_field_timed/quick/07_export/models/dragon_res1_seed1337.sine.x218",
+    "parity": {
+     "answer_from": "draw commands",
+     "boundary_cells": 15,
+     "cells": 27232,
+     "differing_cells": 0,
+     "differing_share": 0.0,
+     "max_abs": 6.368104653819984e-06,
+     "mean_abs": 1.1980800254978697e-06,
+     "tolerance": 0.001
+    },
+    "parity_views": [
+     0,
+     63
+    ],
+    "rho_max": 2.4849066734313965,
+    "rho_min": 1.0986123085021973,
+    "tau": -1.2488745924544662,
+    "tool_gpu_against_cpu_max_abs": 6.31809235e-06,
+    "w0": 10.0
+   }
+  }
+ },
+ "fresh": {
+  "armadillo_seed1337": {
+   "fresh": {
+    "atlas": {
+     "cells_wrongly_hidden_median": 10.0,
+     "cells_wrongly_kept_median": 1334.0,
+     "facing_skipped_median": 0.18503537575179554,
+     "skipped_median": 0.32160118400666005,
+     "views": 76,
+     "wrong_px": {
+      "max": 0.006059958888384634,
+      "median": 0.0009431175513210819,
+      "p95": 0.0033297324675715693,
+      "views": 76
+     }
+    },
+    "atlas_tau": -1.0896185636520386,
+    "extra_skip_pp": -2.3344818814605817,
+    "holds": {
+     "delta_median_pts": -0.03030780667956244,
+     "delta_p95_pts": -0.1414766085174969,
+     "holds": true
+    },
+    "sine": {
+     "cells_wrongly_hidden_median": 7.0,
+     "cells_wrongly_kept_median": 1421.5,
+     "facing_skipped_median": 0.14557160664926266,
+     "skipped_median": 0.29825636519205423,
+     "views": 76,
+     "wrong_px": {
+      "max": 0.0030621618862917217,
+      "median": 0.0006400394845254575,
+      "p95": 0.0019149663823966002,
+      "views": 76
+     }
+    },
+    "sine_tau": -1.0884411083042271
+   },
+   "quality": {
+    "atlas": {
+     "cells_wrongly_hidden_median": 10.5,
+     "cells_wrongly_kept_median": 1325.5,
+     "facing_skipped_median": 0.18031131966260905,
+     "skipped_median": 0.32160118400666005,
+     "views": 64,
+     "wrong_px": {
+      "max": 0.006059958888384634,
+      "median": 0.0010062339650134746,
+      "p95": 0.003511363730176419,
+      "views": 64
+     }
+    },
+    "extra_skip_pp": -2.732234118816923,
+    "holds": {
+     "delta_median_pts": -0.04082120249006713,
+     "delta_p95_pts": -0.18371988699956404,
+     "holds": true
+    },
+    "sine": {
+     "cells_wrongly_hidden_median": 7.0,
+     "cells_wrongly_kept_median": 1421.5,
+     "facing_skipped_median": 0.14557160664926266,
+     "skipped_median": 0.2942788428184908,
+     "views": 64,
+     "wrong_px": {
+      "max": 0.00229669067752375,
+      "median": 0.0005980219401128033,
+      "p95": 0.0016741648601807785,
+      "views": 64
+     }
+    }
+   },
+   "timed": {
+    "atlas": {
+     "cells_wrongly_hidden_median": 9.0,
+     "cells_wrongly_kept_median": 1403.0,
+     "facing_skipped_median": 0.19853156093713464,
+     "skipped_median": 0.3107439354346368,
+     "views": 12,
+     "wrong_px": {
+      "max": 0.002707375150862772,
+      "median": 0.0008249349846038024,
+      "p95": 0.002310729438837442,
+      "views": 12
+     }
+    },
+    "extra_skip_pp": 0.4255023934509661,
+    "holds": {
+     "delta_median_pts": -0.014944430073201816,
+     "delta_p95_pts": 0.02313569639795978,
+     "holds": true
+    },
+    "sine": {
+     "cells_wrongly_hidden_median": 7.0,
+     "cells_wrongly_kept_median": 1390.0,
+     "facing_skipped_median": 0.15189007838683766,
+     "skipped_median": 0.31499895936914646,
+     "views": 12,
+     "wrong_px": {
+      "max": 0.0030621618862917217,
+      "median": 0.0006754906838717842,
+      "p95": 0.00254208640281704,
+      "views": 12
+     }
+    }
+   }
+  },
+  "dragon_res1_seed1337": {
+   "fresh": {
+    "atlas": {
+     "cells_wrongly_hidden_median": 11.0,
+     "cells_wrongly_kept_median": 4677.5,
+     "facing_skipped_median": 0.2082688772242141,
+     "skipped_median": 0.30251522238568584,
+     "views": 76,
+     "wrong_px": {
+      "max": 0.014467999598111122,
+      "median": 0.0008385567654218079,
+      "p95": 0.0048628858974245955,
+      "views": 76
+     }
+    },
+    "atlas_tau": -1.2921487092971802,
+    "extra_skip_pp": 0.3635470625902193,
+    "holds": {
+     "delta_median_pts": 0.00019816764928682002,
+     "delta_p95_pts": -0.2765145656091046,
+     "holds": true
+    },
+    "sine": {
+     "cells_wrongly_hidden_median": 10.5,
+     "cells_wrongly_kept_median": 4512.0,
+     "facing_skipped_median": 0.1932462369165019,
+     "skipped_median": 0.30615069301158804,
+     "views": 76,
+     "wrong_px": {
+      "max": 0.006584161433884046,
+      "median": 0.0008405384419146761,
+      "p95": 0.0020977402413335493,
+      "views": 76
+     }
+    },
+    "sine_tau": -1.2488745924544662
+   },
+   "quality": {
+    "atlas": {
+     "cells_wrongly_hidden_median": 11.0,
+     "cells_wrongly_kept_median": 4816.0,
+     "facing_skipped_median": 0.20938824426456937,
+     "skipped_median": 0.30593036145850305,
+     "views": 64,
+     "wrong_px": {
+      "max": 0.013052897545857865,
+      "median": 0.0008385567654218079,
+      "p95": 0.003914863657183553,
+      "views": 64
+     }
+    },
+    "extra_skip_pp": -0.2166593605335665,
+    "holds": {
+     "delta_median_pts": 0.00019816764928682002,
+     "delta_p95_pts": -0.1804380897784857,
+     "holds": true
+    },
+    "sine": {
+     "cells_wrongly_hidden_median": 11.0,
+     "cells_wrongly_kept_median": 4512.0,
+     "facing_skipped_median": 0.1907717832557328,
+     "skipped_median": 0.3037637678531674,
+     "views": 64,
+     "wrong_px": {
+      "max": 0.006584161433884046,
+      "median": 0.0008405384419146761,
+      "p95": 0.0021104827593986966,
+      "views": 64
+     }
+    }
+   },
+   "timed": {
+    "atlas": {
+     "cells_wrongly_hidden_median": 10.0,
+     "cells_wrongly_kept_median": 4542.5,
+     "facing_skipped_median": 0.1889738526997945,
+     "skipped_median": 0.2955013346124804,
+     "views": 12,
+     "wrong_px": {
+      "max": 0.014467999598111122,
+      "median": 0.0007988242115356381,
+      "p95": 0.008271445024848733,
+      "views": 12
+     }
+    },
+    "extra_skip_pp": 2.386925158420683,
+    "holds": {
+     "delta_median_pts": 0.00956116056575404,
+     "delta_p95_pts": -0.6761736071770189,
+     "holds": true
+    },
+    "sine": {
+     "cells_wrongly_hidden_median": 9.0,
+     "cells_wrongly_kept_median": 4550.0,
+     "facing_skipped_median": 0.1979819644375974,
+     "skipped_median": 0.31937058619668723,
+     "views": 12,
+     "wrong_px": {
+      "max": 0.001607555510901236,
+      "median": 0.0008944358171931785,
+      "p95": 0.001509708953078544,
+      "views": 12
+     }
+    }
+   }
+  }
+ },
+ "gate": {
+  "_about": "Idea 218 gate, fixed before the first timed run. Read by scripts/run_flow.py; the verdict goes through ctx.decide_gate (gate_spec.GateSpec). Option A of the owner's gate picks (multiple choice, decision 345, 2026-11-27).",
+  "at_least": 4,
+  "criteria": [
+   {
+    "metric": "ratio_median",
+    "op": "<=",
+    "threshold": 1.015
+   },
+   {
+    "metric": "ratio_upper",
+    "op": "<=",
+    "threshold": 1.015
+   },
+   {
+    "metric": "whole_ratio_median",
+    "op": "<",
+    "threshold": 1.0
+   },
+   {
+    "metric": "whole_ratio_upper",
+    "op": "<",
+    "threshold": 1.0
+   },
+   {
+    "metric": "extra_skip_pp",
+    "op": ">",
+    "threshold": 0.0
+   }
+  ],
+  "equal_meaning": "equal = within the 1.5 % stopwatch tolerance, on the median and on its upper end (the variant rule: a variant that adds a benefit its parent lacks is gated faster or equal)",
+  "gate": "at least 4 of the 5 statues: the sine field of idea 204, timed in winner 183's frame (idea 218's tool, shuffled rounds, GPU timer), is faster or equal to winner 183's atlas field, with the sine / field frame-time ratio at most 1.015 (its 95 % bootstrap upper end too), is faster than the whole statue's draw, with the sine / whole ratio below 1 (its upper end too), and skips more triangles than the atlas on the fresh views (worst seed); the wrong-pixel match on the fresh views is reported and does not decide",
+  "gate_phrase": "at least 4 of the 5 statues",
+  "gate_status": "OWNER PICK A (decision 345, 2026-11-27): faster or equal to winner 183, benefit measured, on at least 4 of 5 statues. Match reported, not deciding.",
+  "min_seeds_full": 3,
+  "min_views_full": 108,
+  "not_gated": [
+   "the match on the fresh views (median and 95th percentile against the atlas, per statue and seed)",
+   "wrongly hidden cells and pixels",
+   "the facing share skipped",
+   "the exact arm and the widened stored mask",
+   "the nocache arms and the tool's profile",
+   "the PyTorch side table",
+   "the CPU rows",
+   "the skipped share in the timed frames (the tool's stats pass), printed beside the label count"
+  ],
+  "of": 5,
+  "parts_in_plain_words": {
+   "controls": "not criteria but conditions to read the gate at all: the A/A twins (whole_b against whole within 0.25 % of 1 with a half-width of at most 0.5 %; field_b against field within 1.5 %), the RTX 3080, the Turbo power plan, no fallback frame and no unusable model in the sine and field arms. A failed control ends the run INCOMPLETE and nothing is claimed",
+   "extra_skip_pp": "the benefit the parent lacks: triangles skipped by the sine arm minus the atlas's, in points. Per seed: the median skipped share over the fresh views (the quality set and the timed set together, 620 views, each arm at its own threshold, counted from the exact labels at each view). The smallest difference over the seeds (worst seed) must be above 0",
+   "ratio_median": "the sine frame time over the atlas's, per fresh timed view (108); per seed the median over the views; the worst seed's median (the largest) must be at most 1.015: faster, or equal within the 1.5 % stopwatch tolerance",
+   "ratio_upper": "the same ratio's 95 % bootstrap upper end (2000 resamples), the largest over the seeds, must be at most 1.015 too: a guard against a median that passes by luck",
+   "whole_ratio_median": "the sine frame time over the whole statue's one draw (winner 183's own baseline), same views, the worst seed's median: must be below 1, as winner 183's gate asked of the atlas",
+   "whole_ratio_upper": "that ratio's 95 % bootstrap upper end, the largest over the seeds: must be below 1 too"
+  },
+  "quantifier": "at_least",
+  "quick_rule": "a quick run never decides. It ends INCOMPLETE, with the projection printed from its own measured rates. If the projection shows the sine pass losing on most statues, the run stops there and the message asks for a smaller network first (new training on the GPU, 2 x 32), which this folder does not build (the owner's pick, decision 345).",
+  "shared_line_of_the_plan": "whole_ratio_median and whole_ratio_upper are the plan's line shared by every gate option (section 9): sine / whole below 1 with its upper end below 1. They are criteria here, so a statue where the sine arm is not faster than drawing everything cannot pass on a tie with the atlas.",
+  "tool_per_view_time": "The per-view frame time is the MEDIAN over the timed rounds (20 after 5 warm-up) of the frame time of each round. A round's frame time is max(GPU, submit) + decide, each the MEAN per frame over the path's 64 frames (the path total divided by 64). Answer to plan open question 4, read in idea 179's tool (cpp/src: RunTime, TimedPass) and 179's run_flow (_per_view_frame): a mean over the 64 frames within a round, so the rescoring frames (about 11 %) count in full; a median over the rounds.",
+  "unit": "statue"
+ },
+ "match": {
+  "armadillo_seed1337": {
+   "atlas_match_stats": {
+    "max": 0.005864197530864198,
+    "median": 0.0006419069527656878,
+    "p95": 0.0034434460664724267,
+    "views": 64
+   },
+   "atlas_tau": -1.0896185636520386,
+   "file": "playground/_output/218_sine_field_timed/quick/05_match/armadillo_seed1337_match.json",
+   "file_sha256": "99769562ad9d0f7cd7539ae487d43164c026fa81b2afae4ce34259d3f4a4b21f",
+   "match": {
+    "atlas_median": 0.0006419069527656878,
+    "atlas_p95": 0.0034434460664724267,
+    "candidate_index": 153,
+    "candidates": 512,
+    "hides_nothing": false,
+    "match_views": 64,
+    "sine_max": 0.002214695153725899,
+    "sine_median": 0.0006223506949176532,
+    "sine_p95": 0.0016013860030765902,
+    "tau": -1.0884411083042271
+   },
+   "mesh": "armadillo",
+   "rule": "the largest sine threshold on the match views for which BOTH the median and the 95th percentile of the sine wrong-pixel shares are at most the atlas's (the atlas keeps its own threshold); the owner's pick, decision 345",
+   "seed": 1337,
+   "sine_tau": -1.0884411083042271,
+   "view_seed": 202621810,
+   "views": 64
+  },
+  "dragon_res1_seed1337": {
+   "atlas_match_stats": {
+    "max": 0.004774594714634688,
+    "median": 0.0008090752603815066,
+    "p95": 0.002448453468943602,
+    "views": 64
+   },
+   "atlas_tau": -1.2921487092971802,
+   "file": "playground/_output/218_sine_field_timed/quick/05_match/dragon_res1_seed1337_match.json",
+   "file_sha256": "5db17d5e00369e355e74b6b302f1ab664ea761a4a93f75fe06adae7a237828ba",
+   "match": {
+    "atlas_median": 0.0008090752603815066,
+    "atlas_p95": 0.002448453468943602,
+    "candidate_index": 166,
+    "candidates": 512,
+    "hides_nothing": false,
+    "match_views": 64,
+    "sine_max": 0.0033311125916055963,
+    "sine_median": 0.000805543588991444,
+    "sine_p95": 0.0021695023661379396,
+    "tau": -1.2488745924544662
+   },
+   "mesh": "dragon_res1",
+   "rule": "the largest sine threshold on the match views for which BOTH the median and the 95th percentile of the sine wrong-pixel shares are at most the atlas's (the atlas keeps its own threshold); the owner's pick, decision 345",
+   "seed": 1337,
+   "sine_tau": -1.2488745924544662,
+   "view_seed": 202621814,
+   "views": 64
+  }
+ },
+ "mode": "quick",
+ "profile": {
+  "armadillo": {
+   "meta": {
+    "D": "256",
+    "K": "1792",
+    "frames": "64",
+    "height": "1024",
+    "host_blend_coefficients_us": "2.717",
+    "kept_triangle_share": "0.7237",
+    "renderer": "\"NVIDIA",
+    "repeats": "3",
+    "table_mb": "5.28",
+    "triangles": "345944",
+    "units": "5406",
+    "views": "2",
+    "width": "1024"
+   },
+   "model": "atlas (the tool's profile takes no sine model)",
+   "rows": [
+    {
+     "gpu_minus_draw_us": 9.84,
+     "gpu_us": 47.42,
+     "name": "whole",
+     "submit_us": 0.04,
+     "wall_minus_draw_us": 9.8,
+     "wall_us": 50.65
+    },
+    {
+     "gpu_minus_draw_us": 10.3,
+     "gpu_us": 47.88,
+     "name": "whole_mdi_one",
+     "submit_us": 0.05,
+     "wall_minus_draw_us": 10.06,
+     "wall_us": 50.92
+    },
+    {
+     "gpu_minus_draw_us": 12.29,
+     "gpu_us": 49.87,
+     "name": "whole_mdi_units",
+     "submit_us": 0.05,
+     "wall_minus_draw_us": 12.47,
+     "wall_us": 53.33
+    },
+    {
+     "gpu_minus_draw_us": 0.0,
+     "gpu_us": 37.58,
+     "name": "draw_only",
+     "submit_us": 0.06,
+     "wall_minus_draw_us": 0.0,
+     "wall_us": 40.85
+    },
+    {
+     "gpu_minus_draw_us": 13.94,
+     "gpu_us": 51.53,
+     "name": "upload_buffer",
+     "submit_us": 0.36,
+     "wall_minus_draw_us": 14.19,
+     "wall_us": 55.05
+    },
+    {
+     "gpu_minus_draw_us": -0.46,
+     "gpu_us": 37.12,
+     "name": "upload_uniform",
+     "submit_us": 0.32,
+     "wall_minus_draw_us": 0.74,
+     "wall_us": 41.59
+    },
+    {
+     "gpu_minus_draw_us": 55.86,
+     "gpu_us": 93.44,
+     "name": "compute_side",
+     "submit_us": 0.11,
+     "wall_minus_draw_us": 54.42,
+     "wall_us": 95.28
+    },
+    {
+     "gpu_minus_draw_us": 15.25,
+     "gpu_us": 52.83,
+     "name": "compute_side_d2",
+     "submit_us": 0.11,
+     "wall_minus_draw_us": 14.05,
+     "wall_us": 54.9
+    },
+    {
+     "gpu_minus_draw_us": 59.22,
+     "gpu_us": 96.8,
+     "name": "compute_side_barrier",
+     "submit_us": 0.15,
+     "wall_minus_draw_us": 58.3,
+     "wall_us": 99.16
+    },
+    {
+     "gpu_minus_draw_us": 32.82,
+     "gpu_us": 70.41,
+     "name": "uniform_compute_side",
+     "submit_us": 0.36,
+     "wall_minus_draw_us": 31.16,
+     "wall_us": 72.02
+    },
+    {
+     "gpu_minus_draw_us": 33.27,
+     "gpu_us": 70.86,
+     "name": "vertex_side",
+     "submit_us": 0.15,
+     "wall_minus_draw_us": 36.03,
+     "wall_us": 76.89
+    },
+    {
+     "gpu_minus_draw_us": -0.34,
+     "gpu_us": 37.25,
+     "name": "vertex_side_d2",
+     "submit_us": 0.21,
+     "wall_minus_draw_us": 2.66,
+     "wall_us": 43.51
+    },
+    {
+     "gpu_minus_draw_us": 54.97,
+     "gpu_us": 92.55,
+     "name": "vertex_side_barrier",
+     "submit_us": 0.21,
+     "wall_minus_draw_us": 58.24,
+     "wall_us": 99.09
+    },
+    {
+     "gpu_minus_draw_us": 12.18,
+     "gpu_us": 49.76,
+     "name": "uniform_vertex_side",
+     "submit_us": 0.31,
+     "wall_minus_draw_us": 12.79,
+     "wall_us": 53.64
+    },
+    {
+     "gpu_minus_draw_us": 52.46,
+     "gpu_us": 90.05,
+     "name": "old_compute",
+     "submit_us": 0.45,
+     "wall_minus_draw_us": 51.44,
+     "wall_us": 92.29
+    },
+    {
+     "gpu_minus_draw_us": 56.71,
+     "gpu_us": 94.3,
+     "name": "old_vertex",
+     "submit_us": 0.45,
+     "wall_minus_draw_us": 59.5,
+     "wall_us": 100.36
+    },
+    {
+     "gpu_minus_draw_us": 33.54,
+     "gpu_us": 71.13,
+     "name": "uniform_compute",
+     "submit_us": 0.35,
+     "wall_minus_draw_us": 32.54,
+     "wall_us": 73.39
+    },
+    {
+     "gpu_minus_draw_us": 32.5,
+     "gpu_us": 70.09,
+     "name": "uniform_vertex",
+     "submit_us": 0.46,
+     "wall_minus_draw_us": 33.13,
+     "wall_us": 73.99
+    },
+    {
+     "gpu_minus_draw_us": 42.25,
+     "gpu_us": 79.83,
+     "name": "list_subdata",
+     "submit_us": 3.84,
+     "wall_minus_draw_us": 47.91,
+     "wall_us": 88.76
+    },
+    {
+     "gpu_minus_draw_us": 32.1,
+     "gpu_us": 69.68,
+     "name": "list_new_store",
+     "submit_us": 3.76,
+     "wall_minus_draw_us": 42.01,
+     "wall_us": 82.86
+    }
+   ]
+  },
+  "dragon_res1": {
+   "meta": {
+    "D": "256",
+    "K": "1792",
+    "frames": "64",
+    "height": "1024",
+    "host_blend_coefficients_us": "2.553",
+    "kept_triangle_share": "0.6163",
+    "renderer": "\"NVIDIA",
+    "repeats": "3",
+    "table_mb": "13.30",
+    "triangles": "871414",
+    "units": "13616",
+    "views": "2",
+    "width": "1024"
+   },
+   "model": "atlas (the tool's profile takes no sine model)",
+   "rows": [
+    {
+     "gpu_minus_draw_us": 33.74,
+     "gpu_us": 102.46,
+     "name": "whole",
+     "submit_us": 0.04,
+     "wall_minus_draw_us": 33.25,
+     "wall_us": 105.38
+    },
+    {
+     "gpu_minus_draw_us": 33.8,
+     "gpu_us": 102.53,
+     "name": "whole_mdi_one",
+     "submit_us": 0.06,
+     "wall_minus_draw_us": 33.46,
+     "wall_us": 105.59
+    },
+    {
+     "gpu_minus_draw_us": 33.96,
+     "gpu_us": 102.69,
+     "name": "whole_mdi_units",
+     "submit_us": 0.05,
+     "wall_minus_draw_us": 33.95,
+     "wall_us": 106.08
+    },
+    {
+     "gpu_minus_draw_us": 0.0,
+     "gpu_us": 68.73,
+     "name": "draw_only",
+     "submit_us": 0.06,
+     "wall_minus_draw_us": 0.0,
+     "wall_us": 72.13
+    },
+    {
+     "gpu_minus_draw_us": 14.09,
+     "gpu_us": 82.82,
+     "name": "upload_buffer",
+     "submit_us": 0.38,
+     "wall_minus_draw_us": 13.68,
+     "wall_us": 85.81
+    },
+    {
+     "gpu_minus_draw_us": 1.66,
+     "gpu_us": 70.39,
+     "name": "upload_uniform",
+     "submit_us": 0.33,
+     "wall_minus_draw_us": 2.66,
+     "wall_us": 74.79
+    },
+    {
+     "gpu_minus_draw_us": 91.62,
+     "gpu_us": 160.35,
+     "name": "compute_side",
+     "submit_us": 0.12,
+     "wall_minus_draw_us": 90.31,
+     "wall_us": 162.44
+    },
+    {
+     "gpu_minus_draw_us": 14.05,
+     "gpu_us": 82.78,
+     "name": "compute_side_d2",
+     "submit_us": 0.13,
+     "wall_minus_draw_us": 12.94,
+     "wall_us": 85.07
+    },
+    {
+     "gpu_minus_draw_us": 96.17,
+     "gpu_us": 164.9,
+     "name": "compute_side_barrier",
+     "submit_us": 0.13,
+     "wall_minus_draw_us": 94.82,
+     "wall_us": 166.95
+    },
+    {
+     "gpu_minus_draw_us": 72.42,
+     "gpu_us": 141.15,
+     "name": "uniform_compute_side",
+     "submit_us": 0.35,
+     "wall_minus_draw_us": 70.83,
+     "wall_us": 142.96
+    },
+    {
+     "gpu_minus_draw_us": 80.55,
+     "gpu_us": 149.28,
+     "name": "vertex_side",
+     "submit_us": 0.13,
+     "wall_minus_draw_us": 82.97,
+     "wall_us": 155.1
+    },
+    {
+     "gpu_minus_draw_us": -0.6,
+     "gpu_us": 68.13,
+     "name": "vertex_side_d2",
+     "submit_us": 0.13,
+     "wall_minus_draw_us": 2.33,
+     "wall_us": 74.45
+    },
+    {
+     "gpu_minus_draw_us": 98.21,
+     "gpu_us": 166.94,
+     "name": "vertex_side_barrier",
+     "submit_us": 0.13,
+     "wall_minus_draw_us": 100.84,
+     "wall_us": 172.97
+    },
+    {
+     "gpu_minus_draw_us": 39.32,
+     "gpu_us": 108.05,
+     "name": "uniform_vertex_side",
+     "submit_us": 0.38,
+     "wall_minus_draw_us": 39.86,
+     "wall_us": 111.99
+    },
+    {
+     "gpu_minus_draw_us": 99.02,
+     "gpu_us": 167.75,
+     "name": "old_compute",
+     "submit_us": 0.39,
+     "wall_minus_draw_us": 97.52,
+     "wall_us": 169.65
+    },
+    {
+     "gpu_minus_draw_us": 106.06,
+     "gpu_us": 174.78,
+     "name": "old_vertex",
+     "submit_us": 0.38,
+     "wall_minus_draw_us": 108.99,
+     "wall_us": 181.11
+    },
+    {
+     "gpu_minus_draw_us": 77.53,
+     "gpu_us": 146.26,
+     "name": "uniform_compute",
+     "submit_us": 0.33,
+     "wall_minus_draw_us": 75.86,
+     "wall_us": 147.99
+    },
+    {
+     "gpu_minus_draw_us": 62.13,
+     "gpu_us": 130.86,
+     "name": "uniform_vertex",
+     "submit_us": 0.35,
+     "wall_minus_draw_us": 62.14,
+     "wall_us": 134.27
+    },
+    {
+     "gpu_minus_draw_us": 105.62,
+     "gpu_us": 174.35,
+     "name": "list_subdata",
+     "submit_us": 7.41,
+     "wall_minus_draw_us": 118.68,
+     "wall_us": 190.81
+    },
+    {
+     "gpu_minus_draw_us": 77.46,
+     "gpu_us": 146.18,
+     "name": "list_new_store",
+     "submit_us": 7.84,
+     "wall_minus_draw_us": 83.73,
+     "wall_us": 155.86
+    }
+   ]
+  }
+ },
+ "rows": [
+  {
+   "extra_skip_pp": -2.3344818814605817,
+   "ratio_median": 1.080906078899531,
+   "ratio_upper": 1.089644826486505,
+   "unit": "armadillo",
+   "whole_ratio_median": 1.0420567228296866,
+   "whole_ratio_upper": 1.0680507702342776,
+   "worst_seed": "1337"
+  },
+  {
+   "extra_skip_pp": 0.3635470625902193,
+   "ratio_median": 1.043508844395145,
+   "ratio_upper": 1.0884676157887712,
+   "unit": "dragon_res1",
+   "whole_ratio_median": 0.9377895139471986,
+   "whole_ratio_upper": 0.9865375446285933,
+   "worst_seed": "1337"
+  }
+ ],
+ "shots": {
+  "armadillo_seed1337": {
+   "read_before_accepting": true,
+   "shots": [
+    {
+     "arm": "whole",
+     "covered_px": 182380,
+     "differing_px": 0,
+     "fallback": "0",
+     "file": "playground/_output/218_sine_field_timed/quick/10_shots/shots/armadillo_seed1337_whole_v0.png",
+     "view": "0"
+    },
+    {
+     "arm": "field",
+     "covered_px": 182380,
+     "differing_px": 44,
+     "fallback": "0",
+     "file": "playground/_output/218_sine_field_timed/quick/10_shots/shots/armadillo_seed1337_field_v0.png",
+     "view": "0"
+    },
+    {
+     "arm": "sine",
+     "covered_px": 182380,
+     "differing_px": 86,
+     "fallback": "0",
+     "file": "playground/_output/218_sine_field_timed/quick/10_shots/shots/armadillo_seed1337_sine_v0.png",
+     "view": "0"
+    },
+    {
+     "arm": "exact",
+     "covered_px": 182380,
+     "differing_px": 0,
+     "fallback": "0",
+     "file": "playground/_output/218_sine_field_timed/quick/10_shots/shots/armadillo_seed1337_exact_v0.png",
+     "view": "0"
+    },
+    {
+     "arm": "whole",
+     "covered_px": 9566,
+     "differing_px": 0,
+     "fallback": "0",
+     "file": "playground/_output/218_sine_field_timed/quick/10_shots/shots/armadillo_seed1337_whole_v1.png",
+     "view": "11"
+    },
+    {
+     "arm": "field",
+     "covered_px": 9566,
+     "differing_px": 19,
+     "fallback": "0",
+     "file": "playground/_output/218_sine_field_timed/quick/10_shots/shots/armadillo_seed1337_field_v1.png",
+     "view": "11"
+    },
+    {
+     "arm": "sine",
+     "covered_px": 9566,
+     "differing_px": 6,
+     "fallback": "0",
+     "file": "playground/_output/218_sine_field_timed/quick/10_shots/shots/armadillo_seed1337_sine_v1.png",
+     "view": "11"
+    },
+    {
+     "arm": "exact",
+     "covered_px": 9566,
+     "differing_px": 0,
+     "fallback": "0",
+     "file": "playground/_output/218_sine_field_timed/quick/10_shots/shots/armadillo_seed1337_exact_v1.png",
+     "view": "11"
+    },
+    {
+     "arm": "whole",
+     "covered_px": 9566,
+     "differing_px": 0,
+     "fallback": "0",
+     "file": "playground/_output/218_sine_field_timed/quick/10_shots/shots/armadillo_seed1337_whole_v2.png",
+     "view": "11"
+    },
+    {
+     "arm": "field",
+     "covered_px": 9566,
+     "differing_px": 19,
+     "fallback": "0",
+     "file": "playground/_output/218_sine_field_timed/quick/10_shots/shots/armadillo_seed1337_field_v2.png",
+     "view": "11"
+    },
+    {
+     "arm": "sine",
+     "covered_px": 9566,
+     "differing_px": 6,
+     "fallback": "0",
+     "file": "playground/_output/218_sine_field_timed/quick/10_shots/shots/armadillo_seed1337_sine_v2.png",
+     "view": "11"
+    },
+    {
+     "arm": "exact",
+     "covered_px": 9566,
+     "differing_px": 0,
+     "fallback": "0",
+     "file": "playground/_output/218_sine_field_timed/quick/10_shots/shots/armadillo_seed1337_exact_v2.png",
+     "view": "11"
+    }
+   ],
+   "views": [
+    0,
+    11
+   ]
+  },
+  "dragon_res1_seed1337": {
+   "read_before_accepting": true,
+   "shots": [
+    {
+     "arm": "whole",
+     "covered_px": 155227,
+     "differing_px": 0,
+     "fallback": "0",
+     "file": "playground/_output/218_sine_field_timed/quick/10_shots/shots/dragon_res1_seed1337_whole_v0.png",
+     "view": "0"
+    },
+    {
+     "arm": "field",
+     "covered_px": 155227,
+     "differing_px": 216,
+     "fallback": "0",
+     "file": "playground/_output/218_sine_field_timed/quick/10_shots/shots/dragon_res1_seed1337_field_v0.png",
+     "view": "0"
+    },
+    {
+     "arm": "sine",
+     "covered_px": 155227,
+     "differing_px": 178,
+     "fallback": "0",
+     "file": "playground/_output/218_sine_field_timed/quick/10_shots/shots/dragon_res1_seed1337_sine_v0.png",
+     "view": "0"
+    },
+    {
+     "arm": "exact",
+     "covered_px": 155227,
+     "differing_px": 0,
+     "fallback": "0",
+     "file": "playground/_output/218_sine_field_timed/quick/10_shots/shots/dragon_res1_seed1337_exact_v0.png",
+     "view": "0"
+    },
+    {
+     "arm": "whole",
+     "covered_px": 9953,
+     "differing_px": 0,
+     "fallback": "0",
+     "file": "playground/_output/218_sine_field_timed/quick/10_shots/shots/dragon_res1_seed1337_whole_v1.png",
+     "view": "11"
+    },
+    {
+     "arm": "field",
+     "covered_px": 9953,
+     "differing_px": 144,
+     "fallback": "0",
+     "file": "playground/_output/218_sine_field_timed/quick/10_shots/shots/dragon_res1_seed1337_field_v1.png",
+     "view": "11"
+    },
+    {
+     "arm": "sine",
+     "covered_px": 9953,
+     "differing_px": 16,
+     "fallback": "0",
+     "file": "playground/_output/218_sine_field_timed/quick/10_shots/shots/dragon_res1_seed1337_sine_v1.png",
+     "view": "11"
+    },
+    {
+     "arm": "exact",
+     "covered_px": 9953,
+     "differing_px": 0,
+     "fallback": "0",
+     "file": "playground/_output/218_sine_field_timed/quick/10_shots/shots/dragon_res1_seed1337_exact_v1.png",
+     "view": "11"
+    },
+    {
+     "arm": "whole",
+     "covered_px": 9953,
+     "differing_px": 0,
+     "fallback": "0",
+     "file": "playground/_output/218_sine_field_timed/quick/10_shots/shots/dragon_res1_seed1337_whole_v2.png",
+     "view": "11"
+    },
+    {
+     "arm": "field",
+     "covered_px": 9953,
+     "differing_px": 144,
+     "fallback": "0",
+     "file": "playground/_output/218_sine_field_timed/quick/10_shots/shots/dragon_res1_seed1337_field_v2.png",
+     "view": "11"
+    },
+    {
+     "arm": "sine",
+     "covered_px": 9953,
+     "differing_px": 16,
+     "fallback": "0",
+     "file": "playground/_output/218_sine_field_timed/quick/10_shots/shots/dragon_res1_seed1337_sine_v2.png",
+     "view": "11"
+    },
+    {
+     "arm": "exact",
+     "covered_px": 9953,
+     "differing_px": 0,
+     "fallback": "0",
+     "file": "playground/_output/218_sine_field_timed/quick/10_shots/shots/dragon_res1_seed1337_exact_v2.png",
+     "view": "11"
+    }
+   ],
+   "views": [
+    0,
+    11
+   ]
+  }
+ },
+ "side": {
+  "note": "PyTorch and numpy passes, reported only; the gated number is the tool's frame time",
+  "rows": {
+   "armadillo": [
+    {
+     "arm": "atlas",
+     "blocks": 4,
+     "cameras_per_call": 1,
+     "device": "cuda",
+     "passes_per_block": 20,
+     "rounds": 2,
+     "spread": 1.054212626126569,
+     "steady": true,
+     "units": 5406,
+     "us_per_camera": 218.40000000139526,
+     "us_per_pass": 218.40000000139526,
+     "what_is_timed": "one pass + synchronise, inputs uploaded once before the timing"
+    },
+    {
+     "arm": "sine",
+     "blocks": 4,
+     "cameras_per_call": 1,
+     "device": "cuda",
+     "passes_per_block": 20,
+     "rounds": 2,
+     "spread": 1.0158390949063394,
+     "steady": true,
+     "units": 5406,
+     "us_per_camera": 400.1749999993365,
+     "us_per_pass": 400.1749999993365,
+     "what_is_timed": "one pass + synchronise, inputs uploaded once before the timing"
+    },
+    {
+     "arm": "sine_over_atlas",
+     "cameras_per_call": 1,
+     "device": "cuda",
+     "gpu_against_numpy_max_abs": 2.86102294921875e-06,
+     "sine_over_atlas": 1.8323031135383696,
+     "steady": true
+    },
+    {
+     "arm": "atlas",
+     "blocks": 4,
+     "cameras_per_call": 16,
+     "device": "cuda",
+     "passes_per_block": 20,
+     "rounds": 2,
+     "spread": 1.0221172962516516,
+     "steady": true,
+     "units": 5406,
+     "us_per_camera": 12.685937500256372,
+     "us_per_pass": 202.97500000410196,
+     "what_is_timed": "one pass + synchronise, inputs uploaded once before the timing"
+    },
+    {
+     "arm": "sine",
+     "blocks": 4,
+     "cameras_per_call": 16,
+     "device": "cuda",
+     "passes_per_block": 20,
+     "rounds": 2,
+     "spread": 1.0005868014777797,
+     "steady": true,
+     "units": 5406,
+     "us_per_camera": 69.24375000005867,
+     "us_per_pass": 1107.9000000009387,
+     "what_is_timed": "one pass + synchronise, inputs uploaded once before the timing"
+    },
+    {
+     "arm": "sine_over_atlas",
+     "cameras_per_call": 16,
+     "device": "cuda",
+     "gpu_against_numpy_max_abs": 3.814697265625e-06,
+     "sine_over_atlas": 5.458307673253104,
+     "steady": true
+    },
+    {
+     "arm": "atlas",
+     "blocks": 2,
+     "cameras_per_call": 1,
+     "device": "cpu",
+     "passes_per_block": 2,
+     "rounds": 1,
+     "spread": 1.1232571109804368,
+     "steady": false,
+     "units": 5406,
+     "us_per_camera": 380.70000000089976,
+     "us_per_pass": 380.70000000089976,
+     "what_is_timed": "one numpy call (float32), inputs built once before the timing"
+    },
+    {
+     "arm": "sine",
+     "blocks": 2,
+     "cameras_per_call": 1,
+     "device": "cpu",
+     "passes_per_block": 2,
+     "rounds": 1,
+     "spread": 1.1258557695758649,
+     "steady": false,
+     "units": 5406,
+     "us_per_camera": 1498.2500000009225,
+     "us_per_pass": 1498.2500000009225,
+     "what_is_timed": "one numpy call (float32), inputs built once before the timing"
+    },
+    {
+     "arm": "sine_over_atlas",
+     "cameras_per_call": 1,
+     "device": "cpu",
+     "gpu_against_numpy_max_abs": null,
+     "sine_over_atlas": 3.935513527705231,
+     "steady": false
+    },
+    {
+     "arm": "atlas",
+     "blocks": 2,
+     "cameras_per_call": 16,
+     "device": "cpu",
+     "passes_per_block": 2,
+     "rounds": 1,
+     "spread": 1.1105129688178652,
+     "steady": false,
+     "units": 5406,
+     "us_per_camera": 74.12187499988843,
+     "us_per_pass": 1185.949999998215,
+     "what_is_timed": "one numpy call (float32), inputs built once before the timing"
+    },
+    {
+     "arm": "sine",
+     "blocks": 2,
+     "cameras_per_call": 16,
+     "device": "cpu",
+     "passes_per_block": 2,
+     "rounds": 1,
+     "spread": 1.0005767422333638,
+     "steady": true,
+     "units": 5406,
+     "us_per_camera": 2948.440624999882,
+     "us_per_pass": 47175.04999999811,
+     "what_is_timed": "one numpy call (float32), inputs built once before the timing"
+    },
+    {
+     "arm": "sine_over_atlas",
+     "cameras_per_call": 16,
+     "device": "cpu",
+     "gpu_against_numpy_max_abs": null,
+     "sine_over_atlas": 39.77827901688024,
+     "steady": false
+    }
+   ],
+   "dragon_res1": [
+    {
+     "arm": "atlas",
+     "blocks": 4,
+     "cameras_per_call": 1,
+     "device": "cuda",
+     "passes_per_block": 20,
+     "rounds": 2,
+     "spread": 1.041555851064996,
+     "steady": true,
+     "units": 13616,
+     "us_per_camera": 305.45000000081757,
+     "us_per_pass": 305.45000000081757,
+     "what_is_timed": "one pass + synchronise, inputs uploaded once before the timing"
+    },
+    {
+     "arm": "sine",
+     "blocks": 4,
+     "cameras_per_call": 1,
+     "device": "cuda",
+     "passes_per_block": 20,
+     "rounds": 2,
+     "spread": 1.027082988243822,
+     "steady": true,
+     "units": 13616,
+     "us_per_camera": 610.1750000002681,
+     "us_per_pass": 610.1750000002681,
+     "what_is_timed": "one pass + synchronise, inputs uploaded once before the timing"
+    },
+    {
+     "arm": "sine_over_atlas",
+     "cameras_per_call": 1,
+     "device": "cuda",
+     "gpu_against_numpy_max_abs": 2.9802322387695312e-06,
+     "sine_over_atlas": 1.997626452770126,
+     "steady": true
+    },
+    {
+     "arm": "atlas",
+     "blocks": 4,
+     "cameras_per_call": 16,
+     "device": "cuda",
+     "passes_per_block": 20,
+     "rounds": 2,
+     "spread": 1.0427895494781771,
+     "steady": true,
+     "units": 13616,
+     "us_per_camera": 15.373437500021403,
+     "us_per_pass": 245.97500000034245,
+     "what_is_timed": "one pass + synchronise, inputs uploaded once before the timing"
+    },
+    {
+     "arm": "sine",
+     "blocks": 4,
+     "cameras_per_call": 16,
+     "device": "cuda",
+     "passes_per_block": 20,
+     "rounds": 2,
+     "spread": 1.0009372967583507,
+     "steady": true,
+     "units": 13616,
+     "us_per_camera": 163.46718750004374,
+     "us_per_pass": 2615.4750000006998,
+     "what_is_timed": "one pass + synchronise, inputs uploaded once before the timing"
+    },
+    {
+     "arm": "sine_over_atlas",
+     "cameras_per_call": 16,
+     "device": "cuda",
+     "gpu_against_numpy_max_abs": 3.5762786865234375e-06,
+     "sine_over_atlas": 10.63309279397117,
+     "steady": true
+    },
+    {
+     "arm": "atlas",
+     "blocks": 2,
+     "cameras_per_call": 1,
+     "device": "cpu",
+     "passes_per_block": 2,
+     "rounds": 1,
+     "spread": 1.2440745862934204,
+     "steady": false,
+     "units": 13616,
+     "us_per_camera": 1176.399999998523,
+     "us_per_pass": 1176.399999998523,
+     "what_is_timed": "one numpy call (float32), inputs built once before the timing"
+    },
+    {
+     "arm": "sine",
+     "blocks": 2,
+     "cameras_per_call": 1,
+     "device": "cpu",
+     "passes_per_block": 2,
+     "rounds": 1,
+     "spread": 1.1929836807065477,
+     "steady": false,
+     "units": 13616,
+     "us_per_camera": 3927.2499999984943,
+     "us_per_pass": 3927.2499999984943,
+     "what_is_timed": "one numpy call (float32), inputs built once before the timing"
+    },
+    {
+     "arm": "sine_over_atlas",
+     "cameras_per_call": 1,
+     "device": "cpu",
+     "gpu_against_numpy_max_abs": null,
+     "sine_over_atlas": 3.338362801771017,
+     "steady": false
+    },
+    {
+     "arm": "atlas",
+     "blocks": 2,
+     "cameras_per_call": 16,
+     "device": "cpu",
+     "passes_per_block": 2,
+     "rounds": 1,
+     "spread": 1.176514873655838,
+     "steady": false,
+     "units": 13616,
+     "us_per_camera": 176.17187499996413,
+     "us_per_pass": 2818.749999999426,
+     "what_is_timed": "one numpy call (float32), inputs built once before the timing"
+    },
+    {
+     "arm": "sine",
+     "blocks": 2,
+     "cameras_per_call": 16,
+     "device": "cpu",
+     "passes_per_block": 2,
+     "rounds": 1,
+     "spread": 1.0057444190632177,
+     "steady": true,
+     "units": 13616,
+     "us_per_camera": 7404.459374999894,
+     "us_per_pass": 118471.3499999983,
+     "what_is_timed": "one numpy call (float32), inputs built once before the timing"
+    },
+    {
+     "arm": "sine_over_atlas",
+     "cameras_per_call": 16,
+     "device": "cpu",
+     "gpu_against_numpy_max_abs": null,
+     "sine_over_atlas": 42.02974722838933,
+     "steady": false
+    }
+   ]
+  },
+  "seconds": {
+   "cpu": 0.9922679999999957,
+   "cuda": 2.983532700000005
+  },
+  "settings": {
+   "_note": "PyTorch side table, reported only (plan section 5): per camera count, 9 mirrored groups of blocks (atlas, sine, sine, atlas), 200 passes per block, a synchronise after each pass; the median of the block medians and the spread. The CPU rows use numpy with fewer passes (a pass on a large statue is slow) and are reported only.",
+   "cameras": [
+    1,
+    16
+   ],
+   "cpu_passes_per_block": 2,
+   "cpu_rounds": 1,
+   "cpu_warmup_seconds": 0.0,
+   "passes_per_block": 20,
+   "rounds": 2,
+   "unsteady_above": 1.1,
+   "warmup_seconds": 0.5
+  }
+ },
+ "stage_seconds": {
+  "export": 4.1907356,
+  "fresh": 0.4008775,
+  "labels": 15.170287499999999,
+  "match": 0.30010899999999907,
+  "profile": 7.102914600000005,
+  "reproduce": 3.025512499999998,
+  "shots": 4.049395499999996,
+  "side": 3.9992671999999985,
+  "source": 0.2081463,
+  "timing": 13.1575889,
+  "views": 5.1112725
+ },
+ "timing": {
+  "armadillo_seed1337": {
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "field_b",
+    "sine",
+    "exact",
+    "stored_mask_wide",
+    "field_nocache",
+    "sine_nocache"
+   ],
+   "order_seed": 202621840,
+   "parts": {
+    "exact": {
+     "bound_by": "gpu",
+     "decide_ns": 51.806650000000005,
+     "frame_ns": 31387.80665,
+     "gpu_ns": 31336.0,
+     "share_bound": 0.9983494657470754,
+     "share_decide": 0.0016505342529246148,
+     "submit_ns": 92.1875
+    },
+    "field": {
+     "bound_by": "gpu",
+     "decide_ns": 337.8415,
+     "frame_ns": 44265.8415,
+     "gpu_ns": 43928.0,
+     "share_bound": 0.9923678961349915,
+     "share_decide": 0.007632103865008417,
+     "submit_ns": 153.125
+    },
+    "field_b": {
+     "bound_by": "gpu",
+     "decide_ns": 333.691,
+     "frame_ns": 44757.691,
+     "gpu_ns": 44424.0,
+     "share_bound": 0.9925444992236083,
+     "share_decide": 0.007455500776391704,
+     "submit_ns": 155.469
+    },
+    "field_nocache": {
+     "bound_by": "gpu",
+     "decide_ns": 2707.13,
+     "frame_ns": 97075.13,
+     "gpu_ns": 94368.0,
+     "share_bound": 0.9721130427535868,
+     "share_decide": 0.027886957246413165,
+     "submit_ns": 333.594
+    },
+    "sine": {
+     "bound_by": "gpu",
+     "decide_ns": 57.959,
+     "frame_ns": 47745.959,
+     "gpu_ns": 47688.0,
+     "share_bound": 0.9987860962223002,
+     "share_decide": 0.0012139037776998048,
+     "submit_ns": 97.65625
+    },
+    "sine_nocache": {
+     "bound_by": "gpu",
+     "decide_ns": 121.875,
+     "frame_ns": 138433.875,
+     "gpu_ns": 138312.0,
+     "share_bound": 0.9991196157732347,
+     "share_decide": 0.0008803842267653059,
+     "submit_ns": 187.5
+    },
+    "stored_mask_wide": {
+     "bound_by": "gpu",
+     "decide_ns": 243.994,
+     "frame_ns": 33171.994,
+     "gpu_ns": 32928.0,
+     "share_bound": 0.9926445784356527,
+     "share_decide": 0.007355421564347323,
+     "submit_ns": 96.09375
+    },
+    "whole": {
+     "bound_by": "gpu",
+     "decide_ns": 3.51562,
+     "frame_ns": 44883.51562,
+     "gpu_ns": 44880.0,
+     "share_bound": 0.9999216723567342,
+     "share_decide": 7.832764326583739e-05,
+     "submit_ns": 57.03125
+    },
+    "whole_b": {
+     "bound_by": "gpu",
+     "decide_ns": 3.417965,
+     "frame_ns": 44867.417965,
+     "gpu_ns": 44864.0,
+     "share_bound": 0.9999238207778601,
+     "share_decide": 7.617922213991171e-05,
+     "submit_ns": 52.34375
+    }
+   },
+   "power": "ac",
+   "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "repeats": 3,
+   "rounds_ms": 2451.7,
+   "samples": "playground/_output/218_sine_field_timed/quick/08_timing/timing/armadillo_seed1337_samples.csv",
+   "score_pass": "vertex",
+   "stats": {
+    "exact": {
+     "covered_px": 3475705.0,
+     "fallback_frames": 0.0,
+     "frames": 768.0,
+     "rescoring_rate": 0.10546875,
+     "rescorings": 81.0,
+     "sampled_frames": 48.0,
+     "skipped_median": 0.5691903891959392,
+     "skipped_share": 0.5600289834963654,
+     "triangles_drawn": 7305856.0,
+     "wrong_px": 11571.0,
+     "wrong_px_share": 0.0033291087707385983
+    },
+    "field": {
+     "covered_px": 3475705.0,
+     "fallback_frames": 0.0,
+     "frames": 768.0,
+     "rescoring_rate": 0.10546875,
+     "rescorings": 81.0,
+     "sampled_frames": 48.0,
+     "skipped_median": 0.32001711259625837,
+     "skipped_share": 0.30459891388972393,
+     "triangles_drawn": 11547352.0,
+     "wrong_px": 1628.0,
+     "wrong_px_share": 0.00046839418189978724
+    },
+    "field_b": {
+     "covered_px": 3475705.0,
+     "fallback_frames": 0.0,
+     "frames": 768.0,
+     "rescoring_rate": 0.10546875,
+     "rescorings": 81.0,
+     "sampled_frames": 48.0,
+     "skipped_median": 0.32001711259625837,
+     "skipped_share": 0.30459891388972393,
+     "triangles_drawn": 11547352.0,
+     "wrong_px": 1628.0,
+     "wrong_px_share": 0.00046839418189978724
+    },
+    "field_nocache": {
+     "covered_px": 3475705.0,
+     "fallback_frames": 0.0,
+     "frames": 768.0,
+     "rescoring_rate": 1.0,
+     "rescorings": 768.0,
+     "sampled_frames": 48.0,
+     "skipped_median": 0.32128899475059547,
+     "skipped_share": 0.3059902758828018,
+     "triangles_drawn": 11524248.0,
+     "wrong_px": 1553.0,
+     "wrong_px_share": 0.00044681582585403537
+    },
+    "sine": {
+     "covered_px": 3475705.0,
+     "fallback_frames": 0.0,
+     "frames": 768.0,
+     "rescoring_rate": 0.10546875,
+     "rescorings": 81.0,
+     "sampled_frames": 48.0,
+     "skipped_median": 0.3150220844992253,
+     "skipped_share": 0.2995301744405645,
+     "triangles_drawn": 11631520.0,
+     "wrong_px": 1580.0,
+     "wrong_px_share": 0.000454584034030506
+    },
+    "sine_nocache": {
+     "covered_px": 3475705.0,
+     "fallback_frames": 0.0,
+     "frames": 768.0,
+     "rescoring_rate": 1.0,
+     "rescorings": 768.0,
+     "sampled_frames": 48.0,
+     "skipped_median": 0.31490645884883106,
+     "skipped_share": 0.2995610079473364,
+     "triangles_drawn": 11631008.0,
+     "wrong_px": 1593.0,
+     "wrong_px_share": 0.0004583242824117697
+    },
+    "stored_mask_wide": {
+     "covered_px": 3475705.0,
+     "fallback_frames": 0.0,
+     "frames": 768.0,
+     "rescoring_rate": 0.10546875,
+     "rescorings": 81.0,
+     "sampled_frames": 48.0,
+     "skipped_median": 0.5411742941054044,
+     "skipped_share": 0.5305906929059809,
+     "triangles_drawn": 7794688.0,
+     "wrong_px": 9397.0,
+     "wrong_px_share": 0.0027036241568257377
+    },
+    "whole": {
+     "covered_px": 3475705.0,
+     "fallback_frames": 0.0,
+     "frames": 768.0,
+     "rescoring_rate": 0.0,
+     "rescorings": 0.0,
+     "sampled_frames": 48.0,
+     "skipped_median": 0.0,
+     "skipped_share": 0.0,
+     "triangles_drawn": 16605312.0,
+     "wrong_px": 0.0,
+     "wrong_px_share": 0.0
+    },
+    "whole_b": {
+     "covered_px": 3475705.0,
+     "fallback_frames": 0.0,
+     "frames": 768.0,
+     "rescoring_rate": 0.0,
+     "rescorings": 0.0,
+     "sampled_frames": 48.0,
+     "skipped_median": 0.0,
+     "skipped_share": 0.0,
+     "triangles_drawn": 16605312.0,
+     "wrong_px": 0.0,
+     "wrong_px_share": 0.0
+    }
+   },
+   "stats_file": "playground/_output/218_sine_field_timed/quick/08_timing/timing/armadillo_seed1337_stats.csv",
+   "triangles": 345944,
+   "units": 5406,
+   "views": 12,
+   "warmup": 2
+  },
+  "dragon_res1_seed1337": {
+   "arms": [
+    "whole",
+    "whole_b",
+    "field",
+    "field_b",
+    "sine",
+    "exact",
+    "stored_mask_wide",
+    "field_nocache",
+    "sine_nocache"
+   ],
+   "order_seed": 202621840,
+   "parts": {
+    "exact": {
+     "bound_by": "gpu",
+     "decide_ns": 49.755849999999995,
+     "frame_ns": 57249.75585,
+     "gpu_ns": 57200.0,
+     "share_bound": 0.9991308984770106,
+     "share_decide": 0.0008691015229892896,
+     "submit_ns": 100.00025
+    },
+    "field": {
+     "bound_by": "gpu",
+     "decide_ns": 342.91999999999996,
+     "frame_ns": 89950.92,
+     "gpu_ns": 89608.0,
+     "share_bound": 0.9961876988028583,
+     "share_decide": 0.0038123011971417297,
+     "submit_ns": 157.0315
+    },
+    "field_b": {
+     "bound_by": "gpu",
+     "decide_ns": 339.79499999999996,
+     "frame_ns": 90275.795,
+     "gpu_ns": 89936.0,
+     "share_bound": 0.9962360342548078,
+     "share_decide": 0.003763965745192274,
+     "submit_ns": 178.125
+    },
+    "field_nocache": {
+     "bound_by": "gpu",
+     "decide_ns": 2581.98,
+     "frame_ns": 190821.98,
+     "gpu_ns": 188240.0,
+     "share_bound": 0.9864691688033003,
+     "share_decide": 0.013530831196699667,
+     "submit_ns": 348.4375
+    },
+    "sine": {
+     "bound_by": "gpu",
+     "decide_ns": 55.66405,
+     "frame_ns": 93639.66405,
+     "gpu_ns": 93584.0,
+     "share_bound": 0.9994055505157485,
+     "share_decide": 0.0005944494842514335,
+     "submit_ns": 112.5
+    },
+    "sine_nocache": {
+     "bound_by": "gpu",
+     "decide_ns": 122.2655,
+     "frame_ns": 239570.2655,
+     "gpu_ns": 239448.0,
+     "share_bound": 0.9994896465980666,
+     "share_decide": 0.0005103534019333464,
+     "submit_ns": 205.469
+    },
+    "stored_mask_wide": {
+     "bound_by": "gpu",
+     "decide_ns": 233.15449999999998,
+     "frame_ns": 61945.1545,
+     "gpu_ns": 61712.0,
+     "share_bound": 0.9962361139966162,
+     "share_decide": 0.003763886003383848,
+     "submit_ns": 99.21875
+    },
+    "whole": {
+     "bound_by": "gpu",
+     "decide_ns": 3.1738299999999997,
+     "frame_ns": 102251.17383,
+     "gpu_ns": 102248.0,
+     "share_bound": 0.9999689604541335,
+     "share_decide": 3.103954586650245e-05,
+     "submit_ns": 61.71875
+    },
+    "whole_b": {
+     "bound_by": "gpu",
+     "decide_ns": 3.271485,
+     "frame_ns": 102227.271485,
+     "gpu_ns": 102224.0,
+     "share_bound": 0.9999679979231326,
+     "share_decide": 3.200207686732626e-05,
+     "submit_ns": 55.46875
+    }
+   },
+   "power": "ac",
+   "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "repeats": 3,
+   "rounds_ms": 4447.0,
+   "samples": "playground/_output/218_sine_field_timed/quick/08_timing/timing/dragon_res1_seed1337_samples.csv",
+   "score_pass": "vertex",
+   "stats": {
+    "exact": {
+     "covered_px": 4153058.0,
+     "fallback_frames": 0.0,
+     "frames": 768.0,
+     "rescoring_rate": 0.10416666666666667,
+     "rescorings": 80.0,
+     "sampled_frames": 48.0,
+     "skipped_median": 0.6725138682646825,
+     "skipped_share": 0.663351365328841,
+     "triangles_drawn": 14081296.0,
+     "wrong_px": 29397.0,
+     "wrong_px_share": 0.007078398616152243
+    },
+    "field": {
+     "covered_px": 4153058.0,
+     "fallback_frames": 0.0,
+     "frames": 768.0,
+     "rescoring_rate": 0.10416666666666667,
+     "rescorings": 80.0,
+     "sampled_frames": 48.0,
+     "skipped_median": 0.2936376968926366,
+     "skipped_share": 0.3198751301524495,
+     "triangles_drawn": 28448176.0,
+     "wrong_px": 3672.0,
+     "wrong_px_share": 0.0008841677626462236
+    },
+    "field_b": {
+     "covered_px": 4153058.0,
+     "fallback_frames": 0.0,
+     "frames": 768.0,
+     "rescoring_rate": 0.10416666666666667,
+     "rescorings": 80.0,
+     "sampled_frames": 48.0,
+     "skipped_median": 0.2936376968926366,
+     "skipped_share": 0.3198751301524495,
+     "triangles_drawn": 28448176.0,
+     "wrong_px": 3672.0,
+     "wrong_px_share": 0.0008841677626462236
+    },
+    "field_nocache": {
+     "covered_px": 4153058.0,
+     "fallback_frames": 0.0,
+     "frames": 768.0,
+     "rescoring_rate": 1.0,
+     "rescorings": 768.0,
+     "sampled_frames": 48.0,
+     "skipped_median": 0.29314195089819534,
+     "skipped_share": 0.32009699178576434,
+     "triangles_drawn": 28438896.0,
+     "wrong_px": 3647.0,
+     "wrong_px_share": 0.0008781481019528261
+    },
+    "sine": {
+     "covered_px": 4153058.0,
+     "fallback_frames": 0.0,
+     "frames": 768.0,
+     "rescoring_rate": 0.10416666666666667,
+     "rescorings": 80.0,
+     "sampled_frames": 48.0,
+     "skipped_median": 0.3183331918009121,
+     "skipped_share": 0.32943048118728113,
+     "triangles_drawn": 28048496.0,
+     "wrong_px": 3640.0,
+     "wrong_px_share": 0.0008764625969586748
+    },
+    "sine_nocache": {
+     "covered_px": 4153058.0,
+     "fallback_frames": 0.0,
+     "frames": 768.0,
+     "rescoring_rate": 1.0,
+     "rescorings": 768.0,
+     "sampled_frames": 48.0,
+     "skipped_median": 0.31825974794988376,
+     "skipped_share": 0.32971660619024556,
+     "triangles_drawn": 28036528.0,
+     "wrong_px": 3565.0,
+     "wrong_px_share": 0.0008584036148784823
+    },
+    "stored_mask_wide": {
+     "covered_px": 4153058.0,
+     "fallback_frames": 0.0,
+     "frames": 768.0,
+     "rescoring_rate": 0.10416666666666667,
+     "rescorings": 80.0,
+     "sampled_frames": 48.0,
+     "skipped_median": 0.6044279756809048,
+     "skipped_share": 0.6005501785986148,
+     "triangles_drawn": 16708136.0,
+     "wrong_px": 8125.0,
+     "wrong_px_share": 0.001956389725354185
+    },
+    "whole": {
+     "covered_px": 4153058.0,
+     "fallback_frames": 0.0,
+     "frames": 768.0,
+     "rescoring_rate": 0.0,
+     "rescorings": 0.0,
+     "sampled_frames": 48.0,
+     "skipped_median": 0.0,
+     "skipped_share": 0.0,
+     "triangles_drawn": 41827872.0,
+     "wrong_px": 0.0,
+     "wrong_px_share": 0.0
+    },
+    "whole_b": {
+     "covered_px": 4153058.0,
+     "fallback_frames": 0.0,
+     "frames": 768.0,
+     "rescoring_rate": 0.0,
+     "rescorings": 0.0,
+     "sampled_frames": 48.0,
+     "skipped_median": 0.0,
+     "skipped_share": 0.0,
+     "triangles_drawn": 41827872.0,
+     "wrong_px": 0.0,
+     "wrong_px_share": 0.0
+    }
+   },
+   "stats_file": "playground/_output/218_sine_field_timed/quick/08_timing/timing/dragon_res1_seed1337_stats.csv",
+   "triangles": 871414,
+   "units": 13616,
+   "views": 12,
+   "warmup": 2
+  }
+ }
+}

@@ -1,0 +1,69 @@
+{
+  "H": 8,
+  "K": 5,
+  "N": 64,
+  "cells": [
+    {
+      "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\full\\07_oracle_paths\\dragon_res1_two_sides_n64_a0.75\\free\\schedule_lambda0.nospsws",
+      "gain_greedy_vs_best_single": 0.30907679097692864,
+      "gain_lookup_vs_best_single": 0.3367376285516629,
+      "gain_vs_best_single": 0.3367382298342002,
+      "gain_vs_whole_path": 0.001971931033651231,
+      "lambda": 0.0,
+      "lambda_multiplier": 0.0,
+      "pass": false,
+      "regime": "R1HalfFrameTest",
+      "runs": 1,
+      "sum_best_single_J": 43240903.20000001,
+      "sum_greedy_J": 29876143.6,
+      "sum_lookup_J": 28680063.999999996,
+      "sum_oracle_J": 28680038.000000004,
+      "sum_whole_path_J": 28736704.799999997
+    },
+    {
+      "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\full\\07_oracle_paths\\dragon_res1_two_sides_n64_a0.75\\free\\schedule_lambda0.nospsws",
+      "gain_greedy_vs_best_single": 0.18490783465285499,
+      "gain_lookup_vs_best_single": 0.182347061110136,
+      "gain_vs_best_single": 0.19057978359329697,
+      "gain_vs_whole_path": -0.110698681027243,
+      "lambda": 0.0,
+      "lambda_multiplier": 0.0,
+      "pass": false,
+      "regime": "R2Test",
+      "runs": 32,
+      "sum_best_single_J": 1351638613.2000003,
+      "sum_greedy_J": 1101710044.0000005,
+      "sum_lookup_J": 1105171284.4000003,
+      "sum_oracle_J": 1094043618.8000002,
+      "sum_whole_path_J": 985004877.9999999
+    }
+  ],
+  "frame_ms": 16.666666666666668,
+  "gate": "path_segment_swap_scheduler Gate 1",
+  "mesh_sha256": "a3cd6780c8d6e7edaf38c30ffd098aa54354c054f33d966db13f9e2478b4bc07",
+  "passing_lambdas": [],
+  "pose_sha256": "a20e3c8960cbfcb05adc20546fd978f2f1b546a57e25a979bd2d8d24088604a0",
+  "rule": "PASS if for some regime and lambda the pooled oracle J is >= 1% below the best single tree AND >= 1% below the whole-path tree (D8)",
+  "skipped_runs": {
+    "R1HalfFrameTest": {
+      "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\full\\07_oracle_paths\\dragon_res1_two_sides_n64_a0.75\\free\\schedule_lambda0.nospsws": 0
+    },
+    "R1NominalTrain": {
+      "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\full\\07_oracle_paths\\dragon_res1_two_sides_n64_a0.75\\free\\schedule_lambda0.nospsws": 0
+    },
+    "R2Test": {
+      "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\full\\07_oracle_paths\\dragon_res1_two_sides_n64_a0.75\\free\\schedule_lambda0.nospsws": 0
+    },
+    "R2Train": {
+      "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\full\\07_oracle_paths\\dragon_res1_two_sides_n64_a0.75\\free\\schedule_lambda0.nospsws": 0
+    },
+    "R2Val": {
+      "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\full\\07_oracle_paths\\dragon_res1_two_sides_n64_a0.75\\free\\schedule_lambda0.nospsws": 0
+    }
+  },
+  "skipped_runs_source": {
+    "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\full\\07_oracle_paths\\dragon_res1_two_sides_n64_a0.75\\free\\schedule_lambda0.nospsws": "label_summary"
+  },
+  "threshold": 0.01,
+  "verdict": "NOTHING TO LEARN"
+}

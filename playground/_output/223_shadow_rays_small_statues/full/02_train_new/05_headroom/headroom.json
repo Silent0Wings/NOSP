@@ -1,0 +1,32 @@
+[
+ {
+  "mesh": "lucy_1m",
+  "views": 108,
+  "curved_S": 0.32929212245204553,
+  "planar_S": 0.024091293982006386,
+  "mask_S": 0.5871414629489733,
+  "mask_P": 0.02577908485800883,
+  "curved_S_at_mask_P": 0.4894583627381792,
+  "delta_points": 29.44221637838607,
+  "has_headroom": true,
+  "mask_matches_curved": true,
+  "set": "large",
+  "fit_seconds": 2.6564216999999957,
+  "device": "cuda"
+ },
+ {
+  "mesh": "thai_statue_1m",
+  "views": 108,
+  "curved_S": 0.3502488473174153,
+  "planar_S": 0.0474785208472611,
+  "mask_S": 0.6369527885192383,
+  "mask_P": 0.019665431572882038,
+  "curved_S_at_mask_P": 0.49302171546206724,
+  "delta_points": 28.48093571266824,
+  "has_headroom": true,
+  "mask_matches_curved": true,
+  "set": "large",
+  "fit_seconds": 0.6276044999999968,
+  "device": "cuda"
+ }
+]

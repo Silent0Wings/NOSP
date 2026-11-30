@@ -1,0 +1,71 @@
+{
+  "fingerprint": "83db4a5ce6629836",
+  "config_fingerprint": "46ed98e47108906e",
+  "stages": {
+    "source": {
+      "outputs": {
+        "source": "01_source/source.json",
+        "seconds_source": 0.1
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "a2bc57e8dfafce724d51b293bc698094fb15e9fe20ef9883444add2a7c322f94",
+      "resume_sha256": "330e647e2c3a0c091497b984627eb92c3a0fb15de39ea67d3a881d96af38e555",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-29T09:02:13+00:00",
+      "binaries": []
+    },
+    "rescore": {
+      "outputs": {
+        "rescore": "02_rescore/rescore.json",
+        "seconds_rescore": 0.1
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "wins_live_frustum_S160": 24.0,
+        "wins_tables_168_S160": 20.0,
+        "wins_live_frustum_S640": 21.0,
+        "wins_tables_168_S640": 20.0
+      },
+      "code_sha256": "a2bc57e8dfafce724d51b293bc698094fb15e9fe20ef9883444add2a7c322f94",
+      "resume_sha256": "330e647e2c3a0c091497b984627eb92c3a0fb15de39ea67d3a881d96af38e555",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-29T09:02:13+00:00",
+      "binaries": []
+    },
+    "consistency": {
+      "outputs": {
+        "consistency": "03_consistency/consistency.json",
+        "consistency_ok": true,
+        "consistency_largest_diff": 0.0,
+        "seconds_consistency": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "a2bc57e8dfafce724d51b293bc698094fb15e9fe20ef9883444add2a7c322f94",
+      "resume_sha256": "330e647e2c3a0c091497b984627eb92c3a0fb15de39ea67d3a881d96af38e555",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-29T09:02:13+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 2,
+          "total": 2,
+          "report": "04_summary/summary.md",
+          "detail": "every scene size must satisfy reproduces_record == 1: 2/2 pass; Untimed re-score of idea 209's recorded raw rows (defects 1 and 4 of its README); not a win, nothing is timed or re-run; PASS means only that the re-score reproduces idea 209's recorded medians."
+        },
+        "seconds_summary": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "a2bc57e8dfafce724d51b293bc698094fb15e9fe20ef9883444add2a7c322f94",
+      "resume_sha256": "330e647e2c3a0c091497b984627eb92c3a0fb15de39ea67d3a881d96af38e555",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-29T09:02:13+00:00",
+      "binaries": []
+    }
+  }
+}

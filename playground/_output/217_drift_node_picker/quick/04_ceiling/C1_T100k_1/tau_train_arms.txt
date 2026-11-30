@@ -1,0 +1,13 @@
+baseline=baseline
+growth=growth:2.5
+cal_growth_0=growth:1.05
+cal_growth_1=growth:1.1
+cal_growth_2=growth:1.2
+cal_growth_3=growth:1.35
+cal_growth_4=growth:1.5
+cal_growth_5=growth:1.75
+cal_growth_6=growth:2
+cal_growth_7=growth:2.5
+cal_growth_8=growth:3
+cal_growth_9=growth:4
+cal_growth_10=growth:6

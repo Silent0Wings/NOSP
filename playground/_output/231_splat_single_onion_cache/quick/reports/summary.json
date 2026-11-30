@@ -1,0 +1,34 @@
+{
+  "validity": {
+    "pins and decode hashes equal winner 220's and idea 219's, idea 230's files pinned": true,
+    "new views at least 2 degrees from every reference view and between sets": true,
+    "reorder check (cell order against file order) at 60 dB or more": true,
+    "base_twin and const_twin: picture equal and time within 1.5 %": true,
+    "oracle_both at rung 0 equal to base_t03 on calib views (policy230.bin)": true,
+    "layer 2 route equal to base_t03 on calib views": true,
+    "onion_cold picture equal to onion on every judged view": true,
+    "Turbo before and after each timed stage": true,
+    "const_best holds 30 dB on every judged view (validity note)": true,
+    "every stage ran (renders, parity, counts, C++ against the flat reference and numpy)": true
+  },
+  "broken": [],
+  "const_notes": [],
+  "gate_rows": [
+    {
+      "unit": "bonsai_trimmed",
+      "median_ratio": 0.9107877000635888,
+      "ci_hi": 0.9191246064723138,
+      "median_ratio_vs_const": 0.9811204468474941,
+      "ci_hi_vs_const": 0.9917070900758493,
+      "median_ratio_vs_const_at_most_limit": 1.0,
+      "ci_upper_vs_const_at_most_limit": 1.0,
+      "all_views_at_level": 1.0,
+      "max_ratio": 1.015,
+      "const_views_at_level": 6,
+      "const_views": 6,
+      "const_fair": 1.0,
+      "pass": 1.0
+    }
+  ],
+  "verdict": "FAIL"
+}

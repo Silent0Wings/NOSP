@@ -1,0 +1,546 @@
+{
+  "fingerprint": "180f578d04ccaf73",
+  "config_fingerprint": "f8855f0438989c74",
+  "stages": {
+    "source": {
+      "outputs": {
+        "tool": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\build-variants\\x230\\bin\\nosp_x230_splat_cells.exe",
+        "source_check": {
+          "pins_match": true,
+          "decode_equal_219_220": true
+        },
+        "headers": {
+          "bonsai_trimmed": {
+            "splats": 175745,
+            "sections": 14,
+            "level": 1,
+            "file_bytes": 4244696
+          }
+        },
+        "tabular_versions": {
+          "python": "3.9.13",
+          "numpy": "2.0.2",
+          "scikit-learn": "1.6.1",
+          "lightgbm": "4.6.0"
+        },
+        "power_source": {
+          "ok": true,
+          "override": false,
+          "message": "The power plan reads 'Turbo', timed runs may start.",
+          "plan": "Turbo"
+        },
+        "res_used": 256,
+        "cells_depth_used": 8,
+        "elapsed_source_s": 1.1
+      },
+      "seconds": 1.1,
+      "metrics": {},
+      "code_sha256": "ad83f22b4f84829a4e57e1121788d3c80124411386bfc3b39b214d6d9b311048",
+      "resume_sha256": "ad27d14a29129db0d5c0d27fb519c2bf575558dfb7c03d2c27c8bb73df5c6536",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T02:38:13+00:00",
+      "binaries": []
+    },
+    "views": {
+      "outputs": {
+        "views": {
+          "bonsai_trimmed": {
+            "train": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\02_views\\bonsai_trimmed\\train.csv",
+              "sha256": "5cfab4576704010e5d8b2b83fc493a5e2f1822529a4b17f56acbf7623a37802a",
+              "count": 24
+            },
+            "calib": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\02_views\\bonsai_trimmed\\calib.csv",
+              "sha256": "0f03f1df4f1be238ba16b4ad20b25a92ffc0350a329fb4c7ec107d9915611ff1",
+              "count": 6
+            },
+            "timed": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\02_views\\bonsai_trimmed\\timed.csv",
+              "sha256": "05fcbfe930ac35e876ad0900ecb52c417301041cfdcf6e8b573b0d9f573e3a4e",
+              "count": 3
+            },
+            "quality_only": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\02_views\\bonsai_trimmed\\quality_only.csv",
+              "sha256": "f3f610224da2641dc16271ee5c82077265d01da15f50187dacbd3be14a6af691",
+              "count": 3
+            },
+            "judged": {
+              "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\02_views\\bonsai_trimmed\\judged.csv",
+              "sha256": "c5e7ab83c8db5d758bf1f26d32263cc4f8e9bd1996dada0e6259c4322f0cc91e",
+              "count": 6
+            },
+            "reference_sha256": {
+              "04_views/tuning.csv": "9de589a84455c8d29e7cc68244831a70332203a622ee73623aeca552c6d9615e",
+              "04_views/timed.csv": "9f1199f7d816a768e1ca5d66a57c0009d6f9d2939307cbf4c23571297321c8a2",
+              "04_views/quality_only.csv": "6ee2240897ca35878ea9c695cfc08cc319632bf9ffc3940557bb2d0b3b6643e9",
+              "02_views/timed.csv": "9bd51bb31d59b6ed1915703ebcfc66ce075eee4d75363b0c05692d44e7975833",
+              "02_views/quality_only.csv": "cdfc81c343ca3df285fceb8d2873167faee0f155905b7100cf980efb23b1a16b"
+            },
+            "smallest_angle_deg": {
+              "judged_to_reference": 2.58372634386628,
+              "calib_to_train": 3.7924871239652624
+            },
+            "sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\02_views\\views_bonsai_trimmed.png"
+          }
+        },
+        "elapsed_views_s": 6.94
+      },
+      "seconds": 6.9,
+      "metrics": {},
+      "code_sha256": "ad83f22b4f84829a4e57e1121788d3c80124411386bfc3b39b214d6d9b311048",
+      "resume_sha256": "ad27d14a29129db0d5c0d27fb519c2bf575558dfb7c03d2c27c8bb73df5c6536",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T02:38:20+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x230/bin/nosp_x230_splat_cells.exe",
+          "sha256": "d3b582506ac7c836115caffa3627430a48420c064027dab8ee06c53524a99115",
+          "stage": "views"
+        }
+      ]
+    },
+    "truth_bonsai": {
+      "outputs": {
+        "truth_slot_0": {
+          "scene": "bonsai_trimmed",
+          "cells_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\03_truth_bonsai\\bonsai_trimmed\\cells.json",
+          "cells": 256,
+          "reorder": {
+            "views": "2",
+            "psnr_min": "108.974348",
+            "max_abs_diff": "0.000768959522"
+          },
+          "truth": {
+            "train": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\03_truth_bonsai\\bonsai_trimmed\\truth_train",
+            "calib": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\03_truth_bonsai\\bonsai_trimmed\\truth_calib"
+          },
+          "frustum_kept_share_median": 1.0,
+          "train_rung_histogram": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            24
+          ]
+        },
+        "elapsed_truth_bonsai_s": 6.6
+      },
+      "seconds": 6.6,
+      "metrics": {},
+      "code_sha256": "ad83f22b4f84829a4e57e1121788d3c80124411386bfc3b39b214d6d9b311048",
+      "resume_sha256": "ad27d14a29129db0d5c0d27fb519c2bf575558dfb7c03d2c27c8bb73df5c6536",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T02:38:27+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x230/bin/nosp_x230_splat_cells.exe",
+          "sha256": "d3b582506ac7c836115caffa3627430a48420c064027dab8ee06c53524a99115",
+          "stage": "truth_bonsai"
+        }
+      ]
+    },
+    "truth_truck": {
+      "outputs": {
+        "truth_slot_1": null,
+        "elapsed_truth_truck_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "ad83f22b4f84829a4e57e1121788d3c80124411386bfc3b39b214d6d9b311048",
+      "resume_sha256": "ad27d14a29129db0d5c0d27fb519c2bf575558dfb7c03d2c27c8bb73df5c6536",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T02:38:27+00:00",
+      "binaries": []
+    },
+    "truth_garden": {
+      "outputs": {
+        "truth_slot_2": null,
+        "elapsed_truth_garden_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "ad83f22b4f84829a4e57e1121788d3c80124411386bfc3b39b214d6d9b311048",
+      "resume_sha256": "ad27d14a29129db0d5c0d27fb519c2bf575558dfb7c03d2c27c8bb73df5c6536",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T02:38:27+00:00",
+      "binaries": []
+    },
+    "truth_stump": {
+      "outputs": {
+        "truth_slot_3": null,
+        "elapsed_truth_stump_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "ad83f22b4f84829a4e57e1121788d3c80124411386bfc3b39b214d6d9b311048",
+      "resume_sha256": "ad27d14a29129db0d5c0d27fb519c2bf575558dfb7c03d2c27c8bb73df5c6536",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T02:38:27+00:00",
+      "binaries": []
+    },
+    "policy_bonsai": {
+      "outputs": {
+        "policy_slot_0": {
+          "scene": "bonsai_trimmed",
+          "policy": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\07_policy_bonsai\\bonsai_trimmed\\policy.bin",
+          "policy_sha256": "d1858ddf2fdfc6405c3e0511487aa40210daf9f31321a601041211bc7a1ba767",
+          "oracle_calib": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\07_policy_bonsai\\bonsai_trimmed\\oracle_rung0_calib.bin",
+          "calibration": {
+            "const_rung": 7,
+            "const_level": 0.2,
+            "zone_ring": 1,
+            "cache_extra_rungs": 0,
+            "cache_clean": true,
+            "cache_entries": 3,
+            "level_family": "forest",
+            "level_margin": 0.02
+          },
+          "const_rung": 7,
+          "const_level": 0.2,
+          "calibration_clean": true,
+          "calib_psnr": {
+            "full": {
+              "median": 200.0,
+              "worst": 200.0,
+              "at_calib_db": 6,
+              "views": 6
+            },
+            "base_t03": {
+              "median": 53.57065155,
+              "worst": 52.4803689,
+              "at_calib_db": 6,
+              "views": 6
+            },
+            "base_twin": {
+              "median": 53.57065155,
+              "worst": 52.4803689,
+              "at_calib_db": 6,
+              "views": 6
+            },
+            "const_best": {
+              "median": 36.358316200000004,
+              "worst": 34.8811008,
+              "at_calib_db": 6,
+              "views": 6
+            },
+            "const_twin": {
+              "median": 36.358316200000004,
+              "worst": 34.8811008,
+              "at_calib_db": 6,
+              "views": 6
+            },
+            "frustum_t03": {
+              "median": 53.57065155,
+              "worst": 52.4803689,
+              "at_calib_db": 6,
+              "views": 6
+            },
+            "level": {
+              "median": 39.0073714,
+              "worst": 37.6195223,
+              "at_calib_db": 6,
+              "views": 6
+            },
+            "frustum_level": {
+              "median": 39.0073714,
+              "worst": 37.6195223,
+              "at_calib_db": 6,
+              "views": 6
+            },
+            "frustum_level_model": {
+              "median": 39.0073714,
+              "worst": 37.6195223,
+              "at_calib_db": 6,
+              "views": 6
+            },
+            "oracle_frustum_level": {
+              "median": 53.57065155,
+              "worst": 52.4803689,
+              "at_calib_db": 6,
+              "views": 6
+            }
+          },
+          "all_ones_verified": true,
+          "frustum_level_equal_level_calib": true,
+          "parity": {
+            "keys_equal": true,
+            "level_max_abs_diff": 1.1881735229035684e-07,
+            "rung_rule_equal": true,
+            "rf_all_ones": true
+          },
+          "fit": {
+            "views_train": 24,
+            "views_calib": 6,
+            "models": {
+              "level_rf": {
+                "rows": 24,
+                "seconds": 0.17,
+                "parity_max": 1.0372795600233076e-07,
+                "trees": 20,
+                "nodes": 20,
+                "mode": 0
+              },
+              "level_gbt": {
+                "rows": 24,
+                "seconds": 0.01,
+                "parity_max": 0.0,
+                "trees": 1,
+                "nodes": 1,
+                "mode": 1
+              }
+            },
+            "worst_parity": 1.0372795600233076e-07,
+            "versions": {
+              "python": "3.9.13",
+              "numpy": "2.0.2",
+              "scikit-learn": "1.6.1",
+              "lightgbm": "4.6.0"
+            }
+          },
+          "infer_ns_median": {
+            "key_lookup": 0.0,
+            "frustum_cells": 3500.0,
+            "mask_rf": 0.0,
+            "level": 0.0
+          },
+          "calib_hit_rate": 0.0,
+          "models": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\07_policy_bonsai\\bonsai_trimmed\\models",
+          "cells": 256
+        },
+        "elapsed_policy_bonsai_s": 10.99
+      },
+      "seconds": 11.0,
+      "metrics": {},
+      "code_sha256": "ad83f22b4f84829a4e57e1121788d3c80124411386bfc3b39b214d6d9b311048",
+      "resume_sha256": "ad27d14a29129db0d5c0d27fb519c2bf575558dfb7c03d2c27c8bb73df5c6536",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T02:38:38+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x230/bin/nosp_x230_splat_cells.exe",
+          "sha256": "d3b582506ac7c836115caffa3627430a48420c064027dab8ee06c53524a99115",
+          "stage": "policy_bonsai"
+        }
+      ]
+    },
+    "policy_truck": {
+      "outputs": {
+        "policy_slot_1": null,
+        "elapsed_policy_truck_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "ad83f22b4f84829a4e57e1121788d3c80124411386bfc3b39b214d6d9b311048",
+      "resume_sha256": "ad27d14a29129db0d5c0d27fb519c2bf575558dfb7c03d2c27c8bb73df5c6536",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T02:38:38+00:00",
+      "binaries": []
+    },
+    "policy_garden": {
+      "outputs": {
+        "policy_slot_2": null,
+        "elapsed_policy_garden_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "ad83f22b4f84829a4e57e1121788d3c80124411386bfc3b39b214d6d9b311048",
+      "resume_sha256": "ad27d14a29129db0d5c0d27fb519c2bf575558dfb7c03d2c27c8bb73df5c6536",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T02:38:38+00:00",
+      "binaries": []
+    },
+    "policy_stump": {
+      "outputs": {
+        "policy_slot_3": null,
+        "elapsed_policy_stump_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "ad83f22b4f84829a4e57e1121788d3c80124411386bfc3b39b214d6d9b311048",
+      "resume_sha256": "ad27d14a29129db0d5c0d27fb519c2bf575558dfb7c03d2c27c8bb73df5c6536",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T02:38:38+00:00",
+      "binaries": []
+    },
+    "quality_bonsai": {
+      "outputs": {
+        "quality_slot_0": {
+          "scene": "bonsai_trimmed",
+          "quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\11_quality_bonsai\\bonsai_trimmed\\quality.csv",
+          "rows": 60,
+          "screenshots": [
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\11_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_level_worst_psnr_view9000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\11_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_level_worst_lost_region_view9000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\11_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_level_median_view11001_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\11_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_level_typical_band0_view9000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\11_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_level_typical_band1_view11001_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\11_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_level_typical_band2_view9002_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\11_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_frustum_level_worst_psnr_view9000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\11_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_frustum_level_worst_lost_region_view9000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\11_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_frustum_level_median_view11001_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\11_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_frustum_level_typical_band0_view9000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\11_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_frustum_level_typical_band1_view11001_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\11_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_frustum_level_typical_band2_view9002_full_arm_difference.png"
+          ],
+          "screenshot_ids": {
+            "level": {
+              "worst_psnr": 9000,
+              "worst_lost_region": 9000,
+              "median": 11001,
+              "typical_band0": 9000,
+              "typical_band1": 11001,
+              "typical_band2": 9002
+            },
+            "frustum_level": {
+              "worst_psnr": 9000,
+              "worst_lost_region": 9000,
+              "median": 11001,
+              "typical_band0": 9000,
+              "typical_band1": 11001,
+              "typical_band2": 9002
+            }
+          },
+          "review_sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\11_quality_bonsai\\review_bonsai_trimmed.png",
+          "oracle": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\11_quality_bonsai\\bonsai_trimmed\\oracle_judged.bin",
+          "policy_sha256": "d1858ddf2fdfc6405c3e0511487aa40210daf9f31321a601041211bc7a1ba767",
+          "frustum_level_equal_level": true
+        },
+        "elapsed_quality_bonsai_s": 10.39
+      },
+      "seconds": 10.4,
+      "metrics": {
+        "quality_rows_bonsai_trimmed": 60.0
+      },
+      "code_sha256": "ad83f22b4f84829a4e57e1121788d3c80124411386bfc3b39b214d6d9b311048",
+      "resume_sha256": "ad27d14a29129db0d5c0d27fb519c2bf575558dfb7c03d2c27c8bb73df5c6536",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T02:38:48+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x230/bin/nosp_x230_splat_cells.exe",
+          "sha256": "d3b582506ac7c836115caffa3627430a48420c064027dab8ee06c53524a99115",
+          "stage": "quality_bonsai"
+        }
+      ]
+    },
+    "quality_truck": {
+      "outputs": {
+        "quality_slot_1": null,
+        "elapsed_quality_truck_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "ad83f22b4f84829a4e57e1121788d3c80124411386bfc3b39b214d6d9b311048",
+      "resume_sha256": "ad27d14a29129db0d5c0d27fb519c2bf575558dfb7c03d2c27c8bb73df5c6536",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T02:38:48+00:00",
+      "binaries": []
+    },
+    "quality_garden": {
+      "outputs": {
+        "quality_slot_2": null,
+        "elapsed_quality_garden_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "ad83f22b4f84829a4e57e1121788d3c80124411386bfc3b39b214d6d9b311048",
+      "resume_sha256": "ad27d14a29129db0d5c0d27fb519c2bf575558dfb7c03d2c27c8bb73df5c6536",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T02:38:48+00:00",
+      "binaries": []
+    },
+    "quality_stump": {
+      "outputs": {
+        "quality_slot_3": null,
+        "elapsed_quality_stump_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "ad83f22b4f84829a4e57e1121788d3c80124411386bfc3b39b214d6d9b311048",
+      "resume_sha256": "ad27d14a29129db0d5c0d27fb519c2bf575558dfb7c03d2c27c8bb73df5c6536",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T02:38:48+00:00",
+      "binaries": []
+    },
+    "time_bonsai": {
+      "outputs": {
+        "time_slot_0": {
+          "scene": "bonsai_trimmed",
+          "timing_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\15_time_bonsai\\timing_bonsai_trimmed.csv",
+          "overhead_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\15_time_bonsai\\overhead_bonsai_trimmed.txt",
+          "frames": 60,
+          "order_seed": 23205,
+          "power_before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "power_after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          }
+        },
+        "elapsed_time_bonsai_s": 7.04
+      },
+      "seconds": 7.0,
+      "metrics": {},
+      "code_sha256": "ad83f22b4f84829a4e57e1121788d3c80124411386bfc3b39b214d6d9b311048",
+      "resume_sha256": "ad27d14a29129db0d5c0d27fb519c2bf575558dfb7c03d2c27c8bb73df5c6536",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T02:38:55+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x230/bin/nosp_x230_splat_cells.exe",
+          "sha256": "d3b582506ac7c836115caffa3627430a48420c064027dab8ee06c53524a99115",
+          "stage": "time_bonsai"
+        }
+      ]
+    },
+    "time_truck": {
+      "outputs": {
+        "time_slot_1": null,
+        "elapsed_time_truck_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "ad83f22b4f84829a4e57e1121788d3c80124411386bfc3b39b214d6d9b311048",
+      "resume_sha256": "ad27d14a29129db0d5c0d27fb519c2bf575558dfb7c03d2c27c8bb73df5c6536",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T02:38:55+00:00",
+      "binaries": []
+    },
+    "time_garden": {
+      "outputs": {
+        "time_slot_2": null,
+        "elapsed_time_garden_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "ad83f22b4f84829a4e57e1121788d3c80124411386bfc3b39b214d6d9b311048",
+      "resume_sha256": "ad27d14a29129db0d5c0d27fb519c2bf575558dfb7c03d2c27c8bb73df5c6536",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T02:38:55+00:00",
+      "binaries": []
+    },
+    "time_stump": {
+      "outputs": {
+        "time_slot_3": null,
+        "elapsed_time_stump_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "ad83f22b4f84829a4e57e1121788d3c80124411386bfc3b39b214d6d9b311048",
+      "resume_sha256": "ad27d14a29129db0d5c0d27fb519c2bf575558dfb7c03d2c27c8bb73df5c6536",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T02:38:55+00:00",
+      "binaries": []
+    }
+  }
+}

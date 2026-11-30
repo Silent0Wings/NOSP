@@ -1,0 +1,631 @@
+{
+  "fingerprint": "1dc78cf378925ac2",
+  "config_fingerprint": "992f9a643b7455e3",
+  "stages": {
+    "source": {
+      "outputs": {
+        "source": {
+          "meshes": [
+            "armadillo",
+            "lucy_1m"
+          ],
+          "seeds": [
+            1337
+          ],
+          "pins_checked": 18,
+          "triangles": {
+            "armadillo": 345944,
+            "lucy_1m": 996938
+          },
+          "max_triangles": 1100000,
+          "seed_check": {
+            "files_read": [
+              "playground/179_curved_occlusion_large_meshes/configs/field.yaml",
+              "playground/183_curved_occlusion_statues/configs/statues.yaml",
+              "playground/183_curved_occlusion_statues/configs/timed.json",
+              "playground/183_curved_occlusion_statues/configs/gate.yaml",
+              "playground/190_curved_statues_turbo_confirm/configs/retime.json",
+              "playground/190_curved_statues_turbo_confirm/configs/gate.yaml",
+              "playground/190_curved_statues_turbo_confirm/configs/commands_from_183.json",
+              "playground/197_curved_surface_traversal_cutoff/configs/count.json",
+              "playground/204_sine_field_curved_occlusion/configs/sine.json",
+              "playground/216_shadow_ray_surface_timed/configs/timed.json"
+            ],
+            "numbers_seen": 100,
+            "fresh_seeds": {
+              "views[mesh 0]": 223501,
+              "lights[set 0][mesh 0]": 223600,
+              "views[mesh 1]": 223502,
+              "lights[set 0][mesh 1]": 223601,
+              "views[mesh 2]": 223503,
+              "lights[set 0][mesh 2]": 223602,
+              "views[mesh 3]": 223504,
+              "lights[set 0][mesh 3]": 223603,
+              "views[mesh 4]": 223505,
+              "lights[set 0][mesh 4]": 223604,
+              "quick views[mesh 0]": 283501,
+              "quick lights[set 0][mesh 0]": 283600,
+              "quick views[mesh 1]": 283502,
+              "quick lights[set 0][mesh 1]": 283601,
+              "quick views[mesh 2]": 283503,
+              "quick lights[set 0][mesh 2]": 283602,
+              "quick views[mesh 3]": 283504,
+              "quick lights[set 0][mesh 3]": 283603,
+              "quick views[mesh 4]": 283505,
+              "quick lights[set 0][mesh 4]": 283604
+            }
+          },
+          "power": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "patched_names": [
+            "CFG",
+            "CHECK197",
+            "GN",
+            "LOADS",
+            "MESHES",
+            "S",
+            "SEEDS",
+            "SETS",
+            "SET_ORDER",
+            "SRC183",
+            "_check_197",
+            "held_views_csv",
+            "model_file",
+            "stored_file",
+            "train_views_csv",
+            "units_file"
+          ]
+        },
+        "new_hashes_checked_source": 0,
+        "seconds_source": 3.624
+      },
+      "seconds": 3.6,
+      "metrics": {},
+      "code_sha256": "6f574eeb7fb017f9a4a4602b5665eafa743c5e4b3f36fcf4e4783c5cfecf78b2",
+      "resume_sha256": "a47b3274556956fc4764eb94ba0b216d37bc2de535a3678497ad3840ff48a785",
+      "finished_utc": "2026-11-28T22:43:35+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x179/bin/nosp_x179_curved_field.exe",
+          "sha256": "62527c4e68cab9721b74f67a13c1e86dba00c8ac735d95eca2248c519b613ed0",
+          "stage": "source"
+        }
+      ]
+    },
+    "train_new": {
+      "outputs": {
+        "train_new": {
+          "meshes": [
+            "lucy_1m"
+          ],
+          "seeds": [
+            1337
+          ],
+          "root": "playground/_output/223_shadow_rays_small_statues/quick/02_train_new",
+          "hashes": {
+            "playground/_output/223_shadow_rays_small_statues/quick/02_train_new/03_tool/views/lucy_1m_held.csv": "02e64cbc0d4a707b2b38b14217fa62b0fea1ea4bb4ff460358ab2a3da4eee3d1",
+            "playground/_output/223_shadow_rays_small_statues/quick/02_train_new/03_tool/views/lucy_1m_train.csv": "95984888afbe162e78d79d5491e7d49e5fe1f6b670e4a4b0f0bf9800251ca1e1",
+            "playground/_output/223_shadow_rays_small_statues/quick/02_train_new/04_labels/lucy_1m/held_units.bin": "4fd787a558a29298e7ae5d00917fcedae34fb88966e3887e3e729c461e6416a6",
+            "playground/_output/223_shadow_rays_small_statues/quick/02_train_new/06_train/lucy_1m/seed1337/atlas.x179f.bin": "1ff4a49566fbf8e80831759f62ec8912cd1d3ccc133681cff9533311afb45d94",
+            "playground/_output/223_shadow_rays_small_statues/quick/02_train_new/06_train/lucy_1m/seed1337/mask.x179m.bin": "7383a34381bd4d9a5adafbc047feb1621a189e642c737a582ea75ee456effefe"
+          },
+          "triangles": {
+            "lucy_1m": 996938
+          },
+          "units": {
+            "lucy_1m": 15578
+          },
+          "labels_seconds": {
+            "lucy_1m": {
+              "train": 0.729,
+              "held": 0.045
+            }
+          },
+          "fit_seconds": {
+            "lucy_1m": {
+              "1337": 1.0055064999999992
+            }
+          },
+          "device": "cuda",
+          "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "stage_seconds": {
+            "source": 0.2,
+            "tool": 10.1,
+            "labels": 8.1,
+            "headroom": 3.0,
+            "train": 1.5,
+            "check": 8.1
+          },
+          "mesh_position": {
+            "lucy_1m": 0
+          },
+          "view_seed": 20261798,
+          "view_seed_offset": 7,
+          "train_views": 256,
+          "held_views": 12,
+          "density_sparse": []
+        },
+        "new_hashes_checked_train_new": 0,
+        "seconds_train_new": 33.429
+      },
+      "seconds": 33.4,
+      "metrics": {},
+      "code_sha256": "6f574eeb7fb017f9a4a4602b5665eafa743c5e4b3f36fcf4e4783c5cfecf78b2",
+      "resume_sha256": "a47b3274556956fc4764eb94ba0b216d37bc2de535a3678497ad3840ff48a785",
+      "finished_utc": "2026-11-28T22:44:08+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x179/bin/nosp_x179_curved_field.exe",
+          "sha256": "62527c4e68cab9721b74f67a13c1e86dba00c8ac735d95eca2248c519b613ed0",
+          "stage": "train_new"
+        }
+      ]
+    },
+    "tool": {
+      "outputs": {
+        "tool": {
+          "self_check_log": "03_tool/self_check.log"
+        },
+        "seconds_tool": 0.522,
+        "new_hashes_checked_tool": 5
+      },
+      "seconds": 0.5,
+      "metrics": {},
+      "code_sha256": "6f574eeb7fb017f9a4a4602b5665eafa743c5e4b3f36fcf4e4783c5cfecf78b2",
+      "resume_sha256": "a47b3274556956fc4764eb94ba0b216d37bc2de535a3678497ad3840ff48a785",
+      "finished_utc": "2026-11-28T22:44:09+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x216/bin/nosp_x216_shadow_timed.exe",
+          "sha256": "b2bb518e0055653a4aa13ada584b567a85b9e9aeca3d12b898f65ea465631e56",
+          "stage": "tool"
+        }
+      ]
+    },
+    "views": {
+      "outputs": {
+        "views": {
+          "items": {
+            "armadillo": {
+              "views_csv": "04_views/views_fill_armadillo.csv",
+              "views_far_csv": "04_views/views_far_armadillo.csv",
+              "fovy_deg": {
+                "far": 45.0,
+                "fill": 12.225114718407594
+              },
+              "zoom": {
+                "fill": 1.5783874818901198,
+                "pilot_fill": 1.0,
+                "pilot_median_rays_per_gated_light": 111208.0,
+                "pilot_median_hit_pixels": 268945.5,
+                "counted_median_rays_per_gated_light": 238810.0,
+                "fits": [
+                  {
+                    "fill": 1.0,
+                    "median_rays_per_gated_light": 111208.0
+                  },
+                  {
+                    "fill": 1.4690534779232816,
+                    "median_rays_per_gated_light": 217935.0
+                  },
+                  {
+                    "fill": 1.54162851645815,
+                    "median_rays_per_gated_light": 231946.0
+                  },
+                  {
+                    "fill": 1.56816556237467,
+                    "median_rays_per_gated_light": 236901.5
+                  },
+                  {
+                    "fill": 1.5783874818901198,
+                    "median_rays_per_gated_light": 238810.0
+                  }
+                ],
+                "frame_height_share_of_sphere_pct": 63.35579897038334,
+                "at_max_fill": false
+              },
+              "lights_csv": "04_views/lights_armadillo.csv",
+              "views": 6,
+              "lights_per_view": 3,
+              "frames_per_view": 1,
+              "lights_by_set": {
+                "on_range": 18
+              },
+              "seed_offset": 60000,
+              "views197_csv": "04_views/views197_armadillo.csv",
+              "lights197_csv": "04_views/lights197_armadillo.csv",
+              "views197": 6,
+              "centre": [
+                5.7220458984375e-06,
+                21.41944122314453,
+                -0.000255584716796875
+              ],
+              "radius": 92.99835968017578,
+              "gated_light_angles": {
+                "training_eyes": {
+                  "lights": 18,
+                  "lights_with_an_eye_on_their_shell": 18,
+                  "smallest_deg": 1.5268104101622206,
+                  "median_deg": 3.836074766247766
+                },
+                "held_eyes": {
+                  "lights": 18,
+                  "lights_with_an_eye_on_their_shell": 18,
+                  "smallest_deg": 3.2154822585089318,
+                  "median_deg": 12.842088466664446
+                }
+              },
+              "closest_held_angle_deg": 8.739922729910896,
+              "closest_216_angle_deg": 8.587952382672297
+            },
+            "lucy_1m": {
+              "views_csv": "04_views/views_fill_lucy_1m.csv",
+              "views_far_csv": "04_views/views_far_lucy_1m.csv",
+              "fovy_deg": {
+                "far": 45.0,
+                "fill": 11.425198232372756
+              },
+              "zoom": {
+                "fill": 1.6897110079433775,
+                "pilot_fill": 1.0,
+                "pilot_median_rays_per_gated_light": 92308.5,
+                "pilot_median_hit_pixels": 169212.5,
+                "counted_median_rays_per_gated_light": 238367.5,
+                "fits": [
+                  {
+                    "fill": 1.0,
+                    "median_rays_per_gated_light": 92308.5
+                  },
+                  {
+                    "fill": 1.6124444952304748,
+                    "median_rays_per_gated_light": 223233.5
+                  },
+                  {
+                    "fill": 1.6719015891703026,
+                    "median_rays_per_gated_light": 234967.5
+                  },
+                  {
+                    "fill": 1.6897110079433775,
+                    "median_rays_per_gated_light": 238367.5
+                  }
+                ],
+                "frame_height_share_of_sphere_pct": 59.181717778896676,
+                "at_max_fill": false
+              },
+              "lights_csv": "04_views/lights_lucy_1m.csv",
+              "views": 6,
+              "lights_per_view": 3,
+              "frames_per_view": 1,
+              "lights_by_set": {
+                "on_range": 18
+              },
+              "seed_offset": 60000,
+              "views197_csv": "04_views/views197_lucy_1m.csv",
+              "lights197_csv": "04_views/lights197_lucy_1m.csv",
+              "views197": 6,
+              "centre": [
+                690.668212890625,
+                -121.56031036376953,
+                192.51272583007812
+              ],
+              "radius": 920.3790283203125,
+              "gated_light_angles": {
+                "training_eyes": {
+                  "lights": 18,
+                  "lights_with_an_eye_on_their_shell": 18,
+                  "smallest_deg": 1.4140267045996322,
+                  "median_deg": 7.835435374869253
+                },
+                "held_eyes": {
+                  "lights": 18,
+                  "lights_with_an_eye_on_their_shell": 18,
+                  "smallest_deg": 18.314614464786388,
+                  "median_deg": 43.97735538389764
+                }
+              },
+              "closest_held_angle_deg": 16.73535621085035
+            }
+          },
+          "closest_216_angle_deg": {
+            "armadillo": 8.587952382672297,
+            "lucy_1m": null
+          }
+        },
+        "seconds_views": 14.923,
+        "new_hashes_checked_views": 5
+      },
+      "seconds": 14.9,
+      "metrics": {},
+      "code_sha256": "6f574eeb7fb017f9a4a4602b5665eafa743c5e4b3f36fcf4e4783c5cfecf78b2",
+      "resume_sha256": "a47b3274556956fc4764eb94ba0b216d37bc2de535a3678497ad3840ff48a785",
+      "finished_utc": "2026-11-28T22:44:24+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x216/bin/nosp_x216_shadow_timed.exe",
+          "sha256": "b2bb518e0055653a4aa13ada584b567a85b9e9aeca3d12b898f65ea465631e56",
+          "stage": "views"
+        }
+      ]
+    },
+    "truth": {
+      "outputs": {
+        "truth": {
+          "items": {
+            "armadillo": {
+              "truth_csv": "05_truth/armadillo/truth.csv",
+              "truth_counts": "05_truth/armadillo/truth_counts.i32",
+              "points": 3438183,
+              "facing": 4781643,
+              "cells": 5406,
+              "median_rays_per_gated_light": 238810.0,
+              "frame_filled": true,
+              "zoom": 1.5783874818901198,
+              "picture_cut_off_pct": 15.153866545453432
+            },
+            "lucy_1m": {
+              "truth_csv": "05_truth/lucy_1m/truth.csv",
+              "truth_counts": "05_truth/lucy_1m/truth_counts.i32",
+              "points": 2788702,
+              "facing": 4029976,
+              "cells": 15578,
+              "median_rays_per_gated_light": 238367.5,
+              "frame_filled": true,
+              "zoom": 1.6897110079433775,
+              "picture_cut_off_pct": 3.0931178389372094
+            }
+          }
+        },
+        "seconds_truth": 3.568,
+        "new_hashes_checked_truth": 5
+      },
+      "seconds": 3.6,
+      "metrics": {},
+      "code_sha256": "6f574eeb7fb017f9a4a4602b5665eafa743c5e4b3f36fcf4e4783c5cfecf78b2",
+      "resume_sha256": "a47b3274556956fc4764eb94ba0b216d37bc2de535a3678497ad3840ff48a785",
+      "finished_utc": "2026-11-28T22:44:27+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x216/bin/nosp_x216_shadow_timed.exe",
+          "sha256": "b2bb518e0055653a4aa13ada584b567a85b9e9aeca3d12b898f65ea465631e56",
+          "stage": "truth"
+        }
+      ]
+    },
+    "verify": {
+      "outputs": {
+        "verify": {
+          "armadillo": {
+            "any_hit_rays_checked": 4781643,
+            "mismatches": 0,
+            "masks": {
+              "1337": {
+                "lights": 18,
+                "cells": 5406,
+                "tool_differ_near_threshold": 0,
+                "tool_hard": 0,
+                "outside_lights": 0,
+                "vertex_pass_differs_from_compute_pass_cells": 0,
+                "reference_differ_near_threshold": 0,
+                "reference_hard": 0,
+                "cells_inside_the_band": 42,
+                "band": 0.001,
+                "half_vs_exact_max": 0.0017785348158583236,
+                "cells_the_exact_table_decides_otherwise": 2
+              }
+            },
+            "cells_scored_in_a_step_unlike_scored_once": 0,
+            "verify_csv": {
+              "1337": "06_verify/armadillo/verify/seed1337/verify.csv"
+            },
+            "check_197": {
+              "per_seed_saving_pct": {
+                "1337": 8.677428557892563
+              },
+              "saving_pct_lowest_seed": 8.677428557892563,
+              "views": 6,
+              "compared": false,
+              "note": "quick run: fewer views and seeds than idea 197's record; reported, not compared",
+              "rays": 3140,
+              "rays_with_other_test_counts_than_the_cpu_walk": 0
+            }
+          },
+          "lucy_1m": {
+            "any_hit_rays_checked": 4029976,
+            "mismatches": 0,
+            "masks": {
+              "1337": {
+                "lights": 18,
+                "cells": 15578,
+                "tool_differ_near_threshold": 0,
+                "tool_hard": 0,
+                "outside_lights": 0,
+                "vertex_pass_differs_from_compute_pass_cells": 0,
+                "reference_differ_near_threshold": 0,
+                "reference_hard": 0,
+                "cells_inside_the_band": 10,
+                "band": 0.001,
+                "half_vs_exact_max": 0.001304535433118592,
+                "cells_the_exact_table_decides_otherwise": 0
+              }
+            },
+            "cells_scored_in_a_step_unlike_scored_once": 0,
+            "verify_csv": {
+              "1337": "06_verify/lucy_1m/verify/seed1337/verify.csv"
+            },
+            "check_197": {
+              "per_seed_saving_pct": {
+                "1337": 0.0
+              },
+              "saving_pct_lowest_seed": 0.0,
+              "views": 6,
+              "compared": false,
+              "note": "no entry for this statue in idea 197's record: the count is reported, not compared",
+              "rays": 633,
+              "rays_with_other_test_counts_than_the_cpu_walk": 0
+            }
+          }
+        },
+        "seconds_verify": 13.427,
+        "new_hashes_checked_verify": 5
+      },
+      "seconds": 13.4,
+      "metrics": {},
+      "code_sha256": "6f574eeb7fb017f9a4a4602b5665eafa743c5e4b3f36fcf4e4783c5cfecf78b2",
+      "resume_sha256": "a47b3274556956fc4764eb94ba0b216d37bc2de535a3678497ad3840ff48a785",
+      "finished_utc": "2026-11-28T22:44:41+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x216/bin/nosp_x216_shadow_timed.exe",
+          "sha256": "b2bb518e0055653a4aa13ada584b567a85b9e9aeca3d12b898f65ea465631e56",
+          "stage": "verify"
+        }
+      ]
+    },
+    "timing": {
+      "outputs": {
+        "timing": {
+          "items": {
+            "armadillo|1337": {
+              "time_csv": "07_timing/armadillo/fill/seed1337/time.csv"
+            },
+            "lucy_1m|1337": {
+              "time_csv": "07_timing/lucy_1m/fill/seed1337/time.csv"
+            }
+          },
+          "seconds": 7.1,
+          "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2 (GL 4.3)",
+          "score_pass": "vertex",
+          "power_before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "power_after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          }
+        },
+        "new_hashes_checked_timing": 5,
+        "seconds_timing": 7.192
+      },
+      "seconds": 7.2,
+      "metrics": {},
+      "code_sha256": "6f574eeb7fb017f9a4a4602b5665eafa743c5e4b3f36fcf4e4783c5cfecf78b2",
+      "resume_sha256": "a47b3274556956fc4764eb94ba0b216d37bc2de535a3678497ad3840ff48a785",
+      "finished_utc": "2026-11-28T22:44:48+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x216/bin/nosp_x216_shadow_timed.exe",
+          "sha256": "b2bb518e0055653a4aa13ada584b567a85b9e9aeca3d12b898f65ea465631e56",
+          "stage": "timing"
+        }
+      ]
+    },
+    "profile": {
+      "outputs": {
+        "profile": {
+          "mesh": "armadillo",
+          "file": "08_profile/profile.csv",
+          "shares": "08_profile/profile_shares.json",
+          "arms": [
+            "any_hit",
+            "any_hit_b",
+            "any_hit_b_wall",
+            "any_hit_wall",
+            "best_possible",
+            "best_possible_wall",
+            "scoring_on_cpu",
+            "scoring_pass_alone",
+            "shadow_map_1024",
+            "shadow_map_1024_wall",
+            "shadow_map_2048",
+            "shadow_map_2048_wall",
+            "shadow_map_4096",
+            "shadow_map_4096_wall",
+            "stored_mask",
+            "stored_mask_wall",
+            "surface",
+            "surface_host_detail",
+            "surface_per_light",
+            "surface_per_light_wall",
+            "surface_static",
+            "surface_static_wall",
+            "surface_wall"
+          ],
+          "power_before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "power_after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          }
+        },
+        "seconds_profile": 2.056,
+        "new_hashes_checked_profile": 5
+      },
+      "seconds": 2.1,
+      "metrics": {},
+      "code_sha256": "6f574eeb7fb017f9a4a4602b5665eafa743c5e4b3f36fcf4e4783c5cfecf78b2",
+      "resume_sha256": "a47b3274556956fc4764eb94ba0b216d37bc2de535a3678497ad3840ff48a785",
+      "finished_utc": "2026-11-28T22:44:50+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x216/bin/nosp_x216_shadow_timed.exe",
+          "sha256": "b2bb518e0055653a4aa13ada584b567a85b9e9aeca3d12b898f65ea465631e56",
+          "stage": "profile"
+        }
+      ]
+    },
+    "shots": {
+      "outputs": {
+        "shots": {
+          "count": 40,
+          "index": "09_shots/screenshots.json"
+        },
+        "seconds_shots": 4.165,
+        "new_hashes_checked_shots": 5
+      },
+      "seconds": 4.2,
+      "metrics": {},
+      "code_sha256": "6f574eeb7fb017f9a4a4602b5665eafa743c5e4b3f36fcf4e4783c5cfecf78b2",
+      "resume_sha256": "a47b3274556956fc4764eb94ba0b216d37bc2de535a3678497ad3840ff48a785",
+      "finished_utc": "2026-11-28T22:44:54+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x216/bin/nosp_x216_shadow_timed.exe",
+          "sha256": "b2bb518e0055653a4aa13ada584b567a85b9e9aeca3d12b898f65ea465631e56",
+          "stage": "shots"
+        }
+      ]
+    },
+    "quality": {
+      "outputs": {
+        "quality": {
+          "file": "10_quality/quality.json",
+          "rows": 20
+        },
+        "seconds_quality": 0.004,
+        "new_hashes_checked_quality": 5
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "6f574eeb7fb017f9a4a4602b5665eafa743c5e4b3f36fcf4e4783c5cfecf78b2",
+      "resume_sha256": "a47b3274556956fc4764eb94ba0b216d37bc2de535a3678497ad3840ff48a785",
+      "finished_utc": "2026-11-28T22:44:54+00:00",
+      "binaries": []
+    }
+  }
+}

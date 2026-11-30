@@ -1,0 +1,708 @@
+{
+ "draws": {
+  "Q": {
+   "held": [
+    "Q1_T100k_1",
+    "Q1_T100k_3"
+   ],
+   "frames": 64,
+   "paths": 2,
+   "worst_model": "picker_s2024",
+   "aa": {
+    "median": 0.9986380076164103,
+    "per_mesh": [
+     0.9925534429593731,
+     1.0047225722734474
+    ],
+    "lo": 0.9915025435530167,
+    "hi": 1.0067847857205459,
+    "half_width": 0.007641121083764579
+   },
+   "aa_ok": true,
+   "stats": {
+    "time_vs_growth_med": 1.007826260178245,
+    "time_vs_growth_hi": 1.2250644758492724,
+    "time_vs_engine_med": 0.7033067747521936,
+    "tree_vs_growth_med_pct": -7.494466455553778,
+    "tree_vs_growth_max_mesh_pct": -5.158171573438642,
+    "aa_ratio": 0.9986380076164103,
+    "aa_half_width": 0.007641121083764579
+   },
+   "stats_nonet": {
+    "time_vs_growth_med": 0.9656627423234501,
+    "time_vs_growth_hi": 1.1697727882741478,
+    "time_vs_engine_med": 0.673513228067308,
+    "tree_vs_growth_med_pct": -7.494466455553778,
+    "tree_vs_growth_max_mesh_pct": -5.158171573438642,
+    "aa_ratio": 0.9986380076164103,
+    "aa_half_width": 0.007641121083764579
+   },
+   "per_seed": {
+    "picker_s1337": {
+     "vs_growth": {
+      "median": 0.9520878121254899,
+      "per_mesh": [
+       0.9429640244524236,
+       0.9612115997985563
+      ],
+      "lo": 0.9134452946437445,
+      "hi": 0.9776289225239524,
+      "half_width": 0.032091813940103964
+     },
+     "vs_engine": {
+      "median": 0.6582459025256358,
+      "per_mesh": [
+       0.7449482663037199,
+       0.5715435387475515
+      ],
+      "lo": 0.5497484536980574,
+      "hi": 0.8063255563255564,
+      "half_width": 0.1282885513137495
+     },
+     "tree_vs_growth": {
+      "median_pct": -9.561630244655074,
+      "max_mesh_pct": -7.532830974446858,
+      "per_mesh": {
+       "Q1_T100k_1": -7.532830974446858,
+       "Q1_T100k_3": -11.590429514863288
+      }
+     },
+     "worst_path": {
+      "pct": -1.0151843653655956,
+      "mesh": "Q1_T100k_1",
+      "path_index": 1,
+      "paths_over_limit": 0
+     }
+    },
+    "picker_s2024": {
+     "vs_growth": {
+      "median": 1.007826260178245,
+      "per_mesh": [
+       1.0649537625925152,
+       0.9506987577639749
+      ],
+      "lo": 0.9082875347090202,
+      "hi": 1.2250644758492724,
+      "half_width": 0.15838847057012606
+     },
+     "vs_engine": {
+      "median": 0.7033067747521936,
+      "per_mesh": [
+       0.8413210245190478,
+       0.5652925249853394
+      ],
+      "lo": 0.5575017423120481,
+      "hi": 1.0104046354046354,
+      "half_width": 0.22645144654629368
+     },
+     "tree_vs_growth": {
+      "median_pct": -9.111861301275443,
+      "max_mesh_pct": -8.856826155339947,
+      "per_mesh": {
+       "Q1_T100k_1": -9.366896447210937,
+       "Q1_T100k_3": -8.856826155339947
+      }
+     },
+     "worst_path": {
+      "pct": -2.7852171605802223,
+      "mesh": "Q1_T100k_1",
+      "path_index": 1,
+      "paths_over_limit": 0
+     }
+    },
+    "picker_s7": {
+     "vs_growth": {
+      "median": 0.9303600846414121,
+      "per_mesh": [
+       0.9971930163534974,
+       0.8635271529293267
+      ],
+      "lo": 0.7913887064625027,
+      "hi": 1.0539379864863287,
+      "half_width": 0.13127464001191302
+     },
+     "vs_engine": {
+      "median": 0.6506245986870736,
+      "per_mesh": [
+       0.7877895544679873,
+       0.5134596429061599
+      ],
+      "lo": 0.5016432473488943,
+      "hi": 0.8692634942634943,
+      "half_width": 0.18381012345729997
+     },
+     "tree_vs_growth": {
+      "median_pct": -7.494466455553778,
+      "max_mesh_pct": -5.158171573438642,
+      "per_mesh": {
+       "Q1_T100k_1": -9.830761337668914,
+       "Q1_T100k_3": -5.158171573438642
+      }
+     },
+     "worst_path": {
+      "pct": -0.6275752027668724,
+      "mesh": "Q1_T100k_3",
+      "path_index": 1,
+      "paths_over_limit": 0
+     }
+    }
+   },
+   "per_seed_nonet": {
+    "nonet_s1337": {
+     "vs_growth": {
+      "median": 0.9135921173345213,
+      "per_mesh": [
+       0.9046403787012736,
+       0.922543855967769
+      ],
+      "lo": 0.87560866540793,
+      "hi": 0.9387333558950182,
+      "half_width": 0.031562345243544065
+     },
+     "vs_engine": {
+      "median": 0.6316118630853904,
+      "per_mesh": [
+       0.7146723143899282,
+       0.5485514117808528
+      ],
+      "lo": 0.5229604059587073,
+      "hi": 0.7742453992453993,
+      "half_width": 0.12564249664334598
+     },
+     "tree_vs_growth": {
+      "median_pct": -9.561630244655074,
+      "max_mesh_pct": -7.532830974446858,
+      "per_mesh": {
+       "Q1_T100k_1": -7.532830974446858,
+       "Q1_T100k_3": -11.590429514863288
+      }
+     },
+     "worst_path": {
+      "pct": -1.0151843653655956,
+      "mesh": "Q1_T100k_1",
+      "path_index": 1,
+      "paths_over_limit": 0
+     }
+    },
+    "nonet_s2024": {
+     "vs_growth": {
+      "median": 0.9656627423234501,
+      "per_mesh": [
+       1.0166138009134773,
+       0.9147116837334228
+      ],
+      "lo": 0.8644475936999528,
+      "hi": 1.1697727882741478,
+      "half_width": 0.15266259728709747
+     },
+     "vs_engine": {
+      "median": 0.673513228067308,
+      "per_mesh": [
+       0.8031321119919779,
+       0.5438943441426379
+      ],
+      "lo": 0.5408681069779597,
+      "hi": 0.9648013398013398,
+      "half_width": 0.21196661641169
+     },
+     "tree_vs_growth": {
+      "median_pct": -9.111861301275443,
+      "max_mesh_pct": -8.856826155339947,
+      "per_mesh": {
+       "Q1_T100k_1": -9.366896447210937,
+       "Q1_T100k_3": -8.856826155339947
+      }
+     },
+     "worst_path": {
+      "pct": -2.7852171605802223,
+      "mesh": "Q1_T100k_1",
+      "path_index": 1,
+      "paths_over_limit": 0
+     }
+    },
+    "nonet_s7": {
+     "vs_growth": {
+      "median": 0.9098660325880127,
+      "per_mesh": [
+       0.9728922129013906,
+       0.8468398522746348
+      ],
+      "lo": 0.7776664016683372,
+      "hi": 1.038020328856006,
+      "half_width": 0.13017696359383435
+     },
+     "vs_engine": {
+      "median": 0.6360644988576771,
+      "per_mesh": [
+       0.7685917474127851,
+       0.503537250302569
+      ],
+      "lo": 0.4929449913820806,
+      "hi": 0.8561349811349811,
+      "half_width": 0.18159499487645026
+     },
+     "tree_vs_growth": {
+      "median_pct": -7.494466455553778,
+      "max_mesh_pct": -5.158171573438642,
+      "per_mesh": {
+       "Q1_T100k_1": -9.830761337668914,
+       "Q1_T100k_3": -5.158171573438642
+      }
+     },
+     "worst_path": {
+      "pct": -0.6275752027668724,
+      "mesh": "Q1_T100k_3",
+      "path_index": 1,
+      "paths_over_limit": 0
+     }
+    }
+   },
+   "arms": {
+    "baseline": {
+     "time_vs_growth": {
+      "median": 1.4737966797198285,
+      "per_mesh": [
+       1.2658114222229377,
+       1.6817819372167195
+      ],
+      "lo": 1.2124493820821323,
+      "hi": 1.7688744209340177,
+      "half_width": 0.2782125194259427
+     },
+     "tree_vs_growth": {
+      "median_pct": -17.228648494103567,
+      "max_mesh_pct": -17.001779414744966,
+      "per_mesh": {
+       "Q1_T100k_1": -17.001779414744966,
+       "Q1_T100k_3": -17.455517573462163
+      }
+     },
+     "worst_path": {
+      "pct": -10.625113328044655,
+      "mesh": "Q1_T100k_1",
+      "path_index": 1,
+      "paths_over_limit": 0
+     },
+     "us_per_frame": 60.16879557291666,
+     "rebuilt_nodes_per_frame": 302.88671875,
+     "rebuilt_subtrees_per_frame": 0.08984375
+    },
+    "picker_s1337": {
+     "time_vs_growth": {
+      "median": 0.9520878121254899,
+      "per_mesh": [
+       0.9429640244524236,
+       0.9612115997985563
+      ],
+      "lo": 0.9134452946437445,
+      "hi": 0.9776289225239524,
+      "half_width": 0.032091813940103964
+     },
+     "tree_vs_growth": {
+      "median_pct": -9.561630244655074,
+      "max_mesh_pct": -7.532830974446858,
+      "per_mesh": {
+       "Q1_T100k_1": -7.532830974446858,
+       "Q1_T100k_3": -11.590429514863288
+      }
+     },
+     "worst_path": {
+      "pct": -1.0151843653655956,
+      "mesh": "Q1_T100k_1",
+      "path_index": 1,
+      "paths_over_limit": 0
+     },
+     "us_per_frame": 37.58416666666667,
+     "rebuilt_nodes_per_frame": 199.23828125,
+     "rebuilt_subtrees_per_frame": 0.27734375
+    },
+    "picker_s2024": {
+     "time_vs_growth": {
+      "median": 1.007826260178245,
+      "per_mesh": [
+       1.0649537625925152,
+       0.9506987577639749
+      ],
+      "lo": 0.9082875347090202,
+      "hi": 1.2250644758492724,
+      "half_width": 0.15838847057012606
+     },
+     "tree_vs_growth": {
+      "median_pct": -9.111861301275443,
+      "max_mesh_pct": -8.856826155339947,
+      "per_mesh": {
+       "Q1_T100k_1": -9.366896447210937,
+       "Q1_T100k_3": -8.856826155339947
+      }
+     },
+     "worst_path": {
+      "pct": -2.7852171605802223,
+      "mesh": "Q1_T100k_1",
+      "path_index": 1,
+      "paths_over_limit": 0
+     },
+     "us_per_frame": 39.09895182291667,
+     "rebuilt_nodes_per_frame": 207.80859375,
+     "rebuilt_subtrees_per_frame": 0.28515625
+    },
+    "picker_s7": {
+     "time_vs_growth": {
+      "median": 0.9303600846414121,
+      "per_mesh": [
+       0.9971930163534974,
+       0.8635271529293267
+      ],
+      "lo": 0.7913887064625027,
+      "hi": 1.0539379864863287,
+      "half_width": 0.13127464001191302
+     },
+     "tree_vs_growth": {
+      "median_pct": -7.494466455553778,
+      "max_mesh_pct": -5.158171573438642,
+      "per_mesh": {
+       "Q1_T100k_1": -9.830761337668914,
+       "Q1_T100k_3": -5.158171573438642
+      }
+     },
+     "worst_path": {
+      "pct": -0.6275752027668724,
+      "mesh": "Q1_T100k_3",
+      "path_index": 1,
+      "paths_over_limit": 0
+     },
+     "us_per_frame": 35.948932291666665,
+     "rebuilt_nodes_per_frame": 189.84375,
+     "rebuilt_subtrees_per_frame": 0.265625
+    },
+    "nonet_s1337": {
+     "time_vs_growth": {
+      "median": 0.9135921173345213,
+      "per_mesh": [
+       0.9046403787012736,
+       0.922543855967769
+      ],
+      "lo": 0.87560866540793,
+      "hi": 0.9387333558950182,
+      "half_width": 0.031562345243544065
+     },
+     "tree_vs_growth": {
+      "median_pct": -9.561630244655074,
+      "max_mesh_pct": -7.532830974446858,
+      "per_mesh": {
+       "Q1_T100k_1": -7.532830974446858,
+       "Q1_T100k_3": -11.590429514863288
+      }
+     },
+     "worst_path": {
+      "pct": -1.0151843653655956,
+      "mesh": "Q1_T100k_1",
+      "path_index": 1,
+      "paths_over_limit": 0
+     },
+     "us_per_frame": 36.066549479166675,
+     "rebuilt_nodes_per_frame": 199.23828125,
+     "rebuilt_subtrees_per_frame": 0.27734375
+    },
+    "nonet_s2024": {
+     "time_vs_growth": {
+      "median": 0.9656627423234501,
+      "per_mesh": [
+       1.0166138009134773,
+       0.9147116837334228
+      ],
+      "lo": 0.8644475936999528,
+      "hi": 1.1697727882741478,
+      "half_width": 0.15266259728709747
+     },
+     "tree_vs_growth": {
+      "median_pct": -9.111861301275443,
+      "max_mesh_pct": -8.856826155339947,
+      "per_mesh": {
+       "Q1_T100k_1": -9.366896447210937,
+       "Q1_T100k_3": -8.856826155339947
+      }
+     },
+     "worst_path": {
+      "pct": -2.7852171605802223,
+      "mesh": "Q1_T100k_1",
+      "path_index": 1,
+      "paths_over_limit": 0
+     },
+     "us_per_frame": 37.5020703125,
+     "rebuilt_nodes_per_frame": 207.80859375,
+     "rebuilt_subtrees_per_frame": 0.28515625
+    },
+    "nonet_s7": {
+     "time_vs_growth": {
+      "median": 0.9098660325880127,
+      "per_mesh": [
+       0.9728922129013906,
+       0.8468398522746348
+      ],
+      "lo": 0.7776664016683372,
+      "hi": 1.038020328856006,
+      "half_width": 0.13017696359383435
+     },
+     "tree_vs_growth": {
+      "median_pct": -7.494466455553778,
+      "max_mesh_pct": -5.158171573438642,
+      "per_mesh": {
+       "Q1_T100k_1": -9.830761337668914,
+       "Q1_T100k_3": -5.158171573438642
+      }
+     },
+     "worst_path": {
+      "pct": -0.6275752027668724,
+      "mesh": "Q1_T100k_3",
+      "path_index": 1,
+      "paths_over_limit": 0
+     },
+     "us_per_frame": 35.181009114583325,
+     "rebuilt_nodes_per_frame": 189.84375,
+     "rebuilt_subtrees_per_frame": 0.265625
+    },
+    "perfect": {
+     "time_vs_growth": {
+      "median": 0.6785580370097968,
+      "per_mesh": [
+       0.6985578651896458,
+       0.6585582088299479
+      ],
+      "lo": 0.5855187757028247,
+      "hi": 0.7459357321442973,
+      "half_width": 0.08020847822073629
+     },
+     "tree_vs_growth": {
+      "median_pct": -4.867431640837977,
+      "max_mesh_pct": -4.004877429123111,
+      "per_mesh": {
+       "Q1_T100k_1": -5.7299858525528435,
+       "Q1_T100k_3": -4.004877429123111
+      }
+     },
+     "worst_path": {
+      "pct": -0.8616746430763267,
+      "mesh": "Q1_T100k_1",
+      "path_index": 1,
+      "paths_over_limit": 0
+     },
+     "us_per_frame": 26.514401041666666,
+     "rebuilt_nodes_per_frame": 133.3359375,
+     "rebuilt_subtrees_per_frame": 0.2109375
+    },
+    "growth": {
+     "time_vs_growth": {
+      "median": 1.0,
+      "per_mesh": [
+       1.0,
+       1.0
+      ],
+      "lo": 1.0,
+      "hi": 1.0,
+      "half_width": 0.0
+     },
+     "tree_vs_growth": {
+      "median_pct": 0.0,
+      "max_mesh_pct": 0.0,
+      "per_mesh": {
+       "Q1_T100k_1": 0.0,
+       "Q1_T100k_3": 0.0
+      }
+     },
+     "worst_path": {
+      "pct": 0.0,
+      "mesh": "Q1_T100k_1",
+      "path_index": 0,
+      "paths_over_limit": 0
+     },
+     "us_per_frame": 39.37716145833333,
+     "rebuilt_nodes_per_frame": 246.45703125,
+     "rebuilt_subtrees_per_frame": 0.44140625
+    }
+   },
+   "net_counters": {
+    "picker_s1337": {
+     "net_checks": 71.0,
+     "net_poor": 0.0,
+     "net_retries": 0.0,
+     "net_repaired": 0.0,
+     "net_gave_up": 0.0
+    },
+    "picker_s2024": {
+     "net_checks": 73.0,
+     "net_poor": 0.0,
+     "net_retries": 0.0,
+     "net_repaired": 0.0,
+     "net_gave_up": 0.0
+    },
+    "picker_s7": {
+     "net_checks": 68.0,
+     "net_poor": 0.0,
+     "net_retries": 0.0,
+     "net_repaired": 0.0,
+     "net_gave_up": 0.0
+    }
+   },
+   "gap_closed": 0.021629076994715755,
+   "breakdown": {
+    "baseline": {
+     "per_frame_us": {
+      "refit": 12.834375,
+      "sah_terms": 2.8502083333333337,
+      "features": 0.0,
+      "inference": 0.0,
+      "roots": 0.0,
+      "rebuild": 41.00177083333334,
+      "second_refit": 1.0540625,
+      "net": 0.0,
+      "rest": 0.02739583333333333
+     },
+     "total_per_frame_us": 57.7678125,
+     "share": {
+      "refit": 0.22217173274477028,
+      "sah_terms": 0.049339038644285405,
+      "features": 0.0,
+      "inference": 0.0,
+      "roots": 0.0,
+      "rebuild": 0.7097684516500141,
+      "second_refit": 0.018246536512006577,
+      "net": 0.0,
+      "rest": 0.00047424044892358235
+     }
+    },
+    "growth": {
+     "per_frame_us": {
+      "refit": 9.748020833333333,
+      "sah_terms": 0.096875,
+      "features": 0.0,
+      "inference": 0.0,
+      "roots": 0.060833333333333336,
+      "rebuild": 22.698229166666668,
+      "second_refit": 3.73875,
+      "net": 0.0,
+      "rest": 0.036875
+     },
+     "total_per_frame_us": 36.379583333333336,
+     "share": {
+      "refit": 0.2679530643332455,
+      "sah_terms": 0.0026628947097158432,
+      "features": 0.0,
+      "inference": 0.0,
+      "roots": 0.0016721833445957554,
+      "rebuild": 0.6239276837970015,
+      "second_refit": 0.10277055582916242,
+      "net": 0.0,
+      "rest": 0.001013617986278934
+     }
+    },
+    "picker_s2024": {
+     "per_frame_us": {
+      "refit": 9.613333333333333,
+      "sah_terms": 0.10895833333333332,
+      "features": 0.5257291666666666,
+      "inference": 0.3566666666666667,
+      "roots": 0.09166666666666667,
+      "rebuild": 22.15489583333333,
+      "second_refit": 3.0495833333333335,
+      "net": 1.0552083333333333,
+      "rest": 0.0984375
+     },
+     "total_per_frame_us": 37.05447916666667,
+     "share": {
+      "refit": 0.25943782100117224,
+      "sah_terms": 0.002940490212890367,
+      "features": 0.014188005836001608,
+      "inference": 0.009625467006631564,
+      "roots": 0.002473834978339888,
+      "rebuild": 0.5979006136797452,
+      "second_refit": 0.08229999184758928,
+      "net": 0.02847721401202621,
+      "rest": 0.0026565614256036296
+     }
+    },
+    "nonet_s2024": {
+     "per_frame_us": {
+      "refit": 9.58625,
+      "sah_terms": 0.11,
+      "features": 0.5348958333333333,
+      "inference": 0.3279166666666667,
+      "roots": 0.0625,
+      "rebuild": 22.1365625,
+      "second_refit": 3.0128125,
+      "net": 0.0,
+      "rest": 0.09739583333333333
+     },
+     "total_per_frame_us": 35.86833333333333,
+     "share": {
+      "refit": 0.26726220900515774,
+      "sah_terms": 0.0030667719901491565,
+      "features": 0.01491275963012871,
+      "inference": 0.009142233167603736,
+      "roots": 0.0017424840853120208,
+      "rebuild": 0.6171617257562381,
+      "second_refit": 0.08399644533246596,
+      "net": 0.0,
+      "rest": 0.0027153710329445658
+     }
+    },
+    "perfect": {
+     "per_frame_us": {
+      "refit": 9.551041666666666,
+      "sah_terms": 0.0,
+      "features": 0.0,
+      "inference": 0.0,
+      "roots": 0.0,
+      "rebuild": 12.976875,
+      "second_refit": 2.1077083333333335,
+      "net": 0.0,
+      "rest": 0.03875
+     },
+     "total_per_frame_us": 24.674375,
+     "share": {
+      "refit": 0.3870834283205417,
+      "sah_terms": 0.0,
+      "features": 0.0,
+      "inference": 0.0,
+      "roots": 0.0,
+      "rebuild": 0.5259251754097115,
+      "second_refit": 0.08542094109104419,
+      "net": 0.0,
+      "rest": 0.0015704551787026014
+     }
+    }
+   },
+   "sentence": "Draw Q: the picker with the net (worst model) is slower than the growth rule (37.05 against 36.38 us per frame in the profile pass). The part that decides is the safety net (two SAH reads): 1.06 against 0.00 us. The net itself costs 1.06 us per frame (2.8 %).",
+   "inference_inside_frame": {
+    "inputs_us": 0.6346874999999998,
+    "model_us": 0.3566666666666667,
+    "net_us": 1.0552083333333333,
+    "total_us": 0.9913541666666665
+   },
+   "mesh_worst_tree": {
+    "net": {
+     "Q1_T100k_1": -7.532830974446858,
+     "Q1_T100k_3": -5.158171573438642
+    },
+    "nonet": {
+     "Q1_T100k_1": -7.532830974446858,
+     "Q1_T100k_3": -5.158171573438642
+    }
+   },
+   "gated_paths_without_model": {},
+   "notes": [],
+   "degenerate": []
+  }
+ },
+ "net": {
+  "margin": 0.1,
+  "gap": 32,
+  "retries": 3
+ },
+ "pooled": {
+  "meshes": 2,
+  "limit_pct": 3.0,
+  "over_with_net": [],
+  "over_without_net": [],
+  "note": "a mesh counts when ANY of its three seed models is more than the limit worse than the growth rule's tree; reported only"
+ }
+}

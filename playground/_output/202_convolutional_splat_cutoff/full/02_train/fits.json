@@ -1,0 +1,29 @@
+[
+  {
+    "seed": 1337,
+    "file": "conv_s1337.pt",
+    "weights_sha256": "f6ff9fd63609196156ea80c28c82c44c59118834c75cbc13dcb977532ea074b5",
+    "best_epoch": 1363,
+    "sel_pinball_loss": 0.008905107155442238,
+    "epochs_run": 1664,
+    "train_seconds": 8.197
+  },
+  {
+    "seed": 2024,
+    "file": "conv_s2024.pt",
+    "weights_sha256": "eb602d36b37bfa43502355f44e11f761017d0f17915c498662e4f931814e63d3",
+    "best_epoch": 590,
+    "sel_pinball_loss": 0.009364309720695019,
+    "epochs_run": 891,
+    "train_seconds": 4.378
+  },
+  {
+    "seed": 7,
+    "file": "conv_s7.pt",
+    "weights_sha256": "fbf3207df89ffeddf45db579cd460a1bffc95ddb81626c3c926189b94e800a98",
+    "best_epoch": 574,
+    "sel_pinball_loss": 0.00974636897444725,
+    "epochs_run": 875,
+    "train_seconds": 4.273
+  }
+]

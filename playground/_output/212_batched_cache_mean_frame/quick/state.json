@@ -1,0 +1,902 @@
+{
+  "fingerprint": "bcbd6300b18e8362",
+  "config_fingerprint": "7e61a36c862761af",
+  "stages": {
+    "source": {
+      "outputs": {
+        "source": {
+          "scenes": {
+            "S160_single": {
+              "size": "S160",
+              "scene": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.scene.txt",
+              "M": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.M.npy",
+              "mesh_of": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.mesh_of.npy",
+              "names": [
+                "T100k_1"
+              ],
+              "copies": 160
+            },
+            "S640_single": {
+              "size": "S640",
+              "scene": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.scene.txt",
+              "M": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.M.npy",
+              "mesh_of": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S640_single\\S640_single.mesh_of.npy",
+              "names": [
+                "T100k_1"
+              ],
+              "copies": 640
+            }
+          },
+          "networks": {
+            "1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\04_export\\T100k_1\\seed1337_all.x149net",
+            "2024": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\04_export\\T100k_1\\seed2024_all.x149net",
+            "7": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\04_export\\T100k_1\\seed7_all.x149net"
+          },
+          "network_sha256": {
+            "1337": "f3c16afc80e69357c79067351ae4126b33cdd4971383a5095afc43e3e66a42dd",
+            "2024": "67f8ea459e7710ba2cc7ba916d3d64e70632f112e98e59b2852c3ea5f85b92e9",
+            "7": "acaea2f7b14edc18fcde7b3d0d49ef0a651f1a16290996285189eaf92db01d91"
+          },
+          "pins_checked": 75,
+          "meshes_checked": 9
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "875fa5a5b5d2a086b0ce5a35351db128f484694240c4cad5ca1efe1ea10f2d3d",
+      "resume_sha256": "c8dabb10a837700f26e9690c633790245b5fc30048462c3d403e0cb756516136",
+      "finished_utc": "2026-11-27T04:02:50+00:00",
+      "binaries": []
+    },
+    "scenes": {
+      "outputs": {
+        "scenes": {
+          "scenes": {
+            "S160_single": {
+              "size": "S160",
+              "scene": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.scene.txt",
+              "M": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.M.npy",
+              "mesh_of": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\209_many_copies_shared_cache_timed\\full\\02_scenes\\S160_single\\S160_single.mesh_of.npy",
+              "names": [
+                "T100k_1"
+              ],
+              "copies": 160,
+              "paths": {
+                "mix_1_o8090": "02_scenes/S160_single/S160_single.mix_1_o8090.path.txt",
+                "mix_2_o8090": "02_scenes/S160_single/S160_single.mix_2_o8090.path.txt",
+                "mix_3_o8090": "02_scenes/S160_single/S160_single.mix_3_o8090.path.txt",
+                "mix_4_o8090": "02_scenes/S160_single/S160_single.mix_4_o8090.path.txt",
+                "slow_5_o8090": "02_scenes/S160_single/S160_single.slow_5_o8090.path.txt",
+                "slow_6_o8090": "02_scenes/S160_single/S160_single.slow_6_o8090.path.txt",
+                "fast_7_o8090": "02_scenes/S160_single/S160_single.fast_7_o8090.path.txt",
+                "fast_8_o8090": "02_scenes/S160_single/S160_single.fast_8_o8090.path.txt",
+                "inplace_9_o8090": "02_scenes/S160_single/S160_single.inplace_9_o8090.path.txt",
+                "mix_1_o9090": "02_scenes/S160_single/S160_single.mix_1_o9090.path.txt",
+                "mix_2_o9090": "02_scenes/S160_single/S160_single.mix_2_o9090.path.txt",
+                "mix_3_o9090": "02_scenes/S160_single/S160_single.mix_3_o9090.path.txt",
+                "mix_4_o9090": "02_scenes/S160_single/S160_single.mix_4_o9090.path.txt",
+                "slow_5_o9090": "02_scenes/S160_single/S160_single.slow_5_o9090.path.txt",
+                "slow_6_o9090": "02_scenes/S160_single/S160_single.slow_6_o9090.path.txt",
+                "fast_7_o9090": "02_scenes/S160_single/S160_single.fast_7_o9090.path.txt",
+                "fast_8_o9090": "02_scenes/S160_single/S160_single.fast_8_o9090.path.txt",
+                "inplace_9_o9090": "02_scenes/S160_single/S160_single.inplace_9_o9090.path.txt",
+                "mix_1_o10090": "02_scenes/S160_single/S160_single.mix_1_o10090.path.txt",
+                "mix_2_o10090": "02_scenes/S160_single/S160_single.mix_2_o10090.path.txt",
+                "mix_3_o10090": "02_scenes/S160_single/S160_single.mix_3_o10090.path.txt",
+                "mix_4_o10090": "02_scenes/S160_single/S160_single.mix_4_o10090.path.txt",
+                "slow_5_o10090": "02_scenes/S160_single/S160_single.slow_5_o10090.path.txt",
+                "slow_6_o10090": "02_scenes/S160_single/S160_single.slow_6_o10090.path.txt",
+                "fast_7_o10090": "02_scenes/S160_single/S160_single.fast_7_o10090.path.txt",
+                "fast_8_o10090": "02_scenes/S160_single/S160_single.fast_8_o10090.path.txt",
+                "inplace_9_o10090": "02_scenes/S160_single/S160_single.inplace_9_o10090.path.txt"
+              },
+              "eyes": {
+                "mix_1_o8090": "02_scenes/S160_single/S160_single.mix_1_o8090.eyes.npy",
+                "mix_2_o8090": "02_scenes/S160_single/S160_single.mix_2_o8090.eyes.npy",
+                "mix_3_o8090": "02_scenes/S160_single/S160_single.mix_3_o8090.eyes.npy",
+                "mix_4_o8090": "02_scenes/S160_single/S160_single.mix_4_o8090.eyes.npy",
+                "slow_5_o8090": "02_scenes/S160_single/S160_single.slow_5_o8090.eyes.npy",
+                "slow_6_o8090": "02_scenes/S160_single/S160_single.slow_6_o8090.eyes.npy",
+                "fast_7_o8090": "02_scenes/S160_single/S160_single.fast_7_o8090.eyes.npy",
+                "fast_8_o8090": "02_scenes/S160_single/S160_single.fast_8_o8090.eyes.npy",
+                "inplace_9_o8090": "02_scenes/S160_single/S160_single.inplace_9_o8090.eyes.npy",
+                "mix_1_o9090": "02_scenes/S160_single/S160_single.mix_1_o9090.eyes.npy",
+                "mix_2_o9090": "02_scenes/S160_single/S160_single.mix_2_o9090.eyes.npy",
+                "mix_3_o9090": "02_scenes/S160_single/S160_single.mix_3_o9090.eyes.npy",
+                "mix_4_o9090": "02_scenes/S160_single/S160_single.mix_4_o9090.eyes.npy",
+                "slow_5_o9090": "02_scenes/S160_single/S160_single.slow_5_o9090.eyes.npy",
+                "slow_6_o9090": "02_scenes/S160_single/S160_single.slow_6_o9090.eyes.npy",
+                "fast_7_o9090": "02_scenes/S160_single/S160_single.fast_7_o9090.eyes.npy",
+                "fast_8_o9090": "02_scenes/S160_single/S160_single.fast_8_o9090.eyes.npy",
+                "inplace_9_o9090": "02_scenes/S160_single/S160_single.inplace_9_o9090.eyes.npy",
+                "mix_1_o10090": "02_scenes/S160_single/S160_single.mix_1_o10090.eyes.npy",
+                "mix_2_o10090": "02_scenes/S160_single/S160_single.mix_2_o10090.eyes.npy",
+                "mix_3_o10090": "02_scenes/S160_single/S160_single.mix_3_o10090.eyes.npy",
+                "mix_4_o10090": "02_scenes/S160_single/S160_single.mix_4_o10090.eyes.npy",
+                "slow_5_o10090": "02_scenes/S160_single/S160_single.slow_5_o10090.eyes.npy",
+                "slow_6_o10090": "02_scenes/S160_single/S160_single.slow_6_o10090.eyes.npy",
+                "fast_7_o10090": "02_scenes/S160_single/S160_single.fast_7_o10090.eyes.npy",
+                "fast_8_o10090": "02_scenes/S160_single/S160_single.fast_8_o10090.eyes.npy",
+                "inplace_9_o10090": "02_scenes/S160_single/S160_single.inplace_9_o10090.eyes.npy"
+              },
+              "skipped": {},
+              "kind": "single"
+            }
+          },
+          "path_seeds": [
+            8091,
+            8092,
+            8093,
+            8094,
+            8095,
+            8096,
+            8097,
+            8098,
+            8099,
+            9091,
+            9092,
+            9093,
+            9094,
+            9095,
+            9096,
+            9097,
+            9098,
+            9099,
+            10091,
+            10092,
+            10093,
+            10094,
+            10095,
+            10096,
+            10097,
+            10098,
+            10099
+          ],
+          "used_209": [
+            2091,
+            2092,
+            2093,
+            2094,
+            2095,
+            2096,
+            2097,
+            2098,
+            2099,
+            4091,
+            4092,
+            4093,
+            4094,
+            4095,
+            4096,
+            4097,
+            4098,
+            4099,
+            5091,
+            5092,
+            5093,
+            5094,
+            5095,
+            5096,
+            5097,
+            5098,
+            5099,
+            6091,
+            6092,
+            6093,
+            6094,
+            6095,
+            6096,
+            6097,
+            6098,
+            6099,
+            7091,
+            7092,
+            7093,
+            7094,
+            7095,
+            7096,
+            7097,
+            7098,
+            7099
+          ]
+        }
+      },
+      "seconds": 2.4,
+      "metrics": {},
+      "code_sha256": "875fa5a5b5d2a086b0ce5a35351db128f484694240c4cad5ca1efe1ea10f2d3d",
+      "resume_sha256": "c8dabb10a837700f26e9690c633790245b5fc30048462c3d403e0cb756516136",
+      "finished_utc": "2026-11-27T04:02:53+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "tool": {
+          "batch_self_check_log": "03_tool/batch_selfcheck.log",
+          "shared_self_check_log": "03_tool/shared_selfcheck.log"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "875fa5a5b5d2a086b0ce5a35351db128f484694240c4cad5ca1efe1ea10f2d3d",
+      "resume_sha256": "c8dabb10a837700f26e9690c633790245b5fc30048462c3d403e0cb756516136",
+      "finished_utc": "2026-11-27T04:02:53+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x212/bin/nosp_x212_many_copies.exe",
+          "sha256": "08803ce13cb8c5ca811e2321c6cdc3973c21ebea5b08e378f91b3fb97b4639d1",
+          "stage": "tool"
+        }
+      ]
+    },
+    "parity": {
+      "outputs": {
+        "parity": {
+          "per_scene": {
+            "S160_single": {
+              "shared": {
+                "frames": 60,
+                "frames_differing": 0,
+                "replay_total": {
+                  "kept": 2671,
+                  "hits": 2399,
+                  "held_hits": 2369,
+                  "misses": 272,
+                  "answered": 144,
+                  "whole": 128,
+                  "calls": 127,
+                  "batches": 15,
+                  "entries_end": 127,
+                  "bytes_end": 6096
+                }
+              }
+            }
+          },
+          "holes": {
+            "S160_single": "04_parity/S160_single/S160_single_holes.csv"
+          },
+          "verdicts": {
+            "S160_single": {
+              "verdict": "PASS",
+              "problems": [],
+              "csv": "04_parity/S160_single/S160_single_parity.csv"
+            }
+          },
+          "frames": 60,
+          "holes_arms": [
+            "shared",
+            "shared_batch"
+          ],
+          "note": "counts only: the masks are on the GPU; the mask hash is recorded in the plans CSV"
+        }
+      },
+      "seconds": 4.8,
+      "metrics": {},
+      "code_sha256": "875fa5a5b5d2a086b0ce5a35351db128f484694240c4cad5ca1efe1ea10f2d3d",
+      "resume_sha256": "c8dabb10a837700f26e9690c633790245b5fc30048462c3d403e0cb756516136",
+      "finished_utc": "2026-11-27T04:02:58+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x212/bin/nosp_x212_many_copies.exe",
+          "sha256": "08803ce13cb8c5ca811e2321c6cdc3973c21ebea5b08e378f91b3fb97b4639d1",
+          "stage": "parity"
+        }
+      ]
+    },
+    "timing": {
+      "outputs": {
+        "timing": {
+          "runs": {
+            "S160|walk_through|mix_1_o8090|seed1337|cold": {
+              "size": "S160",
+              "key": "S160_single",
+              "set": "walk_through",
+              "path": "mix_1_o8090",
+              "seed": 1337,
+              "cold": true,
+              "csv": "05_timing/S160_single/mix_1_o8090_seed1337_cold.csv",
+              "stats": "05_timing/S160_single/mix_1_o8090_seed1337_cold_stats.csv"
+            },
+            "S160|walk_through|mix_1_o8090|seed1337": {
+              "size": "S160",
+              "key": "S160_single",
+              "set": "walk_through",
+              "path": "mix_1_o8090",
+              "seed": 1337,
+              "csv": "05_timing/S160_single/mix_1_o8090_seed1337.csv",
+              "stats": "05_timing/S160_single/mix_1_o8090_seed1337_stats.csv"
+            },
+            "S160|walk_through|mix_2_o8090|seed1337|cold": {
+              "size": "S160",
+              "key": "S160_single",
+              "set": "walk_through",
+              "path": "mix_2_o8090",
+              "seed": 1337,
+              "cold": true,
+              "csv": "05_timing/S160_single/mix_2_o8090_seed1337_cold.csv",
+              "stats": "05_timing/S160_single/mix_2_o8090_seed1337_cold_stats.csv"
+            },
+            "S160|walk_through|mix_2_o8090|seed1337": {
+              "size": "S160",
+              "key": "S160_single",
+              "set": "walk_through",
+              "path": "mix_2_o8090",
+              "seed": 1337,
+              "csv": "05_timing/S160_single/mix_2_o8090_seed1337.csv",
+              "stats": "05_timing/S160_single/mix_2_o8090_seed1337_stats.csv"
+            }
+          },
+          "power_before": {
+            "ok": true,
+            "plan": "Turbo",
+            "required": "Turbo",
+            "mode": "quick",
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start."
+          },
+          "power_after": {
+            "ok": true,
+            "plan": "Turbo",
+            "required": "Turbo",
+            "mode": "quick",
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start."
+          }
+        }
+      },
+      "seconds": 7.3,
+      "metrics": {},
+      "code_sha256": "875fa5a5b5d2a086b0ce5a35351db128f484694240c4cad5ca1efe1ea10f2d3d",
+      "resume_sha256": "c8dabb10a837700f26e9690c633790245b5fc30048462c3d403e0cb756516136",
+      "finished_utc": "2026-11-27T04:03:05+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x212/bin/nosp_x212_many_copies.exe",
+          "sha256": "08803ce13cb8c5ca811e2321c6cdc3973c21ebea5b08e378f91b3fb97b4639d1",
+          "stage": "timing"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "score": {
+          "rows": [
+            {
+              "unit": "S160",
+              "vs_shared_med": NaN,
+              "vs_shared_hi": NaN,
+              "vs_live_med": NaN,
+              "vs_live_hi": NaN,
+              "vs_tables_168_med": NaN,
+              "vs_tables_168_hi": NaN,
+              "worst_path_vs_live": NaN
+            },
+            {
+              "unit": "S640",
+              "vs_shared_med": NaN,
+              "vs_shared_hi": NaN,
+              "vs_live_med": NaN,
+              "vs_live_hi": NaN,
+              "vs_tables_168_med": NaN,
+              "vs_tables_168_hi": NaN,
+              "worst_path_vs_live": NaN
+            }
+          ],
+          "ratio": {
+            "S160": {
+              "shared": {
+                "per_seed": {
+                  "1337": {
+                    "median": NaN,
+                    "ci_lo": NaN,
+                    "ci_hi": NaN
+                  }
+                },
+                "median": NaN,
+                "ci_hi": NaN
+              },
+              "live": {
+                "per_seed": {
+                  "1337": {
+                    "median": NaN,
+                    "ci_lo": NaN,
+                    "ci_hi": NaN
+                  }
+                },
+                "median": NaN,
+                "ci_hi": NaN
+              },
+              "tables_168": {
+                "per_seed": {
+                  "1337": {
+                    "median": NaN,
+                    "ci_lo": NaN,
+                    "ci_hi": NaN
+                  }
+                },
+                "median": NaN,
+                "ci_hi": NaN
+              },
+              "whole": {
+                "per_seed": {
+                  "1337": {
+                    "median": NaN,
+                    "ci_lo": NaN,
+                    "ci_hi": NaN
+                  }
+                },
+                "median": NaN,
+                "ci_hi": NaN
+              },
+              "live_frustum": {
+                "per_seed": {
+                  "1337": {
+                    "median": NaN,
+                    "ci_lo": NaN,
+                    "ci_hi": NaN
+                  }
+                },
+                "median": NaN,
+                "ci_hi": NaN
+              },
+              "live_hiz": {
+                "per_seed": {
+                  "1337": {
+                    "median": NaN,
+                    "ci_lo": NaN,
+                    "ci_hi": NaN
+                  }
+                },
+                "median": NaN,
+                "ci_hi": NaN
+              },
+              "per_copy": {
+                "per_seed": {
+                  "1337": {
+                    "median": NaN,
+                    "ci_lo": NaN,
+                    "ci_hi": NaN
+                  }
+                },
+                "median": NaN,
+                "ci_hi": NaN
+              }
+            }
+          },
+          "ratio_median": {
+            "S160": {
+              "shared": {
+                "per_seed": {
+                  "1337": {
+                    "median": NaN,
+                    "ci_lo": NaN,
+                    "ci_hi": NaN
+                  }
+                },
+                "median": NaN,
+                "ci_hi": NaN
+              },
+              "live": {
+                "per_seed": {
+                  "1337": {
+                    "median": NaN,
+                    "ci_lo": NaN,
+                    "ci_hi": NaN
+                  }
+                },
+                "median": NaN,
+                "ci_hi": NaN
+              },
+              "tables_168": {
+                "per_seed": {
+                  "1337": {
+                    "median": NaN,
+                    "ci_lo": NaN,
+                    "ci_hi": NaN
+                  }
+                },
+                "median": NaN,
+                "ci_hi": NaN
+              },
+              "whole": {
+                "per_seed": {
+                  "1337": {
+                    "median": NaN,
+                    "ci_lo": NaN,
+                    "ci_hi": NaN
+                  }
+                },
+                "median": NaN,
+                "ci_hi": NaN
+              },
+              "live_frustum": {
+                "per_seed": {
+                  "1337": {
+                    "median": NaN,
+                    "ci_lo": NaN,
+                    "ci_hi": NaN
+                  }
+                },
+                "median": NaN,
+                "ci_hi": NaN
+              },
+              "live_hiz": {
+                "per_seed": {
+                  "1337": {
+                    "median": NaN,
+                    "ci_lo": NaN,
+                    "ci_hi": NaN
+                  }
+                },
+                "median": NaN,
+                "ci_hi": NaN
+              },
+              "per_copy": {
+                "per_seed": {
+                  "1337": {
+                    "median": NaN,
+                    "ci_lo": NaN,
+                    "ci_hi": NaN
+                  }
+                },
+                "median": NaN,
+                "ci_hi": NaN
+              }
+            }
+          },
+          "live_pick": {
+            "S160": "live_frustum"
+          },
+          "aa": {
+            "max_dev": 0.015,
+            "ok": false,
+            "S160": {
+              "mean_ratio": 1.002078068927125,
+              "mean_ok": true,
+              "median_ratio": 1.0003508383790147,
+              "median_ok": true,
+              "ok": true
+            },
+            "S640": {
+              "mean_ratio": NaN,
+              "mean_ok": false,
+              "median_ratio": NaN,
+              "median_ok": false,
+              "ok": false
+            }
+          },
+          "worst": {
+            "S160": {
+              "per_seed": {
+                "1337": NaN
+              },
+              "worst": NaN
+            },
+            "S640": {
+              "per_seed": {},
+              "worst": NaN
+            }
+          },
+          "stats": {
+            "S160": {
+              "whole_b": {
+                "calls": -1.0,
+                "drawn": 160.0,
+                "hit_rate": -1.0,
+                "kept": 160.0
+              },
+              "live_frustum": {
+                "calls": -1.0,
+                "drawn": 40.125,
+                "hit_rate": -1.0,
+                "kept": 40.125
+              },
+              "shared": {
+                "answered_per_frame": 3.4375,
+                "batches_per_frame": 0.375,
+                "bytes_end": 4875786.0,
+                "calls": 3.3125,
+                "drawn": 38.875,
+                "entries_end": 166.5,
+                "hit_rate": 0.8846965,
+                "kept": 40.125,
+                "misses_per_frame": 4.6875,
+                "whole_per_frame": 1.25
+              },
+              "live_hiz": {
+                "calls": -1.0,
+                "culled_by_pyramid_per_frame": 0.0,
+                "drawn": 40.125,
+                "hit_rate": -1.0,
+                "kept": 40.125
+              },
+              "shared_batch": {
+                "answers_per_frame": 3.3125,
+                "arrived_per_frame": 0.0,
+                "batches_per_frame": 0.375,
+                "bytes_end": 4875786.0,
+                "calls": 3.3125,
+                "delay_frames_max": 0.0,
+                "delay_frames_mean": 0.0,
+                "drawn": 38.875,
+                "entries_end": 166.5,
+                "hit_rate": 0.8846965,
+                "inflight_mean": 0.0,
+                "kept": 40.125,
+                "misses_per_frame": 4.6875,
+                "served_per_frame": 3.4375,
+                "whole_per_frame": 1.25,
+                "whole_while_waiting_per_frame": 0.0
+              },
+              "tables_168": {
+                "calls": -1.0,
+                "copies_without_table_per_frame": 0.0,
+                "drawn": 40.125,
+                "hit_rate": -1.0,
+                "kept": 40.125,
+                "kept_parts_per_frame": 56155.55,
+                "lookups_beyond_last_shell_per_frame": 34.125,
+                "table_copies_per_frame": 40.125
+              },
+              "per_copy": {
+                "answered_per_frame": 5.0625,
+                "batches_per_frame": 0.375,
+                "bytes_end": 7145296.0,
+                "calls": 5.0625,
+                "drawn": 36.3125,
+                "entries_end": 244.0,
+                "hit_rate": 0.781657,
+                "kept": 40.125,
+                "misses_per_frame": 8.875,
+                "whole_per_frame": 3.8125
+              },
+              "whole": {
+                "calls": -1.0,
+                "drawn": 160.0,
+                "hit_rate": -1.0,
+                "kept": 160.0
+              },
+              "live_frustum_b": {
+                "calls": -1.0,
+                "drawn": 40.125,
+                "hit_rate": -1.0,
+                "kept": 40.125
+              }
+            }
+          },
+          "parts": {
+            "S160|per_copy": {
+              "decide": 10550.0,
+              "submit": 688887.5,
+              "gpu": 140224.0,
+              "batch": 100.0,
+              "list": 0.0,
+              "draw": 1250.0,
+              "answers": 0.0
+            },
+            "S160|shared": {
+              "decide": 10450.0,
+              "submit": 770700.0,
+              "gpu": 142784.0,
+              "batch": 100.0,
+              "list": 0.0,
+              "draw": 1300.0,
+              "answers": 0.0
+            },
+            "S160|tables_168": {
+              "decide": 2400.0,
+              "submit": 2125.0,
+              "gpu": 243520.0
+            },
+            "S160|shared_batch": {
+              "decide": 10812.5,
+              "submit": 32343.75,
+              "gpu": 133696.0,
+              "batch": 100.0,
+              "list": 0.0,
+              "draw": 1575.0,
+              "answers": 0.0
+            }
+          },
+          "cold": {
+            "S160|shared": 224320.0,
+            "S160|per_copy": 237440.0
+          },
+          "cold_stats": {
+            "S160": {
+              "shared": {
+                "answered_per_frame": 5.0625,
+                "batches_per_frame": 0.4375,
+                "bytes_end": 1098150.0,
+                "calls": 4.6875,
+                "drawn": 36.4375,
+                "entries_end": 37.5,
+                "hit_rate": 0.7840685000000001,
+                "kept": 40.125,
+                "misses_per_frame": 8.75,
+                "whole_per_frame": 3.6875
+              },
+              "per_copy": {
+                "answered_per_frame": 5.0625,
+                "batches_per_frame": 0.375,
+                "bytes_end": 1186002.0,
+                "calls": 5.0625,
+                "drawn": 36.3125,
+                "entries_end": 40.5,
+                "hit_rate": 0.781657,
+                "kept": 40.125,
+                "misses_per_frame": 8.875,
+                "whole_per_frame": 3.8125
+              }
+            }
+          },
+          "wins": {
+            "whole": {
+              "S160": {
+                "base": "whole",
+                "wins": 2,
+                "paths": 2,
+                "worst_ratio": 0.15942519183679812
+              },
+              "S640": {
+                "base": "whole",
+                "wins": 0,
+                "paths": 0,
+                "worst_ratio": NaN
+              }
+            },
+            "live_frustum": {
+              "S160": {
+                "base": "live_frustum",
+                "wins": 2,
+                "paths": 2,
+                "worst_ratio": 0.4852834372937422
+              },
+              "S640": {
+                "base": "live_frustum",
+                "wins": 0,
+                "paths": 0,
+                "worst_ratio": NaN
+              }
+            },
+            "live_hiz": {
+              "S160": {
+                "base": "live_hiz",
+                "wins": 2,
+                "paths": 2,
+                "worst_ratio": 0.43068102166596733
+              },
+              "S640": {
+                "base": "live_hiz",
+                "wins": 0,
+                "paths": 0,
+                "worst_ratio": NaN
+              }
+            },
+            "shared": {
+              "S160": {
+                "base": "shared",
+                "wins": 2,
+                "paths": 2,
+                "worst_ratio": 0.1818323035293399
+              },
+              "S640": {
+                "base": "shared",
+                "wins": 0,
+                "paths": 0,
+                "worst_ratio": NaN
+              }
+            },
+            "per_copy": {
+              "S160": {
+                "base": "per_copy",
+                "wins": 2,
+                "paths": 2,
+                "worst_ratio": 0.172027349865705
+              },
+              "S640": {
+                "base": "per_copy",
+                "wins": 0,
+                "paths": 0,
+                "worst_ratio": NaN
+              }
+            },
+            "tables_168": {
+              "S160": {
+                "base": "tables_168",
+                "wins": 2,
+                "paths": 2,
+                "worst_ratio": 0.7229686002715077
+              },
+              "S640": {
+                "base": "tables_168",
+                "wins": 0,
+                "paths": 0,
+                "worst_ratio": NaN
+              }
+            },
+            "live": {
+              "S160": {
+                "base": "live_frustum",
+                "wins": 2,
+                "paths": 2,
+                "worst_ratio": 0.4852834372937422
+              }
+            }
+          },
+          "tails": {
+            "S160": {
+              "per_copy": 14838287.999999998,
+              "shared": 12509427.0,
+              "shared_batch": 672970.9999999958
+            }
+          },
+          "pooled": {
+            "S160": {
+              "whole": {
+                "mean": 1170651.3333333333,
+                "median": 1172470.0
+              },
+              "live_frustum": {
+                "mean": 318301.5333333333,
+                "median": 323254.5
+              },
+              "live_hiz": {
+                "mean": 365866.1,
+                "median": 369519.0
+              },
+              "tables_168": {
+                "mean": 232153.6,
+                "median": 243520.0
+              },
+              "per_copy": {
+                "mean": 923250.6333333333,
+                "median": 701687.5
+              },
+              "shared": {
+                "mean": 864229.5333333333,
+                "median": 790606.0
+              },
+              "shared_batch": {
+                "mean": 153671.93333333332,
+                "median": 136512.0
+              }
+            }
+          },
+          "tails_basis": "per-frame host time of the profile rows (decide + batch + list + draw)",
+          "path_means": {
+            "S160": {
+              "mix_1_o8090": {
+                "per_copy": 673641.3333333334,
+                "shared": 637316.5333333333,
+                "tables_168": 160290.13333333333,
+                "whole_b": 1140555.3333333333,
+                "whole": 1140368.6666666667,
+                "live_frustum_b": 242170.86666666667,
+                "live_frustum": 242072.53333333333,
+                "live_hiz": 287182.4666666667,
+                "shared_batch": 115884.73333333334
+              },
+              "mix_2_o8090": {
+                "per_copy": 1172859.9333333333,
+                "shared": 1091142.5333333334,
+                "tables_168": 304017.06666666665,
+                "whole_b": 1205728.6666666667,
+                "whole": 1200934.0,
+                "live_frustum_b": 394641.2,
+                "live_frustum": 394530.5333333333,
+                "live_hiz": 444549.73333333334,
+                "shared_batch": 191459.13333333333
+              }
+            }
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "875fa5a5b5d2a086b0ce5a35351db128f484694240c4cad5ca1efe1ea10f2d3d",
+      "resume_sha256": "c8dabb10a837700f26e9690c633790245b5fc30048462c3d403e0cb756516136",
+      "finished_utc": "2026-11-27T04:03:05+00:00",
+      "binaries": []
+    }
+  }
+}

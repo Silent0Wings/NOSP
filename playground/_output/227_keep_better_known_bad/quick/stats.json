@@ -1,0 +1,22 @@
+{
+ "225C": {
+  "nonet": {
+   "median": -3.802921685483085,
+   "median_seed": "2024",
+   "max_mesh": 1.2116992754253264,
+   "max_mesh_seed": "2024"
+  },
+  "net": {
+   "median": -3.802921685483085,
+   "median_seed": "2024",
+   "max_mesh": 1.2116992754253264,
+   "max_mesh_seed": "2024"
+  },
+  "keep": {
+   "median": -9.377324154176442,
+   "median_seed": "2024",
+   "max_mesh": 0.025451652457175733,
+   "max_mesh_seed": "2024"
+  }
+ }
+}

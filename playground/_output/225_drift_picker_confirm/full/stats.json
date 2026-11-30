@@ -1,0 +1,62 @@
+{
+ "A": {
+  "net": {
+   "time_vs_growth_med": 0.945663063912628,
+   "time_vs_growth_hi": 0.9671619518894694,
+   "time_vs_engine_med": 0.661537769183582,
+   "tree_vs_growth_med_pct": -1.134360775851867,
+   "tree_vs_growth_max_mesh_pct": 0.844506375675147,
+   "aa_ratio": 0.9916479853271785,
+   "aa_half_width": 0.009629416549338965
+  },
+  "nonet": {
+   "time_vs_growth_med": 0.9247225656969102,
+   "time_vs_growth_hi": 0.9410846326381245,
+   "time_vs_engine_med": 0.6514762329668515,
+   "tree_vs_growth_med_pct": -1.134360775851867,
+   "tree_vs_growth_max_mesh_pct": 6.041024949078055,
+   "aa_ratio": 0.9916479853271785,
+   "aa_half_width": 0.009629416549338965
+  }
+ },
+ "B": {
+  "net": {
+   "time_vs_growth_med": 0.9425736075623874,
+   "time_vs_growth_hi": 0.9695397625416771,
+   "time_vs_engine_med": 0.6632973505992124,
+   "tree_vs_growth_med_pct": -1.4153002441812057,
+   "tree_vs_growth_max_mesh_pct": 1.5518264514535085,
+   "aa_ratio": 0.9942937626236796,
+   "aa_half_width": 0.008808887917991282
+  },
+  "nonet": {
+   "time_vs_growth_med": 0.9133104086033659,
+   "time_vs_growth_hi": 0.93525368817275,
+   "time_vs_engine_med": 0.6315976982902127,
+   "tree_vs_growth_med_pct": -1.451529986315997,
+   "tree_vs_growth_max_mesh_pct": 1.5518264514535085,
+   "aa_ratio": 0.9942937626236796,
+   "aa_half_width": 0.008808887917991282
+  }
+ },
+ "C": {
+  "net": {
+   "time_vs_growth_med": 0.9369123781478707,
+   "time_vs_growth_hi": 0.95921289521967,
+   "time_vs_engine_med": 0.6547834843594229,
+   "tree_vs_growth_med_pct": -2.396691266224127,
+   "tree_vs_growth_max_mesh_pct": 10.299353501708296,
+   "aa_ratio": 0.9930874531284353,
+   "aa_half_width": 0.007414539568912415
+  },
+  "nonet": {
+   "time_vs_growth_med": 0.8992328605159097,
+   "time_vs_growth_hi": 0.9225012074085703,
+   "time_vs_engine_med": 0.6358219352968466,
+   "tree_vs_growth_med_pct": -2.6961400486654243,
+   "tree_vs_growth_max_mesh_pct": 16.965506840394173,
+   "aa_ratio": 0.9930874531284353,
+   "aa_half_width": 0.007414539568912415
+  }
+ }
+}

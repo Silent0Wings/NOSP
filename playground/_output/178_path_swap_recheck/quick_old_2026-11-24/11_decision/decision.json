@@ -1,0 +1,191 @@
+{
+  "idea": "178_path_swap_recheck",
+  "mode": "quick",
+  "decision": {
+    "decision": "AT_REST",
+    "opening_cells": [],
+    "open_cells": 0,
+    "reason": "'ms per cost unit' is not one number on dragon_res4 (fit error 13.5 %), so gains in cost units do not stand for ms; traced-ms upper limit on the great circle: 5.42 % (the rule alone would say CLOSE); the owner decides"
+  },
+  "rule": {
+    "close_free_gain_below_pct": 2.0,
+    "open_gain_at_least_pct": 5.0,
+    "open_low95_at_least_pct": 2.0,
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 178
+  },
+  "mesh": "dragon_res4",
+  "fallback_used": false,
+  "rate": {
+    "ms_per_cost_unit": 1.2689438769852569e-05,
+    "cost_units_per_ms": 78805.69173601193,
+    "fit_mean_abs_error_pct": 7.970008660434669,
+    "fit_worst_tree_error_pct": 13.534684088354865,
+    "fit_error_pct": 13.534684088354865,
+    "rows": 96.0,
+    "repeat_spread_pct": 1.1910773677886788,
+    "traced_free_swap_bound_pct": 5.4166482555754065,
+    "measured_on": "dragon_res4_great_circle_n16_a0.75",
+    "gl_renderer": "AMD Radeon(TM) Graphics",
+    "power_ac_line_status": 1
+  },
+  "control": {
+    "id": "bunny_great_circle_n16_a0.75",
+    "free_dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\free\\schedule_lambda0.nospsws",
+    "free_dump": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\free\\runs.csv",
+    "free_gain_vs_whole_pct": -10.941795497659768,
+    "measured_dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\measured\\schedule_lambda0.180544.nospsws",
+    "measured_dump": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\measured\\runs.csv",
+    "lambda_unit_cost_per_ms": 443817.8461538462,
+    "lambda_multiplier": 0.18054422733055003,
+    "gate1": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\quick\\06_control\\bunny_great_circle_n16_a0.75\\gate1.json",
+    "gate1_exit": 4
+  },
+  "control_checked": false,
+  "rows": [
+    {
+      "unit": "dragon_res4_great_circle_n16_a0.75",
+      "held_out_runs": 4,
+      "free_gain_vs_whole_pct": -16.902281247261854,
+      "free_gain_vs_best_single_pct": 11.115157458752133,
+      "free_swaps_per_path": 4.5,
+      "measured_run": true,
+      "measured_gain_vs_whole_pct": -22.324707800457922,
+      "measured_gain_vs_best_single_pct": 6.992299245635747,
+      "measured_gain_vs_whole_low95_pct": -23.52275766403782,
+      "measured_gain_vs_whole_high95_pct": -21.126422047082993,
+      "measured_gain_vs_best_single_low95_pct": 6.053677494658761,
+      "measured_gain_vs_best_single_high95_pct": 8.06915642440571,
+      "measured_gain_low95_pct": -23.52275766403782,
+      "ms_saved_per_path": -4.786536247452643,
+      "swap_ms_per_path": 0.9749,
+      "ms_saved_minus_swap_ms": -5.761436247452643,
+      "measured_swaps_per_path": 1.75,
+      "warm_load_median_ms": 0.5566,
+      "cold_load_median_ms": 0.4859,
+      "gpu_upload_load_median_ms": 0.1936,
+      "swap_ms_per_path_cold": 0.874525,
+      "swap_ms_per_path_warm_gpu": 1.30825,
+      "path": "great_circle",
+      "segments": 16,
+      "alpha": 0.75,
+      "mesh": "dragon_res4",
+      "build_wall_s": 2.3,
+      "rule_applies": 0
+    }
+  ],
+  "sweep_plan": [],
+  "cost_breakdown": {
+    "cells": {
+      "dragon_res4_great_circle_n16_a0.75": {
+        "schedule": "priced",
+        "segments": 16,
+        "held_out_runs": 4,
+        "frames_per_path": 675.0,
+        "ray_ms_whole_path_tree": 25.807443031054877,
+        "ray_ms_best_single_tree": 33.942220937040204,
+        "ray_ms_free_schedule": 30.16948963489065,
+        "ray_ms_priced_schedule": 30.59397927850752,
+        "ray_ms": 30.59397927850752,
+        "swaps_per_path": 1.75,
+        "load_warm_ms": 0.9749,
+        "load_cold_ms": 0.874525,
+        "gpu_upload_ms": 0.33335000000000004,
+        "total_ms": 31.90222927850752,
+        "swap_ms": 1.3082500000000001,
+        "ray_share_pct": 95.89918939965312,
+        "load_share_pct": 3.0558992962187395,
+        "gpu_upload_share_pct": 1.044911304128133,
+        "swap_share_pct": 4.100810600346874,
+        "ray_ms_per_segment": 1.91212370490672,
+        "swap_ms_per_segment": 0.08176562500000001,
+        "ray_ms_per_frame": 0.04532441374593706,
+        "ms_per_swap": 0.7475714285714287,
+        "baseline": "whole_path_tree",
+        "baseline_ray_ms": 25.807443031054877,
+        "free_swap_saving_ms": -4.362046603835772,
+        "free_swap_saving_pct": -16.902281247261843,
+        "free_swap_saving_vs_whole_ms": -4.362046603835772,
+        "free_swap_saving_vs_best_single_ms": 3.7727313021495554,
+        "largest_cost": "ray traversal",
+        "mesh": "dragon_res4",
+        "path": "great_circle"
+      }
+    },
+    "projection": {
+      "dragon_res4_great_circle_n16_a0.75": {
+        "projection": true,
+        "activation_ms_assumed": 0.0,
+        "whole": {
+          "load_on_frame_pct": -22.324707800457922,
+          "load_and_upload_on_frame_pct": -23.616389427339236,
+          "upload_on_frame_pct": -19.83879705281817,
+          "upload_on_frame_schedule": "priced",
+          "activation_free_pct": -16.902281247261854
+        },
+        "best_single": {
+          "load_on_frame_pct": 6.992299245635747,
+          "load_and_upload_on_frame_pct": 6.010189086673757,
+          "upload_on_frame_pct": 8.882423056891419,
+          "upload_on_frame_schedule": "priced",
+          "activation_free_pct": 11.115157458752133
+        },
+        "on_frame_swap_ms": {
+          "load_on_frame": 0.9749,
+          "load_and_upload_on_frame": 1.30825,
+          "upload_on_frame": 0.33335000000000004,
+          "activation_free": 0.0
+        },
+        "background_load_ms": 2.48495,
+        "parts_add_up": true
+      }
+    },
+    "traced": {
+      "bunny_great_circle_n16_a0.75": {
+        "segments": 16,
+        "frames": 720.0,
+        "whole_path_tree_ms": 16.5735,
+        "ms_per_segment": 1.03584375,
+        "ms_per_frame": 0.023018749999999998,
+        "slowest_segment": 5,
+        "slowest_segment_ms": 1.2231,
+        "slowest_segment_share_pct": 7.379853380396416,
+        "best_tree_per_segment_ms": 15.8512,
+        "counts_recorded": false
+      },
+      "dragon_res4_great_circle_n16_a0.75": {
+        "segments": 16,
+        "frames": 720.0,
+        "whole_path_tree_ms": 15.841900000000003,
+        "ms_per_segment": 0.9901187500000002,
+        "ms_per_frame": 0.02200263888888889,
+        "slowest_segment": 5,
+        "slowest_segment_ms": 1.1061,
+        "slowest_segment_share_pct": 6.982117044041434,
+        "best_tree_per_segment_ms": 14.983800000000002,
+        "counts_recorded": false
+      }
+    },
+    "fit_error_pct": {
+      "bunny": 14.366940639082362,
+      "dragon_res4": 13.534684088354865
+    },
+    "sentence": "The largest cost is ray traversal: 95.9 % of a path's ms (swapping, with the load and the GPU upload paid on the frame, is at most 4.1 %, 1.31 ms per path, on dragon_res4_great_circle_n16_a0.75); a free, perfectly predicted swap could save nothing: even at no swap cost the best schedule traces 4.36 ms more per path (16.9 %) than the whole-path tree, on dragon_res4_great_circle_n16_a0.75, the best cell.",
+    "whole_path_as_candidate": {
+      "dragon_res4_great_circle_n16_a0.75": {
+        "held_out": {
+          "runs": 4.0,
+          "schedulable_only_limit_pct": -16.902281247261897,
+          "with_whole_path_limit_pct": 0.0,
+          "whole_path_cheapest_segments_pct": 100.0
+        },
+        "nominal": {
+          "runs": 1.0,
+          "schedulable_only_limit_pct": 6.2972624867786315,
+          "with_whole_path_limit_pct": 6.2972624867786315,
+          "whole_path_cheapest_segments_pct": 0.0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "idea": "228_many_copies_summary_fixes",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "Idea 228 (untimed re-score, not a win): idea 209's recorded raw rows are read by path and re-scored: the per-path win counts of the shared arm against each baseline (idea 209's summary printed a live count of 0), and the hole count of the tables arm where the recorded rows hold it. PASS means only that, on every scene size, the re-score reproduces idea 209's recorded per-seed median frame-time ratios within 0.0001, before the corrected counts are printed. Nothing is timed, trained or re-run here, and no gate of idea 209 is changed.",
+  "passed": 2,
+  "total": 2,
+  "key_metrics": {
+    "wins_live_frustum_S160": 24.0,
+    "wins_tables_168_S160": 20.0,
+    "wins_live_frustum_S640": 21.0,
+    "wins_tables_168_S640": 20.0
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "04_summary/summary.md",
+  "detail": "every scene size must satisfy reproduces_record == 1: 2/2 pass; Untimed re-score of idea 209's recorded raw rows (defects 1 and 4 of its README); not a win, nothing is timed or re-run; PASS means only that the re-score reproduces idea 209's recorded medians.",
+  "finished_utc": "2026-11-29T09:02:22+00:00",
+  "provenance": {
+    "flow_sha256": "a6b0c58a3b9832a0f71690af248bff09176aba15a4d8b8bdf0e35af15d3ae8e7",
+    "shared_sha256": "2bc8179a20c47f33f25702f998e8dc4f8cf5f4ae0524bb1f72e83f5bcece7543",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "9b56db20cfed7191df9389e0d31eda4b8b629816ef37052fb2ccd8976bd2d467",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "21dc8b8f8138c7204a8f1cb2f70609392f5bffb4",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "a2bc57e8dfafce724d51b293bc698094fb15e9fe20ef9883444add2a7c322f94",
+        "resume_sha256": "330e647e2c3a0c091497b984627eb92c3a0fb15de39ea67d3a881d96af38e555",
+        "finished_utc": "2026-11-29T09:02:13+00:00"
+      },
+      {
+        "name": "rescore",
+        "status": "ran",
+        "code_sha256": "a2bc57e8dfafce724d51b293bc698094fb15e9fe20ef9883444add2a7c322f94",
+        "resume_sha256": "330e647e2c3a0c091497b984627eb92c3a0fb15de39ea67d3a881d96af38e555",
+        "finished_utc": "2026-11-29T09:02:13+00:00"
+      },
+      {
+        "name": "consistency",
+        "status": "ran",
+        "code_sha256": "a2bc57e8dfafce724d51b293bc698094fb15e9fe20ef9883444add2a7c322f94",
+        "resume_sha256": "330e647e2c3a0c091497b984627eb92c3a0fb15de39ea67d3a881d96af38e555",
+        "finished_utc": "2026-11-29T09:02:13+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "a2bc57e8dfafce724d51b293bc698094fb15e9fe20ef9883444add2a7c322f94",
+        "resume_sha256": "330e647e2c3a0c091497b984627eb92c3a0fb15de39ea67d3a881d96af38e555",
+        "finished_utc": "2026-11-29T09:02:13+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "scene size",
+      "criteria": [
+        {
+          "metric": "reproduces_record",
+          "op": "==",
+          "threshold": 1
+        }
+      ],
+      "quantifier_phrase": "on every scene size",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 2,
+      "baseline": "idea 209's recorded per-seed median ratios (a consistency check, not a win)",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per scene size; a row holds when every recorded comparison of that size reproduces within the tolerance",
+      "describe": "every scene size: reproduces_record == 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}

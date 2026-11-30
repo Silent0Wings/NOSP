@@ -1,0 +1,160 @@
+{
+ "files": {
+  "playground/_output/218_sine_field_timed/small_networks/dragon_res1/seed1337/meta.json": "14c3d400d9902796d6288df4fdf56c13ba03b220960480c545b1e3b3431f58ab",
+  "playground/_output/218_sine_field_timed/small_networks/dragon_res1/seed1337/sine.npz": "831d4bcd54e460329f1e8e3a9f0879759a338315828df90be701f01480aa7146",
+  "playground/_output/218_sine_field_timed/small_networks/dragon_res1/seed2024/meta.json": "7820b88d57b7ad9b5371814bef0086a9b55befae7dd2f5919fe710ea5b00a0e3",
+  "playground/_output/218_sine_field_timed/small_networks/dragon_res1/seed2024/sine.npz": "cd677876ad337d1bfff7c429dee980de2d50363f319c8ec33544f72d22132222",
+  "playground/_output/218_sine_field_timed/small_networks/dragon_res1/seed7/meta.json": "55dc9971eeb10bf62412ee289a822238200d11e369db00d650c6965a7dab546b",
+  "playground/_output/218_sine_field_timed/small_networks/dragon_res1/seed7/sine.npz": "cd9ac5bb9db092640035954764d1d99d78dc41d7f5164f54cd68b4c255ce9fb0"
+ },
+ "fit_seconds": 930.7514138000003,
+ "inputs": {
+  "playground/179_curved_occlusion_large_meshes/scripts/field_core.py": "0b9440d006368c0d142ca7cf87f96e0f8c7cc7be45ab11d7a7fb0d590aa59ae1",
+  "playground/204_sine_field_curved_occlusion/configs/sine.json": "dcf1501b3fb2f4b1e9199905c9453386585fb5d04a9a92dd872dacefc2bbb864",
+  "playground/204_sine_field_curved_occlusion/scripts/run_flow.py": "1f6c8407384b3cdf644d7a32fe67da8261d1f7fe5466c647ddd9f29f067ea1aa",
+  "playground/204_sine_field_curved_occlusion/scripts/sine_core.py": "545b9842fca568109cc96d47a7700f5f062c0c6aca20e2daa1d1f985e8173b7d",
+  "playground/_output/183_curved_occlusion_statues/full/03_tool/views/dragon_res1_train.csv": "ff7a675fcd14f5525d962708bf5dc76f1752293b9f5fb53ecc9d663911e94726",
+  "playground/_output/183_curved_occlusion_statues/full/04_labels/dragon_res1/train_flags.bin": "56e2b7b0466d8d30ee3fa474cdf4e36ac9cf376699a42847a95eb507d19a1e4f",
+  "playground/_output/183_curved_occlusion_statues/full/04_labels/dragon_res1/train_pixels.bin": "0586ba5441695713744d45386d73fb5e74e5e28ff23bd11d8b68b5702517ab3f",
+  "playground/_output/183_curved_occlusion_statues/full/04_labels/dragon_res1/train_units.bin": "294d1536d15bfad1ce9e065b8700f4721bef34f13bbeec1634796c44d58e64a5",
+  "playground/_output/183_curved_occlusion_statues/full/06_train/dragon_res1/seed1337/atlas.x179f.bin": "138a3de47a41eab2835012d9b5cd066c308a4d36580835fc7e4fe381aef0b002",
+  "playground/_output/183_curved_occlusion_statues/full/06_train/dragon_res1/seed2024/atlas.x179f.bin": "0e119c7efe588e3175e8269b1170e45a925fcae6ba5e77fd9ad9f074f3f8ef03",
+  "playground/_output/183_curved_occlusion_statues/full/06_train/dragon_res1/seed7/atlas.x179f.bin": "187c3da9360157beed9e8683d3b1626330e594206eea1e34e31a49e05c1c1f24",
+  "playground/_shared/gpu_train.py": "1b53a6eec9dd4199471fbe444c004bac95f22fada64cf7aabf716d4e7efbc120"
+ },
+ "key": "1fbb580d9e2e0d7220f5eeddf608b7633272b0f905d5688de035eeb4a173f242",
+ "mesh": "dragon_res1",
+ "models": {
+  "1337": {
+   "best_epoch": 399,
+   "best_val_loss": 0.3754924051463604,
+   "converged": false,
+   "epochs_run": 400,
+   "hidden": [
+    32,
+    32
+   ],
+   "lr": 0.0003,
+   "max_epochs": 400,
+   "params": 1347,
+   "path": "playground/_output/218_sine_field_timed/small_networks/dragon_res1/seed1337/sine.npz",
+   "patience": 20,
+   "planar": [
+    1.2418630123138428,
+    0.07943370938301086
+   ],
+   "size": "2x32",
+   "stopped_by": "max_epochs",
+   "w0": 10.0
+  },
+  "2024": {
+   "best_epoch": 398,
+   "best_val_loss": 0.37907422333955765,
+   "converged": false,
+   "epochs_run": 400,
+   "hidden": [
+    32,
+    32
+   ],
+   "lr": 0.0003,
+   "max_epochs": 400,
+   "params": 1347,
+   "path": "playground/_output/218_sine_field_timed/small_networks/dragon_res1/seed2024/sine.npz",
+   "patience": 20,
+   "planar": [
+    1.2835496664047241,
+    0.03969521448016167
+   ],
+   "size": "2x32",
+   "stopped_by": "max_epochs",
+   "w0": 10.0
+  },
+  "7": {
+   "best_epoch": 400,
+   "best_val_loss": 0.3728652074933052,
+   "converged": false,
+   "epochs_run": 400,
+   "hidden": [
+    32,
+    32
+   ],
+   "lr": 0.0003,
+   "max_epochs": 400,
+   "params": 1347,
+   "path": "playground/_output/218_sine_field_timed/small_networks/dragon_res1/seed7/sine.npz",
+   "patience": 20,
+   "planar": [
+    1.1512166261672974,
+    -0.02236272022128105
+   ],
+   "size": "2x32",
+   "stopped_by": "max_epochs",
+   "w0": 10.0
+  }
+ },
+ "selection": {
+  "candidates": {
+   "2x32_w0_10_lr_0.0003": {
+    "best_epoch": 399,
+    "best_val_loss": 0.3754924051463604,
+    "epochs_run": 400,
+    "lr": 0.0003,
+    "seconds": 185.1676036,
+    "stopped_by": "max_epochs"
+   },
+   "2x32_w0_30_lr_0.0001": {
+    "best_epoch": 399,
+    "best_val_loss": 0.4101535938680172,
+    "epochs_run": 400,
+    "lr": 0.0001,
+    "seconds": 187.17821860000004,
+    "stopped_by": "max_epochs"
+   },
+   "2x32_w0_30_lr_0.0003": {
+    "best_epoch": 399,
+    "best_val_loss": 0.39268579334020615,
+    "epochs_run": 400,
+    "lr": 0.0003,
+    "seconds": 185.59615370000006,
+    "stopped_by": "max_epochs"
+   }
+  },
+  "winner": "2x32_w0_10_lr_0.0003"
+ },
+ "settings": {
+  "batch_views": 64,
+  "candidates": [
+   {
+    "key": "2x32_w0_10_lr_0.0003",
+    "lr": 0.0003,
+    "w0": 10.0
+   },
+   {
+    "key": "2x32_w0_30_lr_0.0003",
+    "lr": 0.0003,
+    "w0": 30.0
+   },
+   {
+    "key": "2x32_w0_30_lr_0.0001",
+    "lr": 0.0001,
+    "w0": 30.0
+   }
+  ],
+  "chunk_views": 32,
+  "hidden": [
+   32,
+   32
+  ],
+  "kappa": 1.0,
+  "max_epochs": 400,
+  "patience": 20,
+  "seeds": [
+   1337,
+   2024,
+   7
+  ],
+  "selection_seed": 1337,
+  "size": "2x32",
+  "validation_views": 256
+ }
+}

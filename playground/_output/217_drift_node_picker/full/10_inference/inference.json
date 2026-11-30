@@ -1,0 +1,87 @@
+{
+ "cpu": {
+  "rf": {
+   "inputs": 0.59475,
+   "p50": 0.425,
+   "p95": 0.453125,
+   "p99": 0.503125
+  },
+  "gbt": {
+   "inputs": 0.595,
+   "p50": 0.44218749999999996,
+   "p95": 0.578125,
+   "p99": 0.615625
+  },
+  "mlp": {
+   "inputs": 0.603375,
+   "p50": 0.175,
+   "p95": 0.1796875,
+   "p99": 0.1953125
+  },
+  "gnn": {
+   "inputs": 0.5952500000000001,
+   "p50": 0.45625,
+   "p95": 0.46875,
+   "p99": 0.546875
+  },
+  "rf_seed1337": {
+   "inputs": 0.5958749999999999,
+   "p50": 0.425,
+   "p95": 0.4453125,
+   "p99": 0.5140625
+  },
+  "rf_seed2024": {
+   "inputs": 0.593,
+   "p50": 0.425,
+   "p95": 0.44375,
+   "p99": 0.496875
+  },
+  "rf_seed7": {
+   "inputs": 0.5916250000000001,
+   "p50": 0.4203125,
+   "p95": 0.440625,
+   "p99": 0.5140625000000001
+  }
+ },
+ "gpu": {
+  "rf": {
+   "calls": 500,
+   "batch1_p50_us": 1051.6000002098735,
+   "batch1_p95_us": 1153.650000469497,
+   "batch1_p99_us": 1274.7620000664028,
+   "batched_frames": 4096,
+   "batched_us_per_frame": 1.5423828125804562,
+   "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  },
+  "gbt": {
+   "calls": 500,
+   "batch1_p50_us": 811.400001111906,
+   "batch1_p95_us": 891.2050004255433,
+   "batch1_p99_us": 972.1780005747859,
+   "batched_frames": 4096,
+   "batched_us_per_frame": 3.7117309572565205,
+   "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  },
+  "mlp": {
+   "calls": 500,
+   "batch1_p50_us": 266.84999920689734,
+   "batch1_p95_us": 296.02000013255747,
+   "batch1_p99_us": 340.2390012524846,
+   "batched_frames": 4096,
+   "batched_us_per_frame": 0.33331298832095513,
+   "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  },
+  "gnn": {
+   "calls": 500,
+   "batch1_p50_us": 602.2500001563458,
+   "batch1_p95_us": 647.7250001807985,
+   "batch1_p99_us": 735.2469993384148,
+   "batched_frames": 4096,
+   "batched_us_per_frame": 0.6932006837434557,
+   "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  }
+ },
+ "limit_us": 1.5,
+ "power_changed": false,
+ "cpu_note": "inputs: area terms, the 12 inputs and the end-of-frame bookkeeping per frame (each lap adds one clock read); model: blocks of 32 frames, per frame"
+}

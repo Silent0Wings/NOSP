@@ -1,0 +1,482 @@
+{
+  "fingerprint": "4f47b5724294d097",
+  "config_fingerprint": "aecc42d63249f462",
+  "stages": {
+    "source": {
+      "outputs": {
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\quick\\01_dataset\\splat_dataset.csv",
+        "arrays": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\185_splat_cutoff_matched_quality\\quick\\02_features_split\\arrays.npz",
+        "test_ids": [
+          11,
+          12,
+          13,
+          15
+        ],
+        "record": {
+          "b0_keys": 40809.0,
+          "oracle_keys": 29568.0
+        },
+        "own_margins": {
+          "network_scalar": 0.4583824872970581,
+          "network_grid": 0.5375844240188599,
+          "pose_table": 0.0,
+          "constant": 0.14550718649999994
+        },
+        "pins_match": true,
+        "raw_graph": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\185_splat_cutoff_matched_quality\\quick\\05_calibrate_export\\calib_raw_graph.onnx",
+        "deployed_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\185_splat_cutoff_matched_quality\\quick\\05_calibrate_export\\pred_model.csv",
+        "base_const_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\185_splat_cutoff_matched_quality\\quick\\03_baselines\\pred_base_const.csv",
+        "base_table_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\185_splat_cutoff_matched_quality\\quick\\03_baselines\\pred_base_table.csv",
+        "elapsed_source_s": 2.82
+      },
+      "seconds": 2.8,
+      "metrics": {},
+      "code_sha256": "cf7bfc3daf38c8710b7b8873c518f9bfb8b796527ed2a750bfd5b94a7b15386f",
+      "resume_sha256": "d2218a5ba236e5fb78c99971c510bd27e2fdcdf12a9cc6f2bd8a61afd4a444bb",
+      "finished_utc": "2026-11-27T13:52:14+00:00",
+      "binaries": []
+    },
+    "train": {
+      "outputs": {
+        "weights": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\202_convolutional_splat_cutoff\\quick\\02_train\\conv_s7.pt",
+        "weights_sha256": "4ddfd5a2c86d805802124f1bdad75d3c39e494a22e5b95c0ec6ae6f73afb49e7",
+        "chosen_seed": 7,
+        "train_log": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\202_convolutional_splat_cutoff\\quick\\02_train\\train_log.json",
+        "train_elapsed_s": 2.023,
+        "elapsed_train_s": 2.03
+      },
+      "seconds": 2.0,
+      "metrics": {},
+      "code_sha256": "cf7bfc3daf38c8710b7b8873c518f9bfb8b796527ed2a750bfd5b94a7b15386f",
+      "resume_sha256": "d2218a5ba236e5fb78c99971c510bd27e2fdcdf12a9cc6f2bd8a61afd4a444bb",
+      "finished_utc": "2026-11-27T13:52:16+00:00",
+      "binaries": []
+    },
+    "export": {
+      "outputs": {
+        "runs": [
+          {
+            "name": "network_conv_m00",
+            "arm": "network_conv",
+            "margin": 0.0,
+            "label": "k x learned margin",
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\202_convolutional_splat_cutoff\\quick\\03_export\\pred_network_conv_m00.csv",
+            "method": "pred_grid"
+          },
+          {
+            "name": "network_conv_m01",
+            "arm": "network_conv",
+            "margin": 1.0,
+            "label": "k x learned margin",
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\202_convolutional_splat_cutoff\\quick\\03_export\\pred_network_conv_m01.csv",
+            "method": "pred_grid"
+          },
+          {
+            "name": "network_conv_own",
+            "arm": "network_conv",
+            "margin": 6.0,
+            "label": "own",
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\202_convolutional_splat_cutoff\\quick\\03_export\\pred_network_conv_own.csv",
+            "method": "pred_grid"
+          },
+          {
+            "name": "network_conv_d00",
+            "arm": "network_conv",
+            "margin": -0.05,
+            "label": "deeper cut (cutoff lowered by this amount)",
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\202_convolutional_splat_cutoff\\quick\\03_export\\pred_network_conv_d00.csv",
+            "method": "pred_grid"
+          },
+          {
+            "name": "grid_oracle_m00",
+            "arm": "grid_oracle",
+            "margin": 0.0,
+            "label": "best possible per tile (grid oracle)",
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\202_convolutional_splat_cutoff\\quick\\03_export\\pred_grid_oracle.csv",
+            "method": "pred_grid"
+          },
+          {
+            "name": "pose_table_m00",
+            "arm": "pose_table",
+            "margin": 0.0,
+            "label": "list",
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\202_convolutional_splat_cutoff\\quick\\03_export\\pred_pose_table_m00.csv",
+            "method": "pred_scalar"
+          },
+          {
+            "name": "pose_table_m01",
+            "arm": "pose_table",
+            "margin": 0.05,
+            "label": "list",
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\202_convolutional_splat_cutoff\\quick\\03_export\\pred_pose_table_m01.csv",
+            "method": "pred_scalar"
+          },
+          {
+            "name": "pose_table_d00",
+            "arm": "pose_table",
+            "margin": -0.05,
+            "label": "deeper cut (cutoff lowered by this amount)",
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\202_convolutional_splat_cutoff\\quick\\03_export\\pred_pose_table_d00.csv",
+            "method": "pred_scalar"
+          }
+        ],
+        "pred_check": {
+          "network_scalar": 2.448730107573738e-10,
+          "network_grid": 4.048461565986372e-10,
+          "pose_table": 0.0,
+          "constant": 0.0
+        },
+        "parity_max_abs": 5.960464477539063e-08,
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\202_convolutional_splat_cutoff\\quick\\03_export\\conv_cells.onnx",
+        "own_k": 6.0,
+        "elapsed_export_s": 0.38
+      },
+      "seconds": 0.4,
+      "metrics": {},
+      "code_sha256": "cf7bfc3daf38c8710b7b8873c518f9bfb8b796527ed2a750bfd5b94a7b15386f",
+      "resume_sha256": "d2218a5ba236e5fb78c99971c510bd27e2fdcdf12a9cc6f2bd8a61afd4a444bb",
+      "finished_utc": "2026-11-27T13:52:17+00:00",
+      "binaries": []
+    },
+    "eval": {
+      "outputs": {
+        "results": [
+          {
+            "name": "network_conv_m00",
+            "arm": "network_conv",
+            "margin": 0.0,
+            "label": "k x learned margin",
+            "method": "pred_grid",
+            "exit_code": 0,
+            "eval_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\202_convolutional_splat_cutoff\\quick\\04_eval\\runs\\network_conv_m00\\eval.csv",
+            "scored_views": 4,
+            "b0_keys": 40809.0,
+            "oracle_keys": 29568.0,
+            "arm_keys": 16661.0,
+            "psnr": [
+              22.658088,
+              26.3427884,
+              20.685489,
+              23.4900992
+            ],
+            "oracle_psnr": [
+              41.1687688,
+              40.8720076,
+              43.5936054,
+              44.358902
+            ],
+            "wall_s": 0.18940997123718262
+          },
+          {
+            "name": "network_conv_m01",
+            "arm": "network_conv",
+            "margin": 1.0,
+            "label": "k x learned margin",
+            "method": "pred_grid",
+            "exit_code": 0,
+            "eval_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\202_convolutional_splat_cutoff\\quick\\04_eval\\runs\\network_conv_m01\\eval.csv",
+            "scored_views": 4,
+            "b0_keys": 40809.0,
+            "oracle_keys": 29568.0,
+            "arm_keys": 18307.0,
+            "psnr": [
+              23.6497344,
+              28.2109459,
+              21.7312122,
+              24.9608937
+            ],
+            "oracle_psnr": [
+              41.1687688,
+              40.8720076,
+              43.5936054,
+              44.358902
+            ],
+            "wall_s": 0.18170952796936035
+          },
+          {
+            "name": "network_conv_own",
+            "arm": "network_conv",
+            "margin": 6.0,
+            "label": "own",
+            "method": "pred_grid",
+            "exit_code": 0,
+            "eval_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\202_convolutional_splat_cutoff\\quick\\04_eval\\runs\\network_conv_own\\eval.csv",
+            "scored_views": 4,
+            "b0_keys": 40809.0,
+            "oracle_keys": 29568.0,
+            "arm_keys": 25686.0,
+            "psnr": [
+              39.4915857,
+              45.5229322,
+              31.6131399,
+              29.5784709
+            ],
+            "oracle_psnr": [
+              41.1687688,
+              40.8720076,
+              43.5936054,
+              44.358902
+            ],
+            "wall_s": 0.18632912635803223
+          },
+          {
+            "name": "network_conv_d00",
+            "arm": "network_conv",
+            "margin": -0.05,
+            "label": "deeper cut (cutoff lowered by this amount)",
+            "method": "pred_grid",
+            "exit_code": 0,
+            "eval_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\202_convolutional_splat_cutoff\\quick\\04_eval\\runs\\network_conv_d00\\eval.csv",
+            "scored_views": 4,
+            "b0_keys": 40809.0,
+            "oracle_keys": 29568.0,
+            "arm_keys": 12674.0,
+            "psnr": [
+              20.5220304,
+              24.1216497,
+              18.6835406,
+              20.6661262
+            ],
+            "oracle_psnr": [
+              41.1687688,
+              40.8720076,
+              43.5936054,
+              44.358902
+            ],
+            "wall_s": 0.17202043533325195
+          },
+          {
+            "name": "grid_oracle_m00",
+            "arm": "grid_oracle",
+            "margin": 0.0,
+            "label": "best possible per tile (grid oracle)",
+            "method": "pred_grid",
+            "exit_code": 0,
+            "eval_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\202_convolutional_splat_cutoff\\quick\\04_eval\\runs\\grid_oracle_m00\\eval.csv",
+            "scored_views": 4,
+            "b0_keys": 40809.0,
+            "oracle_keys": 29568.0,
+            "arm_keys": 26374.0,
+            "psnr": [
+              40.0002798,
+              40.0069619,
+              40.0395714,
+              40.0000511
+            ],
+            "oracle_psnr": [
+              41.1687688,
+              40.8720076,
+              43.5936054,
+              44.358902
+            ],
+            "wall_s": 0.18822240829467773
+          },
+          {
+            "name": "pose_table_m00",
+            "arm": "pose_table",
+            "margin": 0.0,
+            "label": "list",
+            "method": "pred_scalar",
+            "exit_code": 0,
+            "eval_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\202_convolutional_splat_cutoff\\quick\\04_eval\\runs\\pose_table_m00\\eval.csv",
+            "scored_views": 4,
+            "b0_keys": 40809.0,
+            "oracle_keys": 29568.0,
+            "arm_keys": 40809.0,
+            "psnr": [
+              200.0,
+              200.0,
+              200.0,
+              200.0
+            ],
+            "oracle_psnr": [
+              41.1687688,
+              40.8720076,
+              43.5936054,
+              44.358902
+            ],
+            "wall_s": 0.1752161979675293
+          },
+          {
+            "name": "pose_table_m01",
+            "arm": "pose_table",
+            "margin": 0.05,
+            "label": "list",
+            "method": "pred_scalar",
+            "exit_code": 0,
+            "eval_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\202_convolutional_splat_cutoff\\quick\\04_eval\\runs\\pose_table_m01\\eval.csv",
+            "scored_views": 4,
+            "b0_keys": 40809.0,
+            "oracle_keys": 29568.0,
+            "arm_keys": 40809.0,
+            "psnr": [
+              200.0,
+              200.0,
+              200.0,
+              200.0
+            ],
+            "oracle_psnr": [
+              41.1687688,
+              40.8720076,
+              43.5936054,
+              44.358902
+            ],
+            "wall_s": 0.17502403259277344
+          },
+          {
+            "name": "pose_table_d00",
+            "arm": "pose_table",
+            "margin": -0.05,
+            "label": "deeper cut (cutoff lowered by this amount)",
+            "method": "pred_scalar",
+            "exit_code": 0,
+            "eval_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\202_convolutional_splat_cutoff\\quick\\04_eval\\runs\\pose_table_d00\\eval.csv",
+            "scored_views": 4,
+            "b0_keys": 40809.0,
+            "oracle_keys": 29568.0,
+            "arm_keys": 40809.0,
+            "psnr": [
+              200.0,
+              200.0,
+              200.0,
+              200.0
+            ],
+            "oracle_psnr": [
+              41.1687688,
+              40.8720076,
+              43.5936054,
+              44.358902
+            ],
+            "wall_s": 0.17401432991027832
+          }
+        ],
+        "n_expected": 4,
+        "elapsed_eval_s": 1.45
+      },
+      "seconds": 1.4,
+      "metrics": {},
+      "code_sha256": "cf7bfc3daf38c8710b7b8873c518f9bfb8b796527ed2a750bfd5b94a7b15386f",
+      "resume_sha256": "d2218a5ba236e5fb78c99971c510bd27e2fdcdf12a9cc6f2bd8a61afd4a444bb",
+      "finished_utc": "2026-11-27T13:52:18+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_splat_datagen.exe",
+          "sha256": "b0ca22ceace2a939952b1ee284e8df15b8de8611b0af13127f634af660be6522",
+          "stage": "eval"
+        }
+      ]
+    },
+    "breakdown": {
+      "outputs": {
+        "breakdown": {
+          "views": 4,
+          "warmup": 50,
+          "timing_passes": 5,
+          "gpu_note": "GPU rows: torch on CUDA; ONNX Runtime's CUDA provider is not installed in this environment.",
+          "gpu_method": "torch 2.8.0+cu126 on cuda (torch.cuda.synchronize around each timed call; transfers included)",
+          "gpu_providers": [],
+          "parts_us": {
+            "feature_build": {
+              "poses": 4,
+              "passes": 5,
+              "p50_us": 11.9,
+              "p95_us": 11.985,
+              "mean_us": 11.875
+            },
+            "feature_build_185": {
+              "poses": 4,
+              "passes": 5,
+              "p50_us": 1127.05,
+              "p95_us": 1149.435,
+              "mean_us": 1128.6999999999998
+            },
+            "feature_build_fast": {
+              "poses": 4,
+              "passes": 5,
+              "p50_us": 11.9,
+              "p95_us": 11.985,
+              "mean_us": 11.875
+            },
+            "feature_build_fast_compute_only": {
+              "poses": 4,
+              "passes": 5,
+              "p50_us": 12.7,
+              "p95_us": 15.684999999999999,
+              "mean_us": 12.674999999999999
+            },
+            "network_cpu_batch1": {
+              "poses": 4,
+              "passes": 5,
+              "p50_us": 34.45,
+              "p95_us": 35.04,
+              "mean_us": 34.22500000000001
+            },
+            "network_cpu_batched": {
+              "views": 4,
+              "reps": 5,
+              "per_view_p50_us": 13.175,
+              "per_view_min_us": 12.55
+            },
+            "network_gpu_torch_batch1": {
+              "poses": 4,
+              "passes": 5,
+              "p50_us": 644.45,
+              "p95_us": 652.0749999999999,
+              "mean_us": 644.125
+            },
+            "network_gpu_torch_batched": {
+              "views": 4,
+              "reps": 5,
+              "per_view_p50_us": 160.675,
+              "per_view_min_us": 154.4
+            },
+            "network_gpu_ort_batch1": null,
+            "network_gpu_ort_batched": null,
+            "pose_table_lookup": {
+              "poses": 4,
+              "passes": 5,
+              "p50_us": 11.8,
+              "p95_us": 12.139999999999999,
+              "mean_us": 11.899999999999999
+            }
+          },
+          "feature_name": "feature build, fast Python version (idea 193, equal to 185 on the test views)",
+          "fast_features_max_abs_diff_to_185": 2.760530015688545e-08,
+          "shares_learned_cpu_percent": {
+            "feature_build": 25.759219088937087,
+            "network_cpu_batch1": 74.24078091106291
+          },
+          "shares_learned_gpu_batch1_percent": {
+            "feature_build": 1.8102134146341464,
+            "network_gpu_torch_batch1": 98.18978658536585
+          },
+          "shares_table_percent": {
+            "pose_table_lookup": 99.99999999999999
+          },
+          "splat_pass": {
+            "measured": false,
+            "statement": "the evaluator counts sort keys and does not time the splat pass; the time saved by a cutoff is therefore not measured here, and no speed-up in time is claimed",
+            "rough_wall_us_per_view": {
+              "runs": 8,
+              "min": 43005.10883331299,
+              "max": 47352.492809295654,
+              "mean": 45060.813426971436
+            },
+            "rough_note": "ROUGH upper figure: wall time of one evaluator run divided by its views. Each run renders every method in its CSV, loads the mesh and computes PSNR, so it is not per arm and not sort or raster time alone."
+          }
+        },
+        "elapsed_breakdown_s": 0.08
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "breakdown_feature_build_mean_us": 11.875,
+        "breakdown_network_cpu_batch1_mean_us": 34.22500000000001,
+        "breakdown_network_gpu_batch1_mean_us": 644.125
+      },
+      "code_sha256": "cf7bfc3daf38c8710b7b8873c518f9bfb8b796527ed2a750bfd5b94a7b15386f",
+      "resume_sha256": "d2218a5ba236e5fb78c99971c510bd27e2fdcdf12a9cc6f2bd8a61afd4a444bb",
+      "finished_utc": "2026-11-27T13:52:18+00:00",
+      "binaries": []
+    }
+  }
+}

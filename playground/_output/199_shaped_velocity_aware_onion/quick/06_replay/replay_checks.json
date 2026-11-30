@@ -1,0 +1,17 @@
+[
+ {
+  "mesh": "T100k_1",
+  "seed": 1337,
+  "finished": 1
+ },
+ {
+  "mesh": "T250k_1",
+  "seed": 1337,
+  "finished": 1
+ },
+ {
+  "mesh": "T500k_1",
+  "seed": 1337,
+  "finished": 1
+ }
+]

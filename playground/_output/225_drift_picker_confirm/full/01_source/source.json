@@ -1,0 +1,64 @@
+{
+ "pins_checked": 38,
+ "seeds_checked": {
+  "draw A": [
+   20262501,
+   20262502,
+   20262503,
+   20262504,
+   20262505,
+   20262506
+  ],
+  "draw B": [
+   20262511,
+   20262512,
+   20262513,
+   20262514,
+   20262515,
+   20262516
+  ],
+  "draw C": [
+   20262521,
+   20262522,
+   20262523,
+   20262524,
+   20262525,
+   20262526
+  ],
+  "quick": [
+   20262531
+  ]
+ },
+ "net": {
+  "margin": 0.1,
+  "gap": 32,
+  "retries": 3
+ },
+ "idea224_count_read": {
+  "picked": {
+   "margin": 0.1,
+   "gap": 32,
+   "retries": 3
+  },
+  "go": true,
+  "file": "playground/_output/224_drift_picker_guarded/full/04_count/count.json"
+ },
+ "turbo_checked": {
+  "ok": true,
+  "override": false,
+  "message": "The power plan reads 'Turbo', timed runs may start.",
+  "plan": "Turbo"
+ },
+ "arms": [
+  "baseline",
+  "baseline_twin",
+  "growth",
+  "picker_s1337",
+  "picker_s2024",
+  "picker_s7",
+  "nonet_s1337",
+  "nonet_s2024",
+  "nonet_s7",
+  "perfect"
+ ]
+}

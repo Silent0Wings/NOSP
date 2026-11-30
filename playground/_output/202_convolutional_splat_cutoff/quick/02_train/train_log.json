@@ -1,0 +1,35 @@
+{
+  "device": {
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+    "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+    "cpu_fallback": false
+  },
+  "rule": "lowest selection pinball loss (cutoff at tau_c plus cutoff+margin at tau_u, selection views only); ties: lower seed",
+  "tau_cutoff": 0.9,
+  "tau_margin_sum": 0.995,
+  "epochs_max": 3,
+  "patience": 300,
+  "chosen": {
+    "seed": 7,
+    "file": "conv_s7.pt",
+    "weights_sha256": "4ddfd5a2c86d805802124f1bdad75d3c39e494a22e5b95c0ec6ae6f73afb49e7",
+    "best_epoch": 2,
+    "sel_pinball_loss": 0.18264853954315186,
+    "epochs_run": 3,
+    "train_seconds": 0.547
+  },
+  "fits": [
+    {
+      "seed": 7,
+      "file": "conv_s7.pt",
+      "weights_sha256": "4ddfd5a2c86d805802124f1bdad75d3c39e494a22e5b95c0ec6ae6f73afb49e7",
+      "best_epoch": 2,
+      "sel_pinball_loss": 0.18264853954315186,
+      "epochs_run": 3,
+      "train_seconds": 0.547
+    }
+  ],
+  "train_seconds_total": 0.547,
+  "elapsed_seconds": 2.023
+}

@@ -1,0 +1,176 @@
+{
+ "picked": {
+  "margin": 0.1,
+  "gap": 4,
+  "retries": 3
+ },
+ "go": false,
+ "reason": "none eligible",
+ "rows": [
+  {
+   "setting": "M0.1_K4_R3",
+   "margin": 0.1,
+   "gap": 4,
+   "retries": 3,
+   "eligible": false,
+   "usable": true,
+   "net_saving": 0.042082418320921015,
+   "avoided": 0.26328836586798515,
+   "cost_us": 0.763375,
+   "tree_median_pct": -1.2410820090720085,
+   "tree_max_mesh_pct": 2.0561558120141488,
+   "worst_path_pct": 4.123478018871074,
+   "net": {
+    "net_checks": 196.0,
+    "net_poor": 6.0,
+    "net_retries": 13.0,
+    "net_repaired": 0.0,
+    "net_gave_up": 4.0
+   },
+   "per_seed": {
+    "1337": {
+     "tree_median_pct": -1.7756546847720158,
+     "tree_max_mesh_pct": 1.545905226100186,
+     "worst_path_pct": 4.123478018871074,
+     "net": {
+      "net_checks": 67.0,
+      "net_poor": 2.0,
+      "net_retries": 4.0,
+      "net_repaired": 0.0,
+      "net_gave_up": 1.0
+     },
+     "mesh": {
+      "C1_T100k_1": 1.545905226100186,
+      "C1_T100k_2": -5.097214595644218
+     },
+     "path": {
+      "C1_T100k_1/0": 4.123478018871074,
+      "C1_T100k_1/1": -0.9958132902518124,
+      "C1_T100k_2/0": -6.739759540931645,
+      "C1_T100k_2/1": -3.380833400024652
+     }
+    },
+    "2024": {
+     "tree_median_pct": -1.2410820090720085,
+     "tree_max_mesh_pct": 2.0561558120141488,
+     "worst_path_pct": 3.8373457362441243,
+     "net": {
+      "net_checks": 64.0,
+      "net_poor": 1.0,
+      "net_retries": 3.0,
+      "net_repaired": 0.0,
+      "net_gave_up": 1.0
+     },
+     "mesh": {
+      "C1_T100k_1": 2.0561558120141488,
+      "C1_T100k_2": -4.538319830158166
+     },
+     "path": {
+      "C1_T100k_1/0": 3.8373457362441243,
+      "C1_T100k_1/1": 0.29974240469847757,
+      "C1_T100k_2/0": -5.698194913733101,
+      "C1_T100k_2/1": -3.3263056393578405
+     }
+    },
+    "7": {
+     "tree_median_pct": -2.275702331230683,
+     "tree_max_mesh_pct": 0.5076772450258948,
+     "worst_path_pct": 3.726662571879058,
+     "net": {
+      "net_checks": 65.0,
+      "net_poor": 3.0,
+      "net_retries": 6.0,
+      "net_repaired": 0.0,
+      "net_gave_up": 2.0
+     },
+     "mesh": {
+      "C1_T100k_1": 0.5076772450258948,
+      "C1_T100k_2": -5.059081907487261
+     },
+     "path": {
+      "C1_T100k_1/0": 3.726662571879058,
+      "C1_T100k_1/1": -2.666531697617669,
+      "C1_T100k_2/0": -6.6887408816097444,
+      "C1_T100k_2/1": -3.3561659376798114
+     }
+    }
+   }
+  }
+ ],
+ "cost_us": {
+  "1337": 0.7593749999999999,
+  "2024": 0.7501249999999999,
+  "7": 0.763375
+ },
+ "bench": {
+  "b__1337": {
+   "inputs": 0.60625,
+   "p50": 0.153125,
+   "p95": 0.16249999999999998,
+   "p99": 0.178125
+  },
+  "b__2024": {
+   "inputs": 0.597,
+   "p50": 0.153125,
+   "p95": 0.159375,
+   "p99": 0.171875
+  },
+  "b__7": {
+   "inputs": 0.59775,
+   "p50": 0.165625,
+   "p95": 0.17031249999999998,
+   "p99": 0.1828125
+  }
+ },
+ "notes": [
+  "quick run only: the first setting is taken so the wiring can continue; it is NOT eligible and not a result"
+ ],
+ "nonet": {
+  "1337": {
+   "tree_median_pct": -1.7756546847720158,
+   "tree_max_mesh_pct": 1.545905226100186,
+   "worst_path_pct": 4.123478018871074,
+   "net": {
+    "net_checks": 0.0,
+    "net_poor": 0.0,
+    "net_retries": 0.0,
+    "net_repaired": 0.0,
+    "net_gave_up": 0.0
+   }
+  },
+  "2024": {
+   "tree_median_pct": -1.2658812852296362,
+   "tree_max_mesh_pct": 2.0065572596988934,
+   "worst_path_pct": 3.73744897892061,
+   "net": {
+    "net_checks": 0.0,
+    "net_poor": 0.0,
+    "net_retries": 0.0,
+    "net_repaired": 0.0,
+    "net_gave_up": 0.0
+   }
+  },
+  "7": {
+   "tree_median_pct": -2.275702331230683,
+   "tree_max_mesh_pct": 0.5076772450258948,
+   "worst_path_pct": 3.726662571879058,
+   "net": {
+    "net_checks": 0.0,
+    "net_poor": 0.0,
+    "net_retries": 0.0,
+    "net_repaired": 0.0,
+    "net_gave_up": 0.0
+   }
+  }
+ },
+ "tolerance": {
+  "median_pct": 0.5,
+  "mesh_pct": 1.5,
+  "path_pct": 10.0
+ },
+ "validation_meshes": [
+  "C1_T100k_1",
+  "C1_T100k_2"
+ ],
+ "validation_paths": 2
+}

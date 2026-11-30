@@ -1,0 +1,12 @@
+key_lookup_ns_median=0
+key_lookup_ns_max=2500
+frustum_cells_ns_median=25200
+frustum_cells_ns_max=235100
+mask_rf_ns_median=0
+mask_rf_ns_max=600
+mask_gbt_ns_median=20200
+mask_gbt_ns_max=69900
+level_ns_median=1800
+level_ns_max=5500
+views=48
+calls=200

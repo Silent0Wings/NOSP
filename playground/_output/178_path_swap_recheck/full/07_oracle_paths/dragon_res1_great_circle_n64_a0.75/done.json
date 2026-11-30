@@ -1,0 +1,24 @@
+{
+  "key": {
+    "fingerprint": "829670d831a0b7e4",
+    "tools": {
+      "nosp_swap_scheduler.exe": "4c41df8ec5741c151d92e8f244e3c883942d2db63e15140a9976db5fc6753dc1",
+      "nosp_x178_swap_cost.exe": "069e6487265551678b3cd72d3a2dbd565c46ed04524001440bf9807c90642900"
+    },
+    "cell": "dragon_res1_great_circle_n64_a0.75",
+    "loads": "8803a9b96bb5190674611b90a05dc36d0aa434349aa86641a4d69c771545822f",
+    "rate": 66933.15153366335,
+    "heldout": 32
+  },
+  "outputs": {
+    "id": "dragon_res1_great_circle_n64_a0.75",
+    "free_dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\full\\07_oracle_paths\\dragon_res1_great_circle_n64_a0.75\\free\\schedule_lambda0.nospsws",
+    "free_dump": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\full\\07_oracle_paths\\dragon_res1_great_circle_n64_a0.75\\free\\runs.csv",
+    "free_gain_vs_whole_pct": -13.379228189314162,
+    "measured_dataset": null,
+    "measured_dump": null,
+    "lambda_unit_cost_per_ms": 23495.237809891907,
+    "gate1": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\178_path_swap_recheck\\full\\07_oracle_paths\\dragon_res1_great_circle_n64_a0.75\\gate1.json",
+    "gate1_exit": 0
+  }
+}

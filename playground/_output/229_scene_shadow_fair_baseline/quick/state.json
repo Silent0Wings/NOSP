@@ -1,0 +1,223 @@
+{
+  "fingerprint": "13f0b9805d7bcec5",
+  "config_fingerprint": "252a6eee2d51610e",
+  "stages": {
+    "source": {
+      "outputs": {
+        "sizes": {
+          "S10": {
+            "objects": 10,
+            "triangles": 2258561,
+            "layout_sha256": "bd3af5f6297a6193790c429d2b19474aebd116f4ea49cb63fa84b0c920fccfdd"
+          }
+        },
+        "scene_files": {
+          "S10": {
+            "scene": "playground/_output/169_scene_shadow_tables/full/01_source/S10.scene.txt",
+            "paths": {
+              "mix_1": "playground/_output/169_scene_shadow_tables/full/01_source/S10.mix_1.path.txt"
+            }
+          }
+        },
+        "meshes": "playground/229_scene_shadow_fair_baseline/configs/meshes_sun_tables.txt",
+        "suns": {
+          "1337": "222.3910,51.3306",
+          "2024": "169.2327,59.1306",
+          "7": "116.5798,36.0340"
+        },
+        "pins_checked": 27
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "3cc4b0d7ac7a760cef14147715bfbbfd8f5b659e6d854fb834eb06f91de3dc7c",
+      "resume_sha256": "de703f59933c4606ef5e5bb3f7e1800aa4780fdaf302fb8628843cead72c4770",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-29T14:19:38+00:00",
+      "binaries": []
+    },
+    "tables": {
+      "outputs": {
+        "table_paths": {
+          "T100k_1": "playground/_output/169_scene_shadow_tables/tables/T100k_1.sun.bin",
+          "T100k_2": "playground/_output/169_scene_shadow_tables/tables/T100k_2.sun.bin",
+          "T100k_3": "playground/_output/169_scene_shadow_tables/tables/T100k_3.sun.bin",
+          "T250k_1": "playground/_output/169_scene_shadow_tables/tables/T250k_1.sun.bin",
+          "T250k_2": "playground/_output/169_scene_shadow_tables/tables/T250k_2.sun.bin",
+          "T250k_3": "playground/_output/169_scene_shadow_tables/tables/T250k_3.sun.bin",
+          "T500k_1": "playground/_output/169_scene_shadow_tables/tables/T500k_1.sun.bin",
+          "T500k_2": "playground/_output/169_scene_shadow_tables/tables/T500k_2.sun.bin",
+          "T500k_3": "playground/_output/169_scene_shadow_tables/tables/T500k_3.sun.bin"
+        },
+        "pins_checked": 9
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "3cc4b0d7ac7a760cef14147715bfbbfd8f5b659e6d854fb834eb06f91de3dc7c",
+      "resume_sha256": "de703f59933c4606ef5e5bb3f7e1800aa4780fdaf302fb8628843cead72c4770",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-29T14:19:38+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "tool_name": "build-variants/x229/bin/nosp_x229_scene_shadow_fair.exe",
+        "tool_sha256": "6bed4dadd55ffa189a5fb1fc377a561debf9e5ea5ba8be2d368f4160ac7a84f1",
+        "self_check": "03_tool/self_check.log",
+        "shadow_order": {
+          "S10": "[x149] SHADOW_ORDER_CHECK objects=10 meshes=9 res=4096 side=37.2957 covered_texels=378178 differing_texels=0"
+        },
+        "mixed_check": "[x149] MIXED_CHECK differing=0 objects=10 meshes=9 inject=0 count_mismatch=0",
+        "group_check": {
+          "S10": [
+            "[x149] MD_FLAGS_CHECK sun=222.3910,51.3306 differing_flags=0",
+            "[x149] MD_FLAGS_CHECK sun=169.2327,59.1306 differing_flags=0",
+            "[x149] MD_FLAGS_CHECK sun=116.5798,36.0340 differing_flags=0"
+          ]
+        },
+        "shadow_check": {
+          "S10": [
+            "[x149] SHADOW_CHECK arm=shadow_all sun=222.3910,51.3306 differing_texels_pct=0.0000 wrongly_dropped_groups_pct=0.0000",
+            "[x149] SHADOW_CHECK arm=grp_frustum_tuned sun=222.3910,51.3306 differing_texels_pct=0.0000 wrongly_dropped_groups_pct=0.0000",
+            "[x149] SHADOW_CHECK arm=grp_frustum_tuned_md sun=222.3910,51.3306 differing_texels_pct=0.0000 wrongly_dropped_groups_pct=0.0000",
+            "[x149] SHADOW_CHECK arm=t_sun sun=222.3910,51.3306 differing_texels_pct=0.0000 wrongly_dropped_groups_pct=0.0000",
+            "[x149] SHADOW_CHECK arm=shadow_all sun=169.2327,59.1306 differing_texels_pct=0.0000 wrongly_dropped_groups_pct=0.0000",
+            "[x149] SHADOW_CHECK arm=grp_frustum_tuned sun=169.2327,59.1306 differing_texels_pct=0.0000 wrongly_dropped_groups_pct=0.0000",
+            "[x149] SHADOW_CHECK arm=grp_frustum_tuned_md sun=169.2327,59.1306 differing_texels_pct=0.0000 wrongly_dropped_groups_pct=0.0000",
+            "[x149] SHADOW_CHECK arm=t_sun sun=169.2327,59.1306 differing_texels_pct=0.0000 wrongly_dropped_groups_pct=0.0000",
+            "[x149] SHADOW_CHECK arm=shadow_all sun=116.5798,36.0340 differing_texels_pct=0.0000 wrongly_dropped_groups_pct=0.0000",
+            "[x149] SHADOW_CHECK arm=grp_frustum_tuned sun=116.5798,36.0340 differing_texels_pct=0.0000 wrongly_dropped_groups_pct=0.0000",
+            "[x149] SHADOW_CHECK arm=grp_frustum_tuned_md sun=116.5798,36.0340 differing_texels_pct=0.0000 wrongly_dropped_groups_pct=0.0000",
+            "[x149] SHADOW_CHECK arm=t_sun sun=116.5798,36.0340 differing_texels_pct=0.0000 wrongly_dropped_groups_pct=0.0000"
+          ]
+        },
+        "fill_check": {
+          "T100k_1": "[x149] FILL_CHECK mesh=0 directions=200 wrongly_dropped_groups=9 of_visible_groups=72165 kept_share_pct=52.57",
+          "T100k_2": "[x149] FILL_CHECK mesh=1 directions=200 wrongly_dropped_groups=0 of_visible_groups=161563 kept_share_pct=68.97",
+          "T100k_3": "[x149] FILL_CHECK mesh=2 directions=200 wrongly_dropped_groups=2 of_visible_groups=36163 kept_share_pct=28.55",
+          "T250k_1": "[x149] FILL_CHECK mesh=3 directions=200 wrongly_dropped_groups=14 of_visible_groups=251298 kept_share_pct=66.00",
+          "T250k_2": "[x149] FILL_CHECK mesh=4 directions=200 wrongly_dropped_groups=12 of_visible_groups=238272 kept_share_pct=64.21",
+          "T250k_3": "[x149] FILL_CHECK mesh=5 directions=200 wrongly_dropped_groups=4 of_visible_groups=244132 kept_share_pct=66.77",
+          "T500k_1": "[x149] FILL_CHECK mesh=6 directions=200 wrongly_dropped_groups=23 of_visible_groups=345273 kept_share_pct=53.02",
+          "T500k_2": "[x149] FILL_CHECK mesh=7 directions=200 wrongly_dropped_groups=20 of_visible_groups=498951 kept_share_pct=63.94",
+          "T500k_3": "[x149] FILL_CHECK mesh=8 directions=200 wrongly_dropped_groups=9 of_visible_groups=357499 kept_share_pct=50.71"
+        }
+      },
+      "seconds": 35.4,
+      "metrics": {},
+      "code_sha256": "3cc4b0d7ac7a760cef14147715bfbbfd8f5b659e6d854fb834eb06f91de3dc7c",
+      "resume_sha256": "de703f59933c4606ef5e5bb3f7e1800aa4780fdaf302fb8628843cead72c4770",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-29T14:20:14+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x229/bin/nosp_x229_scene_shadow_fair.exe",
+          "sha256": "6bed4dadd55ffa189a5fb1fc377a561debf9e5ea5ba8be2d368f4160ac7a84f1",
+          "stage": "tool"
+        }
+      ]
+    },
+    "estimate": {
+      "outputs": {
+        "plan": {
+          "sizes": {
+            "S10": {
+              "frames": 128,
+              "triangles": 2258561
+            }
+          },
+          "runs": [
+            [
+              "S10",
+              "fixed",
+              "mix_1",
+              1337
+            ],
+            [
+              "S10",
+              "moving_1p0",
+              "mix_1",
+              1337
+            ]
+          ],
+          "arms": [
+            "shadow_all",
+            "grp_frustum_tuned",
+            "grp_frustum_tuned_md",
+            "grp_frustum_tuned_md_b",
+            "t_sun"
+          ],
+          "rounds": 20,
+          "warmup": 5,
+          "fixed_s": 0.0
+        },
+        "estimate": "04_estimate/estimate.json",
+        "estimate_minutes": null
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "3cc4b0d7ac7a760cef14147715bfbbfd8f5b659e6d854fb834eb06f91de3dc7c",
+      "resume_sha256": "de703f59933c4606ef5e5bb3f7e1800aa4780fdaf302fb8628843cead72c4770",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-29T14:20:14+00:00",
+      "binaries": []
+    },
+    "timing": {
+      "outputs": {
+        "runs": {
+          "S10_fixed_mix_1_seed1337": {
+            "csv": "05_timing/runs/S10_fixed_mix_1_seed1337.csv",
+            "stats": "05_timing/runs/S10_fixed_mix_1_seed1337.stats.csv",
+            "log": "05_timing/logs/S10_fixed_mix_1_seed1337.log",
+            "size": "S10",
+            "set": "fixed",
+            "path": "mix_1",
+            "seed": 1337,
+            "motion": 0.0,
+            "frames": 128,
+            "rounds_s": 4.6382,
+            "wall_s": 9.237
+          },
+          "S10_moving_1p0_mix_1_seed1337": {
+            "csv": "05_timing/runs/S10_moving_1p0_mix_1_seed1337.csv",
+            "stats": "05_timing/runs/S10_moving_1p0_mix_1_seed1337.stats.csv",
+            "log": "05_timing/logs/S10_moving_1p0_mix_1_seed1337.log",
+            "size": "S10",
+            "set": "moving_1p0",
+            "path": "mix_1",
+            "seed": 1337,
+            "motion": 1.0,
+            "frames": 128,
+            "rounds_s": 5.1769,
+            "wall_s": 10.125
+          }
+        },
+        "guard_report": "05_timing/guard_report.json"
+      },
+      "seconds": 19.4,
+      "metrics": {},
+      "code_sha256": "3cc4b0d7ac7a760cef14147715bfbbfd8f5b659e6d854fb834eb06f91de3dc7c",
+      "resume_sha256": "de703f59933c4606ef5e5bb3f7e1800aa4780fdaf302fb8628843cead72c4770",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-29T14:20:33+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x229/bin/nosp_x229_scene_shadow_fair.exe",
+          "sha256": "6bed4dadd55ffa189a5fb1fc377a561debf9e5ea5ba8be2d368f4160ac7a84f1",
+          "stage": "timing"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "scores": "06_score/scores.json"
+      },
+      "seconds": 0.6,
+      "metrics": {},
+      "code_sha256": "3cc4b0d7ac7a760cef14147715bfbbfd8f5b659e6d854fb834eb06f91de3dc7c",
+      "resume_sha256": "de703f59933c4606ef5e5bb3f7e1800aa4780fdaf302fb8628843cead72c4770",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-29T14:20:34+00:00",
+      "binaries": []
+    }
+  }
+}

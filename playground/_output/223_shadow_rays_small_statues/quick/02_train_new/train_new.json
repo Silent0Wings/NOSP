@@ -1,0 +1,51 @@
+{
+ "meshes": [
+  "lucy_1m"
+ ],
+ "seeds": [
+  1337
+ ],
+ "root": "playground/_output/223_shadow_rays_small_statues/quick/02_train_new",
+ "hashes": {
+  "playground/_output/223_shadow_rays_small_statues/quick/02_train_new/03_tool/views/lucy_1m_held.csv": "02e64cbc0d4a707b2b38b14217fa62b0fea1ea4bb4ff460358ab2a3da4eee3d1",
+  "playground/_output/223_shadow_rays_small_statues/quick/02_train_new/03_tool/views/lucy_1m_train.csv": "95984888afbe162e78d79d5491e7d49e5fe1f6b670e4a4b0f0bf9800251ca1e1",
+  "playground/_output/223_shadow_rays_small_statues/quick/02_train_new/04_labels/lucy_1m/held_units.bin": "4fd787a558a29298e7ae5d00917fcedae34fb88966e3887e3e729c461e6416a6",
+  "playground/_output/223_shadow_rays_small_statues/quick/02_train_new/06_train/lucy_1m/seed1337/atlas.x179f.bin": "1ff4a49566fbf8e80831759f62ec8912cd1d3ccc133681cff9533311afb45d94",
+  "playground/_output/223_shadow_rays_small_statues/quick/02_train_new/06_train/lucy_1m/seed1337/mask.x179m.bin": "7383a34381bd4d9a5adafbc047feb1621a189e642c737a582ea75ee456effefe"
+ },
+ "triangles": {
+  "lucy_1m": 996938
+ },
+ "units": {
+  "lucy_1m": 15578
+ },
+ "labels_seconds": {
+  "lucy_1m": {
+   "train": 0.729,
+   "held": 0.045
+  }
+ },
+ "fit_seconds": {
+  "lucy_1m": {
+   "1337": 1.0055064999999992
+  }
+ },
+ "device": "cuda",
+ "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+ "stage_seconds": {
+  "source": 0.2,
+  "tool": 10.1,
+  "labels": 8.1,
+  "headroom": 3.0,
+  "train": 1.5,
+  "check": 8.1
+ },
+ "mesh_position": {
+  "lucy_1m": 0
+ },
+ "view_seed": 20261798,
+ "view_seed_offset": 7,
+ "train_views": 256,
+ "held_views": 12,
+ "density_sparse": []
+}
