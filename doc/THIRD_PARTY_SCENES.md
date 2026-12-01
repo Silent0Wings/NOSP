@@ -21,7 +21,7 @@ Recorded 2026-12-01. What is confirmed and what is not is stated for each line.
 | GaussianSplats3D viewer (code) | MIT | Confirmed. Covers the code, not the scene data. |
 | multinerf (the Mip-NeRF 360 code) | Apache-2.0 | Given by the owner; it is the licence of the code repository. |
 | Mip-NeRF 360 captures (the data) | No licence or terms of use found for the data itself | NOT CONFIRMED. The Apache-2.0 licence is the code's; I found no statement that it also covers the images. |
-| Tanks and Temples data | The licence page names CC BY 4.0 and also limits use to non-commercial scientific research, with a citation required: https://tanksandtemples.org/license | Read from the search result of that page, not from the page itself. |
+| Tanks and Temples data | The licence page (https://tanksandtemples.org/license/, text supplied by the owner on 2026-12-01) says two things. (1) Copyright: published under CC BY 4.0, free to share and adapt, even commercially. (2) Licence grant: installing the data is allowed only for non-commercial scientific research; any other use, in particular commercial use, is prohibited; the data may not be reproduced, modified or made available to any third party without prior written permission. Also required: a reference to the benchmark in any work that uses the dataset. | CONFIRMED from the page text. The two parts pull in different directions; the safe reading is the stricter one: non-commercial research, cite the benchmark, do not redistribute the data. |
 | 3D Gaussian Splatting pretrained models | Non-commercial research licence of that project | Not confirmed for these files. |
 
 ## How this repository uses them
@@ -33,6 +33,14 @@ Recorded 2026-12-01. What is confirmed and what is not is stated for each line.
   the Mip-NeRF 360 bonsai scene, whose data licence is not confirmed. No installer has been released. Before a release
   the owner decides: keep it, or drop it from the package and let the user pick a scene file.
 - Commercial use of the scenes must not be assumed to be allowed.
+
+## What the Tanks and Temples terms mean here
+
+- The truck scene is used for timing and for renders in the book and on the site: non-commercial research, with the
+  benchmark cited. That fits the grant.
+- The truck data is not redistributed: it is outside git and not in the installer. Keep it that way.
+- Open point, the owner's call: the grant says the data may not be "made available in any form" to third parties.
+  A rendered picture in a report is normal research practice and is not the data itself, but the wording is broad.
 
 ## Citations to carry wherever the renders are shown
 
