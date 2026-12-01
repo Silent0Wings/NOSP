@@ -1,0 +1,162 @@
+{
+  "fingerprint": "1568deaae6f7e95d",
+  "config_fingerprint": "328521a51d1c9161",
+  "stages": {
+    "pins": {
+      "outputs": {
+        "pins": {
+          "pins": 29,
+          "tabular_python": "tools/tabular/.venv/Scripts/python.exe",
+          "dir": "01_pins",
+          "seconds": 0.01
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "b537402569ad534732ee4f1d46e858c1f969eac8bca909270c82f44473ed8495",
+      "resume_sha256": "e343d261adb232895ed10c4cac9589d5c25dc63e73edee4a9b123dcab58aba88",
+      "resume_ignored": {},
+      "finished_utc": "2026-12-01T01:43:55+00:00",
+      "binaries": []
+    },
+    "build": {
+      "outputs": {
+        "build": {
+          "tool": "build-variants/x80/bin/nosp_x80_timer.exe",
+          "dir": "02_build",
+          "seconds": 0.05
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "b537402569ad534732ee4f1d46e858c1f969eac8bca909270c82f44473ed8495",
+      "resume_sha256": "e343d261adb232895ed10c4cac9589d5c25dc63e73edee4a9b123dcab58aba88",
+      "resume_ignored": {},
+      "finished_utc": "2026-12-01T01:43:55+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x80/bin/nosp_x80_timer.exe",
+          "sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+          "stage": "build"
+        }
+      ]
+    },
+    "inputs": {
+      "outputs": {
+        "inputs": {
+          "meshes": {
+            "high_depth_complexity": {
+              "dir": "03_inputs/high_depth_complexity",
+              "rejected": {
+                "w81": 0,
+                "dense": 0,
+                "forest": 0
+              }
+            }
+          },
+          "dir": "03_inputs",
+          "seconds": 0.01
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "b537402569ad534732ee4f1d46e858c1f969eac8bca909270c82f44473ed8495",
+      "resume_sha256": "e343d261adb232895ed10c4cac9589d5c25dc63e73edee4a9b123dcab58aba88",
+      "resume_ignored": {},
+      "finished_utc": "2026-12-01T01:43:55+00:00",
+      "binaries": []
+    },
+    "pick_time": {
+      "outputs": {
+        "pick_time": {
+          "pick": {
+            "high_depth_complexity": {
+              "pick_ns": {
+                "w81": 82918.28703703712,
+                "dense": 283921.52777777804
+              },
+              "equal_to_stored": {
+                "w81": true,
+                "dense": true
+              },
+              "store_rows": {
+                "w81": 1224,
+                "dense": 3384
+              }
+            }
+          },
+          "dir": "04_pick_time",
+          "seconds": 2.57
+        }
+      },
+      "seconds": 2.6,
+      "metrics": {},
+      "code_sha256": "b537402569ad534732ee4f1d46e858c1f969eac8bca909270c82f44473ed8495",
+      "resume_sha256": "e343d261adb232895ed10c4cac9589d5c25dc63e73edee4a9b123dcab58aba88",
+      "resume_ignored": {},
+      "finished_utc": "2026-12-01T01:43:58+00:00",
+      "binaries": []
+    },
+    "forest_time": {
+      "outputs": {
+        "forest_time": {
+          "forest": {
+            "high_depth_complexity": {
+              "pick_ns_per_view": 16295.60185185181,
+              "same_picks": true,
+              "mismatches": 0,
+              "fit_s": 1.2296947,
+              "nodes": 13136,
+              "setting": {
+                "n_estimators": 64,
+                "max_depth": 8,
+                "min_samples_leaf": 2,
+                "max_features": null
+              },
+              "dir": "05_forest_time/high_depth_complexity"
+            }
+          },
+          "dir": "05_forest_time",
+          "seconds": 1.72
+        }
+      },
+      "seconds": 1.7,
+      "metrics": {},
+      "code_sha256": "b537402569ad534732ee4f1d46e858c1f969eac8bca909270c82f44473ed8495",
+      "resume_sha256": "e343d261adb232895ed10c4cac9589d5c25dc63e73edee4a9b123dcab58aba88",
+      "resume_ignored": {},
+      "finished_utc": "2026-12-01T01:44:00+00:00",
+      "binaries": []
+    },
+    "time": {
+      "outputs": {
+        "time": {
+          "measured": {
+            "high_depth_complexity": {
+              "dir": "06_time/high_depth_complexity",
+              "timing": "06_time/high_depth_complexity/timing.csv",
+              "seconds": 9.3,
+              "repeats": 5,
+              "views": 216
+            }
+          },
+          "dir": "06_time",
+          "seconds": 9.34
+        }
+      },
+      "seconds": 9.3,
+      "metrics": {},
+      "code_sha256": "b537402569ad534732ee4f1d46e858c1f969eac8bca909270c82f44473ed8495",
+      "resume_sha256": "e343d261adb232895ed10c4cac9589d5c25dc63e73edee4a9b123dcab58aba88",
+      "resume_ignored": {},
+      "finished_utc": "2026-12-01T01:44:09+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x80/bin/nosp_x80_timer.exe",
+          "sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+          "stage": "time"
+        }
+      ]
+    }
+  }
+}

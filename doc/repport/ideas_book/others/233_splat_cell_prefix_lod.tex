@@ -1,0 +1,22 @@
+\ideaheader{233\string_splat\string_cell\string_prefix\string_lod}{Idea 233: Splat cell prefix level of detail (ceiling run)}{\verdictNotRun}{Culling}{measurement}{CPU}{speed}{A ceiling run, built and tested, then cancelled before its full run: a view draws only a leading share of each spatial cell's splats, most important first. Never run in full; no verdict.}
+
+\subsection*{Mechanism}
+On winner \idearef{232}'s base (4096 k-d cells, exact frustum culling, the one-thread CPU reference renderer at 512 by 512) the splats of each cell are ordered by opacity times the two largest sigmas. A view then draws only a leading share of each cell. The ceiling run takes, per view, the smallest share that keeps the frame at 30 dB, from a truth pass on that same view. It uses no cache and no model. Its purpose was to show whether this knob has room before any model is built.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item Cancelled before its full run (decision 408). The owner ruled it outside the project topic, neural spatial partitioning, because no model does inference on the spatial partition. This knob is the only one of the three cancelled ceiling runs that works on the spatial partition cells.
+  \item The gate written before any run: the knob has headroom when its ceiling is more than 1.5 \% faster than the ceiling of winner 232's own knob on at least 3 of 4 scenes. Speed is reported only. No run decided it.
+  \item The quick run through was incomplete by design, and its replay problems count was 0. It is a wiring check, not a result.
+  \item The folder is kept as built.
+\end{itemize}
+
+\subsection*{Cost}
+Built and tested, with a quick run through. The full run was never started. No time is recorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 233 entry: abstract, gate note, cancellation}
+  \src{.ignore/owner_decisions.md}{items 407 and 408}
+  \src{playground/233_splat_cell_prefix_lod/run_all.bat}{the flow as built, never run in full}
+\end{itemize}

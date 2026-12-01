@@ -1,0 +1,155 @@
+{
+  "idea": "210_denser_stored_views",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "variant gate, faster or equal: for every mesh of winner 81's gate that idea 208 stored a denser view set for (three of its 26 meshes), on the held-out test views of idea 208: the denser-table arm's pooled median time ratio against winner 81's arm is at most 1.015, and the upper end of its 95 % bootstrap range over whole test directions is at most 1.015. Each arm's time counts its pick or lookup time inside the timed number. The forest arm is judged with the same function and reported. The A/A pair (two copies of the default SAH tree, sah_b over sah) is checked as validity. Store size and store build time are measured and stated, not criteria.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "ratio_vs_w81_high_depth_complexity": 1.850881,
+    "ci_upper_vs_w81_high_depth_complexity": 1.85502,
+    "forest_ratio_vs_w81_high_depth_complexity": 0.716211,
+    "aa_ratio_high_depth_complexity": 0.993979
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "high_depth_complexity: the A/A control's CI half-width is 1.367 %, above 0.500 %; the machine was too noisy, BLOCKED; high_depth_complexity: the A/A control's ratio is 0.993979, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED",
+  "finished_utc": "2026-12-01T01:44:19+00:00",
+  "provenance": {
+    "flow_sha256": "4c68414b86ddbd8311b6ae936abe12f8863625a9d33c3d82afa7e7d520aa1cbc",
+    "shared_sha256": "2bc8179a20c47f33f25702f998e8dc4f8cf5f4ae0524bb1f72e83f5bcece7543",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "9b56db20cfed7191df9389e0d31eda4b8b629816ef37052fb2ccd8976bd2d467",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "0c7c1411f6d75f9678f0090018ad459cb123e584",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x80/bin/nosp_x80_timer.exe",
+        "sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+        "stage": "build"
+      },
+      {
+        "path": "build-variants/x80/bin/nosp_x80_timer.exe",
+        "sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+        "stage": "time"
+      }
+    ],
+    "stages": [
+      {
+        "name": "pins",
+        "status": "ran",
+        "code_sha256": "b537402569ad534732ee4f1d46e858c1f969eac8bca909270c82f44473ed8495",
+        "resume_sha256": "e343d261adb232895ed10c4cac9589d5c25dc63e73edee4a9b123dcab58aba88",
+        "finished_utc": "2026-12-01T01:43:55+00:00"
+      },
+      {
+        "name": "build",
+        "status": "ran",
+        "code_sha256": "b537402569ad534732ee4f1d46e858c1f969eac8bca909270c82f44473ed8495",
+        "resume_sha256": "e343d261adb232895ed10c4cac9589d5c25dc63e73edee4a9b123dcab58aba88",
+        "finished_utc": "2026-12-01T01:43:55+00:00"
+      },
+      {
+        "name": "inputs",
+        "status": "ran",
+        "code_sha256": "b537402569ad534732ee4f1d46e858c1f969eac8bca909270c82f44473ed8495",
+        "resume_sha256": "e343d261adb232895ed10c4cac9589d5c25dc63e73edee4a9b123dcab58aba88",
+        "finished_utc": "2026-12-01T01:43:55+00:00"
+      },
+      {
+        "name": "pick_time",
+        "status": "ran",
+        "code_sha256": "b537402569ad534732ee4f1d46e858c1f969eac8bca909270c82f44473ed8495",
+        "resume_sha256": "e343d261adb232895ed10c4cac9589d5c25dc63e73edee4a9b123dcab58aba88",
+        "finished_utc": "2026-12-01T01:43:58+00:00"
+      },
+      {
+        "name": "forest_time",
+        "status": "ran",
+        "code_sha256": "b537402569ad534732ee4f1d46e858c1f969eac8bca909270c82f44473ed8495",
+        "resume_sha256": "e343d261adb232895ed10c4cac9589d5c25dc63e73edee4a9b123dcab58aba88",
+        "finished_utc": "2026-12-01T01:44:00+00:00"
+      },
+      {
+        "name": "time",
+        "status": "ran",
+        "code_sha256": "b537402569ad534732ee4f1d46e858c1f969eac8bca909270c82f44473ed8495",
+        "resume_sha256": "e343d261adb232895ed10c4cac9589d5c25dc63e73edee4a9b123dcab58aba88",
+        "finished_utc": "2026-12-01T01:44:09+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "b537402569ad534732ee4f1d46e858c1f969eac8bca909270c82f44473ed8495",
+        "resume_sha256": "e343d261adb232895ed10c4cac9589d5c25dc63e73edee4a9b123dcab58aba88",
+        "finished_utc": "2026-12-01T01:44:10+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "mesh",
+      "criteria": [
+        {
+          "metric": "ratio_vs_w81",
+          "op": "<=",
+          "threshold": 1.015
+        },
+        {
+          "metric": "ci_upper_vs_w81",
+          "op": "<=",
+          "threshold": 1.015
+        }
+      ],
+      "quantifier_phrase": "for every mesh",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "winner 81's arm: idea 75's kNN with frozen parameters on the level-13 store, the same test views",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "pooled median time ratio of the denser-table arm over winner 81's arm, with pick or lookup time counted; the A/A pair (sah_b over sah) and the forest arm are reported beside it; store size and build time are not criteria",
+      "describe": "every mesh: ratio_vs_w81 <= 1.015 and ci_upper_vs_w81 <= 1.015"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}

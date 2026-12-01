@@ -1,0 +1,101 @@
+{
+  "_comment": "Idea 210, a VARIANT of winner 81: the stored-view table with views about 10 degrees apart (idea 208's gap level 9) against winner 81's picker (idea 75's kNN on the level-13 store), timed with idea 80's tool. Pins are sha256 of every file read from another idea (read only); an empty pin ends the run INCOMPLETE. The variant gate is faster or equal (1.015), fixed before any run. Scope: idea 208 stored a denser store for nine meshes, and only three of them are in winner 81's 26-mesh gate, so the gate covers those three (see README).",
+  "tabular_python": "tools/tabular/.venv/Scripts/python.exe",
+  "tool_80": "build-variants/x80/bin/nosp_x80_timer.exe",
+  "stored_208_dir": "playground/_output/208_picker_view_density/full",
+  "gate_meshes": ["high_depth_complexity", "curved_torus", "suzane_lvl_1"],
+  "meshes_in_208_not_gated": ["elongated_diagonal", "ellipsoid_cluster", "bunny", "dragon_res3", "dragon_res4", "crytek_sponza"],
+  "meshes": {
+    "high_depth_complexity": {
+      "path": "assets/models/high_depth_complexity.obj.txt",
+      "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8",
+      "triangles": 192
+    },
+    "curved_torus": {
+      "path": "assets/models/curved_torus.obj.txt",
+      "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c",
+      "triangles": 768
+    },
+    "suzane_lvl_1": {
+      "path": "assets/canonical/suzane_lvl_1.obj",
+      "sha256": "07449af5bf9dd0712e545fac4f7fa52f68b89a6f71b92a0b29d17dcfabb68d49",
+      "triangles": 1968
+    }
+  },
+  "baseline_level": "13",
+  "denser_level": "9",
+  "seed_forest": 1337,
+  "arms": {
+    "_comment": "The tool's convention (idea 77, idea 80): sah and sah_b are the default SAH tree (tree -2), traced twice; the plane arms take their picks. A view's arms must not share a tree in adjacent passes, which the tool enforces.",
+    "sah": {"role": "default SAH tree (tree -2): reference for the reported ratios", "tree": -2},
+    "sah_b": {"role": "the same SAH tree traced again: the A/A pair, checked against sah", "tree": -2},
+    "plain": {"role": "plain bvh-index (tree -1): reported against sah, never gated; it also keeps the tool's order rule valid when three picks share a plane", "tree": -1},
+    "w81": {"role": "winner 81's arm (idea 75's kNN, frozen parameters, level-13 store)", "source": "knn75", "level": "13"},
+    "dense": {"role": "the denser-table arm (refit kNN on all rows at gap 9, about 10 degrees)", "source": "knn_refit_all", "level": "9"},
+    "forest": {"role": "the forest arm (idea 207's random forest at gap 9), reported, judged with the same function", "source": "forest", "level": "9"}
+  },
+  "rays": 64,
+  "bucket": 4,
+  "bins": 16,
+  "ct": 1.0,
+  "ci": 1.2,
+  "warmup": 20,
+  "repeats": 50,
+  "quick_repeats": 5,
+  "pick_repeats": 30,
+  "forest_predict_repeats": 30,
+  "order_seed": 20261210,
+  "bootstrap": {"resamples": 2000, "seed": 20261211, "ci_low_pct": 2.5, "ci_high_pct": 97.5},
+  "gate": {"ratio_max": 1.015, "ci_upper_max": 1.015},
+  "aa_half_width_max": 0.005,
+  "aa_ratio_max": 0.0025,
+  "min_free_gb": 5,
+  "fresh_views": 216,
+  "planes": 153,
+  "store_check": {
+    "expected_gap_deg": 9.0,
+    "_comment": "The level-9 store must be 9 degrees or more from every test view (208's leak rule), and it must hold more rows than the level-13 store."
+  },
+  "pins": {
+    "build-variants/x80/bin/nosp_x80_timer.exe": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+    "playground/77_root_bvh_timing/scripts/timing_core.py": "be3e85319705e7e979c602addaca219f28d04614c6efeeeb07afccffd9a2b0cf",
+    "playground/80_root_bvh_retime/scripts/retime_core.py": "6a8ff7201627cfc21f63270c8bea84fb51c0df8b7e974b50b12b5d5579f1c073",
+    "playground/188_root_bvh_network_picker/scripts/picker_core.py": "f4f32ee3b6ba2c8d1575675adf587b1b8b51d71a0d8194d67478df2658a39f0e",
+    "playground/208_picker_view_density/scripts/run_flow.py": "2f6af56d485cd4bef943dd2101c42eeafecfd010f779ad4b30228180de347ff4",
+    "playground/208_picker_view_density/scripts/fit_trees.py": "9d6089ef4c43587b2273ae69a9a85c472072693f40fb9dd1241496de7fab2abd",
+    "playground/208_picker_view_density/scripts/tree_core.py": "6b7fed934d613705508e85eb78c3c6a18e21de37a88938b7c52beef079036127",
+    "playground/208_picker_view_density/scripts/density_core.py": "f9a02a22e5dd3da514a4f5e89cdf0a1ba239b749fdc9bf035c9b01023068089d",
+    "playground/208_picker_view_density/configs/density.json": "7574cb1c118fdc811881012c464441aedfed29f39afe33590d2997f553f10687",
+    "playground/_output/208_picker_view_density/full/state.json": "3c6ffc64b247f9cb2f832506c95ad470877f01ee9f36d989f54f8933e1a10012",
+    "playground/_output/208_picker_view_density/full/05_train/train_summary.json": "6fc01cda2cb8e01db8dc37d2d11dd4f7f25b4ac3b0a53fbc592f93babbfcdcbe",
+    "playground/_output/208_picker_view_density/full/02_fresh_cap/high_depth_complexity/fresh.npz": "ce62b938bda1fe6623b124e3e053357a25ad04eb330d9da0ac8853f4488d4202",
+    "playground/_output/208_picker_view_density/full/02_fresh_cap/high_depth_complexity/fresh_poses.csv": "6f98236d02c4f522ab3cf681a4a5abaa594e23fdfcc1ebee456579be7c8d80c8",
+    "playground/_output/208_picker_view_density/full/04_small/picks_high_depth_complexity.npz": "9f6d3ac1d3c44be22eca002429d28ff4256a3de1afba658beb050b2ce93fa993",
+    "playground/_output/208_picker_view_density/full/05_train/high_depth_complexity/9/picks.npz": "0755c4417dca32ab9364a5323076b4031951a5fdbfc27aa8be4ec8fa0c8839d6",
+    "playground/_output/208_picker_view_density/full/05_train/high_depth_complexity/9/fit_input.npz": "57cd5e51c22db40cef5ca153139ce4607e4f484dfd4278740d3187ac97decef2",
+    "playground/_output/208_picker_view_density/full/05_train/high_depth_complexity/9/result.json": "47593069b9d8984d8aef000f762f2f9399ecc2a1a98c0ea736b7856b971d0e20",
+    "playground/_output/208_picker_view_density/full/02_fresh_cap/curved_torus/fresh.npz": "31c678ce70e1a3d604eb05d67539c37b2d6b930988e105f785d53a59f53675e6",
+    "playground/_output/208_picker_view_density/full/02_fresh_cap/curved_torus/fresh_poses.csv": "7923bc54c3bf77d07e9bfceba8602b6cd6c000762b878a0dba0bc83b680dd92f",
+    "playground/_output/208_picker_view_density/full/04_small/picks_curved_torus.npz": "9ad65247f46750ad914c5e74f8f0adf57f76f89e16046b07db38b5855906ed78",
+    "playground/_output/208_picker_view_density/full/05_train/curved_torus/9/picks.npz": "33f2fbf563e787cffe49f459379e4d8a45e57e469ddf85d2ebf3ce0a5c5d88b6",
+    "playground/_output/208_picker_view_density/full/05_train/curved_torus/9/fit_input.npz": "40cb36702f9cee9e792708226e57271e2d42bc0fa2d8fad877eb857e6f2b6f89",
+    "playground/_output/208_picker_view_density/full/05_train/curved_torus/9/result.json": "ff87c1d8e9ef8d61420f8167aceab4c8cc7d299343b71968c3bce1d6c645ae33",
+    "playground/_output/208_picker_view_density/full/02_fresh_cap/suzane_lvl_1/fresh.npz": "bef8269d960ffc7087250d73dddfdf14ec0d09974a393c582b93cd53bf57488c",
+    "playground/_output/208_picker_view_density/full/02_fresh_cap/suzane_lvl_1/fresh_poses.csv": "f9ac74bd0fe2ffac3f66f13e43891a93986476e00fef6a375a221d7f238c4961",
+    "playground/_output/208_picker_view_density/full/04_small/picks_suzane_lvl_1.npz": "3920cfefc19f35e7a94a28f2750e4c262345313fb73ad425e72b06c59e69ddab",
+    "playground/_output/208_picker_view_density/full/05_train/suzane_lvl_1/9/picks.npz": "7e0e79506ee2417e4d9f3992101b6c6a3daa99b1b29240690f68f13bf70999ce",
+    "playground/_output/208_picker_view_density/full/05_train/suzane_lvl_1/9/fit_input.npz": "6996c7a132887a47d67c9823ad0359fb1b9f3df6b5b6d7a07a8934283ffe809d",
+    "playground/_output/208_picker_view_density/full/05_train/suzane_lvl_1/9/result.json": "b19de1cc4fb9074c4d482e6c8f626a59b6d6664de88f21b3442f35aea6b7ec05"
+  },
+  "stage_limits": {
+    "pins": {"estimate_s": 60, "timeout_s": 120},
+    "build": {"estimate_s": 60, "timeout_s": 120},
+    "inputs": {"estimate_s": 60, "timeout_s": 120},
+    "pick_time": {"estimate_s": 240, "timeout_s": 480, "_comment": "Three meshes: idea 208's assemble, two kNN checks against the stored picks, and pick_repeats timed fit_predict calls on 216 views each."},
+    "forest_time": {"estimate_s": 180, "timeout_s": 360, "_comment": "Three meshes: one forest refit of the stored setting in the tabular environment, a check against the stored picks, and forest_predict_repeats timed predicts on 216 views."},
+    "time": {"estimate_s": 300, "timeout_s": 600, "_comment": "Three meshes: idea 80's tool on 216 views, six arms, repeats rounds; winner 81's run took about 50 s per mesh with four arms."},
+    "score": {"estimate_s": 60, "timeout_s": 120},
+    "summary": {"estimate_s": 30, "timeout_s": 60}
+  },
+  "estimate_total_s": 990
+}
