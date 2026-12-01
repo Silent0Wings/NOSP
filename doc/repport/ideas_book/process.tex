@@ -209,11 +209,11 @@ is written, from 11:00 UTC on 2026-11-21. Older verdicts are not changed. The fa
 
 \Cref{sec:process} describes how the ideas were run. \Cref{sec:overview} gives the counts per family and \cref{sec:families} the graph of each family.
 
-\noindent\textbf{Date of the counts.} The counts of this chapter were first made when the catalog held 171 ideas and 24 winners. On 2026-12-01 the overview counts, the family tables, the family graphs and the cross-family table were redrawn for the 235 catalog entries (ids up to 240) and 39 graduated winners, from \texttt{doc/\allowbreak{}ideas/\allowbreak{}catalog.json} and \texttt{doc/\allowbreak{}ideas/\allowbreak{}lineage.json}; the current counts by status are in \texttt{doc/\allowbreak{}ideas/\allowbreak{}README.md}.
+\noindent\textbf{Date of the counts.} The counts of this chapter were first made when the catalog held 171 ideas and 24 winners. On 2026-12-01 the overview counts, the family tables, the family graphs and the cross-family table were redrawn for the 236 catalog entries (ids up to 241) and 39 graduated winners, from \texttt{doc/\allowbreak{}ideas/\allowbreak{}catalog.json} and \texttt{doc/\allowbreak{}ideas/\allowbreak{}lineage.json}; the current counts by status are in \texttt{doc/\allowbreak{}ideas/\allowbreak{}README.md}.
 
-The 235 catalog ideas form 7 families and a lineage. A variant names its parent in the first words of its
+The 236 catalog ideas form 7 families and a lineage. A variant names its parent in the first words of its
 catalog line. An idea can have more than one parent. An idea that names no earlier idea is a root.
-In \texttt{lineage.json} there are 51 roots, 221 variant links, and 155 builds-on links (an idea that
+In \texttt{lineage.json} there are 51 roots, 223 variant links, and 156 builds-on links (an idea that
 reuses an earlier idea's network or code, but is not its variant). The builds-on links are not
 drawn below.
 
@@ -231,15 +231,15 @@ drawn; they are counted in the cross-family table.
 \toprule
 Family & Ideas & Win & Fail & Other \\
 \midrule
-Root splits and split families & 14 & 2 & 9 & 3 \\
+Root splits and split families & 14 & 2 & 10 & 2 \\
 View-conditioned predictors & 27 & 5 & 17 & 5 \\
 Model 1 on the high-depth-complexity mesh & 11 & 0 & 9 & 2 \\
 Partitioner gradient and structure selection & 46 & 4 & 25 & 17 \\
 kNN and the early CPU onion & 9 & 0 & 7 & 2 \\
 Paths and scene-start buckets & 9 & 0 & 7 & 2 \\
-Occlusion and culling & 119 & 28 & 27 & 64 \\
+Occlusion and culling & 120 & 28 & 27 & 65 \\
 \midrule
-All families & 235 & 39 & 101 & 95 \\
+All families & 236 & 39 & 102 & 95 \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -252,9 +252,9 @@ or not run; see the verdict counts below).
 \begin{center}\begin{tikzpicture}[x=1cm,y=1cm]
   \node[anchor=west, font=\small] at (0,-0.00) {Root splits};
   \fill[nospWin] (5.400,-0.25) rectangle (5.480,0.25);
-  \fill[nospFail] (5.480,-0.25) rectangle (5.840,0.25);
-  \fill[nospRest] (5.840,-0.25) rectangle (5.960,0.25);
-  \node[anchor=west, font=\small] at (6.110,-0.00) {14 ideas: 2 win, 9 fail, 3 other};
+  \fill[nospFail] (5.480,-0.25) rectangle (5.880,0.25);
+  \fill[nospRest] (5.880,-0.25) rectangle (5.960,0.25);
+  \node[anchor=west, font=\small] at (6.110,-0.00) {14 ideas: 2 win, 10 fail, 2 other};
   \node[anchor=west, font=\small] at (0,-0.85) {View predictors};
   \fill[nospWin] (5.400,-1.10) rectangle (5.600,-0.60);
   \fill[nospFail] (5.600,-1.10) rectangle (6.280,-0.60);
@@ -280,8 +280,8 @@ or not run; see the verdict counts below).
   \node[anchor=west, font=\small] at (0,-5.10) {Occlusion and culling};
   \fill[nospWin] (5.400,-5.35) rectangle (6.520,-4.85);
   \fill[nospFail] (6.520,-5.35) rectangle (7.600,-4.85);
-  \fill[nospRest] (7.600,-5.35) rectangle (10.160,-4.85);
-  \node[anchor=west, font=\small] at (10.310,-5.10) {119 ideas: 28 win, 27 fail, 64 other};
+  \fill[nospRest] (7.600,-5.35) rectangle (10.200,-4.85);
+  \node[anchor=west, font=\small] at (10.350,-5.10) {120 ideas: 28 win, 27 fail, 65 other};
 \end{tikzpicture}\end{center}
 \subsection{Links between families}
 Parents in another family (lineage links that cross a family line).
@@ -315,7 +315,7 @@ kNN and the early CPU onion & Occlusion and culling & 1 \\
 \subsubsection{Root splits and split families (14 ideas)}
 Which plane should split the root for a given view, and does a richer family of planes leave anything to learn?
 
-Win 2, fail 9, other 3. Generations shown: 2.
+Win 2, fail 10, other 2. Generations shown: 2.
 
 \begin{center}\begin{tikzpicture}[x=1cm,y=1cm]
   \draw[gedge] (4.500,-0.000) -- (-2.250,-1.250);
@@ -335,7 +335,7 @@ Win 2, fail 9, other 3. Generations shown: 2.
   \node[gnode, fill=nospFail] at (0.750,-1.250) {\tiny 66};
   \node[gnode, fill=nospRest] at (2.250,-1.250) {\tiny 69};
   \node[gnode, fill=nospRest] at (6.000,-0.000) {\tiny 133};
-  \node[gnode, fill=nospRest] at (0.000,-2.500) {\tiny 210};
+  \node[gnode, fill=nospFail] at (0.000,-2.500) {\tiny 210};
   \node[font=\scriptsize, anchor=west] at (-8.000,-3.400) {\textcolor{nospWin}{$\bullet$} win \quad \textcolor{nospFail}{$\bullet$} fail \quad \textcolor{nospRest}{$\bullet$} other};
 \end{tikzpicture}\end{center}
 
@@ -552,10 +552,10 @@ Win 0, fail 7, other 2. Generations shown: 2.
   \node[font=\scriptsize, anchor=west] at (-8.000,-3.400) {\textcolor{nospWin}{$\bullet$} win \quad \textcolor{nospFail}{$\bullet$} fail \quad \textcolor{nospRest}{$\bullet$} other};
 \end{tikzpicture}\end{center}
 
-\subsubsection{Occlusion and culling (119 ideas)}
+\subsubsection{Occlusion and culling (120 ideas)}
 Skipping work behind visible content, with curved surfaces or a pose-to-depth-cutoff predictor.
 
-Win 28, fail 27, other 64. Generations shown: 12.
+Win 28, fail 27, other 65. Generations shown: 12.
 
 \begin{center}\begin{tikzpicture}[x=1cm,y=1cm]
   \draw[gedge] (-6.400,-0.000) -- (-2.880,-1.250);
@@ -671,6 +671,8 @@ Win 28, fail 27, other 64. Generations shown: 12.
   \draw[gedge] (1.333,-12.500) -- (4.000,-12.500);
   \draw[gedge] (1.600,-3.750) -- (4.000,-12.500);
   \draw[gedge] (4.000,-12.500) -- (4.889,-12.500);
+  \draw[gedge] (4.889,-10.000) -- (5.779,-12.500);
+  \draw[gedge] (5.760,-0.000) -- (5.779,-12.500);
   \node[gnode, fill=nospFail] at (-7.680,-0.000) {\tiny 27};
   \node[gnode, fill=nospFail] at (-7.040,-0.000) {\tiny 33};
   \node[gnode, fill=nospRest] at (-6.400,-0.000) {\tiny 79};
@@ -790,6 +792,7 @@ Win 28, fail 27, other 64. Generations shown: 12.
   \node[gnode, fill=nospRest] at (3.111,-12.500) {\tiny 228};
   \node[gnode, fill=nospWin] at (4.000,-12.500) {\tiny 212};
   \node[gnode, fill=nospWin] at (4.889,-12.500) {\tiny 213};
+  \node[gnode, fill=nospRest] at (5.779,-12.500) {\tiny 241};
   \node[font=\scriptsize, anchor=west] at (-8.000,-13.400) {\textcolor{nospWin}{$\bullet$} win \quad \textcolor{nospFail}{$\bullet$} fail \quad \textcolor{nospRest}{$\bullet$} other};
 \end{tikzpicture}\end{center}
 
@@ -798,7 +801,7 @@ Win 28, fail 27, other 64. Generations shown: 12.
 
 How the counts were made. \emph{Win} is the catalog field \texttt{graduated} (39 ideas, all
 listed in \texttt{winning\_\allowbreak{}ideas/\allowbreak{}}). \emph{Fail} is the lineage status \texttt{FAIL} of a
-non-graduated idea (101). The other 95 ideas are split by their lineage status. The three non-graduated ideas with status \texttt{PASS (unearned)} count with PASS, and the two \texttt{BLOCKED (before any run)} ideas count with BLOCKED. The status is in
+non-graduated idea (102). The other 95 ideas are split by their lineage status. The three non-graduated ideas with status \texttt{PASS (unearned)} count with PASS, and the two \texttt{BLOCKED (before any run)} ideas count with BLOCKED. The status is in
 \texttt{lineage.json} and was checked against the \texttt{verdict.json} file of each idea.
 
 \begin{center}
@@ -807,14 +810,14 @@ non-graduated idea (101). The other 95 ideas are split by their lineage status. 
 Verdict word (brief) & Lineage status and meaning & Ideas \\
 \midrule
 \verdictWin & graduated; PASS in the record & 39 \\
-\verdictFail & FAIL: the full run ran and failed its gate & 101 \\
-PASS, not graduated & PASS in the record, not in \texttt{winning\_\allowbreak{}ideas/\allowbreak{}} (waits for me or is frozen; the figure includes idea \idearef{167}) & 54 \\
-\verdictInvalid & idea \idearef{167} only: its PASS is INVALID (decision 176), counted inside the PASS line above & (in 54) \\
+\verdictFail & FAIL: the full run ran and failed its gate & 102 \\
+PASS, not graduated & PASS in the record, not in \texttt{winning\_\allowbreak{}ideas/\allowbreak{}} (waits for me or is frozen; the figure includes idea \idearef{167}) & 55 \\
+\verdictInvalid & idea \idearef{167} only: its PASS is INVALID (decision 176), counted inside the PASS line above & (in 55) \\
 \verdictRest / \verdictNotRun & status \texttt{not run}: never run, or at rest by me (133, 143, 161) & 19 \\
-\verdictRest & status \texttt{BLOCKED} (15 ideas) or \texttt{BLOCKED (before any run)} (2 ideas): stopped before a verdict by a guard or a review finding (for example idea \idearef{113}: the budget guard stopped its schedule stage) & 17 \\
+\verdictRest & status \texttt{BLOCKED} (14 ideas) or \texttt{BLOCKED (before any run)} (2 ideas): stopped before a verdict by a guard or a review finding (for example idea \idearef{113}: the budget guard stopped its schedule stage) & 16 \\
 \verdictRest & status \texttt{INCOMPLETE}: the flow ended before a gate decision & 5 \\
 \midrule
-Total & & 235 \\
+Total & & 236 \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -823,16 +826,16 @@ Total & & 235 \\
 
 \begin{nospchart}[nosp base=5.2cm, point meta=x, xmin=0, xmax=110, enlarge x limits=false]{ideas}{Graduated,FAIL,PASS not graduated,Not run or at rest,BLOCKED,INCOMPLETE}{Ideas by verdict. Green: graduated. Red: failed the gate. Yellow: PASS that did not graduate (includes idea \idearef{167}). Cyan: ended without a gate decision.\label{fig:verdict_counts}}
   \addplot[nosp better] coordinates {(39,Graduated)};
-  \addplot[nosp worse] coordinates {(101,FAIL)};
-  \addplot[nosp reported] coordinates {(54,PASS not graduated)};
-  \addplot[nosp neutral] coordinates {(19,Not run or at rest) (17,BLOCKED) (5,INCOMPLETE)};
+  \addplot[nosp worse] coordinates {(102,FAIL)};
+  \addplot[nosp reported] coordinates {(55,PASS not graduated)};
+  \addplot[nosp neutral] coordinates {(19,Not run or at rest) (16,BLOCKED) (5,INCOMPLETE)};
 \end{nospchart}
 
-\noindent Cross-checks. The \texttt{verdict.json} files give 39 PASS graduated, 54 other PASS,
-101 FAIL, 20 INCOMPLETE and 21 with no file. The last two groups together (41) match the lineage
-statuses \texttt{BLOCKED} (17), \texttt{INCOMPLETE} (5) and \texttt{not run} (19). Per idea, the 20 INCOMPLETE files are the 15 \texttt{BLOCKED} and the 5 \texttt{INCOMPLETE} ideas, and the 21 ideas with no file are the 19 \texttt{not run} and the 2 \texttt{BLOCKED (before any run)} ideas. Idea \idearef{129} has a
+\noindent Cross-checks. The \texttt{verdict.json} files give 39 PASS graduated, 55 other PASS,
+102 FAIL, 19 INCOMPLETE and 21 with no file. The last two groups together (40) match the lineage
+statuses \texttt{BLOCKED} (16), \texttt{INCOMPLETE} (5) and \texttt{not run} (19). Per idea, the 19 INCOMPLETE files are the 14 \texttt{BLOCKED} and the 5 \texttt{INCOMPLETE} ideas, and the 21 ideas with no file are the 19 \texttt{not run} and the 2 \texttt{BLOCKED (before any run)} ideas. Idea \idearef{129} has a
 FAIL verdict file and is at rest by my decision 138 (d); it is counted as FAIL.
 
-\noindent Failure classes. The catalog field \texttt{fail\_\allowbreak{}class} is set on 27 ideas: 14 of class idea, 5 model, 3 measurement, 3 implementation, 1 gate rule and 1 invalid (idea \idearef{167}). The other 208 ideas have
+\noindent Failure classes. The catalog field \texttt{fail\_\allowbreak{}class} is set on 27 ideas: 14 of class idea, 5 model, 3 measurement, 3 implementation, 1 gate rule and 1 invalid (idea \idearef{167}). The other 209 ideas have
 no class. The classes are my categories of decision 211.
 
