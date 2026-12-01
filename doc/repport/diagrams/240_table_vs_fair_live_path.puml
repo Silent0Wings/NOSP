@@ -1,0 +1,73 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 240: The Same Test on Two Camera Paths of Consecutive Frames
+
+package "Stage 1: camera paths" {
+    rectangle "<b>Slow path</b>\n108 consecutive frames\n0.5 degrees per frame" as slow
+    rectangle "<b>Fast path</b>\n108 consecutive frames\n2.0 degrees per frame" as fast
+}
+
+package "Stage 2: untimed pre-pass" {
+    rectangle "<b>Live culler</b>\ngives the visible set of each frame\nused only to build the baselines" as pre
+}
+
+package "Stage 3: arms, timed per frame" {
+    rectangle "<b>table</b>\nwinner 145's table, idea 132's own lookup\nlookup, then one multi-draw" as table
+    rectangle "<b>live_prev</b>\ndraws the PREVIOUS frame's set\none multi-draw, NO query issued" as prev #FEF3C7
+    rectangle "<b>live_prev2</b>\ndraws the union of the last two frames' sets\none multi-draw, NO query issued" as prev2 #FEF3C7
+}
+
+package "Stage 4: score" {
+    rectangle "<b>Ratios</b>\nframe time per draw, pooled over frames\ntable against each baseline, 95 % range" as score
+}
+
+rectangle "<b>Validity gate (PASS 6 of 6)</b>\nA/A control within 0.25 % of 1 on every mesh and path\nA/A 0.9999 to 1.0007" as gate #DCFCE7
+
+rectangle "<b>Reading (not a verdict)</b>\nagainst live_prev, the table is 8 to 83 % SLOWER\non both paths and all three meshes\nall 95 % ranges are above 1" as reading #FEF3C7
+
+rectangle "<b>Limit</b>\nthe baseline arms issue NO query in the timed draw,\nso this run gives no verdict on the table" as limit #FEF3C7
+
+slow --> pre
+fast --> pre
+pre --> table
+pre --> prev
+pre --> prev2
+slow --> table
+fast --> table
+table --> score
+prev --> score
+prev2 --> score
+score --> gate
+gate --> reading
+reading --> limit
+
+note right of prev2
+  Wrongly hidden groups are counted
+  for all three masks and reported
+  only, never a criterion
+end note
+
+@enduml

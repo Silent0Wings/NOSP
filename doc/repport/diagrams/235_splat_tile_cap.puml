@@ -1,0 +1,70 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 235: A Cap on Each Tile's Sorted List per Screen Region (ceiling run)
+
+package "Stage 1: truth and oracle (offline)" {
+    rectangle "<b>Truth</b>\nfull sort reference, judged views of 4 scenes\nbonsai, truck, garden, stump" as truth
+    rectangle "<b>Cap pick</b>\nper view and region, greedy from the uniform stop level\nunder the squared-error budget for 30 dB" as pick
+}
+
+package "Stage 2: timed arms (CPU, one thread, 512 x 512)" {
+    rectangle "<b>Quality pass</b>\n96 judged views per scene, untimed\nagainst the full sort, 30 dB frame floor" as qual
+    rectangle "<b>Time pass</b>\n32 timed views, 4 repeats, shuffled order, Turbo\nframe time with the caps inside" as timing
+}
+
+package "Per-frame decision (inside the timed frame)" {
+    rectangle "<b>Exact box test</b>\nskip every cell whose box lies outside the view" as box
+    rectangle "<b>Tile list walk</b>\nwalk only the front share of each tile's\nsorted splat list, one share per region" as walk
+    rectangle "<b>Blend</b>\nblend the walked splats only,\nstop each pixel at the view level" as blend
+}
+
+package "Arms" {
+    rectangle "<b>region_cap (knobs:1, decides)</b>\nthe idea's ceiling" as rc
+    rectangle "<b>oracle_uniform (knobs:0)</b>\nthe ceiling of winner 232's own knob" as ou
+    rectangle "<b>Reported, not gated</b>\nfull, const_best, const_twin,\nfrustum_level, region_stop_cap" as rep #FEF3C7
+}
+
+rectangle "<b>Validity gate (decision 407)</b>\npins hold, replays equal winner 232's rows\nconst_twin picture equal, time within 1.5 % of const_best\nevery judged view at 30 dB or more on all 4 scenes" as gate #DCFCE7
+
+rectangle "<b>Headroom statement (stated before the run)</b>\nregion_cap more than 1.5 % faster than oracle_uniform\nmedian per-view ratio at or below 0.985 on at least 3 of 4 scenes" as headroom #DCFCE7
+
+rectangle "<b>Cancelled before its full run; no result</b>\nthe owner ruled it outside the project topic (decision 408)\nno model does inference on the spatial partition" as cancelled #FEF3C7
+
+truth --> pick
+pick --> qual
+pick --> timing
+qual --> box
+timing --> box
+box --> walk
+walk --> blend
+rc --> qual
+ou ..> qual
+rep ..> qual
+blend --> gate
+gate --> headroom
+headroom --> cancelled
+
+@enduml

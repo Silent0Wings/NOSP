@@ -1,0 +1,74 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 241: Winner 145's Table against Live Culling that Never Waits
+
+package "Per frame, inside the timed frame" {
+    rectangle "<b>Step 1: read</b>\nread the PREVIOUS frame's query results\nwithout waiting" as s1
+    rectangle "<b>Step 2: draw</b>\ndraw the clusters that passed\nwith one multi-draw" as s2
+    rectangle "<b>Step 3: query</b>\none occlusion query per cluster\nfor this frame, used by the next frame" as s3
+    rectangle "<b>Two query sets</b>\nswap after each frame" as swap #FEF3C7
+}
+
+package "Arms (same paths as idea 240)" {
+    rectangle "<b>live_nw</b>\none query per group" as nw
+    rectangle "<b>live_nw16</b>\none query per 16 groups" as nw16
+    rectangle "<b>table</b>\nwinner 145's precomputed visibility table" as table
+}
+
+package "Paths and meshes" {
+    rectangle "108 consecutive frames\n0.5 and 2.0 degrees per frame\nT100k_1, T250k_1, T500k_1" as paths
+}
+
+package "Stage: score" {
+    rectangle "<b>Reading rule (fixed before the run)</b>\ntable against the FASTER of live_nw and live_nw16\non each mesh and path" as rule
+}
+
+rectangle "<b>Validity gate (PASS 6 of 6)</b>\nA/A 0.9994 to 1.0011, half-width at most 0.49 %" as gate #DCFCE7
+
+rectangle "<b>Time per frame, slow path (GPU, microseconds)</b>\nlive_nw16: T100k_1 120 (92 queries), T250k_1 283 (208), T500k_1 573 (395)\ntable: 12.0, 23.6, 46.3" as times #FEF3C7
+
+rectangle "<b>Verdict note</b>\ntable costs 2.9 to 4.1 % of live_nw16 (the faster arm)\nso the table is 96 to 97 % faster\nwinner 145's headline stands; ideas 239 and 240 read otherwise\nbecause their baselines issued no query" as verdict #DCFCE7
+
+paths --> s1
+s1 --> s2
+s2 --> s3
+s3 ..> swap
+swap ..> s1
+s1 ..> nw
+s3 ..> nw16
+nw --> rule
+nw16 --> rule
+table --> rule
+rule --> gate
+gate --> times
+times --> verdict
+
+note right of swap
+  Frame k reads the results issued in
+  frame k-1, so no frame waits on a query
+end note
+
+@enduml

@@ -1,0 +1,72 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 233: A Leading Share of Each Cell's Splats, Per View (ceiling run)
+
+package "Stage 1: truth and oracle (offline)" {
+    rectangle "<b>Truth</b>\nfull sort reference, judged views of 4 scenes\nbonsai, truck, garden, stump" as truth
+    rectangle "<b>Oracle</b>\nper view, the cheapest share that keeps\nthe frame at 30.05 dB or more (greedy)" as oracle
+}
+
+package "Stage 2: timed arms (CPU, one thread, 512 x 512)" {
+    rectangle "<b>Quality pass</b>\n96 judged views per scene, untimed\nagainst the full sort, 30 dB floor" as qual
+    rectangle "<b>Time pass</b>\n32 timed views, 4 repeats, shuffled order, Turbo\nframe time with the share inside" as timing
+}
+
+package "Per-frame decision (inside the timed frame)" {
+    rectangle "<b>Cell order</b>\nsplats of each cell sorted by opacity\ntimes the two largest sigmas" as order
+    rectangle "<b>Exact box test</b>\nskip every cell whose box lies outside the view" as box
+    rectangle "<b>Leading share</b>\nkeep only the first share of each cell\none share for the whole view" as share
+    rectangle "<b>Blend</b>\ndraw the kept splats, with winner 232's\nstop level per view" as blend
+}
+
+package "Arms" {
+    rectangle "<b>cell_prefix (knobs:1, decides)</b>\nthe idea's ceiling" as cp
+    rectangle "<b>oracle_uniform (knobs:0)</b>\nthe ceiling of winner 232's own knob" as ou
+    rectangle "<b>Reported, not gated</b>\nfull, const_best, const_twin,\nfrustum_level" as rep #FEF3C7
+}
+
+rectangle "<b>Validity gate (decision 407)</b>\npins hold, replays equal winner 232's rows\nconst_twin picture equal, time within 1.5 % of const_best\nevery judged view at 30 dB or more on all 4 scenes" as gate #DCFCE7
+
+rectangle "<b>Headroom statement (stated before the run)</b>\ncell_prefix more than 1.5 % faster than oracle_uniform\nmedian per-view ratio at or below 0.985 on at least 3 of 4 scenes" as headroom #DCFCE7
+
+rectangle "<b>Cancelled before its full run; no result</b>\nthe owner ruled it outside the project topic (decision 408)\nno model does inference on the spatial partition" as cancelled #FEF3C7
+
+truth --> oracle
+oracle --> qual
+oracle --> timing
+qual --> order
+timing --> order
+order --> box
+box --> share
+share --> blend
+cp --> qual
+ou ..> qual
+rep ..> qual
+blend --> gate
+gate --> headroom
+headroom --> cancelled
+
+@enduml
