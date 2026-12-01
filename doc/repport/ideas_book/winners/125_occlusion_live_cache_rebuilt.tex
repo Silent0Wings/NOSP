@@ -153,6 +153,12 @@ Each frame the camera position is tested against the stored balls: a hit reuses 
 \caption{The app's info panel for idea 125 during a smoke run (150 frames), cropped from the app's own screenshot. The on-screen speed is marked unearned, since a constant mask is faster. Source: .ignore/package/smoke\_stage/feature\_125.png.}\label{fig:w125-v3}
 \end{figure}
 
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w125_app_clean.png}
+\caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w125-v4}
+\end{figure}
+\Cref{fig:w125-v4} shows the scene itself, without the app's text panel.
+
 \subsection*{Model}
 The network is idea \idearef{100}'s per-node classifier, retrained with idea \idearef{134}'s rule: a seed whose network decides nothing on its own validation views is retrained with the next listed seed (retries limited, see the card). Output: one keep logit per tree node. Training uses idea \idearef{79}'s training split, and the cut $\tau$ is set on far held-out poses. Input, hidden layers, retries and the training device are in the card. At run time the network runs in native AVX2 code on the CPU.
 

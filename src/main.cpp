@@ -798,6 +798,8 @@ int main(int argc, char** argv) {
             options.smokeKeyD = guiSmokeKeyD;
             options.smokeShortcuts = std::any_of(argv + 1, argv + argc, [](const char* a) { return std::strcmp(a, "--gui-smoke-shortcuts") == 0; });
             options.smokeSpin = std::any_of(argv + 1, argv + argc, [](const char* a) { return std::strcmp(a, "--gui-smoke-spin") == 0; });
+            options.smokeClean = std::any_of(argv + 1, argv + argc, [](const char* a) { return std::strcmp(a, "--gui-smoke-clean") == 0; });
+            options.smokeDebug = std::any_of(argv + 1, argv + argc, [](const char* a) { return std::strcmp(a, "--gui-smoke-debug") == 0; });
             options.startDebugView = std::any_of(argv + 1, argv + argc, [](const char* a) { return std::strcmp(a, "--debug-view") == 0; });
             nosp::ui::GuiApp app(options, glReady, glError,
                                  [&]() { return RunBunnyViewer("", "", 0, glReady, rdocHook, true); });

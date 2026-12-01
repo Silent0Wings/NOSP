@@ -113,7 +113,7 @@ void GuiApp::FrameRunning() {
     }
     // P and V need the plain pipeline (an own-scene method has none, so they do nothing there).
     if (IsKeyPressed(kRunningKeys[kRunPlain].key) && plain_) showPlain_ = !showPlain_;
-    if (IsKeyPressed(kRunningKeys[kRunDebug].key) && chosen_->DebugLegend() != nullptr) {
+    if ((IsKeyPressed(kRunningKeys[kRunDebug].key) || (options_.smokeDebug && runFrames_ == 2)) && chosen_->DebugLegend() != nullptr) {
         debugView_ = !debugView_;
         chosen_->SetDebugView(debugView_);
     }
@@ -279,13 +279,15 @@ void GuiApp::FrameRunning() {
     rows.push_back(TextRow{ HintLine(chosen_->DebugLegend() != nullptr, plain_ != nullptr), 14, GRAY });
     // the panel stops short of the top-right Main menu button
     const int menuRoom = static_cast<int>(std::lround(180.0f * std::max(1.0f, UiScale())));
-    DrawTextPanel(20, 20, std::max(200, screenW - 40 - menuRoom), rows);
-    MainMenuControl();
+    // --gui-smoke-clean: a picture of the scene itself, so the panel, the buttons and the shortcut line are not drawn
+    const bool clean = options_.smokeClean;
+    if (!clean) DrawTextPanel(20, 20, std::max(200, screenW - 40 - menuRoom), rows);
+    if (!clean) MainMenuControl();
     // a session's trained files, copied to a folder the user picks (--gui-smoke-export: once, 20 frames in)
-    bool exportNow = ExportControl();
+    bool exportNow = clean ? false : ExportControl();
     if (!options_.smokeExportTo.empty() && !inter_.smokeExportStarted && features::dataroot::HasActiveSession() && runFrames_ >= 20)
         exportNow = true;
-    if (diagramIndex_ < 0) {
+    if (diagramIndex_ < 0 && !clean) {
         std::vector<std::string> extra;
         if (freeCamera_) extra = kCameraHelp;
         else extra.push_back("The camera follows the recorded path (pick the free camera in the scene options to fly).");

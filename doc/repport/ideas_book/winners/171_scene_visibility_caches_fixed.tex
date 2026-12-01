@@ -240,6 +240,12 @@ Reported, not criteria: the share of wrongly hidden parts and pixels, and the ga
 \caption{App screenshot of a 171 smoke run on a recorded camera path. Shown, not recorded. Source: .ignore/package/smoke\_stage/feature\_171.png.}\label{fig:w171-v3}
 \end{figure}
 
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w171_app_clean.png}
+\caption{App screenshot of a test run, frame 60: the scene as drawn (left) and the debug view, what the method keeps or skips (right). Not a measurement.}\label{fig:w171-v4}
+\end{figure}
+\Cref{fig:w171-v4} shows the scene itself, as drawn, and beside it the debug view of what the method keeps or skips.
+
 \subsection*{Limits and disclaimer}
 \begin{itemize}
   \item Idea \idearef{167}'s PASS is INVALID. Its cull pass read another mesh's part table for every object, so its timings and hole figures (16 to 41\,\% of parts) measured that bug. Ideas \idearef{169}, \idearef{171}, \idearef{174} and \idearef{175} had read those holes as a network property and withdrew that reading (item 176). Idea \idearef{167} must never be graduated.

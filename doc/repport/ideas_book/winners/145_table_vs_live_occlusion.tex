@@ -151,6 +151,12 @@ Each frame the lookup finds the camera's bucket in about 55 ns. The kept groups 
 \caption{App screenshot from a smoke run: one mesh (T100k\_1) in the debug view, with the recorded numbers on screen (15.5 to 28.6 \% faster than drawing the whole mesh). The timings on screen are from that one frame. Source: the app smoke-stage screenshot feature\_145.png; the recorded numbers are in the gate summary (06\_summary).}\label{fig:w145-v3}
 \end{figure}
 
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w145_app_clean.png}
+\caption{App screenshot of a test run, frame 60: the scene as drawn (left) and the debug view, what the method keeps or skips (right). Not a measurement.}\label{fig:w145-v4}
+\end{figure}
+\Cref{fig:w145-v4} shows the scene itself, as drawn, and beside it the debug view of what the method keeps or skips.
+
 \subsection*{Model}
 No model is trained in this idea. The table is idea \idearef{132}'s bucket table: 288 buckets (direction by distance band, from idea \idearef{73}'s rule). Each bucket keeps a group if any of its training views keeps it (``any-view-keeps''). Those masks come from idea \idearef{100}'s network, which was trained earlier and is read here, not re-run. Empty buckets take the nearest filled bucket of the same band; otherwise a constant answer. Holes (visible groups the table removes) are reported only.
 \Cref{fig:w145-3} shows the table path.

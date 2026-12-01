@@ -38,6 +38,8 @@ struct GuiOptions {
     bool smokeKeyD = false;             ///< --gui-smoke-key-d: the running screen opens its diagram at frame 30 (held 10 s)
     bool smokeShortcuts = false;        ///< --gui-smoke-shortcuts: the shortcut panel starts open (pictures of it)
     bool smokeSpin = false;             ///< --gui-smoke-spin: the smoke run uses the free camera and turns it 2 degrees a frame, logging the yaw
+    bool smokeClean = false;            ///< --gui-smoke-clean: the running screen draws the scene only (no text panel, buttons or shortcut line), for pictures
+    bool smokeDebug = false;            ///< --gui-smoke-debug: the running screen switches the method's debug view on at frame 2 (as the G key)
     std::string smokeTab;               ///< --gui-smoke-tab KEY: the menu opens on that category, held 5 s, then exits 0
     std::string smokeScreen;            ///< --gui-smoke-screen NAME (start, mesh, idea, training, load): opens that interactive screen
     std::string smokeScreenMesh;        ///< --gui-smoke-screen-mesh PATH: the mesh those screens show (default: the bunny)

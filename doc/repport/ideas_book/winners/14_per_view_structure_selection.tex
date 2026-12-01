@@ -144,6 +144,12 @@ For every view, the same ray grid is traced through every partitioning structure
 \caption{Real render: the app's smoke run of idea 14 at frame 60 of 600. It shows the counted cost per structure for one view, not a timing. Source: the app smoke-run screenshot \texttt{feature\_14.png}.}\label{fig:w14-v3}
 \end{figure}
 
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w14_app_clean.png}
+\caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w14-v4}
+\end{figure}
+\Cref{fig:w14-v4} shows the scene itself, without the app's text panel.
+
 \subsection*{Model}
 No model is trained. Eleven structures are scored with one counted kernel. Eight were counted (Ok), two (octree and kdtree) could not be exported as counted trees, and quadtree does not apply because it is two-dimensional.
 

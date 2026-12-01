@@ -133,6 +133,12 @@ One frame of my scene runs in two passes that share one GL context. Pass 1, the 
 \caption{A real app frame of 175 (debug view, recorded path mix\_1, frame 60 of 500). The scene in the screenshot has 10 objects, not 40. The live numbers in the overlay are illustrative; the recorded numbers are in the gate summary. Source: \texttt{feature\_175.png}.}\label{fig:w175-v3}
 \end{figure}
 
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w175_app_clean.png}
+\caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w175-v4}
+\end{figure}
+\Cref{fig:w175-v4} shows the scene itself, without the app's text panel.
+
 \subsection*{Model}
 No model is trained here. The sun tables are idea \idearef{169}'s nine files (pinned). The camera caches are idea \idearef{171}'s, which read idea \idearef{149}'s networks as they are. The shading is simple: diffuse light plus one shadow-map lookup, the same for every arm. The shadow bias is a constant and was not tuned (see Limits).
 \nospspec{Shading settings of 175}{shadow map (texels)/4096, camera pass (pixels)/1024 x 1024, shadow bias (constant)/0.0010}
