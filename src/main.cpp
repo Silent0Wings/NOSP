@@ -733,6 +733,11 @@ int main(int argc, char** argv) {
 
     SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_RESIZABLE);
     InitWindow(screenWidth, screenHeight, "NOSP - Neural Optimal Spatial Partitioning (Raylib)");
+    if (!IsWindowReady()) {
+        // no usable display (screen off, locked session, no monitor): stop with a clear line, not a crash
+        std::fprintf(stderr, "NOSP: no window could be opened (no active display). Turn the screen on or unlock the session, then start again.\n");
+        return 3;
+    }
     SetTargetFPS(60);
     if (guiSmokeSize == "max") {
         MaximizeWindow();
