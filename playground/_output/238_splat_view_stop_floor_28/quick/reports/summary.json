@@ -1,0 +1,835 @@
+{
+  "validity": {
+    "pins and decode hashes equal winner 220's and idea 219's": true,
+    "new views at least 2 degrees from every reference view and between sets": true,
+    "reorder check (cell order against file order) at 60 dB or more": true,
+    "base_twin and const_twin: picture equal and time within 1.5 % of their baselines": true,
+    "const_best at 28 dB or more on every judged view": true,
+    "all-1s mask policy verified and frustum_level equals level on every calib and judged view": true,
+    "Turbo before and after each timed stage": true,
+    "every stage ran (renders, parity, counts, C++ against the flat reference)": true
+  },
+  "broken": [],
+  "gate_rows": [
+    {
+      "unit": "bonsai_trimmed",
+      "median_ratio_vs_const_ok": 1.0,
+      "ci_upper_vs_const_ok": 1.0,
+      "all_views_at_level": 1.0
+    }
+  ],
+  "scenes": [
+    {
+      "scene": "bonsai_trimmed",
+      "judged_views": 6,
+      "arms": {
+        "full": {
+          "median_ratio": 1.3545478731509555,
+          "ci_lo": 1.2556098275448386,
+          "ci_hi": 1.3690127650845914,
+          "saving_pct": -35.45478731509555,
+          "base_median_ratio": 1.1703824859792267,
+          "base_ci_lo": 1.1693907082745207,
+          "base_ci_hi": 1.2459382529772673,
+          "views": 6,
+          "counts": {
+            "at_40": 6,
+            "at_35": 6,
+            "at_30": 6,
+            "at_28": 6
+          },
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "ms_per_frame": 141.41173333333333,
+          "part_ns": {
+            "decide_ns": 633.3333333333334,
+            "frustum_ns": 3992133.3333333335,
+            "emit_ns": 12320400.0,
+            "sort_ns": 5118333.333333333,
+            "blend_ns": 119980233.33333333
+          },
+          "hit_share": 0.0,
+          "rung_hist": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "base_t03": {
+          "median_ratio": 1.0987805870902734,
+          "ci_lo": 1.0728200759893503,
+          "ci_hi": 1.158336442701551,
+          "saving_pct": -9.878058709027338,
+          "base_median_ratio": 1.0,
+          "base_ci_lo": 1.0,
+          "base_ci_hi": 1.0,
+          "views": 6,
+          "counts": {
+            "at_40": 6,
+            "at_35": 6,
+            "at_30": 6,
+            "at_28": 6
+          },
+          "worst_db": 49.269577,
+          "median_db": 54.18687355,
+          "ms_per_frame": 118.6287,
+          "part_ns": {
+            "decide_ns": 666.6666666666666,
+            "frustum_ns": 3981500.0,
+            "emit_ns": 12242300.0,
+            "sort_ns": 5384333.333333333,
+            "blend_ns": 97019900.0
+          },
+          "hit_share": 0.0,
+          "rung_hist": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "base_twin": {
+          "median_ratio": 1.0867106014218255,
+          "ci_lo": 1.0636687843342068,
+          "ci_hi": 1.1051678873483664,
+          "saving_pct": -8.67106014218255,
+          "base_median_ratio": 0.9914698728519744,
+          "base_ci_lo": 0.9381649073280689,
+          "base_ci_hi": 1.0058130807307104,
+          "views": 6,
+          "counts": {
+            "at_40": 6,
+            "at_35": 6,
+            "at_30": 6,
+            "at_28": 6
+          },
+          "worst_db": 49.269577,
+          "median_db": 54.18687355,
+          "ms_per_frame": 115.61486666666667,
+          "part_ns": {
+            "decide_ns": 1366.6666666666667,
+            "frustum_ns": 3995333.3333333335,
+            "emit_ns": 12405633.333333334,
+            "sort_ns": 5046066.666666667,
+            "blend_ns": 94166466.66666667
+          },
+          "hit_share": 0.0,
+          "rung_hist": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "const_best": {
+          "median_ratio": 1.0,
+          "ci_lo": 1.0,
+          "ci_hi": 1.0,
+          "saving_pct": 0.0,
+          "base_median_ratio": 0.9100998067759294,
+          "base_ci_lo": 0.8633070351026271,
+          "base_ci_hi": 0.9321227504787362,
+          "views": 6,
+          "counts": {
+            "at_40": 0,
+            "at_35": 5,
+            "at_30": 6,
+            "at_28": 6
+          },
+          "worst_db": 31.6715434,
+          "median_db": 36.896087699999995,
+          "ms_per_frame": 106.58776666666667,
+          "part_ns": {
+            "decide_ns": 733.3333333333334,
+            "frustum_ns": 3976433.3333333335,
+            "emit_ns": 12232266.666666666,
+            "sort_ns": 5096266.666666667,
+            "blend_ns": 85282066.66666667
+          },
+          "hit_share": 0.0,
+          "rung_hist": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "const_twin": {
+          "median_ratio": 1.0049947573168994,
+          "ci_lo": 0.9959018170570363,
+          "ci_hi": 1.0095804217246451,
+          "saving_pct": -0.49947573168993564,
+          "base_median_ratio": 0.9188189467363608,
+          "base_ci_lo": 0.8676190442329367,
+          "base_ci_hi": 0.9283027409219758,
+          "views": 6,
+          "counts": {
+            "at_40": 0,
+            "at_35": 5,
+            "at_30": 6,
+            "at_28": 6
+          },
+          "worst_db": 31.6715434,
+          "median_db": 36.896087699999995,
+          "ms_per_frame": 106.95016666666668,
+          "part_ns": {
+            "decide_ns": 1200.0,
+            "frustum_ns": 4027633.3333333335,
+            "emit_ns": 12300633.333333334,
+            "sort_ns": 5571433.333333333,
+            "blend_ns": 85049266.66666667
+          },
+          "hit_share": 0.0,
+          "rung_hist": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "frustum_t03": {
+          "median_ratio": 1.0921040168095328,
+          "ci_lo": 1.0715818523632727,
+          "ci_hi": 1.1013890078379502,
+          "saving_pct": -9.210401680953284,
+          "base_median_ratio": 0.9988458235879527,
+          "base_ci_lo": 0.9428210807755074,
+          "base_ci_hi": 1.002373923218451,
+          "views": 6,
+          "counts": {
+            "at_40": 6,
+            "at_35": 6,
+            "at_30": 6,
+            "at_28": 6
+          },
+          "worst_db": 49.269577,
+          "median_db": 54.18687355,
+          "ms_per_frame": 115.98773333333332,
+          "part_ns": {
+            "decide_ns": 4600.0,
+            "frustum_ns": 3488966.6666666665,
+            "emit_ns": 12242866.666666666,
+            "sort_ns": 5051033.333333333,
+            "blend_ns": 95200266.66666667
+          },
+          "hit_share": 0.0,
+          "rung_hist": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "level": {
+          "median_ratio": 1.008408357479497,
+          "ci_lo": 0.9869480665495403,
+          "ci_hi": 1.0165598239765359,
+          "saving_pct": -0.8408357479497086,
+          "base_median_ratio": 0.9251708993772181,
+          "base_ci_lo": 0.8520392091331539,
+          "base_ci_hi": 0.9399603717795334,
+          "views": 6,
+          "counts": {
+            "at_40": 3,
+            "at_35": 5,
+            "at_30": 6,
+            "at_28": 6
+          },
+          "worst_db": 34.3715368,
+          "median_db": 39.57858765,
+          "ms_per_frame": 106.8725,
+          "part_ns": {
+            "decide_ns": 3400.0,
+            "frustum_ns": 3976066.6666666665,
+            "emit_ns": 12141733.333333334,
+            "sort_ns": 5010233.333333333,
+            "blend_ns": 85741066.66666667
+          },
+          "hit_share": 0.0,
+          "rung_hist": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0
+          ],
+          "lost_median_share": 5.34057617e-05,
+          "lost_max_share": 0.000366210938
+        },
+        "frustum_level": {
+          "median_ratio": 1.0105679632643005,
+          "ci_lo": 1.0074910120382317,
+          "ci_hi": 1.012155776464842,
+          "saving_pct": -1.056796326430054,
+          "base_median_ratio": 0.9197177081007845,
+          "base_ci_lo": 0.8738012024418601,
+          "base_ci_hi": 0.9391052932236821,
+          "views": 6,
+          "counts": {
+            "at_40": 3,
+            "at_35": 5,
+            "at_30": 6,
+            "at_28": 6
+          },
+          "worst_db": 34.3715368,
+          "median_db": 39.57858765,
+          "ms_per_frame": 107.672,
+          "part_ns": {
+            "decide_ns": 7366.666666666667,
+            "frustum_ns": 3503600.0,
+            "emit_ns": 12327066.666666666,
+            "sort_ns": 5048866.666666667,
+            "blend_ns": 86785100.0
+          },
+          "hit_share": 0.0,
+          "rung_hist": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0
+          ],
+          "lost_median_share": 5.34057617e-05,
+          "lost_max_share": 0.000366210938
+        },
+        "frustum_level_model": {
+          "median_ratio": 1.0122155337803787,
+          "ci_lo": 1.011350223586226,
+          "ci_hi": 1.0140856835024525,
+          "saving_pct": -1.2215533780378651,
+          "base_median_ratio": 0.9229191846098183,
+          "base_ci_lo": 0.8731057629746036,
+          "base_ci_hi": 0.9435091274246686,
+          "views": 6,
+          "counts": {
+            "at_40": 3,
+            "at_35": 5,
+            "at_30": 6,
+            "at_28": 6
+          },
+          "worst_db": 34.3715368,
+          "median_db": 39.57858765,
+          "ms_per_frame": 107.91373333333333,
+          "part_ns": {
+            "decide_ns": 7333.333333333333,
+            "frustum_ns": 3522900.0,
+            "emit_ns": 12226100.0,
+            "sort_ns": 5055000.0,
+            "blend_ns": 87102400.0
+          },
+          "hit_share": 0.0,
+          "rung_hist": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0
+          ]
+        },
+        "oracle_frustum_level": {
+          "median_ratio": 0.9863649055699286,
+          "ci_lo": 0.986017227207772,
+          "ci_hi": 1.004553898727298,
+          "saving_pct": 1.3635094430071382,
+          "base_median_ratio": 0.9142443091277204,
+          "base_ci_lo": 0.8515357621568579,
+          "base_ci_hi": 0.9190890898443254,
+          "views": 6,
+          "counts": {
+            "at_40": 0,
+            "at_35": 5,
+            "at_30": 6,
+            "at_28": 6
+          },
+          "worst_db": 31.6715434,
+          "median_db": 36.896087699999995,
+          "ms_per_frame": 105.69583333333333,
+          "part_ns": {
+            "decide_ns": 1733.3333333333333,
+            "frustum_ns": 3486800.0,
+            "emit_ns": 12338100.0,
+            "sort_ns": 5125800.0,
+            "blend_ns": 84743400.0
+          },
+          "hit_share": 0.0,
+          "rung_hist": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3
+          ]
+        },
+        "fixed_t05": {
+          "median_ratio": 1.0672644890381386,
+          "ci_lo": 1.043737720146043,
+          "ci_hi": 1.0727788509626415,
+          "saving_pct": -6.726448903813864,
+          "base_median_ratio": 0.9728916744809349,
+          "base_ci_lo": 0.9213769417018357,
+          "base_ci_hi": 0.9763358249744036,
+          "views": 6,
+          "counts": {
+            "at_40": 6,
+            "at_35": 6,
+            "at_30": 6,
+            "at_28": 6
+          },
+          "worst_db": 44.5322669,
+          "median_db": 49.53418045,
+          "ms_per_frame": 113.11733333333333,
+          "part_ns": {
+            "decide_ns": 700.0,
+            "frustum_ns": 4002966.6666666665,
+            "emit_ns": 12307666.666666666,
+            "sort_ns": 5046966.666666667,
+            "blend_ns": 91759033.33333333
+          },
+          "hit_share": 0.0,
+          "rung_hist": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "fixed_t065": {
+          "median_ratio": 1.0571066809150713,
+          "ci_lo": 1.0485267360364656,
+          "ci_hi": 1.0699885703168697,
+          "saving_pct": -5.710668091507132,
+          "base_median_ratio": 0.973796391097836,
+          "base_ci_lo": 0.905200507713476,
+          "base_ci_hi": 0.9853531869640041,
+          "views": 6,
+          "counts": {
+            "at_40": 6,
+            "at_35": 6,
+            "at_30": 6,
+            "at_28": 6
+          },
+          "worst_db": 42.1195559,
+          "median_db": 47.175311199999996,
+          "ms_per_frame": 112.73353333333333,
+          "part_ns": {
+            "decide_ns": 1200.0,
+            "frustum_ns": 4024933.3333333335,
+            "emit_ns": 12199633.333333334,
+            "sort_ns": 5027900.0,
+            "blend_ns": 91479866.66666667
+          },
+          "hit_share": 0.0,
+          "rung_hist": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "fixed_t08": {
+          "median_ratio": 1.034974832650096,
+          "ci_lo": 1.0292134051920596,
+          "ci_hi": 1.0557559186409569,
+          "saving_pct": -3.4974832650096044,
+          "base_median_ratio": 0.9593532300772085,
+          "base_ci_lo": 0.893501054180992,
+          "base_ci_hi": 0.9608432575576785,
+          "views": 6,
+          "counts": {
+            "at_40": 6,
+            "at_35": 6,
+            "at_30": 6,
+            "at_28": 6
+          },
+          "worst_db": 40.2025962,
+          "median_db": 45.27902,
+          "ms_per_frame": 110.7715,
+          "part_ns": {
+            "decide_ns": 833.3333333333334,
+            "frustum_ns": 3937633.3333333335,
+            "emit_ns": 12125133.333333334,
+            "sort_ns": 5003600.0,
+            "blend_ns": 89704300.0
+          },
+          "hit_share": 0.0,
+          "rung_hist": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "fixed_t10": {
+          "median_ratio": 1.032206465344341,
+          "ci_lo": 1.0270000202355611,
+          "ci_hi": 1.0404310502514849,
+          "saving_pct": -3.2206465344341018,
+          "base_median_ratio": 0.9468960977975536,
+          "base_ci_lo": 0.8911111032101856,
+          "base_ci_hi": 0.9572900836036891,
+          "views": 6,
+          "counts": {
+            "at_40": 5,
+            "at_35": 6,
+            "at_30": 6,
+            "at_28": 6
+          },
+          "worst_db": 38.1630209,
+          "median_db": 43.2472518,
+          "ms_per_frame": 110.09976666666667,
+          "part_ns": {
+            "decide_ns": 733.3333333333334,
+            "frustum_ns": 3966266.6666666665,
+            "emit_ns": 12292000.0,
+            "sort_ns": 5181100.0,
+            "blend_ns": 88659666.66666667
+          },
+          "hit_share": 0.0,
+          "rung_hist": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "gate_rows": {
+        "level": {
+          "unit": "bonsai_trimmed",
+          "median_ratio_vs_const_ok": 1.0,
+          "ci_upper_vs_const_ok": 0.0,
+          "all_views_at_level": 1.0
+        },
+        "frustum_level": {
+          "unit": "bonsai_trimmed",
+          "median_ratio_vs_const_ok": 1.0,
+          "ci_upper_vs_const_ok": 1.0,
+          "all_views_at_level": 1.0
+        }
+      },
+      "const_rung": 7,
+      "const_level": 0.2,
+      "benefit": {
+        "level": {
+          "rung_hist": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            6,
+            0
+          ],
+          "distinct_rungs": 1,
+          "views": 6,
+          "looser": 0,
+          "equal": 0,
+          "tighter": 6,
+          "arm_ok_const_under": 0
+        },
+        "frustum_level": {
+          "rung_hist": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            6,
+            0
+          ],
+          "distinct_rungs": 1,
+          "views": 6,
+          "looser": 0,
+          "equal": 0,
+          "tighter": 6,
+          "arm_ok_const_under": 0
+        }
+      },
+      "const_under_floor_views": [],
+      "twin_ok": true,
+      "per_view": {
+        "9000|fixed_t08": 125653500.0,
+        "9000|fixed_t10": 125317400.0,
+        "9000|base_t03": 140630500.0,
+        "9000|const_twin": 122013700.0,
+        "9000|frustum_level": 122883100.0,
+        "9000|full": 164452000.0,
+        "9000|oracle_frustum_level": 119751900.0,
+        "9000|frustum_t03": 132589400.0,
+        "9000|frustum_level_model": 122785300.0,
+        "9000|const_best": 121407300.0,
+        "9000|fixed_t05": 129573700.0,
+        "9000|base_twin": 131934600.0,
+        "9000|fixed_t065": 127298800.0,
+        "9000|level": 119822700.0,
+        "9001|fixed_t065": 101197700.0,
+        "9001|const_best": 94578300.0,
+        "9001|oracle_frustum_level": 95009000.0,
+        "9001|level": 96144500.0,
+        "9001|frustum_t03": 104167500.0,
+        "9001|base_twin": 104524900.0,
+        "9001|fixed_t05": 101461600.0,
+        "9001|fixed_t08": 99851600.0,
+        "9001|frustum_level": 95577800.0,
+        "9001|base_t03": 103920800.0,
+        "9001|frustum_level_model": 95910500.0,
+        "9001|const_twin": 95484400.0,
+        "9001|full": 129478900.0,
+        "9001|fixed_t10": 98402200.0,
+        "9002|frustum_t03": 111206300.0,
+        "9002|frustum_level": 104555100.0,
+        "9002|fixed_t065": 109704100.0,
+        "9002|base_twin": 110385100.0,
+        "9002|full": 130304300.0,
+        "9002|level": 104650300.0,
+        "9002|base_t03": 111334800.0,
+        "9002|fixed_t10": 106579700.0,
+        "9002|frustum_level_model": 105045400.0,
+        "9002|const_best": 103777700.0,
+        "9002|fixed_t08": 106809400.0,
+        "9002|oracle_frustum_level": 102326600.0,
+        "9002|fixed_t05": 108316700.0,
+        "9002|const_twin": 103352400.0
+      },
+      "screenshots": [
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\238_splat_view_stop_floor_28\\quick\\11_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_level_worst_psnr_view9000_full_arm_difference.png",
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\238_splat_view_stop_floor_28\\quick\\11_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_level_worst_lost_region_view9000_full_arm_difference.png",
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\238_splat_view_stop_floor_28\\quick\\11_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_level_median_view11001_full_arm_difference.png",
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\238_splat_view_stop_floor_28\\quick\\11_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_level_typical_band0_view9000_full_arm_difference.png",
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\238_splat_view_stop_floor_28\\quick\\11_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_level_typical_band1_view11001_full_arm_difference.png",
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\238_splat_view_stop_floor_28\\quick\\11_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_level_typical_band2_view9002_full_arm_difference.png",
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\238_splat_view_stop_floor_28\\quick\\11_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_frustum_level_worst_psnr_view9000_full_arm_difference.png",
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\238_splat_view_stop_floor_28\\quick\\11_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_frustum_level_worst_lost_region_view9000_full_arm_difference.png",
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\238_splat_view_stop_floor_28\\quick\\11_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_frustum_level_median_view11001_full_arm_difference.png",
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\238_splat_view_stop_floor_28\\quick\\11_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_frustum_level_typical_band0_view9000_full_arm_difference.png",
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\238_splat_view_stop_floor_28\\quick\\11_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_frustum_level_typical_band1_view11001_full_arm_difference.png",
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\238_splat_view_stop_floor_28\\quick\\11_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_frustum_level_typical_band2_view9002_full_arm_difference.png"
+      ],
+      "review_sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\238_splat_view_stop_floor_28\\quick\\11_quality_bonsai\\review_bonsai_trimmed.png",
+      "policy": {
+        "scene": "bonsai_trimmed",
+        "policy": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\238_splat_view_stop_floor_28\\quick\\07_policy_bonsai\\bonsai_trimmed\\policy.bin",
+        "policy_sha256": "d1858ddf2fdfc6405c3e0511487aa40210daf9f31321a601041211bc7a1ba767",
+        "oracle_calib": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\238_splat_view_stop_floor_28\\quick\\07_policy_bonsai\\bonsai_trimmed\\oracle_rung0_calib.bin",
+        "calibration": {
+          "const_rung": 7,
+          "const_level": 0.2,
+          "zone_ring": 1,
+          "cache_extra_rungs": 0,
+          "cache_clean": true,
+          "cache_entries": 3,
+          "level_family": "forest",
+          "level_margin": 0.02
+        },
+        "const_rung": 7,
+        "const_level": 0.2,
+        "calibration_clean": true,
+        "calib_psnr": {
+          "full": {
+            "median": 200.0,
+            "worst": 200.0,
+            "at_calib_db": 6,
+            "views": 6
+          },
+          "base_t03": {
+            "median": 53.57065155,
+            "worst": 52.4803689,
+            "at_calib_db": 6,
+            "views": 6
+          },
+          "base_twin": {
+            "median": 53.57065155,
+            "worst": 52.4803689,
+            "at_calib_db": 6,
+            "views": 6
+          },
+          "const_best": {
+            "median": 36.358316200000004,
+            "worst": 34.8811008,
+            "at_calib_db": 6,
+            "views": 6
+          },
+          "const_twin": {
+            "median": 36.358316200000004,
+            "worst": 34.8811008,
+            "at_calib_db": 6,
+            "views": 6
+          },
+          "frustum_t03": {
+            "median": 53.57065155,
+            "worst": 52.4803689,
+            "at_calib_db": 6,
+            "views": 6
+          },
+          "level": {
+            "median": 39.0073714,
+            "worst": 37.6195223,
+            "at_calib_db": 6,
+            "views": 6
+          },
+          "frustum_level": {
+            "median": 39.0073714,
+            "worst": 37.6195223,
+            "at_calib_db": 6,
+            "views": 6
+          },
+          "frustum_level_model": {
+            "median": 39.0073714,
+            "worst": 37.6195223,
+            "at_calib_db": 6,
+            "views": 6
+          },
+          "oracle_frustum_level": {
+            "median": 53.57065155,
+            "worst": 52.4803689,
+            "at_calib_db": 6,
+            "views": 6
+          },
+          "fixed_t05": {
+            "median": 48.9510165,
+            "worst": 47.7839298,
+            "at_calib_db": 6,
+            "views": 6
+          },
+          "fixed_t065": {
+            "median": 46.5743815,
+            "worst": 45.4246027,
+            "at_calib_db": 6,
+            "views": 6
+          },
+          "fixed_t08": {
+            "median": 44.72072815,
+            "worst": 43.4623509,
+            "at_calib_db": 6,
+            "views": 6
+          },
+          "fixed_t10": {
+            "median": 42.705465000000004,
+            "worst": 41.4151956,
+            "at_calib_db": 6,
+            "views": 6
+          }
+        },
+        "all_ones_verified": true,
+        "frustum_level_equal_level_calib": true,
+        "parity": {
+          "keys_equal": true,
+          "level_max_abs_diff": 1.1881735229035684e-07,
+          "rung_rule_equal": true,
+          "rf_all_ones": true
+        },
+        "fit": {
+          "views_train": 24,
+          "views_calib": 6,
+          "models": {
+            "level_rf": {
+              "rows": 24,
+              "seconds": 0.17,
+              "parity_max": 1.0372795600233076e-07,
+              "trees": 20,
+              "nodes": 20,
+              "mode": 0
+            },
+            "level_gbt": {
+              "rows": 24,
+              "seconds": 0.01,
+              "parity_max": 0.0,
+              "trees": 1,
+              "nodes": 1,
+              "mode": 1
+            }
+          },
+          "worst_parity": 1.0372795600233076e-07,
+          "versions": {
+            "python": "3.9.13",
+            "numpy": "2.0.2",
+            "scikit-learn": "1.6.1",
+            "lightgbm": "4.6.0"
+          }
+        },
+        "infer_ns_median": {
+          "key_lookup": 0.0,
+          "frustum_cells": 3300.0,
+          "mask_rf": 0.0,
+          "level": 0.0
+        },
+        "calib_hit_rate": 0.0,
+        "models": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\238_splat_view_stop_floor_28\\quick\\07_policy_bonsai\\bonsai_trimmed\\models",
+        "cells": 256
+      },
+      "policy_bytes": 3752,
+      "cells_bytes": 23836,
+      "cache_entries": 3,
+      "cache_bytes": 24,
+      "power_before": {
+        "ok": true,
+        "override": false,
+        "message": "The power plan reads 'Turbo', timed runs may start.",
+        "plan": "Turbo"
+      },
+      "power_after": {
+        "ok": true,
+        "override": false,
+        "message": "The power plan reads 'Turbo', timed runs may start.",
+        "plan": "Turbo"
+      },
+      "ratio_vs_ref30": 0.9530646530074993
+    }
+  ],
+  "verdict": "FAIL"
+}

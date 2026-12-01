@@ -1,0 +1,258 @@
+{
+  "idea": "238_splat_view_stop_floor_28",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "Idea 238 gate (decision 407, fixed before any full run; a variant of winner 232 with a looser floor, which the owner accepts for speed). PASS when, on all four real scenes, the deciding arm's (frustum_level) median per-view frame time ratio against the best constant stop level of that scene at the same floor (arm const_best) and the upper end of its 95 % range are at or below 1.015 (faster or equal, within the 1.5 % stopwatch tolerance), and every judged view is at 28 dB or more against the full sort, with the cache lookup and the model's inference time counted inside the frame time. The best constant of a scene is the loosest level of the ladder that keeps every calibration view at 28.5 dB or more, chosen on calibration views only before any timing. The best constant of the 30 dB floor (winner 232's baseline) is timed in the same run as a fixed arm and the time against it is reported, not a criterion. Winner 220's arm (stop 0.03) is timed and reported, not a criterion. A quality loss down to the floor and a larger memory use do not fail the arm: both are measured and stated. Arm level is evaluated with the same function and reported with its own pass or fail; arm frustum_level decides the idea. Holes (wrongly hidden parts) are reported only, never a criterion, but the 28 dB bar is a criterion.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "quality_rows_bonsai_trimmed": 84.0,
+    "median_ratio_frustum_level_bonsai_trimmed": 1.0105679632643005
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "quick run: wiring only; the gate is not judged (one scene, few views). Report: C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\238_splat_view_stop_floor_28\\quick\\reports\\summary.md",
+  "finished_utc": "2026-11-30T21:21:53+00:00",
+  "provenance": {
+    "flow_sha256": "b6d6716ebdfa0564e240dcabc260d0d606bec3c3f03d51167c111e9271f25274",
+    "shared_sha256": "2bc8179a20c47f33f25702f998e8dc4f8cf5f4ae0524bb1f72e83f5bcece7543",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "f7f2b574cd04833727300c27737faa43f2f4ba12f15e7b9e97abf202c4e2fe7d",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "power_guard.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "84bf2d4403f63bd88350362047e2c7421a7440e9",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x230/bin/nosp_x230_splat_cells.exe",
+        "sha256": "d3b582506ac7c836115caffa3627430a48420c064027dab8ee06c53524a99115",
+        "stage": "views"
+      },
+      {
+        "path": "build-variants/x230/bin/nosp_x230_splat_cells.exe",
+        "sha256": "d3b582506ac7c836115caffa3627430a48420c064027dab8ee06c53524a99115",
+        "stage": "truth_bonsai"
+      },
+      {
+        "path": "build-variants/x230/bin/nosp_x230_splat_cells.exe",
+        "sha256": "d3b582506ac7c836115caffa3627430a48420c064027dab8ee06c53524a99115",
+        "stage": "policy_bonsai"
+      },
+      {
+        "path": "build-variants/x230/bin/nosp_x230_splat_cells.exe",
+        "sha256": "d3b582506ac7c836115caffa3627430a48420c064027dab8ee06c53524a99115",
+        "stage": "quality_bonsai"
+      },
+      {
+        "path": "build-variants/x230/bin/nosp_x230_splat_cells.exe",
+        "sha256": "d3b582506ac7c836115caffa3627430a48420c064027dab8ee06c53524a99115",
+        "stage": "time_bonsai"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "97a97650afc53f6884b30f79f333d2e24cd5eea4da6273cb5ce85ff68d8e13e3",
+        "resume_sha256": "daf4eb168a7c21bb9dec3c484cb9a29117ecd6b6db084a3b1b7c4bcbef29259d",
+        "finished_utc": "2026-11-30T21:20:55+00:00"
+      },
+      {
+        "name": "views",
+        "status": "ran",
+        "code_sha256": "97a97650afc53f6884b30f79f333d2e24cd5eea4da6273cb5ce85ff68d8e13e3",
+        "resume_sha256": "daf4eb168a7c21bb9dec3c484cb9a29117ecd6b6db084a3b1b7c4bcbef29259d",
+        "finished_utc": "2026-11-30T21:21:02+00:00"
+      },
+      {
+        "name": "truth_bonsai",
+        "status": "ran",
+        "code_sha256": "97a97650afc53f6884b30f79f333d2e24cd5eea4da6273cb5ce85ff68d8e13e3",
+        "resume_sha256": "daf4eb168a7c21bb9dec3c484cb9a29117ecd6b6db084a3b1b7c4bcbef29259d",
+        "finished_utc": "2026-11-30T21:21:08+00:00"
+      },
+      {
+        "name": "truth_truck",
+        "status": "ran",
+        "code_sha256": "97a97650afc53f6884b30f79f333d2e24cd5eea4da6273cb5ce85ff68d8e13e3",
+        "resume_sha256": "daf4eb168a7c21bb9dec3c484cb9a29117ecd6b6db084a3b1b7c4bcbef29259d",
+        "finished_utc": "2026-11-30T21:21:08+00:00"
+      },
+      {
+        "name": "truth_garden",
+        "status": "ran",
+        "code_sha256": "97a97650afc53f6884b30f79f333d2e24cd5eea4da6273cb5ce85ff68d8e13e3",
+        "resume_sha256": "daf4eb168a7c21bb9dec3c484cb9a29117ecd6b6db084a3b1b7c4bcbef29259d",
+        "finished_utc": "2026-11-30T21:21:08+00:00"
+      },
+      {
+        "name": "truth_stump",
+        "status": "ran",
+        "code_sha256": "97a97650afc53f6884b30f79f333d2e24cd5eea4da6273cb5ce85ff68d8e13e3",
+        "resume_sha256": "daf4eb168a7c21bb9dec3c484cb9a29117ecd6b6db084a3b1b7c4bcbef29259d",
+        "finished_utc": "2026-11-30T21:21:08+00:00"
+      },
+      {
+        "name": "policy_bonsai",
+        "status": "ran",
+        "code_sha256": "97a97650afc53f6884b30f79f333d2e24cd5eea4da6273cb5ce85ff68d8e13e3",
+        "resume_sha256": "daf4eb168a7c21bb9dec3c484cb9a29117ecd6b6db084a3b1b7c4bcbef29259d",
+        "finished_utc": "2026-11-30T21:21:20+00:00"
+      },
+      {
+        "name": "policy_truck",
+        "status": "ran",
+        "code_sha256": "97a97650afc53f6884b30f79f333d2e24cd5eea4da6273cb5ce85ff68d8e13e3",
+        "resume_sha256": "daf4eb168a7c21bb9dec3c484cb9a29117ecd6b6db084a3b1b7c4bcbef29259d",
+        "finished_utc": "2026-11-30T21:21:20+00:00"
+      },
+      {
+        "name": "policy_garden",
+        "status": "ran",
+        "code_sha256": "97a97650afc53f6884b30f79f333d2e24cd5eea4da6273cb5ce85ff68d8e13e3",
+        "resume_sha256": "daf4eb168a7c21bb9dec3c484cb9a29117ecd6b6db084a3b1b7c4bcbef29259d",
+        "finished_utc": "2026-11-30T21:21:20+00:00"
+      },
+      {
+        "name": "policy_stump",
+        "status": "ran",
+        "code_sha256": "97a97650afc53f6884b30f79f333d2e24cd5eea4da6273cb5ce85ff68d8e13e3",
+        "resume_sha256": "daf4eb168a7c21bb9dec3c484cb9a29117ecd6b6db084a3b1b7c4bcbef29259d",
+        "finished_utc": "2026-11-30T21:21:20+00:00"
+      },
+      {
+        "name": "quality_bonsai",
+        "status": "ran",
+        "code_sha256": "97a97650afc53f6884b30f79f333d2e24cd5eea4da6273cb5ce85ff68d8e13e3",
+        "resume_sha256": "daf4eb168a7c21bb9dec3c484cb9a29117ecd6b6db084a3b1b7c4bcbef29259d",
+        "finished_utc": "2026-11-30T21:21:33+00:00"
+      },
+      {
+        "name": "quality_truck",
+        "status": "ran",
+        "code_sha256": "97a97650afc53f6884b30f79f333d2e24cd5eea4da6273cb5ce85ff68d8e13e3",
+        "resume_sha256": "daf4eb168a7c21bb9dec3c484cb9a29117ecd6b6db084a3b1b7c4bcbef29259d",
+        "finished_utc": "2026-11-30T21:21:33+00:00"
+      },
+      {
+        "name": "quality_garden",
+        "status": "ran",
+        "code_sha256": "97a97650afc53f6884b30f79f333d2e24cd5eea4da6273cb5ce85ff68d8e13e3",
+        "resume_sha256": "daf4eb168a7c21bb9dec3c484cb9a29117ecd6b6db084a3b1b7c4bcbef29259d",
+        "finished_utc": "2026-11-30T21:21:33+00:00"
+      },
+      {
+        "name": "quality_stump",
+        "status": "ran",
+        "code_sha256": "97a97650afc53f6884b30f79f333d2e24cd5eea4da6273cb5ce85ff68d8e13e3",
+        "resume_sha256": "daf4eb168a7c21bb9dec3c484cb9a29117ecd6b6db084a3b1b7c4bcbef29259d",
+        "finished_utc": "2026-11-30T21:21:33+00:00"
+      },
+      {
+        "name": "time_bonsai",
+        "status": "ran",
+        "code_sha256": "97a97650afc53f6884b30f79f333d2e24cd5eea4da6273cb5ce85ff68d8e13e3",
+        "resume_sha256": "daf4eb168a7c21bb9dec3c484cb9a29117ecd6b6db084a3b1b7c4bcbef29259d",
+        "finished_utc": "2026-11-30T21:21:43+00:00"
+      },
+      {
+        "name": "time_truck",
+        "status": "ran",
+        "code_sha256": "97a97650afc53f6884b30f79f333d2e24cd5eea4da6273cb5ce85ff68d8e13e3",
+        "resume_sha256": "daf4eb168a7c21bb9dec3c484cb9a29117ecd6b6db084a3b1b7c4bcbef29259d",
+        "finished_utc": "2026-11-30T21:21:43+00:00"
+      },
+      {
+        "name": "time_garden",
+        "status": "ran",
+        "code_sha256": "97a97650afc53f6884b30f79f333d2e24cd5eea4da6273cb5ce85ff68d8e13e3",
+        "resume_sha256": "daf4eb168a7c21bb9dec3c484cb9a29117ecd6b6db084a3b1b7c4bcbef29259d",
+        "finished_utc": "2026-11-30T21:21:43+00:00"
+      },
+      {
+        "name": "time_stump",
+        "status": "ran",
+        "code_sha256": "97a97650afc53f6884b30f79f333d2e24cd5eea4da6273cb5ce85ff68d8e13e3",
+        "resume_sha256": "daf4eb168a7c21bb9dec3c484cb9a29117ecd6b6db084a3b1b7c4bcbef29259d",
+        "finished_utc": "2026-11-30T21:21:43+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "97a97650afc53f6884b30f79f333d2e24cd5eea4da6273cb5ce85ff68d8e13e3",
+        "resume_sha256": "daf4eb168a7c21bb9dec3c484cb9a29117ecd6b6db084a3b1b7c4bcbef29259d",
+        "finished_utc": "2026-11-30T21:21:43+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "scene",
+      "criteria": [
+        {
+          "metric": "median_ratio_vs_const_ok",
+          "op": "==",
+          "threshold": 1
+        },
+        {
+          "metric": "ci_upper_vs_const_ok",
+          "op": "==",
+          "threshold": 1
+        },
+        {
+          "metric": "all_views_at_level",
+          "op": "==",
+          "threshold": 1
+        }
+      ],
+      "quantifier_phrase": "on all four real scenes",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 4,
+      "baseline": "the best constant stop level of each scene at the 28 dB floor (arm const_best): the loosest ladder rung that keeps every calibration view at 28.5 dB or more, chosen on calib views before any timing; timed on the same views of the same scene in the same run",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "Decision 407 (2026-11-30): winner 232's flow, files copied and not edited in place, with the floor moved from 30 dB to 28 dB. Same seeds as winner 232 on purpose, so the views are the same and each view can be compared one to one.",
+      "describe": "every scene: median_ratio_vs_const_ok == 1 and ci_upper_vs_const_ok == 1 and all_views_at_level == 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}

@@ -264,3 +264,24 @@ Source: the per-view timing and quality files of the full runs of ideas 220, 230
 
 Neither idea graduates; winners 231 and 232 are unchanged.
 
+
+## Idea 238: winner 232's rule at a 28 dB floor (full run 2026-11-30, PASS 4 of 4)
+
+Decision 407 (run), 408 (outside the topic: the trees pick one stop level per view, nothing on the spatial partition), 411 (graduated on the owner's word).
+
+| Scene | Best constant at 28 dB | frustum_level against it | against the best constant of 30 dB | Worst view | Stop level alone (arm level) | No cache (model only) |
+|---|---|---|---|---|---|---|
+| bonsai | 0.08 | 4.99 % faster | 7.70 % faster | 28.44 dB | 3.15 % | 5.22 % |
+| truck | 0.065 | 3.80 % | 6.67 % | 29.17 dB | 0.18 % | 5.88 % |
+| garden | 0.10 | 4.94 % | 7.30 % | 28.41 dB | 0.17 % | 4.95 % |
+| stump | 0.15 | 7.08 % | 12.43 % | 28.19 dB | 0.01 % | 7.18 % |
+
+Findings, from the data only:
+- Lowering the floor from 30 to 28 dB moves the best constant one or two steps looser on every scene. Against the 30 dB constants the whole rule is 6.7 to 12.4 % faster, with the worst view 2.0 to 4.1 dB lower.
+- At 28 dB the per-view stop level has almost nothing left to add on three scenes: the model picks the best constant on 60, 96 and 89 of 96 judged views (truck, garden, stump). Only bonsai moves (94 of 96 views looser, 3.15 %). The gain over the constant on the other three is the exact cell frustum culling (frustum share of a frame from 4.8 to 9.5 % down to 1.5 to 2.6 %).
+- The cache buys no speed here either: the model with no cache is as fast or faster on all four scenes (truck 5.88 % against 3.80 %, with a worst view of 28.59 dB against 29.17 dB).
+- Time by part for frustum_level: blend 85.0 to 88.3 % of a frame, sort 4.2 to 6.0 %, projection and emit 4.2 to 7.0 %, frustum 1.5 to 2.6 %, the decision 0.01 %. Frames 424, 418, 744, 526 ms.
+- Offline cost: truth and policy stages 57.1 minutes. No 25 dB arm was run.
+- Pictures: four review sheets read; same scenes, no holes; the difference panels show fine texture detail only.
+
+Ideas 233, 234 and 235 (ceiling runs for a share per cell, a stop level per screen region, a cap per screen region) were built and cancelled before their full runs (decision 408). No data.

@@ -1,0 +1,245 @@
+{
+  "validity": {
+    "pins of the tool, the scene files and winner 232's files equal their pins": true,
+    "every quality row ok, every view and arm rendered": true,
+    "replay of const_best and frustum_level equals winner 232's rows": true,
+    "const_twin: picture equal and time within 1.5 % of const_best": true,
+    "every view of every knobs arm at 30 dB or more": true,
+    "Turbo before and after each timed stage": true
+  },
+  "broken": [],
+  "gate_rows": [
+    {
+      "unit": "bonsai_trimmed",
+      "valid": 1.0
+    }
+  ],
+  "scenes": [
+    {
+      "scene": "bonsai_trimmed",
+      "arms": {
+        "full": {
+          "ratio_vs_const": 1.387353268256518,
+          "ci_lo_vs_const": 1.1907856664299523,
+          "ci_hi_vs_const": 1.4310774708489478,
+          "ratio_vs_parent": 1.346715777163619,
+          "ci_lo_vs_parent": 1.2306637209047842,
+          "ci_hi_vs_parent": 1.447748712489846,
+          "ratio_vs_uniform": 1.3835139728193622,
+          "ci_lo_vs_uniform": 1.2328466787692418,
+          "ci_hi_vs_uniform": 1.3909185623701987,
+          "views": 6,
+          "at_level": 6,
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "ms_per_frame": 148.87406666666666,
+          "part_ns": {
+            "decide_ns": 1000.0,
+            "frustum_ns": 3637300.0,
+            "emit_ns": 12573300.0,
+            "sort_ns": 5338133.333333333,
+            "blend_ns": 127324333.33333333
+          },
+          "tile_keys": 352519.0,
+          "splats_walked": 175745.0
+        },
+        "const_best": {
+          "ratio_vs_const": 1.0,
+          "ci_lo_vs_const": 1.0,
+          "ci_hi_vs_const": 1.0,
+          "ratio_vs_parent": 1.0116494333678585,
+          "ci_lo_vs_parent": 0.9707086204914714,
+          "ci_hi_vs_parent": 1.0334888600014716,
+          "ratio_vs_uniform": 0.9972326475707369,
+          "ci_lo_vs_uniform": 0.9719379912710624,
+          "ci_hi_vs_uniform": 1.035322068047217,
+          "views": 6,
+          "at_level": 6,
+          "worst_db": 31.6718275,
+          "median_db": 36.8959476,
+          "ms_per_frame": 111.15023333333333,
+          "part_ns": {
+            "decide_ns": 800.0,
+            "frustum_ns": 3685833.3333333335,
+            "emit_ns": 12619633.333333334,
+            "sort_ns": 5402833.333333333,
+            "blend_ns": 89441133.33333333
+          },
+          "tile_keys": 352519.0,
+          "splats_walked": 175745.0
+        },
+        "const_twin": {
+          "ratio_vs_const": 0.9902752263184921,
+          "ci_lo_vs_const": 0.9625595817276008,
+          "ci_hi_vs_const": 1.0139904856048436,
+          "ratio_vs_parent": 0.9947946048031515,
+          "ci_lo_vs_parent": 0.9842893054729551,
+          "ci_hi_vs_parent": 1.0018113715833303,
+          "ratio_vs_uniform": 0.996559176772884,
+          "ci_lo_vs_uniform": 0.9624861142734918,
+          "ci_hi_vs_uniform": 1.0111844165712556,
+          "views": 6,
+          "at_level": 6,
+          "worst_db": 31.6718275,
+          "median_db": 36.8959476,
+          "ms_per_frame": 109.8249,
+          "part_ns": {
+            "decide_ns": 866.6666666666666,
+            "frustum_ns": 3616200.0,
+            "emit_ns": 12469200.0,
+            "sort_ns": 5330600.0,
+            "blend_ns": 88408033.33333333
+          },
+          "tile_keys": 352519.0,
+          "splats_walked": 175745.0
+        },
+        "frustum_level": {
+          "ratio_vs_const": 0.988484713198448,
+          "ci_lo_vs_const": 0.967596302875075,
+          "ci_hi_vs_const": 1.030175254335022,
+          "ratio_vs_parent": 1.0,
+          "ci_lo_vs_parent": 1.0,
+          "ci_hi_vs_parent": 1.0,
+          "ratio_vs_uniform": 1.001773805327464,
+          "ci_lo_vs_uniform": 0.9607458465482518,
+          "ci_hi_vs_uniform": 1.0273243963423713,
+          "views": 6,
+          "at_level": 6,
+          "worst_db": 34.3710622,
+          "median_db": 39.578471300000004,
+          "ms_per_frame": 110.4571,
+          "part_ns": {
+            "decide_ns": 8633.333333333334,
+            "frustum_ns": 3638200.0,
+            "emit_ns": 12276600.0,
+            "sort_ns": 5288033.333333333,
+            "blend_ns": 89245633.33333333
+          },
+          "tile_keys": 352519.0,
+          "splats_walked": 175745.0
+        },
+        "oracle_uniform": {
+          "ratio_vs_const": 1.00277503192059,
+          "ci_lo_vs_const": 0.9658830144383572,
+          "ci_hi_vs_const": 1.028872221253785,
+          "ratio_vs_parent": 0.9982293354866828,
+          "ci_lo_vs_parent": 0.973402367898927,
+          "ci_hi_vs_parent": 1.0408579996393217,
+          "ratio_vs_uniform": 1.0,
+          "ci_lo_vs_uniform": 1.0,
+          "ci_hi_vs_uniform": 1.0,
+          "views": 6,
+          "at_level": 6,
+          "worst_db": 31.6718275,
+          "median_db": 36.8959476,
+          "ms_per_frame": 111.2143,
+          "part_ns": {
+            "decide_ns": 5666.666666666667,
+            "frustum_ns": 3601433.3333333335,
+            "emit_ns": 12484600.0,
+            "sort_ns": 5349500.0,
+            "blend_ns": 89773100.0
+          },
+          "tile_keys": 352519.0,
+          "splats_walked": 175745.0
+        },
+        "cell_prefix": {
+          "ratio_vs_const": 0.5155813666131225,
+          "ci_lo_vs_const": 0.4676930575763495,
+          "ci_hi_vs_const": 0.5176483858169275,
+          "ratio_vs_parent": 0.5004792771361317,
+          "ci_lo_vs_parent": 0.48335556490518405,
+          "ci_hi_vs_parent": 0.5236786961954814,
+          "ratio_vs_uniform": 0.5031221322956124,
+          "ci_lo_vs_uniform": 0.4842129435812723,
+          "ci_hi_vs_uniform": 0.5141545712657428,
+          "views": 6,
+          "at_level": 6,
+          "worst_db": 30.6402817,
+          "median_db": 33.4216342,
+          "ms_per_frame": 55.64553333333333,
+          "part_ns": {
+            "decide_ns": 5700.0,
+            "frustum_ns": 1906966.6666666667,
+            "emit_ns": 6290166.666666667,
+            "sort_ns": 2812800.0,
+            "blend_ns": 44629900.0
+          },
+          "tile_keys": 182305.33333333334,
+          "splats_walked": 87937.0
+        }
+      },
+      "const_level": 0.2,
+      "const_rung": 7,
+      "valid": true,
+      "twin_ratio": 0.9902752263184921,
+      "quality": {
+        "render_problems": [],
+        "replay_equal": true,
+        "twin_differs": [],
+        "under": {
+          "oracle_uniform": [],
+          "cell_prefix": []
+        }
+      },
+      "replay_problems": [],
+      "review_sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\233_splat_cell_prefix_lod\\quick\\10_quality_bonsai\\review_bonsai_trimmed.png",
+      "screenshots": [
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\233_splat_cell_prefix_lod\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_cell_prefix_worst_view9000_full_arm_difference.png",
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\233_splat_cell_prefix_lod\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_cell_prefix_median_view9001_full_arm_difference.png"
+      ],
+      "predicted_iter_ratio_timed": 0.518307737338591,
+      "measured_blend_ratio_timed": 0.5025593351120697,
+      "predicted_iter_ratio_judged": 0.5195883273644443,
+      "unfit_views": 0,
+      "worst_region_db": 27.250841409138907,
+      "median_worst_region_db": 31.475297550916203,
+      "settings": {
+        "uniform_rungs": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6
+        ],
+        "prefix": [
+          6,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "rungs": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          5
+        ],
+        "views_with_a_prefix": 6
+      },
+      "weights": {
+        "ns_per_iter": 2.0948547813447522,
+        "w_key": 22.71568967473133,
+        "w_walk": 10.63938858759868,
+        "rows": 3.0
+      },
+      "headroom_ratio": 0.5031221322956124,
+      "has_headroom": true,
+      "timing_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\233_splat_cell_prefix_lod\\quick\\14_time_bonsai\\timing_bonsai_trimmed.csv",
+      "quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\233_splat_cell_prefix_lod\\quick\\10_quality_bonsai\\bonsai_trimmed\\quality.csv"
+    }
+  ],
+  "headroom_scenes": [
+    "bonsai_trimmed"
+  ],
+  "has_headroom": false,
+  "verdict": "FAIL"
+}

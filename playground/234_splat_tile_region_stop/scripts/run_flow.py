@@ -13,5 +13,7 @@ if str(_flow_dir) not in sys.path:
 
 import knob_flow  # noqa: E402
 
+PIPE = knob_flow.build(IDEA)  # module level: the idea cards read the declared gate from it
+
 if __name__ == "__main__":
     raise SystemExit(knob_flow.main(IDEA, sys.argv[1:]))

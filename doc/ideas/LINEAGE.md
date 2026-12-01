@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 228 ideas, 51 roots, 211 variant edges, 149 builds-on edges.
+Counts: 232 ideas, 51 roots, 215 variant edges, 151 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -280,8 +280,12 @@ graph LR
   n230["230 splat cells view stop"]:::fail
   n231["231 splat single onion cache"]:::pass
   n232["232 splat frustum cells view stop"]:::pass
+  n233["233 splat cell prefix lod"]:::notrun
+  n234["234 splat tile region stop"]:::notrun
+  n235["235 splat tile cap"]:::notrun
   n236["236 onion models in frame"]:::pass
   n237["237 frustum level fresh views"]:::pass
+  n238["238 splat view stop floor 28"]:::pass
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -491,8 +495,12 @@ graph LR
   n220 --> n230
   n230 --> n231
   n230 --> n232
+  n232 --> n233
+  n232 --> n234
+  n234 --> n235
   n231 --> n236
   n232 --> n237
+  n232 --> n238
 ```
 
 ## Nodes
@@ -724,9 +732,13 @@ graph LR
 | 229 scene shadow fair baseline | culling | PASS | 169 | - | Winner 169's shadow tables timed against a per-group baseline that draws each object with one multi-draw. Winner 169's table arm draws each object with one indirect multi-draw, while its tuned per-group baseline issued one draw call per run of kept groups, so part of the recorded lead can be draw-call overhead of the baseline. |
 | 230 splat cells view stop | culling | FAIL | 220 | 231, 232 | Idea 220's splat opacity stop extended with 4096 3D cells and a per-view zone cache plus tree models for cell mask and stop level. On four real captured scenes (bonsai, truck, garden, stump; 512 x 512 one-thread CPU reference renderer), splats are reordered into 4096 balanced k-d cells so whole cells can be skipped by a zone cache or tree model mask plus an exact frustum box test, while… |
 | 231 splat single onion cache | culling | PASS | 230 | 236 | Idea 230's cell mask and per-view stop level placed behind one multi-dimensional onion cache with no exact cell frustum test. Places one 3-layer onion cache (own zone, neighbor zones, whole-scene safe fallback) in front of both the cell-culling model and the opacity stop-level model, with write-back on misses and optional low-contribution cell dropping calibrated on calibration view… |
-| 232 splat frustum cells view stop | culling | PASS | 230 | 237 | Idea 230's exact 3D cell frustum culling and per-view stop level without the cached in-frustum cell mask or mask models. Following idea 230's full run where per-view stop level passed 4/4 and exact cell frustum culling saved 2 % to 6 % with zero holes while the cached cell mask added ~0 % speed and caused the garden 27.18 dB hole, this variant pairs exact 3D cell frustum cullin… |
+| 232 splat frustum cells view stop | culling | PASS | 230 | 233, 234, 237, 238 | Idea 230's exact 3D cell frustum culling and per-view stop level without the cached in-frustum cell mask or mask models. Following idea 230's full run where per-view stop level passed 4/4 and exact cell frustum culling saved 2 % to 6 % with zero holes while the cached cell mask added ~0 % speed and caused the garden 27.18 dB hole, this variant pairs exact 3D cell frustum cullin… |
+| 233 splat cell prefix lod | culling | not run | 232 | - | A ceiling run, built and cancelled: draw only a share of each spatial cell's splats, most important first, the share chosen per view. On winner 232's base (4096 k-d cells, exact frustum culling, one-thread CPU reference renderer at 512 x 512) the splats of each cell are ordered by opacity times the two largest sigmas, and a view draws only a leading share of each cell. |
+| 234 splat tile region stop | culling | not run | 232 | 235 | A ceiling run, built and cancelled: a stop level per screen region (16 regions of 8 by 8 tiles) in place of one per view. Winner 232 picks one stop level per view. |
+| 235 splat tile cap | culling | not run | 234 | - | A ceiling run, built and cancelled: a cap on each tile's sorted splat list, chosen per screen region. Each screen region of 8 by 8 tiles gets a cap, a share of every tile's sorted splat list beyond which splats are not blended, chosen from a truth pass on that same view under the frame's squared-error budget for 30 dB, with no cache and no model. |
 | 236 onion models in frame | culling | PASS | 231 | - | A check of winner 231: its tree models and its small network timed inside the frame, and a written-back cache entry read on a second visit. Winner 231's timed views were all cache hits, so its fall-back models never ran inside a timed frame and its write-back was never read back. |
 | 237 frustum level fresh views | culling | PASS | 232 | - | A check of winner 232: its stop level per view judged on 192 fresh centre-looking views per scene against the 30 dB floor. Winner 232 sits 0.36 to 0.64 dB above its 30 dB floor on its 96 judged views per scene. |
+| 238 splat view stop floor 28 | culling | PASS | 232 | - | Winner 232's exact cell frustum culling and stop level per view with the quality floor lowered from 30 dB to 28 dB. A variant of winner 232 with its own folder and gate: the same cells, views, seeds, zone cache and tree models, with every view held at 28 dB or more against the full sort instead of 30 dB (the owner accepts a stated quality loss for speed, decision 405). |
 
 ## Failures by class
 

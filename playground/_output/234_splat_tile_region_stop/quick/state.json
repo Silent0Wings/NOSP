@@ -1,0 +1,321 @@
+{
+  "fingerprint": "6f3425528721b8c9",
+  "config_fingerprint": "8c85cb089290a124",
+  "stages": {
+    "source": {
+      "outputs": {
+        "tool": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\build-variants\\x233\\bin\\nosp_x233_splat_knobs.exe",
+        "pins_match": true,
+        "power_source": {
+          "ok": true,
+          "override": false,
+          "message": "The power plan reads 'Turbo', timed runs may start.",
+          "plan": "Turbo"
+        },
+        "parent": {
+          "bonsai_trimmed": {
+            "policy": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\07_policy_bonsai\\bonsai_trimmed\\policy.bin",
+            "policy_sha256": "d1858ddf2fdfc6405c3e0511487aa40210daf9f31321a601041211bc7a1ba767",
+            "const_level": 0.2,
+            "const_rung": 7,
+            "quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\11_quality_bonsai\\bonsai_trimmed\\quality.csv",
+            "judged_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\02_views\\bonsai_trimmed\\judged.csv",
+            "timed_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\02_views\\bonsai_trimmed\\timed.csv",
+            "timing_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\232_splat_frustum_cells_view_stop\\quick\\15_time_bonsai\\timing_bonsai_trimmed.csv"
+          }
+        },
+        "elapsed_source_s": 0.02
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "0e04b03ba20262ef9ebd1c4ed90d88d7d9816d043989ce26ebc0432db8721a51",
+      "resume_sha256": "083a49a171f2d182eebc2567eccea73a3c609d36bb3434eed777b0113c1152a7",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T21:33:17+00:00",
+      "binaries": []
+    },
+    "truth_bonsai": {
+      "outputs": {
+        "truth_slot_0": {
+          "scene": "bonsai_trimmed",
+          "truth": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\234_splat_tile_region_stop\\quick\\02_truth_bonsai\\bonsai_trimmed\\knob_truth.bin",
+          "truth_sha256": "abcc3bcf4ce03d22876505a437223e4fbc8ee3cf766154f82a7fa6310707f152",
+          "views": 6,
+          "regions": 4
+        },
+        "elapsed_truth_bonsai_s": 2.25
+      },
+      "seconds": 2.3,
+      "metrics": {},
+      "code_sha256": "0e04b03ba20262ef9ebd1c4ed90d88d7d9816d043989ce26ebc0432db8721a51",
+      "resume_sha256": "083a49a171f2d182eebc2567eccea73a3c609d36bb3434eed777b0113c1152a7",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T21:33:41+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x233/bin/nosp_x233_splat_knobs.exe",
+          "sha256": "0873f6d136cfca596fc8005cf74f1f2f46069a99452492bea7b9a72dc4424468",
+          "stage": "truth_bonsai"
+        }
+      ]
+    },
+    "truth_truck": {
+      "outputs": {
+        "truth_slot_1": null,
+        "elapsed_truth_truck_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "0e04b03ba20262ef9ebd1c4ed90d88d7d9816d043989ce26ebc0432db8721a51",
+      "resume_sha256": "083a49a171f2d182eebc2567eccea73a3c609d36bb3434eed777b0113c1152a7",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T21:33:41+00:00",
+      "binaries": []
+    },
+    "truth_garden": {
+      "outputs": {
+        "truth_slot_2": null,
+        "elapsed_truth_garden_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "0e04b03ba20262ef9ebd1c4ed90d88d7d9816d043989ce26ebc0432db8721a51",
+      "resume_sha256": "083a49a171f2d182eebc2567eccea73a3c609d36bb3434eed777b0113c1152a7",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T21:33:41+00:00",
+      "binaries": []
+    },
+    "truth_stump": {
+      "outputs": {
+        "truth_slot_3": null,
+        "elapsed_truth_stump_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "0e04b03ba20262ef9ebd1c4ed90d88d7d9816d043989ce26ebc0432db8721a51",
+      "resume_sha256": "083a49a171f2d182eebc2567eccea73a3c609d36bb3434eed777b0113c1152a7",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T21:33:41+00:00",
+      "binaries": []
+    },
+    "oracle_bonsai": {
+      "outputs": {
+        "oracle_slot_0": {
+          "scene": "bonsai_trimmed",
+          "stats": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\234_splat_tile_region_stop\\quick\\06_oracle_bonsai\\bonsai_trimmed\\oracle.json",
+          "unfit_views": 0,
+          "predicted_ratio_median": 1.0,
+          "knobs": {
+            "uniform": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\234_splat_tile_region_stop\\quick\\06_oracle_bonsai\\bonsai_trimmed\\knobs_uniform.bin",
+            "idea": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\234_splat_tile_region_stop\\quick\\06_oracle_bonsai\\bonsai_trimmed\\knobs_idea.bin"
+          },
+          "knobs_sha256": {
+            "uniform": "32bc6f888c6901a0393057758330f8a5d7409daf5076ec92d012c58649697fdf",
+            "idea": "32bc6f888c6901a0393057758330f8a5d7409daf5076ec92d012c58649697fdf"
+          }
+        },
+        "elapsed_oracle_bonsai_s": 0.01
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "0e04b03ba20262ef9ebd1c4ed90d88d7d9816d043989ce26ebc0432db8721a51",
+      "resume_sha256": "083a49a171f2d182eebc2567eccea73a3c609d36bb3434eed777b0113c1152a7",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T21:33:41+00:00",
+      "binaries": []
+    },
+    "oracle_truck": {
+      "outputs": {
+        "oracle_slot_1": null,
+        "elapsed_oracle_truck_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "0e04b03ba20262ef9ebd1c4ed90d88d7d9816d043989ce26ebc0432db8721a51",
+      "resume_sha256": "083a49a171f2d182eebc2567eccea73a3c609d36bb3434eed777b0113c1152a7",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T21:33:41+00:00",
+      "binaries": []
+    },
+    "oracle_garden": {
+      "outputs": {
+        "oracle_slot_2": null,
+        "elapsed_oracle_garden_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "0e04b03ba20262ef9ebd1c4ed90d88d7d9816d043989ce26ebc0432db8721a51",
+      "resume_sha256": "083a49a171f2d182eebc2567eccea73a3c609d36bb3434eed777b0113c1152a7",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T21:33:41+00:00",
+      "binaries": []
+    },
+    "oracle_stump": {
+      "outputs": {
+        "oracle_slot_3": null,
+        "elapsed_oracle_stump_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "0e04b03ba20262ef9ebd1c4ed90d88d7d9816d043989ce26ebc0432db8721a51",
+      "resume_sha256": "083a49a171f2d182eebc2567eccea73a3c609d36bb3434eed777b0113c1152a7",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T21:33:41+00:00",
+      "binaries": []
+    },
+    "quality_bonsai": {
+      "outputs": {
+        "quality_slot_0": {
+          "scene": "bonsai_trimmed",
+          "quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\234_splat_tile_region_stop\\quick\\10_quality_bonsai\\bonsai_trimmed\\quality.csv",
+          "rows": 36,
+          "render_problems": [],
+          "replay_problems": [],
+          "replay_equal": true,
+          "twin_differs": [],
+          "under": {
+            "oracle_uniform": [],
+            "region_stop": []
+          },
+          "screenshots": [
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\234_splat_tile_region_stop\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_region_stop_worst_view9000_full_arm_difference.png",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\234_splat_tile_region_stop\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_region_stop_median_view11001_full_arm_difference.png"
+          ],
+          "review_sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\234_splat_tile_region_stop\\quick\\10_quality_bonsai\\review_bonsai_trimmed.png",
+          "picture_ids": {
+            "worst": 9000,
+            "median": 11001
+          }
+        },
+        "elapsed_quality_bonsai_s": 7.3
+      },
+      "seconds": 7.3,
+      "metrics": {},
+      "code_sha256": "0e04b03ba20262ef9ebd1c4ed90d88d7d9816d043989ce26ebc0432db8721a51",
+      "resume_sha256": "083a49a171f2d182eebc2567eccea73a3c609d36bb3434eed777b0113c1152a7",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T21:33:48+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x233/bin/nosp_x233_splat_knobs.exe",
+          "sha256": "0873f6d136cfca596fc8005cf74f1f2f46069a99452492bea7b9a72dc4424468",
+          "stage": "quality_bonsai"
+        }
+      ]
+    },
+    "quality_truck": {
+      "outputs": {
+        "quality_slot_1": null,
+        "elapsed_quality_truck_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "0e04b03ba20262ef9ebd1c4ed90d88d7d9816d043989ce26ebc0432db8721a51",
+      "resume_sha256": "083a49a171f2d182eebc2567eccea73a3c609d36bb3434eed777b0113c1152a7",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T21:33:48+00:00",
+      "binaries": []
+    },
+    "quality_garden": {
+      "outputs": {
+        "quality_slot_2": null,
+        "elapsed_quality_garden_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "0e04b03ba20262ef9ebd1c4ed90d88d7d9816d043989ce26ebc0432db8721a51",
+      "resume_sha256": "083a49a171f2d182eebc2567eccea73a3c609d36bb3434eed777b0113c1152a7",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T21:33:48+00:00",
+      "binaries": []
+    },
+    "quality_stump": {
+      "outputs": {
+        "quality_slot_3": null,
+        "elapsed_quality_stump_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "0e04b03ba20262ef9ebd1c4ed90d88d7d9816d043989ce26ebc0432db8721a51",
+      "resume_sha256": "083a49a171f2d182eebc2567eccea73a3c609d36bb3434eed777b0113c1152a7",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T21:33:48+00:00",
+      "binaries": []
+    },
+    "time_bonsai": {
+      "outputs": {
+        "time_slot_0": {
+          "scene": "bonsai_trimmed",
+          "timing_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\234_splat_tile_region_stop\\quick\\14_time_bonsai\\timing_bonsai_trimmed.csv",
+          "frames": 36,
+          "order_seed": 23405,
+          "power_before": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          },
+          "power_after": {
+            "ok": true,
+            "override": false,
+            "message": "The power plan reads 'Turbo', timed runs may start.",
+            "plan": "Turbo"
+          }
+        },
+        "elapsed_time_bonsai_s": 4.43
+      },
+      "seconds": 4.4,
+      "metrics": {},
+      "code_sha256": "0e04b03ba20262ef9ebd1c4ed90d88d7d9816d043989ce26ebc0432db8721a51",
+      "resume_sha256": "083a49a171f2d182eebc2567eccea73a3c609d36bb3434eed777b0113c1152a7",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T21:33:53+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x233/bin/nosp_x233_splat_knobs.exe",
+          "sha256": "0873f6d136cfca596fc8005cf74f1f2f46069a99452492bea7b9a72dc4424468",
+          "stage": "time_bonsai"
+        }
+      ]
+    },
+    "time_truck": {
+      "outputs": {
+        "time_slot_1": null,
+        "elapsed_time_truck_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "0e04b03ba20262ef9ebd1c4ed90d88d7d9816d043989ce26ebc0432db8721a51",
+      "resume_sha256": "083a49a171f2d182eebc2567eccea73a3c609d36bb3434eed777b0113c1152a7",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T21:33:53+00:00",
+      "binaries": []
+    },
+    "time_garden": {
+      "outputs": {
+        "time_slot_2": null,
+        "elapsed_time_garden_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "0e04b03ba20262ef9ebd1c4ed90d88d7d9816d043989ce26ebc0432db8721a51",
+      "resume_sha256": "083a49a171f2d182eebc2567eccea73a3c609d36bb3434eed777b0113c1152a7",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T21:33:53+00:00",
+      "binaries": []
+    },
+    "time_stump": {
+      "outputs": {
+        "time_slot_3": null,
+        "elapsed_time_stump_s": 0.0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "0e04b03ba20262ef9ebd1c4ed90d88d7d9816d043989ce26ebc0432db8721a51",
+      "resume_sha256": "083a49a171f2d182eebc2567eccea73a3c609d36bb3434eed777b0113c1152a7",
+      "resume_ignored": {},
+      "finished_utc": "2026-11-30T21:33:53+00:00",
+      "binaries": []
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "gated": "const_best",
+  "ceiling_run": true,
+  "arms": [
+    {
+      "name": "full",
+      "spec": "none",
+      "role": "reference picture (the engine's stop level 0.0001, full sort); time reported",
+      "ratio_vs_const": {
+        "bonsai_trimmed": 1.387353268256518
+      },
+      "ratio_vs_uniform": {
+        "bonsai_trimmed": 1.3835139728193622
+      }
+    },
+    {
+      "name": "const_best",
+      "spec": "const",
+      "role": "winner 232's baseline: the best constant stop level of the scene, no cells",
+      "ratio_vs_const": {
+        "bonsai_trimmed": 1.0
+      },
+      "ratio_vs_uniform": {
+        "bonsai_trimmed": 0.9972326475707369
+      }
+    },
+    {
+      "name": "const_twin",
+      "spec": "const",
+      "role": "control: the best constant again; picture equal, time within 1.5 %",
+      "ratio_vs_const": {
+        "bonsai_trimmed": 0.9902752263184921
+      },
+      "ratio_vs_uniform": {
+        "bonsai_trimmed": 0.996559176772884
+      }
+    },
+    {
+      "name": "frustum_level",
+      "spec": "both",
+      "role": "winner 232's rule with its own policy file: cells in view and a stop level per view",
+      "ratio_vs_const": {
+        "bonsai_trimmed": 0.988484713198448
+      },
+      "ratio_vs_uniform": {
+        "bonsai_trimmed": 1.001773805327464
+      }
+    },
+    {
+      "name": "oracle_uniform",
+      "spec": "knobs:0",
+      "role": "ceiling of winner 232's own knob: cells in view and, per view, the loosest uniform stop level that holds the floor",
+      "ratio_vs_const": {
+        "bonsai_trimmed": 1.00277503192059
+      },
+      "ratio_vs_uniform": {
+        "bonsai_trimmed": 1.0
+      }
+    },
+    {
+      "name": "cell_prefix",
+      "spec": "knobs:1",
+      "role": "THE IDEA, ceiling: cells in view and, per view, the best setting of the knob that holds the floor",
+      "ratio_vs_const": {
+        "bonsai_trimmed": 0.5155813666131225
+      },
+      "ratio_vs_uniform": {
+        "bonsai_trimmed": 0.5031221322956124
+      }
+    }
+  ]
+}

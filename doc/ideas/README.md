@@ -4,19 +4,19 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 228 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 232 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
 | Status | Ideas |
 |---|---|
-| PASS | 90 |
+| PASS | 91 |
 | FAIL | 101 |
 | INCOMPLETE | 19 |
-| NOT RUN | 13 |
+| NOT RUN | 16 |
 | NOT IMPLEMENTED | 5 |
 
-**0 of the 210 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 211 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -302,6 +302,10 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 23 | [_splat_frustum_cells_view_stop](../../playground/232_splat_frustum_cells_view_stop/README.md) | Idea 230's exact 3D cell frustum culling and per-view stop level without the cached in-frustum cell mask or mask models. | **PASS** (4/4 units), [graduated](../../winning_ideas/232_splat_frustum_cells_view_stop/GRADUATION.md) | not checked | [folder](../../playground/232_splat_frustum_cells_view_stop/) | [plan](../../.ignore/implementation/plan_232_splat_frustum_cells_view_stop.md) |
 | 23 | [_onion_models_in_frame](../../playground/236_onion_models_in_frame/README.md) | A check of winner 231: its tree models and its small network timed inside the frame, and a written-back cache entry read on a second visit. | **PASS** (4/4 units) | not checked | [folder](../../playground/236_onion_models_in_frame/) | [plan](../../.ignore/implementation/plan_236_onion_models_in_frame.md) |
 | 23 | [_frustum_level_fresh_views](../../playground/237_frustum_level_fresh_views/README.md) | A check of winner 232: its stop level per view judged on 192 fresh centre-looking views per scene against the 30 dB floor. | **PASS** (4/4 units) | not checked | [folder](../../playground/237_frustum_level_fresh_views/) | [plan](../../.ignore/implementation/plan_237_frustum_level_fresh_views.md) |
+| 23 | [_splat_cell_prefix_lod](../../playground/233_splat_cell_prefix_lod/README.md) | A ceiling run, built and cancelled: draw only a share of each spatial cell's splats, most important first, the share chosen per view. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/233_splat_cell_prefix_lod/) | [plan](../../.ignore/implementation/plan_233_235_splat_knobs.md) |
+| 23 | [_splat_tile_region_stop](../../playground/234_splat_tile_region_stop/README.md) | A ceiling run, built and cancelled: a stop level per screen region (16 regions of 8 by 8 tiles) in place of one per view. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/234_splat_tile_region_stop/) | [plan](../../.ignore/implementation/plan_233_235_splat_knobs.md) |
+| 23 | [_splat_tile_cap](../../playground/235_splat_tile_cap/README.md) | A ceiling run, built and cancelled: a cap on each tile's sorted splat list, chosen per screen region. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/235_splat_tile_cap/) | [plan](../../.ignore/implementation/plan_233_235_splat_knobs.md) |
+| 23 | [_splat_view_stop_floor_28](../../playground/238_splat_view_stop_floor_28/README.md) | Winner 232's exact cell frustum culling and stop level per view with the quality floor lowered from 30 dB to 28 dB. | **PASS** (4/4 units) | not checked | [folder](../../playground/238_splat_view_stop_floor_28/) | [plan](../../.ignore/implementation/plan_232_splat_frustum_cells_view_stop.md) |
 
 ## Keeping this current
 

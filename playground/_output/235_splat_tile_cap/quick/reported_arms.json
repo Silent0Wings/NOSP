@@ -1,0 +1,83 @@
+{
+  "gated": "const_best",
+  "ceiling_run": true,
+  "arms": [
+    {
+      "name": "full",
+      "spec": "none",
+      "role": "reference picture (the engine's stop level 0.0001, full sort); time reported",
+      "ratio_vs_const": {
+        "bonsai_trimmed": 1.3364745833268459
+      },
+      "ratio_vs_uniform": {
+        "bonsai_trimmed": 1.358195770122286
+      }
+    },
+    {
+      "name": "const_best",
+      "spec": "const",
+      "role": "winner 232's baseline: the best constant stop level of the scene, no cells",
+      "ratio_vs_const": {
+        "bonsai_trimmed": 1.0
+      },
+      "ratio_vs_uniform": {
+        "bonsai_trimmed": 0.9735196364643814
+      }
+    },
+    {
+      "name": "const_twin",
+      "spec": "const",
+      "role": "control: the best constant again; picture equal, time within 1.5 %",
+      "ratio_vs_const": {
+        "bonsai_trimmed": 0.97494757526913
+      },
+      "ratio_vs_uniform": {
+        "bonsai_trimmed": 0.9990820903100879
+      }
+    },
+    {
+      "name": "frustum_level",
+      "spec": "both",
+      "role": "winner 232's rule with its own policy file: cells in view and a stop level per view",
+      "ratio_vs_const": {
+        "bonsai_trimmed": 1.0197224436223102
+      },
+      "ratio_vs_uniform": {
+        "bonsai_trimmed": 0.9927198226097622
+      }
+    },
+    {
+      "name": "oracle_uniform",
+      "spec": "knobs:0",
+      "role": "ceiling of winner 232's own knob: cells in view and, per view, the loosest uniform stop level that holds the floor",
+      "ratio_vs_const": {
+        "bonsai_trimmed": 1.0272006465445214
+      },
+      "ratio_vs_uniform": {
+        "bonsai_trimmed": 1.0
+      }
+    },
+    {
+      "name": "region_cap",
+      "spec": "knobs:1",
+      "role": "THE IDEA, ceiling: cells in view and, per view, the best setting of the knob that holds the floor",
+      "ratio_vs_const": {
+        "bonsai_trimmed": 0.8702191506406199
+      },
+      "ratio_vs_uniform": {
+        "bonsai_trimmed": 0.847175431175999
+      }
+    },
+    {
+      "name": "region_stop_cap",
+      "spec": "knobs:2",
+      "role": "reported ceiling: a stop level and a cap per region together (ideas 234 and 235 combined)",
+      "ratio_vs_const": {
+        "bonsai_trimmed": 0.8453093620335365
+      },
+      "ratio_vs_uniform": {
+        "bonsai_trimmed": 0.8229252628268267
+      }
+    }
+  ]
+}
