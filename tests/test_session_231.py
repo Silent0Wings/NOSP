@@ -72,3 +72,26 @@ def test_estimate_scales_with_the_scene_and_is_capped() -> None:
     import estimate as E
     big = E._model("231", False, 0, {"splats": 50_000_000, "train": 384, "calib": 48})
     assert next(s["seconds"] for s in big if s["name"] == "policy") == E.X231_POLICY_MAX_S
+
+
+# ---- winner 238 (winner 232's session at a 28 dB floor) ------------------------------------------------------------------
+
+def test_238_is_232_with_its_own_floor_and_folder() -> None:
+    from ideas import x232, x238
+    for name in ("x232.py", "x238.py"):
+        assert (SESSIONS / "ideas" / name).read_bytes() == (SANDBOX / "ideas" / name).read_bytes(), name
+    s232, s238 = x232.settings("232", False, None), x238.settings("238", False, None)
+    assert s232["level_db"] == 30.0 and s238["level_db"] == 28.0
+    assert "238_splat_view_stop_floor_28" in s238["recorded_in"] and "232_splat" in s232["recorded_in"]
+    assert s238["train"] == s232["train"] and s238["calib"] == s232["calib"] and s238["ladder"] == s232["ladder"]
+    assert [s.name for s in x238.stages("238", s238)] == [s.name for s in x232.stages("232", s232)]
+    assert x232.WINNER == "232" and x232.IDEA_232.name.startswith("232_")   # the 232 entry itself is untouched by the copy
+
+
+def test_238_recorded_files_match_their_hashes() -> None:
+    import hashlib
+    root = REPO / "assets" / "splat_winners"
+    lines = [l.split() for l in (root / "files.sha256").read_text(encoding="utf-8").splitlines() if "238/" in l]
+    assert len(lines) == 4
+    for digest, rel in lines:
+        assert hashlib.sha256((root / rel).read_bytes()).hexdigest() == digest, rel

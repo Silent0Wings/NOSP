@@ -94,11 +94,11 @@ x231::OrbitFrame BonsaiOrbit(const double look[3], const double pos[3], const do
 
 int main(int argc, char** argv) {
     const std::string id = argc > 1 ? argv[1] : "232";
-    if (id != "232" && id != "231") {
-        std::fprintf(stderr, "usage: nosp_check_232 232|231\n");
+    if (id != "232" && id != "231" && id != "238") {
+        std::fprintf(stderr, "usage: nosp_check_232 232|231|238\n");
         return 2;
     }
-    const bool is232 = id == "232";
+    const bool is232 = id != "231"; // winner 238 is winner 232's rule with its own recorded files (28 dB floor)
     if (nosp::render::ResolveAssetPath(kScene).empty()) {
         std::printf("%s same answers: SKIPPED, the full bonsai scene is not on disk (%s)\n", id.c_str(), kScene);
         return kSkip;

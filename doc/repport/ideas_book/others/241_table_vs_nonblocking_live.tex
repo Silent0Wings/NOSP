@@ -1,0 +1,60 @@
+\ideaheader{241\string_table\string_vs\string_nonblocking\string_live}{Idea 241: Winner 145's table against live culling that never waits}{\verdictMeasurement}{culling}{measurement}{CPU+GPU}{speed}{Idea 240 with the arm it lacked: winner \idearef{145}'s table against live occlusion culling that never waits for a query. The table is 96 to 97 \% faster, and winner \idearef{145}'s headline stands in substance.}
+
+\subsection*{Mechanism}
+Ideas \idearef{239} and \idearef{240} found winner \idearef{145}'s table slower than baselines that reuse the previous frame's visible set. Those baselines were timed as mask draws that issue no occlusion query.
+
+This idea copies winner \idearef{145}'s tool into its own folder and adds one arm kind. Per frame, the arm reads the previous frame's query results without waiting. It draws the clusters that passed with one multi-draw, and it issues one query per cluster for the next frame. Two arms are timed: live\_nw (one query per group) and live\_nw16 (one query per 16 groups). They run on idea \idearef{240}'s camera paths (108 consecutive frames at 0.5 and 2.0 degrees per frame, on T100k\_1, T250k\_1 and T500k\_1), with the same frames and settings, beside all of idea \idearef{240}'s arms.
+
+Winner \idearef{145}'s tool and folder are not edited. No network runs. This checks the baseline of a winner whose table is a stored answer, not a model inferring on the partition. The owner asked for it.
+
+\subsection*{Visual}
+This tool produces no rendering pictures. The diagram is the picture of the arms, in \Cref{fig:o241-1}.
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.42\linewidth]{doc/repport/diagrams/241_table_vs_nonblocking_live.png}
+\caption{Picture from the repository: idea \idearef{241} (table against live culling that never waits).}\label{fig:o241-1}
+\end{figure}
+
+\subsection*{Test gate}
+A measurement, validity gate only (owner, 2026-12-01: ``Build the arm and run''). It passes when, on every mesh and path, the A/A control is within 0.25 \% of 1 with a half-width of at most 0.5 \%, and the pins and stages hold. The reading rule was fixed before the run: the table against the faster of live\_nw and live\_nw16 on each mesh and path.
+
+\subsection*{Results}
+Full run on 2026-12-01 (Turbo, started at 46 C, 73 minutes): PASS 6 of 6, with A/A between 0.9994 and 1.0011 and a half-width of at most 0.49 \%.
+
+The faster never-waiting arm is live\_nw16 everywhere. The table's frame cost is:
+\begin{itemize}[nosep]
+  \item 4.0 \% and 4.1 \% of it on T100k\_1 (slow and fast path).
+  \item 3.5 \% and 2.9 \% on T250k\_1.
+  \item 3.3 \% and 3.2 \% on T500k\_1.
+\end{itemize}
+So the table is 96 to 97 \% faster, and every 95 \% range is below 0.044. Against live\_nw (one query per group) the table is at 0.5 to 0.7 \%. Never waiting does help the live culler: live\_nw16 costs 40 to 61 \% of the faster waiting culler.
+
+Time by part, in microseconds per frame, on the slow path (T100k\_1, T250k\_1, T500k\_1):
+\begin{itemize}[nosep]
+  \item live\_nw16 GPU: 120, 283 and 573. CPU: 302, 678 and 1399. Queries a frame: 92, 208 and 395.
+  \item Table GPU: 12.0, 23.6 and 46.3. CPU: 0.8, 4.6 and 7.9. Lookup: 0.1.
+  \item Drawing everything: 12.0, 29.1 and 63.1 (T500k\_1 from the fast path).
+\end{itemize}
+Frame cost is the larger of GPU and CPU. Counting the culler's GPU time alone, the table is still at 7 to 10 \% of it, so the reading does not rest on my CPU side.
+
+What the queries buy: live\_nw16 draws 89 to 100 \% of the groups, so it culls little. live\_nw draws 52 to 70 \% but pays 1464 to 6318 queries.
+
+Wrongly hidden groups, reported only, against the waiting culler's visible set: live\_nw 3.4 to 9.0 \% of the visible ones, live\_nw16 0 to 0.09 \%, and the table 0 to 14 \% (see idea \idearef{240}).
+
+Reading: ideas \idearef{239} and \idearef{240} found the table 8 to 83 \% slower than a previous-frame baseline. That baseline issued no query. Once the queries are issued, without waiting, they alone cost 10 to 30 times the table's whole frame. Winner \idearef{145}'s headline stands in substance: against live occlusion-query culling the table is 96 to 97 \% faster, and 98 \% against the waiting form on these frames.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item One laptop GPU. An isolated mesh, with hot caches.
+  \item Hardware occlusion queries only. A depth-pyramid culler is the baseline of winners \idearef{149} and \idearef{160}, not this one.
+  \item The results read by the never-waiting arms were always ready.
+  \item No rendering pictures are produced by this tool.
+  \item Winner \idearef{145}'s record and folder are unchanged.
+\end{itemize}
+
+\subsection*{Cost}
+Full run of 73 minutes, on Turbo, started at 46 C.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 241 entry: abstract, gate note, reading and limits}
+\end{itemize}

@@ -1,0 +1,47 @@
+\ideaheader{239\string_table\string_vs\string_fair\string_live}{Idea 239: Winner 145's table against a fairer live baseline}{\verdictMeasurement}{culling}{measurement}{CPU+GPU}{speed}{A measurement: winner \idearef{145}'s table against a live occlusion baseline that reuses the previous view's query results and one multi-draw, in place of waiting on a query per cluster. The table was 53.2 \%, 13.4 \% and 12.5 \% slower. Settled by idea \idearef{241}.}
+
+\subsection*{Mechanism}
+Winner \idearef{145}'s headline compares its precomputed visibility table with live occlusion culling that waits on an occlusion query per cluster inside the same frame. This idea adds one arm with no tool change: live\_prev. Its row for view $k$ is the visible set that the live culler found for view $k-1$, drawn with one multi-draw.
+
+The arm was timed on T100k\_1, T250k\_1 and T500k\_1, with winner \idearef{145}'s tool, views and timing settings. The wrongly hidden groups of live\_prev are counted and reported. Winner \idearef{145} is not edited. The live arms of winners \idearef{149} and \idearef{160} already cull with the last frame's depth pyramid and one indirect multi-draw, so they are not re-timed (decision 413).
+
+\subsection*{Visual}
+This tool produces no rendering pictures. The diagram is the picture of the arms, in \Cref{fig:o239-1}.
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.42\linewidth]{doc/repport/diagrams/239_table_vs_fair_live.png}
+\caption{Picture from the repository: idea \idearef{239} (table against a fairer live baseline).}\label{fig:o239-1}
+\end{figure}
+
+\subsection*{Test gate}
+A measurement, validity gate only. It passes when, on every mesh, the A/A control is within 0.25 \% of 1 with a half-width of at most 0.5 \%, and the pins and every stage hold (decision 412 a).
+
+\subsection*{Results}
+Full run on 2026-11-30 (Turbo, 24 minutes): PASS 3 of 3, with A/A at 0.9999, 1.0002 and 0.9998. Winner \idearef{145}'s headline is reproduced: the table is at 0.0212, 0.0149 and 0.0135 of the faster live culler (stored worst seed 0.0127, 0.0103 and 0.0097).
+
+Against live\_prev the table is slower. The ratios are 1.5315 (1.5116 to 1.5521), 1.1344 (1.1172 to 1.1520) and 1.1249 (1.0974 to 1.1518). That is 53.2 \%, 13.4 \% and 12.5 \% slower.
+
+Time by part, in microseconds per draw, on T100k\_1, T250k\_1 and T500k\_1:
+\begin{itemize}[nosep]
+  \item live: 3271, 6127 and 11153. live16: 577, 1654 and 3342 (the CPU waits on queries).
+  \item live\_prev: 8.0, 21.7 and 40.2.
+  \item table: 12.2, 24.6 and 45.2.
+  \item Drawing everything: 12.2, 29.1 and 63.6.
+\end{itemize}
+
+\subsection*{Limits and disclaimer}
+These limits favour live\_prev. I state them and do not correct them.
+\begin{itemize}[nosep]
+  \item Its views are 108 scattered held-out views, not consecutive frames of a camera path. So the previous view's set wrongly hides 14.07 \%, 13.83 \% and 13.86 \% of the visible groups, with holes on 107 of 108 views. It draws only 65 \%, 73 \% and 65 \% of the groups.
+  \item It is charged no decision time.
+  \item On T100k\_1 the table at the timed seed draws 100 \% of the groups, the same as drawing everything.
+  \item Reading: the 98 \% headline of winner \idearef{145} comes from the query-waiting baseline. Against a baseline that does not wait, the table is of the same order of cost. A fair verdict needs a camera path with consecutive frames and a hole-free live\_prev.
+  \item Settled by idea \idearef{241} (2026-12-01): with a live arm that issues its queries every frame without waiting, the table is 96 to 97 \% faster. The previous-frame mask baselines here issued no query, which is why they looked faster.
+\end{itemize}
+
+\subsection*{Cost}
+Full run of 24 minutes, on Turbo.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 239 entry: abstract, gate note, decisions 412 and 413}
+\end{itemize}
