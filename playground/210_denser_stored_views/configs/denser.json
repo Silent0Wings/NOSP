@@ -42,7 +42,10 @@
   "warmup": 20,
   "repeats": 50,
   "quick_repeats": 5,
-  "pick_repeats": 30,
+  "pick_repeats": 201,
+  "python_reference_repeats": 5,
+  "lookup_timeout_s": 120,
+  "tool_210": "build-variants/x210/bin/nosp_x210_lookup.exe",
   "forest_predict_repeats": 30,
   "order_seed": 20261210,
   "bootstrap": {"resamples": 2000, "seed": 20261211, "ci_low_pct": 2.5, "ci_high_pct": 97.5},
@@ -57,6 +60,8 @@
     "_comment": "The level-9 store must be 9 degrees or more from every test view (208's leak rule), and it must hold more rows than the level-13 store."
   },
   "pins": {
+    "build-variants/x210/bin/nosp_x210_lookup.exe": "589ec117f604bb493262f6573cb2aed9ffc18695763432035b941c97f0f809d3",
+    "playground/210_denser_stored_views/cpp/lookup_timer.cpp": "294a22bf16168b97b448cc507a7aeb63e3a829fa221f505457593b13de0a3945",
     "build-variants/x80/bin/nosp_x80_timer.exe": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
     "playground/77_root_bvh_timing/scripts/timing_core.py": "be3e85319705e7e979c602addaca219f28d04614c6efeeeb07afccffd9a2b0cf",
     "playground/80_root_bvh_retime/scripts/retime_core.py": "6a8ff7201627cfc21f63270c8bea84fb51c0df8b7e974b50b12b5d5579f1c073",

@@ -3,9 +3,9 @@
  "mismatches": 0,
  "views": 216,
  "repeats": 30,
- "predict_s_median": 0.003519849999999991,
- "pick_ns_per_view": 16295.60185185181,
- "fit_s": 1.2296947,
+ "predict_s_median": 0.0032218999999999998,
+ "pick_ns_per_view": 14916.2037037037,
+ "fit_s": 1.1952859999999998,
  "nodes": 13136,
  "setting": {
   "n_estimators": 64,

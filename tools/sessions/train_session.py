@@ -53,7 +53,7 @@ SHARED = REPO / "playground" / "_shared"
 WINNERS = REPO / "winning_ideas"
 PYRUN = HERE / "pyrun.py"
 SESSIONS = REPO / "sessions"
-IDEAS = ("09", "59", "47", "61", "56", "75", "149", "160", "165", "62", "81", "14", "157", "146", "162", "145", "147", "125", "168", "174", "169", "171", "175", "164", "180", "183", "212", "205", "222", "223", "220", "232", "190", "191", "209", "211", "213")
+IDEAS = ("09", "59", "47", "61", "56", "75", "149", "160", "165", "62", "81", "14", "157", "146", "162", "145", "147", "125", "168", "174", "169", "171", "175", "164", "180", "183", "212", "205", "222", "223", "220", "232", "231", "190", "191", "209", "211", "213")
 
 EXIT_DONE, EXIT_FAILED, EXIT_USAGE, EXIT_CANCELLED = 0, 1, 2, 3
 
@@ -434,6 +434,8 @@ def load_idea_module(idea: str):
         from ideas import x220 as mod
     elif idea == "232":
         from ideas import x232 as mod   # winner 232 on one splat scene (CPU renders by idea 230's tool)
+    elif idea == "231":
+        from ideas import x231 as mod   # winner 231 on one splat scene (its own tool and policy code; network on the GPU)
     else:
         raise ValueError(f"idea {idea!r} is not trainable on one mesh here; choose one of {', '.join(IDEAS)}")
     return mod

@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 208 measured that the stored-view table goes from 6.9 % to 18.4 % better than SAH on the claim mesh when the stored views are denser. Idea 210 re-times that with idea 80's timing tool on the three meshes that are both in winner 81's gate and in idea 208's denser store (high_depth_complexity, curved_torus, suzane_lvl_1), reusing idea 208's stored views and labels with no new collection. Arms: the default SAH tree twice (the A/A control), the plain tree, winner 81's pick, the denser table's pick and the forest's pick. Store size and build cost are reported.
 
-**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
+**Current status:** **INCOMPLETE** (full run 2026-12-01).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `mesh`, minimum 3 unit(s).
 
 Baseline: winner 81's arm: idea 75's kNN with frozen parameters on the level-13 store, the same test views.
 
-Note: Variant gate, faster or equal (decisions 411 i and 412 b): on each of the three meshes the denser-table arm's pooled median time ratio against winner 81's arm and the upper end of its 95 % range at or below 1.015, pick or lookup time counted inside the timed number; the forest arm judged with the same function and reported. BUILT 2026-11-30 by a worker, 26 tests pass, quick run through (INCOMPLETE by design, noisy A/A on a busy machine). NOT RUN IN FULL: the quick run times the table lookups in Python (83 and 284 microseconds per view) while winner 81's record has the native lookup at about 7 microseconds, so a full run as built would charge my slow lookup to the idea. Held until the lookup is timed in native code.
+Note: Variant gate, faster or equal (decisions 411 i and 412 b): on each of the three meshes the denser-table arm's pooled median time ratio against winner 81's arm and the upper end of its 95 % range at or below 1.015, pick or lookup time counted inside the timed number; the forest arm judged with the same function and reported. MEASURED 2026-12-01 (decision 416), NO VERDICT: three full runs of 2 minutes each (Turbo, 44 to 46 C), every one INCOMPLETE on the noise control (A/A half-width 0.52 % or ratio 0.3 to 0.7 % from 1 on one or two meshes; other sessions were active on the machine). The readings agree across the runs. Run 1, lookup as a first-cut scan in native code (3.5 to 5.0 microseconds for winner 81's table, 9.9 to 10.9 for the denser one): the denser table 4.1 %, 1.7 %, 2.1 % slower than winner 81 (high_depth_complexity, curved_torus, suzane_lvl_1). Implementation check, then runs 2 and 3 with a faster scan and the same picks (1.3 to 2.0 and 3.5 to 4.6 microseconds): 1.3 %, 0.7 %, 0.5 to 0.9 % slower, upper ends 1.016, 1.009 to 1.015, 1.019. Time by part per view of 4096 rays (run 2): traversal 150.2, 253.1, 241.8 microseconds on winner 81's trees and 0.2 to 0.5 % less on the denser table's trees; the lookup adds 2.1 to 2.6 microseconds more than winner 81's, which is larger than the traversal it saves. The Python lookup of idea 76 (76 to 83 and 266 to 283 microseconds) is reported only. The forest arm reads 5.5 to 8.9 % slower with its predict timed in scikit-learn (14.8 to 18.0 microseconds a view, not native code: reported only, not a verdict on the forest). Store: 3384 rows against 2664, 27 % more bytes. Reading: denser stored views do not make winner 81 faster at 4096 rays a view; idea 208's counted gain does not show in traversal time. A valid run needs a quiet machine. No rendering pictures are produced by this tool.
 
 - **Folder:** [`playground/210_denser_stored_views/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -81,7 +81,7 @@ Pins, build, inputs, pick_time, forest_time, time, score, summary. Timed stages:
 | pins | sha256 of the tool, the timing and header code of ideas 77 and 80, idea 208's flow, code and state, and the 21 stored files read | 60 s | 120 s |
 | build | idea 80's tool `--self-check`; meshes checked by sha256 | 60 s | 120 s |
 | inputs | idea 208's stored views and picks (length and rejected planes), saved per mesh | 60 s | 120 s |
-| pick_time | recomputes the two kNN picks (must equal the stored picks), then times the lookups (30 repeats) | 240 s | 480 s |
+| pick_time | recomputes the two kNN picks with idea 76's function and with the native lookup tool (both must equal the stored picks), then takes the lookup time from the native tool (`cpp/lookup_timer.cpp`, one view per call, CPU, one thread, 201 repeats, median); the Python function's time is kept for reference only | 240 s | 480 s |
 | forest_time | tabular environment: refits idea 208's stored forest setting and seed, checks the picks equal the stored ones, times predict on the CPU (30 repeats) | 180 s | 360 s |
 | time | idea 80's tool, six arms per view, 50 rounds, rotated order, one thread | 300 s | 600 s |
 | score | per arm totals, pooled ratios, direction bootstrap, A/A check, store figures | 60 s | 120 s |

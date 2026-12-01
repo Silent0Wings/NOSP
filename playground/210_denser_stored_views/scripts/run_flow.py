@@ -42,6 +42,7 @@ for _p in (SHARED, SCRIPTS, TIMING_77, RETIME_80):
 
 import flow_common as fc  # noqa: E402
 import arm_core as A  # noqa: E402  (this idea)
+import native_lookup as NL  # noqa: E402  (this idea: the table lookup in native code)
 import timing_core as T  # noqa: E402  (idea 77, read only: arms file, timing reader, A/A rule)
 import retime_core as R  # noqa: E402  (idea 80, read only: header rule, A/A ratio rule)
 from gate_spec import Criterion, GateSpec  # noqa: E402
@@ -50,6 +51,7 @@ from pipeline import Context, Incomplete, Params, Pipeline, Stage  # noqa: E402
 CFG: Dict[str, Any] = json.loads((IDEA / "configs" / "denser.json").read_text(encoding="utf-8"))
 GATE_MESHES: Tuple[str, ...] = tuple(CFG["gate_meshes"])
 TOOL = REPO / CFG["tool_80"]
+LOOKUP_TOOL = REPO / CFG["tool_210"]
 STORED = REPO / CFG["stored_208_dir"]
 STATE208 = STORED / "state.json"
 TABULAR = REPO / CFG["tabular_python"]
@@ -187,6 +189,8 @@ def body_pins() -> Dict[str, Any]:
 def body_build() -> Dict[str, Any]:
     if not TOOL.is_file():
         raise Incomplete(f"{_repo_rel(TOOL)} is missing; build idea 80's tool first (cpp\\build_tool.bat)")
+    if not LOOKUP_TOOL.is_file():
+        raise Incomplete(f"{_repo_rel(LOOKUP_TOOL)} is missing; build it with this idea's cpp\\build_tool.bat")
     for mesh in mesh_list():
         mesh_args(mesh)
     fc.run([TOOL, "--self-check", "--bucket", BUCKET, "--bins", BINS], log=STATE["dir"] / "self_check.log")
@@ -232,27 +236,45 @@ def body_pick_time() -> Dict[str, Any]:
         refit = small[mesh]["levels"][DENSE]["refit"]
         S_base = F.level_sets(asm, None)
         S_dense = F.level_sets(asm, float(DENSE))
-        calls = {
-            "w81": lambda: KNN.fit_predict(view, S_base["train"], fresh, asm["priced"],
-                                           frozen["k"], frozen["beta"], frozen["lam"]),
-            "dense": lambda: KNN.fit_predict(view, S_dense["fit_all"], fresh, asm["priced"],
-                                             refit["k"], refit["beta"], refit["lam"]),
+        args = {
+            "w81": (S_base["train"], frozen["k"], frozen["beta"], frozen["lam"]),
+            "dense": (S_dense["fit_all"], refit["k"], refit["beta"], refit["lam"]),
         }
         stored = load_stored(mesh)["picks"]
-        equal = {arm: bool(np.array_equal(np.asarray(fn(), np.int64), stored[arm])) for arm, fn in calls.items()}
-        if not all(equal.values()):
-            raise fc.StepFailed(f"{mesh}: recomputed picks differ from idea 208's stored picks: {equal}")
+        folder = STATE["dir"] / mesh
+        folder.mkdir(parents=True, exist_ok=True)
         ns: Dict[str, float] = {}
-        for arm, fn in calls.items():
+        python_ns: Dict[str, float] = {}
+        equal: Dict[str, bool] = {}
+        prepare_s: Dict[str, float] = {}
+        table_bytes: Dict[str, int] = {}
+        for arm, (rows, k, beta, lam) in args.items():
+            # Idea 76's own function first: the stored picks must be reproduced, and its time is kept for reference.
+            py = np.asarray(KNN.fit_predict(view, rows, fresh, asm["priced"], k, beta, lam), np.int64)
             seconds = []
-            for _ in range(int(CFG["pick_repeats"])):
+            for _ in range(int(CFG["python_reference_repeats"])):
                 t0 = time.perf_counter()
-                fn()
+                KNN.fit_predict(view, rows, fresh, asm["priced"], k, beta, lam)
                 seconds.append(time.perf_counter() - t0)
-            ns[arm] = 1.0e9 * float(np.median(seconds)) / VIEWS
-        out[mesh] = {"pick_ns": ns, "equal_to_stored": equal,
+            python_ns[arm] = 1.0e9 * float(np.median(seconds)) / VIEWS
+            # The same lookup in native code, one view at a time: the table is prepared once (the store's build cost).
+            t0 = time.perf_counter()
+            arrays = NL.table_arrays(view, rows, fresh, asm["priced"], k, beta, lam)
+            table = folder / f"table_{arm}.bin"
+            table_bytes[arm] = NL.write_table(table, arrays, int(CFG["pick_repeats"]))
+            prepare_s[arm] = time.perf_counter() - t0
+            res = NL.run_tool(LOOKUP_TOOL, table, folder / f"lookup_{arm}.txt", float(CFG["lookup_timeout_s"]))
+            native = np.asarray(res["picks"], np.int64)
+            equal[arm] = bool(np.array_equal(py, stored[arm]) and np.array_equal(native, stored[arm]))
+            if not equal[arm]:
+                raise fc.StepFailed(f"{mesh} {arm}: picks differ from idea 208's stored picks (idea 76's function "
+                                    f"{int(np.sum(py != stored[arm]))} views, native lookup {int(np.sum(native != stored[arm]))} views)")
+            ns[arm] = float(res["median_ns_per_view"])
+        out[mesh] = {"pick_ns": ns, "python_reference_ns": python_ns, "equal_to_stored": equal,
+                     "prepare_s": prepare_s, "table_bytes": table_bytes,
+                     "where": "CPU, one thread, native code, one view per call",
                      "store_rows": {"w81": int(len(S_base["train"])), "dense": int(len(S_dense["fit_all"]))}}
-        print(f"  {mesh}: lookup ns per view {ns}", flush=True)
+        print(f"  {mesh}: native lookup ns per view {ns}; idea 76's Python function {python_ns}", flush=True)
     return {"pick": out}
 
 

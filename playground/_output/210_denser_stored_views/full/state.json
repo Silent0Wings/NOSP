@@ -1,0 +1,287 @@
+{
+  "fingerprint": "eeb845737f6d22cd",
+  "config_fingerprint": "372c9c3207e1c0fc",
+  "stages": {
+    "pins": {
+      "outputs": {
+        "pins": {
+          "pins": 31,
+          "tabular_python": "tools/tabular/.venv/Scripts/python.exe",
+          "dir": "01_pins",
+          "seconds": 0.01
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "48d763c04fbe335a79bc71c9c71fda11c5fe4969effe54e336527041755ccd5d",
+      "resume_sha256": "f077d789fcc6e5de3ff8c66c483bae6ec1f4605b96d9831a74ac7df2bd0eaa29",
+      "resume_ignored": {},
+      "finished_utc": "2026-12-01T10:24:40+00:00",
+      "binaries": []
+    },
+    "build": {
+      "outputs": {
+        "build": {
+          "tool": "build-variants/x80/bin/nosp_x80_timer.exe",
+          "dir": "02_build",
+          "seconds": 0.05
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "48d763c04fbe335a79bc71c9c71fda11c5fe4969effe54e336527041755ccd5d",
+      "resume_sha256": "f077d789fcc6e5de3ff8c66c483bae6ec1f4605b96d9831a74ac7df2bd0eaa29",
+      "resume_ignored": {},
+      "finished_utc": "2026-12-01T10:24:40+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x80/bin/nosp_x80_timer.exe",
+          "sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+          "stage": "build"
+        }
+      ]
+    },
+    "inputs": {
+      "outputs": {
+        "inputs": {
+          "meshes": {
+            "high_depth_complexity": {
+              "dir": "03_inputs/high_depth_complexity",
+              "rejected": {
+                "w81": 0,
+                "dense": 0,
+                "forest": 0
+              }
+            },
+            "curved_torus": {
+              "dir": "03_inputs/curved_torus",
+              "rejected": {
+                "w81": 103,
+                "dense": 123,
+                "forest": 0
+              }
+            },
+            "suzane_lvl_1": {
+              "dir": "03_inputs/suzane_lvl_1",
+              "rejected": {
+                "w81": 36,
+                "dense": 47,
+                "forest": 0
+              }
+            }
+          },
+          "dir": "03_inputs",
+          "seconds": 0.01
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "48d763c04fbe335a79bc71c9c71fda11c5fe4969effe54e336527041755ccd5d",
+      "resume_sha256": "f077d789fcc6e5de3ff8c66c483bae6ec1f4605b96d9831a74ac7df2bd0eaa29",
+      "resume_ignored": {},
+      "finished_utc": "2026-12-01T10:24:40+00:00",
+      "binaries": []
+    },
+    "pick_time": {
+      "outputs": {
+        "pick_time": {
+          "pick": {
+            "high_depth_complexity": {
+              "pick_ns": {
+                "w81": 1349.537,
+                "dense": 3453.241
+              },
+              "python_reference_ns": {
+                "w81": 82161.11111111089,
+                "dense": 273850.92592592584
+              },
+              "equal_to_stored": {
+                "w81": true,
+                "dense": true
+              },
+              "prepare_s": {
+                "w81": 0.0027601999999999904,
+                "dense": 0.006423099999999904
+              },
+              "table_bytes": {
+                "w81": 1744336,
+                "dense": 4805056
+              },
+              "where": "CPU, one thread, native code, one view per call",
+              "store_rows": {
+                "w81": 1224,
+                "dense": 3384
+              }
+            },
+            "curved_torus": {
+              "pick_ns": {
+                "w81": 1592.593,
+                "dense": 3469.444
+              },
+              "python_reference_ns": {
+                "w81": 75648.61111111149,
+                "dense": 282529.16666666657
+              },
+              "equal_to_stored": {
+                "w81": true,
+                "dense": true
+              },
+              "prepare_s": {
+                "w81": 0.0028591000000000033,
+                "dense": 0.011353100000000005
+              },
+              "table_bytes": {
+                "w81": 1744336,
+                "dense": 4805056
+              },
+              "where": "CPU, one thread, native code, one view per call",
+              "store_rows": {
+                "w81": 1224,
+                "dense": 3384
+              }
+            },
+            "suzane_lvl_1": {
+              "pick_ns": {
+                "w81": 2042.13,
+                "dense": 4615.741
+              },
+              "python_reference_ns": {
+                "w81": 76713.42592592607,
+                "dense": 266405.09259259247
+              },
+              "equal_to_stored": {
+                "w81": true,
+                "dense": true
+              },
+              "prepare_s": {
+                "w81": 0.002513099999999824,
+                "dense": 0.009071800000000074
+              },
+              "table_bytes": {
+                "w81": 1744336,
+                "dense": 4805056
+              },
+              "where": "CPU, one thread, native code, one view per call",
+              "store_rows": {
+                "w81": 1224,
+                "dense": 3384
+              }
+            }
+          },
+          "dir": "04_pick_time",
+          "seconds": 2.36
+        }
+      },
+      "seconds": 2.4,
+      "metrics": {},
+      "code_sha256": "48d763c04fbe335a79bc71c9c71fda11c5fe4969effe54e336527041755ccd5d",
+      "resume_sha256": "f077d789fcc6e5de3ff8c66c483bae6ec1f4605b96d9831a74ac7df2bd0eaa29",
+      "resume_ignored": {},
+      "finished_utc": "2026-12-01T10:24:42+00:00",
+      "binaries": []
+    },
+    "forest_time": {
+      "outputs": {
+        "forest_time": {
+          "forest": {
+            "high_depth_complexity": {
+              "pick_ns_per_view": 14831.712962962974,
+              "same_picks": true,
+              "mismatches": 0,
+              "fit_s": 1.1951483,
+              "nodes": 13136,
+              "setting": {
+                "n_estimators": 64,
+                "max_depth": 8,
+                "min_samples_leaf": 2,
+                "max_features": null
+              },
+              "dir": "05_forest_time/high_depth_complexity"
+            },
+            "curved_torus": {
+              "pick_ns_per_view": 16481.01851851777,
+              "same_picks": true,
+              "mismatches": 0,
+              "fit_s": 0.9329956999999999,
+              "nodes": 16004,
+              "setting": {
+                "n_estimators": 64,
+                "max_depth": 8,
+                "min_samples_leaf": 4,
+                "max_features": "sqrt"
+              },
+              "dir": "05_forest_time/curved_torus"
+            },
+            "suzane_lvl_1": {
+              "pick_ns_per_view": 17963.42592592617,
+              "same_picks": true,
+              "mismatches": 0,
+              "fit_s": 1.5934927,
+              "nodes": 20658,
+              "setting": {
+                "n_estimators": 64,
+                "max_depth": 8,
+                "min_samples_leaf": 4,
+                "max_features": null
+              },
+              "dir": "05_forest_time/suzane_lvl_1"
+            }
+          },
+          "dir": "05_forest_time",
+          "seconds": 5.19
+        }
+      },
+      "seconds": 5.2,
+      "metrics": {},
+      "code_sha256": "48d763c04fbe335a79bc71c9c71fda11c5fe4969effe54e336527041755ccd5d",
+      "resume_sha256": "f077d789fcc6e5de3ff8c66c483bae6ec1f4605b96d9831a74ac7df2bd0eaa29",
+      "resume_ignored": {},
+      "finished_utc": "2026-12-01T10:24:47+00:00",
+      "binaries": []
+    },
+    "time": {
+      "outputs": {
+        "time": {
+          "measured": {
+            "high_depth_complexity": {
+              "dir": "06_time/high_depth_complexity",
+              "timing": "06_time/high_depth_complexity/timing.csv",
+              "seconds": 24.8,
+              "repeats": 50,
+              "views": 216
+            },
+            "curved_torus": {
+              "dir": "06_time/curved_torus",
+              "timing": "06_time/curved_torus/timing.csv",
+              "seconds": 38.2,
+              "repeats": 50,
+              "views": 216
+            },
+            "suzane_lvl_1": {
+              "dir": "06_time/suzane_lvl_1",
+              "timing": "06_time/suzane_lvl_1/timing.csv",
+              "seconds": 41.7,
+              "repeats": 50,
+              "views": 216
+            }
+          },
+          "dir": "06_time",
+          "seconds": 104.79
+        }
+      },
+      "seconds": 104.8,
+      "metrics": {},
+      "code_sha256": "48d763c04fbe335a79bc71c9c71fda11c5fe4969effe54e336527041755ccd5d",
+      "resume_sha256": "f077d789fcc6e5de3ff8c66c483bae6ec1f4605b96d9831a74ac7df2bd0eaa29",
+      "resume_ignored": {},
+      "finished_utc": "2026-12-01T10:29:07+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x80/bin/nosp_x80_timer.exe",
+          "sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+          "stage": "time"
+        }
+      ]
+    }
+  }
+}

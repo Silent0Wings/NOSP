@@ -1,11 +1,11 @@
 {
-  "fingerprint": "1568deaae6f7e95d",
-  "config_fingerprint": "328521a51d1c9161",
+  "fingerprint": "b7c9d6b0bf930a09",
+  "config_fingerprint": "a9290fcf13295154",
   "stages": {
     "pins": {
       "outputs": {
         "pins": {
-          "pins": 29,
+          "pins": 31,
           "tabular_python": "tools/tabular/.venv/Scripts/python.exe",
           "dir": "01_pins",
           "seconds": 0.01
@@ -13,10 +13,10 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "b537402569ad534732ee4f1d46e858c1f969eac8bca909270c82f44473ed8495",
-      "resume_sha256": "e343d261adb232895ed10c4cac9589d5c25dc63e73edee4a9b123dcab58aba88",
+      "code_sha256": "48d763c04fbe335a79bc71c9c71fda11c5fe4969effe54e336527041755ccd5d",
+      "resume_sha256": "f077d789fcc6e5de3ff8c66c483bae6ec1f4605b96d9831a74ac7df2bd0eaa29",
       "resume_ignored": {},
-      "finished_utc": "2026-12-01T01:43:55+00:00",
+      "finished_utc": "2026-12-01T10:24:05+00:00",
       "binaries": []
     },
     "build": {
@@ -29,10 +29,10 @@
       },
       "seconds": 0.1,
       "metrics": {},
-      "code_sha256": "b537402569ad534732ee4f1d46e858c1f969eac8bca909270c82f44473ed8495",
-      "resume_sha256": "e343d261adb232895ed10c4cac9589d5c25dc63e73edee4a9b123dcab58aba88",
+      "code_sha256": "48d763c04fbe335a79bc71c9c71fda11c5fe4969effe54e336527041755ccd5d",
+      "resume_sha256": "f077d789fcc6e5de3ff8c66c483bae6ec1f4605b96d9831a74ac7df2bd0eaa29",
       "resume_ignored": {},
-      "finished_utc": "2026-12-01T01:43:55+00:00",
+      "finished_utc": "2026-12-01T10:24:05+00:00",
       "binaries": [
         {
           "path": "build-variants/x80/bin/nosp_x80_timer.exe",
@@ -60,10 +60,10 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "b537402569ad534732ee4f1d46e858c1f969eac8bca909270c82f44473ed8495",
-      "resume_sha256": "e343d261adb232895ed10c4cac9589d5c25dc63e73edee4a9b123dcab58aba88",
+      "code_sha256": "48d763c04fbe335a79bc71c9c71fda11c5fe4969effe54e336527041755ccd5d",
+      "resume_sha256": "f077d789fcc6e5de3ff8c66c483bae6ec1f4605b96d9831a74ac7df2bd0eaa29",
       "resume_ignored": {},
-      "finished_utc": "2026-12-01T01:43:55+00:00",
+      "finished_utc": "2026-12-01T10:24:05+00:00",
       "binaries": []
     },
     "pick_time": {
@@ -72,13 +72,26 @@
           "pick": {
             "high_depth_complexity": {
               "pick_ns": {
-                "w81": 82918.28703703712,
-                "dense": 283921.52777777804
+                "w81": 1360.648,
+                "dense": 3570.833
+              },
+              "python_reference_ns": {
+                "w81": 82799.07407407422,
+                "dense": 272905.5555555555
               },
               "equal_to_stored": {
                 "w81": true,
                 "dense": true
               },
+              "prepare_s": {
+                "w81": 0.0026496000000000297,
+                "dense": 0.0067261999999999045
+              },
+              "table_bytes": {
+                "w81": 1744336,
+                "dense": 4805056
+              },
+              "where": "CPU, one thread, native code, one view per call",
               "store_rows": {
                 "w81": 1224,
                 "dense": 3384
@@ -86,15 +99,15 @@
             }
           },
           "dir": "04_pick_time",
-          "seconds": 2.57
+          "seconds": 0.82
         }
       },
-      "seconds": 2.6,
+      "seconds": 0.8,
       "metrics": {},
-      "code_sha256": "b537402569ad534732ee4f1d46e858c1f969eac8bca909270c82f44473ed8495",
-      "resume_sha256": "e343d261adb232895ed10c4cac9589d5c25dc63e73edee4a9b123dcab58aba88",
+      "code_sha256": "48d763c04fbe335a79bc71c9c71fda11c5fe4969effe54e336527041755ccd5d",
+      "resume_sha256": "f077d789fcc6e5de3ff8c66c483bae6ec1f4605b96d9831a74ac7df2bd0eaa29",
       "resume_ignored": {},
-      "finished_utc": "2026-12-01T01:43:58+00:00",
+      "finished_utc": "2026-12-01T10:24:06+00:00",
       "binaries": []
     },
     "forest_time": {
@@ -102,10 +115,10 @@
         "forest_time": {
           "forest": {
             "high_depth_complexity": {
-              "pick_ns_per_view": 16295.60185185181,
+              "pick_ns_per_view": 14916.2037037037,
               "same_picks": true,
               "mismatches": 0,
-              "fit_s": 1.2296947,
+              "fit_s": 1.1952859999999998,
               "nodes": 13136,
               "setting": {
                 "n_estimators": 64,
@@ -117,15 +130,15 @@
             }
           },
           "dir": "05_forest_time",
-          "seconds": 1.72
+          "seconds": 1.68
         }
       },
       "seconds": 1.7,
       "metrics": {},
-      "code_sha256": "b537402569ad534732ee4f1d46e858c1f969eac8bca909270c82f44473ed8495",
-      "resume_sha256": "e343d261adb232895ed10c4cac9589d5c25dc63e73edee4a9b123dcab58aba88",
+      "code_sha256": "48d763c04fbe335a79bc71c9c71fda11c5fe4969effe54e336527041755ccd5d",
+      "resume_sha256": "f077d789fcc6e5de3ff8c66c483bae6ec1f4605b96d9831a74ac7df2bd0eaa29",
       "resume_ignored": {},
-      "finished_utc": "2026-12-01T01:44:00+00:00",
+      "finished_utc": "2026-12-01T10:24:08+00:00",
       "binaries": []
     },
     "time": {
@@ -135,21 +148,21 @@
             "high_depth_complexity": {
               "dir": "06_time/high_depth_complexity",
               "timing": "06_time/high_depth_complexity/timing.csv",
-              "seconds": 9.3,
+              "seconds": 9.0,
               "repeats": 5,
               "views": 216
             }
           },
           "dir": "06_time",
-          "seconds": 9.34
+          "seconds": 9.0
         }
       },
-      "seconds": 9.3,
+      "seconds": 9.0,
       "metrics": {},
-      "code_sha256": "b537402569ad534732ee4f1d46e858c1f969eac8bca909270c82f44473ed8495",
-      "resume_sha256": "e343d261adb232895ed10c4cac9589d5c25dc63e73edee4a9b123dcab58aba88",
+      "code_sha256": "48d763c04fbe335a79bc71c9c71fda11c5fe4969effe54e336527041755ccd5d",
+      "resume_sha256": "f077d789fcc6e5de3ff8c66c483bae6ec1f4605b96d9831a74ac7df2bd0eaa29",
       "resume_ignored": {},
-      "finished_utc": "2026-12-01T01:44:09+00:00",
+      "finished_utc": "2026-12-01T10:24:17+00:00",
       "binaries": [
         {
           "path": "build-variants/x80/bin/nosp_x80_timer.exe",

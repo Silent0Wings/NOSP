@@ -16,7 +16,7 @@
               "vcruntime140.dll", "vcruntime140_1.dll", "concrt140.dll"],
     "into": ["build/bin", "build-variants/x75/bin", "build-variants/x79/bin", "build-variants/x80/bin", "build-variants/x100/bin",
              "build-variants/x109/bin", "build-variants/x146/bin", "build-variants/x149/bin", "build-variants/x162/bin",
-             "build-variants/x169/bin", "build-variants/x179/bin", "build-variants/x184/bin", "build-variants/x230/bin"]
+             "build-variants/x169/bin", "build-variants/x179/bin", "build-variants/x184/bin", "build-variants/x230/bin", "build-variants/x231/bin"]
   },
   "groups": {
     "app": [
@@ -47,7 +47,8 @@
       "build-variants/x169/bin/*.*",
       "build-variants/x179/bin/*.*",
       "build-variants/x184/bin/*.*",
-      "build-variants/x230/bin/*.*"
+      "build-variants/x230/bin/*.*",
+      "build-variants/x231/bin/*.*"
     ],
     "python_scripts": [
       "tools/sessions_sandbox/**/*.py",

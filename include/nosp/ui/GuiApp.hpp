@@ -129,7 +129,8 @@ struct InteractiveState {
     int meshSel = -1;
     std::string meshPath;       ///< the chosen mesh, absolute
     std::string meshLabel;
-    std::size_t meshTriangles = 0;
+    std::size_t meshTriangles = 0; ///< triangles of the mesh; for a splat scene file, its splat count
+    bool meshIsSplat = false;      ///< the chosen file is a splat scene (.ksplat): only the splat winners take it
     std::string meshError;
     int ideaSel = -1;
     std::vector<SessionRow> sessions;
