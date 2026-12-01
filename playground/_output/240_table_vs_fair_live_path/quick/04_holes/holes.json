@@ -1,0 +1,25 @@
+{
+ "T100k_1": {
+  "slow": {
+   "mean_visible_per_frame": 953.4166666666666,
+   "live_prev": {
+    "mean_per_frame": 71.75,
+    "max_per_frame": 104,
+    "share_of_visible": 0.07525565947032602,
+    "frames_with_holes": 11
+   },
+   "live_prev2": {
+    "mean_per_frame": 45.166666666666664,
+    "max_per_frame": 75,
+    "share_of_visible": 0.04737348133904379,
+    "frames_with_holes": 11
+   },
+   "table": {
+    "mean_per_frame": 0.0,
+    "max_per_frame": 0,
+    "share_of_visible": 0.0,
+    "frames_with_holes": 0
+   }
+  }
+ }
+}

@@ -4,19 +4,19 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 234 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 235 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
 | Status | Ideas |
 |---|---|
-| PASS | 92 |
+| PASS | 93 |
 | FAIL | 101 |
 | INCOMPLETE | 19 |
 | NOT RUN | 17 |
 | NOT IMPLEMENTED | 5 |
 
-**0 of the 212 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 213 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -308,6 +308,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 23 | [_splat_tile_cap](../../playground/235_splat_tile_cap/README.md) | A ceiling run, built and cancelled: a cap on each tile's sorted splat list, chosen per screen region. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/235_splat_tile_cap/) | [plan](../../.ignore/implementation/plan_233_235_splat_knobs.md) |
 | 23 | [_splat_view_stop_floor_28](../../playground/238_splat_view_stop_floor_28/README.md) | Winner 232's exact cell frustum culling and stop level per view with the quality floor lowered from 30 dB to 28 dB. | **PASS** (4/4 units), [graduated](../../winning_ideas/238_splat_view_stop_floor_28/GRADUATION.md) | not checked | [folder](../../playground/238_splat_view_stop_floor_28/) | [plan](../../.ignore/implementation/plan_232_splat_frustum_cells_view_stop.md) |
 | 23 | [_table_vs_fair_live](../../playground/239_table_vs_fair_live/README.md) | A measurement: winner 145's table against a live occlusion baseline that reuses the previous view's query results and one multi-draw, in place of waiting on a query per cluster. | **PASS** (3/3 units) | not checked | [folder](../../playground/239_table_vs_fair_live/) | [plan](../../.ignore/implementation/plan_239_table_vs_fair_live.md) |
+| 24 | [_table_vs_fair_live_path](../../playground/240_table_vs_fair_live_path/README.md) | Idea 239 on camera paths: winner 145's table against live baselines that reuse the last one or two frames' query results, on consecutive frames at 0.5 and 2 degrees per frame. | **PASS** (6/6 units) | not checked | [folder](../../playground/240_table_vs_fair_live_path/) | [plan](../../.ignore/implementation/plan_240_table_vs_fair_live_path.md) |
 
 ## Keeping this current
 

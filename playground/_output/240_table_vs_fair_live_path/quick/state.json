@@ -1,0 +1,380 @@
+{
+  "fingerprint": "ef7786c85c400744",
+  "config_fingerprint": "17d0d97b49869823",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": {
+          "T100k_1": {
+            "rig_centre": [
+              1.04999995,
+              0.5,
+              0.490914166
+            ],
+            "distance": 15.1737785,
+            "distances": [
+              7.58688927,
+              15.1737785,
+              30.3475571
+            ],
+            "fovy": 45.0,
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T100k_1.obj"
+            ],
+            "cap_rows": [
+              924,
+              925,
+              926,
+              927,
+              928,
+              929,
+              930,
+              931,
+              932,
+              933,
+              934,
+              935
+            ],
+            "cap_all": 108,
+            "lookup_ns": 42.96900000000001,
+            "paths": {
+              "slow": {
+                "poses": "01_source/T100k_1/slow/poses.csv",
+                "view_rows": "01_source/T100k_1/slow/view_rows.txt",
+                "frames": 12,
+                "step_deg": 0.5,
+                "arc_deg": 5.5,
+                "distance": 15.1737785,
+                "direction": [
+                  [
+                    -0.4101087336812083,
+                    0.8202080621253527,
+                    -0.39883525594281305
+                  ],
+                  [
+                    -0.41633650248669185,
+                    0.8200188075157211,
+                    -0.3927251863805575
+                  ],
+                  [
+                    -0.4225325656555987,
+                    0.8197671052990652,
+                    -0.3865852092748616
+                  ],
+                  [
+                    -0.4286964513337295,
+                    0.8194529746434833,
+                    -0.380415792208754
+                  ],
+                  [
+                    -0.43482769011732547,
+                    0.8190764394712412,
+                    -0.3742174050072301
+                  ],
+                  [
+                    -0.4409258150888152,
+                    0.8186375284569499,
+                    -0.36799051970147323
+                  ],
+                  [
+                    -0.44699036185237206,
+                    0.8181362750253827,
+                    -0.3617356104929078
+                  ],
+                  [
+                    -0.45302086856928037,
+                    0.8175727173489287,
+                    -0.35545315371708713
+                  ],
+                  [
+                    -0.4590168759931056,
+                    0.8169468983446874,
+                    -0.349143627807418
+                  ],
+                  [
+                    -0.4649779275046678,
+                    0.8162588656711984,
+                    -0.3428075132587268
+                  ],
+                  [
+                    -0.4709035691468153,
+                    0.815508671724814,
+                    -0.3364452925906678
+                  ],
+                  [
+                    -0.476793349658995,
+                    0.8146963736357075,
+                    -0.330057450310977
+                  ]
+                ],
+                "shell_id": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ],
+                "fill_from_training": 12,
+                "fill_nearest": 0
+              }
+            },
+            "stored_145_worst_seed": 0.012702231650738721
+          }
+        },
+        "order": [
+          "T100k_1"
+        ],
+        "recorded": {
+          "T100k_3": {
+            "dir": "05_costs/T100k_3",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T100k_3_7130aabc_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 11.7,
+            "category": "T100k"
+          },
+          "T100k_1": {
+            "dir": "05_costs/T100k_1",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T100k_1_c16e05c9_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 11.5,
+            "category": "T100k"
+          },
+          "T100k_2": {
+            "dir": "05_costs/T100k_2",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T100k_2_6a0afc01_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 11.5,
+            "category": "T100k"
+          },
+          "T250k_3": {
+            "dir": "05_costs/T250k_3",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T250k_3_9b7b4d16_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 12.8,
+            "category": "T250k"
+          },
+          "T250k_2": {
+            "dir": "05_costs/T250k_2",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T250k_2_c2650b17_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 15.4,
+            "category": "T250k"
+          },
+          "T250k_1": {
+            "dir": "05_costs/T250k_1",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T250k_1_c43d3e30_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 15.7,
+            "category": "T250k"
+          },
+          "T500k_3": {
+            "dir": "05_costs/T500k_3",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T500k_3_7e615a26_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 17.1,
+            "category": "T500k"
+          },
+          "T500k_1": {
+            "dir": "05_costs/T500k_1",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T500k_1_9d90a520_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 18.3,
+            "category": "T500k"
+          },
+          "T500k_2": {
+            "dir": "05_costs/T500k_2",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T500k_2_bd11e5eb_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 21.0,
+            "category": "T500k"
+          }
+        },
+        "plane": {
+          "u": [
+            -0.4101087336812083,
+            0.8202080621253527,
+            -0.39883525594281305
+          ],
+          "v": [
+            -0.7154482429575918,
+            -0.0181084005116789,
+            0.6984310255707454
+          ]
+        },
+        "power_plan": "Power Scheme GUID: 6fecc5ae-f350-48a5-b669-b472cb895ccf  (Turbo)"
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "52763b360cb796740844e3e50aaf82f120684947d011e8c88fbd47769dda7c2f",
+      "resume_sha256": "554325290a5ebf9601fc4abccb009b8136c0d6b597baf210e05ebfb0c2b4418a",
+      "resume_ignored": {},
+      "finished_utc": "2026-12-01T02:45:23+00:00",
+      "binaries": []
+    },
+    "prepass": {
+      "outputs": {
+        "prepass": {
+          "T100k_1": {
+            "slow": {
+              "visible": "02_prepass/T100k_1/slow/pre_visible_live.bin",
+              "groups": 1464
+            }
+          }
+        }
+      },
+      "seconds": 3.0,
+      "metrics": {},
+      "code_sha256": "52763b360cb796740844e3e50aaf82f120684947d011e8c88fbd47769dda7c2f",
+      "resume_sha256": "554325290a5ebf9601fc4abccb009b8136c0d6b597baf210e05ebfb0c2b4418a",
+      "resume_ignored": {},
+      "finished_utc": "2026-12-01T02:45:26+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x145/bin/nosp_x145_table_vs_live.exe",
+          "sha256": "528975ab13c93148fa888f76a0dfffec797a55e4b1153f358a531121c591b7e9",
+          "stage": "prepass"
+        }
+      ]
+    },
+    "masks": {
+      "outputs": {
+        "masks": {
+          "T100k_1": {
+            "slow": {
+              "groups": 1464,
+              "frames": 12,
+              "visible": "03_masks/T100k_1/slow/visible.bin",
+              "visible_share": 0.6512408925318761,
+              "visible_empty_frames": 0,
+              "table": "03_masks/T100k_1/slow/table.bin",
+              "table_share": 1.0,
+              "table_empty_frames": 0,
+              "live_prev": "03_masks/T100k_1/slow/live_prev.bin",
+              "live_prev_share": 0.6501593806921676,
+              "live_prev_empty_frames": 0,
+              "live_prev2": "03_masks/T100k_1/slow/live_prev2.bin",
+              "live_prev2_share": 0.69507058287796,
+              "live_prev2_empty_frames": 0
+            }
+          }
+        },
+        "validation": {
+          "T100k_1": {
+            "direction_deviation": null,
+            "shells_equal": null,
+            "held_out_views": 12,
+            "bits_equal_share_vs_145_table": 1.0,
+            "views_equal_share_vs_145_table": 1.0
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "52763b360cb796740844e3e50aaf82f120684947d011e8c88fbd47769dda7c2f",
+      "resume_sha256": "554325290a5ebf9601fc4abccb009b8136c0d6b597baf210e05ebfb0c2b4418a",
+      "resume_ignored": {},
+      "finished_utc": "2026-12-01T02:45:26+00:00",
+      "binaries": []
+    },
+    "holes": {
+      "outputs": {
+        "holes": {
+          "T100k_1": {
+            "slow": {
+              "mean_visible_per_frame": 953.4166666666666,
+              "live_prev": {
+                "mean_per_frame": 71.75,
+                "max_per_frame": 104,
+                "share_of_visible": 0.07525565947032602,
+                "frames_with_holes": 11
+              },
+              "live_prev2": {
+                "mean_per_frame": 45.166666666666664,
+                "max_per_frame": 75,
+                "share_of_visible": 0.04737348133904379,
+                "frames_with_holes": 11
+              },
+              "table": {
+                "mean_per_frame": 0.0,
+                "max_per_frame": 0,
+                "share_of_visible": 0.0,
+                "frames_with_holes": 0
+              }
+            }
+          }
+        },
+        "holes_file": "04_holes/holes.json"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "52763b360cb796740844e3e50aaf82f120684947d011e8c88fbd47769dda7c2f",
+      "resume_sha256": "554325290a5ebf9601fc4abccb009b8136c0d6b597baf210e05ebfb0c2b4418a",
+      "resume_ignored": {},
+      "finished_utc": "2026-12-01T02:45:26+00:00",
+      "binaries": []
+    },
+    "timing": {
+      "outputs": {
+        "timed": {
+          "T100k_1": {
+            "slow": {
+              "dir": "05_timing/T100k_1/slow",
+              "draw": "05_timing/T100k_1/slow/run_draw.csv",
+              "header": {
+                "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+                "vendor": "NVIDIA Corporation",
+                "discrete_requested": "1",
+                "discrete_exports_compiled": "1",
+                "power_start": "1",
+                "power_end": "1",
+                "allow_battery": "0",
+                "order_seed": "20261450",
+                "adjacent_same_mesh": "0",
+                "warmup": "5",
+                "repeats": "3",
+                "draws": "512",
+                "live_draws": "16",
+                "width": "1024",
+                "height": "1024",
+                "fovy": "45",
+                "triangles": "92507",
+                "groups": "1464",
+                "arms": "5",
+                "views": "12",
+                "seconds": "7.704",
+                "bytes_full": "1669428",
+                "peak_bytes_full": "1669428",
+                "bytes_full_b": "1669428",
+                "peak_bytes_full_b": "1669428",
+                "bytes_live": "2020788",
+                "peak_bytes_live": "2020788",
+                "bytes_live16": "1691508",
+                "peak_bytes_live16": "1691508",
+                "bytes_live_prev": "1681140",
+                "peak_bytes_live_prev": "1681140",
+                "bytes_live_prev2": "1681140",
+                "peak_bytes_live_prev2": "1681140",
+                "bytes_table": "1681140",
+                "peak_bytes_table": "1681140",
+                "skipped_rows": ""
+              },
+              "skipped": []
+            }
+          }
+        }
+      },
+      "seconds": 10.4,
+      "metrics": {},
+      "code_sha256": "52763b360cb796740844e3e50aaf82f120684947d011e8c88fbd47769dda7c2f",
+      "resume_sha256": "554325290a5ebf9601fc4abccb009b8136c0d6b597baf210e05ebfb0c2b4418a",
+      "resume_ignored": {},
+      "finished_utc": "2026-12-01T02:45:36+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x145/bin/nosp_x145_table_vs_live.exe",
+          "sha256": "528975ab13c93148fa888f76a0dfffec797a55e4b1153f358a531121c591b7e9",
+          "stage": "timing"
+        }
+      ]
+    }
+  }
+}

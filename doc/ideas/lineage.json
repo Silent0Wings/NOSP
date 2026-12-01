@@ -8,10 +8,10 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 234,
+  "ideas": 235,
   "roots": 51,
-  "variant_edges": 219,
-  "builds_on_edges": 154
+  "variant_edges": 221,
+  "builds_on_edges": 155
  },
  "roots": [
   "01_axis_split_model1",
@@ -3228,7 +3228,8 @@
     "159_part_lod_table",
     "168_scene_stored_tables",
     "174_scene_table_gpu_bins_pass",
-    "239_table_vs_fair_live"
+    "239_table_vs_fair_live",
+    "240_table_vs_fair_live_path"
    ]
   },
   {
@@ -5328,6 +5329,31 @@
     "idea-239-table-vs-fair-live",
     "fair-retime-145-live"
    ],
+   "children": [
+    "240_table_vs_fair_live_path"
+   ]
+  },
+  {
+   "id": "240_table_vs_fair_live_path",
+   "number": 240,
+   "family": "culling",
+   "summary": "Idea 239 on camera paths: winner 145's table against live baselines that reuse the last one or two frames' query results, on consecutive frames at 0.5 and 2 degrees per frame. Idea 239 found winner 145's table slower than a live baseline that does not wait on queries, but on scattered views.",
+   "parent": "239_table_vs_fair_live",
+   "parent_source": "one_line",
+   "parents": [
+    "239_table_vs_fair_live",
+    "145_table_vs_live_occlusion"
+   ],
+   "builds_on": [
+    "132_bucket_answer_table"
+   ],
+   "status": "PASS",
+   "plans": [
+    "plan_240_table_vs_fair_live_path.md"
+   ],
+   "backlog": [
+    "idea-240-table-vs-fair-live-path"
+   ],
    "children": []
   }
  ],
@@ -7195,6 +7221,21 @@
   {
    "from": "160_gpu_visibility_onion_cache",
    "to": "239_table_vs_fair_live",
+   "kind": "builds_on"
+  },
+  {
+   "from": "239_table_vs_fair_live",
+   "to": "240_table_vs_fair_live_path",
+   "kind": "variant"
+  },
+  {
+   "from": "145_table_vs_live_occlusion",
+   "to": "240_table_vs_fair_live_path",
+   "kind": "variant"
+  },
+  {
+   "from": "132_bucket_answer_table",
+   "to": "240_table_vs_fair_live_path",
    "kind": "builds_on"
   }
  ],
