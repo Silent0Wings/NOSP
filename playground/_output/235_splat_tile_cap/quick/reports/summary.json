@@ -1,0 +1,269 @@
+{
+  "validity": {
+    "pins of the tool, the scene files and winner 232's files equal their pins": true,
+    "every quality row ok, every view and arm rendered": true,
+    "replay of const_best and frustum_level equals winner 232's rows": true,
+    "const_twin: picture equal and time within 1.5 % of const_best": false,
+    "every view of every knobs arm at 30 dB or more": true,
+    "Turbo before and after each timed stage": true
+  },
+  "broken": [
+    "const_twin: picture equal and time within 1.5 % of const_best"
+  ],
+  "gate_rows": [
+    {
+      "unit": "bonsai_trimmed",
+      "valid": 0.0
+    }
+  ],
+  "scenes": [
+    {
+      "scene": "bonsai_trimmed",
+      "arms": {
+        "full": {
+          "ratio_vs_const": 1.3364745833268459,
+          "ci_lo_vs_const": 1.122689116446088,
+          "ci_hi_vs_const": 1.3951395732036462,
+          "ratio_vs_parent": 1.2815252631132303,
+          "ci_lo_vs_parent": 1.222288473934358,
+          "ci_hi_vs_parent": 1.3681561898821804,
+          "ratio_vs_uniform": 1.358195770122286,
+          "ci_lo_vs_uniform": 0.8817319220946805,
+          "ci_hi_vs_uniform": 1.3739869452840934,
+          "views": 6,
+          "at_level": 6,
+          "worst_db": 200.0,
+          "median_db": 200.0,
+          "ms_per_frame": 144.97106666666664,
+          "part_ns": {
+            "decide_ns": 933.3333333333334,
+            "frustum_ns": 4204266.666666667,
+            "emit_ns": 12257333.333333334,
+            "sort_ns": 5321200.0,
+            "blend_ns": 123187333.33333333
+          },
+          "tile_keys": 352519.0,
+          "splats_walked": 175745.0
+        },
+        "const_best": {
+          "ratio_vs_const": 1.0,
+          "ci_lo_vs_const": 1.0,
+          "ci_hi_vs_const": 1.0,
+          "ratio_vs_parent": 0.9806590080019705,
+          "ci_lo_vs_parent": 0.9588848745055577,
+          "ci_hi_vs_parent": 1.0887149933398794,
+          "ratio_vs_uniform": 0.9735196364643814,
+          "ci_lo_vs_uniform": 0.7853749619358865,
+          "ci_hi_vs_uniform": 1.0280681446734805,
+          "views": 6,
+          "at_level": 6,
+          "worst_db": 31.6715434,
+          "median_db": 36.896087699999995,
+          "ms_per_frame": 113.3952,
+          "part_ns": {
+            "decide_ns": 1166.6666666666667,
+            "frustum_ns": 4535733.333333333,
+            "emit_ns": 12577533.333333334,
+            "sort_ns": 5699800.0,
+            "blend_ns": 90580966.66666667
+          },
+          "tile_keys": 352519.0,
+          "splats_walked": 175745.0
+        },
+        "const_twin": {
+          "ratio_vs_const": 0.97494757526913,
+          "ci_lo_vs_const": 0.9207876516164042,
+          "ci_hi_vs_const": 1.026257769117574,
+          "ratio_vs_parent": 1.0024753219969968,
+          "ci_lo_vs_parent": 0.9348624833614375,
+          "ci_hi_vs_parent": 1.0064089258171554,
+          "ratio_vs_uniform": 0.9990820903100879,
+          "ci_lo_vs_uniform": 0.7231635668392679,
+          "ci_hi_vs_uniform": 1.002312544860843,
+          "views": 6,
+          "at_level": 6,
+          "worst_db": 31.6715434,
+          "median_db": 36.896087699999995,
+          "ms_per_frame": 110.08736666666667,
+          "part_ns": {
+            "decide_ns": 1833.3333333333333,
+            "frustum_ns": 4210800.0,
+            "emit_ns": 12501200.0,
+            "sort_ns": 5254366.666666667,
+            "blend_ns": 88119166.66666667
+          },
+          "tile_keys": 352519.0,
+          "splats_walked": 175745.0
+        },
+        "frustum_level": {
+          "ratio_vs_const": 1.0197224436223102,
+          "ci_lo_vs_const": 0.9185140336244234,
+          "ci_hi_vs_const": 1.0428780624114475,
+          "ratio_vs_parent": 1.0,
+          "ci_lo_vs_parent": 1.0,
+          "ci_hi_vs_parent": 1.0,
+          "ratio_vs_uniform": 0.9927198226097622,
+          "ci_lo_vs_uniform": 0.7213779241953592,
+          "ci_hi_vs_uniform": 1.0721497147440109,
+          "views": 6,
+          "at_level": 6,
+          "worst_db": 34.3715368,
+          "median_db": 39.57858765,
+          "ms_per_frame": 112.545,
+          "part_ns": {
+            "decide_ns": 8766.666666666666,
+            "frustum_ns": 3703866.6666666665,
+            "emit_ns": 12639300.0,
+            "sort_ns": 5406933.333333333,
+            "blend_ns": 90786133.33333333
+          },
+          "tile_keys": 352519.0,
+          "splats_walked": 175745.0
+        },
+        "oracle_uniform": {
+          "ratio_vs_const": 1.0272006465445214,
+          "ci_lo_vs_const": 0.9726981671216016,
+          "ci_hi_vs_const": 1.2732771586390785,
+          "ratio_vs_parent": 1.0073335670593329,
+          "ci_lo_vs_parent": 0.932705559912183,
+          "ci_hi_vs_parent": 1.386235933287565,
+          "ratio_vs_uniform": 1.0,
+          "ci_lo_vs_uniform": 1.0,
+          "ci_hi_vs_uniform": 1.0,
+          "views": 6,
+          "at_level": 6,
+          "worst_db": 31.6715434,
+          "median_db": 36.896087699999995,
+          "ms_per_frame": 124.05753333333332,
+          "part_ns": {
+            "decide_ns": 5333.333333333333,
+            "frustum_ns": 4066366.6666666665,
+            "emit_ns": 13057700.0,
+            "sort_ns": 5916133.333333333,
+            "blend_ns": 101012000.0
+          },
+          "tile_keys": 352519.0,
+          "splats_walked": 175745.0
+        },
+        "region_cap": {
+          "ratio_vs_const": 0.8702191506406199,
+          "ci_lo_vs_const": 0.597366957756764,
+          "ci_hi_vs_const": 0.9937319770781622,
+          "ratio_vs_parent": 0.8533882490115476,
+          "ci_lo_vs_parent": 0.6503623634356193,
+          "ci_hi_vs_parent": 0.9528745621327533,
+          "ratio_vs_uniform": 0.847175431175999,
+          "ci_lo_vs_uniform": 0.4691570517099748,
+          "ci_hi_vs_uniform": 1.0216241899774559,
+          "views": 6,
+          "at_level": 6,
+          "worst_db": 30.0534416,
+          "median_db": 30.205726849999998,
+          "ms_per_frame": 92.84213333333332,
+          "part_ns": {
+            "decide_ns": 4800.0,
+            "frustum_ns": 3675200.0,
+            "emit_ns": 12495200.0,
+            "sort_ns": 5390866.666666667,
+            "blend_ns": 71276066.66666667
+          },
+          "tile_keys": 352519.0,
+          "splats_walked": 175745.0
+        },
+        "region_stop_cap": {
+          "ratio_vs_const": 0.8453093620335365,
+          "ci_lo_vs_const": 0.7127553737777733,
+          "ci_hi_vs_const": 0.9842623375325017,
+          "ratio_vs_parent": 0.8289602404265863,
+          "ci_lo_vs_parent": 0.7759874620154318,
+          "ci_hi_vs_parent": 0.9437942680053998,
+          "ratio_vs_uniform": 0.8229252628268267,
+          "ci_lo_vs_uniform": 0.5597802245503173,
+          "ci_hi_vs_uniform": 1.011888755219022,
+          "views": 6,
+          "at_level": 6,
+          "worst_db": 30.0514277,
+          "median_db": 30.0666811,
+          "ms_per_frame": 96.23003333333332,
+          "part_ns": {
+            "decide_ns": 5200.0,
+            "frustum_ns": 4057933.3333333335,
+            "emit_ns": 13840766.666666666,
+            "sort_ns": 6664466.666666667,
+            "blend_ns": 71661666.66666667
+          },
+          "tile_keys": 352519.0,
+          "splats_walked": 175745.0
+        }
+      },
+      "const_level": 0.2,
+      "const_rung": 7,
+      "valid": false,
+      "twin_ratio": 0.97494757526913,
+      "quality": {
+        "render_problems": [],
+        "replay_equal": true,
+        "twin_differs": [],
+        "under": {
+          "oracle_uniform": [],
+          "region_cap": [],
+          "region_stop_cap": []
+        }
+      },
+      "replay_problems": [],
+      "review_sheet": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\235_splat_tile_cap\\quick\\10_quality_bonsai\\review_bonsai_trimmed.png",
+      "screenshots": [
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\235_splat_tile_cap\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_region_cap_worst_view9002_full_arm_difference.png",
+        "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\235_splat_tile_cap\\quick\\10_quality_bonsai\\bonsai_trimmed\\screenshots\\bonsai_trimmed_region_cap_median_view11000_full_arm_difference.png"
+      ],
+      "predicted_iter_ratio_timed": 0.8073151559952151,
+      "measured_blend_ratio_timed": 0.8038370951049812,
+      "predicted_iter_ratio_judged": 0.7264567165535936,
+      "unfit_views": 0,
+      "worst_region_db": 25.717084061748054,
+      "median_worst_region_db": 27.475866845415368,
+      "settings": {
+        "uniform_rungs": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6
+        ],
+        "region_caps": [
+          6,
+          0,
+          6,
+          7,
+          2,
+          0,
+          3
+        ],
+        "rungs": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          4
+        ],
+        "views_with_a_cap": 6
+      },
+      "weights": {},
+      "headroom_ratio": 0.847175431175999,
+      "has_headroom": true,
+      "timing_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\235_splat_tile_cap\\quick\\14_time_bonsai\\timing_bonsai_trimmed.csv",
+      "quality_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\235_splat_tile_cap\\quick\\10_quality_bonsai\\bonsai_trimmed\\quality.csv"
+    }
+  ],
+  "headroom_scenes": [
+    "bonsai_trimmed"
+  ],
+  "has_headroom": false,
+  "verdict": "FAIL"
+}

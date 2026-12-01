@@ -265,8 +265,12 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [230_splat_cells_view_stop](#230_splat_cells_view_stop): Idea 220's splat opacity stop extended with 4096 3D cells and a per-view zone cache plus tree models for cell mask and stop level.
 - [231_splat_single_onion_cache](#231_splat_single_onion_cache): Idea 230's cell mask and per-view stop level placed behind one multi-dimensional onion cache with no exact cell frustum test.
 - [232_splat_frustum_cells_view_stop](#232_splat_frustum_cells_view_stop): Idea 230's exact 3D cell frustum culling and per-view stop level without the cached in-frustum cell mask or mask models.
+- [233_splat_cell_prefix_lod](#233_splat_cell_prefix_lod): A ceiling run, built and cancelled: draw only a share of each spatial cell's splats, most important first, the share chosen per view.
+- [234_splat_tile_region_stop](#234_splat_tile_region_stop): A ceiling run, built and cancelled: a stop level per screen region (16 regions of 8 by 8 tiles) in place of one per view.
+- [235_splat_tile_cap](#235_splat_tile_cap): A ceiling run, built and cancelled: a cap on each tile's sorted splat list, chosen per screen region.
 - [236_onion_models_in_frame](#236_onion_models_in_frame): A check of winner 231: its tree models and its small network timed inside the frame, and a written-back cache entry read on a second visit.
 - [237_frustum_level_fresh_views](#237_frustum_level_fresh_views): A check of winner 232: its stop level per view judged on 192 fresh centre-looking views per scene against the 30 dB floor.
+- [238_splat_view_stop_floor_28](#238_splat_view_stop_floor_28): Winner 232's exact cell frustum culling and stop level per view with the quality floor lowered from 30 dB to 28 dB.
 
 ## Ideas
 
@@ -12495,6 +12499,125 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\232_splat_frustum_c
 
 **Outputs:** `playground\_output\232_splat_frustum_cells_view_stop\quick\` (smoke run) and `playground\_output\232_splat_frustum_cells_view_stop\full\` (the verdict); numbered stage folders: `01_source`, `02_views`, `03_?`, `04_?`, `05_?`, `06_?`, `07_summary`; each mode also has `verdict.json` and `state.json`
 
+## 233_splat_cell_prefix_lod
+
+**A ceiling run, built and cancelled: draw only a share of each spatial cell's splats, most important first, the share chosen per view.**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\233_splat_cell_prefix_lod\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-30T21:37:00+00:00
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem this idea's own C++ tool (builds into build-variants, not into build\bin)
+playground\233_splat_cell_prefix_lod\cpp\build_tool.bat
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\233_splat_cell_prefix_lod\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\233_splat_cell_prefix_lod\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\233_splat_cell_prefix_lod\run_all.bat
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\233_splat_cell_prefix_lod -q
+```
+
+**Stages:** not recorded (no Pipeline(...) call in run_flow.py).
+
+**Inputs:**
+- configs: `playground\233_splat_cell_prefix_lod\configs\knobs.json`
+- other ideas named in its code (may be a comment): `219_constant_splat_cutoff_real_scenes`, `220_opacity_stop_real_scenes`, `232_splat_frustum_cells_view_stop`
+
+**Outputs:** `playground\_output\233_splat_cell_prefix_lod\quick\` (smoke run) and `playground\_output\233_splat_cell_prefix_lod\full\` (the verdict)
+
+## 234_splat_tile_region_stop
+
+**A ceiling run, built and cancelled: a stop level per screen region (16 regions of 8 by 8 tiles) in place of one per view.**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\234_splat_tile_region_stop\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-30T21:34:02+00:00
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\234_splat_tile_region_stop\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\234_splat_tile_region_stop\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\234_splat_tile_region_stop\run_all.bat
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\234_splat_tile_region_stop -q
+```
+
+**Stages:** not recorded (no Pipeline(...) call in run_flow.py).
+
+**Inputs:**
+- configs: `playground\234_splat_tile_region_stop\configs\knobs.json`
+- other ideas named in its code (may be a comment): `232_splat_frustum_cells_view_stop`, `233_splat_cell_prefix_lod`
+
+**Outputs:** `playground\_output\234_splat_tile_region_stop\quick\` (smoke run) and `playground\_output\234_splat_tile_region_stop\full\` (the verdict)
+
+## 235_splat_tile_cap
+
+**A ceiling run, built and cancelled: a cap on each tile's sorted splat list, chosen per screen region.**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\235_splat_tile_cap\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-30T21:36:00+00:00
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\235_splat_tile_cap\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\235_splat_tile_cap\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\235_splat_tile_cap\run_all.bat
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\235_splat_tile_cap -q
+```
+
+**Stages:** not recorded (no Pipeline(...) call in run_flow.py).
+
+**Inputs:**
+- configs: `playground\235_splat_tile_cap\configs\knobs.json`
+- other ideas named in its code (may be a comment): `232_splat_frustum_cells_view_stop`, `233_splat_cell_prefix_lod`
+
+**Outputs:** `playground\_output\235_splat_tile_cap\quick\` (smoke run) and `playground\_output\235_splat_tile_cap\full\` (the verdict)
+
 ## 236_onion_models_in_frame
 
 **A check of winner 231: its tree models and its small network timed inside the frame, and a written-back cache entry read on a second visit.**
@@ -12593,3 +12716,54 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\237_frustum_level_f
 - other ideas named in its code (may be a comment): `219_constant_splat_cutoff_real_scenes`, `220_opacity_stop_real_scenes`, `230_splat_cells_view_stop`, `231_splat_single_onion_cache`, `232_splat_frustum_cells_view_stop`
 
 **Outputs:** `playground\_output\237_frustum_level_fresh_views\quick\` (smoke run) and `playground\_output\237_frustum_level_fresh_views\full\` (the verdict); numbered stage folders: `01_source`, `02_views`, `03_?`, `04_summary`; each mode also has `verdict.json` and `state.json`
+
+## 238_splat_view_stop_floor_28
+
+**Winner 232's exact cell frustum culling and stop level per view with the quality floor lowered from 30 dB to 28 dB.**
+
+- **Verdict:** PASS (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\238_splat_view_stop_floor_28\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-30T21:21:53+00:00
+- **Last full run:** PASS (exit 0), finished 2026-12-01T00:55:57+00:00
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\238_splat_view_stop_floor_28\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\238_splat_view_stop_floor_28\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\238_splat_view_stop_floor_28\run_all.bat
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\238_splat_view_stop_floor_28\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\238_splat_view_stop_floor_28 -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [_stage]: tool, parent scripts and scene files pinned, decode hashes equal, header checks, arm list, tabular versions, power plan recorded
+2. `views` [_stage]: per scene: decode; judged view lists, then calib, then train, clear of reference lists and of each other by 2 degrees; contact sheet
+3. `? (name not resolved)`: stages built in a loop: see the flow
+4. `? (name not resolved)`: stages built in a loop: see the flow
+5. `? (name not resolved)`: stages built in a loop: see the flow
+6. `? (name not resolved)`: stages built in a loop: see the flow
+7. `summary` [_stage]: deciding numbers, validity lines, judged verdicts, time by part, memory, reported_arms.json; the GateSpec decision
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
+
+**Inputs:**
+- configs: `playground\238_splat_view_stop_floor_28\configs\frustum_view_stop.json`
+- other ideas named in its code (may be a comment): `219_constant_splat_cutoff_real_scenes`, `220_opacity_stop_real_scenes`, `230_splat_cells_view_stop`, `232_splat_frustum_cells_view_stop`
+
+**Outputs:** `playground\_output\238_splat_view_stop_floor_28\quick\` (smoke run) and `playground\_output\238_splat_view_stop_floor_28\full\` (the verdict); numbered stage folders: `01_source`, `02_views`, `03_?`, `04_?`, `05_?`, `06_?`, `07_summary`; each mode also has `verdict.json` and `state.json`

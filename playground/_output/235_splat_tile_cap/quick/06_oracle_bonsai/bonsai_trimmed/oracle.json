@@ -1,0 +1,210 @@
+{
+ "scene": "bonsai_trimmed",
+ "knob": "region_cap",
+ "budget_se": 194.35744683431147,
+ "weights": {},
+ "ladder": [
+  0.029999999329447746,
+  0.03999999910593033,
+  0.05000000074505806,
+  0.06499999761581421,
+  0.07999999821186066,
+  0.10000000149011612,
+  0.15000000596046448,
+  0.20000000298023224
+ ],
+ "cap_ladder": [
+  0.25,
+  0.3499999940395355,
+  0.5,
+  0.6499999761581421,
+  0.800000011920929,
+  0.8999999761581421,
+  1.0
+ ],
+ "prefix_ladder": [
+  1.0
+ ],
+ "views": [
+  {
+   "view_id": 9000,
+   "uniform_rung": 7,
+   "uniform_cost": 45336848.0,
+   "fits": true,
+   "full_cost": 48072606.0,
+   "rung": 3,
+   "caps": [
+    4,
+    2,
+    6,
+    6
+   ],
+   "cost": 42328563.0,
+   "joint_rungs": [
+    5,
+    7,
+    7,
+    7
+   ],
+   "joint_caps": [
+    4,
+    3,
+    6,
+    6
+   ],
+   "joint_cost": 42344864.0,
+   "predicted_db": 30.1387124212375,
+   "worst_region_db": 26.345948121034077
+  },
+  {
+   "view_id": 9001,
+   "uniform_rung": 7,
+   "uniform_cost": 34677538.0,
+   "fits": true,
+   "full_cost": 37297077.0,
+   "rung": 7,
+   "caps": [
+    3,
+    3,
+    2,
+    3
+   ],
+   "cost": 27995702.0,
+   "joint_rungs": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "joint_caps": [
+    3,
+    3,
+    2,
+    3
+   ],
+   "joint_cost": 27995702.0,
+   "predicted_db": 30.3050035630997,
+   "worst_region_db": 29.2184940604951
+  },
+  {
+   "view_id": 9002,
+   "uniform_rung": 7,
+   "uniform_cost": 38696343.0,
+   "fits": true,
+   "full_cost": 40661693.0,
+   "rung": 7,
+   "caps": [
+    2,
+    2,
+    3,
+    0
+   ],
+   "cost": 24034957.0,
+   "joint_rungs": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "joint_caps": [
+    2,
+    2,
+    3,
+    0
+   ],
+   "joint_cost": 24034957.0,
+   "predicted_db": 30.05344155130732,
+   "worst_region_db": 27.135147566145235
+  },
+  {
+   "view_id": 11000,
+   "uniform_rung": 7,
+   "uniform_cost": 32119888.0,
+   "fits": true,
+   "full_cost": 35626460.0,
+   "rung": 7,
+   "caps": [
+    2,
+    4,
+    0,
+    3
+   ],
+   "cost": 25165689.0,
+   "joint_rungs": [
+    5,
+    6,
+    7,
+    7
+   ],
+   "joint_caps": [
+    2,
+    3,
+    1,
+    3
+   ],
+   "joint_cost": 24875521.0,
+   "predicted_db": 30.226215253256793,
+   "worst_region_db": 28.49349247805054
+  },
+  {
+   "view_id": 11001,
+   "uniform_rung": 7,
+   "uniform_cost": 36637942.0,
+   "fits": true,
+   "full_cost": 38894275.0,
+   "rung": 7,
+   "caps": [
+    0,
+    2,
+    0,
+    3
+   ],
+   "cost": 24526208.0,
+   "joint_rungs": [
+    0,
+    7,
+    7,
+    7
+   ],
+   "joint_caps": [
+    0,
+    2,
+    0,
+    3
+   ],
+   "joint_cost": 24526208.0,
+   "predicted_db": 30.249356320850893,
+   "worst_region_db": 27.8165861246855
+  },
+  {
+   "view_id": 11002,
+   "uniform_rung": 7,
+   "uniform_cost": 42876952.0,
+   "fits": true,
+   "full_cost": 44559458.0,
+   "rung": 5,
+   "caps": [
+    0,
+    3,
+    0,
+    6
+   ],
+   "cost": 27899513.0,
+   "joint_rungs": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "joint_caps": [
+    0,
+    3,
+    0,
+    6
+   ],
+   "joint_cost": 27745941.0,
+   "predicted_db": 30.185238358455685,
+   "worst_region_db": 25.717084061748054
+  }
+ ]
+}

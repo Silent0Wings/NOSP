@@ -1,0 +1,229 @@
+{
+  "idea": "235_splat_tile_cap",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "Idea 235 gate (decision 407, my reading of decision 405, fixed before any full run). A ceiling run: speed is reported only, and no arm passes or fails a speed criterion. PASS when, on all four real scenes, the validity lines hold: the pins hold, the replay of const_best and frustum_level equals winner 232's rows, const_twin's picture is equal and its time within 1.5 % of const_best, and every judged view of every knobs arm is at 30 dB or more against the full sort. Stated beside it before the run: the knob has headroom when arm region_cap is more than 1.5 % faster than arm oracle_uniform (median per-view ratio at or below 0.985) on at least 3 of the 4 scenes. Every setting comes from a truth pass on the view itself, so the result is a ceiling and is never graduated. Holes (wrongly hidden parts) are reported only, never a criterion.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "ratio_region_cap_vs_oracle_uniform_bonsai_trimmed": 0.847175431175999
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "quick run: wiring only; nothing is judged (one scene, few views). Report: C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\235_splat_tile_cap\\quick\\reports\\summary.md",
+  "finished_utc": "2026-11-30T21:36:00+00:00",
+  "provenance": {
+    "flow_sha256": "3d0507c2f5426618e083e919a77efa1afd44d7217d3681b68402abc81192ed7a",
+    "shared_sha256": "2bc8179a20c47f33f25702f998e8dc4f8cf5f4ae0524bb1f72e83f5bcece7543",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "9b56db20cfed7191df9389e0d31eda4b8b629816ef37052fb2ccd8976bd2d467",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "84bf2d4403f63bd88350362047e2c7421a7440e9",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x233/bin/nosp_x233_splat_knobs.exe",
+        "sha256": "0873f6d136cfca596fc8005cf74f1f2f46069a99452492bea7b9a72dc4424468",
+        "stage": "truth_bonsai"
+      },
+      {
+        "path": "build-variants/x233/bin/nosp_x233_splat_knobs.exe",
+        "sha256": "0873f6d136cfca596fc8005cf74f1f2f46069a99452492bea7b9a72dc4424468",
+        "stage": "quality_bonsai"
+      },
+      {
+        "path": "build-variants/x233/bin/nosp_x233_splat_knobs.exe",
+        "sha256": "0873f6d136cfca596fc8005cf74f1f2f46069a99452492bea7b9a72dc4424468",
+        "stage": "time_bonsai"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "baf37b08caedc19b003ae53227ed90302b35be2a80d42cad6fe51f57aceafecd",
+        "resume_sha256": "3035dab630a131daa678215f80180f94885fe958e425772eed5e4bb9f1d40193",
+        "finished_utc": "2026-11-30T21:35:36+00:00"
+      },
+      {
+        "name": "truth_bonsai",
+        "status": "ran",
+        "code_sha256": "baf37b08caedc19b003ae53227ed90302b35be2a80d42cad6fe51f57aceafecd",
+        "resume_sha256": "3035dab630a131daa678215f80180f94885fe958e425772eed5e4bb9f1d40193",
+        "finished_utc": "2026-11-30T21:35:39+00:00"
+      },
+      {
+        "name": "truth_truck",
+        "status": "ran",
+        "code_sha256": "baf37b08caedc19b003ae53227ed90302b35be2a80d42cad6fe51f57aceafecd",
+        "resume_sha256": "3035dab630a131daa678215f80180f94885fe958e425772eed5e4bb9f1d40193",
+        "finished_utc": "2026-11-30T21:35:39+00:00"
+      },
+      {
+        "name": "truth_garden",
+        "status": "ran",
+        "code_sha256": "baf37b08caedc19b003ae53227ed90302b35be2a80d42cad6fe51f57aceafecd",
+        "resume_sha256": "3035dab630a131daa678215f80180f94885fe958e425772eed5e4bb9f1d40193",
+        "finished_utc": "2026-11-30T21:35:39+00:00"
+      },
+      {
+        "name": "truth_stump",
+        "status": "ran",
+        "code_sha256": "baf37b08caedc19b003ae53227ed90302b35be2a80d42cad6fe51f57aceafecd",
+        "resume_sha256": "3035dab630a131daa678215f80180f94885fe958e425772eed5e4bb9f1d40193",
+        "finished_utc": "2026-11-30T21:35:39+00:00"
+      },
+      {
+        "name": "oracle_bonsai",
+        "status": "ran",
+        "code_sha256": "baf37b08caedc19b003ae53227ed90302b35be2a80d42cad6fe51f57aceafecd",
+        "resume_sha256": "3035dab630a131daa678215f80180f94885fe958e425772eed5e4bb9f1d40193",
+        "finished_utc": "2026-11-30T21:35:39+00:00"
+      },
+      {
+        "name": "oracle_truck",
+        "status": "ran",
+        "code_sha256": "baf37b08caedc19b003ae53227ed90302b35be2a80d42cad6fe51f57aceafecd",
+        "resume_sha256": "3035dab630a131daa678215f80180f94885fe958e425772eed5e4bb9f1d40193",
+        "finished_utc": "2026-11-30T21:35:39+00:00"
+      },
+      {
+        "name": "oracle_garden",
+        "status": "ran",
+        "code_sha256": "baf37b08caedc19b003ae53227ed90302b35be2a80d42cad6fe51f57aceafecd",
+        "resume_sha256": "3035dab630a131daa678215f80180f94885fe958e425772eed5e4bb9f1d40193",
+        "finished_utc": "2026-11-30T21:35:39+00:00"
+      },
+      {
+        "name": "oracle_stump",
+        "status": "ran",
+        "code_sha256": "baf37b08caedc19b003ae53227ed90302b35be2a80d42cad6fe51f57aceafecd",
+        "resume_sha256": "3035dab630a131daa678215f80180f94885fe958e425772eed5e4bb9f1d40193",
+        "finished_utc": "2026-11-30T21:35:39+00:00"
+      },
+      {
+        "name": "quality_bonsai",
+        "status": "ran",
+        "code_sha256": "baf37b08caedc19b003ae53227ed90302b35be2a80d42cad6fe51f57aceafecd",
+        "resume_sha256": "3035dab630a131daa678215f80180f94885fe958e425772eed5e4bb9f1d40193",
+        "finished_utc": "2026-11-30T21:35:46+00:00"
+      },
+      {
+        "name": "quality_truck",
+        "status": "ran",
+        "code_sha256": "baf37b08caedc19b003ae53227ed90302b35be2a80d42cad6fe51f57aceafecd",
+        "resume_sha256": "3035dab630a131daa678215f80180f94885fe958e425772eed5e4bb9f1d40193",
+        "finished_utc": "2026-11-30T21:35:46+00:00"
+      },
+      {
+        "name": "quality_garden",
+        "status": "ran",
+        "code_sha256": "baf37b08caedc19b003ae53227ed90302b35be2a80d42cad6fe51f57aceafecd",
+        "resume_sha256": "3035dab630a131daa678215f80180f94885fe958e425772eed5e4bb9f1d40193",
+        "finished_utc": "2026-11-30T21:35:46+00:00"
+      },
+      {
+        "name": "quality_stump",
+        "status": "ran",
+        "code_sha256": "baf37b08caedc19b003ae53227ed90302b35be2a80d42cad6fe51f57aceafecd",
+        "resume_sha256": "3035dab630a131daa678215f80180f94885fe958e425772eed5e4bb9f1d40193",
+        "finished_utc": "2026-11-30T21:35:46+00:00"
+      },
+      {
+        "name": "time_bonsai",
+        "status": "ran",
+        "code_sha256": "baf37b08caedc19b003ae53227ed90302b35be2a80d42cad6fe51f57aceafecd",
+        "resume_sha256": "3035dab630a131daa678215f80180f94885fe958e425772eed5e4bb9f1d40193",
+        "finished_utc": "2026-11-30T21:35:51+00:00"
+      },
+      {
+        "name": "time_truck",
+        "status": "ran",
+        "code_sha256": "baf37b08caedc19b003ae53227ed90302b35be2a80d42cad6fe51f57aceafecd",
+        "resume_sha256": "3035dab630a131daa678215f80180f94885fe958e425772eed5e4bb9f1d40193",
+        "finished_utc": "2026-11-30T21:35:51+00:00"
+      },
+      {
+        "name": "time_garden",
+        "status": "ran",
+        "code_sha256": "baf37b08caedc19b003ae53227ed90302b35be2a80d42cad6fe51f57aceafecd",
+        "resume_sha256": "3035dab630a131daa678215f80180f94885fe958e425772eed5e4bb9f1d40193",
+        "finished_utc": "2026-11-30T21:35:51+00:00"
+      },
+      {
+        "name": "time_stump",
+        "status": "ran",
+        "code_sha256": "baf37b08caedc19b003ae53227ed90302b35be2a80d42cad6fe51f57aceafecd",
+        "resume_sha256": "3035dab630a131daa678215f80180f94885fe958e425772eed5e4bb9f1d40193",
+        "finished_utc": "2026-11-30T21:35:51+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "baf37b08caedc19b003ae53227ed90302b35be2a80d42cad6fe51f57aceafecd",
+        "resume_sha256": "3035dab630a131daa678215f80180f94885fe958e425772eed5e4bb9f1d40193",
+        "finished_utc": "2026-11-30T21:35:51+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "scene",
+      "criteria": [
+        {
+          "metric": "valid",
+          "op": "==",
+          "threshold": 1
+        }
+      ],
+      "quantifier_phrase": "on all four real scenes",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 4,
+      "baseline": "arm oracle_uniform (the ceiling of winner 232's own knob) for the headroom statement; arm const_best (winner 232's best constant of the scene) and arm frustum_level (winner 232's rule) are timed on the same views in the same run and reported",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "Decision 407 (2026-11-30): a ceiling run before any cache or model. A cache and a model are built only if the ceiling has headroom, on a new decision.",
+      "describe": "every scene: valid == 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}

@@ -1,0 +1,106 @@
+{
+ "scene": "bonsai_trimmed",
+ "knob": "prefix",
+ "budget_se": 194.35744683431147,
+ "weights": {
+  "ns_per_iter": 2.0948547813447522,
+  "w_key": 22.71568967473133,
+  "w_walk": 10.63938858759868,
+  "rows": 3.0
+ },
+ "ladder": [
+  0.029999999329447746,
+  0.03999999910593033,
+  0.05000000074505806,
+  0.06499999761581421,
+  0.07999999821186066,
+  0.10000000149011612,
+  0.15000000596046448,
+  0.20000000298023224
+ ],
+ "cap_ladder": [
+  1.0
+ ],
+ "prefix_ladder": [
+  0.5,
+  0.6000000238418579,
+  0.699999988079071,
+  0.800000011920929,
+  0.8999999761581421,
+  1.0
+ ],
+ "views": [
+  {
+   "view_id": 9000,
+   "uniform_rung": 7,
+   "uniform_cost": 55425583.0383698,
+   "fits": true,
+   "full_cost": 48072600.0,
+   "prefix": 0,
+   "rung": 6,
+   "cost": 29008072.882245265,
+   "predicted_db": 30.64028173759992,
+   "worst_region_db": 27.250841409138907
+  },
+  {
+   "view_id": 9001,
+   "uniform_rung": 7,
+   "uniform_cost": 44393626.14925583,
+   "fits": true,
+   "full_cost": 37297075.0,
+   "prefix": 0,
+   "rung": 7,
+   "cost": 23009559.921676096,
+   "predicted_db": 33.8508387671766,
+   "worst_region_db": 32.282150491552244
+  },
+  {
+   "view_id": 9002,
+   "uniform_rung": 7,
+   "uniform_cost": 48524099.47969681,
+   "fits": true,
+   "full_cost": 40661685.0,
+   "prefix": 0,
+   "rung": 7,
+   "cost": 24948382.072906993,
+   "predicted_db": 35.96136527106732,
+   "worst_region_db": 34.82439795286281
+  },
+  {
+   "view_id": 11000,
+   "uniform_rung": 7,
+   "uniform_cost": 42181638.79903621,
+   "fits": true,
+   "full_cost": 35626458.0,
+   "prefix": 0,
+   "rung": 7,
+   "cost": 23025911.957859088,
+   "predicted_db": 32.56696760944367,
+   "worst_region_db": 30.66844461028016
+  },
+  {
+   "view_id": 11001,
+   "uniform_rung": 7,
+   "uniform_cost": 46192521.59566849,
+   "fits": true,
+   "full_cost": 38894268.0,
+   "prefix": 0,
+   "rung": 7,
+   "cost": 24060248.71506378,
+   "predicted_db": 32.99242960476909,
+   "worst_region_db": 28.98737915869381
+  },
+  {
+   "view_id": 11002,
+   "uniform_rung": 7,
+   "uniform_cost": 52177728.194932714,
+   "fits": true,
+   "full_cost": 44559453.0,
+   "prefix": 0,
+   "rung": 7,
+   "cost": 26750840.726628862,
+   "predicted_db": 34.560079689280656,
+   "worst_region_db": 32.41354998857622
+  }
+ ]
+}

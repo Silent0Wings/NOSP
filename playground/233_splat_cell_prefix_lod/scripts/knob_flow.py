@@ -778,8 +778,8 @@ def _slot_body(fn: Callable[[Context, int], Dict[str, Any]], slot: int) -> Calla
     return lambda ctx: fn(ctx, slot)
 
 
-def main(idea: Path, argv: List[str]) -> int:
-    """Command line of an idea folder: --quick, --full, --list or --describe-gate."""
+def build(idea: Path) -> Pipeline:
+    """The pipeline of an idea folder; also read at module level of its run_flow.py by the idea cards."""
     global GATE_SPEC
     CFG.clear()
     CFG.update(json.loads((Path(idea) / "configs" / "knobs.json").read_text(encoding="utf-8")))
@@ -807,7 +807,13 @@ def main(idea: Path, argv: List[str]) -> int:
                    repeats=int(CFG["quick"]["repeats"])))
     pipe = Pipeline(Path(idea), gate=CFG["gate_text"], params=params, stages=stages, gate_spec=GATE_SPEC,
                     timed_stages=[f"time_{nm}" for nm in names])
-    introspect = "--list" in argv or "--describe-gate" in argv
+    return pipe
+
+
+def main(idea: Path, argv: List[str]) -> int:
+    """Command line of an idea folder: --quick, --full, --list or --describe-gate."""
+    pipe = build(idea)
+    introspect ="--list" in argv or "--describe-gate" in argv
     full, quick = "--full" in argv, "--quick" in argv
     if full and quick:
         print("use --quick (smoke) or --full (long), not both", flush=True)

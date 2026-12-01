@@ -8,10 +8,10 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 228,
+  "ideas": 232,
   "roots": 51,
-  "variant_edges": 211,
-  "builds_on_edges": 149
+  "variant_edges": 215,
+  "builds_on_edges": 151
  },
  "roots": [
   "01_axis_split_model1",
@@ -5140,8 +5140,77 @@
     "idea-232-full-run"
    ],
    "children": [
-    "237_frustum_level_fresh_views"
+    "233_splat_cell_prefix_lod",
+    "234_splat_tile_region_stop",
+    "237_frustum_level_fresh_views",
+    "238_splat_view_stop_floor_28"
    ]
+  },
+  {
+   "id": "233_splat_cell_prefix_lod",
+   "number": 233,
+   "family": "culling",
+   "summary": "A ceiling run, built and cancelled: draw only a share of each spatial cell's splats, most important first, the share chosen per view. On winner 232's base (4096 k-d cells, exact frustum culling, one-thread CPU reference renderer at 512 x 512) the splats of each cell are ordered by opacity times the two largest sigmas, and a view draws only a leading share of each cell.",
+   "parent": "232_splat_frustum_cells_view_stop",
+   "parent_source": "abstract",
+   "parents": [
+    "232_splat_frustum_cells_view_stop"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_233_235_splat_knobs.md"
+   ],
+   "backlog": [
+    "idea-233-splat-cell-prefix-lod"
+   ],
+   "children": []
+  },
+  {
+   "id": "234_splat_tile_region_stop",
+   "number": 234,
+   "family": "culling",
+   "summary": "A ceiling run, built and cancelled: a stop level per screen region (16 regions of 8 by 8 tiles) in place of one per view. Winner 232 picks one stop level per view.",
+   "parent": "232_splat_frustum_cells_view_stop",
+   "parent_source": "abstract",
+   "parents": [
+    "232_splat_frustum_cells_view_stop"
+   ],
+   "builds_on": [
+    "233_splat_cell_prefix_lod"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_233_235_splat_knobs.md"
+   ],
+   "backlog": [
+    "idea-234-splat-tile-region-stop"
+   ],
+   "children": [
+    "235_splat_tile_cap"
+   ]
+  },
+  {
+   "id": "235_splat_tile_cap",
+   "number": 235,
+   "family": "culling",
+   "summary": "A ceiling run, built and cancelled: a cap on each tile's sorted splat list, chosen per screen region. Each screen region of 8 by 8 tiles gets a cap, a share of every tile's sorted splat list beyond which splats are not blended, chosen from a truth pass on that same view under the frame's squared-error budget for 30 dB, with no cache and no model.",
+   "parent": "234_splat_tile_region_stop",
+   "parent_source": "abstract",
+   "parents": [
+    "234_splat_tile_region_stop"
+   ],
+   "builds_on": [
+    "233_splat_cell_prefix_lod"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_233_235_splat_knobs.md"
+   ],
+   "backlog": [
+    "idea-235-splat-tile-k-cap"
+   ],
+   "children": []
   },
   {
    "id": "236_onion_models_in_frame",
@@ -5185,6 +5254,26 @@
    ],
    "backlog": [
     "check-232-fresh-views-floor"
+   ],
+   "children": []
+  },
+  {
+   "id": "238_splat_view_stop_floor_28",
+   "number": 238,
+   "family": "culling",
+   "summary": "Winner 232's exact cell frustum culling and stop level per view with the quality floor lowered from 30 dB to 28 dB. A variant of winner 232 with its own folder and gate: the same cells, views, seeds, zone cache and tree models, with every view held at 28 dB or more against the full sort instead of 30 dB (the owner accepts a stated quality loss for speed, decision 405).",
+   "parent": "232_splat_frustum_cells_view_stop",
+   "parent_source": "one_line",
+   "parents": [
+    "232_splat_frustum_cells_view_stop"
+   ],
+   "builds_on": [],
+   "status": "PASS",
+   "plans": [
+    "plan_232_splat_frustum_cells_view_stop.md"
+   ],
+   "backlog": [
+    "idea-splat-looser-floor-variant"
    ],
    "children": []
   }
@@ -6966,6 +7055,31 @@
    "kind": "variant"
   },
   {
+   "from": "232_splat_frustum_cells_view_stop",
+   "to": "233_splat_cell_prefix_lod",
+   "kind": "variant"
+  },
+  {
+   "from": "232_splat_frustum_cells_view_stop",
+   "to": "234_splat_tile_region_stop",
+   "kind": "variant"
+  },
+  {
+   "from": "233_splat_cell_prefix_lod",
+   "to": "234_splat_tile_region_stop",
+   "kind": "builds_on"
+  },
+  {
+   "from": "234_splat_tile_region_stop",
+   "to": "235_splat_tile_cap",
+   "kind": "variant"
+  },
+  {
+   "from": "233_splat_cell_prefix_lod",
+   "to": "235_splat_tile_cap",
+   "kind": "builds_on"
+  },
+  {
    "from": "231_splat_single_onion_cache",
    "to": "236_onion_models_in_frame",
    "kind": "variant"
@@ -6989,6 +7103,11 @@
    "from": "230_splat_cells_view_stop",
    "to": "237_frustum_level_fresh_views",
    "kind": "builds_on"
+  },
+  {
+   "from": "232_splat_frustum_cells_view_stop",
+   "to": "238_splat_view_stop_floor_28",
+   "kind": "variant"
   }
  ],
  "fail_class_counts": {

@@ -1,0 +1,29 @@
+{
+ "views_train": 384,
+ "views_calib": 48,
+ "models": {
+  "level_rf": {
+   "rows": 384,
+   "seconds": 0.58,
+   "parity_max": 6.014459902337066e-07,
+   "trees": 200,
+   "nodes": 55996,
+   "mode": 0
+  },
+  "level_gbt": {
+   "rows": 384,
+   "seconds": 0.13,
+   "parity_max": 5.260403830309457e-07,
+   "trees": 200,
+   "nodes": 5644,
+   "mode": 1
+  }
+ },
+ "worst_parity": 6.014459902337066e-07,
+ "versions": {
+  "python": "3.9.13",
+  "numpy": "2.0.2",
+  "scikit-learn": "1.6.1",
+  "lightgbm": "4.6.0"
+ }
+}
