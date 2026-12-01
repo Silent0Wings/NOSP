@@ -21,7 +21,7 @@
 
 \subsection*{Mechanism}
 Idea \idearef{179} splits a mesh into units. For each view, a small learned field says which units are hidden, and the draw skips them. This idea tests that field on large statues. The whole-mesh draw is the baseline. Both run on the GPU, and the timed frame includes the field's own work.
-\Cref{fig:w183-1} shows the run-time steps.
+\Cref{fig:w183-1} shows the run-time steps. \Cref{fig:w183-v2} shows the same idea on a simple two-dimensional statue.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data, text width=2.2cm] (in) {camera view};
@@ -33,6 +33,10 @@ Idea \idearef{179} splits a mesh into units. For each view, a small learned fiel
   \draw[nosp/arrow] (f) -- (d); \draw[nosp/arrow] (d) -- (out);
 \end{tikzpicture}
 \caption{183 at run time: the field and the draw both run on the GPU, and the timed frame includes both.}\label{fig:w183-1}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w183_mechanism.png}
+\caption{Schematic, not to scale: a made-up two-dimensional statue seen by a camera. Units the camera sees are kept (orange); units behind the front arm are greyed and skipped. It shows the idea, not a measured mesh. Source: winning\_ideas/183\_curved\_occlusion\_statues/README.md (run-time description).}\label{fig:w183-v2}
 \end{figure}
 
 \subsection*{How it works}
@@ -75,6 +79,11 @@ The model is idea \idearef{179}'s field, a small learned model with a 1.9 MB fil
 The gate, as recorded: field faster than the whole-mesh draw on at least 4 of the 5 large self-hiding meshes (option A, confirmed by the owner on 2026-11-25). A mesh passes when the worst of the 3 seeds has a median of field / whole below 1 and an upper end below 1. Holes (wrongly hidden parts) are reported only.
 
 \subsection*{Results against the baselines}
+\Cref{fig:w183-v1} puts the Silent ratios into one picture: the field against the whole-mesh draw, with the stored masks beside it.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w183_result.png}
+\caption{Per mesh, Silent: the field (orange), the widened stored mask and the stored mask, each as frame time divided by the whole-mesh draw (dashed line at 1.0, lower is faster). Black ticks mark the 95 \% bootstrap upper end of the field's ratio; the record gives no lower end. Source: winning\_ideas/\_output/183\_curved\_occlusion\_statues/full/gate\_summary.md (per-mesh and reported-arms tables).}\label{fig:w183-v1}
+\end{figure}
 \Cref{tab:w183-1} gives the result per mesh in both power modes. The record was taken in Silent. Idea \idearef{190} timed the same fields again in Turbo, with the same tool, meshes, views and seeds.
 \begin{table}[H]\centering\small
 \caption{183 per mesh, field against the whole-mesh draw. ``Faster by'' is 100 minus the median ratio of the worst seed. The upper end is the 95 \% bootstrap upper end of that ratio. All five meshes pass in both modes.}\label{tab:w183-1}
@@ -104,6 +113,11 @@ Dragon (dragon\_res1) & 31.1 \% & 0.087 \% & 65.7 \% & 0.966 \% & 3 & 59.8 \% & 
 \bottomrule\end{tabularx}
 \end{table}
 The widened stored mask draws a unit when any of the $k$ nearest stored views saw it. The value $k$ was chosen on the validation views, as the smallest whose wrong pixels are at or below the field's (step 1 rule). In the timed stats pass the widened mask's wrong pixels are 0.065 to 0.330 \%, against the field's 0.087 to 0.138 \%: higher on four of the five meshes. The timed comparison therefore uses a widened mask that is close to the field's error, not equal to it.
+\Cref{fig:w183-v3} plots the same numbers as bars, with the wrongly hidden pixels on a log scale.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w183_wrong_hidden.png}
+\caption{Triangles not drawn (left) and wrongly hidden pixels (right, log scale), first seed, Silent. Wrongly hidden pixels are reported only, never gated. Source: winning\_ideas/\_output/183\_curved\_occlusion\_statues/full/gate\_summary.md (Masks beside the field).}\label{fig:w183-v3}
+\end{figure}
 
 \Cref{tab:w183-3} compares the frame time of the three arms, against the whole-mesh draw.
 \begin{table}[H]\centering\small

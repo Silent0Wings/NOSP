@@ -49,6 +49,11 @@ Each object of the scene decides its visible parts with the camera moved into it
 \end{tikzpicture}
 \caption{171 at run time, for each object. The network runs only on a miss.}\label{fig:w171-1}
 \end{figure}
+\Cref{fig:w171-v2} shows one stored zone per object.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w171_mechanism.png}
+\caption{Schematic, not to scale: each object keeps its own stored zone, and the network table is shared. Source: the mechanism of this idea.}\label{fig:w171-v2}
+\end{figure}
 
 \subsection*{How it works}
 \Cref{fig:w171-pipe} follows one frame through 171, from the scene to the screen, for each object.
@@ -180,6 +185,11 @@ No model is trained here. The networks are idea \idearef{149}'s, 27 files in all
 
 
 \subsection*{Results against the baselines}
+\Cref{fig:w171-v1} shows frame time and the ratio to per-object frustum culling at three scene sizes.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w171_results.png}
+\caption{Winner 171 at 10, 40 and 160 objects: frame time (a) and the ratio to per-object frustum culling (b), for the three cache arms. Source: winning\_ideas/\_output/171\_scene\_visibility\_caches\_fixed/full/06\_summary/gate\_summary.md.}\label{fig:w171-v1}
+\end{figure}
 Gate result: PASS 3 of 3 (full run, 2026-11-19, hardware record VALID). Each cache arm is judged apart. Worst size, median over paths; the yellow bars are the careful end of the range.
 \Cref{fig:w171-c1} plots one result.
 \begin{nospchart}[nosp gain, xmin=0, height=5.6cm]{\% faster than per-object frustum culling (right) or slower (left)}{v3 median,v2 median,onion4 median,v3 careful,v2 careful,onion4 careful}{Each cache arm against per-object frustum culling: the middle is 31 to 35 \%, the careful end only 9 to 13 \%. Worst of 3 seeds.\label{fig:w171-c1}}
@@ -223,6 +233,12 @@ Reported, not criteria: the share of wrongly hidden parts and pixels, and the ga
   \nosprange{Pixels wrongly hidden}{0.09}{0.39}{nospPurple}
   \nosprange{Other paths vs frustum}{22}{50}{nospWin}
 \end{nospchart}
+
+\Cref{fig:w171-v3} is a picture of the app running this winner.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w171_app.png}
+\caption{App screenshot of a 171 smoke run on a recorded camera path. Shown, not recorded. Source: .ignore/package/smoke\_stage/feature\_171.png.}\label{fig:w171-v3}
+\end{figure}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}

@@ -35,6 +35,12 @@ Plain any-hit shadow rays walk the tree for every light and every point. This id
 \caption{223 at run time: the scoring pass and the shadow rays both run on the GPU, and the timed frame includes both.}\label{fig:w223-1}
 \end{figure}
 
+\Cref{fig:w223-v2} draws the same rule as geometry, as a schematic.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w223_mechanism_geometry.png}
+\caption{Mechanism (schematic, not to scale). A point light, a statue as simple shapes, and sample points on the floor. The learned surface boundary (dashed) separates the points it marks as lit (grey rays, no tree walk) from the points it does not clear (orange rays, tree walk). No measured number is drawn. Source: README.md and GRADUATION.md of the 223 idea folder.}\label{fig:w223-v2}
+\end{figure}
+
 \subsection*{How it works}
 The surfaces are winner \idearef{183}'s for armadillo, dragon and Happy Buddha. For Lucy and the Thai statue, the 1-million-triangle copies, the surfaces are new and trained inside the run. The scoring pass costs 3.1 to 5.4 \% of the frame, and the record says it pays for itself on every statue. On the two 2.5-million statues of idea \idearef{216}, the scoring pass cost 10.7 and 15.8 \%.
 
@@ -53,6 +59,12 @@ The scoring pass and the shadow dispatch both run on the GPU. The scoring part, 
   {\small surface arm (idea \idearef{223})}
 \end{minipage}
 \caption{Lucy (1 million copy), one fresh view (run picture, first view). Left: plain any-hit shadow rays. Right: the surface arm.}\label{fig:w223-2}
+\end{figure}
+
+\Cref{fig:w223-v3} shows two more statues, armadillo and the Thai statue, in the same two arms.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w223_real_shots.png}
+\caption{Run pictures of the full run, view 0 of the on\_range lights. Left column: plain any-hit shadow rays. Right column: the surface arm. Surface / any-hit median over 3 seeds: 0.948 for armadillo and 0.970 for the Thai statue (1 million copy). Source: 09\_shots and 11\_summary/summary.md of the full run.}\label{fig:w223-v3}
 \end{figure}
 
 \subsection*{Model}
@@ -88,6 +100,11 @@ Thai Statue (1 million copy) & 0.9695 & 0.9873 & pass \\
 \bottomrule\end{tabularx}
 \end{table}
 The surface arm is 3.1 to 13.0 \% faster than plain any-hit shadow rays at the median. The any-hit control, timed twice, is within 0.9989 to 1.0011 on every statue, and all 15 control runs were clean.
+\Cref{fig:w223-v1} puts the deciding ratios next to the time split of the surface arm.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w223_result_plot.png}
+\caption{Result plot. Left: surface / any-hit per frame of 3 moving lights, worst of 3 seeds. The dot is the median, the bar ends at the 95 \% upper end, and the dashed line is the baseline at 1.0. Right: time per frame for seed 1337, plain any-hit against the surface arm, split into its parts. The scoring pass is 3.1 to 5.4 \% of the frame. Source: 11\_summary/summary.md of the full run (gate table and time-by-part table).}\label{fig:w223-v1}
+\end{figure}
 
 \Cref{tab:w223-2} gives the time per frame, for seed 1337, in microseconds.
 \begin{table}[H]\centering\small

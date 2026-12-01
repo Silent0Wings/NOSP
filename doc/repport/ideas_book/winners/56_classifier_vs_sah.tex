@@ -51,6 +51,12 @@ For each view, the classifier gives one score to each candidate root cell. The t
 \caption{Idea 56 at run time.}\label{fig:w56-1}
 \end{figure}
 
+\Cref{fig:w56-v2} draws one view: the candidate root planes, the plane the classifier picks, and the SAH cut.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w56_mechanism.png}
+\caption{Schematic, not to scale: for one view the classifier picks one of the candidate root planes (73 in the record), and the SAH rule gives its own cut. Source: \texttt{verdict.json} (constant\_cell\_cap\_holdout = 73).}\label{fig:w56-v2}
+\end{figure}
+
 \subsection*{How it works}
 \Cref{fig:w56-pipe} follows one held-out view through 56, from the view to the counted cost against the SAH tree.
 \begin{nosppipeline}{How 56 works, from a held-out view to the counted cost. Green: kept; the SAH tree is drawn in black. Illustration, not a measured view.\label{fig:w56-pipe}}
@@ -136,6 +142,12 @@ For each view, the classifier gives one score to each candidate root cell. The t
 \caption{Repository picture: the mechanism of idea \idearef{56}.}\label{fig:w56-2}
 \end{figure}
 
+\Cref{fig:w56-v3} is a real render from the app's smoke run.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w56_app.png}
+\caption{Real render: the app's smoke run of idea 56 at frame 60. It shows the chosen cut and the counted cost, not a timing. Source: the app smoke-run screenshot \texttt{feature\_56.png}.}\label{fig:w56-v3}
+\end{figure}
+
 \subsection*{Model}
 Model family: one hidden layer of 40 units (\texttt{configs/classifier.json}). The training settings are in the card below. The device is \notrecorded{}. Epochs are fixed, and no validation view is read.
 
@@ -208,6 +220,11 @@ Gate, as recorded (confirmed by me on 2026-11-06, before any full run): for ever
 \end{nospseq}
 
 \subsection*{Results against the baselines}
+\Cref{fig:w56-v1} plots the gated ratios against the SAH tree, with the baselines beside them.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w56_result.png}
+\caption{Idea 56 against the SAH tree on 972 unseen directions (counted cost, left) and on the clock (right). Each point is a pooled ratio; the bar runs to its 95\,\% CI upper end. Source: \texttt{winning\_ideas/\_output/56\_classifier\_vs\_sah/full/verdict.json}, and the idea 58 range cited above.}\label{fig:w56-v1}
+\end{figure}
 \Cref{fig:w56-c1} charts the recorded results.
 \begin{nospchart}[nosp ratio, height=7.4cm, xmin=0.97, xmax=1.005, xtick={0.97,0.98,0.99}]{cost ratio to the SAH tree (left of 1 is cheaper)}{Seed 1337,Seed 7,Seed 42,Best constant cell,Per-view oracle,Interleaved 1337,Interleaved 7,Interleaved 42}{Idea 56 against the SAH tree on unseen directions, counted cost. Green: the gated classifier per seed (972 views). Yellow: reported only (best fixed cell, oracle, and the interleaved split with 648 views).\label{fig:w56-c1}}
   \nospratio{Seed 1337}{0.99459}{nospWin}

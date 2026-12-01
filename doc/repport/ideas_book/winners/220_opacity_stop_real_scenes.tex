@@ -32,6 +32,11 @@ A splat renderer blends the splats that cover a pixel, from the front to the bac
 \end{tikzpicture}
 \caption{220 at run time: every step runs on the CPU. The stop only changes the blend.}\label{fig:w220-1}
 \end{figure}
+\Cref{fig:w220-v2} shows one pixel's ray through the sorted splats, and the point where the blend stops.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w220_mechanism.png}
+\caption{One pixel's ray through splats sorted front to back (schematic, not to scale). The splat opacities are illustrative. The blend stops at splat 8, when 97 \% of the light is blocked, so the grey splats behind it are never blended. Source for the stop level: winning\_ideas/220\_opacity\_stop\_real\_scenes/GRADUATION.md.}\label{fig:w220-v2}
+\end{figure}
 
 \subsection*{How it works}
 The timed frame has four parts: frustum, projection and emit, sort, and blend. The stop changes only the blend. In the record, the frustum, projection and sort take the same time in both arms. The blend is 87.8 to 91.2 \% of the full frame and is the only part that shrinks.
@@ -40,7 +45,12 @@ The timed frame has four parts: frustum, projection and emit, sort, and blend. T
 The renderer is idea \idearef{219}'s tool, called by its path. Its sha256 is pinned in the config. The scene files are pinned by sha256 as well. The four scenes have 866,002 (bonsai), 1,214,167 (truck), 3,135,539 (garden) and 3,060,987 (stump) splats.
 
 \subsection*{Visual}
-No picture of this idea is in the winner copy, so none is shown here. The review sheets and screenshots stay in \texttt{playground/\_output}. I read the review sheets of bonsai and truck on the record: no visible change at 0.03. At 0.10 there are swirl marks on the white walls.
+Real screenshots of the stop 0.03 run are in the winner copy: \Cref{fig:w220-v3} shows them, and the mechanism is a schematic in \Cref{fig:w220-v2}. The review sheets and screenshots stay in \texttt{playground/\_output}. I read the review sheets of bonsai and truck on the record: no visible change at 0.03. At 0.10 there are swirl marks on the white walls.
+\Cref{fig:w220-v3} shows the median-quality view of each real scene at 0.03.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w220_real_scenes.png}
+\caption{Real scenes at stop 0.03: the median-quality view of each scene. Left: the full sort; middle: the stop at 0.03; right: the difference as the run wrote it, which is very dark, so the two pictures look the same. Source: the stop 0.03 screenshot sheets in playground/\_output/220\_opacity\_stop\_real\_scenes/full/, quality folders 03 to 06.}\label{fig:w220-v3}
+\end{figure}
 
 \subsection*{Model}
 No model is trained. There is no network and no inference.
@@ -62,7 +72,11 @@ No model is trained. There is no network and no inference.
 The gate, as recorded: in every one of the four scenes, the stop at 0.03 is faster than the full sort (the median per-view ratio below 1 and the upper end of its 95 \% range below 1), and every one of the 96 judged views is at 35 dB or more. The gated arm is fixed at stop:0.03 for all scenes, with no tuning and no per-scene choice (owner's decision 358). The validity lines all held: pins and decode hashes equal to idea \idearef{219}'s, new views at least 2 degrees from idea \idearef{219}'s, the control within 1.5 \% of the full sort, and Turbo before and after each timed stage.
 
 \subsection*{Results against the baselines}
-\Cref{tab:w220-1} gives the gated arm per scene. \Cref{tab:w220-2} gives the saving of all five stop levels per scene. Both are from the full run of 2026-11-28.
+\Cref{fig:w220-v1} plots the same numbers. \Cref{tab:w220-1} gives the gated arm per scene. \Cref{tab:w220-2} gives the saving of all five stop levels per scene. Both are from the full run of 2026-11-28.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w220_result_plot.png}
+\caption{Left: time saved against the full sort, per scene, for each stop level; the orange point is the gated 0.03 level with its 95 \% range. Right: the worst judged view per level against the 35 dB floor. Grey crosses mark the control, the full sort run twice. Source: playground/\_output/220\_opacity\_stop\_real\_scenes/full/reports/summary.md. The range bars are 100 minus the median time ratio range.}\label{fig:w220-v1}
+\end{figure}
 \begin{table}[H]\centering\small
 \caption{220, gated arm \texttt{stop\_t03} against the full sort, per scene. ``Faster by'' is 100 minus the median ratio. The 95 \% range is of the median ratio. The control (the full sort twice) gave 0.9987, 1.0004, 1.0017 and 0.9998.}\label{tab:w220-1}
 \begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}\toprule

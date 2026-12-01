@@ -50,6 +50,11 @@ The camera's position is checked on the host (zone test and cell lookup, counted
 \end{tikzpicture}
 \caption{149 at run time (V3 shown). The network runs only on a table miss.}\label{fig:w149-1}
 \end{figure}
+\Cref{fig:w149-v2} draws the scene as the method sees it: the parts in view are kept, the rest are skipped.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w149_mechanism.png}
+\caption{Schematic, not to scale: the view cone over the parts (left) and the table of camera cells (right). A first view in a cell runs the network; later views read the stored answer. Source: the mechanism of this idea.}\label{fig:w149-v2}
+\end{figure}
 
 \providecommand{\nospsphereps}[4][nospData]{\draw[#1, thick] (#2,#3) circle (#4);
   \draw[#1, thin] (#2-#4,#3) arc (180:360:#4 and #4*0.35); \draw[#1, thin, dashed] (#2-#4,#3) arc (180:0:#4 and #4*0.35);}
@@ -212,6 +217,11 @@ Gate (declared 2026-11-18): at each tier, take the best of V1 to V4, the one wit
 
 
 \subsection*{Results against the baselines}
+\Cref{fig:w149-v1} shows the deciding numbers per tier, against both baselines.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w149_results.png}
+\caption{Winner 149 (V3) against the live GPU culls (a) and the whole-mesh draw (b). Bars are medians; the black dash is the least gain the 95\% interval allows. Source: winning\_ideas/\_output/149\_gpu\_resident\_visibility/full/10\_summary/gate\_summary.md.}\label{fig:w149-v1}
+\end{figure}
 \Cref{fig:w149-c1} compares V3 with the live culls.
 \begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than the live GPU culls}{T100k,T250k,T500k}{V3 against the live culls (baseline), 9 meshes, 108 views, worst of 3 seeds.\label{fig:w149-c1}}
   \addplot[nosp better] coordinates {(82.9,T100k) (68.7,T250k) (67.3,T500k)};
@@ -249,6 +259,12 @@ A/A control (live culls, twice) & 9 & none & none & pooled ratio 0.9996 to 0.999
   \addplot[nosp reported] coordinates {(36.8,Fast T100k) (37.1,Fast T250k) (51.6,Fast T500k)};
 \end{nospchart}
 Holes: about 1 \% of visible parts (reported only).
+
+\Cref{fig:w149-v3} is a picture of the app running this winner.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w149_app.png}
+\caption{App screenshot of the 149 smoke run (V3, T100k\_1). Shown, not recorded; the figures on screen repeat the record. Source: .ignore/package/smoke\_stage/feature\_149.png.}\label{fig:w149-v3}
+\end{figure}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

@@ -37,6 +37,12 @@
 \subsection*{Mechanism}
 One axis plane is chosen once, on the training views, and used as the root for every view. Below that root, the same node-wise model as idea \idearef{09} picks the splits. The root therefore does not change from view to view, and the model only has to predict the lower levels. The tree is then counted with the repository's traversal cost.
 
+\Cref{fig:w47-v2} draws the same idea in a simple scene: the top row is the fully node-wise control, the bottom row the hybrid.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w47_mechanism_geometry.png}
+\caption{Schematic, not to scale. Top: the fully node-wise control (H0), with a root picked for each view. Bottom: the hybrid (H1), with one stored root (axis 1, $t = 0.44$) for every view and the network's splits below it. The positions are illustrative. Source: winning\_ideas/\_output/47\_hybrid\_global\_local\_split/full/verdict.json (root axis and $t$).}\label{fig:w47-v2}
+\end{figure}
+
 \Cref{fig:w47-1} shows the run-time steps.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
@@ -160,6 +166,12 @@ One axis plane is chosen once, on the training views, and used as the root for e
 \caption{Repository picture: the mechanism of idea \idearef{47}.}\label{fig:w47-2}
 \end{figure}
 
+\Cref{fig:w47-v3} is a real picture: the app running winner 47 with idea 61 in a smoke run.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w47_app_screenshot.png}
+\caption{Real picture: the app showing winner 47 with idea 61, in a smoke run (scene own, frame 60 of 240). The numbers on screen come from that run and are not used in the text. Source: .ignore/package/smoke\_stage/feature\_47.png (run log: feature\_47.log).}\label{fig:w47-v3}
+\end{figure}
+
 \subsection*{Model}
 Two networks are trained, both with the recipe of idea \idearef{09}.
 \begin{itemize}[nosep]
@@ -234,6 +246,11 @@ Gate: on every seed, the held-out cost of H1 (fixed root, node-wise below) must 
 \end{nospseq}
 
 \subsection*{Results against the baselines}
+\Cref{fig:w47-v1} puts the two gated comparisons on one axis: counted cost per seed on the left, and the GPU timing with its 95\% range on the right.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w47_result_plot.png}
+\caption{Left: the hybrid's counted cost against the fully node-wise control (H0) and the depth-2 heuristic, one dot per seed (full run). Right: the same two ratios timed on the GPU, pooled, with the 95\% range; both ranges contain 1.0, so the gain is gone on the GPU. Source: winning\_ideas/\_output/47\_hybrid\_global\_local\_split/full/10\_summary/gate\_summary.md; playground/\_output/182\_gpu\_tracer\_remeasure/full/10\_summary/gate\_summary.md.}\label{fig:w47-v1}
+\end{figure}
 \Cref{fig:w47-c1} sets the hybrid against the two gated baselines.
 \begin{nospchart}[nosp ratio, xmax=1.3, xtick={0,0.5}, nodes near coords style={/pgf/number format/precision=5}, height=5.9cm]{hybrid cost / baseline cost (left of 1 is cheaper)}{vs H0 1337,vs H0 7,vs H0 42,vs heuristic 1337,vs heuristic 7,vs heuristic 42}{Idea 47 full run (240 views, 60 held out per seed) against the fully node-wise control H0 and the depth-2 heuristic. Green: gated, all PASS. Seeds in the table's order.\label{fig:w47-c1}}
   \nospratio{vs H0 1337}{0.99001}{nospWin}

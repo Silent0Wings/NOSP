@@ -48,6 +48,12 @@ One frame of my scene runs in two passes that share one GL context. Pass 1, the 
 \caption{175 at run time: both passes, every decision counted.}\label{fig:w175-1}
 \end{figure}
 
+\Cref{fig:w175-v2} puts the two passes side by side and shows what each one skips.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w175_mechanism_passes.png}
+\caption{Schematic, not to scale. Left: the sun shadow pass keeps the casters its sun row lists and skips the rest. Right: the camera pass keeps the parts in view that its list keeps, and reads the sun map where a kept caster's shadow falls into the view. A caster outside the view can still cast a shadow into it. Source: the run's \texttt{README.md} and \texttt{gate\_summary.md}.}\label{fig:w175-v2}
+\end{figure}
+
 \subsection*{How it works}
 \Cref{fig:w175-pipe} follows one shaded frame through 175, from the scene to the screen, in two passes.
 \begin{nosppipeline}{How 175 works, one shaded frame in two passes. Yellow: the sun; green: kept; magenta (dashed): skipped. The sun's list and the camera's list are independent. Illustration, not a measured view.\label{fig:w175-pipe}}
@@ -121,6 +127,12 @@ One frame of my scene runs in two passes that share one GL context. Pass 1, the 
 \caption{Schematic: one object, lit by the sun, with a shadow cast from only the parts its sun row keeps.}\label{fig:w175-2}
 \end{figure}
 
+\Cref{fig:w175-v3} is a real frame from the app: the chosen method in one shaded frame, with the shadows the sun map gives.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w175_app_screenshot.png}
+\caption{A real app frame of 175 (debug view, recorded path mix\_1, frame 60 of 500). The scene in the screenshot has 10 objects, not 40. The live numbers in the overlay are illustrative; the recorded numbers are in the gate summary. Source: \texttt{feature\_175.png}.}\label{fig:w175-v3}
+\end{figure}
+
 \subsection*{Model}
 No model is trained here. The sun tables are idea \idearef{169}'s nine files (pinned). The camera caches are idea \idearef{171}'s, which read idea \idearef{149}'s networks as they are. The shading is simple: diffuse light plus one shadow-map lookup, the same for every arm. The shadow bias is a constant and was not tuned (see Limits).
 \nospspec{Shading settings of 175}{shadow map (texels)/4096, camera pass (pixels)/1024 x 1024, shadow bias (constant)/0.0010}
@@ -175,6 +187,11 @@ Gate result: PASS 2 of 2 combined arms (full run, 2026-11-20, hardware record VA
 \begin{nospchart}[nosp base, height=3.2cm]{frame time at 160 objects, microseconds (shorter is better)}{Plain,comb a,comb b}{Whole shaded frame at 160 objects.\label{fig:w175-c3}}
   \addplot[nosp neutral] coordinates {(6531,Plain) (4524,comb a) (4884,comb b)};
 \end{nospchart}
+\Cref{fig:w175-v1} puts the frame times and the ratios to plain side by side. The left panel shows the frame time, and the right panel shows each arm against the plain pipeline, which sits at 1.0.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w175_result_plot.png}
+\caption{Left: whole shaded frame time of the walk-through mix, microseconds. Right: each combined arm against the plain pipeline (1.0), at 10, 40 and 160 objects, and the gate's worst size with its 95\,\% upper end. The record gives a 95\,\% upper end only for the gate's worst size. Source: \texttt{06\_summary/gate\_summary.md}.}\label{fig:w175-v1}
+\end{figure}
 \Cref{tab:w175-4} lists the arms and the results.
 \begin{table}[H]\centering\small
 \caption{175 frame times. Training: none. Inference: none (no network in this idea).}\label{tab:w175-4}

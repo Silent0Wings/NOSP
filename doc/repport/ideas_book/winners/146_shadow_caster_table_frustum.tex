@@ -38,6 +38,7 @@
 \subsection*{Mechanism}
 A light's position picks one cell of a table (a distance shell and a 16 by 16 direction grid); the cell lists the groups that cast a shadow from any training pose in it. The listed boxes are tested against the light's frustum, and the survivors are drawn in one depth-only multi-draw. The fallbacks are in \Cref{fig:w146-state}.
 \Cref{fig:w146-1} shows the run-time steps.
+\Cref{fig:w146-v2} draws the same steps as geometry: the light, the camera's view cone, and the groups kept or greyed.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.3cm] (l) {light position};
@@ -49,6 +50,10 @@ A light's position picks one cell of a table (a distance shell and a 16 by 16 di
   \draw[nosp/arrow] (t) -- (m); \draw[nosp/arrow] (m) -- (d);
 \end{tikzpicture}
 \caption{146 at run time, for one light pose. Decision and hand-off time are both counted.}\label{fig:w146-1}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w146_mechanism_geometry.png}
+\caption{Schematic, not to scale: one light pose in plan view, with its frustum and the camera's view cone. Orange groups are kept; grey dotted groups are dropped. Right: the 16 by 16 direction grid of one distance shell, with the light's cell and its stored list. Source: winning\_ideas/146\_shadow\_caster\_table\_frustum/README.md (grid and cell rule).}\label{fig:w146-v2}
 \end{figure}
 
 \subsection*{How it works}
@@ -144,6 +149,11 @@ A light's position picks one cell of a table (a distance shell and a 16 by 16 di
 \end{tikzpicture}
 \caption{Schematic: direction grid of one distance shell. The highlighted cell is looked up for a light; blue cells mark cells that list extra groups.}\label{fig:w146-2}
 \end{figure}
+\Cref{fig:w146-v3} is the one real picture I have: the app's own debug panel from the smoke-stage run.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w146_app_screenshot.png}
+\caption{The app's debug panel for 146 in its smoke-stage run, cropped and not re-rendered. The text on screen is the app's own label, with the recorded range for 146 and the tuned baseline 162. Source: .ignore/package/smoke\_stage/feature\_146.png.}\label{fig:w146-v3}
+\end{figure}
 
 \subsection*{Model}
 No neural network. Each seed draws its training light poses, listed in the card. A cell with too few poses stays empty and takes the plain test. Shell bins are set by the light's distance from the rig centre over the mesh's bounding radius, and the direction grid is octahedral.
@@ -202,6 +212,11 @@ Gate: at every size tier where a mesh applies, on 9 meshes and 3 seeds, the tabl
 \end{nospseq}
 
 \subsection*{Results against the baselines}
+\Cref{fig:w146-v1} gives the ratios with their 95\% CI, against both light-frustum baselines.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w146_result_ratio.png}
+\caption{Frame cost of the pose table against each baseline, per size tier (1.0 is the baseline's own frame time). Bars show the 95\% bootstrap CI; points below 1 mean the table is faster. Source: winning\_ideas/\_output/146\_shadow\_caster\_table\_frustum/full/09\_score/scores.json.}\label{fig:w146-v1}
+\end{figure}
 \Cref{fig:w146-c1} charts the recorded results.
 \begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than the flat light-frustum test}{T100k,T250k,T500k}{The pose table against the flat test, 9 meshes, 64 held-out light directions at two shells, worst of 3 seeds, decision and hand-off counted.\label{fig:w146-c1}}
   \addplot[nosp better] coordinates {(48.7,T100k) (50.7,T250k) (54.7,T500k)};

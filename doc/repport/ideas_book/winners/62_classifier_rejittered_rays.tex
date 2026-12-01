@@ -53,6 +53,12 @@ Idea \idearef{56}'s recorded models are read and run again, and they must reprod
 \caption{Idea 62 at run time.}\label{fig:w62-1}
 \end{figure}
 
+\Cref{fig:w62-v2} shows that only the rays move, and the picks stay the same.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w62_mechanism.png}
+\caption{Schematic, not to scale: idea 56's classifier is read as it is, and only the rays change. Source: \texttt{winning\_ideas/62\_classifier\_rejittered\_rays/configs/rejitter.json}.}\label{fig:w62-v2}
+\end{figure}
+
 \subsection*{How it works}
 \Cref{fig:w62-pipe} follows 62 from idea \idearef{56}'s classifier to the pooled cost on new rays.
 \begin{nosppipeline}{How 62 works, from idea \idearef{56}'s classifier to the pooled cost on moved rays. Green: the classifier's pick and tree; black: the other trees. Illustration, not a measured view.\label{fig:w62-pipe}}
@@ -189,6 +195,11 @@ Gate, as recorded (declared before any code or run, my round 7 of decisions, ite
 \end{nospseq}
 
 \subsection*{Results against the baselines}
+\Cref{fig:w62-v1} plots the new-ray ratios against the SAH tree.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w62_result.png}
+\caption{Idea 62 on re-jittered rays, counted cost against the SAH tree. Orange: the classifier on new rays (jitter seeds 1 to 4 pooled). Hollow: the same trees on idea 56's own rays. Source: \texttt{winning\_ideas/\_output/62\_classifier\_rejittered\_rays/full/verdict.json}.}\label{fig:w62-v1}
+\end{figure}
 \Cref{fig:w62-c1} charts the recorded results.
 \begin{nospchart}[nosp ratio, height=5.2cm, xmin=0.97, xmax=1.005, xtick={0.97,0.98,0.99}]{cost ratio to the SAH tree (left of 1 is cheaper)}{Seed 1337 new rays,Seed 7 new rays,Seed 42 new rays,Seed 1337 label grid,Seed 7 label grid,Seed 42 label grid}{Idea 62 against the SAH tree, counted cost, bunny, 972 views. Green: the gated result on new rays (jitter 1 to 4 pooled). Yellow: the same trees on idea 56's label grid (jitter 0), reported only.\label{fig:w62-c1}}
   \nospratio{Seed 1337 new rays}{0.99467}{nospWin}
@@ -212,6 +223,12 @@ Same trees on idea \idearef{56}'s label grid (jitter 0, reference) & bunny & non
 \end{table}
 
 In plain terms: the margin on new rays matches the one idea \idearef{56} found on its own rays.
+
+\Cref{fig:w62-v3} plots each jitter seed on its own, to show that none of them crosses 1.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w62_jitter.png}
+\caption{Each dot is one jitter seed for one training seed, computed from the counted costs of the record (the \texttt{proxy} column of \texttt{scorer\_seed*.csv}). Every jitter seed stays below 1. No real render exists for idea 62, so this second data plot takes its place.}\label{fig:w62-v3}
+\end{figure}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

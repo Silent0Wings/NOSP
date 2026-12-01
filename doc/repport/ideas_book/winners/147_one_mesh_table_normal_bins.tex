@@ -127,6 +127,11 @@ As in idea \idearef{145}, the table gives the groups for the camera's bucket. Tr
   \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {bins facing wholly away (magenta) are never sent};}%
   {One group of the mesh, as an example: what the whole mesh sends against what 147 sends. Illustration, not a measured view.\label{fig:w147-sbs}}
 \Cref{fig:w147-sbs} compares, on one group, what the baseline and 147 send to the GPU.
+\Cref{fig:w147-v2} draws the same rule on a top view: the groups whose normals face away from the camera are grey, and one mixed group is split into its six bins.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w147_mechanism_geometry.png}
+\caption{Schematic, not to scale. Left: one mesh of eight groups seen from above; grey groups face wholly away from the camera and are skipped. Right: one mixed group split into six normal bins; grey bins are skipped. Source: README.md and GRADUATION.md of 147 for the rule; the shapes are drawn for illustration.}\label{fig:w147-v2}
+\end{figure}
 
 \subsection*{Visual}
 \Cref{fig:w147-2} is a schematic.
@@ -202,6 +207,11 @@ Gate: at every size tier, the bin arm's frame cost must beat the whole mesh's co
   \addplot[nosp worse] coordinates {(-0.5,T100k)};
   \addplot[nosp better] coordinates {(7.4,T250k) (4.3,T500k)};
 \end{nospchart}
+\Cref{fig:w147-v1} puts the gated ratios and the bins against the plain table side by side.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w147_result_plot.png}
+\caption{Left: 147's frame cost against the whole mesh, per tier (the dashed line is the whole mesh, 1.00). Bars are medians over 3 meshes, whiskers the 95\% bootstrap CI, dots single meshes, diamonds idea 145's plain table. Right: 147 against idea 145's plain table, reported and not gated. Source: 05\_score/scores.json and 06\_summary/gate\_summary.md of 147.}\label{fig:w147-v1}
+\end{figure}
 \Cref{tab:w147-5} lists the arms and their numbers.
 \begin{table}[H]\centering\small
 \caption{147 against its baselines, tiers T100k, T250k, T500k in turn. Percentages from the graduation record.}\label{tab:w147-5}
@@ -216,6 +226,12 @@ Idea \idearef{145} plain table (sibling) & 9 & none & none & 0.5 \% faster than 
 A/A control (whole mesh, twice) & 9 & none & none & within 0.25 \% of 1; half-width 0.02 to 0.03 \% \\
 \bottomrule\end{tabularx}
 \end{table}
+
+\Cref{fig:w147-v3} shows, mesh by mesh, how many triangles the bins leave out and where the time goes.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w147_data_split.png}
+\caption{Left: triangles sent per mesh, as a share of the whole mesh (100\%), for idea 145's plain table and for 147. Right: 147's CPU and GPU time per view, against the whole mesh frame (dash). Mesh 1 to 3 within each tier. Source: 06\_summary/gate\_summary.md of 147 (per-mesh table).}\label{fig:w147-v3}
+\end{figure}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

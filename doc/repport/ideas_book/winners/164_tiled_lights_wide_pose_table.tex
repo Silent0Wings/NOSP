@@ -136,6 +136,17 @@ The screen is cut into tiles, and each tile keeps a list of the lights that touc
 \caption{Schematic: one tile (shaded) and the two lights that touch it. The other lights are left out.}\label{fig:w164-2}
 \end{figure}
 
+\Cref{fig:w164-v2} draws the same idea on a whole scene and on one screen, as a schematic.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w164_mechanism_geometry.png}
+\caption{Schematic, not to scale. Left: 128 point lights around a mesh, and one camera with its view cone. Right: the screen cut into tiles, and the lights that reach one tile (filled); the others are left out. The light count is from the record; the positions are drawn for the picture.}\label{fig:w164-v2}
+\end{figure}
+\Cref{fig:w164-v3} is one real picture from the app, for one view.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w164_app_screenshot.png}
+\caption{The app's own screen for one view of a smoke scene (frame 60 of 108): the text panel (top) and the screen tiles (bottom). The numbers on it are the app's live numbers for that view and are illustrative only; the record numbers are in the result plot. Source: the app screenshot \texttt{feature\_164.png} from the smoke stage.}\label{fig:w164-v3}
+\end{figure}
+
 \subsection*{Model}
 No model is trained. The table is a stored set of conservative per-tile lists, keyed by the camera pose. The settings are in the cards below (\texttt{configs/tiled\_wide\_pose\_table.json}); the point lights are idea \idearef{106}'s light set. Fill time: \notrecorded.
 \nospspec{Configuration of 164 (layout \texttt{table})}{tile size (pixels)/64, point lights/128, cells per cube face side/12, distance bands/6, angle cells per band/6 x 6, cells by the config's formula/186{,}624, cap at y/1.0}
@@ -182,6 +193,11 @@ No model is trained. The table is a stored set of conservative per-tile lists, k
 
 \subsection*{Results against the baselines}
 Gate result: PASS 3 of 3 tiers (full run, 2026-11-19, hardware record VALID). The pass is marked UNEARNED by the flow (see Limits).
+\Cref{fig:w164-v1} shows the two deciding ratios per tier, with the 95 \% range from the record.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w164_result_plot.png}
+\caption{Cost ratio of the wide table against the binned build (left) and the plain no-tiling arm (right), per size tier. Lower is faster; the dashed line is the baseline at 1.0. Dots are medians, bars the 95 \% bootstrap range. All six points lie below 1. Source: \texttt{scores.json} and \texttt{gate\_summary.md} of the full run.}\label{fig:w164-v1}
+\end{figure}
 \Cref{fig:w164-c1} plots one result.
 \begin{nospchart}[nosp gain, height=6.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{\% faster than the baseline (right) or slower (left)}{Binned T100k,Binned T250k,Binned T500k,Plain T100k,Plain T250k,Plain T500k}{164 against the binned build and against the plain no-tiling arm, per size tier. All six rows pass the gate, with 0 missed light-tile pairs. 9 meshes, worst of 3 seeds.\label{fig:w164-c1}}
   \addplot[nosp better] coordinates {(43.8,Binned T100k) (42.5,Binned T250k) (42.0,Binned T500k) (87.0,Plain T100k) (86.7,Plain T250k) (86.5,Plain T500k)};

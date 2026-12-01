@@ -53,6 +53,13 @@ Two bvh-index subtrees are built on either side of each of the 153 axis planes a
 \caption{Idea 75 at run time.}\label{fig:w75-1}
 \end{figure}
 
+\Cref{fig:w75-v2} shows the picture the method uses: stored views around the mesh, the query view with its nearest stored views, and the root plane picked among the 153 candidates.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w075_root_split_v2_geometry.png}
+\caption{Schematic, not to scale. Panel A: stored views on a sphere around the mesh, the query view and its nearest stored views. Panel B: the picked root plane among the candidates. The positions and the picked plane are illustrative, not measured. Source: \texttt{winning\_ideas/75\_root\_split\_bvh\_index/configs/root.json} (153 planes).}\label{fig:w75-v2}
+\end{figure}
+
 \subsection*{How it works}
 \Cref{fig:w75-pipe} follows one view through 75, from the axis planes to the counted cost of the chosen tree.
 \begin{nosppipeline}{How 75 works, from the axis planes to the counted cost of a view. Magenta, dashed: a rejected pick; green: kept. The first three steps are built once; the lookup and the count run per view. Illustration, not a measured view.\label{fig:w75-pipe}}
@@ -141,6 +148,13 @@ Two bvh-index subtrees are built on either side of each of the 153 axis planes a
 \caption{Repository picture: idea \idearef{75}.}\label{fig:w75-2}
 \end{figure}
 
+\Cref{fig:w75-v3} is a real frame from the app, with the root split chosen over the BVH.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w075_root_split_v3_app.png}
+\caption{Real picture: the app at frame 60 of 216 with 75 and 81 chosen as the root split over the BVH. The overlay numbers are the app's own live text, not the record. Source: \texttt{.ignore/package/smoke\_stage/feature\_75.png}.}\label{fig:w75-v3}
+\end{figure}
+
 \subsection*{Model}
 No neural network is trained. The model is a nearest-neighbour lookup (kNN) on the matrix of joined-tree costs. Its settings are tuned per mesh on the training views, from the choices in the card below.
 
@@ -224,6 +238,13 @@ Gate, as recorded (declared by me on 2026-11-09, round 15, before any code or ru
 
 \subsection*{Results against the baselines}
 Per mesh, on the cap directions. The gated arm is compared with the default SAH tree and with plain bvh-index on the same views. Cost is counted, not timed.
+\Cref{fig:w75-v1} puts the same per-mesh counted ratios on one plot, with plain bvh-index for comparison.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w075_root_split_v1_result.png}
+\caption{Counted cost of the gated tree against the default SAH tree on the nine meshes, cap directions. Filled points: the gated tree, with the upper end of its 95\,\% CI as a bar. Hollow diamonds: plain bvh-index. All nine gated ratios are below 1. Source: \texttt{winning\_ideas/\_output/75\_root\_split\_bvh\_index/full/verdict.json} and \texttt{03\_score/scores.json}.}\label{fig:w75-v1}
+\end{figure}
+
 \Cref{fig:w75-c1} charts the recorded results.
 \begin{nospchart}[nosp ratio, height=8.2cm, xmin=0.8, xmax=1.05, xtick={0.8,0.85,0.9,0.95}]{cost ratio to the default SAH tree (left of 1 is cheaper)}{high depth,elongated diag,ellipsoid,torus,suzane 1,bunny,dragon res4,dragon res3,sponza}{Idea 75 gated tree against the default SAH tree, counted cost, cap directions, nine meshes (all PASS).\label{fig:w75-c1}}
   \nospratio{high depth}{0.944}{nospWin}

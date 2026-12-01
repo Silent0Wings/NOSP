@@ -39,8 +39,14 @@ Each copy of the mesh is kept or dropped by a test on the camera. A kept copy fi
 \caption{209 at run time. The lookup and the draw list are built on the CPU. The network and the draw run on the GPU. The timed frame includes all of them.}\label{fig:w209-1}
 \end{figure}
 
+\Cref{fig:w209-v2} places the copies on the camera's view. Each wedge is one stored entry, and it widens with the copy's distance.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w209_mechanism_cache_zones.png}
+\caption{Schematic, not to scale: copies of one mesh in a camera's view. Copies that fall in one wedge share one entry (hit). A copy with no entry is a miss and is drawn whole while its answer is pending. Copy positions are drawn, not measured. Source: \texttt{full/09\_summary/summary.md} for the distance bands.}\label{fig:w209-v2}
+\end{figure}
+
 \subsection*{Visual}
-A stand-alone diagram of this idea is in the repository's diagram folder, and its frozen winner folder holds no picture file. So the figure above is a schematic. It shows the steps, not measured values. The measured frame times are in \Cref{tab:w209-2}.
+A stand-alone diagram of this idea is in the repository's diagram folder. The record has no real picture of this run, so the schematic above shows the steps, not measured values, and the plots show the numbers: the ratio (\Cref{fig:w209-v1}) and the hits and time parts (\Cref{fig:w209-v3}). The measured frame times are in \Cref{tab:w209-2}.
 
 \subsection*{Model}
 The model is idea \idearef{149}'s visibility network, retrained for each seed on the GPU. Its configuration is a small network with hidden layers of 24 and 16 units and an embedding of 8, trained for 12 epochs with a learning rate of 0.003 and 32 poses per step (idea \idearef{149}'s configuration). This idea trains it on 1024 poses, for distances from 1.6 to 16 units. Idea \idearef{149} trained for 1.6 to 9.5 units, so the range was extended. Three model seeds are used: 1337, 2024 and 7. No model is trained at run time. The network is trained once per seed, before the timed run.
@@ -78,6 +84,12 @@ Idea \idearef{149}'s original network (reported) & same & original network & GPU
 \end{table}
 Sources of this table: the ratios and upper ends are from \texttt{full/09\_summary/summary.md}. The gate counts the first two arm rows (whole, and the faster live arm); the other rows are reported, as \texttt{winning\_ideas/209\_many\_copies\_shared\_cache\_timed/GRADUATION.md} says.
 
+\Cref{fig:w209-v1} shows the same ratios as one picture, with the baseline at 1.0.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w209_result_ratio.png}
+\caption{Shared cache frame time divided by each baseline's frame time, at 160 and 640 copies. Below the dashed line at 1.0 the shared cache is faster. Only the upper end of the 95 \% range is in the record, so the picture shows that end. Source: \texttt{full/09\_summary/summary.md}.}\label{fig:w209-v1}
+\end{figure}
+
 \Cref{tab:w209-2} gives the median frame time in microseconds, run 2, at each size.
 \begin{table}[H]\centering\small
 \caption{209, run 2, median frame time in microseconds (lower is better). Times are the primed medians in the decisions file (item 313). The cold pass is reported separately.}\label{tab:w209-2}
@@ -96,6 +108,12 @@ Shared cache, cold pass (no priming, \texttt{full/09\_summary/summary.md}) & 340
 \paragraph{Time by part (which part decides).} The draw decides the frame. At 160 copies the GPU draw takes 205 microseconds, about 91 \% of the frame. The host decision takes 15 microseconds and the submit 5 microseconds. At 640 copies the GPU draw takes 490 microseconds, about 89 \%, the host decision 48 and the submit 12 (item 313). Measured on the host, the decision is the larger part of the host time: 76 \% at 160 and 79 \% at 640 (\texttt{summary.md}). The network is on the GPU only. The answers per frame are 3.6 at 160 copies and 8.6 at 640, with a warm hit rate of 87 \% and 82 \%. The share of copies drawn whole while they wait is 4.3 \% and 11.7 \%.
 
 \paragraph{Hit rates.} The run 1 hit-rate figures came from a statistics pass that started with an empty cache. Run 2 reports both warm and cold figures. The cold hit rate at 640 copies is 45 \%, the warm one 82 \% (\texttt{summary.md}).
+
+\Cref{fig:w209-v3} gives the hit rates, the network answers per frame, and the time by part for the shared cache. No real picture of 209 is in the record, so this second data plot stands in for one.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w209_hits_and_time_parts.png}
+\caption{Left: warm hit rate and network answers per frame, shared cache against one cache per copy. Right: shares of the shared cache's host parts (decision, draw, network answers). Source: \texttt{full/09\_summary/summary.md}, sections ``Stats per frame'' and ``Time by part per frame''.}\label{fig:w209-v3}
+\end{figure}
 
 \paragraph{Run 1 (failed, kept).} Run 1 used 4 camera paths. At 160 copies the shared cache against live culling was 0.59 (1.19). The range crossed 1, so the gate failed at 160 copies, while 640 copies passed (item 312). The cause was the number of paths, and the statistics pass was not primed like the timed pass. Run 2 fixed both and kept the gate.
 

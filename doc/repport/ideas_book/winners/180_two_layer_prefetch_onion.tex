@@ -40,6 +40,11 @@ Winner 160 keeps a list of visible parts and reuses it inside a small zone. When
 \end{tikzpicture}
 \caption{180 at run time: layer 1 is winner 160's cache. Layer 2 adds at most one early network run per frame.}\label{fig:w180-1}
 \end{figure}
+\Cref{fig:w180-v2} shows the second layer computing the next zone ahead of the camera.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w180_mechanism.png}
+\caption{Schematic, not to scale: layer 1 holds the zone the camera is in; layer 2 computes the next zone from the predicted motion. Source: the mechanism of this idea.}\label{fig:w180-v2}
+\end{figure}
 
 \subsection*{How it works}
 Layer 2 predicts a zone, not an exact camera pose. Its zone is placed so that the frames it serves sit in its middle. When a miss happens while the camera moves in a known direction, the run computes the zone ahead of the camera, not the camera's own zone. Two spare lists are kept. A prefetch is skipped when the next zone is already stored. Layer 2 switches itself off when most of its recent prefetches go unused.
@@ -83,6 +88,11 @@ No model is trained here. The settings were fixed before timing: lead 1, share 0
 The gate, as recorded (option A, confirmed by the owner on 2026-11-24): for every size tier, the median over the tier's meshes of the worst seed is below 1, and the 95 \% upper end is below 1, for (a) two160 against V2 on winner 160's own path, (b) two160 against the whole-mesh draw on that path, and (c) two160 against V2 on the path of 0.5 degrees per frame. Holes and spikes are reported only.
 
 \subsection*{Results against the baselines}
+\Cref{fig:w180-v1} shows the gains on the own path and on the 0.5 degrees per frame path.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w180_results.png}
+\caption{Winner 180 against the whole-mesh draw (a) and against winner 160's V2 setting (b), on two camera paths. Bars are medians; the black dash is the least gain the 95\% interval allows. Source: winning\_ideas/\_output/180\_two\_layer\_prefetch\_onion/full/13\_summary/gate\_summary.md.}\label{fig:w180-v1}
+\end{figure}
 \Cref{tab:w180-1} gives the gate result per tier. Each cell shows how much faster two160 is, with the 95 \% upper end in brackets.
 \begin{table}[H]\centering\small
 \caption{180 gate result per tier (Turbo, worst seed, median over the tier's meshes). All three tiers pass, and the A/A control is within 0.07 \% of 1 on every tier and both paths.}\label{tab:w180-1}
@@ -133,6 +143,12 @@ The spikes stay. The p99 of two160 is above the whole-mesh draw's p99 on every t
 Wrongly hidden pixels: the graduation record gives 0.02 \% of covered pixels in the screenshots, the same as V2. The gate summary's timed stats pass gives 0.36 to 0.63 \% on the own path, for both two160 and V2. The two figures come from different sets of views: the screenshots are a sample, and the stats pass covers every timed view. The larger figure is the fuller one. Both are the same for the new rule and for V2, so the rule adds no wrongly hidden pixels of its own. They are reported and do not decide.
 
 Network runs: on the own path, two160 cuts the network runs per frame by about 75 \% against V2 (rule simulation, prefetch runs counted). Wasted prefetches: 0.0 \% on the own path, and 0.8 to 1.8 \% on the 0.5 degrees path.
+
+\Cref{fig:w180-v3} shows four real frames of one view.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w180_screenshots.png}
+\caption{Real frames of view 924 on mesh T100k\_1 (own path), from the record. Each caption gives the groups kept, the visible parts and the wrongly hidden parts in that frame. Source: winning\_ideas/\_output/180\_two\_layer\_prefetch\_onion/full/11\_shots/screenshots.json.}\label{fig:w180-v3}
+\end{figure}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
