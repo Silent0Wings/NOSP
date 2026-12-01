@@ -258,6 +258,13 @@ public:
         // The rows were formatted by RebuildPanel (every kPanelEvery frames); nothing is formatted here.
         rows.insert(rows.end(), panelRows_.begin(), panelRows_.end());
         if (!viewError_.empty()) rows.push_back("view failed: " + viewError_);
+        // The recorded scenes are third-party data (README section 7, doc/THIRD_PARTY_SCENES.md): the panel names the source.
+        if (!ownScene_) {
+            rows.push_back("Scene source: bonsai, garden, stump from the Mip-NeRF 360 dataset (jonbarron.info/mipnerf360); truck from Tanks "
+                           "and Temples (tanksandtemples.org); splat files from the GaussianSplats3D demo data (github.com/mkkellogg/GaussianSplats3D).");
+            rows.push_back("Disclaimer: these scenes are not part of NOSP and are not covered by its licence; all rights stay with their "
+                           "authors. Shown for non-commercial research and demonstration only.");
+        }
     }
 
     /// Formats the three live rows into panelRows_ (their storage is reused: assign keeps each string's capacity).
