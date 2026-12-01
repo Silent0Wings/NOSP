@@ -81,6 +81,9 @@ The estimate in the README for the full run is about 5 hours of machine time. Th
 
 Time by part (full sort, median frame): the blend is 89 to 91 \% of the frame, the sort 3 \%. So only skipping blends can pay. The part that decided the result was the scene, not the timing: no cut held the quality level. Inference: none. No network runs in this idea.
 
+\subsection*{Scene sources and disclaimer}
+The four real scenes (bonsai, garden, stump and truck) were taken from the demo data of the GaussianSplats3D viewer by Mark Kellogg (\url{https://github.com/mkkellogg/GaussianSplats3D}). Bonsai, garden and stump are scenes of the Mip-NeRF 360 dataset (Barron, Mildenhall, Verbin, Srinivasan, Hedman, CVPR 2022, \url{https://jonbarron.info/mipnerf360/}). Truck is a scene of the Tanks and Temples benchmark (Knapitsch, Park, Zhou, Koltun, ACM Transactions on Graphics, 2017, \url{https://tanksandtemples.org/}). The splats are 3D Gaussian Splatting models (Kerbl, Kopanas, Leimk\"uhler, Drettakis, ACM Transactions on Graphics, 2023). These scenes are not mine and are not covered by this project's licence; all rights stay with their authors. They are used here for non-commercial research only, and the scene files are not part of this repository.
+
 \subsection*{Sources}
 \begin{itemize}[nosep]
   \src{doc/ideas/catalog.json}{entry 219: status FAIL 0 of 4, the gate note, the per-scene numbers}
