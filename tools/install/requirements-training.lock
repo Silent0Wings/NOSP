@@ -1,4 +1,5 @@
 # NOSP training dependencies, exact versions frozen from tools/training/.venv by tools/package/freeze_requirements.py.
+# The tree libraries (scikit-learn, LightGBM, scipy, joblib, threadpoolctl) are frozen from tools/tabular/.venv.
 # Python 3.9.13 x64. Installed by tools/install/install_training_deps.ps1 with --no-deps --only-binary=:all:.
 --extra-index-url https://download.pytorch.org/whl/cu126
 colorama==0.4.6
@@ -12,7 +13,9 @@ fsspec==2025.10.0
 humanfriendly==10.0
 importlib_resources==6.5.2
 Jinja2==3.1.6
+joblib==1.5.3
 kiwisolver==1.4.7
+lightgbm==4.6.0
 MarkupSafe==3.0.4
 matplotlib==3.9.4
 ml_dtypes==0.5.4
@@ -28,8 +31,11 @@ pyparsing==3.3.3
 pyreadline3==3.5.6
 python-dateutil==2.9.0.post0
 PyYAML==6.0.3
+scikit-learn==1.6.1
+scipy==1.13.1
 six==1.17.0
 sympy==1.14.0
+threadpoolctl==3.7.0
 torch==2.8.0+cu126
 typing_extensions==4.16.0
 zipp==3.23.1

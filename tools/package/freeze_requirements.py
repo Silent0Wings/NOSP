@@ -3,6 +3,8 @@
 The lock pins every package the training scripts use to the exact version in tools/training/.venv, so the
 in-app installer (tools/install/install_training_deps.ps1) rebuilds the same environment on a user's machine.
 Dev-only packages (pytest and its helpers) are dropped. torch comes from the PyTorch CUDA 12.6 index.
+The tree libraries of the splat winners 232 and 231 (scikit-learn, LightGBM and what they import) are added with the exact
+versions of tools/tabular/.venv, the environment their recorded runs used (owner 2026-12-01).
 
 Usage: python -I tools/package/freeze_requirements.py [--venv-python PATH] [--out PATH] [--check]
   --check: compare the existing lock with the venv and exit 1 on any difference (no write).
@@ -21,6 +23,30 @@ TORCH_INDEX = "https://download.pytorch.org/whl/cu126"
 # pytest and the packages only pytest pulls in (Python 3.9): not needed to train.
 DEV_ONLY = {"pytest", "iniconfig", "pluggy", "exceptiongroup", "tomli", "pygments"}
 REQUIRED = {"torch", "numpy", "onnx", "onnxruntime"}
+TREE_PY = REPO / "tools" / "tabular" / ".venv" / "Scripts" / "python.exe"
+# the tree libraries and the packages only they import; numpy is shared and must be the same version in both environments
+TREE_NAMES = ("joblib", "lightgbm", "scikit-learn", "scipy", "threadpoolctl")
+
+
+def tree_pins(training: list[str]) -> list[str]:
+    """The tree-library pins of tools/tabular/.venv (read-only: only `pip freeze`)."""
+    if not TREE_PY.exists():
+        raise SystemExit(f"freeze: no tree-library environment at {TREE_PY}")
+    out = subprocess.run([str(TREE_PY), "-I", "-m", "pip", "freeze", "--all", "--exclude-editable"],
+                         capture_output=True, text=True, timeout=120, check=True).stdout
+    found = {}
+    for line in out.splitlines():
+        line = line.strip()
+        if "==" in line and not line.startswith("#"):
+            found[line.split("==", 1)[0].strip().lower().replace("_", "-")] = line
+    missing = [n for n in TREE_NAMES if n not in found]
+    if missing:
+        raise SystemExit(f"freeze: the tree-library environment lacks {missing}")
+    numpy_here = [l for l in training if l.lower().startswith("numpy==")]
+    if not numpy_here or found.get("numpy") != numpy_here[0]:
+        raise SystemExit(f"freeze: numpy differs between the two environments: {numpy_here} and {found.get('numpy')}")
+    have = {l.split("==", 1)[0].lower().replace("_", "-") for l in training}
+    return [found[n] for n in TREE_NAMES if n not in have]
 
 
 def frozen(python: Path) -> list[str]:
@@ -42,7 +68,7 @@ def frozen(python: Path) -> list[str]:
     torch = [l for l in keep if l.lower().startswith("torch==")]
     if not torch or "+cu126" not in torch[0]:
         raise SystemExit(f"freeze: torch is not the cu126 build: {torch}")
-    return sorted(keep, key=str.lower)
+    return sorted(keep + tree_pins(keep), key=str.lower)
 
 
 def render(lines: list[str], python: Path) -> str:
@@ -50,6 +76,7 @@ def render(lines: list[str], python: Path) -> str:
                              capture_output=True, text=True, timeout=60, check=True).stdout.strip()
     head = [
         "# NOSP training dependencies, exact versions frozen from tools/training/.venv by tools/package/freeze_requirements.py.",
+        "# The tree libraries (scikit-learn, LightGBM, scipy, joblib, threadpoolctl) are frozen from tools/tabular/.venv.",
         f"# Python {version} x64. Installed by tools/install/install_training_deps.ps1 with --no-deps --only-binary=:all:.",
         f"--extra-index-url {TORCH_INDEX}",
     ]

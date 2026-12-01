@@ -13,8 +13,9 @@ only, called stage by stage with this scene in place of its four recorded scenes
             three files the app reads
     check   renders the calibration views with the best constant level and with winner 231's rule, and reports quality
 
-Needs: the tree libraries (scikit-learn 1.6.1, LightGBM 4.6.0) in tools/tabular/.venv, which the app's training setup does
-not install; without them the session stops in the policy stage and says so (winner 231 has no rule without its trees).
+Needs: the tree libraries (scikit-learn 1.6.1, LightGBM 4.6.0). The app's training setup installs them (since 2026-12-01);
+a developer checkout also has them in tools/tabular/.venv. Without them the session stops in the policy stage and says so
+(winner 231 has no rule without its trees).
 The network is trained on the GPU by this session's own Python; it is never trained on the CPU.
 
 Not measured here: speed. The recorded speed of winner 231 is for its four scenes (winning_ideas/231_.../GRADUATION.md).
@@ -91,6 +92,9 @@ def _flow():
         sys.modules.pop(MODULE, None)
         raise
     module.TRAINING = Path(sys.executable)   # the network trains on the GPU with this session's own Python
+    python = x232.tree_python()               # the trees: this Python when it has the tree libraries, else tools/tabular
+    if python is not None:
+        module.TABULAR = python
     return module
 
 
@@ -153,9 +157,9 @@ def _truth(sess) -> None:
 
 def _policy(sess) -> None:
     """The winner's own policy stage on this scene, then the three files the app reads."""
-    if not TABULAR.is_file():
-        raise StageFailed("the tree libraries (scikit-learn 1.6.1, LightGBM 4.6.0) are not installed "
-                          "(tools/tabular/.venv is missing); winner 231 cannot be prepared without its tree models")
+    if x232.tree_python() is None:
+        raise StageFailed("the tree libraries (scikit-learn 1.6.1, LightGBM 4.6.0) are not installed; install the training "
+                          "dependencies again (winner 231 cannot be prepared without its tree models)")
     F = _flow()
     _bind(F, sess, "policy")
     m = mesh_name_of(sess.mesh_src)
