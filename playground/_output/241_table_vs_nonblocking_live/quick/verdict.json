@@ -1,0 +1,143 @@
+{
+  "idea": "241_table_vs_nonblocking_live",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "for every path of every mesh of the short run (two camera paths of 108 consecutive frames on each of T100k_1, T250k_1, T500k_1), with idea 145's tool and timing settings: the pooled A/A control of the frame cost (full_b over full, summed over the frames, per path over its frames) within 0.25 % of 1 with a bootstrap CI half-width of at most 0.5 % (10000 resamples, seed 20261109), and the pinned inputs and every stage hold. PASS when every path holds these. The ratios of the table against the never-waiting live cullers live_nw and live_nw16 (the measurement of this idea), against the mask baselines live_prev and live_prev2, against the faster of the two waiting live cullers, and the holes of each arm are reported and never gated.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {},
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "quick run: wiring only, no verdict",
+  "finished_utc": "2026-12-01T11:55:22+00:00",
+  "provenance": {
+    "flow_sha256": "b7b68a819ebd2694977ac15559b960707cf2314b48e34184147b44d7acf703fc",
+    "shared_sha256": "2bc8179a20c47f33f25702f998e8dc4f8cf5f4ae0524bb1f72e83f5bcece7543",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "9b56db20cfed7191df9389e0d31eda4b8b629816ef37052fb2ccd8976bd2d467",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "62753d6c37321cdc887e30f615849b0880e25200",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x241/bin/nosp_x241_table_vs_live.exe",
+        "sha256": "50e8d51e1f9fc5011ff883dafebb923ce13d1ad6f43223e5117936090026ee44",
+        "stage": "prepass"
+      },
+      {
+        "path": "build-variants/x241/bin/nosp_x241_table_vs_live.exe",
+        "sha256": "50e8d51e1f9fc5011ff883dafebb923ce13d1ad6f43223e5117936090026ee44",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "bb9f0b77d4b1794cba1341a51702ac19c28894bf339881f750fe15709b1de98f",
+        "resume_sha256": "f39b1b6a4771a1134087011a2895121a40d6cbf5bd61f551a1cba169066501c2",
+        "finished_utc": "2026-12-01T11:54:59+00:00"
+      },
+      {
+        "name": "prepass",
+        "status": "ran",
+        "code_sha256": "bb9f0b77d4b1794cba1341a51702ac19c28894bf339881f750fe15709b1de98f",
+        "resume_sha256": "f39b1b6a4771a1134087011a2895121a40d6cbf5bd61f551a1cba169066501c2",
+        "finished_utc": "2026-12-01T11:55:01+00:00"
+      },
+      {
+        "name": "masks",
+        "status": "ran",
+        "code_sha256": "bb9f0b77d4b1794cba1341a51702ac19c28894bf339881f750fe15709b1de98f",
+        "resume_sha256": "f39b1b6a4771a1134087011a2895121a40d6cbf5bd61f551a1cba169066501c2",
+        "finished_utc": "2026-12-01T11:55:01+00:00"
+      },
+      {
+        "name": "holes",
+        "status": "ran",
+        "code_sha256": "bb9f0b77d4b1794cba1341a51702ac19c28894bf339881f750fe15709b1de98f",
+        "resume_sha256": "f39b1b6a4771a1134087011a2895121a40d6cbf5bd61f551a1cba169066501c2",
+        "finished_utc": "2026-12-01T11:55:01+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "bb9f0b77d4b1794cba1341a51702ac19c28894bf339881f750fe15709b1de98f",
+        "resume_sha256": "f39b1b6a4771a1134087011a2895121a40d6cbf5bd61f551a1cba169066501c2",
+        "finished_utc": "2026-12-01T11:55:13+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "bb9f0b77d4b1794cba1341a51702ac19c28894bf339881f750fe15709b1de98f",
+        "resume_sha256": "f39b1b6a4771a1134087011a2895121a40d6cbf5bd61f551a1cba169066501c2",
+        "finished_utc": "2026-12-01T11:55:13+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "path",
+      "criteria": [
+        {
+          "metric": "aa_abs_dev",
+          "op": "<=",
+          "threshold": 0.0025
+        },
+        {
+          "metric": "aa_half_width",
+          "op": "<=",
+          "threshold": 0.005
+        }
+      ],
+      "quantifier_phrase": "for every path of every mesh",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 6,
+      "baseline": "the faster of live_nw and live_nw16 (live culling that never waits); also the faster of live and live16, and the mask baselines live_prev and live_prev2",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "validity only: per path, the pooled A/A control (full_b over full) within 0.25 % of 1 with a half-width of at most 0.5 %; the ratios and holes are reported",
+      "describe": "every path: aa_abs_dev <= 0.0025 and aa_half_width <= 0.005"
+    },
+    "units": {
+      "views": 12,
+      "seeds": 1
+    },
+    "predictions": []
+  }
+}

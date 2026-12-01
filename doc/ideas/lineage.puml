@@ -246,6 +246,7 @@ package "culling" {
   rectangle "238 splat view stop floor 28\n<size:9>PASS</size>" as n238 #2E7D32
   rectangle "239 table vs fair live\n<size:9>PASS</size>" as n239 #2E7D32
   rectangle "240 table vs fair live path\n<size:9>PASS</size>" as n240 #2E7D32
+  rectangle "241 table vs nonblocking live\n<size:9>PASS</size>" as n241 #2E7D32
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828
@@ -634,4 +635,7 @@ n160 ..> n239
 n239 --> n240
 n145 --> n240
 n132 ..> n240
+n240 --> n241
+n145 --> n241
+n239 ..> n241
 @enduml
