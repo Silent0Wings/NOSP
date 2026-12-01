@@ -187,7 +187,7 @@ if ($DryRun) {
     Write-Host "  2. create the venv $Venv$(if ($venvPyVer) { " (exists: Python $venvPyVer, repaired)" })"
     Write-Host "  3. pip install --no-deps --only-binary=:all: -r $Lock"
     Write-Host "     ($($pins.Count) packages; torch from $TorchIndex; about 3 GB download)"
-    Write-Host '  4. check: import torch, numpy, onnx, onnxruntime; torch.cuda.is_available(); one GPU op; pip check'
+    Write-Host '  4. check: import torch, numpy, onnx, onnxruntime, sklearn, lightgbm; torch.cuda.is_available(); one GPU op; pip check'
     Write-Host "  5. write $Status (the app reads it) and $Log"
     Write-Host '(dry run) nothing downloaded, installed or written.'
     exit 0
@@ -250,7 +250,7 @@ if ($rc -ne 0) { Stop-WithError 'install the packages' "pip exit code $rc" }
 # ---------------------------------------------------------------- 4. checks
 $rc = Invoke-Step 'pip check' $VenvPy @('-I', '-m', 'pip', 'check', '--disable-pip-version-check') 5 5
 if ($rc -ne 0) { Stop-WithError 'pip check' "pip check exit code $rc (see the log)" }
-$probe = "import torch, numpy, onnx, onnxruntime; assert torch.cuda.is_available(), 'CUDA is not available to torch'; " +
+$probe = "import torch, numpy, onnx, onnxruntime, sklearn, lightgbm; assert torch.cuda.is_available(), 'CUDA is not available to torch'; " +
          "x = torch.arange(1 << 20, device='cuda', dtype=torch.float32); s = float((x * 2).sum()); torch.cuda.synchronize(); " +
          "print('NOSP_PROBE', torch.__version__, torch.version.cuda, torch.cuda.get_device_name(0), numpy.__version__, onnxruntime.__version__, s)"
 $rc = Invoke-Step 'GPU check' $VenvPy @('-I', '-c', $probe) 10 10

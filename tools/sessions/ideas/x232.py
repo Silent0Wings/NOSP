@@ -13,8 +13,9 @@ winner's own tool (idea 230's nosp_x230_splat_cells.exe, read only) and the winn
     check   renders the calibration views with the best constant and with winner 232's rule, and reports their quality
 
 Level model on a cache miss: the winner fits a random forest and boosted trees (scikit-learn 1.6.1, LightGBM 4.6.0, on the
-CPU, as the winner's run did). Those libraries live in tools/tabular/.venv, which the app's training setup does not install.
-When they are missing, a cache miss uses the scene's best constant level instead (one-leaf tree), and the summary says so.
+CPU, as the winner's run did). The app's training setup installs those libraries (since 2026-12-01); a developer checkout
+also has them in tools/tabular/.venv. When neither has them (an older training setup), a cache miss uses the scene's best
+constant level instead (one-leaf tree), and the summary says so.
 
 Not measured here: speed. The recorded speed of winner 232 is for its four scenes (winning_ideas/232_.../GRADUATION.md).
 Device: the renders and the tree fits run on the CPU, as the winner's own run did; no network is trained or run.
@@ -27,6 +28,7 @@ import math
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
@@ -222,12 +224,23 @@ def _load_truth(d: Path, rungs: int):
             "psnr": np.array([[min(200.0, float(r[f"psnr_{i}"])) for i in range(rungs)] for r in rows], dtype=np.float64)}
 
 
+def tree_python() -> Optional[Path]:
+    """The Python that fits the trees: this session's own when it has the tree libraries (the app's training setup installs
+    them), else the developer's tree-library environment (tools/tabular/.venv), else None."""
+    probe = subprocess.run([sys.executable, "-I", "-c", "import sklearn, lightgbm"], stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=120, creationflags=0x08000000 if os.name == "nt" else 0)
+    if probe.returncode == 0:
+        return Path(sys.executable)
+    return TABULAR if TABULAR.is_file() else None
+
+
 def _fit_trees(sess, cfg: Dict[str, Any], truth: Path, models: Path) -> Optional[str]:
     """Runs the winner's own fit script in the tabular environment. Returns None when it ran, else why it did not."""
     if os.environ.get("NOSP_X232_NO_TREES") == "1":
         return "switched off by NOSP_X232_NO_TREES"
-    if not TABULAR.is_file():
-        return "the tree libraries (scikit-learn, LightGBM) are not installed (tools/tabular/.venv is missing)"
+    python = tree_python()
+    if python is None:
+        return "the tree libraries (scikit-learn, LightGBM) are not installed (install the training dependencies again)"
     cap = int(sess.settings["tree_cap"])
     sizes = {k: (min(int(v), cap) if "trees" in k else v) for k, v in cfg["sizes"].items() if not k.startswith("_")}
     job = {"truth_dir_train": str(truth / "truth_train"), "truth_dir_calib": str(truth / "truth_calib"),
@@ -236,7 +249,7 @@ def _fit_trees(sess, cfg: Dict[str, Any], truth: Path, models: Path) -> Optional
            "require_versions": cfg["tabular_versions"], "out_dir": str(models), "result": str(models / "result.json")}
     models.mkdir(parents=True, exist_ok=True)
     (models / "fit_job.json").write_text(json.dumps(job, indent=1), encoding="utf-8")
-    cmd = [str(TABULAR), "-B", str(IDEA_232 / "scripts" / "fit_level_trees.py"), "--job", str(models / "fit_job.json")]
+    cmd = [str(python), "-B", str(IDEA_232 / "scripts" / "fit_level_trees.py"), "--job", str(models / "fit_job.json")]
     sess.log("$ " + " ".join(cmd))
     # The winner's script looks for idea 230's helpers beside its old place in playground/; give it their folder.
     env = dict(os.environ)
