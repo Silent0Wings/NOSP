@@ -12722,8 +12722,8 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\237_frustum_level_f
 **Winner 232's exact cell frustum culling and stop level per view with the quality floor lowered from 30 dB to 28 dB.**
 
 - **Verdict:** PASS (lineage.json, from the full run). Family: Occlusion and culling.
-- **Graduated:** no (not graduated)
-- **Folder:** `playground\238_splat_view_stop_floor_28\`
+- **Graduated:** `winning_ideas\238_splat_view_stop_floor_28\` (frozen copy)
+- **Folder:** `playground\238_splat_view_stop_floor_28\`; frozen copy `winning_ideas\238_splat_view_stop_floor_28\` (never run or built there)
 - **Last quick run:** INCOMPLETE (exit 3), finished 2026-11-30T21:21:53+00:00
 - **Last full run:** PASS (exit 0), finished 2026-12-01T00:55:57+00:00
 - **Time (from run_all.bat's header):** not recorded
