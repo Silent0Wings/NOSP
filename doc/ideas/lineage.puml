@@ -23,6 +23,7 @@ package "splits" {
   rectangle "66 classifier bucket table\n<size:9>FAIL</size>" as n66 #C62828
   rectangle "69 classifier onion cache\n<size:9>PASS</size>" as n69 #2E7D32
   rectangle "133 structure bucket onion\n<size:9>not run</size>" as n133 #FFFFFF
+  rectangle "210 denser stored views\n<size:9>not run</size>" as n210 #FFFFFF
 }
 package "predictors" {
   rectangle "8 depth and plane predictor\n<size:9>FAIL</size>" as n8 #C62828
@@ -243,6 +244,7 @@ package "culling" {
   rectangle "236 onion models in frame\n<size:9>PASS</size>" as n236 #2E7D32
   rectangle "237 frustum level fresh views\n<size:9>PASS</size>" as n237 #2E7D32
   rectangle "238 splat view stop floor 28\n<size:9>PASS</size>" as n238 #2E7D32
+  rectangle "239 table vs fair live\n<size:9>PASS</size>" as n239 #2E7D32
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828
@@ -567,6 +569,10 @@ n81 ..> n207
 n207 --> n208
 n200 --> n209
 n168 --> n209
+n81 --> n210
+n208 --> n210
+n207 --> n210
+n80 ..> n210
 n209 --> n211
 n211 --> n212
 n209 --> n212
@@ -621,4 +627,7 @@ n219 ..> n237
 n220 ..> n237
 n230 ..> n237
 n232 --> n238
+n145 --> n239
+n149 ..> n239
+n160 ..> n239
 @enduml

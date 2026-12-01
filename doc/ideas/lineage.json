@@ -8,10 +8,10 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 232,
+  "ideas": 234,
   "roots": 51,
-  "variant_edges": 215,
-  "builds_on_edges": 151
+  "variant_edges": 219,
+  "builds_on_edges": 154
  },
  "roots": [
   "01_axis_split_model1",
@@ -1805,7 +1805,8 @@
    "children": [
     "176_ray_scene_shadow_count",
     "182_gpu_tracer_remeasure",
-    "191_root_bvh_time_wider_turbo_confirm"
+    "191_root_bvh_time_wider_turbo_confirm",
+    "210_denser_stored_views"
    ]
   },
   {
@@ -3226,7 +3227,8 @@
     "149_gpu_resident_visibility",
     "159_part_lod_table",
     "168_scene_stored_tables",
-    "174_scene_table_gpu_bins_pass"
+    "174_scene_table_gpu_bins_pass",
+    "239_table_vs_fair_live"
    ]
   },
   {
@@ -4595,7 +4597,8 @@
     "idea-207-tree-model-picker"
    ],
    "children": [
-    "208_picker_view_density"
+    "208_picker_view_density",
+    "210_denser_stored_views"
    ]
   },
   {
@@ -4616,7 +4619,9 @@
    "backlog": [
     "idea-208-picker-view-density"
    ],
-   "children": []
+   "children": [
+    "210_denser_stored_views"
+   ]
   },
   {
    "id": "209_many_copies_shared_cache_timed",
@@ -4642,6 +4647,30 @@
     "212_batched_cache_mean_frame",
     "228_many_copies_summary_fixes"
    ]
+  },
+  {
+   "id": "210_denser_stored_views",
+   "number": 210,
+   "family": "splits",
+   "summary": "A variant of winner 81 with no new method: the same picker on idea 208's denser stored views (at least 9 degrees from every test view), and idea 207's forest as the picker at that density. Idea 208 measured that the stored-view table goes from 6.9 % to 18.4 % better than SAH on the claim mesh when the stored views are denser.",
+   "parent": "81_root_bvh_time_wider",
+   "parent_source": "one_line",
+   "parents": [
+    "81_root_bvh_time_wider",
+    "208_picker_view_density",
+    "207_tree_model_picker"
+   ],
+   "builds_on": [
+    "80_root_bvh_retime"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_210_denser_stored_views.md"
+   ],
+   "backlog": [
+    "idea-210-denser-stored-views"
+   ],
+   "children": []
   },
   {
    "id": "211_shared_cache_non_blocking_batch",
@@ -5274,6 +5303,30 @@
    ],
    "backlog": [
     "idea-splat-looser-floor-variant"
+   ],
+   "children": []
+  },
+  {
+   "id": "239_table_vs_fair_live",
+   "number": 239,
+   "family": "culling",
+   "summary": "A measurement: winner 145's table against a live occlusion baseline that reuses the previous view's query results and one multi-draw, in place of waiting on a query per cluster. Winner 145's headline compares its precomputed visibility table with live occlusion cullers that wait on an occlusion query per cluster inside the same frame.",
+   "parent": "145_table_vs_live_occlusion",
+   "parent_source": "one_line",
+   "parents": [
+    "145_table_vs_live_occlusion"
+   ],
+   "builds_on": [
+    "149_gpu_resident_visibility",
+    "160_gpu_visibility_onion_cache"
+   ],
+   "status": "PASS",
+   "plans": [
+    "plan_239_table_vs_fair_live.md"
+   ],
+   "backlog": [
+    "idea-239-table-vs-fair-live",
+    "fair-retime-145-live"
    ],
    "children": []
   }
@@ -6840,6 +6893,26 @@
    "kind": "variant"
   },
   {
+   "from": "81_root_bvh_time_wider",
+   "to": "210_denser_stored_views",
+   "kind": "variant"
+  },
+  {
+   "from": "208_picker_view_density",
+   "to": "210_denser_stored_views",
+   "kind": "variant"
+  },
+  {
+   "from": "207_tree_model_picker",
+   "to": "210_denser_stored_views",
+   "kind": "variant"
+  },
+  {
+   "from": "80_root_bvh_retime",
+   "to": "210_denser_stored_views",
+   "kind": "builds_on"
+  },
+  {
    "from": "209_many_copies_shared_cache_timed",
    "to": "211_shared_cache_non_blocking_batch",
    "kind": "variant"
@@ -7108,6 +7181,21 @@
    "from": "232_splat_frustum_cells_view_stop",
    "to": "238_splat_view_stop_floor_28",
    "kind": "variant"
+  },
+  {
+   "from": "145_table_vs_live_occlusion",
+   "to": "239_table_vs_fair_live",
+   "kind": "variant"
+  },
+  {
+   "from": "149_gpu_resident_visibility",
+   "to": "239_table_vs_fair_live",
+   "kind": "builds_on"
+  },
+  {
+   "from": "160_gpu_visibility_onion_cache",
+   "to": "239_table_vs_fair_live",
+   "kind": "builds_on"
   }
  ],
  "fail_class_counts": {
