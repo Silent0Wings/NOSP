@@ -24,6 +24,27 @@ Recorded 2026-12-01. What is confirmed and what is not is stated for each line.
 | Tanks and Temples data | The licence page (https://tanksandtemples.org/license/, text supplied by the owner on 2026-12-01) says two things. (1) Copyright: published under CC BY 4.0, free to share and adapt, even commercially. (2) Licence grant: installing the data is allowed only for non-commercial scientific research; any other use, in particular commercial use, is prohibited; the data may not be reproduced, modified or made available to any third party without prior written permission. Also required: a reference to the benchmark in any work that uses the dataset. | CONFIRMED from the page text. The two parts pull in different directions; the safe reading is the stricter one: non-commercial research, cite the benchmark, do not redistribute the data. |
 | 3D Gaussian Splatting pretrained models | Non-commercial research licence of that project | Not confirmed for these files. |
 
+## Mip-NeRF 360 data licence: what was found on 2026-12-01
+
+Supplied by the owner (a search summary; I did not open the pages myself):
+
+- The official project page (https://jonbarron.info/mipnerf360/) states no licence for the dataset (`360_v2.zip`,
+  `360_extra_scenes.zip`).
+- The official code repository (`google-research/multinerf`, archived) is Apache-2.0. That is the code, not the data.
+- Third-party statements exist and are not authoritative for the data: a benchmark wrapper lists "various CC licences"
+  for the scenes; a Kaggle re-upload is tagged MIT by its uploader; a separate re-implementation
+  (`Harry-OBrien/Mip-NeRF-360`) is GPL-3.0, which is the licence of that person's code only.
+- Reading: with no published data licence, the images are to be treated as all rights reserved for redistribution and
+  commercial use. Academic use with citation is the common practice. Written permission from the authors
+  (Jonathan T. Barron, Google Research) would settle it.
+
+Checked here: the zip the scene files came from (`gaussian_splat_data.zip`, 13 entries) holds only the `.ksplat` files
+of the four scenes. It contains no licence or readme file. `bonsai_trimmed.ksplat` is one of its own files: the
+trimming was done by the viewer's author, not by this project.
+
+State of this repository: installer 0.1.9 (released 2026-12-01 on the private repository) ships
+`bonsai_trimmed.ksplat` by the owner's decision of the same day, taken before this finding.
+
 ## How this repository uses them
 
 - Renders of the scenes appear in the book and on the site, as results of a research project, with the sources named.
