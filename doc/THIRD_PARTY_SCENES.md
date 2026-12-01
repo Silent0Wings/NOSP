@@ -43,7 +43,7 @@ of the four scenes. It contains no licence or readme file. `bonsai_trimmed.kspla
 trimming was done by the viewer's author, not by this project.
 
 State of this repository: installer 0.1.9 (released 2026-12-01 on the private repository) ships
-`bonsai_trimmed.ksplat` by the owner's decision of the same day, taken before this finding.
+`bonsai_trimmed.ksplat` by the owner's decision of the same day, taken before this finding. After the finding the owner confirmed it: the file stays, with a disclaimer in the README (section 7) that names the sources, claims no rights and offers removal on request.
 
 ## How this repository uses them
 
