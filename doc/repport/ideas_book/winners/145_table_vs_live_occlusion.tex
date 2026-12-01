@@ -221,6 +221,7 @@ A/A control (whole mesh, twice) & 9 & none & none & ratio 0.9998 to 1.0001 \\
 \begin{itemize}[nosep]
   \item Holes: the table misses a few visible groups per view (card below). I accepted them (decisions item 104); holes are not a pass or fail criterion (item 113).
   \item The live culler is a weak baseline: the whole mesh with back-face culling alone is also about 99 \% faster than it. The honest number is the table against the whole mesh: 15.5 to 28.6 \% faster.
+  \item Idea \idearef{241} later timed this table against live culling that issues its queries every frame without waiting, and I found the table 96 to 97 \% faster on camera paths of three meshes.
   \item One isolated mesh per view, box occlusion queries (not a depth pyramid), one laptop with an RTX 3080.
   \item The every-frame network is slower than the whole mesh; only the table wins.
   \item Integrity was marked BROKEN at graduation: no model hash was recorded with the predictions. I overrode it as a bookkeeping gap (decisions items 115 and 116).

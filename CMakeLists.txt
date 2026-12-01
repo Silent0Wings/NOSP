@@ -3227,6 +3227,9 @@ if(NOSP_BUILD_TESTS)
     add_test(NAME winners_231_splat_onion COMMAND nosp_check_232 231)
     set_tests_properties(winners_231_splat_onion PROPERTIES LABELS "winners" TIMEOUT 600 SKIP_RETURN_CODE 77
         WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    add_test(NAME winners_238_splat_cells_28db COMMAND nosp_check_232 238)
+    set_tests_properties(winners_238_splat_cells_28db PROPERTIES LABELS "winners" TIMEOUT 600 SKIP_RETURN_CODE 77
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
 
     # (b) load-time checks run through nosp_app.exe. PASS = the check's success line; FAIL = its failure line.
     # Every run uses --winners S10 --smoke 5 (the check runs in Load; the smoke frames only end the run).

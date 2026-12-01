@@ -4665,7 +4665,7 @@
    "builds_on": [
     "80_root_bvh_retime"
    ],
-   "status": "BLOCKED",
+   "status": "FAIL",
    "plans": [
     "plan_210_denser_stored_views.md"
    ],

@@ -364,7 +364,7 @@ def _model(idea: str, quick: bool, tris: int, settings: Dict[str, Any]) -> List[
         return x223_stages(quick, tris)
     if idea == "220":
         return [{"name": "scene", "seconds": X220_SCENE_S}, {"name": "levels", "seconds": X220_LEVELS_S}]
-    if idea == "232":
+    if idea in ("232", "238"):   # 238 is winner 232's session at a 28 dB floor: the same stages and sizes
         splats = int(settings.get("splats") or 0) or X232_DEFAULT_SPLATS
         views = int(settings.get("train", 384)) + int(settings.get("calib", 48))
         share = X232_QUICK_RENDER_SHARE if quick else 1.0

@@ -1,0 +1,50 @@
+\ideaheader{240\string_table\string_vs\string_fair\string_live\string_path}{Idea 240: Idea 239 on camera paths}{\verdictMeasurement}{culling}{measurement}{CPU+GPU}{speed}{Winner \idearef{145}'s table against live baselines that reuse the last one or two frames' query results, on consecutive frames at 0.5 and 2 degrees per frame. The table was 53.3 \% and 82.8 \% slower than live\_prev on T100k\_1. The baselines issued no query. Settled by idea \idearef{241}.}
+
+\subsection*{Mechanism}
+Idea \idearef{239} found winner \idearef{145}'s table slower than a live baseline that does not wait on queries, but on scattered views. This idea repeats it on two camera paths of 108 consecutive frames per mesh, at 0.5 and 2.0 degrees of rotation per frame. It runs on T100k\_1, T250k\_1 and T500k\_1.
+
+The table answers every frame with idea \idearef{132}'s own lookup. On the held-out views it equals winner \idearef{145}'s stored mask on 100 \% of the bits. An untimed pre-pass gives the live culler's visible set per frame. The arm live\_prev draws the previous frame's set, and live\_prev2 draws the union of the last two. Each is one multi-draw. The wrongly hidden groups are counted for all three masks. There is no tool change, and winner \idearef{145} is not edited.
+
+No network runs. This checks a baseline. It is not a model inferring on the partition.
+
+\subsection*{Visual}
+This tool produces no rendering pictures. The diagram is the picture of the arms, in \Cref{fig:o240-1}.
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.42\linewidth]{doc/repport/diagrams/240_table_vs_fair_live_path.png}
+\caption{Picture from the repository: idea \idearef{240} (table against fair live baselines on camera paths).}\label{fig:o240-1}
+\end{figure}
+
+\subsection*{Test gate}
+A measurement, validity gate only (owner, 2026-11-30: ``Test on a camera path''). It passes when, on every mesh and path, the A/A control is within 0.25 \% of 1 with a half-width of at most 0.5 \%, and the pins and stages hold.
+
+\subsection*{Results}
+Full run on 2026-11-30 (Turbo, 51 minutes): PASS 6 of 6, with A/A between 0.9999 and 1.0007.
+
+The table against live\_prev, on the slow and the fast path:
+\begin{itemize}[nosep]
+  \item T100k\_1: 53.3 \% and 82.8 \% slower (ratios 1.5335 and 1.8284).
+  \item T250k\_1: 10.9 \% and 8.4 \% slower (ratios 1.1090 and 1.0844).
+  \item T500k\_1: 15.2 \% and 24.3 \% slower (ratios 1.1517 and 1.2427).
+  \item Every 95 \% range is above 1.
+\end{itemize}
+Against live\_prev2 the table is 41.1 \% and 73.5 \% slower on T100k\_1, 5.5 \% and 4.9 \% slower on T250k\_1, and 7.3 \% and 16.1 \% slower on T500k\_1.
+
+Winner \idearef{145}'s headline is reproduced on the same frames: the table is 98.0 to 98.8 \% faster than the faster query-waiting culler.
+
+Wrongly hidden groups, as a share of the visible ones (against the live culler's own set, which flickers at the query threshold): live\_prev 3.4 to 9.0 \%, live\_prev2 2.1 to 4.6 \%, and the table 0 \% and 4.9 \% on T100k\_1 and 11.2 to 13.9 \% on the two larger meshes. On T100k\_1 on the slow path the table draws 100 \% of the groups.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item The limit that decides the reading: live\_prev and live\_prev2 are timed as mask draws that issue no occlusion query (0 queries per frame). A real previous-frame culler must still issue its queries every frame, without waiting, to have results for the next frame. That cost is not measured here, and it favours the fair baselines.
+  \item They are also charged no decision time.
+  \item So the 98 \% headline of winner \idearef{145} rests on the waiting of its baseline. A culler that does not wait is of the same order of cost as the table. Whether the table still wins depends on the cost of issuing queries without waiting, which needs a new arm in the tool.
+  \item Settled by idea \idearef{241} (2026-12-01): with a live arm that issues its queries every frame without waiting, the table is 96 to 97 \% faster.
+\end{itemize}
+
+\subsection*{Cost}
+Full run of 51 minutes, on Turbo.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 240 entry: abstract, gate note}
+\end{itemize}

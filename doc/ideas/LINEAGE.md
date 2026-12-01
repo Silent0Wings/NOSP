@@ -258,7 +258,7 @@ graph LR
   n207["207 tree model picker"]:::fail
   n208["208 picker view density"]:::pass
   n209["209 many copies shared cache timed"]:::pass
-  n210["210 denser stored views"]:::blocked
+  n210["210 denser stored views"]:::fail
   n211["211 shared cache non blocking batch"]:::pass
   n212["212 batched cache mean frame"]:::pass
   n213["213 batched cache mixed scenes"]:::pass
@@ -723,7 +723,7 @@ graph LR
 | 207 tree model picker | gradient | FAIL | 188 | 208, 210 | Random forest and boosted trees as the per-view tree picker, trained on the pick itself, against the stored-view table on fresh held-out views. Ideas 188 and 201 tried to replace the stored-view table of winners 75 and 81 with smooth networks trained to predict costs, and lost. |
 | 208 picker view density | gradient | PASS | 207 | 210 | A measurement: how the per-view tree picker improves when stored views are allowed closer to the test views (13, 9, 6.5, 4 and 2 degrees), for the stored-view table and a random forest. In idea 207 every picker, the table included, stayed about 12 points short of the perfect pick on the main mesh, with test views at least 13 degrees from any stored view. |
 | 209 many copies shared cache timed | culling | PASS | 200, 168 | 211, 212, 228 | The timed step of idea 200: hundreds of copies of one mesh, one shared cache of hide masks with a distance-aware zone, at most 16 network answers per frame, against drawing whole, live culling, a cache per copy and winner 168's tables. Idea 200 counted that a cache of hide masks leaves 1 to 3 % of the copies needing the network and that a distance-aware zone halves that. |
-| 210 denser stored views | splits | BLOCKED | 81, 208, 207 | - | A variant of winner 81 with no new method: the same picker on idea 208's denser stored views (at least 9 degrees from every test view), and idea 207's forest as the picker at that density. Idea 208 measured that the stored-view table goes from 6.9 % to 18.4 % better than SAH on the claim mesh when the stored views are denser. |
+| 210 denser stored views | splits | FAIL | 81, 208, 207 | - | A variant of winner 81 with no new method: the same picker on idea 208's denser stored views (at least 9 degrees from every test view), and idea 207's forest as the picker at that density. Idea 208 measured that the stored-view table goes from 6.9 % to 18.4 % better than SAH on the claim mesh when the stored views are denser. |
 | 211 shared cache non blocking batch | culling | PASS | 209 | 212 | A variant of winner 209: a frame's cache misses answered by one batched network call instead of up to 16 separate ones, timed on idea 209's 27 paths. On 3 to 6 of idea 209's 27 camera paths the shared hide-mask cache loses to live culling, and on those paths the network step takes 1.4 to 6.2 ms per frame. |
 | 212 batched cache mean frame | culling | PASS | 211, 209, 168 | 213 | Idea 211's batched shared hide-mask cache re-timed on 27 fresh camera paths, judged on mean frame time and the worst path against idea 209's arm, live culling and winner 168's tables. Idea 211 tied idea 209 on the median frame but removed its slow frames. |
 | 213 batched cache mixed scenes | culling | PASS | 212 | - | Winner 212's batched shared hide-mask cache timed on scenes with several different meshes (160 and 640 objects), with the two mixed-scene faults of decision 324 fixed. Ideas 209, 211 and 212 were gated on scenes with copies of one mesh. |

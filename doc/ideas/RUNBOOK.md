@@ -11316,11 +11316,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\209_many_copies_sha
 
 **A variant of winner 81 with no new method: the same picker on idea 208's denser stored views (at least 9 degrees from every test view), and idea 207's forest as the picker at that density.**
 
-- **Verdict:** BLOCKED (lineage.json, from the full run). Family: Root splits and split families.
+- **Verdict:** FAIL (lineage.json, from the full run). Family: Root splits and split families.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\210_denser_stored_views\`
 - **Last quick run:** INCOMPLETE (exit 3), finished 2026-12-01T10:24:26+00:00
-- **Last full run:** INCOMPLETE (exit 3), finished 2026-12-01T10:29:18+00:00
+- **Last full run:** FAIL (exit 4), finished 2026-12-01T15:07:55+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):

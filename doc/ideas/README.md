@@ -11,8 +11,8 @@ This index covers all 236 ideas. Project overview: [root README](../../README.md
 | Status | Ideas |
 |---|---|
 | PASS | 94 |
-| FAIL | 101 |
-| INCOMPLETE | 20 |
+| FAIL | 102 |
+| INCOMPLETE | 19 |
 | NOT RUN | 16 |
 | NOT IMPLEMENTED | 5 |
 
@@ -45,7 +45,7 @@ Which plane should split the root for a given view, and does a richer family of 
 | 66 | [classifier_bucket_table](../../playground/66_classifier_bucket_table/README.md) | Store idea 56's classifier picks in a table of view directions, so no model runs at view time. | **FAIL** (2/3 units) | REVIEW | [folder](../../playground/66_classifier_bucket_table/) | [plan](../../.ignore/implementation/plan_merge_ideas_66_70.md) |
 | 69 | [classifier_onion_cache](../../playground/69_classifier_onion_cache/README.md) | A nearest-neighbour cache in front of idea 56's classifier reuses a stored pick on a confident hit. | **PASS** (3/3 units) | REVIEW | [folder](../../playground/69_classifier_onion_cache/) | [plan](../../.ignore/implementation/plan_merge_ideas_66_70.md) |
 | 13 | [_structure_bucket_onion](../../playground/133_structure_bucket_onion/README.md) | Idea 71 rebuilt: one mesh, a bucket of spatial partitioning families; k-means view buckets on direction and distance learn which family is best per view, inference is view -> bucket index, and an onion envelope decides when to switch. | Not run | not checked | [folder](../../playground/133_structure_bucket_onion/) | [plan](../../.ignore/implementation/plan_structure_bucket_onion.md) |
-| 21 | [_denser_stored_views](../../playground/210_denser_stored_views/README.md) | A variant of winner 81 with no new method: the same picker on idea 208's denser stored views (at least 9 degrees from every test view), and idea 207's forest as the picker at that density. | **INCOMPLETE** | not checked | [folder](../../playground/210_denser_stored_views/) | [plan](../../.ignore/implementation/plan_210_denser_stored_views.md) |
+| 21 | [_denser_stored_views](../../playground/210_denser_stored_views/README.md) | A variant of winner 81 with no new method: the same picker on idea 208's denser stored views (at least 9 degrees from every test view), and idea 207's forest as the picker at that density. | **FAIL** (1/3 units) | not checked | [folder](../../playground/210_denser_stored_views/) | [plan](../../.ignore/implementation/plan_210_denser_stored_views.md) |
 
 ## View-conditioned predictors
 

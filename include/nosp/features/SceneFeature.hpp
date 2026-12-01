@@ -142,6 +142,7 @@ struct FeatureInfo {
 [[nodiscard]] std::unique_ptr<SceneFeature> MakeOpacityStop220();      // Feature220OpacityStop.cpp
 [[nodiscard]] std::unique_ptr<SceneFeature> MakeSplatCells232();       // Feature232SplatCells.cpp (winner 232)
 [[nodiscard]] std::unique_ptr<SceneFeature> MakeSplatOnion231();       // Feature232SplatCells.cpp (winner 231)
+[[nodiscard]] std::unique_ptr<SceneFeature> MakeSplatCells238();       // Feature232SplatCells.cpp (winner 238)
 [[nodiscard]] std::unique_ptr<SceneFeature> MakeSineField222();        // Feature222SineField.cpp
 [[nodiscard]] std::unique_ptr<SceneFeature> MakeShadowRays223();       // Feature223ShadowRays.cpp
 

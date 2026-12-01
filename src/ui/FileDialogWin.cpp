@@ -47,7 +47,7 @@ std::string Narrow(const std::wstring& w) {
 std::string ChooseObjFileDialog() {
     std::vector<wchar_t> file(32768, L'\0');
     // Filter pairs end with a double NUL.
-    static const wchar_t kFilter[] = L"OBJ meshes (*.obj;*.obj.txt)\0*.obj;*.obj.txt\0Splat scenes for ideas 220, 232 and 231 (*.ksplat)\0*.ksplat\0All files\0*.*\0";
+    static const wchar_t kFilter[] = L"OBJ meshes (*.obj;*.obj.txt)\0*.obj;*.obj.txt\0Splat scenes for ideas 220, 232, 238 and 231 (*.ksplat)\0*.ksplat\0All files\0*.*\0";
     OPENFILENAMEW ofn{};
     ofn.lStructSize = sizeof(ofn);
     ofn.hwndOwner = GetActiveWindow();

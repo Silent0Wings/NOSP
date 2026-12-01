@@ -92,6 +92,7 @@ constexpr IdeaOption kIdeas[] = {
     // It needs the tree libraries (tools/tabular/.venv), which the training setup does not install: without them the
     // session stops in its policy stage and says so.
     { "232", "232 Splat cells and stop level per view", "Pick a splat scene file (.ksplat): cells outside the view are skipped and each view gets its own stop level. Prepared on the CPU; see the time estimate.", true },
+    { "238", "238 Splat cells and stop level, 28 dB floor", "Pick a splat scene file (.ksplat): winner 232's rule with a looser picture floor (28 dB), so more is skipped. Prepared on the CPU; see the time estimate.", true },
     { "231", "231 One cache for cells and stop level", "Pick a splat scene file (.ksplat): one cache lookup gives the cells to draw and the stop level; two tree models answer on a miss. Needs the tree libraries; long on a large scene, see the time estimate.", true },
 };
 
@@ -349,7 +350,7 @@ bool IsSplatFile(const std::string& path) {
 }
 
 /// True for the winners that run on a splat scene file and on nothing else.
-bool IsSplatIdea(const std::string& id) { return id == "220" || id == "232" || id == "231"; }
+bool IsSplatIdea(const std::string& id) { return id == "220" || id == "232" || id == "231" || id == "238"; }
 
 /// True when `idea` can be trained on the chosen file: a splat winner on a splat scene, any other winner on a mesh.
 bool IdeaFitsFile(const InteractiveState& s, const IdeaOption& idea) { return idea.enabled && IsSplatIdea(idea.id) == s.meshIsSplat; }
@@ -1290,7 +1291,8 @@ void GuiApp::FrameTrainingDeps() {
         if (haveInstalled) {
             remove = GuiButton(Slot(px(40), y, px(520), px(56)),
                                s.depsConfirmRemove ? "Press again to remove them" : "Remove training dependencies");
-            DrawWrapped("Deletes " + where + " (Python and packages). Your sessions stay.", px(580), y + px(4),
+            // the script empties the folder and keeps it, with one small status file that says "removed" (the app reads it)
+            DrawWrapped("Removes the Python and its packages from " + where + " (the folder stays, holding one small status file). Your sessions stay.", px(580), y + px(4),
                         GetScreenWidth() - px(620), px(16), LIGHTGRAY);
         }
     }

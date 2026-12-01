@@ -56,6 +56,7 @@ constexpr Entry kEntries[] = {
     { "220", &MakeOpacityStop220, "Whole frame" },
     { "232", &MakeSplatCells232, "Whole frame" },
     { "231", &MakeSplatOnion231, "Whole frame" },
+    { "238", &MakeSplatCells238, "Whole frame" },
     { "164", &MakeTiledLights164, "Lights" },
     { "09", &MakeNodeWisePredictor09, "Ray tracing" },
     { "47", &MakeHybridSplit47, "Ray tracing" },
@@ -168,6 +169,10 @@ RecordedResult RecordedFor(std::string_view id) noexcept {
         return { "speed (CPU splat renderer, cells and stop level per view)",
                  "Recorded: 4.1 to 6.9 % faster than the best fixed stop level of each of four real scenes, 11.4 to 19.1 % faster "
                  "than winner 220, every judged view at 30 dB or more; one CPU thread (item 403)." };
+    if (id == "238")
+        return { "speed (CPU splat renderer, cells and stop level per view, 28 dB floor)",
+                 "Recorded: 3.8 to 7.1 % faster than the best fixed stop level at the same 28 dB floor on four real scenes, every "
+                 "judged view at 28 dB or more; one CPU thread (decision 411)." };
     if (id == "231")
         return { "speed (CPU splat renderer, one cache for cells and stop level)",
                  "Recorded: 3.3, 2.0 and 2.4 % faster than the best fixed stop level on three real scenes, 0.3 % slower on the "

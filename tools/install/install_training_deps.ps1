@@ -11,7 +11,7 @@
 # Usage (normally through install_training_deps.bat, which the app starts in a console):
 #   install_training_deps.ps1 [--dry-run] [--remove] [--root DIR] [--no-pause]
 #   --dry-run  checks the machine and prints the plan; downloads, installs and writes nothing
-#   --remove   uninstalls the Python and deletes the folder
+#   --remove   uninstalls the Python and empties the folder (the folder stays, with status.json saying 'removed')
 #   --root     another folder instead of %LOCALAPPDATA%\NOSP\python (tests)
 param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Rest)
 
@@ -141,6 +141,7 @@ if ($Remove) {
         Remove-Item -LiteralPath $Root -Recurse -Force -ErrorAction SilentlyContinue
     }
     if (Test-Path -LiteralPath $Root) { Write-Host "Could not delete everything in $Root (a file in use?)"; exit 1 }
+    # the folder is kept on purpose: status.json with state 'removed' is how the app knows (it shows "Not installed")
     New-Item -ItemType Directory -Force -Path $Root | Out-Null
     Write-Status 'removed' 'remove'
     Write-Host 'Removed.'

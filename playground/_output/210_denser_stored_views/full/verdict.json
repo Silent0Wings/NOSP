@@ -1,29 +1,29 @@
 {
   "idea": "210_denser_stored_views",
-  "verdict": "INCOMPLETE",
-  "exit_code": 3,
+  "verdict": "FAIL",
+  "exit_code": 4,
   "gate": "variant gate, faster or equal: for every mesh of winner 81's gate that idea 208 stored a denser view set for (three of its 26 meshes), on the held-out test views of idea 208: the denser-table arm's pooled median time ratio against winner 81's arm is at most 1.015, and the upper end of its 95 % bootstrap range over whole test directions is at most 1.015. Each arm's time counts its pick or lookup time inside the timed number. The forest arm is judged with the same function and reported. The A/A pair (two copies of the default SAH tree, sah_b over sah) is checked as validity. Store size and store build time are measured and stated, not criteria.",
-  "passed": null,
-  "total": null,
+  "passed": 1,
+  "total": 3,
   "key_metrics": {
-    "ratio_vs_w81_high_depth_complexity": 1.012578,
-    "ci_upper_vs_w81_high_depth_complexity": 1.015769,
-    "forest_ratio_vs_w81_high_depth_complexity": 1.088915,
-    "aa_ratio_high_depth_complexity": 0.997085,
-    "ratio_vs_w81_curved_torus": 1.006627,
-    "ci_upper_vs_w81_curved_torus": 1.014745,
-    "forest_ratio_vs_w81_curved_torus": 1.055058,
-    "aa_ratio_curved_torus": 1.000186,
-    "ratio_vs_w81_suzane_lvl_1": 1.008484,
-    "ci_upper_vs_w81_suzane_lvl_1": 1.018721,
-    "forest_ratio_vs_w81_suzane_lvl_1": 1.0649,
-    "aa_ratio_suzane_lvl_1": 0.993413
+    "ratio_vs_w81_high_depth_complexity": 1.013495,
+    "ci_upper_vs_w81_high_depth_complexity": 1.017321,
+    "forest_ratio_vs_w81_high_depth_complexity": 1.09131,
+    "aa_ratio_high_depth_complexity": 0.998508,
+    "ratio_vs_w81_curved_torus": 1.006224,
+    "ci_upper_vs_w81_curved_torus": 1.007695,
+    "forest_ratio_vs_w81_curved_torus": 1.050084,
+    "aa_ratio_curved_torus": 0.997726,
+    "ratio_vs_w81_suzane_lvl_1": 0.999483,
+    "ci_upper_vs_w81_suzane_lvl_1": 1.019226,
+    "forest_ratio_vs_w81_suzane_lvl_1": 1.047143,
+    "aa_ratio_suzane_lvl_1": 0.998482
   },
   "mode": "full",
   "dataset": null,
-  "report": null,
-  "detail": "high_depth_complexity: the A/A control's ratio is 0.997085, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED; suzane_lvl_1: the A/A control's CI half-width is 0.910 %, above 0.500 %; the machine was too noisy, BLOCKED; suzane_lvl_1: the A/A control's ratio is 0.993413, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED",
-  "finished_utc": "2026-12-01T10:29:18+00:00",
+  "report": "08_summary/denser_summary.md",
+  "detail": "every mesh must satisfy ratio_vs_w81 <= 1.015 and ci_upper_vs_w81 <= 1.015: 1/3 pass; Fixed before any run (README, configs/denser.json). The variant gate is faster or equal with a 1.5 % allowance. Validity: the pins match, the tool's rejected planes equal the stored costs, the A/A pair (sah_b over sah) is clean, and the refit picks equal the stored picks.",
+  "finished_utc": "2026-12-01T15:07:55+00:00",
   "provenance": {
     "flow_sha256": "bec0a27818ea016c66e9aa48c24fb832bf8ea53a105e04e4cac5b7682b73356c",
     "shared_sha256": "2bc8179a20c47f33f25702f998e8dc4f8cf5f4ae0524bb1f72e83f5bcece7543",
@@ -38,7 +38,7 @@
       "stages.py",
       "thermal.py"
     ],
-    "git_commit": "cfb3c80cfd6254b85fe0805203ceb7939d19a7d3",
+    "git_commit": "30b973119bd22b90b44582c980c88b56fa03c332",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -51,6 +51,10 @@
         {
           "name": "Meta Virtual Monitor",
           "driver": "11.1.45.729"
+        },
+        {
+          "name": "Microsoft Remote Display Adapter",
+          "driver": "10.0.26100.9818"
         },
         {
           "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
@@ -112,14 +116,21 @@
         "status": "ran",
         "code_sha256": "48d763c04fbe335a79bc71c9c71fda11c5fe4969effe54e336527041755ccd5d",
         "resume_sha256": "f077d789fcc6e5de3ff8c66c483bae6ec1f4605b96d9831a74ac7df2bd0eaa29",
-        "finished_utc": "2026-12-01T10:29:07+00:00"
+        "finished_utc": "2026-12-01T15:07:42+00:00"
       },
       {
         "name": "score",
         "status": "ran",
         "code_sha256": "48d763c04fbe335a79bc71c9c71fda11c5fe4969effe54e336527041755ccd5d",
         "resume_sha256": "f077d789fcc6e5de3ff8c66c483bae6ec1f4605b96d9831a74ac7df2bd0eaa29",
-        "finished_utc": "2026-12-01T10:29:09+00:00"
+        "finished_utc": "2026-12-01T15:07:44+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "48d763c04fbe335a79bc71c9c71fda11c5fe4969effe54e336527041755ccd5d",
+        "resume_sha256": "f077d789fcc6e5de3ff8c66c483bae6ec1f4605b96d9831a74ac7df2bd0eaa29",
+        "finished_utc": "2026-12-01T15:07:44+00:00"
       }
     ],
     "gate_spec": {

@@ -35,6 +35,7 @@ from typing import Any, Dict, List, Optional, Sequence
 from .common import REPO, WINNERS, Stage, StageFailed, add_paths, mesh_name_of, require_binary
 from .x220 import check_ksplat
 
+WINNER = "232"   # the winner this module prepares; x238 loads a second copy of this module with its own values
 IDEA_232 = WINNERS / "232_splat_frustum_cells_view_stop"
 CONFIG = IDEA_232 / "configs" / "frustum_view_stop.json"
 PARENT_SCRIPTS = REPO / "playground" / "230_splat_cells_view_stop" / "scripts"
@@ -60,7 +61,7 @@ def settings(idea: str, quick: bool, seeds: Optional[Sequence[int]]) -> Dict[str
     s: Dict[str, Any] = dict(COUNTS[bool(quick)])
     s.update({"quick": bool(quick), "model": "zone cache of stop levels + level trees (CPU, as the record)",
               "base_idea": "230", "seeds": [], "ladder": _cfg()["ladder"], "level_db": _cfg()["quality"]["level_db"],
-              "recorded_in": "winning_ideas/232_splat_frustum_cells_view_stop/GRADUATION.md"})
+              "recorded_in": f"winning_ideas/{IDEA_232.name}/GRADUATION.md"})
     return s
 
 
@@ -374,7 +375,7 @@ def _check(sess) -> None:
         walked = [float(r["splats_walked"]) / float(frame["splats"]) for r in rows if r["arm"] == arm]
         doc["arms"][arm] = {"worst_db": ps[0], "median_db": ps[len(ps) // 2], "views_at_level": at,
                             "median_splats_walked_share": sorted(walked)[len(walked) // 2]}
-        who = "best constant level" if arm == "const_best" else "winner 232's rule"
+        who = "best constant level" if arm == "const_best" else f"winner {WINNER}'s rule"
         lines.append(f"check on {len(ps)} calibration views, {who}: worst {ps[0]:.2f} dB, median {ps[len(ps) // 2]:.2f} dB, "
                      f"{at} of {len(ps)} at {level_db:g} dB or more; splats walked {100.0 * doc['arms'][arm]['median_splats_walked_share']:.0f} % (median)")
     (d / "check.json").write_text(json.dumps(doc, indent=1), encoding="utf-8")

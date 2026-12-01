@@ -1,0 +1,38 @@
+\ideaheader{210\string_denser\string_stored\string_views}{Idea 210: Denser stored views, timed for winner 81's picker}{\verdictFail}{splits}{table}{CPU}{speed}{A variant of winner 81 with no new method: the same picker on idea 208's denser stored views. Three runs were stopped by the noise control; the fourth, on a quiet machine, is valid: FAIL on 1 of 3 meshes, the denser table 1.4 \% slower, 0.6 \% slower and equal.}
+
+\subsection*{Mechanism}
+Idea 208 measured that a stored-view table gets better than SAH when its stored views are denser. This idea re-times that with idea 80's timing tool. The views are at least 9 degrees from every test view. It uses three meshes that are both in winner \idearef{81}'s gate and in idea 208's denser store: high\_depth\_complexity, curved\_torus and suzane\_lvl\_1. It reuses idea 208's stored views and labels, with no new collection.
+
+Five arms are timed: the default SAH tree twice (the A/A control), the plain tree, winner \idearef{81}'s pick, the denser table's pick and the forest's pick. The forest arm is judged with the same function and reported.
+
+\subsection*{Visual}
+\Cref{fig:o210-1} shows the picture from the repository.
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.42\linewidth]{doc/repport/diagrams/210_denser_stored_views.png}
+\caption{Picture from the repository: idea \idearef{210} (denser stored views).}\label{fig:o210-1}
+\end{figure}
+
+\subsection*{Results}
+\begin{itemize}[nosep]
+  \item Run 1, with the lookup as a first-cut scan in native code (3.5 to 5.0 microseconds for winner \idearef{81}'s table, 9.9 to 10.9 for the denser one): the denser table was 4.1 \%, 1.7 \% and 2.1 \% slower on high\_depth\_complexity, curved\_torus and suzane\_lvl\_1.
+  \item Runs 2 and 3, with a faster scan and the same picks (1.3 to 2.0 and 3.5 to 4.6 microseconds): 1.3 \%, 0.7 \% and 0.5 to 0.9 \% slower, with upper ends of 1.016, 1.009 to 1.015 and 1.019.
+  \item All three runs were INCOMPLETE on the noise control: the A/A half-width was 0.52 \%, or the ratio sat 0.3 to 0.7 \% from 1 on one or two meshes. Other sessions were active on the machine. The readings agree across the runs.
+\end{itemize}
+Run 2 time by part, per view of 4096 rays: traversal took 150.2, 253.1 and 241.8 microseconds on winner \idearef{81}'s trees, and 0.2 to 0.5 \% less on the denser table's trees. The lookup adds 2.1 to 2.6 microseconds more than winner \idearef{81}'s, which is more than the traversal it saves. The Python lookup of idea \idearef{76} (76 to 83 and 266 to 283 microseconds) is reported only. The forest arm reads 5.5 to 8.9 \% slower with its predict timed in scikit-learn (14.8 to 18.0 microseconds a view). That is not native code, so it is reported only and is not a verdict on the forest.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item The verdict is from the fourth run (2026-12-01, quiet machine, A/A 0.9977 to 0.9985): FAIL, 1 of 3 meshes. The denser table over winner \idearef{81}: 1.0135 (upper end 1.0173), 1.0062 (1.0077) and 0.9995 (1.0192) against a limit of 1.015 for both numbers. The three earlier runs were stopped by the noise control and agree with it.
+  \item Denser stored views do not make winner \idearef{81} faster at 4096 rays a view. Idea 208's counted gain does not show in traversal time.
+  \item The store is bigger: 3384 rows against 2664, 27 \% more bytes. Store size and build cost are reported.
+  \item The forest arm is reported only.
+  \item No rendering pictures are produced by this tool.
+\end{itemize}
+
+\subsection*{Cost}
+Three full runs of 2 minutes each, on Turbo, at 44 to 46 C.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 210 entry: abstract, gate note, decisions 411, 412 and 416}
+\end{itemize}

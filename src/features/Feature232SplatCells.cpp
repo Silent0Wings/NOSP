@@ -58,7 +58,8 @@ constexpr std::size_t kMaxTileKeysOwn = 40000000; ///< sort key bound of a sessi
 constexpr Color kBackground{ 18, 20, 24, 255 }; ///< the GUI's background colour (GuiRunning.cpp)
 
 /// Which winner a feature instance runs.
-enum class Winner : std::uint8_t { FrustumLevel232, Onion231 };
+/// 238 is winner 232's rule with the files of its 28 dB run: the same code path, other recorded files and texts.
+enum class Winner : std::uint8_t { FrustumLevel232, Onion231, FrustumLevel238 };
 
 /// One scene: its file and the record's camera (the winners' configs; the same values as feature 220).
 struct SceneSpec {
@@ -154,11 +155,15 @@ public:
     ~SplatCellsFeature() override { Unload(); }
 
     /// Registry id.
-    const char* Id() const noexcept override { return Is232() ? "232" : "231"; }
+    const char* Id() const noexcept override { return Is238() ? "238" : Is232() ? "232" : "231"; }
     /// Menu title: the scene and the mode.
     const char* Title() const noexcept override { return title_.c_str(); }
     /// One plain sentence: what it does.
     const char* Summary() const noexcept override {
+        if (Is238())
+            return "Winner 232's rule with a looser picture floor (28 dB in place of 30 dB): cells outside the view are skipped "
+                   "and each view gets its own stop level from a small cache, with tree models on a miss (CPU renderer, one "
+                   "thread).";
         return Is232() ? "The splats are grouped into cells; cells outside the view are skipped and each view gets its own stop "
                          "level from a small cache, with tree models on a miss (CPU renderer, one thread)."
                        : "One cache lookup per frame, keyed by where the camera is, gives the cells to draw and the stop level; "
@@ -166,6 +171,9 @@ public:
     }
     /// The recorded limit, and the app's note.
     const char* Limit() const noexcept override {
+        if (Is238())
+            return "Recorded: 3.8 to 7.1 % faster than the best fixed stop level at the same 28 dB floor on four real scenes, "
+                   "every judged view at 28 dB or more; the app is a demo, so its own numbers are illustrative.";
         return Is232() ? "Recorded: 4.1 to 6.9 % faster than the best fixed stop level of each of four real scenes, 11.4 to 19.1 % "
                          "faster than winner 220's stop, every judged view at 30 dB or more; the app is a demo, so its own numbers "
                          "are illustrative."
@@ -297,8 +305,10 @@ public:
     }
 
 private:
-    /// True for winner 232.
-    [[nodiscard]] bool Is232() const noexcept { return winner_ == Winner::FrustumLevel232; }
+    /// True for the winners that read a policy file (winner 232 and its 28 dB variant, winner 238).
+    [[nodiscard]] bool Is232() const noexcept { return winner_ != Winner::Onion231; }
+    /// True for winner 238.
+    [[nodiscard]] bool Is238() const noexcept { return winner_ == Winner::FrustumLevel238; }
 
     /// The decision of this frame for the current mode, then the render with it. The decision time goes to decideUs_.
     bool RenderDecided(const Camera3D& camera, std::string& error) {
@@ -531,7 +541,8 @@ private:
 
     /// The title: the scene and the mode, or why no scene is loaded.
     void UpdateTitle() {
-        std::string text = Is232() ? "232 splat cells and stop level per view: " : "231 one cache for cells and stop level: ";
+        std::string text = Is238() ? "238 splat cells and stop level per view, 28 dB floor: "
+                                   : Is232() ? "232 splat cells and stop level per view: " : "231 one cache for cells and stop level: ";
         if (!core_.Loaded()) {
             text += "no scene loaded";
             if (!loadError_.empty()) text += " (" + loadError_ + ")";
@@ -540,7 +551,7 @@ private:
         }
         text += sceneName_ + ", ";
         switch (kModes[mode_]) {
-            case Mode::WinnerRule: text += Is232() ? "winner 232's rule" : "winner 231's rule"; break;
+            case Mode::WinnerRule: text += Is238() ? "winner 238's rule" : Is232() ? "winner 232's rule" : "winner 231's rule"; break;
             case Mode::CellsInView: text += "cells outside the view skipped, stop 0.03"; break;
             case Mode::Stop220: text += "winner 220: stop 0.03, every splat tested"; break;
             case Mode::FullBlend: text += "full blend (engine's own level)"; break;
@@ -586,5 +597,6 @@ private:
 
 std::unique_ptr<SceneFeature> MakeSplatCells232() { return std::make_unique<SplatCellsFeature>(Winner::FrustumLevel232); }
 std::unique_ptr<SceneFeature> MakeSplatOnion231() { return std::make_unique<SplatCellsFeature>(Winner::Onion231); }
+std::unique_ptr<SceneFeature> MakeSplatCells238() { return std::make_unique<SplatCellsFeature>(Winner::FrustumLevel238); }
 
 } // namespace nosp::features

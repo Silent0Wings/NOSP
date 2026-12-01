@@ -42,7 +42,7 @@ package "Time per view of 4096 rays" {
     rectangle "<b>Lookup in native code</b>\nwinner 81: 1.3 to 2.0 microseconds\ndenser store: 3.5 to 4.6 microseconds" as lt
 }
 
-rectangle "<b>Reading (NO VERDICT)</b>\nthree full runs of 2 minutes each, all three stopped\nby the noise control, so no gate result is recorded\nreadings 0.5 to 1.3 % slower than winner 81\ntraversal 0.2 to 0.5 % faster, but the lookup\ncosts 2.1 to 2.6 microseconds more per view" as note #FEF3C7
+rectangle "<b>Verdict: FAIL, 1 of 3 meshes</b>\nfourth run, quiet machine, valid\ndenser table over winner 81: 1.0135, 1.0062, 0.9995\nupper ends 1.0173, 1.0077, 1.0192 (limit 1.015)\ntraversal 0.2 to 0.5 % faster, but the lookup\ncosts 2.1 to 2.6 microseconds more per view" as note #FEE2E2
 
 cam --> knn81
 knn81 --> plane81 : nearest neighbours
