@@ -34,6 +34,7 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [66_classifier_bucket_table](#66_classifier_bucket_table): Store idea 56's classifier picks in a table of view directions, so no model runs at view time.
 - [69_classifier_onion_cache](#69_classifier_onion_cache): A nearest-neighbour cache in front of idea 56's classifier reuses a stored pick on a confident hit.
 - [133_structure_bucket_onion](#133_structure_bucket_onion): Idea 71 rebuilt: one mesh, a bucket of spatial partitioning families; k-means view buckets on direction and distance learn which family is best per view, inference is view -> bucket index, and an onion envelope decides when to switch.
+- [210_denser_stored_views](#210_denser_stored_views): A variant of winner 81 with no new method: the same picker on idea 208's denser stored views (at least 9 degrees from every test view), and idea 207's forest as the picker at that density.
 
 **View-conditioned predictors**
 
@@ -271,6 +272,7 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [236_onion_models_in_frame](#236_onion_models_in_frame): A check of winner 231: its tree models and its small network timed inside the frame, and a written-back cache entry read on a second visit.
 - [237_frustum_level_fresh_views](#237_frustum_level_fresh_views): A check of winner 232: its stop level per view judged on 192 fresh centre-looking views per scene against the 30 dB floor.
 - [238_splat_view_stop_floor_28](#238_splat_view_stop_floor_28): Winner 232's exact cell frustum culling and stop level per view with the quality floor lowered from 30 dB to 28 dB.
+- [239_table_vs_fair_live](#239_table_vs_fair_live): A measurement: winner 145's table against a live occlusion baseline that reuses the previous view's query results and one multi-draw, in place of waiting on a query per cluster.
 
 ## Ideas
 
@@ -11308,6 +11310,61 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\209_many_copies_sha
 
 **Outputs:** `playground\_output\209_many_copies_shared_cache_timed\quick\` (smoke run) and `playground\_output\209_many_copies_shared_cache_timed\full\` (the verdict); numbered stage folders: `01_source`, `02_scenes`, `03_retrain`, `04_export`, `05_tool`, `06_parity`, `07_timing`, `08_score`, `09_summary`; each mode also has `verdict.json` and `state.json`
 
+## 210_denser_stored_views
+
+**A variant of winner 81 with no new method: the same picker on idea 208's denser stored views (at least 9 degrees from every test view), and idea 207's forest as the picker at that density.**
+
+- **Verdict:** not run (lineage.json, from the full run). Family: Root splits and split families.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\210_denser_stored_views\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-12-01T01:44:19+00:00
+- **Last full run:** not recorded
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\210_denser_stored_views\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\210_denser_stored_views\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\210_denser_stored_views\run_all.bat
+rem timed idea: the measured wrapper (hardware preflight, CPU load record)
+playground\run_measured.bat playground\210_denser_stored_views --quick
+playground\run_measured.bat playground\210_denser_stored_views
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\210_denser_stored_views\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\210_denser_stored_views -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `pins` [_stage]: sha256 of winner 81's tool and idea 208's stored and code files; empty pins are INCOMPLETE
+2. `build` [_stage]: idea 80's tool: the meshes checked by sha256, then the tool's --self-check
+3. `inputs` [_stage]: idea 208's stored test views and picks (winner 81, denser table, forest); rejected planes
+4. `pick_time` [_stage]: lookup time of winner 81 and of the denser table on the stored views, after an equal-picks check (timed: use run_measured)
+5. `forest_time` [_stage]: forest at gap 9: refit in the tabular environment, equal-picks check, CPU predict time (timed: use run_measured)
+6. `time` [_stage]: idea 80's tool, six arms per view (sah, sah_b, plain, winner 81, denser table, forest), rotated rounds (timed: use run_measured)
+7. `score` [_stage]: per arm: tool median plus pick time; pooled ratios; direction bootstrap; A/A pair; ratios to SAH
+8. `summary` [_stage]: the deciding number per mesh, validity lines, store size, time by part, GateSpec decision
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
+
+**Inputs:**
+- configs: `playground\210_denser_stored_views\configs\denser.json`
+- other ideas named in its code (may be a comment): `77_root_bvh_timing`, `80_root_bvh_retime`, `188_root_bvh_network_picker`, `208_picker_view_density`
+
+**Outputs:** `playground\_output\210_denser_stored_views\quick\` (smoke run) and `playground\_output\210_denser_stored_views\full\` (the verdict); numbered stage folders: `01_pins`, `02_build`, `03_inputs`, `04_pick_time`, `05_forest_time`, `06_time`, `07_score`, `08_summary`; each mode also has `verdict.json` and `state.json`
+
 ## 211_shared_cache_non_blocking_batch
 
 **A variant of winner 209: a frame's cache misses answered by one batched network call instead of up to 16 separate ones, timed on idea 209's 27 paths.**
@@ -12767,3 +12824,55 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\238_splat_view_stop
 - other ideas named in its code (may be a comment): `219_constant_splat_cutoff_real_scenes`, `220_opacity_stop_real_scenes`, `230_splat_cells_view_stop`, `232_splat_frustum_cells_view_stop`
 
 **Outputs:** `playground\_output\238_splat_view_stop_floor_28\quick\` (smoke run) and `playground\_output\238_splat_view_stop_floor_28\full\` (the verdict); numbered stage folders: `01_source`, `02_views`, `03_?`, `04_?`, `05_?`, `06_?`, `07_summary`; each mode also has `verdict.json` and `state.json`
+
+## 239_table_vs_fair_live
+
+**A measurement: winner 145's table against a live occlusion baseline that reuses the previous view's query results and one multi-draw, in place of waiting on a query per cluster.**
+
+- **Verdict:** PASS (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\239_table_vs_fair_live\`
+- **Last quick run:** PASS (exit 0), finished 2026-12-01T01:39:02+00:00
+- **Last full run:** PASS (exit 0), finished 2026-12-01T02:12:22+00:00
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\239_table_vs_fair_live\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\239_table_vs_fair_live\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\239_table_vs_fair_live\run_all.bat
+rem timed idea: the measured wrapper (hardware preflight, CPU load record)
+playground\run_measured.bat playground\239_table_vs_fair_live --quick
+playground\run_measured.bat playground\239_table_vs_fair_live
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\239_table_vs_fair_live\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\239_table_vs_fair_live -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [source_stage]: the pins, then idea 145's recorded inputs read (not re-run), power plan noted
+2. `masks` [masks_stage]: live_prev mask files from the stored visible sets; the table mask cut to the run's views
+3. `holes` [holes_stage]: groups visible on a view that the previous view lacks: reported only
+4. `timing` [timing_stage]: per mesh: the tool with live, live16, live_prev and the table arm, all views; header and rows checked (timed: use run_measured)
+5. `summary` [summary_stage]: per mesh: the headline ratios with 95 % ranges, the A/A control, time by part, gate_summary.md and the validity gate (GateSpec, one row per mesh)
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
+
+**Inputs:**
+- configs: `playground\239_table_vs_fair_live\configs\table_vs_live_fair.json`
+- other ideas named in its code (may be a comment): `95_occlusion_mesh_size_tiers`, `145_table_vs_live_occlusion`
+
+**Outputs:** `playground\_output\239_table_vs_fair_live\quick\` (smoke run) and `playground\_output\239_table_vs_fair_live\full\` (the verdict); numbered stage folders: `01_source`, `02_masks`, `03_holes`, `04_timing`, `05_summary`; each mode also has `verdict.json` and `state.json`

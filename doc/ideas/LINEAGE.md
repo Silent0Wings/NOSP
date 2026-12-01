@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 232 ideas, 51 roots, 215 variant edges, 151 builds-on edges.
+Counts: 234 ideas, 51 roots, 219 variant edges, 154 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -258,6 +258,7 @@ graph LR
   n207["207 tree model picker"]:::fail
   n208["208 picker view density"]:::pass
   n209["209 many copies shared cache timed"]:::pass
+  n210["210 denser stored views"]:::notrun
   n211["211 shared cache non blocking batch"]:::pass
   n212["212 batched cache mean frame"]:::pass
   n213["213 batched cache mixed scenes"]:::pass
@@ -286,6 +287,7 @@ graph LR
   n236["236 onion models in frame"]:::pass
   n237["237 frustum level fresh views"]:::pass
   n238["238 splat view stop floor 28"]:::pass
+  n239["239 table vs fair live"]:::pass
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -470,6 +472,9 @@ graph LR
   n207 --> n208
   n200 --> n209
   n168 --> n209
+  n81 --> n210
+  n208 --> n210
+  n207 --> n210
   n209 --> n211
   n211 --> n212
   n209 --> n212
@@ -501,6 +506,7 @@ graph LR
   n231 --> n236
   n232 --> n237
   n232 --> n238
+  n145 --> n239
 ```
 
 ## Nodes
@@ -587,7 +593,7 @@ graph LR
 | 78 root bvh wider meshes | gradient | FAIL | 75 | - | Idea 75's recipe re-tested on 24 Objaverse meshes and one uneven-detail scene, under the stricter win bar. Idea 75 passed on nine meshes. |
 | 79 view culled imposter buckets | culling | INCOMPLETE | root | 87, 89, 99, 100 | Prebuilt partitions that leave out what a ball of far camera positions cannot see, swapped as the camera moves, with a network choosing what to remove. A camera far from a mesh sees about one side of it. |
 | 80 root bvh retime | gradient | PASS | 75 | 82 | Idea 75's traversal time measured again, with every arm on its own tree copy and a clean A/A control. Idea 77 timed idea 75's per-view root split and passed, but its self-against-self control read about 1 % away from 1, more than one mesh's margin. |
-| 81 root bvh time wider | gradient | PASS | 75 | 176, 182, 191 | Idea 75's traversal time on 26 more meshes where counted cost predicted a gain. Ideas 77 and 80 timed four meshes. |
+| 81 root bvh time wider | gradient | PASS | 75 | 176, 182, 191, 210 | Idea 75's traversal time on 26 more meshes where counted cost predicted a gain. Ideas 77 and 80 timed four meshes. |
 | 82 root bvh time robust | gradient | FAIL | 80 | 84 | Idea 80's timing repeated under other arm-order seeds and ray densities. Idea 80 timed four meshes with one arm-order seed at 64 rays per side. |
 | 83 root bvh tree library | gradient | PASS | 75 | - | Idea 75's per-view pick from a library of 8 trees per mesh in place of 153, in time. Idea 75 picks one of 153 prebuilt trees per view, which costs 17-564 MB per mesh. |
 | 84 root bvh low ray twins | gradient | PASS | 75, 82 | - | Idea 75's pick at 32 rays per side with every tree timed as two copies, to explain idea 82's failures. Idea 82 lost idea 75's gain against the default SAH at 32 rays per side on three single-object meshes, although counted cost still shows it. |
@@ -649,7 +655,7 @@ graph LR
 | 142 selection regret vs single | gradient | PASS | 46 | - | Idea 46's regret-loss selector gated against the best single structure, with counted native inference, a table and a fallback. Idea 46 trained a per-view structure selector with a regret loss. |
 | 143 structure table more meshes | gradient | not run | 65 | - | Idea 65's structure bucket table on more meshes, with a table sized by density and a headroom-aware gate. Idea 65 chose an acceleration structure from a table over view-direction cells on few meshes. |
 | 144 structure kmeans density | gradient | FAIL | 71 | - | Idea 71's k-means structure table with clusters sized by density and an abstain rule. Idea 71 swapped idea 65's fixed cells for k-means clusters. |
-| 145 table vs live occlusion | culling | PASS | 132 | 147, 149, 159, 168, 174 | Idea 132's bucket table of hidden groups, read each frame, against live GPU occlusion culling; whole frame, hardware back-face culling on both sides. Idea 132 compared its table with the every-frame network, never with live occlusion culling, which was the owner's goal. |
+| 145 table vs live occlusion | culling | PASS | 132 | 147, 149, 159, 168, 174, 239 | Idea 132's bucket table of hidden groups, read each frame, against live GPU occlusion culling; whole frame, hardware back-face culling on both sides. Idea 132 compared its table with the every-frame network, never with live occlusion culling, which was the owner's goal. |
 | 146 shadow caster table frustum | culling | PASS | 109 | 162 | Idea 109's shadow-caster culling rebuilt as a light-pose table intersected with the light frustum, with decision and hand-off time counted. Idea 109's network lost: its keep list ignored the light frustum, it had 512 light poses, and its Python inference was not counted. |
 | 147 one mesh table normal bins | culling | PASS | 121, 145 | 161, 168, 173, 174 | Idea 121's one-mesh mask draw fixed with idea 145's table lookup and per-group normal-bin ranges that skip wholly back-facing bins, against the whole mesh with hardware back-face culling. Idea 121 failed against a baseline whose CPU back-face removal was untimed, sent back-facing triangles of kept cells, and paid 60-115 us of network inference. |
 | 148 tiled lights binned baseline | culling | BLOCKED | 140 | 153, 164 | Idea 140's tiled light lists against a binned baseline, with a camera-pose table that covers the views. Idea 140 loses with inference counted and used a brute-force baseline. |
@@ -708,9 +714,10 @@ graph LR
 | 204 sine field curved occlusion | culling | PASS | 183 | 218 | A count: a small sine-activated field (with a planar term) for the visible/hidden boundary of cells, against winner 183's field at equal wrongly hidden pixels. One sine-activated network per mesh maps a cell centre and the camera to one value; cells above a margin are hidden. |
 | 205 growth rule five percent | culling | PASS | 194 | 214, 217 | Idea 194's no-network growth rule on small moving meshes with a 5 % tree-quality limit, its threshold calibrated on 32 paths, on freshly drawn meshes and new motion paths. Idea 194 was 68 % faster than the engine rule on small meshes but its tree was 4.9 % worse, against a 2 % limit; its threshold had been calibrated on only 4 motion paths. |
 | 206 mip residency on demand | predictors | PASS | 196 | - | A count: texture level prefetch with the network run only when the camera has moved, plus level hysteresis, against the fair feedback baseline on new camera paths (coarse and slow). Idea 196 showed the learned texture prefetch loses in time because the network runs every view; idea 195 counted a hysteresis rule below feedback on bytes. |
-| 207 tree model picker | gradient | FAIL | 188 | 208 | Random forest and boosted trees as the per-view tree picker, trained on the pick itself, against the stored-view table on fresh held-out views. Ideas 188 and 201 tried to replace the stored-view table of winners 75 and 81 with smooth networks trained to predict costs, and lost. |
-| 208 picker view density | gradient | PASS | 207 | - | A measurement: how the per-view tree picker improves when stored views are allowed closer to the test views (13, 9, 6.5, 4 and 2 degrees), for the stored-view table and a random forest. In idea 207 every picker, the table included, stayed about 12 points short of the perfect pick on the main mesh, with test views at least 13 degrees from any stored view. |
+| 207 tree model picker | gradient | FAIL | 188 | 208, 210 | Random forest and boosted trees as the per-view tree picker, trained on the pick itself, against the stored-view table on fresh held-out views. Ideas 188 and 201 tried to replace the stored-view table of winners 75 and 81 with smooth networks trained to predict costs, and lost. |
+| 208 picker view density | gradient | PASS | 207 | 210 | A measurement: how the per-view tree picker improves when stored views are allowed closer to the test views (13, 9, 6.5, 4 and 2 degrees), for the stored-view table and a random forest. In idea 207 every picker, the table included, stayed about 12 points short of the perfect pick on the main mesh, with test views at least 13 degrees from any stored view. |
 | 209 many copies shared cache timed | culling | PASS | 200, 168 | 211, 212, 228 | The timed step of idea 200: hundreds of copies of one mesh, one shared cache of hide masks with a distance-aware zone, at most 16 network answers per frame, against drawing whole, live culling, a cache per copy and winner 168's tables. Idea 200 counted that a cache of hide masks leaves 1 to 3 % of the copies needing the network and that a distance-aware zone halves that. |
+| 210 denser stored views | splits | not run | 81, 208, 207 | - | A variant of winner 81 with no new method: the same picker on idea 208's denser stored views (at least 9 degrees from every test view), and idea 207's forest as the picker at that density. Idea 208 measured that the stored-view table goes from 6.9 % to 18.4 % better than SAH on the claim mesh when the stored views are denser. |
 | 211 shared cache non blocking batch | culling | PASS | 209 | 212 | A variant of winner 209: a frame's cache misses answered by one batched network call instead of up to 16 separate ones, timed on idea 209's 27 paths. On 3 to 6 of idea 209's 27 camera paths the shared hide-mask cache loses to live culling, and on those paths the network step takes 1.4 to 6.2 ms per frame. |
 | 212 batched cache mean frame | culling | PASS | 211, 209, 168 | 213 | Idea 211's batched shared hide-mask cache re-timed on 27 fresh camera paths, judged on mean frame time and the worst path against idea 209's arm, live culling and winner 168's tables. Idea 211 tied idea 209 on the median frame but removed its slow frames. |
 | 213 batched cache mixed scenes | culling | PASS | 212 | - | Winner 212's batched shared hide-mask cache timed on scenes with several different meshes (160 and 640 objects), with the two mixed-scene faults of decision 324 fixed. Ideas 209, 211 and 212 were gated on scenes with copies of one mesh. |
@@ -739,6 +746,7 @@ graph LR
 | 236 onion models in frame | culling | PASS | 231 | - | A check of winner 231: its tree models and its small network timed inside the frame, and a written-back cache entry read on a second visit. Winner 231's timed views were all cache hits, so its fall-back models never ran inside a timed frame and its write-back was never read back. |
 | 237 frustum level fresh views | culling | PASS | 232 | - | A check of winner 232: its stop level per view judged on 192 fresh centre-looking views per scene against the 30 dB floor. Winner 232 sits 0.36 to 0.64 dB above its 30 dB floor on its 96 judged views per scene. |
 | 238 splat view stop floor 28 | culling | PASS | 232 | - | Winner 232's exact cell frustum culling and stop level per view with the quality floor lowered from 30 dB to 28 dB. A variant of winner 232 with its own folder and gate: the same cells, views, seeds, zone cache and tree models, with every view held at 28 dB or more against the full sort instead of 30 dB (the owner accepts a stated quality loss for speed, decision 405). |
+| 239 table vs fair live | culling | PASS | 145 | - | A measurement: winner 145's table against a live occlusion baseline that reuses the previous view's query results and one multi-draw, in place of waiting on a query per cluster. Winner 145's headline compares its precomputed visibility table with live occlusion cullers that wait on an occlusion query per cluster inside the same frame. |
 
 ## Failures by class
 
