@@ -1,12 +1,15 @@
 """Clean app picture for winner 125: occlusion live cache.
 
-Source (read only, nothing re-rendered):
-  doc/repport/figures/snapshots/app_scene/scene_125_plain.png   (the scene as the winner draws it, no text panel)
-  (no distinct debug view for this winner: its debug shot equals the plain one, so one panel is drawn)
-The crop box is the bounding box of the pixels that differ from the background colour (the bottom 50 rows,
-where the title line sits, are left out), plus a margin of 8 %, and at least 240 x 180 pixels. The same box is
-used for both panels when a debug view is shown. The figures are app screenshots of a test run, not measurements;
-the record numbers are in the other pictures of the section.
+Sources (read only, nothing re-rendered):
+  doc/repport/figures/snapshots/app_scene/scene_125_plain.png   (the scene as the winner draws it; object at about x 605-667, y 338-385)
+  doc/repport/figures/snapshots/app_scene/scene_125_debug.png   (the same frame with the debug view: a thin blue line and a label)
+The debug line is a wire ring of a stored cache ball, drawn in the app's debug view (kBallLine in
+src/features/Feature125LiveCache.cpp). The label reads "cache: hit (ball 0 of 512)".
+Panels: the whole frame with a box marking the crop; the crop, enlarged 8 times with LANCZOS and shown without
+smoothing; the debug frame, whole, with the same box. The crop box is the bounding box of the pixels that differ
+clearly from the background colour (title line left out), plus a 20 % margin on each side.
+The figures are app screenshots of a test run, not measurements; the record numbers are in the other pictures of
+the section.
 
 Writes doc/repport/figures/winners/w125_app_clean.png (300 dpi, white).
 """
@@ -17,19 +20,25 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+from matplotlib.patches import Rectangle  # noqa: E402
 from PIL import Image  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[5]
 SHOTS = REPO / "doc" / "repport" / "figures" / "snapshots" / "app_scene"
 PLAIN = SHOTS / "scene_125_plain.png"
-DEBUG = None
+DEBUG = SHOTS / "scene_125_debug.png"
 OUT = Path(__file__).resolve().parents[1] / "w125_app_clean.png"
 
 TITLE_ROWS = 50
-MARGIN = 0.15
-MIN_W, MIN_H = 240, 180
-DARK, SLATE = "#1F2937", "#475569"
+MARGIN = 0.20
+UPSCALE = 8
+ORANGE, SKY_EDGE, SLATE, DARK = "#E8701A", "#94A3B8", "#475569", "#1F2937"
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7.8})
+
+W_IN = 7.0
+# Panel geometry in inches, measured from the top-left of the figure.
+WHOLE_W, ENL_W, DEBUG_W, GAP = 2.25, 2.0, 2.25, 0.15
+TOP = 0.62
 
 
 def object_box(img):
@@ -42,62 +51,70 @@ def object_box(img):
     return xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
 
 
-def crop_box(boxes, size):
-    W, H = size[0], size[1] - TITLE_ROWS  # keep the title line out
-    x0 = min(b[0] for b in boxes)
-    y0 = min(b[1] for b in boxes)
-    x1 = max(b[2] for b in boxes)
-    y1 = max(b[3] for b in boxes)
-    mx, my = (x1 - x0) * MARGIN, (y1 - y0) * MARGIN
-    x0, x1, y0, y1 = x0 - mx, x1 + mx, y0 - my, y1 + my
-    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    w = min(max(x1 - x0, MIN_W), W)
-    h = min(max(y1 - y0, MIN_H), H)
-    left = int(round(max(0, min(cx - w / 2, W - w))))
-    top = int(round(max(0, min(cy - h / 2, H - h))))
-    return (left, top, left + int(round(w)), top + int(round(h)))
-
-
 plain = Image.open(PLAIN).convert("RGB")
-shots = [plain]
-boxes = [object_box(plain)]
-if DEBUG is not None:
-    dbg = Image.open(DEBUG).convert("RGB")
-    shots.append(dbg)
-    boxes.append(object_box(dbg))
-box = crop_box(boxes, plain.size)
-crops = [s.crop(box) for s in shots]
-cw, ch = crops[0].size
-aspect = ch / cw
+debug = Image.open(DEBUG).convert("RGB")
+W, H = plain.size
+frame_h = H - TITLE_ROWS
 
-if len(crops) == 1:
-    fw = 4.2
-    fh = fw * aspect + 0.7
-    fig, ax = plt.subplots(figsize=(fw, fh))
-    ax.imshow(crops[0], interpolation="bicubic", aspect="auto")
+x0, y0, x1, y1 = object_box(plain)
+px, py = (x1 - x0) * MARGIN, (y1 - y0) * MARGIN
+box = (int(x0 - px), int(y0 - py), int(x1 + px + 0.5), int(y1 + py + 0.5))
+crop = plain.crop(box)
+cw, ch = crop.size
+enlarged = crop.resize((cw * UPSCALE, ch * UPSCALE), Image.LANCZOS)
+
+whole = plain.crop((0, 0, W, frame_h))
+whole_debug = debug.crop((0, 0, W, frame_h))
+
+whole_h = WHOLE_W * frame_h / W
+enl_h = ENL_W * ch / cw
+fig_h = TOP + max(whole_h, enl_h) + 0.52
+
+fig = plt.figure(figsize=(W_IN, fig_h), facecolor="white")
+
+
+def add_panel(x_in, w_in, h_in, img):
+    ax = fig.add_axes([x_in / W_IN, 1 - (TOP + h_in) / fig_h, w_in / W_IN, h_in / fig_h])
+    ax.imshow(img, interpolation="nearest", aspect="auto")
     ax.set_xticks([])
     ax.set_yticks([])
     for s in ax.spines.values():
-        s.set_color("#94A3B8")
-    ax.set_title("Winner 125: occlusion live cache", fontsize=7.8, loc="left", color=DARK, pad=3)
-    fig.subplots_adjust(left=0.02, right=0.98, top=1 - 0.38 / fh, bottom=0.3 / fh)
-else:
-    fw = 7.0
-    fh = 0.75 + (fw / 2 - 0.15) * aspect
-    fig, axes = plt.subplots(1, 2, figsize=(fw, fh))
-    titles = ["as drawn", "debug view: what the method keeps or skips"]
-    for ax, img, t in zip(axes, crops, titles):
-        ax.imshow(img, interpolation="bicubic", aspect="auto")
-        ax.set_xticks([])
-        ax.set_yticks([])
-        for s in ax.spines.values():
-            s.set_color("#94A3B8")
-        ax.set_title(t, fontsize=7.6, loc="left", color=DARK, pad=3)
-    fig.suptitle("Winner 125: occlusion live cache", fontsize=8.2, x=0.01, ha="left", color=DARK, y=0.995)
-    fig.subplots_adjust(left=0.01, right=0.99, top=1 - 0.6 / fh, bottom=0.3 / fh, wspace=0.08)
+        s.set_color(SKY_EDGE)
+        s.set_linewidth(0.6)
+    return ax
 
-fig.text(0.01, 0.01, "App screenshot of a test run, frame 60. Not a measurement.",
-         fontsize=6.8, color=SLATE, ha="left", va="bottom")
+
+def mark_box(ax, scale_w, scale_h):
+    ax.add_patch(Rectangle((box[0], box[1]), box[2] - box[0], box[3] - box[1],
+                           fill=False, edgecolor=ORANGE, linewidth=0.9))
+
+
+def label(x_in, text):
+    fig.text(x_in / W_IN, 1 - 0.40 / fig_h, text, fontsize=7.4, color=DARK, ha="left", va="top")
+
+
+x_whole = 0.05
+x_enl = x_whole + WHOLE_W + GAP
+x_dbg = x_enl + ENL_W + GAP
+
+ax_w = add_panel(x_whole, WHOLE_W, whole_h, whole)
+mark_box(ax_w, WHOLE_W, whole_h)
+ax_e = add_panel(x_enl, ENL_W, enl_h, enlarged)
+ax_d = add_panel(x_dbg, DEBUG_W, whole_h, whole_debug)
+mark_box(ax_d, DEBUG_W, whole_h)
+
+label(x_whole, "whole frame (orange box: crop)")
+label(x_enl, "enlarged crop")
+label(x_dbg, "debug view, whole frame")
+
+fig.suptitle("Winner 125: occlusion live cache", fontsize=8.2, x=0.01, ha="left", color=DARK, y=0.985)
+note_y = TOP + max(whole_h, enl_h) + 0.08
+fig.text(0.01, 1 - note_y / fig_h,
+         "Debug panel: the thin blue line is a wire ring of a stored cache ball (the camera zone answered from the cache).",
+         fontsize=6.8, color=DARK, ha="left", va="top")
+fig.text(0.01, 1 - (note_y + 0.2) / fig_h,
+         "App screenshot of a test run, frame 60. Not a measurement.",
+         fontsize=6.8, color=SLATE, ha="left", va="top")
 fig.savefig(OUT, dpi=300, facecolor="white", bbox_inches="tight")
 plt.close(fig)
-print("wrote", OUT, "crop", box)
+print("wrote", OUT, "crop", box, "whole frame", (W, frame_h))
