@@ -133,6 +133,12 @@ The scene holds 10, 40 or 160 objects of nine meshes. For each object that survi
 \caption{Real picture: the app's smoke test of winner 168 on scene 510 (cropped, not re-rendered). The recorded numbers on the panel (18 \% and 47 \%) are the gate's. The live timings on it are illustrative, not recorded. Source: \texttt{.ignore/package/smoke\_stage/feature\_168.png}.}\label{fig:w168-v3}
 \end{figure}
 
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w168_app_clean.png}
+\caption{App screenshot of a test run, frame 60: the scene as drawn (left) and the debug view, what the method keeps or skips (right). Not a measurement.}\label{fig:w168-v4}
+\end{figure}
+\Cref{fig:w168-v4} shows the scene itself, as drawn, and beside it the debug view of what the method keeps or skips.
+
 \subsection*{Model}
 No model is trained. The stored table is idea \idearef{145}'s table, one table per mesh and seed (card below). The t147 arm adds idea \idearef{147}'s normal bins inside each kept group (open parts always drawn). Fill time: \notrecorded.
 \nospspec{Stored tables of 168}{keys per table/288, cube cells of the view direction in the object's frame/96, distance bands/3, tables in all/27, meshes/9, seeds/3, normal bins of the t147 arm/6}

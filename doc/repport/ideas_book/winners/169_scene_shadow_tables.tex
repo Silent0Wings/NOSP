@@ -144,6 +144,12 @@ The scene holds 10, 40 or 160 objects. Each object looks up its row for the sun'
 \caption{A real frame of the scene of 10 objects under the chosen sun, plain view, cropped to the scene. The live numbers in the app's top box are not shown. Source: \texttt{.ignore/package/smoke\_stage/feature\_169.png}.}\label{fig:w169-v3}
 \end{figure}
 
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w169_app_clean.png}
+\caption{App screenshot of a test run, frame 60: the scene as drawn (left) and the debug view, what the method keeps or skips (right). Not a measurement.}\label{fig:w169-v4}
+\end{figure}
+\Cref{fig:w169-v4} shows the scene itself, as drawn, and beside it the debug view of what the method keeps or skips.
+
 \subsection*{Model}
 No model is trained. Each mesh has one stored shadow table (\texttt{X169SUN1}) of octahedral cells of the sun direction in the mesh frame (card below). The nine tables were filled on the GPU, untimed, and are pinned by hash. The tables come from idea \idearef{146}/\idearef{162}'s approach, refilled for a far sun. The tables are valid for a far sun over the scene, not for a near light.
 \nospspec{Stored shadow table of 169 (\texttt{X169SUN1})}{octahedral cells of the sun direction/16 x 16, sub-samples per cell/6 x 6, margin (cells)/1, shadow map (texels)/4096, seeded suns (seeds)/1337 and 2024 and 7}

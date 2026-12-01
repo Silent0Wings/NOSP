@@ -147,6 +147,12 @@ The screen is cut into tiles, and each tile keeps a list of the lights that touc
 \caption{The app's own screen for one view of a smoke scene (frame 60 of 108): the text panel (top) and the screen tiles (bottom). The numbers on it are the app's live numbers for that view and are illustrative only; the record numbers are in the result plot. Source: the app screenshot \texttt{feature\_164.png} from the smoke stage.}\label{fig:w164-v3}
 \end{figure}
 
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w164_app_clean.png}
+\caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w164-v4}
+\end{figure}
+\Cref{fig:w164-v4} shows the scene itself, without the app's text panel.
+
 \subsection*{Model}
 No model is trained. The table is a stored set of conservative per-tile lists, keyed by the camera pose. The settings are in the cards below (\texttt{configs/tiled\_wide\_pose\_table.json}); the point lights are idea \idearef{106}'s light set. Fill time: \notrecorded.
 \nospspec{Configuration of 164 (layout \texttt{table})}{tile size (pixels)/64, point lights/128, cells per cube face side/12, distance bands/6, angle cells per band/6 x 6, cells by the config's formula/186{,}624, cap at y/1.0}

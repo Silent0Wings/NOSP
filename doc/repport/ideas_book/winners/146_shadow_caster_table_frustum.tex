@@ -155,6 +155,12 @@ A light's position picks one cell of a table (a distance shell and a 16 by 16 di
 \caption{The app's debug panel for 146 in its smoke-stage run, cropped and not re-rendered. The text on screen is the app's own label, with the recorded range for 146 and the tuned baseline 162. Source: .ignore/package/smoke\_stage/feature\_146.png.}\label{fig:w146-v3}
 \end{figure}
 
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w146_app_clean.png}
+\caption{App screenshot of a test run, frame 60: the scene as drawn (left) and the debug view, what the method keeps or skips (right). Not a measurement.}\label{fig:w146-v4}
+\end{figure}
+\Cref{fig:w146-v4} shows the scene itself, as drawn, and beside it the debug view of what the method keeps or skips.
+
 \subsection*{Model}
 No neural network. Each seed draws its training light poses, listed in the card. A cell with too few poses stays empty and takes the plain test. Shell bins are set by the light's distance from the rig centre over the mesh's bounding radius, and the direction grid is octahedral.
 \nospspec{Table settings}{training light poses per seed/8192, directions per shell/4096 (512 in idea 109), poses per cell/about 16, fewest poses for a filled cell/4, direction grid/16 by 16}

@@ -155,6 +155,12 @@ Two bvh-index subtrees are built on either side of each of the 153 axis planes a
 \caption{Real picture: the app at frame 60 of 216 with 75 and 81 chosen as the root split over the BVH. The overlay numbers are the app's own live text, not the record. Source: \texttt{.ignore/package/smoke\_stage/feature\_75.png}.}\label{fig:w75-v3}
 \end{figure}
 
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w75_app_clean.png}
+\caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w75-v4}
+\end{figure}
+\Cref{fig:w75-v4} shows the scene itself, without the app's text panel.
+
 \subsection*{Model}
 No neural network is trained. The model is a nearest-neighbour lookup (kNN) on the matrix of joined-tree costs. Its settings are tuned per mesh on the training views, from the choices in the card below.
 

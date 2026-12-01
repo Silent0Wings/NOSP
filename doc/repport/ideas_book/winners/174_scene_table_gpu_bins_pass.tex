@@ -132,6 +132,12 @@ Each kept object reads its stored row, as in winner \idearef{168} (host work). T
 \caption{Two app screenshots, not re-rendered. (a) The debug view with 40 objects: magenta marks the groups the table skips, yellow the camera's cell. (b) The app screen on the recorded path with 10 objects; its live numbers are shown in the app, not recorded. Source: the app render in the ideas book assets and the smoke-stage screenshot.}\label{fig:w174-v3}
 \end{figure}
 
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w174_app_clean.png}
+\caption{App screenshot of a test run, frame 60: the scene as drawn (left) and the debug view, what the method keeps or skips (right). Not a measurement.}\label{fig:w174-v4}
+\end{figure}
+\Cref{fig:w174-v4} shows the scene itself, as drawn, and beside it the debug view of what the method keeps or skips.
+
 \subsection*{Model}
 No model is trained, and no network is used. The pass is a GPU compute shader with one invocation per row entry of every kept object. In the full run the pass covers about 21,800 entries per frame and writes about 17,100 draw commands. The visibility rule is winner \idearef{147}'s bin order: a group's bins in order, then its tail.
 

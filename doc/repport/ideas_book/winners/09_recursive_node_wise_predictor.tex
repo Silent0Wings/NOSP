@@ -175,6 +175,12 @@ The step runs once per tree level, on all nodes of that level together. It is un
 \caption{Real picture: an app screenshot of winner 09 with idea 59, the chosen tree drawn as boxes. The numbers on the screen are the app's own live text, not the gate. Source: the app smoke-run screenshot of feature 09 in the app package; the gate numbers are in the verdict files of ideas 09 and 59.}\label{fig:w09-v3}
 \end{figure}
 
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w09_app_clean.png}
+\caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w09-v4}
+\end{figure}
+\Cref{fig:w09-v4} shows the scene itself, without the app's text panel.
+
 \subsection*{Model}
 One shared node network (hidden size 64, 11013 parameters), used in both the full run and the confirmation and exported to ONNX (opset 17). Inputs: 24 node features and 12 camera features. Outputs: split axis, split position and leaf flag per node. The graph covers four levels, a batch of 15 nodes.
 
