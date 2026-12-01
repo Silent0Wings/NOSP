@@ -1,0 +1,68 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 239: Winner 145's Table against a Live Baseline that Reuses the Last View
+
+package "Stage 1: inputs" {
+    rectangle "<b>Meshes</b>\nT100k_1, T250k_1, T500k_1\nwinner 145's tool, views and timing settings" as meshes
+    rectangle "<b>Views</b>\n108 scattered held-out views\nnot consecutive frames" as views
+}
+
+package "Stage 2: arms, timed in one run" {
+    rectangle "<b>table</b>\nwinner 145's precomputed visibility table\nlookup, then one multi-draw" as table
+    rectangle "<b>live</b>\ndepth pass, one occlusion query per group\nCPU waits on each query" as live
+    rectangle "<b>live_prev</b>\nrow k = visible set the live culler\nfound for view k-1\none multi-draw, NO query issued" as prev #FEF3C7
+}
+
+package "Stage 3: score" {
+    rectangle "<b>Ratios</b>\nframe time per draw, pooled over views\ntable against live_prev, 95 % range over directions" as score
+}
+
+rectangle "<b>Validity gate (PASS 3 of 3)</b>\nA/A control within 0.25 % of 1 on every mesh\nhalf-width at most 0.5 %\nA/A 0.9999, 1.0002, 0.9998" as gate #DCFCE7
+
+rectangle "<b>Reading (not a verdict)</b>\ntable 53.2 %, 13.4 %, 12.5 % SLOWER than live_prev\nmeshes T100k_1, T250k_1, T500k_1\nlive_prev hides about 14 % of the visible groups" as reading #FEF3C7
+
+rectangle "<b>Limit that favours live_prev</b>\nthe previous VIEW is a scattered view, not the\nprevious frame of a camera path\nstated and not corrected" as limit #FEF3C7
+
+meshes --> table
+meshes --> live
+meshes --> prev
+views --> table
+views --> live
+views --> prev
+table --> score
+live --> score
+prev --> score
+score --> gate
+gate --> reading
+reading .. limit
+
+note right of prev
+  live_prev is timed as a mask draw
+  with no occlusion query, so it is a
+  weaker baseline than live
+end note
+
+@enduml

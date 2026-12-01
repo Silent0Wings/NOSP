@@ -1,0 +1,57 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 210: Denser Stored Views Under Winner 81's Picker
+
+package "Winner 81: picker per camera view" {
+    rectangle "<b>Camera view</b>\n4096 rays per view" as cam
+    rectangle "<b>Stored views table</b>\nidea 75's nearest neighbours\n2664 stored rows" as knn81
+    rectangle "<b>Root split plane</b>\npicked for the ray-tracing tree" as plane81
+    rectangle "<b>Tree traversal</b>\nrays walk the picked tree" as trav81
+}
+
+package "Variant: same picker, denser store" {
+    rectangle "<b>Denser stored views</b>\nidea 208's views, at least 9 degrees\nfrom every test view\n3384 stored rows" as dense
+    rectangle "<b>Forest arm</b>\nidea 207's random forest\nat the same density" as forest #FEF3C7
+}
+
+package "Time per view of 4096 rays" {
+    rectangle "<b>Traversal</b>\n150 to 253 microseconds" as tt
+    rectangle "<b>Lookup in native code</b>\nwinner 81: 1.3 to 2.0 microseconds\ndenser store: 3.5 to 4.6 microseconds" as lt
+}
+
+rectangle "<b>Reading (NO VERDICT)</b>\nthree full runs of 2 minutes each, all three stopped\nby the noise control, so no gate result is recorded\nreadings 0.5 to 1.3 % slower than winner 81\ntraversal 0.2 to 0.5 % faster, but the lookup\ncosts 2.1 to 2.6 microseconds more per view" as note #FEF3C7
+
+cam --> knn81
+knn81 --> plane81 : nearest neighbours
+plane81 --> trav81 : root split
+dense ..> knn81 : denser rows
+forest ..> plane81 : forest picks
+trav81 --> tt
+knn81 ..> lt
+tt ..> note
+lt ..> note
+
+@enduml
