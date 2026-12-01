@@ -149,3 +149,25 @@ Each tool prints its current findings: broken references and orphaned plans.
 
 For full details regarding third-party licenses, academic literature, and citations across spatial partitioning, NeRF camera continuous pose, and spherical packing:
 👉 See **[REFERENCES.md](REFERENCES.md)**.
+
+---
+
+## 7. Third-Party Scene Data: Disclaimer
+
+The splat ideas (220, 231, 232, 236, 237, 238) are measured and shown on four real captured scenes that are **not mine**:
+
+- **bonsai, garden, stump**: scenes of the Mip-NeRF 360 dataset (Barron, Mildenhall, Verbin, Srinivasan, Hedman, CVPR 2022, <https://jonbarron.info/mipnerf360/>).
+- **truck**: a scene of the Tanks and Temples benchmark (Knapitsch, Park, Zhou, Koltun, ACM Transactions on Graphics, 2017, <https://tanksandtemples.org/>).
+- The splats are 3D Gaussian Splatting models (Kerbl, Kopanas, Leimkühler, Drettakis, ACM Transactions on Graphics, 2023).
+- The files were taken from the demo data of the GaussianSplats3D viewer by Mark Kellogg (<https://github.com/mkkellogg/GaussianSplats3D>).
+
+All rights in these scenes stay with their authors. I claim no ownership of them and they are **not covered by this
+repository's licence**. They are used here for non-commercial research and demonstration only, with the sources named.
+
+- The scene files are not in this repository's git history.
+- The installer includes one small scene file, `bonsai_trimmed.ksplat` (from the viewer's demo data), so that the splat
+  winners can be shown without a download. The Mip-NeRF 360 dataset has no published data licence. If you are a rights
+  holder and want this file removed, open an issue or contact me and it will be taken out.
+- Do not use these scenes commercially on the strength of this repository. Check the terms of each source first.
+
+Details, links and what is and is not confirmed: **[doc/THIRD_PARTY_SCENES.md](doc/THIRD_PARTY_SCENES.md)**.
