@@ -11315,11 +11315,11 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\209_many_copies_sha
 
 **A variant of winner 81 with no new method: the same picker on idea 208's denser stored views (at least 9 degrees from every test view), and idea 207's forest as the picker at that density.**
 
-- **Verdict:** not run (lineage.json, from the full run). Family: Root splits and split families.
+- **Verdict:** BLOCKED (lineage.json, from the full run). Family: Root splits and split families.
 - **Graduated:** no (not graduated)
 - **Folder:** `playground\210_denser_stored_views\`
-- **Last quick run:** INCOMPLETE (exit 3), finished 2026-12-01T01:44:19+00:00
-- **Last full run:** not recorded
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-12-01T10:24:26+00:00
+- **Last full run:** INCOMPLETE (exit 3), finished 2026-12-01T10:29:18+00:00
 - **Time (from run_all.bat's header):** not recorded
 
 **Commands, in order** (Windows, from the repo root):
@@ -11332,6 +11332,8 @@ rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\r
 rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
 cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
+rem this idea's own C++ tool (builds into build-variants, not into build\bin)
+playground\210_denser_stored_views\cpp\build_tool.bat
 rem 1. the stages and their resume status (first runs the static integrity check)
 playground\210_denser_stored_views\run_all.bat --list
 rem 2. quick smoke run: wiring only, never a verdict
@@ -11362,7 +11364,7 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\210_denser_stored_v
 
 **Inputs:**
 - configs: `playground\210_denser_stored_views\configs\denser.json`
-- other ideas named in its code (may be a comment): `77_root_bvh_timing`, `80_root_bvh_retime`, `188_root_bvh_network_picker`, `208_picker_view_density`
+- other ideas named in its code (may be a comment): `76_fair_knn_lookup`, `77_root_bvh_timing`, `80_root_bvh_retime`, `188_root_bvh_network_picker`, `208_picker_view_density`
 
 **Outputs:** `playground\_output\210_denser_stored_views\quick\` (smoke run) and `playground\_output\210_denser_stored_views\full\` (the verdict); numbered stage folders: `01_pins`, `02_build`, `03_inputs`, `04_pick_time`, `05_forest_time`, `06_time`, `07_score`, `08_summary`; each mode also has `verdict.json` and `state.json`
 

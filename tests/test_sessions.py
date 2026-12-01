@@ -240,7 +240,7 @@ def test_estimate_all_matches_the_real_full_sessions() -> None:
                                    "--sessions-dir", str(empty)], capture_output=True, text=True, timeout=120)
             assert proc.returncode == 0, proc.stderr
             out = json.loads(proc.stdout)
-            assert out["triangles"] == tris and len(out["estimates"]) == 2 * 37, len(out["estimates"])  # 24 ideas + 180, 183, 212, 205 + 222, 223, 220 + 190, 191, 209, 211, 213 + 232
+            assert out["triangles"] == tris and len(out["estimates"]) == 2 * 38, len(out["estimates"])  # 24 ideas + 180, 183, 212, 205 + 222, 223, 220 + 190, 191, 209, 211, 213 + 232 + 231
             for e in out["estimates"]:
                 assert "error" not in e, e
                 assert abs(e["total_seconds"] - sum(s["seconds"] for s in e["stages"])) < 0.5, e

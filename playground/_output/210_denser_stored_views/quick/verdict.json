@@ -6,18 +6,18 @@
   "passed": null,
   "total": null,
   "key_metrics": {
-    "ratio_vs_w81_high_depth_complexity": 1.850881,
-    "ci_upper_vs_w81_high_depth_complexity": 1.85502,
-    "forest_ratio_vs_w81_high_depth_complexity": 0.716211,
-    "aa_ratio_high_depth_complexity": 0.993979
+    "ratio_vs_w81_high_depth_complexity": 1.013955,
+    "ci_upper_vs_w81_high_depth_complexity": 1.023555,
+    "forest_ratio_vs_w81_high_depth_complexity": 1.088324,
+    "aa_ratio_high_depth_complexity": 0.999414
   },
   "mode": "quick",
   "dataset": null,
   "report": null,
-  "detail": "high_depth_complexity: the A/A control's CI half-width is 1.367 %, above 0.500 %; the machine was too noisy, BLOCKED; high_depth_complexity: the A/A control's ratio is 0.993979, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED",
-  "finished_utc": "2026-12-01T01:44:19+00:00",
+  "detail": "high_depth_complexity: the A/A control's CI half-width is 0.839 %, above 0.500 %; the machine was too noisy, BLOCKED",
+  "finished_utc": "2026-12-01T10:24:26+00:00",
   "provenance": {
-    "flow_sha256": "4c68414b86ddbd8311b6ae936abe12f8863625a9d33c3d82afa7e7d520aa1cbc",
+    "flow_sha256": "bec0a27818ea016c66e9aa48c24fb832bf8ea53a105e04e4cac5b7682b73356c",
     "shared_sha256": "2bc8179a20c47f33f25702f998e8dc4f8cf5f4ae0524bb1f72e83f5bcece7543",
     "imported_sha256": {},
     "shared_scoped_sha256": "9b56db20cfed7191df9389e0d31eda4b8b629816ef37052fb2ccd8976bd2d467",
@@ -30,7 +30,7 @@
       "stages.py",
       "thermal.py"
     ],
-    "git_commit": "0c7c1411f6d75f9678f0090018ad459cb123e584",
+    "git_commit": "cfb3c80cfd6254b85fe0805203ceb7939d19a7d3",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -72,51 +72,51 @@
       {
         "name": "pins",
         "status": "ran",
-        "code_sha256": "b537402569ad534732ee4f1d46e858c1f969eac8bca909270c82f44473ed8495",
-        "resume_sha256": "e343d261adb232895ed10c4cac9589d5c25dc63e73edee4a9b123dcab58aba88",
-        "finished_utc": "2026-12-01T01:43:55+00:00"
+        "code_sha256": "48d763c04fbe335a79bc71c9c71fda11c5fe4969effe54e336527041755ccd5d",
+        "resume_sha256": "f077d789fcc6e5de3ff8c66c483bae6ec1f4605b96d9831a74ac7df2bd0eaa29",
+        "finished_utc": "2026-12-01T10:24:05+00:00"
       },
       {
         "name": "build",
         "status": "ran",
-        "code_sha256": "b537402569ad534732ee4f1d46e858c1f969eac8bca909270c82f44473ed8495",
-        "resume_sha256": "e343d261adb232895ed10c4cac9589d5c25dc63e73edee4a9b123dcab58aba88",
-        "finished_utc": "2026-12-01T01:43:55+00:00"
+        "code_sha256": "48d763c04fbe335a79bc71c9c71fda11c5fe4969effe54e336527041755ccd5d",
+        "resume_sha256": "f077d789fcc6e5de3ff8c66c483bae6ec1f4605b96d9831a74ac7df2bd0eaa29",
+        "finished_utc": "2026-12-01T10:24:05+00:00"
       },
       {
         "name": "inputs",
         "status": "ran",
-        "code_sha256": "b537402569ad534732ee4f1d46e858c1f969eac8bca909270c82f44473ed8495",
-        "resume_sha256": "e343d261adb232895ed10c4cac9589d5c25dc63e73edee4a9b123dcab58aba88",
-        "finished_utc": "2026-12-01T01:43:55+00:00"
+        "code_sha256": "48d763c04fbe335a79bc71c9c71fda11c5fe4969effe54e336527041755ccd5d",
+        "resume_sha256": "f077d789fcc6e5de3ff8c66c483bae6ec1f4605b96d9831a74ac7df2bd0eaa29",
+        "finished_utc": "2026-12-01T10:24:05+00:00"
       },
       {
         "name": "pick_time",
         "status": "ran",
-        "code_sha256": "b537402569ad534732ee4f1d46e858c1f969eac8bca909270c82f44473ed8495",
-        "resume_sha256": "e343d261adb232895ed10c4cac9589d5c25dc63e73edee4a9b123dcab58aba88",
-        "finished_utc": "2026-12-01T01:43:58+00:00"
+        "code_sha256": "48d763c04fbe335a79bc71c9c71fda11c5fe4969effe54e336527041755ccd5d",
+        "resume_sha256": "f077d789fcc6e5de3ff8c66c483bae6ec1f4605b96d9831a74ac7df2bd0eaa29",
+        "finished_utc": "2026-12-01T10:24:06+00:00"
       },
       {
         "name": "forest_time",
         "status": "ran",
-        "code_sha256": "b537402569ad534732ee4f1d46e858c1f969eac8bca909270c82f44473ed8495",
-        "resume_sha256": "e343d261adb232895ed10c4cac9589d5c25dc63e73edee4a9b123dcab58aba88",
-        "finished_utc": "2026-12-01T01:44:00+00:00"
+        "code_sha256": "48d763c04fbe335a79bc71c9c71fda11c5fe4969effe54e336527041755ccd5d",
+        "resume_sha256": "f077d789fcc6e5de3ff8c66c483bae6ec1f4605b96d9831a74ac7df2bd0eaa29",
+        "finished_utc": "2026-12-01T10:24:08+00:00"
       },
       {
         "name": "time",
         "status": "ran",
-        "code_sha256": "b537402569ad534732ee4f1d46e858c1f969eac8bca909270c82f44473ed8495",
-        "resume_sha256": "e343d261adb232895ed10c4cac9589d5c25dc63e73edee4a9b123dcab58aba88",
-        "finished_utc": "2026-12-01T01:44:09+00:00"
+        "code_sha256": "48d763c04fbe335a79bc71c9c71fda11c5fe4969effe54e336527041755ccd5d",
+        "resume_sha256": "f077d789fcc6e5de3ff8c66c483bae6ec1f4605b96d9831a74ac7df2bd0eaa29",
+        "finished_utc": "2026-12-01T10:24:17+00:00"
       },
       {
         "name": "score",
         "status": "ran",
-        "code_sha256": "b537402569ad534732ee4f1d46e858c1f969eac8bca909270c82f44473ed8495",
-        "resume_sha256": "e343d261adb232895ed10c4cac9589d5c25dc63e73edee4a9b123dcab58aba88",
-        "finished_utc": "2026-12-01T01:44:10+00:00"
+        "code_sha256": "48d763c04fbe335a79bc71c9c71fda11c5fe4969effe54e336527041755ccd5d",
+        "resume_sha256": "f077d789fcc6e5de3ff8c66c483bae6ec1f4605b96d9831a74ac7df2bd0eaa29",
+        "finished_utc": "2026-12-01T10:24:17+00:00"
       }
     ],
     "gate_spec": {

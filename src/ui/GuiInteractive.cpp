@@ -87,8 +87,12 @@ constexpr IdeaOption kIdeas[] = {
     { "223", "223 Shadow rays with the learned surface", "Trains the curved surface of one statue (as 183 does), then skips the shadow rays it already answers. Trained on the GPU.", true },
     { "220", "220 Opacity stop (splat scenes)", "Pick a splat scene file (.ksplat): the app runs it with six stop levels. Nothing is trained.", true },
     // Added 2026-11-30. 232 prepares a stop level per view for one splat scene (CPU renders; tens of minutes on a large scene).
-    // 231 is not here: its preparation took 47 to 75 minutes a scene on record and needs tree libraries the setup does not install.
+    // Added 2026-12-01 (owner: every winner in Interactive mode unless preparing takes an hour or more). 231 runs its own
+    // policy stage on the scene: 47 to 75 minutes on the record's scenes, shorter on a small one; the estimate is shown.
+    // It needs the tree libraries (tools/tabular/.venv), which the training setup does not install: without them the
+    // session stops in its policy stage and says so.
     { "232", "232 Splat cells and stop level per view", "Pick a splat scene file (.ksplat): cells outside the view are skipped and each view gets its own stop level. Prepared on the CPU; see the time estimate.", true },
+    { "231", "231 One cache for cells and stop level", "Pick a splat scene file (.ksplat): one cache lookup gives the cells to draw and the stop level; two tree models answer on a miss. Needs the tree libraries; long on a large scene, see the time estimate.", true },
 };
 
 /// The finished idea a follow-up reuses (160 and 165 the 149 network, 62 the 56 classifier, 81 the 75 pick); empty for the rest.
@@ -337,12 +341,45 @@ std::string DepsStatusState(const fs::path& depsDir) {
     }
 }
 
+/// True for a splat scene file (.ksplat), by its extension.
+bool IsSplatFile(const std::string& path) {
+    std::string ext = fs::path(path).extension().string();
+    std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    return ext == ".ksplat";
+}
+
+/// True for the winners that run on a splat scene file and on nothing else.
+bool IsSplatIdea(const std::string& id) { return id == "220" || id == "232" || id == "231"; }
+
+/// True when `idea` can be trained on the chosen file: a splat winner on a splat scene, any other winner on a mesh.
+bool IdeaFitsFile(const InteractiveState& s, const IdeaOption& idea) { return idea.enabled && IsSplatIdea(idea.id) == s.meshIsSplat; }
+
+/// The unit of the chosen file's count, for the screens: triangles of a mesh, splats of a splat scene.
+const char* CountWord(const InteractiveState& s) { return s.meshIsSplat ? "splats" : "triangles"; }
+
+/// The splat count of a .ksplat file (its header, bytes 16 to 19, as the session runner reads it); 0 when it cannot be read.
+std::size_t SplatCountOf(const std::string& path) {
+    std::ifstream in(fs::path(path), std::ios::binary);
+    unsigned char head[20] = {};
+    if (!in.read(reinterpret_cast<char*>(head), sizeof(head))) return 0;
+    return static_cast<std::size_t>(head[16]) | (static_cast<std::size_t>(head[17]) << 8) |
+           (static_cast<std::size_t>(head[18]) << 16) | (static_cast<std::size_t>(head[19]) << 24);
+}
+
 /// Loads `absolute` to count its triangles and keeps it as the chosen mesh (the dialog's and the smoke option's way in).
+/// A splat scene file is not a mesh: its header gives the splat count, and only the splat winners are offered for it.
 void TestLoadMesh(InteractiveState& s, const std::string& absolute, const std::string& label) {
     s.meshPath = absolute;
     s.meshLabel = label;
     s.meshTriangles = 0;
+    s.meshIsSplat = IsSplatFile(absolute);
     s.meshError.clear();
+    s.ideaSel = -1; // a new file: the winner is chosen again (a splat scene and a mesh take different winners)
+    if (s.meshIsSplat) {
+        s.meshTriangles = SplatCountOf(absolute);
+        if (s.meshTriangles == 0) s.meshError = "The splat scene file could not be read or holds no splats.";
+        return;
+    }
     const render::MeshLoadResult mesh = render::LoadObjMesh(absolute);
     if (!mesh.ok) s.meshError = "The file could not be read.";
     else if (mesh.mesh.Empty()) s.meshError = "The file has no triangles.";
@@ -422,6 +459,7 @@ void GuiApp::FrameSessionStart() {
         inter_.meshPath.clear();
         inter_.meshLabel.clear();
         inter_.meshTriangles = 0;
+        inter_.meshIsSplat = false;
         inter_.meshError.clear();
         inter_.ideaSel = -1;
         screen_ = Screen::PickMesh;
@@ -458,7 +496,7 @@ void GuiApp::FramePickMesh() {
     }
     GuiSetStyle(DEFAULT, TEXT_SIZE, px(18));
     const int chooseY = listTop + rows * rowH + px(8);
-    if (GuiButton(Slot(px(40), chooseY, px(380), px(40)), "Choose OBJ file...")) choose = true;
+    if (GuiButton(Slot(px(40), chooseY, px(380), px(40)), "Choose a mesh or splat scene file...")) choose = true;
 
     DrawText("Chosen mesh", infoX, listTop, px(18), GRAY);
     int iy = listTop + px(28);
@@ -473,7 +511,7 @@ void GuiApp::FramePickMesh() {
     if (!inter_.meshError.empty()) {
         DrawWrapped(inter_.meshError, infoX, iy, infoW, px(18), kRed);
     } else if (inter_.meshTriangles > 0) {
-        DrawText(TextFormat("%zu triangles", inter_.meshTriangles), infoX, iy, px(20), GREEN);
+        DrawText(TextFormat("%zu %s", inter_.meshTriangles, CountWord(inter_)), infoX, iy, px(20), GREEN);
     }
     back = BackButton(by);
     GuiSetState(inter_.meshTriangles > 0 && inter_.meshError.empty() ? STATE_NORMAL : STATE_DISABLED);
@@ -640,8 +678,14 @@ void GuiApp::FramePickIdea() {
     const int dline = dsize + 4;
     const int detailTop = by - px(14) - 4 * dline;
     const int listTop = px(96);
-    const int rowH = std::clamp((detailTop - px(8) - listTop) / kCount, 16, px(30));
-    const int fs = std::clamp(rowH - 7, 10, px(16));
+    // Only the winners that take this kind of file are listed: the splat winners for a splat scene, the others for a mesh.
+    std::vector<int> rows;
+    for (int i = 0; i < kCount; ++i) {
+        if (IsSplatIdea(kIdeas[i].id) == inter_.meshIsSplat) rows.push_back(i);
+    }
+    const int nRows = std::max(1, static_cast<int>(rows.size()));
+    const int rowH = std::clamp((detailTop - px(8) - listTop) / nRows, 12, px(30));
+    const int fs = std::clamp(rowH - 5, 10, px(16));
     // The estimate column: "~3 min quick, ~20 min full", "estimating..." while the runner works, "no estimate" when it failed.
     const auto rowEstimate = [&](const IdeaOption& idea) {
         const std::string qk = EstimateKey(inter_, idea.id, true), fk = EstimateKey(inter_, idea.id, false);
@@ -653,9 +697,9 @@ void GuiApp::FramePickIdea() {
     };
     std::vector<std::string> estTexts(static_cast<std::size_t>(kCount));
     int titleW = 0, estW = MeasureText("estimating...", fs);
-    for (int i = 0; i < kCount; ++i) {
+    for (const int i : rows) {
         titleW = std::max(titleW, MeasureText(kIdeas[i].title, fs));
-        if (kIdeas[i].enabled) estTexts[static_cast<std::size_t>(i)] = rowEstimate(kIdeas[i]);
+        if (IdeaFitsFile(inter_, kIdeas[i])) estTexts[static_cast<std::size_t>(i)] = rowEstimate(kIdeas[i]);
         estW = std::max(estW, MeasureText(estTexts[static_cast<std::size_t>(i)].c_str(), fs));
     }
     titleW += px(24);
@@ -667,21 +711,25 @@ void GuiApp::FramePickIdea() {
 
     BeginDrawing();
     ClearBackground(kBackground);
-    Header("Pick a winner", TextFormat("Mesh: %s, %zu triangles", inter_.meshLabel.c_str(), inter_.meshTriangles));
+    Header("Pick a winner", TextFormat("%s: %s, %zu %s", inter_.meshIsSplat ? "Splat scene" : "Mesh", inter_.meshLabel.c_str(),
+                                       inter_.meshTriangles, CountWord(inter_)));
     GuiSetStyle(DEFAULT, TEXT_SIZE, fs);
-    for (int i = 0; i < kCount; ++i) {
+    for (std::size_t r = 0; r < rows.size(); ++r) {
+        const int i = rows[r];
         const IdeaOption& idea = kIdeas[i];
-        const int y = listTop + i * rowH;
+        const int y = listTop + static_cast<int>(r) * rowH;
         const int ty = y + (rowH - 3 - fs) / 2;
         if (CheckCollisionPointRec(mouse, Slot(left, y, right - left, rowH))) hovered = i;
         bool on = inter_.ideaSel == i;
-        GuiSetState(idea.enabled ? STATE_NORMAL : STATE_DISABLED);
+        // a row is greyed out only when the winner itself is switched off (its line says why)
+        const bool fits = IdeaFitsFile(inter_, idea);
+        GuiSetState(fits ? STATE_NORMAL : STATE_DISABLED);
         GuiToggle(Slot(left, y, titleW, rowH - 3), idea.title, &on);
         GuiSetState(STATE_NORMAL);
-        if (idea.enabled && on && inter_.ideaSel != i) picked = i;
-        if (idea.enabled) DrawText(estTexts[static_cast<std::size_t>(i)].c_str(), estX, ty, fs, ORANGE);
+        if (fits && on && inter_.ideaSel != i) picked = i;
+        if (fits) DrawText(estTexts[static_cast<std::size_t>(i)].c_str(), estX, ty, fs, ORANGE);
         // one line per row: a description longer than the window is cut here and shown whole in the detail below
-        DrawText(Fit(IdeaLineOf(idea, inter_.baseCands), descW, fs).c_str(), descX, ty, fs, idea.enabled ? RAYWHITE : GRAY);
+        DrawText(Fit(IdeaLineOf(idea, inter_.baseCands), descW, fs).c_str(), descX, ty, fs, fits ? RAYWHITE : GRAY);
     }
     GuiSetStyle(DEFAULT, TEXT_SIZE, px(18));
 
@@ -1590,10 +1638,12 @@ void GuiApp::OpenSmokeScreen(const std::string& name) {
         inter_.meshPath = options_.smokeScreenMesh;
         inter_.meshLabel = fs::path(options_.smokeScreenMesh).filename().string();
     }
-    inter_.meshTriangles = render::LoadObjMesh(inter_.meshPath).mesh.triangles.size();
-    inter_.ideaSel = 0;
+    TestLoadMesh(inter_, std::string(inter_.meshPath), std::string(inter_.meshLabel));
+    // the first winner that takes this kind of file, or the one --gui-smoke-idea names when it does
+    inter_.ideaSel = -1;
     for (std::size_t i = 0; i < sizeof(kIdeas) / sizeof(kIdeas[0]); ++i) {
-        if (!options_.smokeIdea.empty() && options_.smokeIdea == kIdeas[i].id && kIdeas[i].enabled) inter_.ideaSel = static_cast<int>(i);
+        if (!IdeaFitsFile(inter_, kIdeas[i])) continue;
+        if (inter_.ideaSel < 0 || (!options_.smokeIdea.empty() && options_.smokeIdea == kIdeas[i].id)) inter_.ideaSel = static_cast<int>(i);
     }
     RefreshBaseCandidates();
     if (name == "mesh") screen_ = Screen::PickMesh;
@@ -1623,8 +1673,10 @@ void GuiApp::SmokeStartTraining() {
     TestLoadMesh(inter_, options_.smokeMesh, fs::path(options_.smokeMesh).filename().string());
     inter_.ideaSel = -1;
     for (std::size_t i = 0; i < sizeof(kIdeas) / sizeof(kIdeas[0]); ++i) {
-        if (options_.smokeIdea == kIdeas[i].id && kIdeas[i].enabled) inter_.ideaSel = static_cast<int>(i);
+        if (options_.smokeIdea == kIdeas[i].id && IdeaFitsFile(inter_, kIdeas[i])) inter_.ideaSel = static_cast<int>(i);
     }
+    if (inter_.ideaSel < 0 && inter_.meshError.empty() && inter_.meshTriangles > 0)
+        inter_.meshError = inter_.meshIsSplat ? "This winner does not run on a splat scene file." : "This winner needs a splat scene file (.ksplat).";
     if (options_.smokeAnchors > 0) inter_.onionAnchors = options_.smokeAnchors;
     if (options_.smokeZone > 0) inter_.zoneDeg = options_.smokeZone;
     inter_.baseSel = -1;
@@ -1636,8 +1688,8 @@ void GuiApp::SmokeStartTraining() {
         smokeDone_ = true;
         return;
     }
-    std::printf("[NOSP] smoke: training idea %s on %s (%zu triangles)%s\n", options_.smokeIdea.c_str(), options_.smokeMesh.c_str(),
-                inter_.meshTriangles, options_.smokeQuick ? ", quick" : "");
+    std::printf("[NOSP] smoke: training idea %s on %s (%zu %s)%s\n", options_.smokeIdea.c_str(), options_.smokeMesh.c_str(),
+                inter_.meshTriangles, CountWord(inter_), options_.smokeQuick ? ", quick" : "");
     StartTraining();
 }
 

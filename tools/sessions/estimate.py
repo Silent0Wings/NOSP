@@ -253,6 +253,15 @@ X232_RENDER_FIXED_S, X232_RENDER_PER_SPLAT_S = 0.12, 0.50e-6    # one picture of
 X232_POLICY_S = {False: 10.0, True: 5.0}                         # the tree fit and the cache (CPU, as the record)
 X232_QUICK_RENDER_SHARE = 0.4                                    # 256 x 256 against 512 x 512, with the fixed load
 X232_DEFAULT_SPLATS = 1000000                                    # when the file is not a splat scene or cannot be read
+# 231 (winner 231 on one splat scene, added 2026-12-01): scene and views as 232; truth as 232 with the per-cell pass; the
+# policy stage is the winner's own (tree fits, network on the GPU, zone answers, calibration and route renders). Fitted on
+# winner 231's own full run (2026-11-30, 384 + 48 views at 512 x 512): policy 2543 s on bonsai (0.87 M splats), 2254 s on
+# truck (1.21 M), 2637 s on stump (3.06 M), 3696 s on garden (3.14 M), and on two real sessions on the trimmed bonsai
+# (0.18 M splats, 2026-12-01): policy 726 s at the full sizes, 68 s at the quick sizes. A fixed part plus a part per splat,
+# capped at the slowest recorded scene; it reads 0.98 to 1.45 times the six measured values.
+X231_TRUTH_FACTOR = 1.0                                          # the per-cell pass, against 232's truth (105 s measured, 113 s read)
+X231_POLICY_FIXED_S, X231_POLICY_PER_SPLAT_S, X231_POLICY_MAX_S = 600.0, 2.2e-3, 3700.0
+X231_POLICY_QUICK_S = 70.0
 # 213 (mixed scene of finished 212 meshes): no training. Two stages, collect and scene; both are allowances, NOT measured
 # (no 213 session exists yet): 5 s each, said here so that a real run can replace them.
 X213_COLLECT_S, X213_SCENE_S = 30.0, 60.0   # measured 14 s in all for two 100k meshes (2026-11-29); nine large meshes are hashed and read, so these are generous
@@ -363,6 +372,18 @@ def _model(idea: str, quick: bool, tris: int, settings: Dict[str, Any]) -> List[
                 {"name": "views", "seconds": views * (X232_VIEW_FIXED_S + X232_VIEW_PER_SPLAT_S * splats)},
                 {"name": "truth", "seconds": 10.0 + share * views * (X232_TRUTH_FIXED_S + X232_TRUTH_PER_SPLAT_S * splats)},
                 {"name": "policy", "seconds": X232_POLICY_S[bool(quick)]},
+                {"name": "check", "seconds": 5.0 + share * 3 * int(settings.get("calib", 48)) *
+                 (X232_RENDER_FIXED_S + X232_RENDER_PER_SPLAT_S * splats)}]
+    if idea == "231":
+        splats = int(settings.get("splats") or 0) or X232_DEFAULT_SPLATS
+        views = int(settings.get("train", 384)) + int(settings.get("calib", 48))
+        share = X232_QUICK_RENDER_SHARE if quick else 1.0
+        policy = X231_POLICY_QUICK_S if quick else min(X231_POLICY_MAX_S, X231_POLICY_FIXED_S + X231_POLICY_PER_SPLAT_S * splats)
+        return [{"name": "scene", "seconds": X232_SCENE_FIXED_S + X232_SCENE_PER_SPLAT_S * splats},
+                {"name": "views", "seconds": views * (X232_VIEW_FIXED_S + X232_VIEW_PER_SPLAT_S * splats)},
+                {"name": "truth", "seconds": 10.0 + X231_TRUTH_FACTOR * share * views *
+                 (X232_TRUTH_FIXED_S + X232_TRUTH_PER_SPLAT_S * splats)},
+                {"name": "policy", "seconds": policy},
                 {"name": "check", "seconds": 5.0 + share * 3 * int(settings.get("calib", 48)) *
                  (X232_RENDER_FIXED_S + X232_RENDER_PER_SPLAT_S * splats)}]
     if idea == "213":
