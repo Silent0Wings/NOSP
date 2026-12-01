@@ -1,0 +1,134 @@
+{
+ "T100k_1": {
+  "slow": {
+   "mean_visible_per_frame": 933.3148148148148,
+   "live_prev": {
+    "mean_per_frame": 83.6574074074074,
+    "max_per_frame": 195,
+    "share_of_visible": 0.08963471497450347,
+    "frames_with_holes": 107
+   },
+   "live_prev2": {
+    "mean_per_frame": 42.55555555555556,
+    "max_per_frame": 125,
+    "share_of_visible": 0.04559614278061073,
+    "frames_with_holes": 107
+   },
+   "table": {
+    "mean_per_frame": 0.0,
+    "max_per_frame": 0,
+    "share_of_visible": 0.0,
+    "frames_with_holes": 0
+   }
+  },
+  "fast": {
+   "mean_visible_per_frame": 660.5555555555555,
+   "live_prev": {
+    "mean_per_frame": 34.23148148148148,
+    "max_per_frame": 137,
+    "share_of_visible": 0.05182225960190637,
+    "frames_with_holes": 95
+   },
+   "live_prev2": {
+    "mean_per_frame": 21.324074074074073,
+    "max_per_frame": 123,
+    "share_of_visible": 0.03228202971684889,
+    "frames_with_holes": 88
+   },
+   "table": {
+    "mean_per_frame": 32.19444444444444,
+    "max_per_frame": 64,
+    "share_of_visible": 0.04873843566021867,
+    "frames_with_holes": 78
+   }
+  }
+ },
+ "T250k_1": {
+  "slow": {
+   "mean_visible_per_frame": 2313.0,
+   "live_prev": {
+    "mean_per_frame": 126.17592592592592,
+    "max_per_frame": 224,
+    "share_of_visible": 0.05455076780195673,
+    "frames_with_holes": 107
+   },
+   "live_prev2": {
+    "mean_per_frame": 67.52777777777777,
+    "max_per_frame": 123,
+    "share_of_visible": 0.029194888792813563,
+    "frames_with_holes": 107
+   },
+   "table": {
+    "mean_per_frame": 259.5462962962963,
+    "max_per_frame": 328,
+    "share_of_visible": 0.11221197418776321,
+    "frames_with_holes": 108
+   }
+  },
+  "fast": {
+   "mean_visible_per_frame": 2052.6944444444443,
+   "live_prev": {
+    "mean_per_frame": 70.01851851851852,
+    "max_per_frame": 209,
+    "share_of_visible": 0.03411054124885539,
+    "frames_with_holes": 107
+   },
+   "live_prev2": {
+    "mean_per_frame": 43.388888888888886,
+    "max_per_frame": 153,
+    "share_of_visible": 0.021137529263704886,
+    "frames_with_holes": 107
+   },
+   "table": {
+    "mean_per_frame": 245.1851851851852,
+    "max_per_frame": 386,
+    "share_of_visible": 0.1194455345503426,
+    "frames_with_holes": 108
+   }
+  }
+ },
+ "T500k_1": {
+  "slow": {
+   "mean_visible_per_frame": 4066.1666666666665,
+   "live_prev": {
+    "mean_per_frame": 280.962962962963,
+    "max_per_frame": 499,
+    "share_of_visible": 0.06909774881246784,
+    "frames_with_holes": 107
+   },
+   "live_prev2": {
+    "mean_per_frame": 177.90740740740742,
+    "max_per_frame": 331,
+    "share_of_visible": 0.04375310261279848,
+    "frames_with_holes": 107
+   },
+   "table": {
+    "mean_per_frame": 540.5277777777778,
+    "max_per_frame": 656,
+    "share_of_visible": 0.132933010889317,
+    "frames_with_holes": 108
+   }
+  },
+  "fast": {
+   "mean_visible_per_frame": 3298.3425925925926,
+   "live_prev": {
+    "mean_per_frame": 199.60185185185185,
+    "max_per_frame": 436,
+    "share_of_visible": 0.060515803391714695,
+    "frames_with_holes": 107
+   },
+   "live_prev2": {
+    "mean_per_frame": 124.12962962962963,
+    "max_per_frame": 313,
+    "share_of_visible": 0.03763394072780662,
+    "frames_with_holes": 107
+   },
+   "table": {
+    "mean_per_frame": 458.2962962962963,
+    "max_per_frame": 658,
+    "share_of_visible": 0.13894745116093662,
+    "frames_with_holes": 108
+   }
+  }
+ }
+}

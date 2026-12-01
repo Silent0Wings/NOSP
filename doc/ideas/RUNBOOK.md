@@ -273,6 +273,7 @@ Read each section's "Commands" as the exact sequence for that idea. The `--list`
 - [237_frustum_level_fresh_views](#237_frustum_level_fresh_views): A check of winner 232: its stop level per view judged on 192 fresh centre-looking views per scene against the 30 dB floor.
 - [238_splat_view_stop_floor_28](#238_splat_view_stop_floor_28): Winner 232's exact cell frustum culling and stop level per view with the quality floor lowered from 30 dB to 28 dB.
 - [239_table_vs_fair_live](#239_table_vs_fair_live): A measurement: winner 145's table against a live occlusion baseline that reuses the previous view's query results and one multi-draw, in place of waiting on a query per cluster.
+- [240_table_vs_fair_live_path](#240_table_vs_fair_live_path): Idea 239 on camera paths: winner 145's table against live baselines that reuse the last one or two frames' query results, on consecutive frames at 0.5 and 2 degrees per frame.
 
 ## Ideas
 
@@ -12876,3 +12877,56 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\239_table_vs_fair_l
 - other ideas named in its code (may be a comment): `95_occlusion_mesh_size_tiers`, `145_table_vs_live_occlusion`
 
 **Outputs:** `playground\_output\239_table_vs_fair_live\quick\` (smoke run) and `playground\_output\239_table_vs_fair_live\full\` (the verdict); numbered stage folders: `01_source`, `02_masks`, `03_holes`, `04_timing`, `05_summary`; each mode also has `verdict.json` and `state.json`
+
+## 240_table_vs_fair_live_path
+
+**Idea 239 on camera paths: winner 145's table against live baselines that reuse the last one or two frames' query results, on consecutive frames at 0.5 and 2 degrees per frame.**
+
+- **Verdict:** PASS (lineage.json, from the full run). Family: Occlusion and culling.
+- **Graduated:** no (not graduated)
+- **Folder:** `playground\240_table_vs_fair_live_path\`
+- **Last quick run:** INCOMPLETE (exit 3), finished 2026-12-01T02:45:45+00:00
+- **Last full run:** PASS (exit 0), finished 2026-12-01T03:38:04+00:00
+- **Time (from run_all.bat's header):** not recorded
+
+**Commands, in order** (Windows, from the repo root):
+
+```bat
+rem setup, once per machine (from the repo root)
+rem the Python environment: tools\training\.venv (Python 3.9.13), pinned in tools\training\requirements.lock
+rem   py -3.9 -m venv tools\training\.venv
+rem   tools\training\.venv\Scripts\python.exe -m pip install -r tools\training\requirements.lock
+rem the Release build of the shared engine (build\bin, checked by playground\_shared\env.bat)
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+rem 1. the stages and their resume status (first runs the static integrity check)
+playground\240_table_vs_fair_live_path\run_all.bat --list
+rem 2. quick smoke run: wiring only, never a verdict
+playground\240_table_vs_fair_live_path\run_all.bat --quick
+rem 3. full run: the verdict (exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 env missing)
+playground\240_table_vs_fair_live_path\run_all.bat
+rem timed idea: the measured wrapper (hardware preflight, CPU load record)
+playground\run_measured.bat playground\240_table_vs_fair_live_path --quick
+playground\run_measured.bat playground\240_table_vs_fair_live_path
+rem the gate as the flow declares it (JSON; no stage runs)
+tools\training\.venv\Scripts\python.exe playground\240_table_vs_fair_live_path\scripts\run_flow.py --describe-gate
+rem the tests of this idea
+tools\training\.venv\Scripts\python.exe -m pytest playground\240_table_vs_fair_live_path -q
+```
+
+**Stages, in flow order** (read from `scripts/run_flow.py`):
+
+1. `source` [source_stage]: the pins, idea 145's recorded inputs, the two paths as poses.csv, the table's domain check, the power plan
+2. `prepass` [prepass_stage]: idea 145's tool, arm live only (plus its full pair), one untimed round: the live visible set of every path frame (timed: use run_measured)
+3. `masks` [masks_stage]: the table's keep per frame, live_prev and live_prev2 from the live visible sets; the pose-to-bucket chain checked on idea 132's rows
+4. `holes` [holes_stage]: holes of live_prev, live_prev2 and the table against the live visible sets: reported only
+5. `timing` [timing_stage]: per mesh and path: the tool with live, live16, live_prev, live_prev2 and the table, all frames; header and rows checked (timed: use run_measured)
+6. `summary` [summary_stage]: per mesh and path: the headline ratios with 95 % ranges, the A/A control, time by part, gate_summary.md and the validity gate (GateSpec, one row per path)
+
+**Gate, as declared:** ({?} = a value set in the code: `--describe-gate` prints it) {?}
+
+**Inputs:**
+- configs: `playground\240_table_vs_fair_live_path\configs\table_vs_live_path.json`
+- other ideas named in its code (may be a comment): `73_direction_distance_table`, `95_occlusion_mesh_size_tiers`, `100_occlusion_node_pruning`, `132_bucket_answer_table`, `145_table_vs_live_occlusion`, `239_table_vs_fair_live`
+
+**Outputs:** `playground\_output\240_table_vs_fair_live_path\quick\` (smoke run) and `playground\_output\240_table_vs_fair_live_path\full\` (the verdict); numbered stage folders: `01_source`, `02_prepass`, `03_masks`, `04_holes`, `05_timing`, `06_summary`; each mode also has `verdict.json` and `state.json`

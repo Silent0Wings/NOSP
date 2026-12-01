@@ -1,0 +1,832 @@
+{
+ "per_path": {
+  "T100k_1 slow": {
+   "mesh": "T100k_1",
+   "path": "slow",
+   "step_deg": 0.5,
+   "frames": 108,
+   "faster_live": "live16",
+   "table_vs_faster_live": {
+    "meshes": 1,
+    "median": 0.02013909130741146,
+    "ci_lower": 0.01957841010960363,
+    "ci_upper": 0.02070689808955369,
+    "half_width": 0.0005642439899750298,
+    "per_mesh": {
+     "T100k_1 slow": 0.02013909130741146
+    }
+   },
+   "table_vs_live_prev": {
+    "meshes": 1,
+    "median": 1.5334792111258637,
+    "ci_lower": 1.523434903724604,
+    "ci_upper": 1.543719579244499,
+    "half_width": 0.01014233775994755,
+    "per_mesh": {
+     "T100k_1 slow": 1.5334792111258637
+    }
+   },
+   "table_vs_live_prev2": {
+    "meshes": 1,
+    "median": 1.41142257145873,
+    "ci_lower": 1.4022453500911947,
+    "ci_upper": 1.420979363652654,
+    "half_width": 0.009367006780729659,
+    "per_mesh": {
+     "T100k_1 slow": 1.41142257145873
+    }
+   },
+   "live_prev_vs_faster_live": {
+    "meshes": 1,
+    "median": 0.013132940545457774,
+    "ci_lower": 0.012748651679888562,
+    "ci_upper": 0.013518195513974103,
+    "half_width": 0.0003847719170427706,
+    "per_mesh": {
+     "T100k_1 slow": 0.013132940545457774
+    }
+   },
+   "aa": {
+    "meshes": 1,
+    "median": 1.0001810667617912,
+    "ci_lower": 0.9999829726646465,
+    "ci_upper": 1.0003807840944756,
+    "half_width": 0.00019890571491454345,
+    "per_mesh": {
+     "T100k_1 slow": 1.0001810667617912
+    },
+    "fails": false
+   },
+   "parts": {
+    "full": {
+     "gpu_ns": 11966.12037037037,
+     "cpu_ns": 413.6718703703703,
+     "decision_ns": 0.0,
+     "frame_ns": 11966.12037037037,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 1.0
+    },
+    "full_b": {
+     "gpu_ns": 11968.287037037036,
+     "cpu_ns": 414.3708611111112,
+     "decision_ns": 0.0,
+     "frame_ns": 11968.287037037036,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 1.0
+    },
+    "live": {
+     "gpu_ns": 2988147.5555555555,
+     "cpu_ns": 3325250.6655092593,
+     "decision_ns": 0.0,
+     "frame_ns": 3326502.997685185,
+     "queries_per_frame": 1464.0,
+     "groups_drawn_share": 0.6375101194090265
+    },
+    "live16": {
+     "gpu_ns": 231860.74074074073,
+     "cpu_ns": 596332.6967592592,
+     "decision_ns": 0.0,
+     "frame_ns": 596332.6967592592,
+     "queries_per_frame": 92.0,
+     "groups_drawn_share": 1.0
+    },
+    "live_prev": {
+     "gpu_ns": 7831.601851851852,
+     "cpu_ns": 3193.627907407408,
+     "decision_ns": 0.0,
+     "frame_ns": 7831.601851851852,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 0.6375860149767254
+    },
+    "live_prev2": {
+     "gpu_ns": 8508.861111111111,
+     "cpu_ns": 3082.729324074074,
+     "decision_ns": 0.0,
+     "frame_ns": 8508.861111111111,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 0.6940839404978749
+    },
+    "table": {
+     "gpu_ns": 11966.62962962963,
+     "cpu_ns": 787.3987407407408,
+     "decision_ns": 42.96900000000001,
+     "frame_ns": 12009.598629629632,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 1.0
+    }
+   },
+   "holes": {
+    "mean_visible_per_frame": 933.3148148148148,
+    "live_prev": {
+     "mean_per_frame": 83.6574074074074,
+     "max_per_frame": 195,
+     "share_of_visible": 0.08963471497450347,
+     "frames_with_holes": 107
+    },
+    "live_prev2": {
+     "mean_per_frame": 42.55555555555556,
+     "max_per_frame": 125,
+     "share_of_visible": 0.04559614278061073,
+     "frames_with_holes": 107
+    },
+    "table": {
+     "mean_per_frame": 0.0,
+     "max_per_frame": 0,
+     "share_of_visible": 0.0,
+     "frames_with_holes": 0
+    }
+   },
+   "skipped_frames": []
+  },
+  "T100k_1 fast": {
+   "mesh": "T100k_1",
+   "path": "fast",
+   "step_deg": 2.0,
+   "frames": 108,
+   "faster_live": "live16",
+   "table_vs_faster_live": {
+    "meshes": 1,
+    "median": 0.018749909213998703,
+    "ci_lower": 0.018110535096305676,
+    "ci_upper": 0.019389297280917026,
+    "half_width": 0.0006393810923056749,
+    "per_mesh": {
+     "T100k_1 fast": 0.018749909213998703
+    }
+   },
+   "table_vs_live_prev": {
+    "meshes": 1,
+    "median": 1.8284027022322429,
+    "ci_lower": 1.7696323506318565,
+    "ci_upper": 1.8949108955802902,
+    "half_width": 0.06263927247421686,
+    "per_mesh": {
+     "T100k_1 fast": 1.8284027022322429
+    }
+   },
+   "table_vs_live_prev2": {
+    "meshes": 1,
+    "median": 1.7345120868371349,
+    "ci_lower": 1.669433519657739,
+    "ci_upper": 1.8085862957263021,
+    "half_width": 0.06957638803428157,
+    "per_mesh": {
+     "T100k_1 fast": 1.7345120868371349
+    }
+   },
+   "live_prev_vs_faster_live": {
+    "meshes": 1,
+    "median": 0.010254802834795362,
+    "ci_lower": 0.009611468311805397,
+    "ci_upper": 0.010896630648268579,
+    "half_width": 0.0006425811682315907,
+    "per_mesh": {
+     "T100k_1 fast": 0.010254802834795362
+    }
+   },
+   "aa": {
+    "meshes": 1,
+    "median": 1.000057421401507,
+    "ci_lower": 0.9999000438488727,
+    "ci_upper": 1.0002145610862614,
+    "half_width": 0.00015725861869436697,
+    "per_mesh": {
+     "T100k_1 fast": 1.000057421401507
+    },
+    "fails": false
+   },
+   "parts": {
+    "full": {
+     "gpu_ns": 11771.324074074075,
+     "cpu_ns": 412.5127222222222,
+     "decision_ns": 0.0,
+     "frame_ns": 11771.324074074075,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 1.0
+    },
+    "full_b": {
+     "gpu_ns": 11772.0,
+     "cpu_ns": 416.35474074074074,
+     "decision_ns": 0.0,
+     "frame_ns": 11772.0,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 1.0
+    },
+    "live": {
+     "gpu_ns": 2956467.2592592593,
+     "cpu_ns": 3231333.0729166665,
+     "decision_ns": 0.0,
+     "frame_ns": 3233010.064814815,
+     "queries_per_frame": 1464.0,
+     "groups_drawn_share": 0.4511991499696418
+    },
+    "live16": {
+     "gpu_ns": 233912.88888888888,
+     "cpu_ns": 544645.4282407408,
+     "decision_ns": 0.0,
+     "frame_ns": 544645.4282407408,
+     "queries_per_frame": 92.0,
+     "groups_drawn_share": 0.8892936652499493
+    },
+    "live_prev": {
+     "gpu_ns": 5585.231481481482,
+     "cpu_ns": 2717.3665925925925,
+     "decision_ns": 0.0,
+     "frame_ns": 5585.231481481482,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 0.45408950617283955
+    },
+    "live_prev2": {
+     "gpu_ns": 5887.564814814815,
+     "cpu_ns": 2702.750648148148,
+     "decision_ns": 0.0,
+     "frame_ns": 5887.564814814815,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 0.48030510018214934
+    },
+    "table": {
+     "gpu_ns": 10169.083333333334,
+     "cpu_ns": 1926.3925185185185,
+     "decision_ns": 42.96900000000001,
+     "frame_ns": 10212.052333333333,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 0.8669044727787897
+    }
+   },
+   "holes": {
+    "mean_visible_per_frame": 660.5555555555555,
+    "live_prev": {
+     "mean_per_frame": 34.23148148148148,
+     "max_per_frame": 137,
+     "share_of_visible": 0.05182225960190637,
+     "frames_with_holes": 95
+    },
+    "live_prev2": {
+     "mean_per_frame": 21.324074074074073,
+     "max_per_frame": 123,
+     "share_of_visible": 0.03228202971684889,
+     "frames_with_holes": 88
+    },
+    "table": {
+     "mean_per_frame": 32.19444444444444,
+     "max_per_frame": 64,
+     "share_of_visible": 0.04873843566021867,
+     "frames_with_holes": 78
+    }
+   },
+   "skipped_frames": []
+  },
+  "T250k_1 slow": {
+   "mesh": "T250k_1",
+   "path": "slow",
+   "step_deg": 0.5,
+   "frames": 108,
+   "faster_live": "live16",
+   "table_vs_faster_live": {
+    "meshes": 1,
+    "median": 0.013352618272980156,
+    "ci_lower": 0.012916514392873968,
+    "ci_upper": 0.013804843141176392,
+    "half_width": 0.0004441643741512121,
+    "per_mesh": {
+     "T250k_1 slow": 0.013352618272980156
+    }
+   },
+   "table_vs_live_prev": {
+    "meshes": 1,
+    "median": 1.1089889902424799,
+    "ci_lower": 1.100509221897741,
+    "ci_upper": 1.1175987155215739,
+    "half_width": 0.008544746811916415,
+    "per_mesh": {
+     "T250k_1 slow": 1.1089889902424799
+    }
+   },
+   "table_vs_live_prev2": {
+    "meshes": 1,
+    "median": 1.0550851021964547,
+    "ci_lower": 1.048813677546047,
+    "ci_upper": 1.061337986944082,
+    "half_width": 0.006262154699017475,
+    "per_mesh": {
+     "T250k_1 slow": 1.0550851021964547
+    }
+   },
+   "live_prev_vs_faster_live": {
+    "meshes": 1,
+    "median": 0.012040352420505648,
+    "ci_lower": 0.01162227260467042,
+    "ci_upper": 0.012473203691048774,
+    "half_width": 0.00042546554318917667,
+    "per_mesh": {
+     "T250k_1 slow": 0.012040352420505648
+    }
+   },
+   "aa": {
+    "meshes": 1,
+    "median": 1.0000850882926475,
+    "ci_lower": 0.9999690880919351,
+    "ci_upper": 1.0001944472248852,
+    "half_width": 0.00011267956647503796,
+    "per_mesh": {
+     "T250k_1 slow": 1.0000850882926475
+    },
+    "fails": false
+   },
+   "parts": {
+    "full": {
+     "gpu_ns": 29054.787037037036,
+     "cpu_ns": 415.68561111111114,
+     "decision_ns": 0.0,
+     "frame_ns": 29054.787037037036,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 1.0
+    },
+    "full_b": {
+     "gpu_ns": 29057.25925925926,
+     "cpu_ns": 418.806962962963,
+     "decision_ns": 0.0,
+     "frame_ns": 29057.25925925926,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 1.0
+    },
+    "live": {
+     "gpu_ns": 5340192.888888889,
+     "cpu_ns": 6204061.197916667,
+     "decision_ns": 0.0,
+     "frame_ns": 6204551.510416667,
+     "queries_per_frame": 3315.0,
+     "groups_drawn_share": 0.6977375565610859
+    },
+    "live16": {
+     "gpu_ns": 863810.6666666666,
+     "cpu_ns": 1766198.148148148,
+     "decision_ns": 0.0,
+     "frame_ns": 1766198.148148148,
+     "queries_per_frame": 208.0,
+     "groups_drawn_share": 1.0
+    },
+    "live_prev": {
+     "gpu_ns": 21265.64814814815,
+     "cpu_ns": 5071.627240740741,
+     "decision_ns": 0.0,
+     "frame_ns": 21265.64814814815,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 0.6983743924920396
+    },
+    "live_prev2": {
+     "gpu_ns": 22352.10185185185,
+     "cpu_ns": 4806.190305555556,
+     "decision_ns": 0.0,
+     "frame_ns": 22352.10185185185,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 0.7367269984917044
+    },
+    "table": {
+     "gpu_ns": 23525.166666666668,
+     "cpu_ns": 3795.8821666666663,
+     "decision_ns": 58.203,
+     "frame_ns": 23583.369666666676,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 0.78018546449919
+    }
+   },
+   "holes": {
+    "mean_visible_per_frame": 2313.0,
+    "live_prev": {
+     "mean_per_frame": 126.17592592592592,
+     "max_per_frame": 224,
+     "share_of_visible": 0.05455076780195673,
+     "frames_with_holes": 107
+    },
+    "live_prev2": {
+     "mean_per_frame": 67.52777777777777,
+     "max_per_frame": 123,
+     "share_of_visible": 0.029194888792813563,
+     "frames_with_holes": 107
+    },
+    "table": {
+     "mean_per_frame": 259.5462962962963,
+     "max_per_frame": 328,
+     "share_of_visible": 0.11221197418776321,
+     "frames_with_holes": 108
+    }
+   },
+   "skipped_frames": []
+  },
+  "T250k_1 fast": {
+   "mesh": "T250k_1",
+   "path": "fast",
+   "step_deg": 2.0,
+   "frames": 108,
+   "faster_live": "live16",
+   "table_vs_faster_live": {
+    "meshes": 1,
+    "median": 0.012110486456103155,
+    "ci_lower": 0.01166359453133338,
+    "ci_upper": 0.01257292741521405,
+    "half_width": 0.0004546664419403353,
+    "per_mesh": {
+     "T250k_1 fast": 0.012110486456103155
+    }
+   },
+   "table_vs_live_prev": {
+    "meshes": 1,
+    "median": 1.0843665785201555,
+    "ci_lower": 1.0740963028134491,
+    "ci_upper": 1.0949497524238303,
+    "half_width": 0.01042672480519058,
+    "per_mesh": {
+     "T250k_1 fast": 1.0843665785201555
+    }
+   },
+   "table_vs_live_prev2": {
+    "meshes": 1,
+    "median": 1.049482760493939,
+    "ci_lower": 1.0409939995094009,
+    "ci_upper": 1.0583807359071051,
+    "half_width": 0.008693368198852136,
+    "per_mesh": {
+     "T250k_1 fast": 1.049482760493939
+    }
+   },
+   "live_prev_vs_faster_live": {
+    "meshes": 1,
+    "median": 0.011168258682991173,
+    "ci_lower": 0.010761939627537135,
+    "ci_upper": 0.011590190146307817,
+    "half_width": 0.0004141252593853409,
+    "per_mesh": {
+     "T250k_1 fast": 0.011168258682991173
+    }
+   },
+   "aa": {
+    "meshes": 1,
+    "median": 0.9999042578671855,
+    "ci_lower": 0.9997975903398532,
+    "ci_upper": 1.0000124804047255,
+    "half_width": 0.00010744503243614867,
+    "per_mesh": {
+     "T250k_1 fast": 0.9999042578671855
+    },
+    "fails": false
+   },
+   "parts": {
+    "full": {
+     "gpu_ns": 28916.40740740741,
+     "cpu_ns": 417.09890740740735,
+     "decision_ns": 0.0,
+     "frame_ns": 28916.40740740741,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 1.0
+    },
+    "full_b": {
+     "gpu_ns": 28913.63888888889,
+     "cpu_ns": 418.86033333333336,
+     "decision_ns": 0.0,
+     "frame_ns": 28913.63888888889,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 1.0
+    },
+    "live": {
+     "gpu_ns": 5301329.481481481,
+     "cpu_ns": 6122806.25,
+     "decision_ns": 0.0,
+     "frame_ns": 6123701.034722222,
+     "queries_per_frame": 3315.0,
+     "groups_drawn_share": 0.619214010390481
+    },
+    "live16": {
+     "gpu_ns": 869224.0,
+     "cpu_ns": 1713383.420138889,
+     "decision_ns": 0.0,
+     "frame_ns": 1713383.420138889,
+     "queries_per_frame": 208.0,
+     "groups_drawn_share": 0.9277805709178258
+    },
+    "live_prev": {
+     "gpu_ns": 19135.50925925926,
+     "cpu_ns": 4450.266712962963,
+     "decision_ns": 0.0,
+     "frame_ns": 19135.50925925926,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 0.6219652533378024
+    },
+    "live_prev2": {
+     "gpu_ns": 19771.555555555555,
+     "cpu_ns": 4318.665944444445,
+     "decision_ns": 0.0,
+     "frame_ns": 19771.555555555555,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 0.6456259426847663
+    },
+    "table": {
+     "gpu_ns": 20691.703703703704,
+     "cpu_ns": 3136.783861111111,
+     "decision_ns": 58.203,
+     "frame_ns": 20749.906703703717,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 0.6716496285123736
+    }
+   },
+   "holes": {
+    "mean_visible_per_frame": 2052.6944444444443,
+    "live_prev": {
+     "mean_per_frame": 70.01851851851852,
+     "max_per_frame": 209,
+     "share_of_visible": 0.03411054124885539,
+     "frames_with_holes": 107
+    },
+    "live_prev2": {
+     "mean_per_frame": 43.388888888888886,
+     "max_per_frame": 153,
+     "share_of_visible": 0.021137529263704886,
+     "frames_with_holes": 107
+    },
+    "table": {
+     "mean_per_frame": 245.1851851851852,
+     "max_per_frame": 386,
+     "share_of_visible": 0.1194455345503426,
+     "frames_with_holes": 108
+    }
+   },
+   "skipped_frames": []
+  },
+  "T500k_1 slow": {
+   "mesh": "T500k_1",
+   "path": "slow",
+   "step_deg": 0.5,
+   "frames": 108,
+   "faster_live": "live16",
+   "table_vs_faster_live": {
+    "meshes": 1,
+    "median": 0.01286855172530002,
+    "ci_lower": 0.012423715064031008,
+    "ci_upper": 0.013349680606757428,
+    "half_width": 0.0004629827713632101,
+    "per_mesh": {
+     "T500k_1 slow": 0.01286855172530002
+    }
+   },
+   "table_vs_live_prev": {
+    "meshes": 1,
+    "median": 1.1517018227224212,
+    "ci_lower": 1.1370346864109682,
+    "ci_upper": 1.1668889301944136,
+    "half_width": 0.014927121891722739,
+    "per_mesh": {
+     "T500k_1 slow": 1.1517018227224212
+    }
+   },
+   "table_vs_live_prev2": {
+    "meshes": 1,
+    "median": 1.0727800078317948,
+    "ci_lower": 1.0601350557243328,
+    "ci_upper": 1.0862969961462687,
+    "half_width": 0.01308097021096799,
+    "per_mesh": {
+     "T500k_1 slow": 1.0727800078317948
+    }
+   },
+   "live_prev_vs_faster_live": {
+    "meshes": 1,
+    "median": 0.011173509906306323,
+    "ci_lower": 0.010767073166321873,
+    "ci_upper": 0.011602702385187173,
+    "half_width": 0.00041781460943265004,
+    "per_mesh": {
+     "T500k_1 slow": 0.011173509906306323
+    }
+   },
+   "aa": {
+    "meshes": 1,
+    "median": 1.0004123408243142,
+    "ci_lower": 0.9990607362624804,
+    "ci_upper": 1.001738261234011,
+    "half_width": 0.0013387624857653657,
+    "per_mesh": {
+     "T500k_1 slow": 1.0004123408243142
+    },
+    "fails": false
+   },
+   "parts": {
+    "full": {
+     "gpu_ns": 62987.26851851852,
+     "cpu_ns": 427.8962407407408,
+     "decision_ns": 0.0,
+     "frame_ns": 62987.26851851852,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 1.0
+    },
+    "full_b": {
+     "gpu_ns": 63013.24074074074,
+     "cpu_ns": 428.2036851851852,
+     "decision_ns": 0.0,
+     "frame_ns": 63013.24074074074,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 1.0
+    },
+    "live": {
+     "gpu_ns": 9570262.518518519,
+     "cpu_ns": 11493337.818287037,
+     "decision_ns": 0.0,
+     "frame_ns": 11494205.252314815,
+     "queries_per_frame": 6318.0,
+     "groups_drawn_share": 0.6435844676585417
+    },
+    "live16": {
+     "gpu_ns": 1730361.7777777778,
+     "cpu_ns": 3571775.462962963,
+     "decision_ns": 0.0,
+     "frame_ns": 3571775.462962963,
+     "queries_per_frame": 395.0,
+     "groups_drawn_share": 0.9854853270491131
+    },
+    "live_prev": {
+     "gpu_ns": 39909.26851851852,
+     "cpu_ns": 9584.17249074074,
+     "decision_ns": 0.0,
+     "frame_ns": 39909.26851851852,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 0.6442512867409986
+    },
+    "live_prev2": {
+     "gpu_ns": 42845.2962962963,
+     "cpu_ns": 9420.350444444446,
+     "decision_ns": 0.0,
+     "frame_ns": 42845.2962962963,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 0.689109891784789
+    },
+    "table": {
+     "gpu_ns": 45887.7962962963,
+     "cpu_ns": 7005.606222222223,
+     "decision_ns": 75.78099999999998,
+     "frame_ns": 45963.57729629632,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 0.744310787520664
+    }
+   },
+   "holes": {
+    "mean_visible_per_frame": 4066.1666666666665,
+    "live_prev": {
+     "mean_per_frame": 280.962962962963,
+     "max_per_frame": 499,
+     "share_of_visible": 0.06909774881246784,
+     "frames_with_holes": 107
+    },
+    "live_prev2": {
+     "mean_per_frame": 177.90740740740742,
+     "max_per_frame": 331,
+     "share_of_visible": 0.04375310261279848,
+     "frames_with_holes": 107
+    },
+    "table": {
+     "mean_per_frame": 540.5277777777778,
+     "max_per_frame": 656,
+     "share_of_visible": 0.132933010889317,
+     "frames_with_holes": 108
+    }
+   },
+   "skipped_frames": []
+  },
+  "T500k_1 fast": {
+   "mesh": "T500k_1",
+   "path": "fast",
+   "step_deg": 2.0,
+   "frames": 108,
+   "faster_live": "live16",
+   "table_vs_faster_live": {
+    "meshes": 1,
+    "median": 0.011899164041067434,
+    "ci_lower": 0.01139913751139215,
+    "ci_upper": 0.012426499361639271,
+    "half_width": 0.000513680925123561,
+    "per_mesh": {
+     "T500k_1 fast": 0.011899164041067434
+    }
+   },
+   "table_vs_live_prev": {
+    "meshes": 1,
+    "median": 1.242698004820243,
+    "ci_lower": 1.219997321764012,
+    "ci_upper": 1.2658759856343644,
+    "half_width": 0.022939331935176166,
+    "per_mesh": {
+     "T500k_1 fast": 1.242698004820243
+    }
+   },
+   "table_vs_live_prev2": {
+    "meshes": 1,
+    "median": 1.1610688689565707,
+    "ci_lower": 1.142416293942546,
+    "ci_upper": 1.1798797873517883,
+    "half_width": 0.01873174670462119,
+    "per_mesh": {
+     "T500k_1 fast": 1.1610688689565707
+    }
+   },
+   "live_prev_vs_faster_live": {
+    "meshes": 1,
+    "median": 0.009575266070205573,
+    "ci_lower": 0.00914448795843432,
+    "ci_upper": 0.010021416154320619,
+    "half_width": 0.00043846409794314964,
+    "per_mesh": {
+     "T500k_1 fast": 0.009575266070205573
+    }
+   },
+   "aa": {
+    "meshes": 1,
+    "median": 1.000706569215538,
+    "ci_lower": 0.9994069837516522,
+    "ci_upper": 1.002001879664924,
+    "half_width": 0.0012974479566358887,
+    "per_mesh": {
+     "T500k_1 fast": 1.000706569215538
+    },
+    "fails": false
+   },
+   "parts": {
+    "full": {
+     "gpu_ns": 63596.2962962963,
+     "cpu_ns": 421.75740740740736,
+     "decision_ns": 0.0,
+     "frame_ns": 63596.2962962963,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 1.0
+    },
+    "full_b": {
+     "gpu_ns": 63641.23148148148,
+     "cpu_ns": 424.82998148148147,
+     "decision_ns": 0.0,
+     "frame_ns": 63641.23148148148,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 1.0
+    },
+    "live": {
+     "gpu_ns": 9520685.629629629,
+     "cpu_ns": 11284798.148148147,
+     "decision_ns": 0.0,
+     "frame_ns": 11285185.331018519,
+     "queries_per_frame": 6318.0,
+     "groups_drawn_share": 0.5220548579602078
+    },
+    "live16": {
+     "gpu_ns": 1716377.4814814816,
+     "cpu_ns": 3380309.3171296297,
+     "decision_ns": 0.0,
+     "frame_ns": 3380309.3171296297,
+     "queries_per_frame": 395.0,
+     "groups_drawn_share": 0.9141547372000047
+    },
+    "live_prev": {
+     "gpu_ns": 32367.36111111111,
+     "cpu_ns": 8975.811990740742,
+     "decision_ns": 0.0,
+     "frame_ns": 32367.36111111111,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 0.5243660089339102
+    },
+    "live_prev2": {
+     "gpu_ns": 34642.9537037037,
+     "cpu_ns": 8723.32535185185,
+     "decision_ns": 0.0,
+     "frame_ns": 34642.9537037037,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 0.5580967957511167
+    },
+    "table": {
+     "gpu_ns": 40147.07407407407,
+     "cpu_ns": 6451.132083333332,
+     "decision_ns": 75.78099999999998,
+     "frame_ns": 40222.855074074105,
+     "queries_per_frame": 0.0,
+     "groups_drawn_share": 0.6543107288992063
+    }
+   },
+   "holes": {
+    "mean_visible_per_frame": 3298.3425925925926,
+    "live_prev": {
+     "mean_per_frame": 199.60185185185185,
+     "max_per_frame": 436,
+     "share_of_visible": 0.060515803391714695,
+     "frames_with_holes": 107
+    },
+    "live_prev2": {
+     "mean_per_frame": 124.12962962962963,
+     "max_per_frame": 313,
+     "share_of_visible": 0.03763394072780662,
+     "frames_with_holes": 107
+    },
+    "table": {
+     "mean_per_frame": 458.2962962962963,
+     "max_per_frame": 658,
+     "share_of_visible": 0.13894745116093662,
+     "frames_with_holes": 108
+    }
+   },
+   "skipped_frames": []
+  }
+ }
+}
