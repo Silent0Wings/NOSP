@@ -122,7 +122,7 @@ A BVH is a tree of boxes that a ray walks to find what it hits. Idea \idearef{75
 \end{figure}
 
 \subsection*{Visual}
-No picture of this run exists in the repository, so the sketch below shows the tree shape only.
+No real picture of this run exists in the repository, so the sketch below shows the tree shape only. The new figures are the timed result (\Cref{fig:w81-v1}), a schematic of the picked root plane on six meshes (\Cref{fig:w81-v2}) and the A/A control (\Cref{fig:w81-v3}).
 \Cref{fig:w81-2} is a schematic.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[level distance=10mm, level 1/.style={sibling distance=26mm}, level 2/.style={sibling distance=13mm}]
@@ -133,6 +133,13 @@ No picture of this run exists in the repository, so the sketch below shows the t
       child { node[inner sep=1pt] {leaf} } child { node[inner sep=1pt] {leaf} } };
 \end{tikzpicture}
 \caption{Schematic: the joined tree of idea \idearef{81}. The root plane is one of 153 axis planes; the subtrees are standard BVH trees.}\label{fig:w81-2}
+\end{figure}
+
+\Cref{fig:w81-v2} shows what 81 adds: the same picker on six meshes of different shapes, each with its picked root plane against the SAH plane, and the lookup as a small extra cost before the traversal.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w081_root_bvh_time_wider_v2_shapes.png}
+\caption{Schematic, not to scale: six meshes with illustrative outlines, the default SAH plane (grey, dashed) and the picked root plane (orange). Under each, the per-view lookup time from the record (Performance), drawn before the traversal of the picked tree. Source: \texttt{winning\_ideas/\_output/191\_root\_bvh\_time\_wider\_turbo\_confirm/full/gate\_summary.md} (kNN column).}\label{fig:w81-v2}
 \end{figure}
 
 \subsection*{Model}
@@ -188,6 +195,13 @@ Gate, as recorded: for every mesh in the pre-listed set of 26 meshes, on the hel
 \end{nospseq}
 
 \subsection*{Results against the baselines}
+\Cref{fig:w81-v1} gives the timed result per mesh for all 26 meshes.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w081_root_bvh_time_wider_v1_result.png}
+\caption{Timed traversal of the picked tree against the default SAH tree on 26 meshes, Performance power plan. Points: the median ratio; the bar: the upper end of its 95\,\% CI. Every mesh is below 1. Source: \texttt{winning\_ideas/\_output/81\_root\_bvh\_time\_wider/full/verdict.json}; triangle counts from the 191 gate summary.}\label{fig:w81-v1}
+\end{figure}
+
 \Cref{fig:w81-c1} charts the recorded results.
 \begin{nospchart}[nosp gain, height=5.9cm]{\% faster than the default SAH tree (median over meshes of the scene type)}{Architecture,Clutter,Interior,Organic,Thin,Low-poly}{Idea 81 pick against the default SAH tree, timed, by scene type (3 or 4 meshes each, weak evidence). Every one of the 26 meshes passed the gate.\label{fig:w81-c1}}
   \addplot[nosp better] coordinates {(16,Architecture) (14,Clutter) (7,Interior) (5,Organic) (3,Thin) (2,Low-poly)};
@@ -213,6 +227,13 @@ A/A control on every mesh: the ratio stays at 1 (chart below), half-width at mos
 \begin{nospchart}[nosp ratio, height=2.6cm, xmin=0.99, xmax=1.01, xtick={0.99,1.0,1.01}]{A/A ratio (two copies of the default tree)}{A/A ratio}{A/A control ratio over the meshes.\label{fig:w81-c2}}
   \nosprange{A/A ratio}{0.999}{1.002}{nospPurple}
 \end{nospchart}
+
+\Cref{fig:w81-v3} checks the timer: a copy of the SAH tree timed against itself stays inside the limits on all 26 meshes.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w081_root_bvh_time_wider_v3_aa.png}
+\caption{A/A control: the default SAH tree timed against a second copy of itself, one point per mesh. Every point is inside the limits (ratio within 0.25\,\% of 1, CI half-width at most 0.5\,\%) on all 26 meshes. Source: \texttt{winning\_ideas/\_output/81\_root\_bvh\_time\_wider/full/verdict.json} (aa keys).}\label{fig:w81-v3}
+\end{figure}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

@@ -42,7 +42,14 @@ The pick is idea \idearef{75}'s rule: a k-nearest-neighbour choice of the root s
 Not applicable: the pick is a rule over prebuilt trees, and no network is involved.
 
 \subsection*{Visual}
-No picture. The result is a set of timings, and no run picture is part of this gate.
+There is no real picture of this run in the record. The three new figures are plots of the timings: the result (\Cref{fig:w191-v1}), the paired comparison (\Cref{fig:w191-v2}) and the A/A control (\Cref{fig:w191-v3}).
+
+\Cref{fig:w191-v2} shows the same 26 meshes timed twice: once in Performance (the record of 81) and once in Turbo (this idea).
+
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w191_root_bvh_time_wider_turbo_v2_paired.png}
+\caption{Paired timing of the same picker against the default SAH tree, one line per mesh: hollow, Performance; filled, Turbo. The two differ by less than one point on every mesh. Source: \texttt{winning\_ideas/\_output/191\_root\_bvh\_time\_wider\_turbo\_confirm/full/gate\_summary.md} (table of Turbo against the record).}\label{fig:w191-v2}
+\end{figure}
 
 \subsection*{Model}
 No model is trained. The pick's per-view cost is reported in winner 81's record only.
@@ -100,6 +107,20 @@ organic\_cefd12d475764ecd9b21c6abdb77d7eb & 86,328 & 0.9598 & 4.0 \% & 0.9620 & 
 Sources of the table: the Turbo columns are from this idea's gate summary; the record column is from winner 81's record as this idea's verdict and gate summary state it.
 
 The A/A control is clean on all 26 meshes. The largest error from 1 is 0.23 \% (high\_depth\_complexity), and the largest half-width is 0.28 \% (lowpoly\_08f98aacb6dd4fe2944db7d93624d12b). Both are within the limits of 0.25 \% and 0.5 \%.
+
+\Cref{fig:w191-v1} shows the Turbo result per mesh, with the Performance record beside it.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w191_root_bvh_time_wider_turbo_v1_result.png}
+\caption{Timed traversal of the picked tree against the default SAH tree in Turbo, 26 meshes. Filled: the Turbo ratio, with the upper end of its 95\,\% CI as a bar. Hollow: the Performance record of idea 81. Every mesh is below 1. Source: \texttt{gate\_summary.md} of the 191 full run.}\label{fig:w191-v1}
+\end{figure}
+
+\Cref{fig:w191-v3} is the trust check for the Turbo timer: the A/A control stays inside the limits on all 26 meshes.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w191_root_bvh_time_wider_turbo_v3_aa.png}
+\caption{A/A control in Turbo: the default SAH tree timed against a second copy of itself, one point per mesh, inside the limits (ratio within 0.25\,\% of 1, half-width at most 0.5\,\%). Source: \texttt{gate\_summary.md} of the 191 full run (A/A table).}\label{fig:w191-v3}
+\end{figure}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

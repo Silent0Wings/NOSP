@@ -47,6 +47,11 @@ The scene holds 10, 40 or 160 objects of nine meshes. For each object that survi
 \end{tikzpicture}
 \caption{168 at run time, for each object of the scene.}\label{fig:w168-1}
 \end{figure}
+\Cref{fig:w168-v2} draws the same idea on a scene. Each copy keeps its own groups, read from its own table row.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w168_mechanism.png}
+\caption{Schematic, not to scale. Left: copies outside the view cone are culled (grey dashed), and each kept copy has its own pattern of drawn groups (orange) and skipped groups (grey). Right: one copy's table, with direction cells in three distance bands, and the row picked for the camera's cell. Source: \texttt{winning\_ideas/168\_scene\_stored\_tables/README.md} (96 cells, 3 bands).}\label{fig:w168-v2}
+\end{figure}
 
 \subsection*{How it works}
 \Cref{fig:w168-pipe} follows one frame through 168, from the scene to the screen, for each object.
@@ -122,6 +127,11 @@ The scene holds 10, 40 or 160 objects of nine meshes. For each object that survi
 \end{tikzpicture}
 \caption{Schematic: several objects of one scene, each with a different part kept by its own table row.}\label{fig:w168-2}
 \end{figure}
+\Cref{fig:w168-v3} is a real picture from the app, not a sketch. It is the app's smoke test of the winner on a scene of ten objects.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w168_app_screenshot.png}
+\caption{Real picture: the app's smoke test of winner 168 on scene 510 (cropped, not re-rendered). The recorded numbers on the panel (18 \% and 47 \%) are the gate's. The live timings on it are illustrative, not recorded. Source: \texttt{.ignore/package/smoke\_stage/feature\_168.png}.}\label{fig:w168-v3}
+\end{figure}
 
 \subsection*{Model}
 No model is trained. The stored table is idea \idearef{145}'s table, one table per mesh and seed (card below). The t147 arm adds idea \idearef{147}'s normal bins inside each kept group (open parts always drawn). Fill time: \notrecorded.
@@ -163,7 +173,13 @@ No model is trained. The stored table is idea \idearef{145}'s table, one table p
 
 
 \subsection*{Results against the baselines}
-Gate result: PASS 1 of 2 table arms (full run, 2026-11-19, hardware record VALID). t145 passes; t147 fails. Frame time per object-set (microseconds, walk-through mix):
+Gate result: PASS 1 of 2 table arms (full run, 2026-11-19, hardware record VALID). t145 passes; t147 fails.
+\Cref{fig:w168-v1} shows the deciding ratios at each size, against both baselines. Below the dashed line t145 is faster.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w168_result_plot.png}
+\caption{Frame time ratio of t145 (orange dots) and t147 (red open squares) against drawing everything (a) and against per-object frustum culling (b), at 10, 40 and 160 objects. Dots are medians and bars reach the 95 \% upper end; both are the worst of three seeds. Ratio 1.0 is the baseline. Source: \texttt{winning\_ideas/\_output/168\_scene\_stored\_tables/full/05\_score/scores.json}.}\label{fig:w168-v1}
+\end{figure}
+Frame time per object-set (microseconds, walk-through mix):
 \Cref{fig:w168-4} shows the setup.
 \begin{figure}[H]\centering
 \begin{tikzpicture}\begin{axis}[nosp base=6.6cm, xlabel={frame time (microseconds, lower is better)}, symbolic y coords={10 objects,40 objects,160 objects}, ytick={10 objects,40 objects,160 objects}, bar width=5pt, enlarge y limits=0.2, legend style={at={(0.97,0.5)}, anchor=east, legend columns=1, fill=white, draw=gray!50},

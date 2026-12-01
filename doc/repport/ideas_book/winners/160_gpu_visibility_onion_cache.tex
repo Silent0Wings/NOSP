@@ -53,6 +53,11 @@ This is the second variant of idea \idearef{149} judged on its own. The host che
 \end{tikzpicture}
 \caption{160 at run time. The network runs only when the camera leaves the zone.}\label{fig:w160-1}
 \end{figure}
+\Cref{fig:w160-v2} shows the zone and the camera path as a picture.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w160_mechanism.png}
+\caption{Schematic, not to scale: a camera path through two stored zones. Inside a zone the stored list is reused; the network runs where the camera leaves it. Source: the mechanism of this idea.}\label{fig:w160-v2}
+\end{figure}
 
 \providecommand{\nospsphereps}[4][nospData]{\draw[#1, thick] (#2,#3) circle (#4);
   \draw[#1, thin] (#2-#4,#3) arc (180:360:#4 and #4*0.35); \draw[#1, thin, dashed] (#2-#4,#3) arc (180:0:#4 and #4*0.35);}
@@ -200,6 +205,11 @@ Gate, as declared on 2026-11-18: per size tier, V2's whole frame time (GPU timer
 
 
 \subsection*{Results against the baselines}
+\Cref{fig:w160-v1} shows the gated variant against both baselines, with the reported V3 hatched beside it.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w160_results.png}
+\caption{Winner 160 (V2, gated) against the live GPU culls (a) and the whole-mesh draw (b). Bars are medians; the black dash is the least gain the 95\% interval allows. The hatched bars are the reported V3, not gated. Source: winning\_ideas/\_output/160\_gpu\_visibility\_onion\_cache/full/10\_summary/gate\_summary.md.}\label{fig:w160-v1}
+\end{figure}
 \Cref{fig:w160-c1} plots one result.
 \begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than the live GPU culls}{T100k,T250k,T500k}{V2 against the live culls, 9 meshes, 108 views, worst of 3 seeds, host decision included.\label{fig:w160-c1}}
   \addplot[nosp better] coordinates {(77.3,T100k) (64.1,T250k) (62.3,T500k)};
@@ -223,6 +233,12 @@ A/A control (live culls, twice) & 9 & none & none & pooled ratio 0.9995 to 1.000
 \bottomrule\end{tabularx}
 \end{table}
 Holes: about 0.9 \% of visible parts (reported only).
+
+\Cref{fig:w160-v3} sets the holes of this winner next to its neighbours.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w160_holes_speed.png}
+\caption{Speed gained against wrongly hidden parts for 149, 160 and 165. Holes are reported, not gated; 149 and 160 give one value each (about 1\% and about 0.9\%). Source: the GRADUATION.md of ideas 149, 160 and 165.}\label{fig:w160-v3}
+\end{figure}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

@@ -47,6 +47,11 @@ A light is placed at one pose. The table is keyed by the light's position in the
 \end{tikzpicture}
 \caption{162 at run time: the table answers which groups the light can see; the tuned test checks them.}\label{fig:w162-1}
 \end{figure}
+\Cref{fig:w162-v2} draws the same choice on a plan view: only the groups inside the light's cone are kept.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w162_mechanism_geometry.png}
+\caption{Plan view of one mesh with its light cone (30\,degrees) and the camera's view cone. Groups inside the light cone are kept (orange); the others are greyed out. Schematic, not to scale; the group layout is invented for the drawing. Source: \texttt{winning\_ideas/162\_shadow\_caster\_table\_tuned\_baseline/README.md} and \texttt{gate\_summary.md} (field of view).}\label{fig:w162-v2}
+\end{figure}
 
 \subsection*{How it works}
 \Cref{fig:w162-pipe} follows one light pose through 162, from the light to the shadow pass.
@@ -193,6 +198,11 @@ vs whole-mesh draw: median ratio & 0.5419 & 0.4936 & 0.4167 \\
 A/A control (tuned test twice): ratio & 0.9994 to 1.0000 & & \\
 \bottomrule\end{tabular}
 \end{table}
+\Cref{fig:w162-v1} plots the same medians as ratios, with the 95\,\% range of each tier.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w162_result_ratio.png}
+\caption{Table frame cost divided by each baseline, per size tier. Dots are medians, bars the 95\,\% bootstrap range, small dots one mesh each (worst of 3 seeds). Below 1 the table is faster; all six ranges lie below 1. Source: \texttt{winning\_ideas/\allowbreak 162\_shadow\_caster\_table\_tuned\_baseline/\allowbreak\_output/\allowbreak 162\_shadow\_caster\_table\_tuned\_baseline/\allowbreak full/09\_score/scores.json} and \texttt{10\_summary/gate\_summary.md}.}\label{fig:w162-v1}
+\end{figure}
 Reported beside the gate, not gated, are the ranges below (each over the three tiers). No reported arm is faster than the table.
 \Cref{fig:w162-c2} plots one result.
 \begin{nospchart}[nosp base=6.4cm, width=0.68\linewidth]{percent, range over the tiers}{Scalar test of 146 slower than tuned,Tuned faster than whole mesh,Box tree of 146 slower than tuned,Per-pose best case cheaper than tuned,146 gain over its scalar loop,162 gain over the tuned test}{Reported beside the gate, not gated. The last two rows are the table's own gain against a weak and against the tuned baseline (item 148).\label{fig:w162-c2}}
@@ -203,6 +213,12 @@ Reported beside the gate, not gated, are the ranges below (each over the three t
   \nosprange{146 gain over its scalar loop}{49}{55}{nospWin}
   \nosprange{162 gain over the tuned test}{32.7}{46.3}{nospWin}
 \end{nospchart}
+
+\Cref{fig:w162-v3} shows where the frame cost goes, per mesh. No real render exists for this idea, so this is a data plot.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w162_frame_cost_split.png}
+\caption{Frame cost per light pose, in microseconds, split into GPU pass, CPU decision and CPU hand-off. Per mesh: tuned flat test, table (seed 4242), whole-mesh draw. The table cuts the GPU pass and the decision. Source: \texttt{winning\_ideas/\allowbreak 162\_shadow\_caster\_table\_tuned\_baseline/\allowbreak\_output/\allowbreak 162\_shadow\_caster\_table\_tuned\_baseline/\allowbreak full/09\_score/scores.json} (per-mesh means).}\label{fig:w162-v3}
+\end{figure}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}

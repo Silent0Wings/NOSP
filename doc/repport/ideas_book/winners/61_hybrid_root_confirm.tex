@@ -51,6 +51,12 @@ This is idea \idearef{47}'s flow, copied and changed only in the number of views
 \caption{Idea 61 at run time. The root is the same for all views.}\label{fig:w61-1}
 \end{figure}
 
+\Cref{fig:w61-v2} draws the same flow as a schematic: one view, the fixed root, and the tree that comes out of it.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w61_mechanism.png}
+\caption{Schematic, not to scale. Left: one view of the scene cut by the fixed root plane (axis 1, $t = 0.44$), with the splits below it predicted by the network. Right: the depth-2 tree with the fixed root on top. Source: \texttt{winning\_ideas/61\_hybrid\_root\_confirm/configs/hybrid.json} and \texttt{winning\_ideas/\_output/61\_hybrid\_root\_confirm/full/state.json}.}\label{fig:w61-v2}
+\end{figure}
+
 \subsection*{How it works}
 \Cref{fig:w61-pipe} follows idea \idearef{61}, the repeat of idea \idearef{47} on more views, from the fixed root plane to the counted cost of its tree.
 \begin{nosppipeline}{How 61 works, from the views to the counted cost of a view. Green eyes: the held-out views. Blue: data; purple: the network; green: kept. The root plane is the same for every view. Illustration, not a measured view.\label{fig:w61-pipe}}
@@ -146,6 +152,12 @@ This is idea \idearef{47}'s flow, copied and changed only in the number of views
 \begin{figure}[!htbp]\centering
 \includegraphics[width=.8\linewidth]{doc/repport/diagrams/mechanism_61_hybrid_root_confirm.png}
 \caption{Repository picture: the mechanism of idea \idearef{61}.}\label{fig:w61-2}
+\end{figure}
+
+\Cref{fig:w61-v3} shows real renders. The record has no picture of idea \idearef{61} itself, so I cropped four frames of the bunny from the GPU re-measurement of idea \idearef{182}, one per tree.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w61_bunny_real.png}
+\caption{GPU renders of the bunny, view 348, for the default SAH tree, the depth-2 heuristic, H0 and H1. The four frames are the same picture. Source: \texttt{playground/\_output/182\_gpu\_tracer\_remeasure/full/08\_shots/hybrid61/bunny/} (the \texttt{shot\_v348} frames and \texttt{shot\_shot.csv}).}\label{fig:w61-v3}
 \end{figure}
 
 \subsection*{Model}
@@ -249,6 +261,12 @@ H2, oracle root with H0 model, against H0 (reported) & bunny, 256 held out & 120
 \end{table}
 
 In plain terms: the fixed-root hybrid is slightly cheaper than the control and the heuristic, and slightly dearer than SAH.
+
+\Cref{fig:w61-v1} puts the counted gate of idea \idearef{61} next to idea \idearef{47}, its first result, and next to the GPU timing of idea \idearef{182}.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w61_results.png}
+\caption{Left: counted cost of idea 61 (1024 views, 256 held out per seed) and idea 47 (60 held out), against the baseline line at 1.0. Every dot is below it. Right: GPU frame time from idea 182 with 95\% ranges. The range of 61 against the heuristic stays below 1; the other three ranges reach 1. Sources: \texttt{winning\_ideas/\_output/61\_hybrid\_root\_confirm/full/10\_summary/gate\_summary.md}, \texttt{winning\_ideas/\_output/47\_hybrid\_global\_local\_split/full/10\_summary/gate\_summary.md}, \texttt{playground/\_output/182\_gpu\_tracer\_remeasure/full/10\_summary/gate\_summary.md}.}\label{fig:w61-v1}
+\end{figure}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

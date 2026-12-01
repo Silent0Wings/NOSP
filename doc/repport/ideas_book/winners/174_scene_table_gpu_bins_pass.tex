@@ -48,6 +48,12 @@ Each kept object reads its stored row, as in winner \idearef{168} (host work). T
 \caption{174 at run time. The bin test that cost the most on the host is now one GPU pass.}\label{fig:w174-1}
 \end{figure}
 
+\Cref{fig:w174-v2} shows the same mechanism as geometry: the camera's view cone, the table's bucket lookup, and the one GPU pass that tests the bins.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w174_mechanism.png}
+\caption{Schematic, not to scale. (a) The camera's view cone; groups facing away are greyed and skipped. (b) The stored table's bucket lookup for one object. (c) One GPU pass tests the bins of each group in order and writes one draw command per kept entry. Source: winning\_ideas/174\_scene\_table\_gpu\_bins\_pass/README.md.}\label{fig:w174-v2}
+\end{figure}
+
 \subsection*{How it works}
 \Cref{fig:w174-pipe} follows one frame through 174, from the scene to the screen.
 \begin{nosppipeline}{How 174 works, from the scene to the screen. Magenta: skipped (dashed); green: kept or written. The host reads the rows and uploads the records; one GPU pass tests the bins. Illustration, not a measured view.\label{fig:w174-pipe}}
@@ -120,6 +126,12 @@ Each kept object reads its stored row, as in winner \idearef{168} (host work). T
 \caption{Schematic: many bin entries (left) are decided in one pass; the commands it writes are drawn (right).}\label{fig:w174-2}
 \end{figure}
 
+\Cref{fig:w174-v3} shows two real pictures from the app: the debug view of the scene and the app's screen on the recorded path.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w174_real.png}
+\caption{Two app screenshots, not re-rendered. (a) The debug view with 40 objects: magenta marks the groups the table skips, yellow the camera's cell. (b) The app screen on the recorded path with 10 objects; its live numbers are shown in the app, not recorded. Source: the app render in the ideas book assets and the smoke-stage screenshot.}\label{fig:w174-v3}
+\end{figure}
+
 \subsection*{Model}
 No model is trained, and no network is used. The pass is a GPU compute shader with one invocation per row entry of every kept object. In the full run the pass covers about 21,800 entries per frame and writes about 17,100 draw commands. The visibility rule is winner \idearef{147}'s bin order: a group's bins in order, then its tail.
 
@@ -179,6 +191,11 @@ vs draw everything: faster by & 41\,\% & 57\,\% & 71\,\% \\
 vs winner \idearef{168}'s stored table alone: & 12\,\% slower & 1.4\,\% faster (not certain: careful end 1.4\,\% slower) & 4.8\,\% faster (careful end 4.1\,\%) \\
 \bottomrule\end{tabularx}
 \end{table}
+\Cref{fig:w174-v1} puts the gate ratios and the comparison with winner \idearef{168}'s table in one picture. Below 1 is faster, and each whisker runs to the 95 \% upper end.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w174_result.png}
+\caption{Frame-time ratio of 174 at 10, 40 and 160 objects: against per-object frustum culling and against drawing everything (left), and against winner \idearef{168}'s table alone (right). Bars are medians; whiskers run to the 95 \% upper end. The table alone is beaten only at 40 and 160 objects. Source: 06\_summary/gate\_summary.md (full run).}\label{fig:w174-v1}
+\end{figure}
 Recorded medians, as ratios to the baseline, and the gap to the upper limit of idea \idearef{173} (the same pass with its bin ranges precomputed outside the timed loop):
 \Cref{fig:w174-c3} plots one result.
 \begin{nospchart}[nosp ratio, height=3.4cm]{median ratio (below 1 is faster)}{S10 against frustum culling,S10 against draw everything,S40 against draw everything}{Recorded medians of the gate.\label{fig:w174-c3}}

@@ -50,6 +50,11 @@ The camera's view direction is compared with the stored anchors (host work). A v
 \end{tikzpicture}
 \caption{165 at run time: the zone test is host work and is counted; the network only runs on a miss.}\label{fig:w165-1}
 \end{figure}
+\Cref{fig:w165-v2} shows the four anchors and their zones.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w165_mechanism.png}
+\caption{Schematic, not to scale: four stored anchors with their zones (K = 4). A view inside a zone is a hit; outside every zone it is a miss. Source: winning\_ideas/165\_configurable\_onion\_cache/GRADUATION.md.}\label{fig:w165-v2}
+\end{figure}
 
 \providecommand{\nospsphereps}[4][nospData]{\draw[#1, thick] (#2,#3) circle (#4);
   \draw[#1, thin] (#2-#4,#3) arc (180:360:#4 and #4*0.35); \draw[#1, thin, dashed] (#2-#4,#3) arc (180:0:#4 and #4*0.35);}
@@ -193,6 +198,11 @@ No model is trained here. The networks are idea \idearef{149}'s trained networks
 
 
 \subsection*{Results against the baselines}
+\Cref{fig:w165-v1} shows the result against winner 160's setting and against the whole mesh.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w165_results.png}
+\caption{Winner 165 against winner 160's V2 setting (a) and the whole-mesh draw (b), for the per-view and the tour protocol. Bars are medians; the black dash is the least gain the 95\% interval allows. Source: winning\_ideas/\_output/165\_configurable\_onion\_cache/full/08\_summary/gate\_summary.md.}\label{fig:w165-v1}
+\end{figure}
 Gate result: PASS 3 of 3 tiers (full run, 2026-11-19). One performance hiccup (see Limits).
 \Cref{fig:w165-c1} plots one result.
 \begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than winner 160's V2 setting}{View T100k,View T250k,View T500k,Tour T100k,Tour T250k,Tour T500k}{The tuned onion against 160's V2. Green: per-view protocol (gated). Yellow: tour protocol (reported). 9 meshes, 108 views, worst of 3 seeds.\label{fig:w165-c1}}
@@ -227,6 +237,12 @@ Holes, share of visible parts (reported only) & 0.43\,\% & 0.59\,\% & 0.41\,\% \
   \addplot[nosp reported] coordinates {(36.8,Run T100k) (37.1,Run T250k) (51.6,Run T500k) (36.5,Retime T100k) (37.2,Retime T250k) (51.8,Retime T500k)};
 \end{nospchart}
 The configurable onion is at least level with it.
+
+\Cref{fig:w165-v3} compares the wrongly hidden parts per tier.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w165_holes.png}
+\caption{Share of visible parts wrongly hidden, per tier, for 149, 160 and 165. Reported, not gated. Source: the GRADUATION.md of ideas 149, 160 and 165.}\label{fig:w165-v3}
+\end{figure}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}

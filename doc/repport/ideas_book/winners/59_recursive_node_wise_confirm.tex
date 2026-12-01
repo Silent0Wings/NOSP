@@ -53,6 +53,12 @@ This is idea \idearef{09}'s flow, unchanged except for the number of views. The 
 \caption{Idea 59 at run time, the same as idea \idearef{09}.}\label{fig:w59-1}
 \end{figure}
 
+\Cref{fig:w59-v2} draws the same scene both ways: the heuristic's splits and the splits the model predicts.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w59_mechanism.png}
+\caption{Schematic, not to scale: one camera, one mesh drawn as simple shapes, the heuristic's depth-2 splits (left) and the model's splits (right, positions illustrative). The picture shows the method, not a measured result. Source: the method description in the idea's README and configs/flow.yaml.}\label{fig:w59-v2}
+\end{figure}
+
 \subsection*{How it works}
 \Cref{fig:w59-pipe} follows idea \idearef{59}, the repeat of idea \idearef{09} on more views, from the mesh to the counted cost of its tree.
 \begin{nosppipeline}{How 59 works, from the views to the counted cost of a view. Green eyes: the held-out views. Blue: data; purple: the network; green: kept splits. The same shared step runs once per tree level. Illustration, not a measured view.\label{fig:w59-pipe}}
@@ -239,6 +245,18 @@ Depth 2 against depth 1 (reported) & bunny & -- & -- & 0.5829 (not gated) \\
 \end{table}
 
 In plain terms: on the 256 held-out views the model's trees are cheaper than the heuristic's, as in the 240-view run of idea \idearef{09}.
+
+\Cref{fig:w59-v1} puts the confirmation next to idea \idearef{09}'s first result.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w59_result.png}
+\caption{Left: the gated pooled ratio per seed for idea \idearef{09} (60 held out per seed) and idea 59 (256 held out per seed), against the heuristic at 1.0; the axis starts at 0.90. Right: the same against the labeler's own trees, reported and not gated. The record gives no 95\% range. Source: the verdict.json of ideas 59 and 09 (full runs).}\label{fig:w59-v1}
+\end{figure}
+
+\Cref{fig:w59-v3} shows every held-out view, not only the pooled ratio.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w59_per_view.png}
+\caption{Each dot is one held-out view. Left: model over heuristic, with the pooled ratio per seed as a dark bar; the count under each seed is the views below 1.0. Right: depth 2 over depth 1, reported only. No real picture of this winner exists in the record, so this second data plot stands in. Source: 05\_eval/rows.json and verdict.json of ideas 59 and 09 (full runs).}\label{fig:w59-v3}
+\end{figure}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

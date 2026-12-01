@@ -49,6 +49,11 @@ Each frame the lookup finds the camera's bucket in about 55 ns. The kept groups 
 \end{tikzpicture}
 \caption{145 table arm at run time. No network runs and nothing is read back from the GPU.}\label{fig:w145-1}
 \end{figure}
+\Cref{fig:w145-v2} shows the same mechanism with its geometry: the groups of the mesh, the camera's direction cell and distance band, and the table row that its bucket selects.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w145_geometry.png}
+\caption{Schematic, not to scale: the mesh cut into groups (9 of many), the camera in its direction cell at the far band, and the table row of its bucket. Orange groups are drawn; grey groups are not sent. Source: the 145 README and the 132 bucket table README (288 buckets, lookup about 55 ns).}\label{fig:w145-v2}
+\end{figure}
 
 \providecommand{\nospsphereps}[4][nospData]{\draw[#1, thick] (#2,#3) circle (#4);
   \draw[#1, thin] (#2-#4,#3) arc (180:360:#4 and #4*0.35); \draw[#1, thin, dashed] (#2-#4,#3) arc (180:0:#4 and #4*0.35);}
@@ -140,6 +145,11 @@ Each frame the lookup finds the camera's bucket in about 55 ns. The kept groups 
 \end{tikzpicture}
 \caption{Schematic: groups of a mesh in one buffer. Green groups are kept by the table for the camera's bucket; grey groups are not drawn.}\label{fig:w145-2}
 \end{figure}
+\Cref{fig:w145-v3} is the one real picture I have of the app for this idea. It is one frame, not a measurement.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w145_real.png}
+\caption{App screenshot from a smoke run: one mesh (T100k\_1) in the debug view, with the recorded numbers on screen (15.5 to 28.6 \% faster than drawing the whole mesh). The timings on screen are from that one frame. Source: the app smoke-stage screenshot feature\_145.png; the recorded numbers are in the gate summary (06\_summary).}\label{fig:w145-v3}
+\end{figure}
 
 \subsection*{Model}
 No model is trained in this idea. The table is idea \idearef{132}'s bucket table: 288 buckets (direction by distance band, from idea \idearef{73}'s rule). Each bucket keeps a group if any of its training views keeps it (``any-view-keeps''). Those masks come from idea \idearef{100}'s network, which was trained earlier and is read here, not re-run. Empty buckets take the nearest filled bucket of the same band; otherwise a constant answer. Holes (visible groups the table removes) are reported only.
@@ -200,6 +210,11 @@ Gate, as recorded: for every size tier (T100k, T250k, T500k), the median over me
 \begin{nospchart}[nosp gain, height=3.2cm, xmin=0]{\% faster than live GPU occlusion culling}{T100k,T250k,T500k}{The table against live culling, the baseline of the gate; the live culler is weak, so every tier is near 99 \%.\label{fig:w145-c2}}
   \addplot[nosp better] coordinates {(98.9,T100k) (99.0,T250k) (99.0,T500k)};
 \end{nospchart}
+\Cref{fig:w145-v1} puts the two comparisons in one picture: the table against the whole mesh (honest) and against live culling (weak baseline), per size tier.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w145_result.png}
+\caption{Recorded results per size tier. Left: the table against the whole mesh, both with back-face culling; the black tick is the 95 \% bound (the gain is at least this). Right: the table and the whole mesh with back faces culled only, both against live culling. Source: the 145 gate summary (06\_summary/gate\_summary.md) and GRADUATION.md.}\label{fig:w145-v1}
+\end{figure}
 \Cref{tab:w145-5} lists the arms and their numbers.
 \begin{table}[H]\centering\small
 \caption{145 against its baselines. Percentages are of frame time; ``faster by 99 \%'' is recorded as a ratio of 0.0105 to 0.0097 of live cost.}\label{tab:w145-5}

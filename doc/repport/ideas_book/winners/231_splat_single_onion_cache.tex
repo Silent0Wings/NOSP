@@ -3,7 +3,7 @@
 \paragraph{Limits first.} Against the best constant of each scene, the gain is 1.97 \% to 3.31 \% on bonsai, truck and stump. On garden it is -0.27 \%. Garden passes only because the gate allows 1.5 \% of stopwatch noise. Against winner \idearef{220}'s arm the gain is 6.84 \% to 15.58 \%. That number is reported, not gated. Every timed view of the deciding arm was a cache hit (100.00 \% on all four scenes), so no model ran inside those frames.
 
 \subsection*{Mechanism}
-The cache gives two answers from one lookup: which of the 4096 splat cells to draw, and the stop level for the pixels. The key has five parts: two angles round the scene, a distance step, and two look angles. A stored entry is used when one exists for the view's zone. On a miss inside the trained range, the trees answer for the whole zone, the answer is used, and it is written back. On a miss with no usable model, the whole-scene entry answers. The renderer keeps its own per-splat frustum test, as in winner \idearef{220}. No exact box test of the cells is made.
+The cache gives two answers from one lookup: which of the 4096 splat cells to draw, and the stop level for the pixels. The key has five parts: two angles round the scene, a distance step, and two look angles. A stored entry is used when one exists for the view's zone. On a miss inside the trained range, the trees answer for the whole zone, the answer is used, and it is written back. On a miss with no usable model, the whole-scene entry answers. The renderer keeps its own per-splat frustum test, as in winner \idearef{220}. No exact box test of the cells is made. \Cref{fig:w231-v2} draws the geometry.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 8mm]
   \node[nosp/data, text width=2.0cm] (in) {camera view};
@@ -21,10 +21,14 @@ The cache gives two answers from one lookup: which of the 4096 splat cells to dr
 \end{tikzpicture}
 \caption{231 at run time. The lookup and the cache run on the CPU in one thread. A hit uses the stored answer and calls no model.}\label{fig:w231-1}
 \end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w231_mechanism.png}
+\caption{Schematic, not to scale: splat cells around the scene centre, camera zones on the orbit, and one cache entry per zone holding a 4096-bit cell mask and one stop rung. A camera in zone B looks up its own entry. The mask bits are illustrative. Source: playground/231\_splat\_single\_onion\_cache/README.md, the key and entries lines.}\label{fig:w231-v2}
+\end{figure}
 The owner proposed this idea (decision 394): an opacity model, a culling model over the cells with no exact view test, and one onion cache in front of both. The trees were tried first, with one small network as a second arm.
 
 \subsection*{Visual}
-\textbf{Schematic:} the three stored layers. The sizes are not to scale, and the boxes show the rules, not a picture of a scene. The review sheets of the four full-run scenes were confirmed by eye (README). They are not in the graduated copy, so no run picture is shown here.
+\textbf{Schematic:} the three stored layers. The sizes are not to scale, and the boxes show the rules, not a picture of a scene. The review sheets of the four full-run scenes were confirmed by eye (README). They are not in the graduated copy, but the quality-pass screenshots are shown in \Cref{fig:w231-v3}.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm]
   \node[nosp/model, text width=6.6cm] (l0) {layer 0: own zone, when the zone has at least 2 train views};
@@ -32,6 +36,11 @@ The owner proposed this idea (decision 394): an opacity model, a culling model o
   \node[nosp/model, text width=6.6cm, below=of l1] (l2) {layer 2: whole scene, one entry for all train views (last resort)};
 \end{tikzpicture}
 \caption{Schematic: the three layers of stored answers. Layer 0 is the smallest zone and layer 2 covers the whole scene.}\label{fig:w231-2}
+\end{figure}
+\Cref{fig:w231-v3} shows the run pictures from the quality pass, with the onion arm at each scene's median view.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w231_real_sheets.png}
+\caption{Screenshots from the quality pass, onion arm at the median view of each scene: full sort, onion (231) and the difference. Source: playground/\_output/231\_splat\_single\_onion\_cache/full/11 to 14 (quality folders), screenshots, one file per scene.}\label{fig:w231-v3}
 \end{figure}
 
 \subsection*{Model}
@@ -80,7 +89,11 @@ Garden & 0.08 (rung 4) & 1.0027 (0.9980 to 1.0045) & -0.27 \% & 10.91 \% & 96 of
 Stump & 0.10 (rung 5) & 0.9765 (0.9507 to 0.9788) & 2.35 \% & 15.58 \% & 96 of 96 & 34.49 \\
 \bottomrule\end{tabularx}
 \end{table}
-Onion's median view was 34.53 dB on bonsai, 34.78 dB on truck, 33.33 dB on garden and 35.86 dB on stump. The worst view of the best constant was 32.33, 32.32, 30.47 and 32.46 dB on the same four scenes. Winner 220's arm (stop 0.03) is reported with no criterion. Its worst view was 39.47, 37.04, 39.29 and 44.04 dB. Garden's ratio of 1.0027 is inside the tolerance of 1.015, and its upper end of 1.0045 is too.
+Onion's median view was 34.53 dB on bonsai, 34.78 dB on truck, 33.33 dB on garden and 35.86 dB on stump. The worst view of the best constant was 32.33, 32.32, 30.47 and 32.46 dB on the same four scenes. Winner 220's arm (stop 0.03) is reported with no criterion. Its worst view was 39.47, 37.04, 39.29 and 44.04 dB. Garden's ratio of 1.0027 is inside the tolerance of 1.015, and its upper end of 1.0045 is too. \Cref{fig:w231-v1} plots these ratios against the baseline.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w231_result_plot.png}
+\caption{Median per-view frame time of the onion arm against the best constant stop level of each scene (ratio 1.0, dashed line), with its 95 \% range. Winner 220's arm is grey and reported only. The red dotted line is the gate limit 1.015. Source: winning\_ideas/\_output/231\_splat\_single\_onion\_cache/full/reports/summary.md, lines 5 to 16.}\label{fig:w231-v1}
+\end{figure}
 
 Table \ref{tab:w231-2} gives the frame time by part on bonsai, for winner 220's arm, the best constant and the judged arm. Onion's frame took 444.77 ms, against 459.35 ms for the best constant and 500.53 ms for winner 220's arm. Against winner 220, the blend part fell by 50.676 ms per frame and the frustum part by 4.989 ms.
 \begin{table}[H]\centering\small

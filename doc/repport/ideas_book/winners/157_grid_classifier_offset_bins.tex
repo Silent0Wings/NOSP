@@ -50,6 +50,12 @@ For each view, the code builds 30 features from the camera pose natively, runs a
 \caption{157 at run time. Every step is on the CPU, in native AVX2 code (one thread, one view at a time).}\label{fig:w157-1}
 \end{figure}
 
+\Cref{fig:w157-v2} shows the direction fan and the offset bins, and the table the network scores.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w157_mechanism.png}
+\caption{Schematic, not to scale: left, 21 normals in a fan and 25 offset bins along one normal; right, the 21 by 25 table, with the chosen cell in orange. The outline is a simple shape. Source: \texttt{winning\_ideas/157\_grid\_classifier\_offset\_bins/configs/offset\_bins.json}.}\label{fig:w157-v2}
+\end{figure}
+
 \subsection*{How it works}
 \Cref{fig:w157-pipe} follows one view through 157, from the camera pose to the split plane for the tree builder.
 \begin{nosppipeline}{How 157 works, from a camera pose to a split plane. Blue: data; green: the chosen cell and plane. Every step runs on the CPU. Illustration, not a measured view.\label{fig:w157-pipe}}
@@ -127,6 +133,12 @@ For each view, the code builds 30 features from the camera pose natively, runs a
 \caption{Schematic: the 21 by 25 table of normal and offset bins. The network scores every cell; the decision picks one.}\label{fig:w157-2}
 \end{figure}
 
+\Cref{fig:w157-v3} is a real render from the app's smoke run.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w157_app.png}
+\caption{Real render: the app's smoke run of idea 157 at frame 60 of 600. It shows the counted split cost for one view, not a timing. Source: the app smoke-run screenshot \texttt{feature\_157.png}.}\label{fig:w157-v3}
+\end{figure}
+
 \subsection*{Model}
 A two-layer network, 128 units each, with SiLU activations. Two heads: a normal head and a bin head (sizes below). About 91 thousand weights; one decision reads about 26 thousand of them.
 
@@ -181,6 +193,11 @@ Gate: on each seed the network's split cost must be at most that of AA-SAH and o
 
 
 \subsection*{Results against the baselines}
+\Cref{fig:w157-v1} plots the per-seed ratios and the decision time against their limits.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/winners/w157_result.png}
+\caption{Idea 157 per seed: split cost against AA-SAH and PCA, with the 95\,\% CI upper end (bars), and the decision time on the CPU against its 20 microsecond limit. Grey: reference values from the record. Source: \texttt{winning\_ideas/157\_grid\_classifier\_offset\_bins/GRADUATION.md} and \texttt{full/verdict.json}.}\label{fig:w157-v1}
+\end{figure}
 \Cref{fig:w157-c1} plots one result.
 \begin{nospchart}[nosp gain, height=2.8cm, xmin=0]{\% lower split cost than the baseline (right) or higher (left)}{AA-SAH,PCA}{157 against AA-SAH and against the PCA family, bunny, held-out views, worst of 3 seeds.\label{fig:w157-c1}}
   \addplot[nosp better] coordinates {(0.9,AA-SAH) (3.9,PCA)};
