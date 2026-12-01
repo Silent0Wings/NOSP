@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 235 ideas, 51 roots, 221 variant edges, 155 builds-on edges.
+Counts: 236 ideas, 51 roots, 223 variant edges, 156 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -289,6 +289,7 @@ graph LR
   n238["238 splat view stop floor 28"]:::pass
   n239["239 table vs fair live"]:::pass
   n240["240 table vs fair live path"]:::pass
+  n241["241 table vs nonblocking live"]:::pass
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -510,6 +511,8 @@ graph LR
   n145 --> n239
   n239 --> n240
   n145 --> n240
+  n240 --> n241
+  n145 --> n241
 ```
 
 ## Nodes
@@ -658,7 +661,7 @@ graph LR
 | 142 selection regret vs single | gradient | PASS | 46 | - | Idea 46's regret-loss selector gated against the best single structure, with counted native inference, a table and a fallback. Idea 46 trained a per-view structure selector with a regret loss. |
 | 143 structure table more meshes | gradient | not run | 65 | - | Idea 65's structure bucket table on more meshes, with a table sized by density and a headroom-aware gate. Idea 65 chose an acceleration structure from a table over view-direction cells on few meshes. |
 | 144 structure kmeans density | gradient | FAIL | 71 | - | Idea 71's k-means structure table with clusters sized by density and an abstain rule. Idea 71 swapped idea 65's fixed cells for k-means clusters. |
-| 145 table vs live occlusion | culling | PASS | 132 | 147, 149, 159, 168, 174, 239, 240 | Idea 132's bucket table of hidden groups, read each frame, against live GPU occlusion culling; whole frame, hardware back-face culling on both sides. Idea 132 compared its table with the every-frame network, never with live occlusion culling, which was the owner's goal. |
+| 145 table vs live occlusion | culling | PASS | 132 | 147, 149, 159, 168, 174, 239, 240, 241 | Idea 132's bucket table of hidden groups, read each frame, against live GPU occlusion culling; whole frame, hardware back-face culling on both sides. Idea 132 compared its table with the every-frame network, never with live occlusion culling, which was the owner's goal. |
 | 146 shadow caster table frustum | culling | PASS | 109 | 162 | Idea 109's shadow-caster culling rebuilt as a light-pose table intersected with the light frustum, with decision and hand-off time counted. Idea 109's network lost: its keep list ignored the light frustum, it had 512 light poses, and its Python inference was not counted. |
 | 147 one mesh table normal bins | culling | PASS | 121, 145 | 161, 168, 173, 174 | Idea 121's one-mesh mask draw fixed with idea 145's table lookup and per-group normal-bin ranges that skip wholly back-facing bins, against the whole mesh with hardware back-face culling. Idea 121 failed against a baseline whose CPU back-face removal was untimed, sent back-facing triangles of kept cells, and paid 60-115 us of network inference. |
 | 148 tiled lights binned baseline | culling | BLOCKED | 140 | 153, 164 | Idea 140's tiled light lists against a binned baseline, with a camera-pose table that covers the views. Idea 140 loses with inference counted and used a brute-force baseline. |
@@ -750,7 +753,8 @@ graph LR
 | 237 frustum level fresh views | culling | PASS | 232 | - | A check of winner 232: its stop level per view judged on 192 fresh centre-looking views per scene against the 30 dB floor. Winner 232 sits 0.36 to 0.64 dB above its 30 dB floor on its 96 judged views per scene. |
 | 238 splat view stop floor 28 | culling | PASS | 232 | - | Winner 232's exact cell frustum culling and stop level per view with the quality floor lowered from 30 dB to 28 dB. A variant of winner 232 with its own folder and gate: the same cells, views, seeds, zone cache and tree models, with every view held at 28 dB or more against the full sort instead of 30 dB (the owner accepts a stated quality loss for speed, decision 405). |
 | 239 table vs fair live | culling | PASS | 145 | 240 | A measurement: winner 145's table against a live occlusion baseline that reuses the previous view's query results and one multi-draw, in place of waiting on a query per cluster. Winner 145's headline compares its precomputed visibility table with live occlusion cullers that wait on an occlusion query per cluster inside the same frame. |
-| 240 table vs fair live path | culling | PASS | 239, 145 | - | Idea 239 on camera paths: winner 145's table against live baselines that reuse the last one or two frames' query results, on consecutive frames at 0.5 and 2 degrees per frame. Idea 239 found winner 145's table slower than a live baseline that does not wait on queries, but on scattered views. |
+| 240 table vs fair live path | culling | PASS | 239, 145 | 241 | Idea 239 on camera paths: winner 145's table against live baselines that reuse the last one or two frames' query results, on consecutive frames at 0.5 and 2 degrees per frame. Idea 239 found winner 145's table slower than a live baseline that does not wait on queries, but on scattered views. |
+| 241 table vs nonblocking live | culling | PASS | 240, 145 | - | Idea 240 with the arm it lacked: winner 145's table against live occlusion culling that never waits for a query (it reads the previous frame's results and issues this frame's queries), on the same camera paths. Ideas 239 and 240 found winner 145's table slower than baselines that reuse the previous frame's visible set, but those baselines were timed as mask draws that issue no occlusion query. |
 
 ## Failures by class
 

@@ -8,10 +8,10 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 235,
+  "ideas": 236,
   "roots": 51,
-  "variant_edges": 221,
-  "builds_on_edges": 155
+  "variant_edges": 223,
+  "builds_on_edges": 156
  },
  "roots": [
   "01_axis_split_model1",
@@ -3229,7 +3229,8 @@
     "168_scene_stored_tables",
     "174_scene_table_gpu_bins_pass",
     "239_table_vs_fair_live",
-    "240_table_vs_fair_live_path"
+    "240_table_vs_fair_live_path",
+    "241_table_vs_nonblocking_live"
    ]
   },
   {
@@ -5354,6 +5355,31 @@
    "backlog": [
     "idea-240-table-vs-fair-live-path"
    ],
+   "children": [
+    "241_table_vs_nonblocking_live"
+   ]
+  },
+  {
+   "id": "241_table_vs_nonblocking_live",
+   "number": 241,
+   "family": "culling",
+   "summary": "Idea 240 with the arm it lacked: winner 145's table against live occlusion culling that never waits for a query (it reads the previous frame's results and issues this frame's queries), on the same camera paths. Ideas 239 and 240 found winner 145's table slower than baselines that reuse the previous frame's visible set, but those baselines were timed as mask draws that issue no occlusion query.",
+   "parent": "240_table_vs_fair_live_path",
+   "parent_source": "one_line",
+   "parents": [
+    "240_table_vs_fair_live_path",
+    "145_table_vs_live_occlusion"
+   ],
+   "builds_on": [
+    "239_table_vs_fair_live"
+   ],
+   "status": "PASS",
+   "plans": [
+    "plan_241_table_vs_nonblocking_live.md"
+   ],
+   "backlog": [
+    "fair-live-nonblocking-arm"
+   ],
    "children": []
   }
  ],
@@ -7236,6 +7262,21 @@
   {
    "from": "132_bucket_answer_table",
    "to": "240_table_vs_fair_live_path",
+   "kind": "builds_on"
+  },
+  {
+   "from": "240_table_vs_fair_live_path",
+   "to": "241_table_vs_nonblocking_live",
+   "kind": "variant"
+  },
+  {
+   "from": "145_table_vs_live_occlusion",
+   "to": "241_table_vs_nonblocking_live",
+   "kind": "variant"
+  },
+  {
+   "from": "239_table_vs_fair_live",
+   "to": "241_table_vs_nonblocking_live",
    "kind": "builds_on"
   }
  ],
