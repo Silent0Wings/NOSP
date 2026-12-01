@@ -1,0 +1,271 @@
+{
+  "fingerprint": "33c7993a5a023f71",
+  "config_fingerprint": "6e02e859f1064e58",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": {
+          "T100k_1": {
+            "tier": "T100k",
+            "triangles": 92507,
+            "fovy": 45.0,
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T100k_1.obj"
+            ],
+            "views": [
+              924,
+              925,
+              926,
+              927,
+              928,
+              929,
+              930,
+              931,
+              932,
+              933,
+              934,
+              935
+            ],
+            "direction_id": [
+              204,
+              205,
+              206,
+              207,
+              208,
+              209,
+              210,
+              211,
+              212,
+              213,
+              214,
+              215
+            ],
+            "all_views": 108,
+            "seeds": {
+              "1337": {
+                "bucket_viewmask": "playground/_output/132_bucket_answer_table/full/08_measure/idea100__T100k_1__seed1337/host_tool/bucket_viewmask.bin",
+                "net_viewmask": "playground/_output/100_occlusion_node_pruning/full/06_masks/T100k_1/viewmask_seed1337.bin",
+                "lookup_ns": 42.96900000000001,
+                "holes_per_view": 0.0,
+                "net_inference_ns": 70700.00015119149,
+                "net_hole_share": 0.0
+              }
+            }
+          }
+        },
+        "order": [
+          "T100k_1"
+        ],
+        "recorded": {
+          "T100k_3": {
+            "dir": "05_costs/T100k_3",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T100k_3_7130aabc_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 11.7,
+            "category": "T100k"
+          },
+          "T100k_1": {
+            "dir": "05_costs/T100k_1",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T100k_1_c16e05c9_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 11.5,
+            "category": "T100k"
+          },
+          "T100k_2": {
+            "dir": "05_costs/T100k_2",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T100k_2_6a0afc01_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 11.5,
+            "category": "T100k"
+          },
+          "T250k_3": {
+            "dir": "05_costs/T250k_3",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T250k_3_9b7b4d16_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 12.8,
+            "category": "T250k"
+          },
+          "T250k_2": {
+            "dir": "05_costs/T250k_2",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T250k_2_c2650b17_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 15.4,
+            "category": "T250k"
+          },
+          "T250k_1": {
+            "dir": "05_costs/T250k_1",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T250k_1_c43d3e30_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 15.7,
+            "category": "T250k"
+          },
+          "T500k_3": {
+            "dir": "05_costs/T500k_3",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T500k_3_7e615a26_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 17.1,
+            "category": "T500k"
+          },
+          "T500k_1": {
+            "dir": "05_costs/T500k_1",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T500k_1_9d90a520_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 18.3,
+            "category": "T500k"
+          },
+          "T500k_2": {
+            "dir": "05_costs/T500k_2",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T500k_2_bd11e5eb_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 21.0,
+            "category": "T500k"
+          }
+        },
+        "stored_145": {
+          "T100k_1": 0.012702231650738721
+        },
+        "power_plan": "Power Scheme GUID: 6fecc5ae-f350-48a5-b669-b472cb895ccf  (Turbo)"
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "5540ed7e10713b3de3026eb5f8c3d60d8c376640abc3d310402957bf1acf9ce1",
+      "resume_sha256": "f8325a51943a8d717639652f0525986960feedceed47a484bf96a4d4423e7332",
+      "resume_ignored": {},
+      "finished_utc": "2026-12-01T01:38:45+00:00",
+      "binaries": []
+    },
+    "masks": {
+      "outputs": {
+        "masks": {
+          "T100k_1": {
+            "groups": 1464,
+            "views": 12,
+            "live_visible": "02_masks/T100k_1/live_visible.bin",
+            "live_prev": "02_masks/T100k_1/live_prev.bin",
+            "table": "02_masks/T100k_1/table.bin",
+            "visible_share": 0.7708902550091075,
+            "table_share": 1.0,
+            "live_prev_share": 0.7701502732240437,
+            "empty_prev_views": 0
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "5540ed7e10713b3de3026eb5f8c3d60d8c376640abc3d310402957bf1acf9ce1",
+      "resume_sha256": "f8325a51943a8d717639652f0525986960feedceed47a484bf96a4d4423e7332",
+      "resume_ignored": {},
+      "finished_utc": "2026-12-01T01:38:45+00:00",
+      "binaries": []
+    },
+    "holes": {
+      "outputs": {
+        "holes": {
+          "T100k_1": {
+            "per_view": [
+              0,
+              194,
+              186,
+              149,
+              60,
+              242,
+              103,
+              192,
+              123,
+              127,
+              114,
+              118
+            ],
+            "mean_per_view": 134.0,
+            "max_per_view": 242,
+            "views_with_holes": 11,
+            "mean_visible_per_view": 1128.5833333333333,
+            "share_of_visible": 0.11873292475817766
+          }
+        },
+        "holes_file": "03_holes/holes.json"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "5540ed7e10713b3de3026eb5f8c3d60d8c376640abc3d310402957bf1acf9ce1",
+      "resume_sha256": "f8325a51943a8d717639652f0525986960feedceed47a484bf96a4d4423e7332",
+      "resume_ignored": {},
+      "finished_utc": "2026-12-01T01:38:45+00:00",
+      "binaries": []
+    },
+    "timing": {
+      "outputs": {
+        "timed": {
+          "T100k_1": {
+            "dir": "04_timing/T100k_1",
+            "draw": "04_timing/T100k_1/run_draw.csv",
+            "header": {
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "discrete_requested": "1",
+              "discrete_exports_compiled": "1",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261450",
+              "adjacent_same_mesh": "0",
+              "warmup": "5",
+              "repeats": "3",
+              "draws": "512",
+              "live_draws": "16",
+              "width": "1024",
+              "height": "1024",
+              "fovy": "45",
+              "triangles": "92507",
+              "groups": "1464",
+              "arms": "4",
+              "views": "12",
+              "seconds": "7.520",
+              "bytes_full": "1669428",
+              "peak_bytes_full": "1669428",
+              "bytes_full_b": "1669428",
+              "peak_bytes_full_b": "1669428",
+              "bytes_live": "2020788",
+              "peak_bytes_live": "2020788",
+              "bytes_live16": "1691508",
+              "peak_bytes_live16": "1691508",
+              "bytes_live_prev": "1681140",
+              "peak_bytes_live_prev": "1681140",
+              "bytes_table": "1681140",
+              "peak_bytes_table": "1681140",
+              "skipped_rows": ""
+            },
+            "skipped": []
+          }
+        }
+      },
+      "seconds": 9.4,
+      "metrics": {},
+      "code_sha256": "5540ed7e10713b3de3026eb5f8c3d60d8c376640abc3d310402957bf1acf9ce1",
+      "resume_sha256": "f8325a51943a8d717639652f0525986960feedceed47a484bf96a4d4423e7332",
+      "resume_ignored": {},
+      "finished_utc": "2026-12-01T01:38:54+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x145/bin/nosp_x145_table_vs_live.exe",
+          "sha256": "528975ab13c93148fa888f76a0dfffec797a55e4b1153f358a531121c591b7e9",
+          "stage": "timing"
+        }
+      ]
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 1,
+          "total": 1,
+          "report": "05_summary/gate_summary.md",
+          "detail": "every mesh must satisfy aa_abs_dev <= 0.0025 and aa_half_width <= 0.005: 1/1 pass; Declared 2026-11-30 by the main session as idea 239's fair re-time of idea 145's headline (owner request), before any run: the same tool, arms and settings as idea 145 with one added mask arm; the gate here is validity only, the ratios are the measurement"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "table_vs_faster_live_T100k_1": 0.020292116,
+        "table_vs_live_prev_T100k_1": 1.299957382,
+        "live_prev_vs_faster_live_T100k_1": 0.015609831
+      },
+      "code_sha256": "5540ed7e10713b3de3026eb5f8c3d60d8c376640abc3d310402957bf1acf9ce1",
+      "resume_sha256": "f8325a51943a8d717639652f0525986960feedceed47a484bf96a4d4423e7332",
+      "resume_ignored": {},
+      "finished_utc": "2026-12-01T01:38:54+00:00",
+      "binaries": []
+    }
+  }
+}

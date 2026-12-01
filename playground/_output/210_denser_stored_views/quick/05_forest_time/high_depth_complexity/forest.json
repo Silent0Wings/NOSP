@@ -1,0 +1,18 @@
+{
+ "same_picks": true,
+ "mismatches": 0,
+ "views": 216,
+ "repeats": 30,
+ "predict_s_median": 0.003519849999999991,
+ "pick_ns_per_view": 16295.60185185181,
+ "fit_s": 1.2296947,
+ "nodes": 13136,
+ "setting": {
+  "n_estimators": 64,
+  "max_depth": 8,
+  "min_samples_leaf": 2,
+  "max_features": null
+ },
+ "seed": 1337,
+ "where": "CPU, n_jobs=1, tabular environment"
+}

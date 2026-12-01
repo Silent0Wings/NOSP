@@ -1,0 +1,39 @@
+{
+ "high_depth_complexity": {
+  "row": {
+   "unit": "high_depth_complexity",
+   "ratio_vs_w81": 1.8508807491644053,
+   "ci_upper_vs_w81": 1.8550196290073222,
+   "ci_lower_vs_w81": 1.8410155828579817,
+   "forest_ratio_vs_w81": 0.7162107908337295,
+   "forest_ci_upper_vs_w81": 0.7220418956400587,
+   "aa_ratio": 0.9939793577981652,
+   "aa_lower": 0.9843838727995458,
+   "aa_upper": 1.0117243351444094,
+   "plain_vs_sah": 1.0008600917431192,
+   "w81_vs_sah": 1.3521690770472312,
+   "dense_vs_sah": 2.502703714322122,
+   "forest_vs_sah": 0.9684380840129116
+  },
+  "store": {
+   "table_bytes_baseline": 1641644.0,
+   "table_bytes_denser": 2085164.0,
+   "table_bytes_ratio": 1.2701681972461751,
+   "extra_views_denser": 720.0,
+   "stored_rows_denser": 3384.0
+  },
+  "pick_ns": {
+   "w81": 82918.28703703712,
+   "dense": 283921.52777777804
+  },
+  "forest_ns": 16295.60185185181,
+  "median_ns": {
+   "sah": 174400.0,
+   "sah_b": 173350.0,
+   "plain": 174550.0,
+   "w81": 152900.0,
+   "dense": 152550.0,
+   "forest": 152600.0
+  }
+ }
+}

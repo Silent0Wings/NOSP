@@ -1,0 +1,23 @@
+{
+ "T100k_1": {
+  "per_view": [
+   0,
+   194,
+   186,
+   149,
+   60,
+   242,
+   103,
+   192,
+   123,
+   127,
+   114,
+   118
+  ],
+  "mean_per_view": 134.0,
+  "max_per_view": 242,
+  "views_with_holes": 11,
+  "mean_visible_per_view": 1128.5833333333333,
+  "share_of_visible": 0.11873292475817766
+ }
+}

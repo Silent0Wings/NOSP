@@ -1,0 +1,135 @@
+{
+  "idea": "239_table_vs_fair_live",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "for every mesh of the short run (T100k_1, T250k_1, T500k_1), on its 108 held-out far cap views, with idea 145's tool and timing settings: the pooled A/A control of the frame cost (full_b over full, summed over the views, per mesh over its directions) within 0.25 % of 1 with a bootstrap CI half-width of at most 0.5 % (10000 resamples, seed 20261109), and the pinned inputs and every stage hold. PASS when every mesh holds these. The ratios of idea 145's table against the faster of its two live cullers (the headline, reproduced), the ratios of the table against the fair baseline live_prev (the live culler's previous-view visible set as one multi-draw, no query cost), and the holes of live_prev are reported and never gated.",
+  "passed": 1,
+  "total": 1,
+  "key_metrics": {
+    "table_vs_faster_live_T100k_1": 0.020292116,
+    "table_vs_live_prev_T100k_1": 1.299957382,
+    "live_prev_vs_faster_live_T100k_1": 0.015609831
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": "05_summary/gate_summary.md",
+  "detail": "every mesh must satisfy aa_abs_dev <= 0.0025 and aa_half_width <= 0.005: 1/1 pass; Declared 2026-11-30 by the main session as idea 239's fair re-time of idea 145's headline (owner request), before any run: the same tool, arms and settings as idea 145 with one added mask arm; the gate here is validity only, the ratios are the measurement",
+  "finished_utc": "2026-12-01T01:39:02+00:00",
+  "provenance": {
+    "flow_sha256": "729350c855a1570b2ae7267b4ad21a25325ffb93cd03fbef003ecd188ba57c7c",
+    "shared_sha256": "2bc8179a20c47f33f25702f998e8dc4f8cf5f4ae0524bb1f72e83f5bcece7543",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "9b56db20cfed7191df9389e0d31eda4b8b629816ef37052fb2ccd8976bd2d467",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "0c7c1411f6d75f9678f0090018ad459cb123e584",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x145/bin/nosp_x145_table_vs_live.exe",
+        "sha256": "528975ab13c93148fa888f76a0dfffec797a55e4b1153f358a531121c591b7e9",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "5540ed7e10713b3de3026eb5f8c3d60d8c376640abc3d310402957bf1acf9ce1",
+        "resume_sha256": "f8325a51943a8d717639652f0525986960feedceed47a484bf96a4d4423e7332",
+        "finished_utc": "2026-12-01T01:38:45+00:00"
+      },
+      {
+        "name": "masks",
+        "status": "ran",
+        "code_sha256": "5540ed7e10713b3de3026eb5f8c3d60d8c376640abc3d310402957bf1acf9ce1",
+        "resume_sha256": "f8325a51943a8d717639652f0525986960feedceed47a484bf96a4d4423e7332",
+        "finished_utc": "2026-12-01T01:38:45+00:00"
+      },
+      {
+        "name": "holes",
+        "status": "ran",
+        "code_sha256": "5540ed7e10713b3de3026eb5f8c3d60d8c376640abc3d310402957bf1acf9ce1",
+        "resume_sha256": "f8325a51943a8d717639652f0525986960feedceed47a484bf96a4d4423e7332",
+        "finished_utc": "2026-12-01T01:38:45+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "5540ed7e10713b3de3026eb5f8c3d60d8c376640abc3d310402957bf1acf9ce1",
+        "resume_sha256": "f8325a51943a8d717639652f0525986960feedceed47a484bf96a4d4423e7332",
+        "finished_utc": "2026-12-01T01:38:54+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "5540ed7e10713b3de3026eb5f8c3d60d8c376640abc3d310402957bf1acf9ce1",
+        "resume_sha256": "f8325a51943a8d717639652f0525986960feedceed47a484bf96a4d4423e7332",
+        "finished_utc": "2026-12-01T01:38:54+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "mesh",
+      "criteria": [
+        {
+          "metric": "aa_abs_dev",
+          "op": "<=",
+          "threshold": 0.0025
+        },
+        {
+          "metric": "aa_half_width",
+          "op": "<=",
+          "threshold": 0.005
+        }
+      ],
+      "quantifier_phrase": "for every mesh of the short run",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "the faster of live and live16 (idea 145's headline) and live_prev (the previous-view fair baseline)",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "validity only: per mesh, the pooled A/A control (full_b over full) within 0.25 % of 1 with a half-width of at most 0.5 %; the ratios and holes are reported",
+      "describe": "every mesh: aa_abs_dev <= 0.0025 and aa_half_width <= 0.005"
+    },
+    "units": {
+      "views": 12,
+      "seeds": 1
+    },
+    "predictions": []
+  }
+}

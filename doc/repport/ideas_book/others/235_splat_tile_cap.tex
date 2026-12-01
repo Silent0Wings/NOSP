@@ -1,0 +1,22 @@
+\ideaheader{235\string_splat\string_tile\string_cap}{Idea 235: Splat tile cap (ceiling run)}{\verdictNotRun}{Culling}{measurement}{CPU}{speed}{A ceiling run, built and tested, then cancelled before its full run: a cap on each tile's sorted splat list, chosen per screen region. Never run in full; no verdict.}
+
+\subsection*{Mechanism}
+Each screen region of 8 by 8 tiles gets a cap. The cap is a share of every tile's sorted splat list beyond which splats are not blended. It is chosen from a truth pass on that same view, under the frame's squared-error budget for 30 dB. It uses no cache and no model. A second arm combines the cap with the stop level per region of idea \idearef{234}. It runs through the tool of idea \idearef{233}.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item Cancelled before its full run (decision 408). The owner ruled it outside the project topic, neural spatial partitioning, because no model does inference on the spatial partition.
+  \item The gate written before any run: speed is reported only. It passes when the validity lines hold, with the same headroom rule as idea \idearef{233}. No run decided it.
+  \item The quick run through was incomplete by design, and its replay problems count was 0. It is a wiring check, not a result.
+  \item The folder is kept as built.
+\end{itemize}
+
+\subsection*{Cost}
+Built and tested, with a quick run through. The full run was never started. No time is recorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 235 entry: abstract, gate note, cancellation}
+  \src{.ignore/owner_decisions.md}{items 407 and 408}
+  \src{playground/235_splat_tile_cap/run_all.bat}{the flow as built, never run in full}
+\end{itemize}

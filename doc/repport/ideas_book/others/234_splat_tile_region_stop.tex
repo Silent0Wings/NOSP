@@ -1,0 +1,22 @@
+\ideaheader{234\string_splat\string_tile\string_region\string_stop}{Idea 234: Splat tile region stop level (ceiling run)}{\verdictNotRun}{Culling}{measurement}{CPU}{speed}{A ceiling run, built and tested, then cancelled before its full run: a stop level per screen region of 16 regions of 8 by 8 tiles, in place of one per view. Never run in full; no verdict.}
+
+\subsection*{Mechanism}
+Winner \idearef{232} picks one stop level per view. Here the picture is cut into 16 regions of 8 by 8 tiles, and each region gets its own stop level. The level is chosen greedily from the uniform pick, under the frame's squared-error budget for 30 dB, from a truth pass on that same view. It uses no cache and no model. The regions are areas of the picture, not of the scene. It runs through the tool of idea \idearef{233}.
+
+\subsection*{Limits and disclaimer}
+\begin{itemize}[nosep]
+  \item Cancelled before its full run (decision 408). The owner ruled it outside the project topic, neural spatial partitioning, because no model does inference on the spatial partition.
+  \item The gate written before any run: speed is reported only. It passes when the validity lines hold, with the same headroom rule as idea \idearef{233}. No run decided it.
+  \item The quick run through was incomplete by design, and its replay problems count was 0. It is a wiring check, not a result.
+  \item The folder is kept as built.
+\end{itemize}
+
+\subsection*{Cost}
+Built and tested, with a quick run through. The full run was never started. No time is recorded.
+
+\subsection*{Sources}
+\begin{itemize}[nosep]
+  \src{doc/ideas/catalog.json}{idea 234 entry: abstract, gate note, cancellation}
+  \src{.ignore/owner_decisions.md}{items 407 and 408}
+  \src{playground/234_splat_tile_region_stop/run_all.bat}{the flow as built, never run in full}
+\end{itemize}
