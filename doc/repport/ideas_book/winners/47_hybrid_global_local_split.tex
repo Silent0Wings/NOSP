@@ -15,7 +15,7 @@
   input={view features and a fixed root plane (axis 1, t=0.44)}, model={node MLP, hidden 64}, modelkind=nn,
   output={the splits below the root},
   goal={keep one root for all views and predict only the lower splits, for a cheaper tree},
-  render=47, renderlabel={the app, bunny: the fixed root plane and the network's splits below it, drawn as boxes}}
+  render=none}
 
 \starsummary{Idea 09's model predicts every split, including the root, for every view. The root is the top split and may not need to change from view to view.}{Beat both the fully node-wise model (H1 / H0 $\le 1.0$) and the depth-2 heuristic (H1 / heuristic $<1.0$), for every seed, on the held-out views.}{One axis plane is chosen once, on the training views only, as the root for every view. Below it, the node-wise model of idea \idearef{09}, trained only on the labels below that root, picks the splits.}{The hybrid costs a little less than both the node-wise control and the heuristic on every seed (charts in the results), but a little more than a plain SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics}, so it is recorded as not adopted.}
 
@@ -172,12 +172,6 @@ One axis plane is chosen once, on the training views, and used as the root for e
 % source: doc\repport\diagrams\mechanism_47_hybrid_global_local_split.puml
 
 
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w47_app_clean.png}
-\caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w47-v4}
-\end{figure}
-% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_47_plain.png; doc\repport\figures\winners\scripts\w47_app_clean.py
-\Cref{fig:w47-v4} shows the scene itself, without the app's text panel.
 
 \subsection*{Model}
 Two networks are trained, both with the recipe of idea \idearef{09}.

@@ -15,7 +15,7 @@
   input={view and counted costs of 153 joined trees}, model={kNN lookup}, modelkind=lookup,
   output={one root plane per view},
   goal={choose the cheapest root plane for unseen views},
-  render=75, renderlabel={the app, bunny: the view ray-cast through the tree under the picked root split (depth picture)}}
+  render=none}
 
 \starsummary{The default SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics} is the usual choice, and plain bvh-index already beats it on most meshes, but one tree is used for every view.}{On every mesh measured (at least 8), on unseen cap directions: pooled cost / default SAH $<1$ with the CI upper end $<1$, and cost below more than half of the panel members.}{Two bvh-index subtrees are built on either side of each of 153 axis planes and joined under a root. A nearest-neighbour lookup, tuned on training views, picks one root per view; a rejected pick falls back to the plain bvh-index tree.}{On all nine meshes the gated tree costs less than both the default SAH tree and plain bvh-index on unseen directions, with the biggest gain on the Sponza mesh \citep{mcguire2017archive} and the smallest on the elongated diagonal; cost is counted, not timed, and the lookup and the 153 prebuilt trees are not charged (charts in the results).}
 
@@ -155,12 +155,6 @@ Two bvh-index subtrees are built on either side of each of the 153 axis planes a
 
 
 
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w75_app_clean.png}
-\caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w75-v4}
-\end{figure}
-% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_75_plain.png; doc\repport\figures\winners\scripts\w75_app_clean.py
-\Cref{fig:w75-v4} shows the scene itself, without the app's text panel.
 
 \subsection*{Model}
 No neural network is trained. The model is a nearest-neighbour lookup (kNN) on the matrix of joined-tree costs. Its settings are tuned per mesh on the training views, from the choices in the card below.

@@ -15,7 +15,7 @@
   input={camera pose (direction and distance)}, model={stored table}, modelkind=table,
   output={the triangle ranges to draw},
   goal={skip the triangles the camera cannot see, with every cost counted},
-  render=145, renderlabel={the app, idea 145's table on its mesh (147 adds the bins), debug view: magenta ghosts: the groups the table skips; yellow glyph: the camera's cell and distance band (the table row)}}
+  render=none}
 
 \starsummary{Drawing a large mesh sends every triangle to the GPU, including the ones that face away from the camera. Idea \idearef{121}'s exact CPU back-face mask was too slow once its build and upload were counted.}{Make the frame faster than drawing the whole mesh with the GPU's own back-face culling, on every size tier, with every per-frame cost counted.}{Idea 145's stored table picks the groups for the camera's region. Inside each kept group, triangles are pre-sorted into 6 normal bins, and bins that wholly face away are skipped each frame. The kept ranges go to the GPU in one multi-draw.}{Faster than the whole mesh on all three size tiers under the frame rule, more so on bigger meshes; slower once GPU and host time are added, and no better than the plain 145 table on the smallest tier (charts in the results).}
 

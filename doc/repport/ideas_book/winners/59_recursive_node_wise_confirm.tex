@@ -15,7 +15,7 @@
   input={camera and node features (12 + 24 values)}, model={node MLP, hidden 64}, modelkind=nn,
   output={split axis, position, leaf flag},
   goal={predict a tree that is cheaper to search than the heuristic one, on unseen views},
-  render=09, renderlabel={render of idea 09 (the parent): the predicted tree drawn as boxes}}
+  render=none}
 
 \starsummary{Idea 09 passed its gate on only 240 generated views with 60 held out, and the integrity check flagged that as fewer than 256.}{Repeat idea \idearef{09}'s gate unchanged on 1024 views with 256 held out per seed: pooled depth-2 model cost / heuristic cost $<1.0$ for every seed.}{The flow is idea \idearef{09}'s, with only the number of views changed. The shared node network predicts each node's split one tree level at a time, and the tree is unrolled to a fixed depth.}{With 256 held-out views per seed the model's trees are cheaper than the heuristic's on all three seeds (chart in the results), so idea \idearef{09}'s result holds; the limits are idea \idearef{09}'s, including a depth-4 latency above the budget (reported only).}
 

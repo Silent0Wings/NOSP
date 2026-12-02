@@ -15,7 +15,7 @@
   input={camera pose and each kept object's stored row}, model={stored table}, modelkind=table,
   output={one indirect draw command per row entry},
   goal={test every normal bin in one GPU pass instead of on the CPU},
-  render=174, renderlabel={the app, scene of 40 objects, debug view: magenta ghosts: the groups the table skips and the bins facing away; yellow glyph: the camera's cell and band}}
+  render=none}
 
 \starsummary{In a scene of many objects, winner \idearef{147}'s normal-bin test ran on the processor for every kept object and lost. Idea \idearef{173} measured that moving it off the processor could gain about 10 \% over the stored table alone.}{Make the whole frame faster than per-object frustum culling and than drawing everything at 10, 40 and 160 objects, with the record upload and host work counted.}{Each kept object reads its stored row. One GPU compute pass then tests every bin of every listed group and writes one draw command per entry, and each object is drawn with one indirect multi-draw. Nothing is read back.}{It beats per-object frustum culling and drawing everything at every size, and the gain grows with the scene, but against winner \idearef{168}'s table alone it loses at 10 objects and wins only at 160, so the win is conditional (charts in the results).}
 
@@ -132,12 +132,6 @@ Each kept object reads its stored row, as in winner \idearef{168} (host work). T
 % source: winning_ideas\174_scene_table_gpu_bins_pass\README.md; winning_ideas\174\_scene\_table\_gpu\_bins\_pass\configs\scene\_stored\_tables.json
 
 
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w174_app_clean.png}
-\caption{App screenshot of a test run, frame 60: the scene as drawn (left) and the debug view, what the method keeps or skips (right). Not a measurement.}\label{fig:w174-v4}
-\end{figure}
-% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_174_plain.png; doc\repport\figures\snapshots\app_scene\scene_174_debug.png; doc\repport\figures\winners\scripts\w174_app_clean.py
-\Cref{fig:w174-v4} shows the scene itself, as drawn, and beside it the debug view of what the method keeps or skips.
 
 \subsection*{Model}
 No model is trained, and no network is used. The pass is a GPU compute shader with one invocation per row entry of every kept object. In the full run the pass covers about 21,800 entries per frame and writes about 17,100 draw commands. The visibility rule is winner \idearef{147}'s bin order: a group's bins in order, then its tail.

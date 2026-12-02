@@ -15,7 +15,7 @@
   input={camera and node features (12 + 24 values)}, model={node MLP, hidden 64}, modelkind=nn,
   output={split axis, position, leaf flag},
   goal={predict a tree that is cheaper to search than the heuristic one, on unseen views},
-  render=09, renderlabel={the app, bunny: the predicted tree drawn as boxes, level by level}}
+  render=none}
 
 \starsummary{Splitting the scene for a camera view was done by a simple rule: split the longest axis at its middle. That rule builds a tree that costs more to search than it needs to.}{Build a tree that costs less to search than the simple rule's tree, on views held out from training, for every seed, with the traversal cost counted.}{One small shared network reads the camera features and the features of one node. It predicts the split axis, the split position and a leaf flag. The same step runs once per tree level, unrolled to four levels so the exported graph has a fixed shape.}{The model's trees cost less than the heuristic's on every seed, in the full run and in the confirmation (charts in the results); the baseline is weak, since a plain SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics} is about 3 \% better, and the depth-4 latency budget was not met (reported only).}
 
@@ -175,12 +175,6 @@ The step runs once per tree level, on all nodes of that level together. It is un
 % source: doc\repport\diagrams\mechanism_09_recursive_node_wise_predictor.puml
 
 
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w09_app_clean.png}
-\caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w09-v4}
-\end{figure}
-% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_09_plain.png; doc\repport\figures\winners\scripts\w09_app_clean.py
-\Cref{fig:w09-v4} shows the scene itself, without the app's text panel.
 
 \subsection*{Model}
 One shared node network (hidden size 64, 11013 parameters), used in both the full run and the confirmation and exported to ONNX (opset 17). Inputs: 24 node features and 12 camera features. Outputs: split axis, split position and leaf flag per node. The graph covers four levels, a batch of 15 nodes.

@@ -15,7 +15,7 @@
   input={view features and a fixed root plane (axis 1, t=0.44)}, model={node MLP, hidden 64}, modelkind=nn,
   output={the splits below the root},
   goal={keep one root for all views and predict only the lower splits, for a cheaper tree},
-  render=47, renderlabel={render of idea 47 (the parent): the fixed root and the splits below it}}
+  render=none}
 
 \starsummary{Idea 47 passed on 240 views with 60 held out, and its first full run had the control at 60 epochs while idea \idearef{09} uses 120.}{Repeat idea \idearef{47}'s gate with 1024 views, 256 held out per seed, and the control trained for 120 epochs: H1 / H0 $\le 1.0$ and H1 / heuristic $<1.0$ for every seed.}{The flow is idea \idearef{47}'s, changed only in the number of views and the control's epochs. One axis plane is chosen once on the training views as the root; the node-wise model of idea \idearef{09}, trained below that root, picks the splits.}{With 256 held-out views per seed the hybrid is again a little cheaper than the control and the heuristic on every seed, but still a little dearer than a plain SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics} (charts in the results), so the idea is recorded as not adopted.}
 

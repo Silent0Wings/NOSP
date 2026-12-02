@@ -15,7 +15,7 @@
   input={camera pose}, model={stored table (288 buckets)}, modelkind=table,
   output={merged index ranges of the groups to draw},
   goal={replace the live GPU queries with a lookup},
-  render=145, renderlabel={the app, one mesh, debug view: magenta ghosts: the groups the table skips; yellow glyph: the camera's cell and distance band (the table row)}}
+  render=none}
 
 \starsummary{Live GPU occlusion culling asks the GPU every frame which groups are hidden. Idea \idearef{132} had built a bucket table of hidden groups, but it had not been compared with live culling on a whole frame.}{Make the whole frame cheaper than the live culls on every size tier, with back-face culling on both sides and the A/A control within 0.25 \% of 1.}{A table stores, for each of 288 camera buckets, the groups that some training view keeps. Each frame one lookup finds the bucket, and one multi-draw call draws its groups.}{On 9 meshes, 3 seeds, the table is about 99 \% faster than live culling and clearly faster than the whole mesh on every size tier; the live culler is a weak baseline, so the whole-mesh chart is the honest one (it misses 0 to 1.3 visible groups per view).}
 
@@ -151,12 +151,6 @@ Each frame the lookup finds the camera's bucket in about 55 ns. The kept groups 
 \end{figure}
 % source: winning_ideas\145_table_vs_live_occlusion\README.md; playground\132_bucket_answer_table\README.md
 
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w145_app_clean.png}
-\caption{App screenshot of a test run, frame 60: the scene as drawn (left) and the debug view, what the method keeps or skips (right). Not a measurement.}\label{fig:w145-v4}
-\end{figure}
-% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_145_plain.png; doc\repport\figures\snapshots\app_scene\scene_145_debug.png; doc\repport\figures\winners\scripts\w145_app_clean.py
-\Cref{fig:w145-v4} shows the scene itself, as drawn, and beside it the debug view of what the method keeps or skips.
 
 \subsection*{Model}
 No model is trained in this idea. The table is idea \idearef{132}'s bucket table: 288 buckets (direction by distance band, from idea \idearef{73}'s rule). Each bucket keeps a group if any of its training views keeps it (``any-view-keeps''). Those masks come from idea \idearef{100}'s network, which was trained earlier and is read here, not re-run. Empty buckets take the nearest filled bucket of the same band; otherwise a constant answer. Holes (visible groups the table removes) are reported only.
