@@ -11,7 +11,7 @@ from start to push, then moves to the next. Do not ask the owner which winner, w
 - [x] 220: opacity stop on real splat scenes -> done (decision 440)
 - [x] 205: growth rule, five percent -> done (decision 441)
 - [x] 75 + 81 + 191: per-view root split of the ray-tracing tree, counted, timed, re-timed in Turbo -> done (decision 442)
-- [ ] 222: sine field with a small file (its own short paper; variant of 183)
+- [x] 222: sine field with a small file (its own short paper; variant of 183) -> done (decision 443)
 - [ ] 164: tiled lights, wide pose table
 - [ ] 145 + 147: stored table against live occlusion; normal bins on one mesh
 - [ ] 146 + 162: shadow-caster table, and the tuned baseline

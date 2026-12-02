@@ -1,0 +1,161 @@
+\documentclass[11pt]{article}
+% Single column, 1-inch margins (arXiv accepts either layout).
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage[font=small, labelfont=bf]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=[rgb]{0.60,0.20,0.07},
+  pdftitle={A 5 KB Sine Network in Place of a 1.9 MB Occlusion Atlas},
+  pdfauthor={Yahya Belgharbi}}
+\newcommand{\fig}[3][\linewidth]{\begin{figure}[H]\centering\includegraphics[width=#1]{#2}\caption{#3}\label{fig:#2}\end{figure}}
+\raggedbottom
+
+\title{A 5 KB Sine Network in Place of a 1.9 MB Occlusion Atlas}
+\author{Yahya Belgharbi\\[2pt]\small Independent researcher\\\small\url{https://github.com/Silent0Wings/NOSP}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A companion study skipped the self-hidden parts of large scanned statues with an atlas of per-view weight sets, 17 to
+24 percent faster than drawing the whole mesh, at a model file of 1,879,140 bytes per mesh. Here a network of two
+layers of 32 sine units, scored on the GPU inside the timed frame, answers the same question from a file of 5,448
+bytes, 345 times smaller. On fresh views of five statues, worst of three seeds, its frame was as fast as the atlas's or
+faster on four of the five (0.958 to 0.998 of the atlas's frame time, within a 1.5 percent tolerance) and 13.8 to 22.9
+percent faster than the whole draw on all five. The limits come first. The gate was written after an earlier run of
+the same networks failed on a stricter criterion, the share of triangles skipped: the network skips up to 3.4
+percentage points fewer triangles than the atlas on three statues, and that is now reported, not judged. On the
+armadillo it is slower than the atlas. And in the companion study a plain stored mask was faster than the atlas, so
+this result is about a small file, not about the fastest way to skip hidden parts.
+% source: winning_ideas\_output\222_sine_field_small_file\full\07_gate\summary.md; winning_ideas\222_sine_field_small_file\GRADUATION.md; winning_ideas\222_sine_field_small_file\README.md (Question)
+\end{abstract}
+
+\section{Introduction}
+
+The atlas of the companion study keeps one weight set of a random-feature field per anchor view, 1,792 of them, and
+blends the three nearest for the camera. It works, and it costs about 1.9 MB of model file per mesh. A small
+coordinate network with periodic activations \cite{sitzmann2020} can represent a smooth function of the camera and
+the mesh position in far fewer numbers. The question is whether such a network, evaluated in the frame, keeps the
+atlas's speed (Fig.~\ref{fig:sine_overview}).
+
+\fig{sine_overview}{Overview. Left (schematic): the atlas, one weight set per anchor view. Middle (schematic): a
+network of two layers of 32 sine units takes the camera and the cell and answers draw or skip. Right (measured): the
+file size, the speed, and the limits.}
+% source: winning_ideas\_output\222_sine_field_small_file\full\07_gate\summary.md (section 1)
+
+\section{Method and Setup}
+
+\paragraph{The networks} Fifteen networks (five statues, three seeds) of two hidden layers of 32 units with sine
+activations, each with a threshold set on its own matching views, were trained and exported in an earlier run
+(idea 218) and are read here unchanged and checked by their hashes. Nothing is trained or exported again. The network
+is scored by a GPU pass inside the timed frame; before timing, its GPU scores were checked against a reference on the
+CPU: largest difference $1.9 \times 10^{-5}$, no cell with another answer.
+
+\paragraph{The frame and the arms} Winner 183's frame and tool, at 1024 by 1024: the whole mesh in one draw (the
+baseline, with a twin as control), the atlas (with a twin), and the sine network. The answer is reused inside the same
+2-degree zone in both learned arms, so both rescore on 6.5 to 7 of 64 frames.
+
+\paragraph{Statues and views} Armadillo, Happy Buddha, Dragon, and Lucy and the Thai Statue as copies of about 2.5
+million triangles, from the Stanford 3D Scanning Repository \cite{stanford3d}. Fresh views: 108 timed and 256 more for
+quality per statue, none closer than 0.1 degree to any view used before.
+
+\paragraph{Gate} Written by the owner after the earlier run (decision 360): on at least four of the five statues,
+worst seed, the ratio of frame times sine over atlas and its upper end at most 1.015; sine over whole draw and its upper
+end below 1; and the sine file smaller than the atlas file. Triangles skipped, wrong pixels and wrongly hidden cells
+are reported only.
+
+\section{Results}
+
+\subsection{Speed and size}
+
+Four of five statues passed (Fig.~\ref{fig:sine_results}; Table~\ref{tab:gate}). Against the atlas the sine frame took
+0.9577 (Lucy) to 0.9980 (Dragon) of its time, with upper ends of 0.9732 to 1.0121, inside the 1.015 tolerance; on the
+armadillo it took 1.0091 with an upper end of 1.0220, over the tolerance. Against the whole draw it was 13.8 to 22.9
+percent faster on all five. Both controls stayed within 0.03 percent.
+
+\fig{sine_results}{(a) Frame time of the sine network over the atlas (measured, worst seed, to the upper end of the
+interval); red is over the 1.015 tolerance. (b) Percent faster than the whole draw, with the least gain the interval
+allows. (c) Model file size.}
+% source: winning_ideas\_output\222_sine_field_small_file\full\07_gate\summary.md (section 1)
+
+\begin{table}[H]
+\centering
+\caption{The gate per statue, worst seed: frame time of the sine network against the atlas and against the whole
+draw, with the upper ends of their intervals.}
+\label{tab:gate}
+\small
+\begin{tabular}{@{}lcccccl@{}}
+\toprule
+Statue & sine / atlas & upper end & sine / whole & upper end & result \\
+\midrule
+Armadillo & 1.0091 & 1.0220 & 0.8620 & 0.8772 & fail \\
+Happy Buddha & 0.9894 & 0.9994 & 0.7708 & 0.7862 & pass \\
+Lucy (2.5 M) & 0.9577 & 0.9732 & 0.8161 & 0.8300 & pass \\
+Thai Statue (2.5 M) & 0.9745 & 0.9866 & 0.8086 & 0.8214 & pass \\
+Dragon & 0.9980 & 1.0121 & 0.8096 & 0.8302 & pass \\
+\bottomrule
+\end{tabular}
+\end{table}
+% source: winning_ideas\_output\222_sine_field_small_file\full\07_gate\summary.md (section 1)
+
+On the first seed the sine frame was 0.3 to 16.1 microseconds faster than the atlas's on three statues and 0.3
+and 0.9 microseconds slower on two; it saves 0.2 microseconds of host work per frame because its
+coefficients are not blended on the CPU, and the rest is GPU time.
+
+\subsection{What it skips}
+
+The network skips fewer triangles than the atlas on most statues (Fig.~\ref{fig:sine_skipped}): fewer on every seed of
+the armadillo, the Happy Buddha and the Dragon (up to 3.4 percentage points, on the armadillo), mixed on the Thai
+Statue, and 1.3 to 1.9 points more on Lucy. Its wrong pixels
+are about the same as the atlas's at the median (0.04 to 0.10 percent) and lower at the 95th percentile on most
+statues.
+
+\fig[0.82\linewidth]{sine_skipped}{Triangles skipped by the sine network minus those skipped by the atlas, in
+percentage points, one dot per seed (measured, fresh views). Below zero the network skips fewer.}
+% source: winning_ideas\_output\222_sine_field_small_file\full\07_gate\summary.md (section 3)
+
+\subsection{What the frames look like}
+
+Fig.~\ref{fig:sine_renders} shows one recorded view per statue: the whole mesh, the sine network's frame and the
+pixels that differ.
+
+\fig[0.92\linewidth]{sine_renders}{Recorded frames, first seed, first screenshot view (run pictures, cropped). Top:
+the whole mesh. Middle: the sine network. Bottom: pixels that differ by more than a small amount, in red, with their
+share of the covered pixels, computed here from the two run pictures.}
+% source: winning_ideas\_output\222_sine_field_small_file\full\06_shots\shots\<statue>_seed1337_{whole,sine}_v0.png
+
+\section{Discussion and Limitations}
+
+A file 345 times smaller gave the same frame time as the atlas on four of five statues; that is the claim, and it is
+narrow. The gate that passed was chosen after the same networks failed an earlier gate on triangles skipped, so the
+result answers a later, looser question. The network skips fewer triangles on most statues, which a slower GPU or a
+larger mesh may turn into time. The armadillo, the smallest statue, failed. The file size counts the model only; the
+mesh and the per-cell data are shared by both arms. In the companion study a stored visibility mask, a simple table,
+was faster than the atlas on every statue, and this paper does not change that. One resolution, five statues and one
+laptop GPU were measured.
+
+\section{Conclusion}
+
+A network of two layers of 32 sine units, 5,448 bytes, can stand in for a 1.9 MB occlusion atlas on large scanned
+statues at about the same frame time, faster than drawing the whole mesh by 14 to 23 percent; it skips a little less,
+and a stored mask remains faster where its memory is acceptable.
+
+\paragraph{Reproducibility} Every number above is copied from the public record of the NOSP project
+(\url{https://github.com/Silent0Wings/NOSP}): the experiment's folder, its gate, its summary and its run pictures. The
+figures are drawn by one script that names its source file for each number.
+
+\bibliographystyle{plainnat}
+\bibliography{sine_field}
+
+\end{document}
