@@ -1,0 +1,290 @@
+\documentclass[11pt]{article}
+% Single column, 1-inch margins (arXiv accepts either layout; single column keeps the wide figures readable).
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage[font=small, labelfont=bf]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=[rgb]{0.60,0.20,0.07},
+  pdftitle={Skipping Shadow Rays with a Learned Visibility Surface: A Timed Study on Statues up to One Million Triangles},
+  pdfauthor={Yahya Belgharbi}}
+\newcommand{\fig}[3][\linewidth]{\begin{figure}[H]\centering\includegraphics[width=#1]{#2}\caption{#3}\label{fig:#2}\end{figure}}
+\raggedbottom
+
+\title{Skipping Shadow Rays with a Learned Visibility Surface:\\A Timed Study on Statues up to One Million Triangles}
+\author{Yahya Belgharbi\\[2pt]\small Independent researcher\\\small\url{https://github.com/Silent0Wings/NOSP}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A ray-traced shadow asks, for every lit pixel and every light, whether the scene blocks the way to the light. On a
+detailed statue most of these shadow rays walk a triangle tree to find out. We reuse a small learned surface that was
+trained to tell a camera which 64-triangle cells of a mesh are hidden, and ask it the same question from the light: a
+cell hidden from the light is declared in shadow without a walk. Nothing new is trained for shadows. With three moving
+point lights per frame at 1920 by 1080, the surface scored once per frame on the GPU and its cost counted in the
+frame, the shadow pass was 3 to 13 percent faster than plain any-hit shadow rays on five statues of 0.35 to 1.1
+million triangles, with every 95 percent upper end below 1 and 0.1 to 0.5 percent of lit points wrongly shadowed. The
+claim is limited in three ways, which we measure rather than assume. Above one million triangles the scoring pass
+grows with the mesh and the gain is no longer sure: the same two shapes at 2.5 million triangles failed an earlier
+run. A classic shadow map at 4096 by 4096 takes about half to a third of the time of shadow rays in the same test,
+with errors of its own. And the surface reaches at most about half of what an exact per-cell mask would save.
+% source: winning_ideas\223_shadow_rays_small_statues\GRADUATION.md (Evidence); winning_ideas\_output\223_shadow_rays_small_statues\full\11_summary\summary.md
+\end{abstract}
+
+\section{Introduction}
+
+Shadow rays are the simplest use of ray tracing in a real-time frame \cite{whitted1980}: one ray per visible point
+and light, stopped at the first hit. They are exact where a shadow map \cite{williams1978} needs a bias and a
+resolution, but each ray walks a bounding volume hierarchy, and on a statue of a million triangles the walk is the
+whole cost of the pass (Fig.~\ref{fig:shadow_overview}).
+
+\fig{shadow_overview}{Overview. Left (schematic): every lit point sends a shadow ray to every light, and each ray
+walks the triangle tree. Middle (schematic): the learned surface is scored from the light's position; a cell it calls
+hidden from the light is declared in shadow without a walk, and the other cells take the plain walk. Right (measured):
+the recorded gain, the wrong answers, and the limits stated with them.}
+% source: winning_ideas\223_shadow_rays_small_statues\README.md (abstract, arms); winning_ideas\_output\223_shadow_rays_small_statues\full\11_summary\summary.md
+
+Part of that work is predictable. A point that the light cannot see is in shadow by definition, and whether a part
+of a static mesh is visible from a position is exactly what a view-conditioned visibility model answers. An earlier
+study in the same record trained such a model for camera culling: a field over cells of 64 triangles that says, for a
+viewing position, which cells are hidden by the mesh itself. This paper asks whether that surface, queried from the
+light instead of the camera, removes enough shadow-ray walks to pay for its own evaluation when the lights move every
+frame.
+
+We report three things:
+\begin{enumerate}
+  \item \textbf{A timed result with a size limit fixed beforehand.} On five statues up to 1.1 million triangles the
+  surface arm is faster than plain any-hit shadow rays on five of five, per frame of three moving lights, with the
+  scoring pass inside the timed frame (Section~\ref{sec:results}).
+  \item \textbf{Why the limit is there.} The same two shapes at 2.5 million triangles did not pass an earlier run; the
+  scoring pass grows with the mesh while the saving does not (Section~\ref{sec:size}).
+  \item \textbf{The arms that put the result in proportion.} A stored mask, an exact mask, the surface with lights that
+  do not move, and shadow maps at three resolutions, each with its time and its wrong answers
+  (Section~\ref{sec:arms}).
+\end{enumerate}
+
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Shadows} Shadow maps render depth from the light and compare \cite{williams1978}; they are fast and
+approximate. Ray-traced shadows \cite{whitted1980} are exact and cost a tree walk per ray; real-time renderers reduce
+that cost with any-hit traversal and by culling rays that cannot matter \cite{akenine2018}. Our method is of the
+second kind: it decides for a whole cell, before any ray is cast, that its points are in shadow.
+
+\paragraph{Visibility from a point} Precomputed visibility \cite{teller1991} and hierarchical occlusion tests
+\cite{greene1993,zhang1997,bittner2004chc} answer what a camera can see. Visibility from a light is the same question
+with another origin, which is what lets one model serve both. Learned visibility models estimate such sets with a
+network \cite{wang2025neuralpvs}; the surface used here is a random-feature field \cite{rahimi2007} whose run-time
+form is one dot product per cell.
+
+\section{Method}
+\label{sec:method}
+
+\subsection{The surface}
+
+The mesh is cut once into cells of at most 64 triangles, the clusters of GPU-driven pipelines
+\cite{haar2015gpudriven}. The surface gives every cell a score for a viewing position and calls the cell hidden when
+the score is below a threshold. It was trained for camera culling: one weight set per anchor view, fitted on the GPU
+from exact visibility labels, with the weights of the three nearest anchors blended for a new position. Its training
+and its use for culling are described in the companion study; here it is used as it is. For the three statues that the
+culling study already covered, its trained surfaces were read from that study's frozen output and checked against
+their hashes. For the two other statues the surfaces were trained in this run with the same code and settings (2,048
+training views, three seeds): labels took 5.8 to 6.7 seconds and one fit 6.0 to 6.5 seconds, on the GPU.
+% source: winning_ideas\223_shadow_rays_small_statues\README.md (What is reused and what is trained); summary.md (Training of the two new statues)
+
+\subsection{One frame}
+
+A frame has three point lights. For each light the surface answers which cells are hidden from the light's
+position, and the answer is one bit per cell and light. Because the lights move every frame, the bits are computed
+again every frame: one scoring pass on the GPU writes the bits of all three lights at once, as the vertex stage of a
+point draw with one vertex per cell. The shadow pass then runs per light. A point on a cell marked hidden is declared
+in shadow and casts no ray; every other point casts the plain any-hit ray through the triangle tree and stops at the
+first hit. The frame's cost is the host step, the scoring pass and the shadow dispatches, all inside the timed
+number.
+% source: playground\216_shadow_ray_surface_timed\README.md (Arms; The tool: masks on the GPU, one value per cell, a light reads one bit)
+
+Two kinds of error are possible in principle. A lit point on a cell wrongly called hidden is shadowed wrongly. A
+shadowed point is never lit wrongly by the surface, because every point that is not declared takes the exact walk; the
+record shows 0.00 percent for that error on every statue and seed.
+
+\subsection{When it pays}
+
+Let $t_r$ be the shadow-dispatch time of the plain rays, $s$ the share of that time the declared cells remove, and
+$t_s$ the cost of the scoring pass and the host step. The surface arm is faster when
+\begin{equation}
+  t_s < s\, t_r .
+\end{equation}
+The scoring pass visits every cell, so $t_s$ grows with the mesh; the saving $s\,t_r$ depends on how much of the
+statue the light cannot see and on how many rays the frame casts. The record reports the ratio $t_s / (s\,t_r)$ as
+the break-even line: below 1 the scoring pays for itself.
+
+\section{Experimental Setup}
+\label{sec:setup}
+
+\paragraph{Statues and the size limit} Five meshes from the Stanford 3D Scanning Repository \cite{stanford3d}: the
+Armadillo \cite{krishnamurthy1996}, the Dragon and the Happy Buddha \cite{curless1996} at full size (345,944, 871,414
+and 1,087,474 triangles), and Lucy and the Thai Statue as simplified copies of 996,938 and 1,018,158 triangles made by
+uniform vertex clustering \cite{rossignac1993}. The limit of 1.1 million triangles was written into the
+configuration before the run, and the run stops if a statue exceeds it.
+
+\paragraph{Frame, lights and views} Pictures of 1920 by 1080 on an NVIDIA GeForce RTX 3080 Laptop GPU. Each statue
+has 36 new camera views, each at least 5 degrees from every view used to check the surface in the culling study, and
+three point lights per frame at 3, 6 and 12 bounding radii. The zoom is fitted per statue so that a light casts at
+least 200,000 shadow rays (medians of 224 to 240 thousand).
+% source: winning_ideas\_output\223_shadow_rays_small_statues\full\11_summary\summary.md (Checks before timing: ray floor, nearest camera)
+
+\paragraph{Arms} The baseline is the plain any-hit walk; a second copy of it is the A/A control. The gated arm is the
+surface scored once per frame. Reported beside it, never gated: the surface scored once outside the timing (lights
+that do not move), a stored mask of the nearest training view, an exact per-cell mask built outside the timing (the
+most any per-cell method could save), and shadow maps of 1024, 2048 and 4096 pixels with a fixed bias and no filter.
+
+\paragraph{Gate and checks} Fixed before the run: the surface arm must be faster than plain any-hit rays on at least
+four of the five statues, where a statue passes when the largest median ratio over three seeds and the largest upper
+end of the 95 percent bootstrap interval \cite{efron1979} over whole views are both below 1. Wrongly shadowed lit
+points are reported and never decide. Before any timing, the GPU's answer for every ray was compared with a CPU walk
+and found equal on every statue (25 to 31 million rays each).
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Against plain shadow rays}
+
+The surface arm passed on five of five statues (Fig.~\ref{fig:shadow_results}, panel a; Table~\ref{tab:gate}). The
+frame of three lights took 0.870 to 0.970 of the plain rays' time at the median of the worst seed, 3.1 to 13.0
+percent faster, and every upper end was below 1 (the largest 0.987, on the Thai Statue). The control stayed between
+0.9989 and 1.0011 on all fifteen statue and seed pairs.
+
+\fig{shadow_results}{(a) The gated result (measured): percent faster than plain any-hit shadow rays per frame of
+three moving lights, largest median over three seeds; the dash is the least gain the 95 percent interval allows. (b)
+The size limit (measured, two runs): Lucy and the Thai Statue at about 1 million triangles in this run and at 2.5
+million in the earlier run, as frame time over plain rays with the upper end of the interval. At 2.5 million the
+interval crosses 1.}
+% source: winning_ideas\_output\223_shadow_rays_small_statues\full\11_summary\summary.md (Gate table); playground\216_shadow_ray_surface_timed\README.md (lucy 0.9777 (1.0251), thai_statue 0.9784 (1.0364))
+
+\begin{table}[H]
+\centering
+\caption{The gate, per statue: frame time of the surface arm over plain any-hit rays, per frame of three moving
+lights. Largest median and largest 95 percent upper end over three seeds; the last column is the share of lit points
+wrongly shadowed, lowest to highest seed.}
+\label{tab:gate}
+\small
+\begin{tabular}{@{}lrrccc@{}}
+\toprule
+Statue & Triangles & Cells & median & upper end & wrongly shadowed \\
+\midrule
+Armadillo & 345,944 & 5,406 & 0.9480 & 0.9645 & 0.22 to 0.31 \% \\
+Dragon & 871,414 & 13,616 & 0.8704 & 0.8921 & 0.42 to 0.48 \% \\
+Happy Buddha & 1,087,474 & 16,992 & 0.8731 & 0.9145 & 0.21 to 0.34 \% \\
+Lucy (simplified) & 996,938 & 15,578 & 0.9339 & 0.9548 & 0.22 to 0.49 \% \\
+Thai Statue (simplified) & 1,018,158 & 15,909 & 0.9695 & 0.9873 & 0.08 to 0.19 \% \\
+\bottomrule
+\end{tabular}
+\end{table}
+% source: winning_ideas\_output\223_shadow_rays_small_statues\full\11_summary\summary.md (Gate table; Wrong shadows of the surface arm)
+
+\subsection{Where the time goes}
+
+Fig.~\ref{fig:shadow_parts} splits a frame into its parts. The plain rays spend 1.9 to 3.4 milliseconds, all of it
+in the shadow dispatches. The surface arm removes 208 to 670 microseconds of dispatch time and adds a scoring pass of
+55 to 127 microseconds and a host step of about 10, so the scoring pass is 3.1 to 5.4 percent of its frame and the
+break-even ratio is 0.19 to 0.59: the scoring pays for itself on every statue and seed. The surface declares 9 to 15
+percent of the points that face the light. Doing the same scoring on the CPU with AVX2 costs 155 microseconds per
+light, 464 for a frame of three, against 52 to 127 on the GPU, so the GPU is the right place for it.
+
+\fig[0.82\linewidth]{shadow_parts}{Time by part (measured, seed 1337, median per frame of three lights). Grey: plain
+any-hit rays, all shadow dispatch. Orange and rust: the surface arm, shadow dispatch plus its scoring pass and host
+step. The number in brackets is the scoring pass alone.}
+% source: winning_ideas\_output\223_shadow_rays_small_statues\full\11_summary\summary.md (Time by part; Break-even; Inference; facing points that skipped the walk)
+
+\subsection{What the frames look like}
+
+Fig.~\ref{fig:shadow_renders} puts the plain rays, the surface arm and their difference side by side for one view of
+each statue. The shadows are in place; the difference pictures show a few isolated wrong pixels, in line with the 0.08
+to 0.49 percent of lit points wrongly shadowed that the run counted. Of the points the surface declared, 0.5 to 2.7
+percent were declared wrongly.
+
+\fig{shadow_renders}{Recorded frames, one view per statue (run pictures, cropped; shadow in blue). Top: plain any-hit
+shadow rays. Middle: the learned surface. Bottom: the difference picture written by the run, with wrong pixels marked
+in red.}
+% source: winning_ideas\_output\223_shadow_rays_small_statues\full\09_shots\<statue>\v?_on_range_{any_hit,surface,surface_diff}.png; summary.md (Wrong shadows)
+
+\subsection{The size limit}
+\label{sec:size}
+
+The limit of 1.1 million triangles comes from an earlier run of the same tool on the same five shapes with Lucy and
+the Thai Statue at 2.5 million triangles. There the three smaller statues passed and the two large ones did not: 2.2
+percent faster at the median, with upper ends of 1.025 and 1.036. The scoring pass visits every cell, and at 2.5
+million triangles it cost 440 and 453 microseconds, 10.7 and 15.8 percent of the frame, about what it saved on the
+Thai Statue. The present run repeats the two shapes at about 1 million triangles to tell size from shape
+(Fig.~\ref{fig:shadow_results}, panel b): both pass, Lucy clearly and the Thai Statue narrowly. The shape is not what
+failed; the size is. We therefore claim nothing above 1.1 million triangles.
+% source: playground\216_shadow_ray_surface_timed\README.md (card note: FAIL 3 of 5; scoring pass 440 and 453 us, 10.7 and 15.8 % of the frame)
+
+\subsection{The other arms}
+\label{sec:arms}
+
+Fig.~\ref{fig:shadow_arms} places every arm by its time and its wrong answers.
+
+\fig[0.9\linewidth]{shadow_arms}{Every arm against plain any-hit shadow rays (measured, seed 1337, one point per
+statue): frame time ratio against the share of lit points wrongly shadowed (log scale). The exact mask has no wrong
+answers and is drawn on the lower edge. Shadow maps also light shadowed points wrongly, which this axis does not
+show (0.27 to 2.16 percent).}
+% source: winning_ideas\_output\223_shadow_rays_small_statues\full\11_summary\summary.md (Every arm against any_hit, seed 1337 rows)
+
+\paragraph{Lights that do not move} Scored once outside the timing, the surface arm takes 0.82 to 0.91 of the plain
+rays' time. The difference to the gated arm is the per-frame scoring pass.
+
+\paragraph{The ceiling} An exact per-cell mask, built outside the timing, takes 0.71 to 0.86 of the plain rays' time
+with no wrong answer. The gated surface reaches between about a tenth (Thai Statue) and a half (Dragon, Happy Buddha)
+of that saving: it is conservative, and it pays for its scoring.
+
+\paragraph{A stored mask} The mask of the nearest training view is faster than the surface (0.58 to 0.79) but
+shadows 2.8 to 15.3 percent of lit points wrongly, which is visible.
+
+\paragraph{Shadow maps} A shadow map of 4096 pixels takes 0.37 to 0.53 of the plain rays' time, with 0.23 to 0.49
+percent of lit points wrongly shadowed and 0.27 to 1.19 percent of shadowed points wrongly lit; at 1024 pixels it
+takes 0.20 to 0.34 with errors of 2 to 3 percent. Where a shadow map's errors are acceptable it is the faster
+choice by a wide margin. The surface helps only a renderer that has already chosen ray-traced shadows.
+
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+The result is modest and specific. A surface trained for one visibility question answers a second one without
+retraining, and on statues up to about a million triangles the answer is cheap enough to speed up exact shadow rays by
+3 to 13 percent with moving lights.
+
+Its limits are these. The scoring pass grows with the number of cells while the saving does not, so there is no sure
+gain above 1.1 million triangles. The test is one statue shadowing itself, with point lights between 3 and 12
+bounding radii; a closer light gets no saving, and scenes of several objects, directional lights and area lights were
+not tested. Lucy and the Thai Statue are simplified copies, not the original scans. The surface's training positions
+were not kept away from the test lights: the nearest training position to a gated light is 0.27 to 0.47 degrees away,
+so the lights are close to positions the surface has seen. Wrongly shadowed points are measured, not bounded. All
+timings come from one machine and one renderer.
+
+\section{Conclusion}
+
+A learned visibility surface, asked from the light, lets a shadow pass declare the cells the light cannot see and
+skip their rays. With three moving lights and the scoring counted, that made exact shadow rays 3 to 13 percent faster
+on five statues up to 1.1 million triangles, at 0.1 to 0.5 percent of lit points wrongly shadowed. Larger meshes need a
+cheaper scoring pass before the same holds, and a shadow map remains much faster where its errors are acceptable.
+
+\paragraph{Reproducibility} Every number above is copied from the public record of the NOSP project
+(\url{https://github.com/Silent0Wings/NOSP}): the experiment's folder, its gate file fixed before the run, its
+summary and its run pictures. The figures are drawn by one script that names its source file for each number. The
+statues are not redistributed; they are available from the Stanford repository under its terms.
+
+\bibliographystyle{plainnat}
+\bibliography{shadow_rays}
+
+\end{document}

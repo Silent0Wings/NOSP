@@ -5455,5 +5455,6 @@ Opened from the owner's request (2026-11-02). Idea number = 37 + n. **Planned on
 - [x] `reports-onion-paper-standard` [done 2026-12-02 09:55] (decision 436) Winners, method, setup and app reports brought to the onion paper's standard: 22 paper figures placed, source lines under every winner figure, chart and table, 44 captions rewritten, shared diagram and chart styles redrawn; book 1084 pages, 0 errors.
 - [x] `render-pass-good-only` [done 2026-12-02 10:14] (decision 437) Weak renders removed: 13 section pictures, 17 poster renders, 5 app-chapter pictures; book 1075 pages, 0 errors.
 - [x] `pilot-paper-183` [done 2026-12-02 10:14] (decision 438) Pilot arXiv-style paper for winner 183 (with 190), single column, 9 pages, six designed figures, doc/papers/183_occlusion_field.
-- [ ] `pilot-paper-183-references` [LOW] Look up the six new bibliography entries of the pilot paper (written from memory) against a bibliographic record; fix or drop any that do not match.
+- [ ] `pilot-paper-183-references` [LOW] Look up the eight bibliography entries of the two papers that were written from memory (six in 183, plus Williams 1978 and Whitted 1980 in 223) against a bibliographic record; fix or drop any that do not match.
 - [ ] `papers-other-winners` [waits on the owner: verdict on the pilot paper] One paper per winner or per family in the pilot's format; not started.
+- [x] `paper-223-shadow-rays` [done 2026-12-02 10:21] (decision 439) Second paper, winner 223, single column, 9 pages, five designed figures, doc/papers/223_shadow_rays.
