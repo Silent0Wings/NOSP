@@ -1793,3 +1793,5 @@ ospratio (ratio bars from the baseline 1, so 0.9946 and 0.9977 differ visibly); 
 454. **Paper references checked (2026-12-02).** All 13 entries written from memory exist and match their records (3 confirmed on the web, 10 by DOI); none were wrong. DOIs and missing fields (pages, editor, report number) added to every paper's bib (50 fields); all 15 papers rebuilt, 0 errors, 0 undefined.
 
 455. **Installer 0.1.11 built (2026-12-02).** Carries winner 149's camera fix (projection uses the window aspect). Full build_installer.ps1: 29 of 29 stage smoke, MSI 108.9 MB, 1753 files. Unpacked with msiexec /a: 29 of 29 smoke from the unpacked copy; 149's screenshot read, mesh at normal proportions. Not released: the release and the site link wait for the owner's go-ahead.
+
+456. **Installer 0.1.11 released (2026-12-02, owner: "Yes, release it").** GitHub release v0.1.11 with the MSI and its SHA-256; the site's installer link now points at v0.1.11 (NOSP_DEPLOYED 405660f).
