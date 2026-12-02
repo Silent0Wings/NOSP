@@ -50,14 +50,16 @@ For every view, the same ray grid is traced through every partitioning structure
   \draw[nosp/arrow] (cost) -- (win);
   \draw[nosp/arrow] (win) -- (vdi);
 \end{tikzpicture}
-\caption{Idea 14 at run time.}\label{fig:w14-1}
+\caption{Idea 14 at run time (schematic). The same ray grid is traced through each structure for 6000 views (1000 directions on 6 shells); the counted cost per view names the cheapest structure for that view, and the finding is the view-dependence index.}\label{fig:w14-1}
 \end{figure}
+% source: winning_ideas\14_per_view_structure_selection\README.md
 
 \Cref{fig:w14-v2} shows the same objects under three structures, and the cheapest one for each view.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w14_mechanism.png}
 \caption{Schematic, not to scale: the same simple objects under three structures. Each camera view keeps the cheapest one. Record shares are given in the picture. Source: the report named above.}\label{fig:w14-v2}
 \end{figure}
+% source: winning_ideas\_output\14_per_view_structure_selection\full\03_report\structure_selection_bunny.md; doc\repport\figures\winners\scripts\w14_mechanism.py
 
 \subsection*{How it works}
 \Cref{fig:w14-pipe} follows 14 from many views to the share of views whose winner changes.
@@ -97,6 +99,7 @@ For every view, the same ray grid is traced through every partitioning structure
     \node[font=\scriptsize, align=center] at (0,0.78) {winner of each view};
     \node[font=\scriptsize, align=center] at (0,-0.65) {best single structure: B};}
 \end{nosppipeline}
+% source: winning_ideas\14_per_view_structure_selection\README.md
 
 \subsection*{Architecture}
 \Cref{fig:w14-arch} shows which part runs where: everything runs offline on the CPU, and the counted kernel is the only place a structure is scored.
@@ -118,6 +121,7 @@ For every view, the same ray grid is traced through every partitioning structure
 \end{tikzpicture}
 \caption{14 architecture: every structure is traced through the same counted kernel; no GPU and no network are involved.}\label{fig:w14-arch}
 \end{figure}
+% source: winning_ideas\14_per_view_structure_selection\README.md
 \Cref{fig:w14-sbs} compares, for three views, one fixed structure with the per-view choice.
 \nospsidebyside{one fixed structure}{%
   \foreach \v/\ha/\hb/\hc/\ca/\cb/\cc in {0/1.0/0.6/1.4/gray!35/nospData!70/gray!35, 1/0.5/1.1/1.3/gray!35/nospData!70/gray!35, 2/1.2/0.9/0.4/gray!35/nospData!70/gray!35} {
@@ -135,14 +139,16 @@ For every view, the same ray grid is traced through every partitioning structure
 \Cref{fig:w14-2} is the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{doc/repport/diagrams/mechanism_14_per_view_structure_selection.png}
-\caption{Repository picture: the mechanism of idea \idearef{14}.}\label{fig:w14-2}
+\caption{The mechanism of idea \idearef{14}, as drawn in the repository (diagram, not a measurement).}\label{fig:w14-2}
 \end{figure}
+% source: doc\repport\diagrams\mechanism_14_per_view_structure_selection.puml
 
 
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w14_app_clean.png}
 \caption{App screenshot of a test run, view 4 of 600, without the app's text panel. Left: the whole frame; the orange box marks the app's cost box. Right: that box enlarged, the counted cost of each structure on this view, with the cheapest one in yellow. Not a measurement.}\label{fig:w14-v4}
 \end{figure}
+% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_14_plain.png; doc\repport\figures\winners\scripts\w14_app_clean.py
 \Cref{fig:w14-v4} shows the scene itself, without the app's text panel.
 
 \subsection*{Model}
@@ -165,8 +171,9 @@ The full run scores the Stanford bunny with the settings below.
   \draw[nosp/arrow] (exp) -- (count);
   \draw[nosp/arrow] (count) -- (out);
 \end{tikzpicture}
-\caption{Idea 14 data flow. There is no training step.}\label{fig:w14-3}
+\caption{Idea 14 data flow (schematic). The 6000 poses and the exported trees of the 10 applicable entrants go through one counting kernel, which writes the per-view table and the report. There is no training step.}\label{fig:w14-3}
 \end{figure}
+% source: winning_ideas\14_per_view_structure_selection\README.md
 
 \subsection*{Test gate}
 \Cref{fig:w14-4} shows the gate.
@@ -184,8 +191,9 @@ The full run scores the Stanford bunny with the settings below.
   \draw[nosp/arrow] (gate) -- node[above, font=\scriptsize] {yes} (pass);
   \draw[nosp/arrow] (gate) -- node[below, font=\scriptsize] {no} (fail);
 \end{tikzpicture}
-\caption{Idea 14 gate.}\label{fig:w14-4}
+\caption{Idea 14 gate (schematic). G1 counts the entrants that finish with status Ok on the 6000 views; G2 asks that the report with the index is written. The idea passes when G1 is at least 7 of the 10 entrants and G2 holds.}\label{fig:w14-4}
 \end{figure}
+% source: winning_ideas\14_per_view_structure_selection\README.md
 
 Gate: G1, at least 7 of the 10 applicable structures (all except quadtree) are counted Ok; G2, the report is written with a view-dependence index. PASS needs both; the index value is a finding, not a pass or fail.
 
@@ -202,6 +210,7 @@ Gate: G1, at least 7 of the 10 applicable structures (all except quadtree) are c
   \nospmsg{3}{5}{G2: report with the index}
   \nospnote{5}{PASS 9/11 units}
 \end{nospseq}
+% source: winning_ideas\14_per_view_structure_selection\README.md
 
 \subsection*{Results against the baselines}
 \Cref{fig:w14-v1} shows how often each structure wins and its mean cost against the best single one.
@@ -209,16 +218,19 @@ Gate: G1, at least 7 of the 10 applicable structures (all except quadtree) are c
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w14_result.png}
 \caption{Idea 14 on 6000 views of the bunny. Left: the share of views each structure wins. Right: mean counted cost against tinybvh alone (dashed, 1.0), log scale. Counted, not timed, and in-sample. Source: \texttt{winning\_ideas/\_output/14\_per\_view\_structure\_selection/full/03\_report/structure\_selection\_bunny.md}.}\label{fig:w14-v1}
 \end{figure}
+% source: winning_ideas\_output\14_per_view_structure_selection\full\03_report\structure_selection_bunny.md; winning_ideas\_output\14_per_view_structure_selection\full\02_select\entrants.csv; doc\repport\figures\winners\scripts\w14_result.py
 The baseline is the entrant \texttt{flatbvh-sah} (a surface-area-heuristic tree). Mean cost is the counted cost per view, in the tool's own units. The percentages are read from the paired ratio over the views where both entrants are Ok.
 \Cref{fig:w14-c1} compares each entrant with the baseline.
 \begin{nospchart}[nosp gain, height=4.4cm]{\% less counted cost than flatbvh-sah (right) or more (left)}{tinybvh,uniform-grid,nosp-oracle,bvh-index,pca-oriented}{Entrants against the baseline flatbvh-sah, bunny, 6000 views. Reported, not gated: the gate asks only for coverage.\label{fig:w14-c1}}
   \addplot[nosp better] coordinates {(5.9,tinybvh) (4.9,uniform-grid) (1.6,nosp-oracle) (1.3,bvh-index)};
   \addplot[nosp worse] coordinates {(-43.2,pca-oriented)};
 \end{nospchart}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\14_per_view_structure_selection\GRADUATION.md; winning_ideas\_output\14_per_view_structure_selection\full\verdict.json; winning_ideas\_output\14_per_view_structure_selection\full\03_report\structure_selection_bunny.md
 \Cref{fig:w14-c2} shows the gain of the per-view choice.
 \begin{nospchart}[nosp gain, height=2.4cm, xmin=0, xmax=8, xtick={0,2,4,6,8}, enlarge x limits=false]{\% less counted cost than the best single structure}{per-view choice}{Choosing the structure per view against the best single structure (view-dependence index 0.3955); in-sample.\label{fig:w14-c2}}
   \addplot[nosp reported] coordinates {(5.693,per-view choice)};
 \end{nospchart}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\14_per_view_structure_selection\GRADUATION.md; winning_ideas\_output\14_per_view_structure_selection\full\verdict.json; winning_ideas\_output\14_per_view_structure_selection\full\03_report\structure_selection_bunny.md
 
 \Cref{tab:w14-5} lists the arms and their numbers.
 \begin{table}[H]\centering\small
@@ -238,6 +250,7 @@ Arm & Meshes & Training & Inference & Result \\\midrule
 Per-view choice against the best overall & bunny, 6000 views & none & \notrecorded & view-dependence index 0.3955; per-view choice 5.693 \% less mean cost \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\14_per_view_structure_selection\GRADUATION.md; winning_ideas\_output\14_per_view_structure_selection\full\verdict.json; winning_ideas\_output\14_per_view_structure_selection\full\03_report\structure_selection_bunny.md
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

@@ -49,6 +49,7 @@ As in idea \idearef{145}, the table gives the groups for the camera's bucket. Tr
 \end{tikzpicture}
 \caption{147 at run time. The bin tests and range building run every frame inside the timed region.}\label{fig:w147-1}
 \end{figure}
+% source: winning_ideas\147_one_mesh_table_normal_bins\README.md; winning_ideas\145_table_vs_live_occlusion\README.md
 
 \subsection*{How it works}
 \Cref{fig:w147-pipe} follows one frame through 147, from the mesh to the screen.
@@ -91,6 +92,7 @@ As in idea \idearef{145}, the table gives the groups for the camera's bucket. Tr
     \begin{scope}[shift={(-0.4,-0.6)}]
       \nospcube[nospWin]{0}{0}{0}{1.2}\end{scope}}
 \end{nosppipeline}
+% source: winning_ideas\147_one_mesh_table_normal_bins\README.md; winning_ideas\145_table_vs_live_occlusion\README.md
 
 \subsection*{Architecture}
 \Cref{fig:w147-arch} shows which part runs where and what passes between them: everything that decides runs on the CPU each frame; the GPU only draws the kept ranges from a buffer that never changes.
@@ -117,6 +119,7 @@ As in idea \idearef{145}, the table gives the groups for the camera's bucket. Tr
 \end{tikzpicture}
 \caption{147 architecture: the stored table and the bins (built once) feed the CPU tests each frame; the GPU draws only the kept ranges.}\label{fig:w147-arch}
 \end{figure}
+% source: winning_ideas\147_one_mesh_table_normal_bins\README.md; winning_ideas\145_table_vs_live_occlusion\README.md
 \nospsidebyside{the whole mesh (baseline)}{%
   \foreach \i in {0,...,5} \fill[nospData!55] (-2.4+\i*0.8,-1.2) rectangle ++(0.7,2.4);
   \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {every bin is sent; the GPU culls back faces};}{%
@@ -132,6 +135,7 @@ As in idea \idearef{145}, the table gives the groups for the camera's bucket. Tr
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w147_mechanism_geometry.png}
 \caption{Schematic, not to scale. Left: one mesh of eight groups seen from above; grey groups face wholly away from the camera and are skipped. Right: one mixed group split into six normal bins; the fan at each arrow is the bin's spread of normals; a bin is skipped (grey) only when its whole spread faces away, so the light orange bin is kept although its middle normal faces away. Source: README.md and GRADUATION.md of 147 for the rule; the shapes are drawn for illustration.}\label{fig:w147-v2}
 \end{figure}
+% source: winning_ideas\147_one_mesh_table_normal_bins\README.md; winning_ideas\147_one_mesh_table_normal_bins\GRADUATION.md; doc\repport\figures\winners\scripts\w147_mechanism_geometry.py
 
 \subsection*{Visual}
 \Cref{fig:w147-2} is a schematic.
@@ -147,6 +151,7 @@ As in idea \idearef{145}, the table gives the groups for the camera's bucket. Tr
 \end{tikzpicture}
 \caption{Schematic: six normal bins of one group. Grey bins are skipped each frame when their whole normal cone faces away from the camera.}\label{fig:w147-2}
 \end{figure}
+% source: winning_ideas\147_one_mesh_table_normal_bins\README.md; winning_ideas\145_table_vs_live_occlusion\README.md
 
 \subsection*{Model}
 No model is trained. The table is idea \idearef{145}'s (288 buckets, any-view-keeps masks from idea \idearef{100}'s network, read from its earlier run). Each group's triangles are sorted into 6 normal bins at build time. A bin is skipped only when all of its triangles face away from the camera. On the recorded camera positions this gives the same answer as testing each triangle.
@@ -160,6 +165,7 @@ No model is trained. The table is idea \idearef{145}'s (288 buckets, any-view-ke
 \end{tikzpicture}
 \caption{147 build path. Nothing is trained; the bins are a geometric sort of the triangles.}\label{fig:w147-3}
 \end{figure}
+% source: winning_ideas\147_one_mesh_table_normal_bins\README.md; winning_ideas\145_table_vs_live_occlusion\README.md
 
 \subsection*{Test gate}
 \Cref{fig:w147-4} shows the gate.
@@ -175,6 +181,7 @@ No model is trained. The table is idea \idearef{145}'s (288 buckets, any-view-ke
 \end{tikzpicture}
 \caption{147 gate. Holes and the summed-time reading are reported beside the gate, not gated.}\label{fig:w147-4}
 \end{figure}
+% source: winning_ideas\147_one_mesh_table_normal_bins\README.md; winning_ideas\145_table_vs_live_occlusion\README.md
 \subsection*{Guards of a run}
 \Cref{fig:w147-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
 \begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{147 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w147-seq}}
@@ -193,6 +200,7 @@ No model is trained. The table is idea \idearef{145}'s (288 buckets, any-view-ke
   \nospmsg{3}{6}{per tier: median and CI upper of bins / whole mesh}
   \nospnote{6}{PASS 3/3 (2026-11-18)}
 \end{nospseq}
+% source: winning_ideas\147_one_mesh_table_normal_bins\README.md; winning_ideas\145_table_vs_live_occlusion\README.md
 
 Gate: at every size tier, the bin arm's frame cost must beat the whole mesh's cost (median over meshes and CI upper end below 1). Frame cost is the longer of GPU time and render-thread time, plus the lookup time.
 
@@ -202,16 +210,19 @@ Gate: at every size tier, the bin arm's frame cost must beat the whole mesh's co
   \addplot[nosp better] coordinates {(18.2,T100k gated) (22.4,T250k gated) (33.4,T500k gated)};
   \addplot[nosp worse] coordinates {(-51.8,T100k summed) (-47.9,T250k summed) (-29.3,T500k summed)};
 \end{nospchart}
+% source: winning_ideas\147_one_mesh_table_normal_bins\GRADUATION.md
 \Cref{fig:w147-c2} charts the recorded results.
 \begin{nospchart}[nosp gain, height=3.2cm]{\% faster than the plain 145 table (right) or slower (left)}{T100k,T250k,T500k}{The normal bins against idea 145's plain table, its sibling winner: they pay only on the larger tiers.\label{fig:w147-c2}}
   \addplot[nosp worse] coordinates {(-0.5,T100k)};
   \addplot[nosp better] coordinates {(7.4,T250k) (4.3,T500k)};
 \end{nospchart}
+% source: winning_ideas\147_one_mesh_table_normal_bins\GRADUATION.md
 \Cref{fig:w147-v1} puts the gated ratios and the bins against the plain table side by side.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w147_result_plot.png}
 \caption{Left: 147's frame cost against the whole mesh, per tier (the dashed line is the whole mesh, 1.00). Bars are medians over 3 meshes, whiskers the 95\% bootstrap CI, dots single meshes, diamonds idea 145's plain table. Right: 147 against idea 145's plain table, reported and not gated. Source: 05\_score/scores.json and 06\_summary/gate\_summary.md of 147.}\label{fig:w147-v1}
 \end{figure}
+% source: winning_ideas\_output\147_one_mesh_table_normal_bins\full\05_score\scores.json; winning_ideas\147_one_mesh_table_normal_bins\GRADUATION.md; doc\repport\figures\winners\scripts\w147_result_plot.py
 \Cref{tab:w147-5} lists the arms and their numbers.
 \begin{table}[H]\centering\small
 \caption{147 against its baselines, tiers T100k, T250k, T500k in turn. Percentages from the graduation record.}\label{tab:w147-5}
@@ -226,12 +237,14 @@ Idea \idearef{145} plain table (sibling) & 9 & none & none & 0.5 \% faster than 
 A/A control (whole mesh, twice) & 9 & none & none & within 0.25 \% of 1; half-width 0.02 to 0.03 \% \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: winning_ideas\147_one_mesh_table_normal_bins\GRADUATION.md
 
 \Cref{fig:w147-v3} shows, mesh by mesh, how many triangles the bins leave out and where the time goes.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w147_data_split.png}
 \caption{Left: triangles sent per mesh, as a share of the whole mesh (100\%), for idea 145's plain table and for 147. Right: 147's CPU and GPU time per view, against the whole mesh frame (dash). Mesh 1 to 3 within each tier. Source: 06\_summary/gate\_summary.md of 147 (per-mesh table).}\label{fig:w147-v3}
 \end{figure}
+% source: winning_ideas\_output\147_one_mesh_table_normal_bins\full\06_summary\gate_summary.md; doc\repport\figures\winners\scripts\w147_data_split.py
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

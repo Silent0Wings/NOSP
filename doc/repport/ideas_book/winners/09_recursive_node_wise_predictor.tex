@@ -50,14 +50,16 @@ The step runs once per tree level, on all nodes of that level together. It is un
   \draw[nosp/arrow] (step) -- (split);
   \draw[nosp/arrow] (split) -- (tree);
 \end{tikzpicture}
-\caption{Idea 09 at run time: one shared step per tree level.}\label{fig:w09-1}
+\caption{Idea 09 at run time (schematic). The camera features (12 values) and the node features (24 values) enter one shared step that runs once per tree level and gives an axis, a position and a leaf flag per node; the result is a depth-2 tree whose cost is counted, not timed.}\label{fig:w09-1}
 \end{figure}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\09_recursive_node_wise_predictor\GRADUATION.md; winning_ideas\_output\09_recursive_node_wise_predictor\full\verdict.json; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
 
 \Cref{fig:w09-v2} draws the same idea on one view: the split the network predicts, against the middle split of the simple rule, and the tree it builds.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w09_mechanism_schematic.png}
 \caption{Schematic, not to scale: one view's scene box with the heuristic's middle split (grey, dashed) and a predicted split (orange), and the depth-2 tree that the shared step builds. No measured number is shown. Source: the gate and contract files of idea 09 (GRADUATION.md, CONTRACT.md).}\label{fig:w09-v2}
 \end{figure}
+% source: winning_ideas\09_recursive_node_wise_predictor\GRADUATION.md; winning_ideas\09_recursive_node_wise_predictor\CONTRACT.md; winning_ideas\09_recursive_node_wise_predictor\configs\flow.yaml; doc\repport\figures\winners\scripts\w09_mechanism_schematic.py
 
 \subsection*{How it works}
 \Cref{fig:w09-pipe} follows one view through 09, from the mesh to the counted cost of its tree.
@@ -123,6 +125,7 @@ The step runs once per tree level, on all nodes of that level together. It is un
     \nospprojector{(-1.2,0)}{(0.0,0.2)}\nospprojector{(-1.2,0)}{(0.0,-0.2)}\nospprojector{(-1.2,0)}{(0.0,-0.4)}
     \node[font=\tiny] at (0.1,-1.1) {boxes tested: counted};}
 \end{nosppipeline}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\09_recursive_node_wise_predictor\GRADUATION.md; winning_ideas\_output\09_recursive_node_wise_predictor\full\verdict.json; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
 
 \subsection*{Architecture}
 \Cref{fig:w09-arch} shows which part runs where: the network is trained and exported once, and at run time only the CPU builds the tree and counts its cost.
@@ -149,6 +152,7 @@ The step runs once per tree level, on all nodes of that level together. It is un
 \end{tikzpicture}
 \caption{09 architecture: the exported node network (built once) answers on the CPU, once per tree level; the tree's counted cost is the gated number.}\label{fig:w09-arch}
 \end{figure}
+% source: winning_ideas\09_recursive_node_wise_predictor\configs\flow.yaml; winning_ideas\09_recursive_node_wise_predictor\README.md; winning_ideas\47_hybrid_global_local_split\README.md
 \Cref{fig:w09-sbs} compares, on one box of the scene, where the heuristic and the model place the split.
 \nospsidebyside{heuristic split (baseline)}{%
   \draw[thick] (-2.4,-1.2) rectangle (2.4,1.2);
@@ -166,14 +170,16 @@ The step runs once per tree level, on all nodes of that level together. It is un
 \Cref{fig:w09-2} is the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{doc/repport/diagrams/mechanism_09_recursive_node_wise_predictor.png}
-\caption{Repository picture: the mechanism of idea \idearef{09}.}\label{fig:w09-2}
+\caption{The mechanism of idea \idearef{09}, as drawn in the repository (diagram, not a measurement).}\label{fig:w09-2}
 \end{figure}
+% source: doc\repport\diagrams\mechanism_09_recursive_node_wise_predictor.puml
 
 
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w09_app_clean.png}
 \caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w09-v4}
 \end{figure}
+% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_09_plain.png; doc\repport\figures\winners\scripts\w09_app_clean.py
 \Cref{fig:w09-v4} shows the scene itself, without the app's text panel.
 
 \subsection*{Model}
@@ -196,8 +202,9 @@ Training: 240 generated views of the Stanford bunny in the full run, with 60 vie
   \draw[nosp/arrow] (train) -- (onnx);
   \draw[nosp/arrow] (onnx) -- (run);
 \end{tikzpicture}
-\caption{Idea 09 training and export.}\label{fig:w09-3}
+\caption{Idea 09 training and export (schematic). 240 bunny views with 64 rays each give the labeler's split per node; the model trains for 120 epochs on 3 seeds and is exported to ONNX (4 levels, opset 17); the run uses a depth-2 tree.}\label{fig:w09-3}
 \end{figure}
+% source: winning_ideas\09_recursive_node_wise_predictor\configs\flow.yaml; winning_ideas\09_recursive_node_wise_predictor\README.md; winning_ideas\47_hybrid_global_local_split\README.md
 
 \subsection*{Test gate}
 \Cref{fig:w09-4} shows the gate.
@@ -218,8 +225,9 @@ Training: 240 generated views of the Stanford bunny in the full run, with 60 vie
   \draw[nosp/arrow] (gate) -- node[above, font=\scriptsize] {yes} (pass);
   \draw[nosp/arrow] (gate) -- node[below, font=\scriptsize] {no} (fail);
 \end{tikzpicture}
-\caption{Idea 09 gate.}\label{fig:w09-4}
+\caption{Idea 09 gate (schematic). On 60 held-out views per seed the model's depth-2 tree is compared with the heuristic depth-2 tree (longest axis, $t=0.5$) by the pooled cost ratio; the idea passes only if the ratio is below 1 for every one of the 3 seeds.}\label{fig:w09-4}
 \end{figure}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\09_recursive_node_wise_predictor\GRADUATION.md; winning_ideas\_output\09_recursive_node_wise_predictor\full\verdict.json; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
 
 Gate, as recorded: for every seed, pooled depth-2 model cost / pooled depth-2 heuristic cost (longest axis, $t = 0.5$) on the held-out views $< 1.0$.
 
@@ -237,6 +245,7 @@ Gate, as recorded: for every seed, pooled depth-2 model cost / pooled depth-2 he
   \nospmsg{3}{5}{per seed: model / heuristic $<$ 1}
   \nospnote{5}{PASS 3/3 seeds}
 \end{nospseq}
+% source: winning_ideas\09_recursive_node_wise_predictor\configs\flow.yaml; winning_ideas\09_recursive_node_wise_predictor\README.md; winning_ideas\47_hybrid_global_local_split\README.md
 
 \subsection*{Results against the baselines}
 \Cref{fig:w09-v1} puts the deciding ratios of both runs in one picture.
@@ -244,6 +253,7 @@ Gate, as recorded: for every seed, pooled depth-2 model cost / pooled depth-2 he
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w09_result_plot.png}
 \caption{Idea 09 against the heuristic tree, per seed. Orange: the model's pooled depth-2 cost divided by the heuristic's; below the dashed line at 1.0 the model is cheaper. Grey squares: the model against the labeler's own trees, reported only. The axis starts at 0.90. Source: the verdict files of idea 09 (full run, 60 held-out views per seed) and idea 59 (256 per seed). The record gives no 95\% range, so none is drawn.}\label{fig:w09-v1}
 \end{figure}
+% source: winning_ideas\_output\09_recursive_node_wise_predictor\full\verdict.json; winning_ideas\_output\09_recursive_node_wise_predictor\full\06_summary\gate_summary.md; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json; winning_ideas\09_recursive_node_wise_predictor\GRADUATION.md; doc\repport\figures\winners\scripts\w09_result_plot.py
 \Cref{fig:w09-c1} sets the model against the heuristic tree for each seed.
 \begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=5.9cm]{model cost / heuristic cost (left of 1 is cheaper)}{Full 1337,Full 42,Full 7,Confirm 1337,Confirm 42,Confirm 7}{Idea 09 against the heuristic tree. Green: gated, all PASS. Full run: 60 held-out views per seed; confirmation (idea 59): 256 per seed.\label{fig:w09-c1}}
   \nospratio{Full 1337}{0.9367}{nospWin}
@@ -253,6 +263,7 @@ Gate, as recorded: for every seed, pooled depth-2 model cost / pooled depth-2 he
   \nospratio{Confirm 42}{0.9386}{nospWin}
   \nospratio{Confirm 7}{0.9325}{nospWin}
 \end{nospchart}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\09_recursive_node_wise_predictor\GRADUATION.md; winning_ideas\_output\09_recursive_node_wise_predictor\full\verdict.json; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
 \Cref{fig:w09-c2} sets the model against the labeler's own trees.
 \begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=4.4cm]{reported only (not gated)}{Model vs labeler 1337,Model vs labeler 42,Model vs labeler 7,Depth 2 vs depth 1}{Idea 09 against the labeler's own depth-2 trees, and depth 2 against depth 1. Yellow: reported only.\label{fig:w09-c2}}
   \nospratio{Model vs labeler 1337}{0.9556}{nospYellow}
@@ -260,6 +271,7 @@ Gate, as recorded: for every seed, pooled depth-2 model cost / pooled depth-2 he
   \nospratio{Model vs labeler 7}{0.9509}{nospYellow}
   \nospratio{Depth 2 vs depth 1}{0.5771}{nospYellow}
 \end{nospchart}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\09_recursive_node_wise_predictor\GRADUATION.md; winning_ideas\_output\09_recursive_node_wise_predictor\full\verdict.json; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
 \Cref{tab:w09-5} lists the arms and their numbers.
 \begin{table}[H]\centering\small
 \caption{Idea 09 against its baselines. Seeds 1337, 42 and 7. Cost is the repository's counted traversal cost, not a timed run.}\label{tab:w09-5}
@@ -274,6 +286,7 @@ Depth 2 against depth 1 (reported) & bunny & -- & -- & 0.5771 (not gated) \\\mid
 Confirmation, idea \idearef{59}: model & bunny, 1024 views, 256 held out & 120 epochs, cpu & p99 382.5 microseconds at depth 4 (not gated) & 0.9394, 0.9386, 0.9325: PASS \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\09_recursive_node_wise_predictor\GRADUATION.md; winning_ideas\_output\09_recursive_node_wise_predictor\full\verdict.json; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
 
 In plain terms: the model's trees are cheaper than the heuristic's on every seed, in both runs.
 
@@ -291,6 +304,7 @@ In plain terms: the model's trees are cheaper than the heuristic's on every seed
 \addplot[nosp neutral] coordinates {(200,Budget)};
 \addplot[nosp neutral] coordinates {(304,Full run) (382.5,Confirmation)};
 \end{nospchart}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\09_recursive_node_wise_predictor\GRADUATION.md; winning_ideas\_output\09_recursive_node_wise_predictor\full\verdict.json; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
 
 \subsection*{Cost}
 \Cref{fig:w09-p1} shows where the run time went.
@@ -304,6 +318,7 @@ In plain terms: the model's trees are cheaper than the heuristic's on every seed
 \begin{nospchart}[nosp base, xmin=0, xmax=900, enlarge x limits=false]{time to train (seconds)}{Full run 240 views,Confirmation 1024 views}{Training time of the two runs.\label{fig:w09-c4}}
 \addplot[nosp neutral] coordinates {(131,Full run 240 views) (681,Confirmation 1024 views)};
 \end{nospchart}
+% source: winning_ideas\_output\09_recursive_node_wise_predictor\full\state.json; winning_ideas\_output\59_recursive_node_wise_confirm\full\04_train\seed1337\run.json
 
 On 2026-11-25 idea \idearef{182} could not time this winner on the GPU tracer. Its recorded cost is a ray count through boxes with no closest-hit pruning, not a traversal, so no traced tree reproduces it. Its heuristic baseline, with SAH below it, is timed as winner 47's heuristic arm. The verdict stays as recorded.
 

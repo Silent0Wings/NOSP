@@ -3,7 +3,12 @@
 \paragraph{Limits first.} Against the best constant of each scene, the gain is 1.97 \% to 3.31 \% on bonsai, truck and stump. On garden it is -0.27 \%. Garden passes only because the gate allows 1.5 \% of stopwatch noise. Against winner \idearef{220}'s arm the gain is 6.84 \% to 15.58 \%. That number is reported, not gated. Every timed view of the deciding arm was a cache hit (100.00 \% on all four scenes), so no model ran inside those frames.
 
 \subsection*{Mechanism}
+\Cref{fig:onion_variant_multi_answer} follows one view through the three layers, the fallback and the write-back.
+\paperfig[.6\linewidth]{onion_variant_multi_answer}{One entry, two answers: the cell mask and the stop level are stored together, so a hit on a stored entry skips both models; a miss runs either fallback for both answers and writes them back as one entry, and the whole-scene layer answers only when no model is usable. In the figure, a ``case'' number is an idea number.}
+% source: winning_ideas\231_splat_single_onion_cache\README.md (Lookup order)
+
 The cache gives two answers from one lookup: which of the 4096 splat cells to draw, and the stop level for the pixels. The key has five parts: two angles round the scene, a distance step, and two look angles. A stored entry is used when one exists for the view's zone. On a miss inside the trained range, the trees answer for the whole zone, the answer is used, and it is written back. On a miss with no usable model, the whole-scene entry answers. The renderer keeps its own per-splat frustum test, as in winner \idearef{220}. No exact box test of the cells is made. \Cref{fig:w231-v2} draws the geometry.
+\Cref{fig:w231-1} shows the path of one view at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 5mm]
   \node[nosp/data, text width=1.4cm] (in) {camera view};
@@ -21,14 +26,17 @@ The cache gives two answers from one lookup: which of the 4096 splat cells to dr
 \end{tikzpicture}
 \caption{231 at run time. The lookup and the cache run on the CPU in one thread. A hit uses the stored answer and calls no model.}\label{fig:w231-1}
 \end{figure}
+% source: playground\231_splat_single_onion_cache\README.md
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w231_mechanism.png}
 \caption{Schematic, not to scale: splat cells around the scene centre, camera zones on the orbit, and one cache entry per zone holding a 4096-bit cell mask and one stop rung. A camera in zone B looks up its own entry. The mask bits are illustrative. Source: playground/231\_splat\_single\_onion\_cache/README.md, the key and entries lines.}\label{fig:w231-v2}
 \end{figure}
+% source: playground\231_splat_single_onion_cache\README.md; doc\repport\figures\winners\scripts\w231_mechanism.py
 The owner proposed this idea (decision 394): an opacity model, a culling model over the cells with no exact view test, and one onion cache in front of both. The trees were tried first, with one small network as a second arm.
 
 \subsection*{Visual}
 \textbf{Schematic:} the three stored layers. The sizes are not to scale, and the boxes show the rules, not a picture of a scene. The review sheets of the four full-run scenes were confirmed by eye (README). They are not in the graduated copy, but the quality-pass screenshots are shown in \Cref{fig:w231-v3}.
+\Cref{fig:w231-2} shows the three layers of stored answers.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm]
   \node[nosp/model, text width=6.6cm] (l0) {layer 0: own zone, when the zone has at least 2 train views};
@@ -37,14 +45,17 @@ The owner proposed this idea (decision 394): an opacity model, a culling model o
 \end{tikzpicture}
 \caption{Schematic: the three layers of stored answers. Layer 0 is the smallest zone and layer 2 covers the whole scene.}\label{fig:w231-2}
 \end{figure}
+% source: playground\231_splat_single_onion_cache\README.md
 \Cref{fig:w231-v3} shows the run pictures from the quality pass, with the onion arm at each scene's median view.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w231_real_sheets.png}
 \caption{Screenshots from the quality pass, onion arm at the median view of each scene: full sort, onion (231) and the difference. Source: playground/\_output/231\_splat\_single\_onion\_cache/full/11 to 14 (quality folders), screenshots, one file per scene.}\label{fig:w231-v3}
 \end{figure}
+% source: playground\231_splat_single_onion_cache\scripts\run_flow.py; playground\_output\231_splat_single_onion_cache\full\11_quality_bonsai\bonsai\screenshots\; playground\_output\231_splat_single_onion_cache\full\12_quality_truck\truck\screenshots\; playground\_output\231_splat_single_onion_cache\full\13_quality_garden\garden\screenshots\; playground\_output\231_splat_single_onion_cache\full\14_quality_stump\stump\screenshots\; doc\repport\figures\winners\scripts\w231_real_sheets.py
 
 \subsection*{Model}
 Two model families were tried, both fitted on the 384 train views of each scene. The trees are idea \idearef{230}'s. They are a random forest or boosted trees for the stop level, and the mask family \texttt{rf\_union}, which was picked in all four scenes. The level model is a forest on bonsai and boosted trees on truck, garden and stump. The network has one shared body of 8, 64 and 32 units with ReLU, and two outputs from its last layer: 4096 mask logits and one stop level. It has 137,857 parameters, about 0.55 MB. It is trained on the GPU (CUDA only) and run on the CPU in native code. The device for fitting the trees and the time of each training step are \notrecorded{}.
+\Cref{fig:w231-3} shows training and export.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data, text width=2.4cm] (v) {384 train views per scene};
@@ -58,8 +69,10 @@ Two model families were tried, both fitted on the 384 train views of each scene.
 \end{tikzpicture}
 \caption{231 training and export. The truth and policy stages run before any timing. The network is the only GPU step.}\label{fig:w231-3}
 \end{figure}
+% source: playground\231_splat_single_onion_cache\README.md
 
 \subsection*{Test gate}
+\Cref{fig:w231-4} gives the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=3.1cm] (arms) {judged: onion; gated: const\_best; reported: base\_t03, both, onion\_cold, onion\_net and two quality-only arms};
@@ -72,6 +85,7 @@ Two model families were tried, both fitted on the 384 train views of each scene.
 \end{tikzpicture}
 \caption{231 gate, decision 397. The constant is chosen on calibration views before any timing. A PASS needs all three criteria on all four scenes.}\label{fig:w231-4}
 \end{figure}
+% source: playground\231_splat_single_onion_cache\README.md
 The gate, as recorded in \texttt{.ignore/implementation/splat\_gate\_397.md} and in the verdict (decision 397):
 \begin{quote}\small
 Idea 231 gate (owner's picks of 2026-11-29, decisions 394, 395, 396 and 397, fixed before any full run). PASS when, on all four real scenes, the arm onion (warm cache)'s median per-view frame time ratio against the best constant stop level of that scene (arm const\_best) and the upper end of its 95 \% range are at or below 1.015 (faster or equal, within the 1.5 \% stopwatch tolerance), and every judged view is at 30 dB or more against the full sort, with the cache lookup and the model's inference time counted inside the frame time. The best constant of a scene is the loosest level of the ladder that keeps every calibration view at 30.5 dB or more, chosen on calibration views only before any timing. Winner 220's arm (stop 0.03) is timed and reported, not a criterion. A quality loss down to the floor and a larger memory use do not fail the arm: both are measured and stated. The benefit the idea claims over a constant, adapting to the view and the scene, is counted and stated. The cold cache reading and the other arms are reported. Holes (wrongly hidden parts) are reported only, never a criterion, but the 30 dB bar is a criterion.
@@ -79,6 +93,11 @@ Idea 231 gate (owner's picks of 2026-11-29, decisions 394, 395, 396 and 397, fix
 The gate changed three times before the full run. Decision 392 first compared with winner 220 at 35 dB. Decision 395 set the floor at 30 dB. Decision 396 added a constant of 0.05 as a second baseline, and decision 397 replaced it with the best constant of each scene. The owner gave the reason: winner 220 cannot adapt to different scenes, so judging against it alone is not fair.
 
 \subsection*{Results against the baselines}
+\Cref{fig:onion_multi_answer_data} shows how the cache behaved on the four scenes.
+\paperfig[\linewidth]{onion_multi_answer_data}{This idea on four scenes (measured). (a) Which layer of the cache served each of the 96 timed views. (b) The stop-level rung the cache stored for each judged view, against the scene's best single stop level (dashed). (c) The CPU cost of one lookup, of the two tree models, and of the two-output network, against a whole frame (medians over the scenes, log scale). In the figure, a ``case'' number is an idea number.}
+% source: winning_ideas\_output\231_splat_single_onion_cache\full\reports\summary.md (Routes and rungs; Benefit over the constant; Inference per part; Time by part)
+
+\Cref{tab:w231-1} gives the full run, scene by scene.
 \begin{table}[H]\centering\small
 \caption{231 full run (Turbo, 512 by 512, one CPU thread). Ratio is the median per-view frame time of onion divided by that of const\_best, with its 95 \% range. Saving is 100 minus the ratio, as recorded. Every scene passes all three criteria.}\label{tab:w231-1}
 \setlength{\tabcolsep}{4pt}\begin{tabularx}{\linewidth}{@{}Xrrrrrr@{}}\toprule
@@ -89,11 +108,13 @@ Garden & 0.08 (rung 4) & 1.0027 (0.9980 to 1.0045) & -0.27 \% & 10.91 \% & 96 of
 Stump & 0.10 (rung 5) & 0.9765 (0.9507 to 0.9788) & 2.35 \% & 15.58 \% & 96 of 96 & 34.49 \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: winning_ideas\_output\231_splat_single_onion_cache\full\reports\summary.md; winning_ideas\_output\231_splat_single_onion_cache\full\verdict.json; winning_ideas\231_splat_single_onion_cache\GRADUATION.md
 Onion's median view was 34.53 dB on bonsai, 34.78 dB on truck, 33.33 dB on garden and 35.86 dB on stump. The worst view of the best constant was 32.33, 32.32, 30.47 and 32.46 dB on the same four scenes. Winner 220's arm (stop 0.03) is reported with no criterion. Its worst view was 39.47, 37.04, 39.29 and 44.04 dB. Garden's ratio of 1.0027 is inside the tolerance of 1.015, and its upper end of 1.0045 is too. \Cref{fig:w231-v1} plots these ratios against the baseline.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w231_result_plot.png}
 \caption{Median per-view frame time of the onion arm against two baselines, each drawn at ratio 1.0 (dashed line), with its 95 \% range. Orange: onion against the best constant stop level of the scene (the gated comparison). Grey: onion against winner 220's arm, reported only; winner 220's arm itself is slower than the best constant (\Cref{tab:w231-4}). The red dotted line is the gate limit 1.015. Source: the full run summary (\texttt{summary.md}, lines 5 to 16).}\label{fig:w231-v1}
 \end{figure}
+% source: winning_ideas\_output\231_splat_single_onion_cache\full\reports\summary.md; doc\ideas\catalog.json; doc\repport\figures\winners\scripts\w231_result_plot.py
 
 Table \ref{tab:w231-2} gives the frame time by part on bonsai, for winner 220's arm, the best constant and the judged arm. Onion's frame took 444.77 ms, against 459.35 ms for the best constant and 500.53 ms for winner 220's arm. Against winner 220, the blend part fell by 50.676 ms per frame and the frustum part by 4.989 ms.
 \begin{table}[H]\centering\small
@@ -105,6 +126,7 @@ Best constant (\texttt{const\_best}) & 459.35 & 3.50 \% & 5.29 \% & 3.87 \% & 87
 Judged arm (\texttt{onion}) & 444.77 & 2.50 \% & 5.46 \% & 4.01 \% & 88.03 \% & 100.00 \% \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: winning_ideas\_output\231_splat_single_onion_cache\full\reports\summary.md; winning_ideas\_output\231_splat_single_onion_cache\full\verdict.json; winning_ideas\231_splat_single_onion_cache\GRADUATION.md
 
 Table \ref{tab:w231-3} counts the benefit over the constant. The rungs are the eight stop levels of the ladder, 0.03, 0.04, 0.05, 0.065, 0.08, 0.10, 0.15 and 0.20. The best constant held 30 dB on all 96 judged views of each scene, and so did onion.
 \begin{table}[H]\centering\small
@@ -117,6 +139,7 @@ Garden (constant rung 4) & 0, 0, 0, 81, 15, 0, 0, 0 & 2 & 0 (0.00 \%) & 15 (15.6
 Stump (constant rung 5) & 0, 0, 0, 0, 57, 39, 0, 0 & 2 & 0 (0.00 \%) & 39 (40.62 \%) & 57 (59.38 \%) \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: winning_ideas\_output\231_splat_single_onion_cache\full\reports\summary.md; winning_ideas\_output\231_splat_single_onion_cache\full\verdict.json; winning_ideas\231_splat_single_onion_cache\GRADUATION.md
 The scenes need different constants: 0.065, 0.05, 0.08 and 0.10. On garden onion chose a tighter rung on 81 of 96 views. That matches garden being no faster than its constant; the record gives no cause.
 
 The other arms are in Table \ref{tab:w231-4}. The cold reading (\texttt{onion\_cold}, cache cleared before every frame) is faster than the warm reading on bonsai, garden and stump, and slower on truck, by small margins. The network fall-back was 2.19 \% slower than the best constant on truck. The arm with both the cache and winner 220's exact box test (idea \idearef{230}'s arm, \texttt{both}) was faster than the judged arm on all four scenes.
@@ -131,6 +154,7 @@ Cold cache (\texttt{onion\_cold}) & 0.9646 (3.54 \%) & 0.9848 (1.52 \%) & 1.0004
 Network fall-back (\texttt{onion\_net}) & 0.9653 (3.47 \%) & 1.0219 (-2.19 \%) & 1.0008 (-0.08 \%) & 0.9756 (2.44 \%) \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: winning_ideas\_output\231_splat_single_onion_cache\full\reports\summary.md; winning_ideas\_output\231_splat_single_onion_cache\full\verdict.json; winning_ideas\231_splat_single_onion_cache\GRADUATION.md
 
 Table \ref{tab:w231-5} gives the quality given up and the memory used. The gate accepts a quality loss down to the 30 dB floor, and measures it. The floor is the only quality criterion. The contribution threshold \texttt{contrib\_eps} was 0 on all four scenes.
 \begin{table}[H]\centering\small
@@ -143,6 +167,7 @@ Garden & 0 (0.0000) & 32.29 / 30.47 / 39.29 & 5.011 \\
 Stump & 6 (0.0128) & 34.49 / 32.46 / 44.04 & 5.084 \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: winning_ideas\_output\231_splat_single_onion_cache\full\reports\summary.md; winning_ideas\_output\231_splat_single_onion_cache\full\verdict.json; winning_ideas\231_splat_single_onion_cache\GRADUATION.md
 On bonsai the memory parts are: cells file 0.493 MB, onion file 0.114 MB, onion table 0.537 MB, model 2.651 MB, network 0.552 MB and policy file 1.938 MB. The cache costs memory on every scene, and the model is the largest part on bonsai.
 
 Table \ref{tab:w231-6} gives the inference time per part, on the CPU in native code, as a median. The network forward on the GPU is shown for reference only. A hit calls no model, so the lookup and the store cost 0.00 microseconds on every scene. The plan estimated about 40 ms for a boosted-tree miss and about 0.7 ms for a network miss (README). The recorded misses were 35.2 to 49.7 ms for the boosted trees and 1.03 to 1.96 ms for the network.
@@ -159,6 +184,7 @@ Store (\texttt{store}) & 0.00 & 0.00 & 0.00 & 0.00 \\
 Network forward on the GPU, batch 1 with transfer (reported only) & 381.45 & 554.80 & 404.35 & 389.00 \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: winning_ideas\_output\231_splat_single_onion_cache\full\reports\summary.md; winning_ideas\_output\231_splat_single_onion_cache\full\verdict.json; winning_ideas\231_splat_single_onion_cache\GRADUATION.md
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

@@ -47,12 +47,14 @@ Each kept object reads its stored row, as in winner \idearef{168} (host work). T
 \end{tikzpicture}
 \caption{174 at run time. The bin test that cost the most on the host is now one GPU pass.}\label{fig:w174-1}
 \end{figure}
+% source: winning_ideas\174_scene_table_gpu_bins_pass\README.md; winning_ideas\174\_scene\_table\_gpu\_bins\_pass\configs\scene\_stored\_tables.json
 
 \Cref{fig:w174-v2} shows the same mechanism as geometry: the camera's view cone, the table's bucket lookup, and the one GPU pass that tests the bins.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w174_mechanism.png}
 \caption{Schematic, not to scale. (a) The camera's view cone; groups facing away are greyed and skipped. (b) The stored table's bucket lookup for one object. (c) One GPU pass tests the bins of each group in order and writes one draw command per kept entry. Source: winning\_ideas/174\_scene\_table\_gpu\_bins\_pass/README.md.}\label{fig:w174-v2}
 \end{figure}
+% source: winning_ideas\174_scene_table_gpu_bins_pass\README.md; winning_ideas\174_scene_table_gpu_bins_pass\GRADUATION.md; doc\repport\figures\winners\scripts\w174_mechanism.py
 
 \subsection*{How it works}
 \Cref{fig:w174-pipe} follows one frame through 174, from the scene to the screen.
@@ -91,6 +93,7 @@ Each kept object reads its stored row, as in winner \idearef{168} (host work). T
     \nospscreen{3.0}{2.3}
     \nospcube[nospWin]{-1.3}{-0.3}{0}{0.7}\nospcube[nospWin]{0.3}{-0.1}{0}{0.7}}
 \end{nosppipeline}
+% source: winning_ideas\174_scene_table_gpu_bins_pass\README.md; winning_ideas\174\_scene\_table\_gpu\_bins\_pass\configs\scene\_stored\_tables.json
 
 \subsection*{Architecture}
 \Cref{fig:w174-arch} shows which part runs where and what passes between them: the host reads the stored rows and uploads one record per object; one GPU pass tests every bin and writes the draw commands.
@@ -114,6 +117,7 @@ Each kept object reads its stored row, as in winner \idearef{168} (host work). T
 \end{tikzpicture}
 \caption{174 architecture: the bin test that cost the most on the host is one GPU pass; the host does no work per bin.}\label{fig:w174-arch}
 \end{figure}
+% source: winning_ideas\174_scene_table_gpu_bins_pass\README.md; winning_ideas\174\_scene\_table\_gpu\_bins\_pass\configs\scene\_stored\_tables.json
 
 \subsection*{Visual}
 \Cref{fig:w174-2} sketches the idea.
@@ -125,12 +129,14 @@ Each kept object reads its stored row, as in winner \idearef{168} (host work). T
 \end{tikzpicture}
 \caption{Schematic: many bin entries (left) are decided in one pass; the commands it writes are drawn (right).}\label{fig:w174-2}
 \end{figure}
+% source: winning_ideas\174_scene_table_gpu_bins_pass\README.md; winning_ideas\174\_scene\_table\_gpu\_bins\_pass\configs\scene\_stored\_tables.json
 
 
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w174_app_clean.png}
 \caption{App screenshot of a test run, frame 60: the scene as drawn (left) and the debug view, what the method keeps or skips (right). Not a measurement.}\label{fig:w174-v4}
 \end{figure}
+% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_174_plain.png; doc\repport\figures\snapshots\app_scene\scene_174_debug.png; doc\repport\figures\winners\scripts\w174_app_clean.py
 \Cref{fig:w174-v4} shows the scene itself, as drawn, and beside it the debug view of what the method keeps or skips.
 
 \subsection*{Model}
@@ -151,6 +157,7 @@ No model is trained, and no network is used. The pass is a GPU compute shader wi
 \end{tikzpicture}
 \caption{174 gate. Recorded: med\_draw\_all $<$ 1, hi\_draw\_all $<$ 1, med\_obj\_frustum $<$ 1 and hi\_obj\_frustum $<$ 1 at each size (3 of 3). Passing this gate does not make it faster than winner \idearef{168} at every size; that comparison is reported beside the gate.}\label{fig:w174-3}
 \end{figure}
+% source: winning_ideas\174_scene_table_gpu_bins_pass\README.md; winning_ideas\174\_scene\_table\_gpu\_bins\_pass\configs\scene\_stored\_tables.json
 
 \subsection*{Guards of a run}
 \Cref{fig:w174-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
@@ -169,6 +176,7 @@ No model is trained, and no network is used. The pass is a GPU compute shader wi
   \nospmsg{2}{5}{per size: against frustum culling and draw everything}
   \nospnote{5}{PASS 3 of 3 (2026-11-20)}
 \end{nospseq}
+% source: winning_ideas\174_scene_table_gpu_bins_pass\README.md; winning_ideas\174\_scene\_table\_gpu\_bins\_pass\configs\scene\_stored\_tables.json
 
 
 \subsection*{Results against the baselines}
@@ -177,11 +185,13 @@ Gate result: PASS 3 of 3 (full run, 2026-11-20, hardware record VALID). The cont
 \begin{nospchart}[nosp gain, xmin=0, height=5.6cm]{\% faster than the baseline (right)}{Frustum 10,Frustum 40,Frustum 160,Draw all 10,Draw all 40,Draw all 160}{174 against per-object frustum culling and against drawing everything at 10, 40 and 160 objects. Worst of 3 seeds.\label{fig:w174-c1}}
   \addplot[nosp better] coordinates {(10,Frustum 10) (22,Frustum 40) (24,Frustum 160) (41,Draw all 10) (57,Draw all 40) (71,Draw all 160)};
 \end{nospchart}
+% source: winning_ideas\174_scene_table_gpu_bins_pass\GRADUATION.md
 \Cref{fig:w174-c2} plots one result.
 \begin{nospchart}[nosp gain, height=3.2cm]{\% faster than winner 168's table alone (right) or slower (left)}{10 objects,40 objects,160 objects}{Against winner 168's stored table alone, reported beside the gate: the pass pays only in the largest scene (at 40 objects the gain is not certain).\label{fig:w174-c2}}
   \addplot[nosp reported] coordinates {(1.4,40 objects) (4.8,160 objects)};
   \addplot[nosp worse] coordinates {(-12,10 objects)};
 \end{nospchart}
+% source: winning_ideas\174_scene_table_gpu_bins_pass\GRADUATION.md
 \Cref{tab:w174-4} lists the arms and the results.
 \begin{table}[H]\centering\small
 \caption{174 against its baselines. Meshes: 9 merged meshes. Worst of 3 seeds. Training: none. Inference: none (no network).}\label{tab:w174-4}
@@ -192,11 +202,13 @@ vs draw everything: faster by & 41\,\% & 57\,\% & 71\,\% \\
 vs winner \idearef{168}'s stored table alone: & 12\,\% slower & 1.4\,\% faster (not certain: careful end 1.4\,\% slower) & 4.8\,\% faster (careful end 4.1\,\%) \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: winning_ideas\174_scene_table_gpu_bins_pass\GRADUATION.md
 \Cref{fig:w174-v1} puts the gate ratios and the comparison with winner \idearef{168}'s table in one picture. Below 1 is faster, and each whisker runs to the 95 \% upper end.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w174_result.png}
 \caption{Frame-time ratio of 174 at 10, 40 and 160 objects: against per-object frustum culling and against drawing everything (left), and against winner \idearef{168}'s table alone (right). Bars are medians; whiskers run to the 95 \% upper end. The table alone is beaten only at 40 and 160 objects. Source: 06\_summary/gate\_summary.md (full run).}\label{fig:w174-v1}
 \end{figure}
+% source: winning_ideas\_output\174_scene_table_gpu_bins_pass\full\06_summary\gate_summary.md; winning_ideas\_output\174_scene_table_gpu_bins_pass\full\verdict.json; doc\repport\figures\winners\scripts\w174_result.py
 Recorded medians, as ratios to the baseline, and the gap to the upper limit of idea \idearef{173} (the same pass with its bin ranges precomputed outside the timed loop):
 \Cref{fig:w174-c3} plots one result.
 \begin{nospchart}[nosp ratio, height=3.4cm]{median ratio (below 1 is faster)}{S10 against frustum culling,S10 against draw everything,S40 against draw everything}{Recorded medians of the gate.\label{fig:w174-c3}}
@@ -204,10 +216,12 @@ Recorded medians, as ratios to the baseline, and the gap to the upper limit of i
   \nospratio{S10 against draw everything}{0.5857}{nospWin}
   \nospratio{S40 against draw everything}{0.4252}{nospWin}
 \end{nospchart}
+% source: winning_ideas\174_scene_table_gpu_bins_pass\GRADUATION.md
 \Cref{fig:w174-c4} plots one result.
 \begin{nospchart}[nosp base, xmin=0, height=2cm, enlarge x limits={upper, value=0.14}]{percent}{Behind idea 173's upper limit}{How far this arm is behind the upper limit of idea 173.\label{fig:w174-c4}}
   \nosprange{Behind idea 173's upper limit}{6}{25}{nospPurple}
 \end{nospchart}
+% source: winning_ideas\174_scene_table_gpu_bins_pass\GRADUATION.md
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}

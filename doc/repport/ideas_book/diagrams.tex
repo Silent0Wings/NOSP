@@ -20,7 +20,7 @@
   nosp/actor/.style={draw, thick, rounded corners=2pt, fill=nospData!10, font=\footnotesize\bfseries, minimum width=1.9cm,
     minimum height=6mm, align=center},
   nosp/lifeline/.style={densely dashed, gray!60},
-  nosp/msg/.style={-{Stealth[length=2mm]}, thick},
+  nosp/msg/.style={-{Stealth[length=2mm]}, line width=0.8pt, draw=nospSlate},
   nosp/reply/.style={-{Stealth[length=2mm]}, densely dashed, gray!70!black},
   nosp/guard/.style={draw=nospFail, fill=nospFail!8, rounded corners=1pt, font=\scriptsize, align=center, inner sep=2pt},
   nosp/note/.style={draw=nospYellow!80!black, fill=nospYellow!12, font=\scriptsize, align=left, inner sep=2pt},
@@ -28,7 +28,7 @@
     font=\small, fill=nospCyan!8},
   nosp/state start/.style={nosp/state, fill=nospData!14, draw=nospData},
   nosp/state end/.style={nosp/state, double, fill=nospWin!12, draw=nospWin},
-  nosp/trans/.style={-{Stealth[length=2.2mm]}, thick, font=\scriptsize, auto, every node/.style={font=\scriptsize}},
+  nosp/trans/.style={-{Stealth[length=2.2mm]}, line width=0.8pt, draw=nospSlate, font=\sffamily\scriptsize, auto, every node/.style={font=\sffamily\scriptsize}},
 }
 
 \newcount\nospSeqRow

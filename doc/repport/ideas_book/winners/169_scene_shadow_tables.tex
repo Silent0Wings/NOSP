@@ -47,12 +47,14 @@ The scene holds 10, 40 or 160 objects. Each object looks up its row for the sun'
 \end{tikzpicture}
 \caption{169 at run time: the shadow pass only, with each object's decision counted.}\label{fig:w169-1}
 \end{figure}
+% source: winning_ideas\169_scene_shadow_tables\README.md; winning_ideas\169\_scene\_shadow\_tables\configs\scene\_shadow\_tables.json
 
 \Cref{fig:w169-v2} draws the same idea on the scene itself.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w169_mechanism.png}
 \caption{Schematic, not to scale. Left: the sun's stored row keeps only the groups that can cast into the view (orange); the rest are greyed out; a group is kept when its shadow, along the sun direction, reaches the view cone (dotted line: one such shadow from a group outside the cone). Right: one object's row, and only its kept groups go into the sun shadow map. No measured number is drawn. Counts for the record: \texttt{winning\_ideas/\_output/169\_scene\_shadow\_tables/full/07\_summary/gate\_summary.md}.}\label{fig:w169-v2}
 \end{figure}
+% source: winning_ideas\_output\169_scene_shadow_tables\full\07_summary\gate_summary.md; doc\repport\figures\winners\scripts\w169_mechanism.py
 
 \subsection*{How it works}
 \Cref{fig:w169-pipe} follows one frame through 169, from the scene and the sun to the shadow map.
@@ -88,6 +90,7 @@ The scene holds 10, 40 or 160 objects. Each object looks up its row for the sun'
     \foreach \y in {-0.45,-0.1,0.25} \draw[nospYellow!80!black, -{Stealth[length=1.4mm]}] (-0.1,\y) -- (0.8,\y);
     \node[font=\tiny] at (0.9,-1.1) {shadow map};}
 \end{nosppipeline}
+% source: winning_ideas\169_scene_shadow_tables\README.md; winning_ideas\169\_scene\_shadow\_tables\configs\scene\_shadow\_tables.json
 
 \subsection*{Architecture}
 \Cref{fig:w169-arch} shows which part runs where and what passes between them: the row lookup and the hand-off run on the host per object; the GPU only draws the depth-only pass.
@@ -109,6 +112,7 @@ The scene holds 10, 40 or 160 objects. Each object looks up its row for the sun'
 \end{tikzpicture}
 \caption{169 architecture: the sun tables (built once) give each object's casters on the host; the GPU draws them into one shadow map.}\label{fig:w169-arch}
 \end{figure}
+% source: winning_ideas\169_scene_shadow_tables\README.md; winning_ideas\169\_scene\_shadow\_tables\configs\scene\_shadow\_tables.json
 \Cref{fig:w169-sbs} compares, on one object, what drawing all casters sends into the shadow map and what the sun row keeps.
 \nospsidebyside{all casters (baseline)}{%
   \foreach \i in {0,...,5}{\fill[nospData!55] (-2.0+\i*0.7,-0.5) rectangle ++(0.6,0.6);}
@@ -137,12 +141,14 @@ The scene holds 10, 40 or 160 objects. Each object looks up its row for the sun'
 \end{tikzpicture}
 \caption{Schematic: one object under a far sun. Its row keeps only the parts that can cast shadow in that direction (green); the other parts (magenta, dashed) are not drawn into the shadow map.}\label{fig:w169-2}
 \end{figure}
+% source: winning_ideas\169_scene_shadow_tables\README.md; winning_ideas\169\_scene\_shadow\_tables\configs\scene\_shadow\_tables.json
 
 
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w169_app_clean.png}
 \caption{App screenshot of a test run, frame 60: the scene as drawn (left) and the debug view, what the method keeps or skips (right). Not a measurement.}\label{fig:w169-v4}
 \end{figure}
+% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_169_plain.png; doc\repport\figures\snapshots\app_scene\scene_169_debug.png; doc\repport\figures\winners\scripts\w169_app_clean.py
 \Cref{fig:w169-v4} shows the scene itself, as drawn, and beside it the debug view of what the method keeps or skips.
 
 \subsection*{Model}
@@ -164,6 +170,7 @@ No model is trained. Each mesh has one stored shadow table (\texttt{X169SUN1}) o
 \end{tikzpicture}
 \caption{169 gate. Recorded: med\_shadow\_all $<$ 1, hi\_shadow\_all $<$ 1, med\_grp\_frustum\_tuned $<$ 1, hi\_grp\_frustum\_tuned $<$ 1 at every size (3 of 3). Wrongly dropped casters are reported only.}\label{fig:w169-3}
 \end{figure}
+% source: winning_ideas\169_scene_shadow_tables\README.md; winning_ideas\169\_scene\_shadow\_tables\configs\scene\_shadow\_tables.json
 
 \subsection*{Guards of a run}
 \Cref{fig:w169-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
@@ -183,6 +190,7 @@ No model is trained. Each mesh has one stored shadow table (\texttt{X169SUN1}) o
   \nospmsg{2}{5}{per size: against draw all casters and the tuned test}
   \nospnote{5}{PASS 3 of 3 sizes (2026-11-19)}
 \end{nospseq}
+% source: winning_ideas\169_scene_shadow_tables\README.md; winning_ideas\169\_scene\_shadow\_tables\configs\scene\_shadow\_tables.json
 
 
 \subsection*{Results against the baselines}
@@ -192,6 +200,7 @@ Gate result: PASS 3 of 3 sizes (repeat full run, 2026-11-19, hardware record VAL
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w169_result_ratio.png}
 \caption{Median shadow-pass time of t\_sun divided by each baseline, at 10, 40 and 160 objects. Below 1 is faster; the line at 1.0 is the baseline. Orange diamonds: the worst of three suns, which the gate uses; grey circles: the other two suns; the orange bar: the 95\,\% range of that sun. Source: \texttt{winning\_ideas/\_output/169\_scene\_shadow\_tables/full/06\_score/scores.json}.}\label{fig:w169-v1}
 \end{figure}
+% source: winning_ideas\_output\169_scene_shadow_tables\full\06_score\scores.json; doc\repport\figures\winners\scripts\w169_result_ratio.py
 \Cref{fig:w169-4} shows the setup.
 \begin{figure}[H]\centering
 \begin{tikzpicture}\begin{axis}[nosp base=5.6cm, xlabel={shadow pass per frame (microseconds, lower is better)}, symbolic y coords={10 objects,40 objects,160 objects}, ytick={10 objects,40 objects,160 objects}, bar width=5pt, enlarge y limits=0.2, legend style={at={(0.97,0.5)}, anchor=east, legend columns=1, fill=white, draw=gray!50},
@@ -203,6 +212,7 @@ Gate result: PASS 3 of 3 sizes (repeat full run, 2026-11-19, hardware record VAL
 \end{axis}\end{tikzpicture}
 \caption{169 shadow pass per frame at the worst sun. The winner t\_sun is the shortest bar at every size.}\label{fig:w169-4}
 \end{figure}
+% source: winning_ideas\169_scene_shadow_tables\GRADUATION.md
 \Cref{fig:w169-c1} plots one result.
 \begin{nospchart}[nosp ratio, height=4.4cm, xmin=0.5, xmax=1.0, enlarge x limits={upper, value=0.25}, xtick={0.5,0.6,0.7,0.8,0.9}]{median ratio to the baseline (below 1 is faster)}{vs draw all S10,vs draw all S40,vs tuned S10,vs tuned S40}{Median ratios of the earlier full PASS run (item 197) at 10 and 40 objects.\label{fig:w169-c1}}
   \nospratio{vs draw all S10}{0.7148}{nospWin}
@@ -210,9 +220,10 @@ Gate result: PASS 3 of 3 sizes (repeat full run, 2026-11-19, hardware record VAL
   \nospratio{vs tuned S10}{0.5667}{nospWin}
   \nospratio{vs tuned S40}{0.5802}{nospWin}
 \end{nospchart}
+% source: winning_ideas\169_scene_shadow_tables\GRADUATION.md
 \Cref{tab:w169-5} lists the arms and the results.
 \begin{table}[H]\centering\small
-\caption{169 frame times, shadow pass. Training: none. Inference: none (no network).}\label{tab:w169-5}
+\caption{169 frame times of the shadow pass per arm at 10, 40 and 160 objects (measured). Training: none. Inference: none, since no network runs.}\label{tab:w169-5}
 \begin{tabular}{@{}lccc@{}}\toprule
 Arm & 10 objects & 40 objects & 160 objects \\\midrule
 Draw all casters (baseline) & 309 & 1,256 & 5,225 \\
@@ -220,9 +231,10 @@ Tuned per-group test (baseline) & 390 & 1,587 & 6,608 \\
 t\_sun, stored table (winner) & 218 & 911 & 3,798 \\
 \bottomrule\end{tabular}
 \end{table}
+% source: winning_ideas\169_scene_shadow_tables\GRADUATION.md
 \Cref{tab:w169-6} lists the arms and the results.
 \begin{table}[H]\centering\small
-\caption{169 figures, as recorded.}\label{tab:w169-6}
+\caption{169 figures, as recorded: each measure with the result the run wrote for it.}\label{tab:w169-6}
 \begin{tabular}{@{}lp{7cm}@{}}\toprule
 Measure & Result \\\midrule
 t\_sun vs draw all casters & 27 to 29\,\% faster at 10, 40 and 160 objects \\
@@ -234,6 +246,7 @@ Moving sun (0.1 and 1.0 degrees per frame, reported) & beats both baselines in a
 A/A control & within 0.18\,\% of 1 at every size; half-width at most 0.34\,\% \\
 \bottomrule\end{tabular}
 \end{table}
+% source: winning_ideas\169_scene_shadow_tables\GRADUATION.md
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}

@@ -62,6 +62,7 @@ run, grey is an idea left at rest, and purple is a decision that belongs to me.
 \end{tikzpicture}}
 \caption{Life cycle of one idea; the colours are those of the paragraph above.\label{fig:lifecycle}}
 \end{figure}
+% source: playground\PLAYGROUND_RULES.md (sections 2 to 17); doc\ideas\LINEAGE.md; doc\ideas\lineage.json; doc\ideas\catalog.json
 
 \Cref{fig:lifecycle} shows the path of one idea. \Cref{fig:idea_states} gives the states of one idea and the event that moves it on. \Cref{fig:run_seq} follows one queued run and every guard that can stop it.
 
@@ -91,6 +92,7 @@ run, grey is an idea left at rest, and purple is a decision that belongs to me.
 \end{tikzpicture}}
 \caption{States of one idea. A verdict state is final for its node; a change is a new idea. A clean PASS graduates at once and I am told afterwards; a PASS that is not clean is shown to me first.\label{fig:idea_states}}
 \end{figure}
+% source: playground\PLAYGROUND_RULES.md (sections 2 to 17); doc\ideas\LINEAGE.md; doc\ideas\lineage.json; doc\ideas\catalog.json
 
 \begin{nospseq}{lanes.py,run\_all.bat,run\_measured,flow,record\_verdict}{One queued full run. Red boxes are guards: each one ends the run with the verdict written on its right, before any gate decision.\label{fig:run_seq}}
   \nospnote{1}{cooldown: GPU below 47 $^{\circ}$C (50 min at most), quiet check}
@@ -162,6 +164,7 @@ recommended option first (rule 15).
 \end{tikzpicture}
 \caption{The rules on the life of one run, from the declared gate to the record.\label{fig:rules-timeline}}
 \end{figure}
+% source: playground\PLAYGROUND_RULES.md (sections 2 to 17); doc\ideas\LINEAGE.md; doc\ideas\lineage.json; doc\ideas\catalog.json
 
 \begin{nospcards}[3]{1. Before the run}{nospData}{PLAYGROUND\_RULES 4, 9, 15, 17; catalog \texttt{gate\_\allowbreak note}}
 \nospcard{Gate declared first}{The pass rule is fixed before the first full run. A gate still marked PROPOSED is refused.}

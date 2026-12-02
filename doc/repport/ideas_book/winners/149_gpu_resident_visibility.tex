@@ -36,6 +36,10 @@
 \end{winnercard}
 
 \subsection*{Mechanism}
+\Cref{fig:onion_gpu_hardware} shows where each part of the GPU-resident path lives.
+\paperfig[.72\linewidth]{onion_gpu_hardware}{Where the GPU-resident path lives (ideas \idearef{149} to \idearef{180}). The CPU tests the zone, decides whether the network runs and submits the frame; that host time is counted in the frame. The network (a compute shader with its weights in a GPU buffer), the store of visible-part lists and the draw run on the GPU, and nothing is read back while timing. In the figure, a ``case'' number is an idea number.}
+% source: winning_ideas\149_gpu_resident_visibility\README.md (host decision counted; the zone test stays on the host)
+
 The camera's position is checked on the host (zone test and cell lookup, counted in the frame time). The GPU then either reuses a stored visible list or runs the network in a compute shader to decide which parts to draw. Nothing is read back during timing. The winning variant, V3, uses a table filled by the network on a miss.
 \Cref{fig:w149-1} shows how it runs.
 \begin{figure}[H]\centering
@@ -50,11 +54,13 @@ The camera's position is checked on the host (zone test and cell lookup, counted
 \end{tikzpicture}
 \caption{149 at run time (V3 shown). The network runs only on a table miss.}\label{fig:w149-1}
 \end{figure}
+% source: winning_ideas\149_gpu_resident_visibility\README.md; winning_ideas\149_gpu_resident_visibility\configs\gpu_resident_visibility.json
 \Cref{fig:w149-v2} draws the scene as the method sees it: the parts in view are kept, the rest are skipped.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w149_mechanism.png}
 \caption{Schematic, not to scale: the view cone over the parts (left) and the table of camera cells (right). A first view in a cell runs the network; later views read the stored answer. Source: the mechanism of this idea.}\label{fig:w149-v2}
 \end{figure}
+% source: doc\repport\figures\winners\scripts\w149_mechanism.py
 
 \providecommand{\nospsphereps}[4][nospData]{\draw[#1, thick] (#2,#3) circle (#4);
   \draw[#1, thin] (#2-#4,#3) arc (180:360:#4 and #4*0.35); \draw[#1, thin, dashed] (#2-#4,#3) arc (180:0:#4 and #4*0.35);}
@@ -101,6 +107,7 @@ The camera's position is checked on the host (zone test and cell lookup, counted
     \begin{scope}[shift={(-0.9,-0.55)}]
       \nospcube[nospWin]{0}{0}{0}{0.8}\nospcube[nospWin]{0}{0.8}{0}{0.8}\end{scope}}
 \end{nosppipeline}
+% source: winning_ideas\149_gpu_resident_visibility\README.md; winning_ideas\149_gpu_resident_visibility\configs\gpu_resident_visibility.json
 
 \subsection*{Architecture}
 \Cref{fig:w149-arch} shows which part runs where and what passes between them: the host only tests the zone and looks up the cell; the answer is made and kept on the GPU.
@@ -125,6 +132,7 @@ The camera's position is checked on the host (zone test and cell lookup, counted
 \end{tikzpicture}
 \caption{149 architecture (V3): the host decides by cell; the table and the network (built once) live on the GPU, and the kept parts go straight to the indirect draw.}\label{fig:w149-arch}
 \end{figure}
+% source: winning_ideas\149_gpu_resident_visibility\README.md; winning_ideas\149_gpu_resident_visibility\configs\gpu_resident_visibility.json
 
 \Cref{fig:w149-state} shows how the table of V3 fills.
 \begin{figure}[H]\centering
@@ -138,6 +146,7 @@ The camera's position is checked on the host (zone test and cell lookup, counted
 \end{tikzpicture}
 \caption{149 state of one table cell (V3). A miss runs the network once and stores its answer; later views in the cell reuse it.}\label{fig:w149-state}
 \end{figure}
+% source: winning_ideas\149_gpu_resident_visibility\README.md; winning_ideas\149_gpu_resident_visibility\configs\gpu_resident_visibility.json
 
 \subsection*{Visual}
 \Cref{fig:w149-2} sketches the idea.
@@ -153,6 +162,7 @@ The camera's position is checked on the host (zone test and cell lookup, counted
 \end{tikzpicture}
 \caption{Schematic: a camera path through a stored zone (dashed, blue) and the four variants. V3 (green) was best at every size.}\label{fig:w149-2}
 \end{figure}
+% source: winning_ideas\149_gpu_resident_visibility\README.md; winning_ideas\149_gpu_resident_visibility\configs\gpu_resident_visibility.json
 
 \subsection*{Model}
 One small network per mesh and seed, trained on the GPU and run as an FP32 compute shader with its weights in a GPU buffer; no ONNX Runtime call. \Cref{fig:w149-net} shows its shape, and the training settings are in the card below. A wrongly hidden part costs four times more in training. After training, the hide cut is set so that at most 1 \% of visible part-views are wrongly hidden on the training poses.
@@ -166,6 +176,7 @@ One small network per mesh and seed, trained on the GPU and run as an FP32 compu
 \end{tikzpicture}
 \caption{149 network (V3, one per mesh and seed): two hidden layers and one output logit per part. The inputs are computed in the shader by the same code.}\label{fig:w149-net}
 \end{figure}
+% source: winning_ideas\149_gpu_resident_visibility\README.md; winning_ideas\149_gpu_resident_visibility\configs\gpu_resident_visibility.json
 
 \nospspec{Training settings}{random training poses per seed/1024 (96 in quick runs), pose seed/20261491, epochs/12 (20 in quick runs), poses per step/32, learning rate/0.003, held out/10 \%}
 \Cref{fig:w149-3} shows the training path.
@@ -179,6 +190,7 @@ One small network per mesh and seed, trained on the GPU and run as an FP32 compu
 \end{tikzpicture}
 \caption{149 training path. Training, labels and the guard's inference all run on the GPU.}\label{fig:w149-3}
 \end{figure}
+% source: winning_ideas\149_gpu_resident_visibility\README.md; winning_ideas\149_gpu_resident_visibility\configs\gpu_resident_visibility.json
 
 \subsection*{Test gate}
 \Cref{fig:w149-4} shows the test gate.
@@ -194,6 +206,7 @@ One small network per mesh and seed, trained on the GPU and run as an FP32 compu
 \end{tikzpicture}
 \caption{149 gate. The best of four is chosen on the same data it is judged on; the other three are reported beside it. Holes are reported, not gated.}\label{fig:w149-4}
 \end{figure}
+% source: winning_ideas\149_gpu_resident_visibility\README.md; winning_ideas\149_gpu_resident_visibility\configs\gpu_resident_visibility.json
 Gate (declared 2026-11-18): at each tier, take the best of V1 to V4, the one with the lowest worst-seed median ratio against the live culls. Its whole frame time, host decision included, must beat the three live GPU culls and the whole-mesh draw. The CI upper end must be below 1 against each.
 
 \subsection*{Guards of a run}
@@ -214,31 +227,41 @@ Gate (declared 2026-11-18): at each tier, take the best of V1 to V4, the one wit
   \nospmsg{2}{5}{per tier: best of V1 to V4 against both baselines}
   \nospnote{5}{PASS 3/3 (2026-11-19)}
 \end{nospseq}
+% source: winning_ideas\149_gpu_resident_visibility\README.md; winning_ideas\149_gpu_resident_visibility\configs\gpu_resident_visibility.json
 
 
 \subsection*{Results against the baselines}
+\Cref{fig:onion_zones_vs_cells} puts this idea's camera-cell table (V3) beside the two onion caches that followed it, on speed and on wrongly hidden parts.
+\paperfig[.6\linewidth]{onion_zones_vs_cells}{Camera cells or zones (measured, separate runs, each against the whole-mesh draw of its own run): percent faster than the whole-mesh draw against visible parts wrongly hidden, one point per mesh size. The record gives the cell table's (149) and the basic onion's (160) holes as one approximate figure (hollow markers), the tuned onion's (165) per size. Lower right is better. In the figure, a ``case'' number is an idea number.}
+% source: winning_ideas\149_gpu_resident_visibility\GRADUATION.md (V3 36.5 / 37.2 / 51.8 %, holes about 1 %); winning_ideas\160_gpu_visibility_onion_cache\GRADUATION.md (15.4 / 28.9 / 44.5 %, about 0.9 %); winning_ideas\165_configurable_onion_cache\GRADUATION.md (42.0 / 40.3 / 51.7 %, holes 0.43 / 0.59 / 0.41 %)
+
 \Cref{fig:w149-v1} shows the deciding numbers per tier, against both baselines.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w149_results.png}
 \caption{Winner 149 (V3) against the live GPU culls (a) and the whole-mesh draw (b). Bars are medians; the black dash is the least gain the 95\% interval allows. Source: winning\_ideas/\_output/149\_gpu\_resident\_visibility/full/10\_summary/gate\_summary.md.}\label{fig:w149-v1}
 \end{figure}
+% source: winning_ideas\_output\149_gpu_resident_visibility\full\10_summary\gate_summary.md; winning_ideas\149_gpu_resident_visibility\GRADUATION.md; doc\repport\figures\winners\scripts\w149_results.py
 \Cref{fig:w149-c1} compares V3 with the live culls.
 \begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than the live GPU culls}{T100k,T250k,T500k}{V3 against the live culls (baseline), 9 meshes, 108 views, worst of 3 seeds.\label{fig:w149-c1}}
   \addplot[nosp better] coordinates {(82.9,T100k) (68.7,T250k) (67.3,T500k)};
 \end{nospchart}
+% source: winning_ideas\149_gpu_resident_visibility\GRADUATION.md
 \Cref{fig:w149-c2} compares V3 and V2 with the whole mesh.
 \begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the whole mesh}{V3 T100k,V3 T250k,V3 T500k,V2 T100k,V2 T250k,V2 T500k}{V3 (green, gated) and V2 (yellow, reported) against the whole mesh. V1 and V4 are slower than the whole mesh and are not drawn.\label{fig:w149-c2}}
   \addplot[nosp better] coordinates {(36.5,V3 T100k) (37.2,V3 T250k) (51.8,V3 T500k)};
   \addplot[nosp reported] coordinates {(15.8,V2 T100k) (29.9,V2 T250k) (44.8,V2 T500k)};
 \end{nospchart}
+% source: winning_ideas\149_gpu_resident_visibility\GRADUATION.md
 \Cref{fig:w149-c3} sets the two V2 records side by side.
 \begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the whole mesh}{Decisions T100k,Decisions T250k,Decisions T500k,Graduation T100k,Graduation T250k,Graduation T500k}{V2 in the two records: the decisions file (used in the table) and the graduation record.\label{fig:w149-c3}}
   \addplot[nosp reported] coordinates {(15.8,Decisions T100k) (29.9,Decisions T250k) (44.8,Decisions T500k) (15.5,Graduation T100k) (29.9,Graduation T250k) (45.0,Graduation T500k)};
 \end{nospchart}
+% source: winning_ideas\149_gpu_resident_visibility\GRADUATION.md
 \Cref{fig:w149-c4} gives the speed limit of V3.
 \begin{nospchart}[nosp base=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{camera speed in degrees per frame above which V3 is slower than the whole mesh (idea 163)}{T100k,T250k,T500k}{The speed limit of V3: below it V3 wins, above it the whole mesh is faster.\label{fig:w149-c4}}
   \addplot[nosp neutral] coordinates {(0.3,T100k) (0.7,T250k) (1.8,T500k)};
 \end{nospchart}
+% source: winning_ideas\149_gpu_resident_visibility\GRADUATION.md
 \Cref{tab:w149-5} lists the arms and the results.
 \begin{table}[H]\centering\small
 \caption{149 against its baselines, middle timing setting (256 frames per sample). Percentages are of frame time.}\label{tab:w149-5}
@@ -253,11 +276,13 @@ V4 exact frustum and back-face, network for occlusion & 9 & as above & GPU, on a
 A/A control (live culls, twice) & 9 & none & none & pooled ratio 0.9996 to 0.9999 \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: winning_ideas\149_gpu_resident_visibility\GRADUATION.md
 \Cref{fig:w149-c5} sets the two timing settings side by side.
 \begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the whole mesh}{Middle T100k,Middle T250k,Middle T500k,Fast T100k,Fast T250k,Fast T500k}{V3 under the two timing settings: the middle setting (256 frames per sample, green) and the fast setting of 2026-11-18 (64 frames per sample, yellow). They agree within about 1 \%.\label{fig:w149-c5}}
   \addplot[nosp better] coordinates {(36.5,Middle T100k) (37.2,Middle T250k) (51.8,Middle T500k)};
   \addplot[nosp reported] coordinates {(36.8,Fast T100k) (37.1,Fast T250k) (51.6,Fast T500k)};
 \end{nospchart}
+% source: winning_ideas\149_gpu_resident_visibility\GRADUATION.md
 Holes: about 1 \% of visible parts (reported only).
 
 
@@ -265,6 +290,7 @@ Holes: about 1 \% of visible parts (reported only).
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w149_app_clean.png}
 \caption{App screenshot of a test run, frame 60: the scene as drawn (left) and the debug view, what the method keeps or skips (right). Not a measurement.}\label{fig:w149-v4}
 \end{figure}
+% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_149_plain.png; doc\repport\figures\snapshots\app_scene\scene_149_debug.png; doc\repport\figures\winners\scripts\w149_app_clean.py
 \Cref{fig:w149-v4} shows the scene itself, as drawn, and beside it the debug view of what the method keeps or skips.
 
 \subsection*{Limits and disclaimer}
@@ -291,6 +317,7 @@ Holes: about 1 \% of visible parts (reported only).
   \nosprange{Each network}{1.0}{2.7}{nospPurple}
   \addplot[nosp neutral] coordinates {(77.5,All 54 networks) (81.0,Training stage)};
 \end{nospchart}
+% source: winning_ideas\149_gpu_resident_visibility\GRADUATION.md
 
 \subsection*{Sources}
 \begin{itemize}[nosep]

@@ -35,6 +35,10 @@
 \end{winnercard}
 
 \subsection*{Mechanism}
+\Cref{fig:onion_sharing_store} contrasts this idea's one cache per object with the shared store of the later winners.
+\paperfig[\linewidth]{onion_sharing_store}{Who shares the store (schematic, with measured results in the boxes). Left: this idea, one cache per object, the camera moved into each object's frame, the mesh's network shared and one dispatch per missing object. Right: one store per mesh, read by every copy and filled by any copy's miss, with a frame's misses sent to the network as one batched GPU call (ideas \idearef{209} to \idearef{213}). In the figure, a ``case'' number is an idea number.}
+% source: winning_ideas\171_scene_visibility_caches_fixed\README.md and GRADUATION.md; playground\_output\212_batched_cache_mean_frame\full\07_summary\summary.md (149 / 504 against 395 / 1641 microseconds); playground\_output\211_shared_cache_non_blocking_batch\full\06_summary\summary.md (99th percentile host time)
+
 Each object of the scene decides its visible parts with the camera moved into its own frame. Three cache arms are tested: v3 (idea \idearef{149}'s table by camera cell), v2 (idea \idearef{160}'s onion cache) and onion4 (idea \idearef{165}'s tuned onion). For each object, a host zone test and cell lookup decide whether the stored answer can be reused. On a miss, the mesh's network runs on the GPU inside the per-object cull pass, and the kept parts are drawn. Every host decision is counted in the frame time.
 \Cref{fig:w171-1} shows how it runs.
 \begin{figure}[H]\centering
@@ -49,11 +53,13 @@ Each object of the scene decides its visible parts with the camera moved into it
 \end{tikzpicture}
 \caption{171 at run time, for each object. The network runs only on a miss.}\label{fig:w171-1}
 \end{figure}
+% source: winning_ideas\171_scene_visibility_caches_fixed\README.md; winning_ideas\171\_scene\_visibility\_caches\_fixed\configs\scene\_visibility\_caches\_fixed.json; winning_ideas\149\_gpu\_resident\_visibility\configs\gpu\_resident\_visibility.json
 \Cref{fig:w171-v2} shows one stored zone per object.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w171_mechanism.png}
 \caption{Schematic, not to scale: each object keeps its own stored zone (dashed circle around the dot of its anchor eye); green when the camera is inside that zone (hit), red when it has left it (miss, the network runs), grey when the object is outside the view cone. The network table is shared. Source: the mechanism of this idea.}\label{fig:w171-v2}
 \end{figure}
+% source: doc\repport\figures\winners\scripts\w171_mechanism.py
 
 \subsection*{How it works}
 \Cref{fig:w171-pipe} follows one frame through 171, from the scene to the screen, for each object.
@@ -92,6 +98,7 @@ Each object of the scene decides its visible parts with the camera moved into it
     \nospscreen{3.0}{2.3}
     \nospcube[nospWin]{-1.3}{-0.3}{0}{0.7}\nospcube[nospWin]{0.3}{-0.1}{0}{0.7}}
 \end{nosppipeline}
+% source: winning_ideas\171_scene_visibility_caches_fixed\README.md; winning_ideas\171\_scene\_visibility\_caches\_fixed\configs\scene\_visibility\_caches\_fixed.json; winning_ideas\149\_gpu\_resident\_visibility\configs\gpu\_resident\_visibility.json
 
 \subsection*{Architecture}
 \Cref{fig:w171-arch} shows which part runs where and what passes between them: the host tests the zone for each object; only a miss runs idea \idearef{149}'s network on the GPU inside the cull pass.
@@ -118,6 +125,7 @@ Each object of the scene decides its visible parts with the camera moved into it
 \end{tikzpicture}
 \caption{171 architecture: the network is shared and read only; each object keeps its own cache and the host decides hit or miss.}\label{fig:w171-arch}
 \end{figure}
+% source: winning_ideas\171_scene_visibility_caches_fixed\README.md; winning_ideas\171\_scene\_visibility\_caches\_fixed\configs\scene\_visibility\_caches\_fixed.json; winning_ideas\149\_gpu\_resident\_visibility\configs\gpu\_resident\_visibility.json
 
 \Cref{fig:w171-state} shows the two states of one object's cache.
 \begin{figure}[H]\centering
@@ -130,6 +138,7 @@ Each object of the scene decides its visible parts with the camera moved into it
 \end{tikzpicture}
 \caption{171 states of one object's cache, the same for v3, v2 and onion4: only the lookup that decides hit or miss differs.}\label{fig:w171-state}
 \end{figure}
+% source: winning_ideas\171_scene_visibility_caches_fixed\README.md; winning_ideas\171\_scene\_visibility\_caches\_fixed\configs\scene\_visibility\_caches\_fixed.json; winning_ideas\149\_gpu\_resident\_visibility\configs\gpu\_resident\_visibility.json
 
 \subsection*{Visual}
 \Cref{fig:w171-2} sketches the idea.
@@ -143,6 +152,7 @@ Each object of the scene decides its visible parts with the camera moved into it
 \end{tikzpicture}
 \caption{Schematic: six objects of the scene, each with its own cache. The network data is shared.}\label{fig:w171-2}
 \end{figure}
+% source: winning_ideas\171_scene_visibility_caches_fixed\README.md; winning_ideas\171\_scene\_visibility\_caches\_fixed\configs\scene\_visibility\_caches\_fixed.json; winning_ideas\149\_gpu\_resident\_visibility\configs\gpu\_resident\_visibility.json
 
 \subsection*{Model}
 No model is trained here. The networks are idea \idearef{149}'s, 27 files in all (9 meshes, seeds 1337, 2024 and 7), read as they are and pinned. Idea \idearef{149}'s configuration comes from its config file; the cache settings follow. v3 is idea \idearef{149}'s table by camera cell; v2 is idea \idearef{160}'s setting; onion4 is idea \idearef{165}'s tuned setting.
@@ -164,6 +174,7 @@ No model is trained here. The networks are idea \idearef{149}'s, 27 files in all
 \end{tikzpicture}
 \caption{171 gate. Recorded: at least one cache arm must satisfy med\_draw\_all $<$ 1, hi\_draw\_all $<$ 1, med\_obj\_frustum $<$ 1 and hi\_obj\_frustum $<$ 1. The A/A twin must be within 0.25 \% of 1. Wrongly hidden parts and pixels are reported only.}\label{fig:w171-3}
 \end{figure}
+% source: winning_ideas\171_scene_visibility_caches_fixed\README.md; winning_ideas\171\_scene\_visibility\_caches\_fixed\configs\scene\_visibility\_caches\_fixed.json; winning_ideas\149\_gpu\_resident\_visibility\configs\gpu\_resident\_visibility.json
 
 \subsection*{Guards of a run}
 \Cref{fig:w171-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
@@ -182,6 +193,7 @@ No model is trained here. The networks are idea \idearef{149}'s, 27 files in all
   \nospmsg{2}{5}{per cache arm and size: against frustum culling and draw everything}
   \nospnote{5}{PASS 3 of 3 (2026-11-19)}
 \end{nospseq}
+% source: winning_ideas\171_scene_visibility_caches_fixed\README.md; winning_ideas\171\_scene\_visibility\_caches\_fixed\configs\scene\_visibility\_caches\_fixed.json; winning_ideas\149\_gpu\_resident\_visibility\configs\gpu\_resident\_visibility.json
 
 
 \subsection*{Results against the baselines}
@@ -190,16 +202,19 @@ No model is trained here. The networks are idea \idearef{149}'s, 27 files in all
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w171_results.png}
 \caption{Winner 171 at 10, 40 and 160 objects: frame time (a) and the ratio to per-object frustum culling (b), for the three cache arms. Source: winning\_ideas/\_output/171\_scene\_visibility\_caches\_fixed/full/06\_summary/gate\_summary.md.}\label{fig:w171-v1}
 \end{figure}
+% source: winning_ideas\_output\171_scene_visibility_caches_fixed\full\06_summary\gate_summary.md; doc\repport\figures\winners\scripts\w171_results.py
 Gate result: PASS 3 of 3 (full run, 2026-11-19, hardware record VALID). Each cache arm is judged apart. Worst size, median over paths; the yellow bars are the careful end of the range.
 \Cref{fig:w171-c1} plots one result.
 \begin{nospchart}[nosp gain, xmin=0, height=5.6cm]{\% faster than per-object frustum culling (right) or slower (left)}{v3 median,v2 median,onion4 median,v3 careful,v2 careful,onion4 careful}{Each cache arm against per-object frustum culling: the middle is 31 to 35 \%, the careful end only 9 to 13 \%. Worst of 3 seeds.\label{fig:w171-c1}}
   \addplot[nosp better] coordinates {(33,v3 median) (31,v2 median) (35,onion4 median)};
   \addplot[nosp reported] coordinates {(9,v3 careful) (13,v2 careful) (12,onion4 careful)};
 \end{nospchart}
+% source: winning_ideas\171_scene_visibility_caches_fixed\GRADUATION.md
 \Cref{fig:w171-c2} plots one result.
 \begin{nospchart}[nosp gain, xmin=0, height=2.6cm]{\% faster than drawing everything (right) or slower (left)}{v3,v2}{v3 and v2 against drawing everything (onion4 is 54 to 58 \% across the three arms, item 182).\label{fig:w171-c2}}
   \addplot[nosp better] coordinates {(55,v3) (54,v2)};
 \end{nospchart}
+% source: winning_ideas\171_scene_visibility_caches_fixed\GRADUATION.md
 \Cref{tab:w171-4} lists the arms and the results.
 \begin{table}[H]\centering\small
 \caption{171 against its baselines. Meshes: 9 merged meshes. Worst of 3 seeds. Training: none here. Inference: idea \idearef{149}'s networks on a miss only.}\label{tab:w171-4}
@@ -210,13 +225,15 @@ v2 (idea \idearef{160} onion) & 31\,\% (13\,\%) & 54\,\% (median ratio 0.4569) \
 onion4 (idea \idearef{165} tuned) & 35\,\% (12\,\%) & 54 to 58\,\% across the three arms (item 182) \\
 \bottomrule\end{tabular}
 \end{table}
+% source: winning_ideas\171_scene_visibility_caches_fixed\GRADUATION.md
 \Cref{fig:w171-c3} plots one result.
 \begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=4.4cm]{frame time at 160 objects, microseconds (shorter is better)}{Draw everything,Frustum culling,v3,v2,onion4}{Frame time at 160 objects on the walk-through mix.\label{fig:w171-c3}}
   \addplot[nosp neutral] coordinates {(3476,Draw everything) (1512,Frustum culling) (945,v3) (957,v2) (960,onion4)};
 \end{nospchart}
+% source: winning_ideas\171_scene_visibility_caches_fixed\GRADUATION.md
 \Cref{tab:w171-5} lists the arms and the results.
 \begin{table}[H]\centering\small
-\caption{171 frame times on the walk-through mix (item 182).}\label{tab:w171-5}
+\caption{171 frame times in microseconds on the walk-through mix (item 182), per arm at 10, 40 and 160 objects (measured).}\label{tab:w171-5}
 \begin{tabular}{@{}lccc@{}}\toprule
 Frame time, microseconds & 10 objects & 40 objects & 160 objects \\\midrule
 Draw everything & 229 & 873 & 3,476 \\
@@ -226,6 +243,7 @@ v2 & 105 & 270 & 957 \\
 onion4 & 97 & 261 & 960 \\
 \bottomrule\end{tabular}
 \end{table}
+% source: winning_ideas\171_scene_visibility_caches_fixed\GRADUATION.md
 Reported, not criteria: the share of wrongly hidden parts and pixels, and the gain on the other paths. The A/A twin is within 0.25 \% of 1 at every size.
 \Cref{fig:w171-c4} plots one result.
 \begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=4.2cm]{percent}{Hidden parts wrongly,Pixels wrongly hidden,Other paths vs frustum}{Reported ranges: parts by path and size, pixels at 10 objects, gain on the slow, fast and in-place paths. The cache arms also beat both baselines on the slow, fast and in-place paths.\label{fig:w171-c4}}
@@ -233,12 +251,14 @@ Reported, not criteria: the share of wrongly hidden parts and pixels, and the ga
   \nosprange{Pixels wrongly hidden}{0.09}{0.39}{nospPurple}
   \nosprange{Other paths vs frustum}{22}{50}{nospWin}
 \end{nospchart}
+% source: winning_ideas\171_scene_visibility_caches_fixed\GRADUATION.md
 
 
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w171_app_clean.png}
 \caption{App screenshot of a test run, frame 60: the scene as drawn (left) and the debug view, what the method keeps or skips (right). Not a measurement.}\label{fig:w171-v4}
 \end{figure}
+% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_171_plain.png; doc\repport\figures\snapshots\app_scene\scene_171_debug.png; doc\repport\figures\winners\scripts\w171_app_clean.py
 \Cref{fig:w171-v4} shows the scene itself, as drawn, and beside it the debug view of what the method keeps or skips.
 
 \subsection*{Limits and disclaimer}
@@ -257,6 +277,7 @@ Time to run: full run 12.6 minutes, against a written estimate of 20 minutes (it
 \begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=2cm]{seconds}{Training time per network}{Range of the training times of the 54 networks of idea 149: 1.012 s (fastest) to 2.671 s (slowest).\label{fig:w171-c5}}
   \nosprange{Training time per network}{1.01}{2.67}{nospPurple}
 \end{nospchart}
+% source: winning_ideas\171_scene_visibility_caches_fixed\GRADUATION.md
 
 \subsection*{Sources}
 \begin{itemize}[nosep]

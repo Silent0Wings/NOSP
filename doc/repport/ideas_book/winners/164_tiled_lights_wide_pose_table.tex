@@ -47,6 +47,7 @@ The screen is cut into tiles, and each tile keeps a list of the lights that touc
 \end{tikzpicture}
 \caption{164 at run time. The per-tile loop is inside every timed arm.}\label{fig:w164-1}
 \end{figure}
+% source: winning_ideas\164_tiled_lights_wide_pose_table\README.md; winning_ideas\164_tiled_lights_wide_pose_table\configs\tiled\_wide\_pose\_table.json
 
 \subsection*{How it works}
 \Cref{fig:w164-pipe} follows one view through 164, from the camera pose to the upload.
@@ -85,6 +86,7 @@ The screen is cut into tiles, and each tile keeps a list of the lights that touc
     \draw[nosp/pipearrow, -{Stealth[length=1.6mm]}, thick] (0.2,0.35) -- (0.55,0.35);
     \draw[nosp/pipearrow, -{Stealth[length=1.6mm]}, thick] (0.0,-0.6) -- (0.55,-0.4);}
 \end{nosppipeline}
+% source: winning_ideas\164_tiled_lights_wide_pose_table\README.md; winning_ideas\164_tiled_lights_wide_pose_table\configs\tiled\_wide\_pose\_table.json
 
 \subsection*{Architecture}
 \Cref{fig:w164-arch} shows which part runs where and what passes between them: the table and the list building run on the CPU; only the finished grid and light list go to the GPU.
@@ -110,6 +112,7 @@ The screen is cut into tiles, and each tile keeps a list of the lights that touc
 \end{tikzpicture}
 \caption{164 architecture: a table hit copies stored lists, a miss builds them; both end in the same loop and upload.}\label{fig:w164-arch}
 \end{figure}
+% source: winning_ideas\164_tiled_lights_wide_pose_table\README.md; winning_ideas\164_tiled_lights_wide_pose_table\configs\tiled\_wide\_pose\_table.json
 \Cref{fig:w164-sbs} compares, on one tile, the lights the plain arm tests and the lights the table lists.
 \nospsidebyside{plain arm (baseline)}{%
   \draw[thick, nospData, fill=nospData!12] (-0.4,-0.4) rectangle (0.4,0.4);
@@ -135,17 +138,20 @@ The screen is cut into tiles, and each tile keeps a list of the lights that touc
 \end{tikzpicture}
 \caption{Schematic: one tile (shaded) and three point lights with their reach (dashed circles). The two blue lights reach the tile and are in its list; the magenta light does not reach it and is left out.}\label{fig:w164-2}
 \end{figure}
+% source: winning_ideas\164_tiled_lights_wide_pose_table\README.md; winning_ideas\164_tiled_lights_wide_pose_table\configs\tiled\_wide\_pose\_table.json
 
 \Cref{fig:w164-v2} draws the same idea on a whole scene and on one screen, as a schematic.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w164_mechanism_geometry.png}
 \caption{Schematic, not to scale. Left: 128 point lights around a mesh, and one camera with its view cone. Right: the screen cut into tiles, and the lights that reach one tile (filled); the others are left out. The light count is from the record; the positions are drawn for the picture.}\label{fig:w164-v2}
 \end{figure}
+% source: winning_ideas\164_tiled_lights_wide_pose_table\README.md; playground\_output\164_tiled_lights_wide_pose_table\full\08_summary\gate_summary.md; playground\164_tiled_lights_wide_pose_table\README.md; playground\164_tiled_lights_wide_pose_table\configs\tiled_wide_pose_table.json; doc\repport\figures\winners\scripts\w164_mechanism_geometry.py
 
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w164_app_clean.png}
 \caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w164-v4}
 \end{figure}
+% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_164_plain.png; doc\repport\figures\winners\scripts\w164_app_clean.py
 \Cref{fig:w164-v4} shows the scene itself, without the app's text panel.
 
 \subsection*{Model}
@@ -168,6 +174,7 @@ No model is trained. The table is a stored set of conservative per-tile lists, k
 \end{tikzpicture}
 \caption{164 gate. Gate text as recorded (GateSpec): every tier must satisfy median\_ratio\_vs\_binned $<$ 1, ci\_upper\_vs\_binned $<$ 1, median\_ratio\_vs\_plain $<$ 1, ci\_upper\_vs\_plain $<$ 1 and missed\_pairs $\le$ 0 (3 of 3 tiers).}\label{fig:w164-3}
 \end{figure}
+% source: winning_ideas\164_tiled_lights_wide_pose_table\README.md; winning_ideas\164_tiled_lights_wide_pose_table\configs\tiled\_wide\_pose\_table.json
 
 \subsection*{Guards of a run}
 \Cref{fig:w164-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
@@ -190,6 +197,7 @@ No model is trained. The table is a stored set of conservative per-tile lists, k
   \nospmsg{2}{5}{per tier: four ratios, missed pairs, views served}
   \nospnote{5}{PASS 3/3, UNEARNED}
 \end{nospseq}
+% source: winning_ideas\164_tiled_lights_wide_pose_table\README.md; winning_ideas\164_tiled_lights_wide_pose_table\configs\tiled\_wide\_pose\_table.json
 
 
 \subsection*{Results against the baselines}
@@ -199,18 +207,22 @@ Gate result: PASS 3 of 3 tiers (full run, 2026-11-19, hardware record VALID). Th
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w164_result_plot.png}
 \caption{Cost ratio of the wide table against the binned build (left) and the plain no-tiling arm (right), per size tier. Lower is faster; the dashed line is the baseline at 1.0. Dots are medians, bars the 95 \% bootstrap range. All six points lie below 1. Source: \texttt{scores.json} and \texttt{gate\_summary.md} of the full run.}\label{fig:w164-v1}
 \end{figure}
+% source: playground\_output\164_tiled_lights_wide_pose_table\full\07_score\scores.json; playground\_output\164_tiled_lights_wide_pose_table\full\08_summary\gate_summary.md; playground\_output\164_tiled_lights_wide_pose_table\full\verdict.json; doc\repport\figures\winners\scripts\w164_result_plot.py
 \Cref{fig:w164-c1} plots one result.
 \begin{nospchart}[nosp gain, height=6.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{\% faster than the baseline (right) or slower (left)}{Binned T100k,Binned T250k,Binned T500k,Plain T100k,Plain T250k,Plain T500k}{164 against the binned build and against the plain no-tiling arm, per size tier. All six rows pass the gate, with 0 missed light-tile pairs. 9 meshes, worst of 3 seeds.\label{fig:w164-c1}}
   \addplot[nosp better] coordinates {(43.8,Binned T100k) (42.5,Binned T250k) (42.0,Binned T500k) (87.0,Plain T100k) (86.7,Plain T250k) (86.5,Plain T500k)};
 \end{nospchart}
+% source: winning_ideas\164_tiled_lights_wide_pose_table\GRADUATION.md
 \Cref{fig:w164-c2} plots one result.
 \begin{nospchart}[nosp base=3.2cm, xmin=0, xmax=100, enlarge x limits={upper, value=0.14}]{\% of views served by the table (the rest use the binned build)}{T100k,T250k,T500k}{Views served by the table, per size tier.\label{fig:w164-c2}}
   \addplot[nosp neutral] coordinates {(98.5,T100k) (98.5,T250k) (97.8,T500k)};
 \end{nospchart}
+% source: winning_ideas\164_tiled_lights_wide_pose_table\GRADUATION.md
 \Cref{fig:w164-c3} plots one result.
 \begin{nospchart}[nosp base=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{\% more list entries than the exact pairs}{T100k,T250k,T500k}{Lists held by the table, against the exact light-tile pairs (reported, not gated; the UNEARNED rule).\label{fig:w164-c3}}
   \addplot[nosp reported] coordinates {(359.4,T100k) (374.5,T250k) (378.5,T500k)};
 \end{nospchart}
+% source: winning_ideas\164_tiled_lights_wide_pose_table\GRADUATION.md
 \Cref{tab:w164-4} lists the arms and the results.
 \begin{table}[H]\centering\small
 \caption{164 against its baselines. Meshes: 9 merged meshes, worst of 3 seeds. Training: none. Inference: none (no network). A/A ratio 0.9997 to 1.0005.}\label{tab:w164-4}
@@ -227,12 +239,14 @@ Views served by the table & 98.5\,\% & 98.5\,\% & 97.8\,\% \\
 Lists held by the table, against exact pairs & +359.4\,\% & +374.5\,\% & +378.5\,\% \\
 \bottomrule\end{tabular}
 \end{table}
+% source: winning_ideas\164_tiled_lights_wide_pose_table\GRADUATION.md
 Reported beside the gate, not gated: two other layouts, slower than the wide table (ranges over the tiers). The exact lists are a best case and not a method.
 \Cref{fig:w164-c4} plots one result.
 \begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}=3.4cm]{\% slower than the wide table, range over the tiers}{16 x 4 x 4 layout,Idea 148 narrow layout}{Two reported layouts against the wide table (not gated).\label{fig:w164-c4}}
   \nosprange{16 x 4 x 4 layout}{6}{9}{nospFail}
   \nosprange{Idea 148 narrow layout}{49}{53}{nospFail}
 \end{nospchart}
+% source: winning_ideas\164_tiled_lights_wide_pose_table\GRADUATION.md
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}

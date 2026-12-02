@@ -39,9 +39,11 @@ Each frame the tree must follow the mesh as it moves. The engine rule refits eve
 \end{tikzpicture}
 \caption{205 at run time, per frame. Only the grown subtrees are rebuilt. The whole tree is never rebuilt by this rule.}\label{fig:w205-1}
 \end{figure}
+% source: playground\205_growth_rule_five_percent\README.md
 
 \subsection*{Visual}
 Schematic: a tree of boxes. Only the top five levels are considered. A subtree whose box has grown past tau times its last rebuild is rebuilt (orange). The others keep their structure and are only refitted (grey). No picture from the repository was used for this idea.
+\Cref{fig:w205-2} shows one frame: which subtree is rebuilt and which is only refitted.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/box, minimum width=2.2cm] (r) {top box};
@@ -54,6 +56,7 @@ Schematic: a tree of boxes. Only the top five levels are considered. A subtree w
 \end{tikzpicture}
 \caption{Schematic: one frame. Subtree A is rebuilt; subtree B is refitted only.}\label{fig:w205-2}
 \end{figure}
+% source: playground\205_growth_rule_five_percent\README.md
 
 \Cref{fig:w205-v2} shows the rule over time: boxes move, one box grows, and its subtree is rebuilt only when its area passes tau times the area at its last rebuild.
 
@@ -61,6 +64,7 @@ Schematic: a tree of boxes. Only the top five levels are considered. A subtree w
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w205_growth_rule_five_percent_v2_mechanism.png}
 \caption{Schematic, not to scale. Left: moving boxes. Right: the area of the grown box over frames. The dashed line is tau times the area at the last rebuild; a triangle marks a subtree rebuild, grey dots a refit only. Motion and curve are illustrative. Source: \texttt{winning\_ideas/205\_growth\_rule\_five\_percent/GRADUATION.md} (tau 2.5).}\label{fig:w205-v2}
 \end{figure}
+% source: winning_ideas\205_growth_rule_five_percent\GRADUATION.md; doc\repport\figures\winners\scripts\w205_growth_rule_five_percent_v2_mechanism.py
 
 \subsection*{Model}
 No model is trained. The rule has one fixed setting, the threshold tau, which is 2.5. It was chosen before the test. The calibration used 8 fresh meshes and path ids 0 to 31. The choice was the lowest median time among the values whose median tree quality was at most 4 \% worse. That cap is the 5 \% limit less a margin of 1 point, added by me (verdict.json; gate summary).
@@ -79,6 +83,7 @@ No model is trained. The rule has one fixed setting, the threshold tau, which is
 \end{tikzpicture}
 \caption{205 gate. The A/A control (the engine rule timed twice) must be within 1.5 \% of 1 on every test mesh.}\label{fig:w205-3}
 \end{figure}
+% source: playground\205_growth_rule_five_percent\README.md
 The gate, as recorded: on small meshes (about 80,000 to 130,000 triangles), the median over the test meshes of the growth rule's pooled update time, against the engine rule's, is below 1. The upper end of its 95 \% bootstrap range is below 1. The median of its pooled tree SAH sum, against the engine rule's, is at most 1.05. The owner chose the 5 \% limit (decision 303) and accepted up to 5 \% quality loss (decision 304), both on 2026-11-26.
 
 \Cref{fig:w205-v3} is the trust check for the timer on the test meshes: the A/A control stays inside the 1.5\,\% limits on all 12.
@@ -87,11 +92,13 @@ The gate, as recorded: on small meshes (about 80,000 to 130,000 triangles), the 
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w205_growth_rule_five_percent_v3_aa.png}
 \caption{A/A control on the 12 test meshes, the engine rule timed twice: the ratio is within 1.5\,\% of 1 and the CI half-width is at most 1.5\,\% on every mesh. Source: \texttt{09\_summary/gate\_summary.md}, test-mesh table (A/A columns).}\label{fig:w205-v3}
 \end{figure}
+% source: winning_ideas\_output\205_growth_rule_five_percent\full\09_summary\gate_summary.md; winning_ideas\205_growth_rule_five_percent\GRADUATION.md; doc\repport\figures\winners\scripts\w205_growth_rule_five_percent_v3_aa.py
 
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w205_app_clean.png}
 \caption{App screenshot of a test run, frame 60, showing the scene of the growth rule as the winner draws it. Not a measurement.}\label{fig:w205-v4}
 \end{figure}
+% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_205_plain.png; doc\repport\figures\winners\scripts\w205_app_clean.py
 \Cref{fig:w205-v4} shows the scene of this winner as the app draws it.
 
 \subsection*{Results against the baselines}
@@ -108,6 +115,7 @@ Growth rule on T250k, idea \idearef{184}'s meshes (reported) & \notrecorded & no
 Growth rule on T500k, idea \idearef{184}'s meshes (reported) & \notrecorded & none & none & 71 \% less time; tree 9.5 \% worse (reported only) \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: playground\_output\205_growth_rule_five_percent\full\verdict.json; playground\_output\205_growth_rule_five_percent\full\09_summary\gate_summary.md; winning_ideas\205_growth_rule_five_percent\GRADUATION.md
 Per mesh, the growth rule's time is 26 to 75 \% lower. Its tree is from 0.9 \% better to 8.6 \% worse. Four of the twelve meshes are above 5 \% on their own (\Cref{tab:w205-2}).
 
 \begin{table}[H]\centering\small
@@ -121,6 +129,7 @@ Second refit & 0.6 & 1.3 \\
 Total per frame & 41.7 & 16.1 \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: playground\_output\205_growth_rule_five_percent\full\verdict.json; playground\_output\205_growth_rule_five_percent\full\09_summary\gate_summary.md; winning_ideas\205_growth_rule_five_percent\GRADUATION.md
 The rebuilds were 52 \% of the engine rule's frame and 15 \% of the growth rule's frame. The growth rule rebuilt 0.15 subtrees per frame at the median; the engine rule rebuilt 0.05.
 
 \Cref{fig:w205-v1} gives the result per test mesh: left, the update time; right, the tree quality against the 5\,\% limit.
@@ -129,6 +138,7 @@ The rebuilds were 52 \% of the engine rule's frame and 15 \% of the growth rule'
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w205_growth_rule_five_percent_v1_result.png}
 \caption{Growth rule against the engine rule on the 12 fresh test meshes (80k to 130k triangles, Turbo). Left: the update time ratio, median 0.40, with the upper end of its 95\,\% CI; all 12 are below 1. Right: the tree quality ratio, median 1.03, against the 1.05 limit; the limit is gated on the median, and four single meshes lie above it. Source: \texttt{winning\_ideas/\_output/205\_growth\_rule\_five\_percent/full/09\_summary/gate\_summary.md}.}\label{fig:w205-v1}
 \end{figure}
+% source: winning_ideas\_output\205_growth_rule_five_percent\full\09_summary\gate_summary.md; doc\repport\figures\winners\scripts\w205_growth_rule_five_percent_v1_result.py
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

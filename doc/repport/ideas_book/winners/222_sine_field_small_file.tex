@@ -34,10 +34,12 @@ Winner \idearef{183} draws a statue with a learned field that says which units a
 \end{tikzpicture}
 \caption{222 at run time: the sine pass and the draw both run on the GPU, and the timed frame includes both.}\label{fig:w222-1}
 \end{figure}
+% source: winning_ideas\222_sine_field_small_file\README.md
 \begin{figure}[H]\centering
   \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w222_mechanism_geometry.png}
   \caption{Mechanism, schematic, not to scale: the stored atlas grid against the 2 $\times$ 32 sine network, which has 1345 numbers. The two file sizes are to scale: 1879140 bytes against 5448 bytes. Sources: winning\_ideas/\_output/222\_sine\_field\_small\_file/full/07\_gate/summary.md (file sizes); playground/218\_sine\_field\_timed/scripts/export\_sine.py (layout and formula).}\label{fig:w222-v2}
 \end{figure}
+% source: winning_ideas\_output\222_sine_field_small_file\full\07_gate\summary.md; winning_ideas\222_sine_field_small_file\README.md; playground\218_sine_field_timed\configs\timed.json; playground\218_sine_field_timed\scripts\export_sine.py; doc\repport\figures\winners\scripts\w222_mechanism_geometry.py
 
 \subsection*{How it works}
 The sine network is much smaller than the atlas, so its file is 345 times smaller. The mesh and the cell data are shared with the atlas, so only the model file differs. Idea \idearef{218} found that the sine field skips a few triangles fewer than the atlas. This idea does not gate that. It asks only whether the sine field is as fast as the atlas, faster than the whole draw, and smaller.
@@ -58,11 +60,13 @@ The sine network is a 2 $\times$ 32 network, as named in idea \idearef{218}. Its
 \end{minipage}
 \caption{Armadillo, one fresh view, seed 1337 (run picture). Left: the atlas field. Right: the sine field. The record counts 4 to 236 differing pixels across the screenshots (the armadillo and the Thai statue were read).}\label{fig:w222-2}
 \end{figure}
+% source: winning_ideas\222_sine_field_small_file\README.md
 \Cref{fig:w222-v3} shows four more statues the same way, the atlas field above and the sine field below.
 \begin{figure}[H]\centering
   \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w222_real_pictures.png}
   \caption{Real pictures: the atlas field (top) and the sine field (bottom) on four statues, seed 1337, fresh view v0, from the run's screenshots. Source: winning\_ideas/\_output/222\_sine\_field\_small\_file/full/06\_shots/shots/ (png files named by statue, arm and view).}\label{fig:w222-v3}
 \end{figure}
+% source: winning_ideas\_output\222_sine_field_small_file\full\06_shots\shots\<statue>_seed1337_field_v0.png; winning_ideas\_output\222_sine_field_small_file\full\06_shots\shots\<statue>_seed1337_sine_v0.png; winning_ideas\_output\222_sine_field_small_file\full\06_shots\logs\shots_<statue>_seed1337.log; winning_ideas\222_sine_field_small_file\GRADUATION.md; doc\ideas\catalog.json; doc\repport\figures\winners\scripts\w222_real_pictures.py
 
 \subsection*{Model}
 No model is trained in this idea. The model is idea \idearef{218}'s 2 $\times$ 32 sine network, exported once as one file per statue and seed (15 files, threshold inside). Its match files and its small networks were reused for the reported tables only. The record does not state the training time of idea \idearef{218}, so it is \notrecorded{} here.
@@ -81,6 +85,7 @@ No model is trained in this idea. The model is idea \idearef{218}'s 2 $\times$ 3
 \end{tikzpicture}
 \caption{222 gate. Skipped triangles, the wrong-pixel match and wrongly hidden cells are reported and never decide.}\label{fig:w222-3}
 \end{figure}
+% source: winning_ideas\222_sine_field_small_file\README.md
 The gate, as recorded: on at least 4 of the 5 statues, on the fresh views, worst seed, the small sine field is faster or equal to winner 183's atlas field (sine / field ratio at most 1.015, with its 95 \% upper end too), faster than the whole statue's draw (sine / whole below 1, with its upper end too), and its model file is smaller in bytes than the atlas file. The owner chose this gate (decision 360, as recorded in the catalog). Skipped triangles, wrong pixels and wrongly hidden cells are reported only.
 
 \subsection*{Results against the baselines}
@@ -89,6 +94,7 @@ The gate, as recorded: on at least 4 of the 5 statues, on the fresh views, worst
   \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w222_result_plot.png}
   \caption{Result, per statue: the sine field's frame time against winner 183's atlas field (a) and against the whole-statue draw (b), worst of three seeds on fresh views. Dots are medians and bars run to the 95 \% upper end, since the record gives no lower end. Armadillo's upper end is over the gate limit of 1.015. Source: winning\_ideas/\_output/222\_sine\_field\_small\_file/full/07\_gate/summary.md, section 1.}\label{fig:w222-v1}
 \end{figure}
+% source: winning_ideas\_output\222_sine_field_small_file\full\07_gate\summary.md; winning_ideas\222_sine_field_small_file\GRADUATION.md; doc\ideas\catalog.json; winning_ideas\_output\222_sine_field_small_file\full\verdict.json; doc\repport\figures\winners\scripts\w222_result_plot.py
 \Cref{tab:w222-1} gives the frame-time ratio per statue. Below 1 means the sine field is faster than the atlas.
 \begin{table}[H]\centering\small
 \caption{222 per statue, sine field against winner 183's atlas field, worst of three seeds. The gate needs a median and an upper end at most 1.015 on at least 4 statues.}\label{tab:w222-1}
@@ -101,6 +107,7 @@ Stanford dragon (dragon\_res1) & 0.9980 & 1.0121 & pass \\
 Armadillo & 1.0091 & 1.0220 & fail (upper end over 1.015) \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: winning_ideas\222_sine_field_small_file\GRADUATION.md; winning_ideas\_output\222_sine_field_small_file\full\verdict.json
 On every statue, the sine field is 13.8 to 22.9 \% faster than the whole draw (upper ends 0.7862 to 0.8772). The A/A control (the same arm twice) is within 0.03 \% on every statue.
 
 \Cref{tab:w222-2} gives the time per frame in microseconds, for seed 1337.
@@ -115,6 +122,7 @@ Thai Statue & 261.3 & 256.3 \\
 Stanford dragon (dragon\_res1) & 86.3 & 87.2 \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: winning_ideas\222_sine_field_small_file\GRADUATION.md; winning_ideas\_output\222_sine_field_small_file\full\verdict.json
 The host decision takes 0.3 microseconds for the atlas and 0.0 for the sine field. The sine field was rescored about 7 times per 64 frames.
 
 \paragraph{Reported, not gated.} The sine field skips 0.9 to 3.4 points fewer triangles than the atlas on the armadillo, Happy Buddha and the dragon. On the Thai statue the difference is between $-2.2$ and $+0.4$ points, and on Lucy it skips more. Its wrong pixels are at or under the atlas's at the median and at the 95th percentile on most statues. Wrongly hidden cells are 7 to 12 at the median for both.

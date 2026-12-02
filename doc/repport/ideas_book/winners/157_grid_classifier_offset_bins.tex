@@ -49,12 +49,14 @@ For each view, the code builds 30 features from the camera pose natively, runs a
 \end{tikzpicture}
 \caption{157 at run time. Every step is on the CPU, in native AVX2 code (one thread, one view at a time).}\label{fig:w157-1}
 \end{figure}
+% source: winning_ideas\157_grid_classifier_offset_bins\README.md
 
 \Cref{fig:w157-v2} shows the direction fan and the offset bins, and the table the network scores.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w157_mechanism.png}
 \caption{Schematic, not to scale: left, 21 normals in a fan and 25 offset bins along one normal; right, the 21 by 25 table, with the chosen cell in orange. The outline is a simple shape. Source: \texttt{winning\_ideas/157\_grid\_classifier\_offset\_bins/configs/offset\_bins.json}.}\label{fig:w157-v2}
 \end{figure}
+% source: winning_ideas\157_grid_classifier_offset_bins\configs\offset_bins.json; winning_ideas\_output\157_grid_classifier_offset_bins\full\verdict.json; doc\repport\figures\winners\scripts\w157_mechanism.py
 
 \subsection*{How it works}
 \Cref{fig:w157-pipe} follows one view through 157, from the camera pose to the split plane for the tree builder.
@@ -98,6 +100,7 @@ For each view, the code builds 30 features from the camera pose natively, runs a
       \draw[nosp/wire, nospWin] (0.75,0,0) -- (0.75,1.3,0) -- (0.75,1.3,1.3) -- (0.75,0,1.3) -- cycle;
     \end{scope}\end{scope}}
 \end{nosppipeline}
+% source: winning_ideas\157_grid_classifier_offset_bins\README.md
 
 \subsection*{Architecture}
 \Cref{fig:w157-arch} shows which part runs where and what passes between them: everything at run time is on the CPU; the GPU only trained the weights, once, earlier.
@@ -118,6 +121,7 @@ For each view, the code builds 30 features from the camera pose natively, runs a
 \end{tikzpicture}
 \caption{157 architecture: the weights are built once; the whole decision runs on the CPU, where its answer is used.}\label{fig:w157-arch}
 \end{figure}
+% source: winning_ideas\157_grid_classifier_offset_bins\README.md
 
 \subsection*{Visual}
 \Cref{fig:w157-2} sketches the idea.
@@ -132,12 +136,14 @@ For each view, the code builds 30 features from the camera pose natively, runs a
 \end{tikzpicture}
 \caption{Schematic: the 21 by 25 table of normal and offset bins. The network scores every cell; the decision picks one.}\label{fig:w157-2}
 \end{figure}
+% source: winning_ideas\157_grid_classifier_offset_bins\README.md
 
 
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w157_app_clean.png}
 \caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w157-v4}
 \end{figure}
+% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_157_plain.png; doc\repport\figures\winners\scripts\w157_app_clean.py
 \Cref{fig:w157-v4} shows the scene itself, without the app's text panel.
 
 \subsection*{Model}
@@ -157,6 +163,7 @@ A two-layer network, 128 units each, with SiLU activations. Two heads: a normal 
 \end{tikzpicture}
 \caption{157 training path. Training is always on the GPU; the decision runs on the CPU, where its answer is used.}\label{fig:w157-3}
 \end{figure}
+% source: winning_ideas\157_grid_classifier_offset_bins\README.md
 
 \subsection*{Test gate}
 \Cref{fig:w157-4} shows the test gate.
@@ -172,6 +179,7 @@ A two-layer network, 128 units each, with SiLU activations. Two heads: a normal 
 \end{tikzpicture}
 \caption{157 gate. The worst of three seeds decides. A PASS is unearned if the most-common-class ablation matches it.}\label{fig:w157-4}
 \end{figure}
+% source: winning_ideas\157_grid_classifier_offset_bins\README.md
 Gate: on each seed the network's split cost must be at most that of AA-SAH and of PCA (pooled cost ratio at most 1, 95 \% range upper end below 1 for both). The decision time must stay under the limits above.
 
 \subsection*{Guards of a run}
@@ -191,6 +199,7 @@ Gate: on each seed the network's split cost must be at most that of AA-SAH and o
   \nospmsg{2}{5}{cost vs AA-SAH and PCA, decision limits, per seed}
   \nospnote{5}{PASS 3/3 (2026-11-19)}
 \end{nospseq}
+% source: winning_ideas\157_grid_classifier_offset_bins\README.md
 
 
 \subsection*{Results against the baselines}
@@ -199,10 +208,12 @@ Gate: on each seed the network's split cost must be at most that of AA-SAH and o
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w157_result.png}
 \caption{Idea 157 per seed: split cost against AA-SAH and PCA, with the 95\,\% CI upper end (bars), and the decision time on the CPU against its 20 microsecond limit. Grey: reference values from the record. Source: \texttt{winning\_ideas/157\_grid\_classifier\_offset\_bins/GRADUATION.md} and \texttt{full/verdict.json}.}\label{fig:w157-v1}
 \end{figure}
+% source: winning_ideas\157_grid_classifier_offset_bins\GRADUATION.md; winning_ideas\_output\157_grid_classifier_offset_bins\full\verdict.json; doc\repport\figures\winners\scripts\w157_result.py
 \Cref{fig:w157-c1} plots one result.
 \begin{nospchart}[nosp gain, height=2.8cm, xmin=0]{\% lower split cost than the baseline (right) or higher (left)}{AA-SAH,PCA}{157 against AA-SAH and against the PCA family, bunny, held-out views, worst of 3 seeds.\label{fig:w157-c1}}
   \addplot[nosp better] coordinates {(0.9,AA-SAH) (3.9,PCA)};
 \end{nospchart}
+% source: winning_ideas\157_grid_classifier_offset_bins\GRADUATION.md
 \Cref{tab:w157-5} lists the arms and the results.
 \begin{table}[H]\centering\small
 \caption{157 against its baselines. The decision time p99 is 1.5 to 2.0 \,$\mu$s per seed (limit 20).}\label{tab:w157-5}
@@ -215,6 +226,7 @@ Plain 21 by 25 grid (ablation, same views) & 1 bunny, 3 seeds & as above & as ab
 Gap to the exhaustive oracle (label source) & 1 bunny & none & none & 0.24 \% (worst seed) \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: winning_ideas\157_grid_classifier_offset_bins\GRADUATION.md
 Seed spread is within 0.01 \%.
 \Cref{fig:w157-c2} plots one result.
 \begin{nospchart}[nosp gain, height=2.8cm]{decision time in $\mu$s (range over the seeds)}{Mean,p99}{Decision time of 157 per view, as a range over the seeds.\label{fig:w157-c2}}
@@ -227,6 +239,7 @@ Seed spread is within 0.01 \%.
   
 \nosprange{p99}{1.52}{1.99}{nospPurple}
 \end{nospchart}
+% source: winning_ideas\157_grid_classifier_offset_bins\GRADUATION.md
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

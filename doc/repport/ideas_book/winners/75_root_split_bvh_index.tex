@@ -50,8 +50,9 @@ Two bvh-index subtrees are built on either side of each of the 153 axis planes a
   \draw[nosp/arrow] (cost) -- (knn);
   \draw[nosp/arrow] (knn) -- (out);
 \end{tikzpicture}
-\caption{Idea 75 at run time.}\label{fig:w75-1}
+\caption{Idea 75 at run time (schematic). Each of the 153 axis planes of a mesh joins two bvh-index subtrees under a root; the cost of every joined tree is counted per view, a nearest-neighbour lookup picks one root per view, and the cost of the chosen tree is counted.}\label{fig:w75-1}
 \end{figure}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\75_root_split_bvh_index\GRADUATION.md; winning_ideas\_output\75_root_split_bvh_index\full\verdict.json
 
 \Cref{fig:w75-v2} shows the picture the method uses: stored views around the mesh, the query view with its nearest stored views, and the root plane picked among the 153 candidates.
 
@@ -59,6 +60,7 @@ Two bvh-index subtrees are built on either side of each of the 153 axis planes a
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w075_root_split_v2_geometry.png}
 \caption{Schematic, not to scale. Panel A: stored views on a sphere around the mesh, the query view and its nearest stored views. Panel B: the picked root plane among the candidates. The positions and the picked plane are illustrative, not measured. Source: \texttt{winning\_ideas/75\_root\_split\_bvh\_index/configs/root.json} (153 planes).}\label{fig:w75-v2}
 \end{figure}
+% source: winning_ideas\75_root_split_bvh_index\configs\root.json; doc\repport\figures\winners\scripts\w075_root_split_v2_geometry.py
 
 \subsection*{How it works}
 \Cref{fig:w75-pipe} follows one view through 75, from the axis planes to the counted cost of the chosen tree.
@@ -117,6 +119,7 @@ Two bvh-index subtrees are built on either side of each of the 153 axis planes a
     \nospprojector{(-1.2,0)}{(0.0,0.2)}\nospprojector{(-1.2,0)}{(0.0,-0.2)}\nospprojector{(-1.2,0)}{(0.0,-0.4)}
     \node[font=\tiny] at (0.1,-1.1) {boxes tested: counted};}
 \end{nosppipeline}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\75_root_split_bvh_index\GRADUATION.md; winning_ideas\_output\75_root_split_bvh_index\full\verdict.json
 
 \subsection*{Architecture}
 \Cref{fig:w75-arch} shows which part runs where: the 153 joined trees and the lookup are built once, and at run time the CPU only picks a root plane for the view.
@@ -140,13 +143,15 @@ Two bvh-index subtrees are built on either side of each of the 153 axis planes a
 \end{tikzpicture}
 \caption{75 architecture: the trees and the table are built once; the per-view work is a lookup.}\label{fig:w75-arch}
 \end{figure}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\75_root_split_bvh_index\GRADUATION.md; winning_ideas\_output\75_root_split_bvh_index\full\verdict.json
 
 \subsection*{Visual}
 \Cref{fig:w75-2} is the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.7\linewidth,height=.72\textheight,keepaspectratio]{doc/repport/diagrams/75_root_split_bvh_index.png}
-\caption{Repository picture: idea \idearef{75}.}\label{fig:w75-2}
+\caption{Idea \idearef{75}, as drawn in the repository (diagram, not a measurement).}\label{fig:w75-2}
 \end{figure}
+% source: doc\repport\diagrams\75_root_split_bvh_index.puml
 
 
 
@@ -154,6 +159,7 @@ Two bvh-index subtrees are built on either side of each of the 153 axis planes a
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w75_app_clean.png}
 \caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w75-v4}
 \end{figure}
+% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_75_plain.png; doc\repport\figures\winners\scripts\w75_app_clean.py
 \Cref{fig:w75-v4} shows the scene itself, without the app's text panel.
 
 \subsection*{Model}
@@ -195,8 +201,9 @@ The gated arm is tuned on training rows and tested on the cap rows (bunny number
   \draw[nosp/arrow] (tune) -- (apply);
   \draw[nosp/arrow] (apply) -- (out);
 \end{tikzpicture}
-\caption{Idea 75 tuning and use.}\label{fig:w75-3}
+\caption{Idea 75 tuning and use (schematic). The joined-tree costs (153 planes, per view) are split into train rows and cap rows; $k$, beta and lam are tuned on the train rows and applied to the cap rows, which gives one root per view and its counted cost against SAH.}\label{fig:w75-3}
 \end{figure}
+% source: winning_ideas\75_root_split_bvh_index\configs\root.json; winning_ideas\75_root_split_bvh_index\README.md
 
 \subsection*{Test gate}
 \Cref{fig:w75-4} shows the gate.
@@ -214,8 +221,9 @@ The gated arm is tuned on training rows and tested on the cap rows (bunny number
   \draw[nosp/arrow] (gate) -- node[above, font=\scriptsize] {yes} (pass);
   \draw[nosp/arrow] (gate) -- node[below, font=\scriptsize] {no} (fail);
 \end{tikzpicture}
-\caption{Idea 75 gate.}\label{fig:w75-4}
+\caption{Idea 75 gate (schematic). On the cap directions of nine meshes the pooled cost is compared with the default SAH tree (upper end of the interval) and with the panel, of which more than half must be beaten. A PASS needs every mesh to pass all three criteria.}\label{fig:w75-4}
 \end{figure}
+% source: winning_ideas\75_root_split_bvh_index\configs\root.json; winning_ideas\75_root_split_bvh_index\README.md
 
 Gate, as recorded (declared by me on 2026-11-09, round 15, before any code or run): for every mesh measured, at least 8 meshes, on the held-out unseen directions (cap split): pooled cost / pooled default SAH cost $< 1$, the upper end of its 95 \% bootstrap CI over whole directions $< 1$, and the pooled cost is below that of more than half of the measured panel members on that mesh.
 
@@ -236,6 +244,7 @@ Gate, as recorded (declared by me on 2026-11-09, round 15, before any code or ru
   \nospmsg{3}{5}{per mesh: ratio, CI upper, panel beaten}
   \nospnote{5}{PASS 9 of 9 meshes}
 \end{nospseq}
+% source: winning_ideas\75_root_split_bvh_index\configs\root.json; winning_ideas\75_root_split_bvh_index\README.md
 
 \subsection*{Results against the baselines}
 Per mesh, on the cap directions. The gated arm is compared with the default SAH tree and with plain bvh-index on the same views. Cost is counted, not timed.
@@ -245,6 +254,7 @@ Per mesh, on the cap directions. The gated arm is compared with the default SAH 
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w075_root_split_v1_result.png}
 \caption{Counted cost of the gated tree against the default SAH tree on the nine meshes, cap directions. Filled points: the gated tree, with the upper end of its 95\,\% CI as a bar. Hollow diamonds: plain bvh-index. All nine gated ratios are below 1. Source: \texttt{winning\_ideas/\_output/75\_root\_split\_bvh\_index/full/verdict.json} and \texttt{03\_score/scores.json}.}\label{fig:w75-v1}
 \end{figure}
+% source: winning_ideas\_output\75_root_split_bvh_index\full\verdict.json; winning_ideas\_output\75_root_split_bvh_index\full\03_score\scores.json; doc\repport\figures\winners\scripts\w075_root_split_v1_result.py
 
 \Cref{fig:w75-c1} charts the recorded results.
 \begin{nospchart}[nosp ratio, height=8.2cm, xmin=0.8, xmax=1.05, xtick={0.8,0.85,0.9,0.95}]{cost ratio to the default SAH tree (left of 1 is cheaper)}{high depth,elongated diag,ellipsoid,torus,suzane 1,bunny,dragon res4,dragon res3,sponza}{Idea 75 gated tree against the default SAH tree, counted cost, cap directions, nine meshes (all PASS).\label{fig:w75-c1}}
@@ -258,6 +268,7 @@ Per mesh, on the cap directions. The gated arm is compared with the default SAH 
   \nospratio{dragon res3}{0.976}{nospWin}
   \nospratio{sponza}{0.845}{nospWin}
 \end{nospchart}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\75_root_split_bvh_index\GRADUATION.md; winning_ideas\_output\75_root_split_bvh_index\full\verdict.json
 \Cref{fig:w75-c2} charts the recorded results.
 \begin{nospchart}[nosp ratio, height=8.2cm, xmin=0.9, xmax=1.03, xtick={0.9,0.95}]{cost ratio to plain bvh-index (left of 1 is cheaper)}{high depth,elongated diag,ellipsoid,torus,suzane 1,bunny,dragon res4,dragon res3,sponza}{Idea 75 gated tree against plain bvh-index on the same views: the idea's own gain, smaller than the gain over SAH.\label{fig:w75-c2}}
   \nospratio{high depth}{0.928}{nospWin}
@@ -270,6 +281,7 @@ Per mesh, on the cap directions. The gated arm is compared with the default SAH 
   \nospratio{dragon res3}{0.988}{nospWin}
   \nospratio{sponza}{0.957}{nospWin}
 \end{nospchart}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\75_root_split_bvh_index\GRADUATION.md; winning_ideas\_output\75_root_split_bvh_index\full\verdict.json
 \Cref{tab:w75-5} lists the arms and their numbers.
 \begin{table}[H]\centering\small
 \caption{Idea 75 against its baselines, nine meshes. Verdict: PASS 9 of 9.}\label{tab:w75-5}
@@ -286,6 +298,7 @@ dragon res3 (47794) & 0.976 & 0.979 & 0.988 & 0.988 & 8 of 8: PASS \\
 crytek sponza (262000) & 0.845 & 0.849 & 0.883 & 0.957 & 7 of 8: PASS \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\75_root_split_bvh_index\GRADUATION.md; winning_ideas\_output\75_root_split_bvh_index\full\verdict.json
 
 In plain terms: the gated tree costs less than SAH and than plain bvh-index on every mesh, and the gain over SAH is larger than the gain over plain bvh-index.
 
@@ -307,6 +320,7 @@ In plain terms: the gated tree costs less than SAH and than plain bvh-index on e
   \nosprange{Plain bvh-index README}{0.883}{0.996}{nospPurple}
   \nosprange{Plain bvh-index scores file}{0.883}{1.017}{nospCyan}
 \end{nospchart}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\75_root_split_bvh_index\GRADUATION.md; winning_ideas\_output\75_root_split_bvh_index\full\verdict.json
 
 \subsection*{Cost}
 \Cref{fig:w75-p1} shows where the run time went.

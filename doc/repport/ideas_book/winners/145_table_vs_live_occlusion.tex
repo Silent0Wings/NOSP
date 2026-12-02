@@ -49,11 +49,13 @@ Each frame the lookup finds the camera's bucket in about 55 ns. The kept groups 
 \end{tikzpicture}
 \caption{145 table arm at run time. No network runs and nothing is read back from the GPU.}\label{fig:w145-1}
 \end{figure}
+% source: winning_ideas\145_table_vs_live_occlusion\README.md; playground\132_bucket_answer_table\README.md
 \Cref{fig:w145-v2} shows the same mechanism with its geometry: the groups of the mesh, the camera's direction cell and distance band, and the table row that its bucket selects.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w145_geometry.png}
 \caption{Schematic, not to scale: the mesh cut into groups (9 of many), the camera in its direction cell at the far band, and the table row of its bucket. Orange groups are drawn; grey groups are not sent. Source: the 145 README and the 132 bucket table README (288 buckets, lookup about 55 ns).}\label{fig:w145-v2}
 \end{figure}
+% source: playground\132_bucket_answer_table\README.md; winning_ideas\145_table_vs_live_occlusion\README.md; doc\repport\figures\winners\scripts\w145_geometry.py
 
 \providecommand{\nospsphereps}[4][nospData]{\draw[#1, thick] (#2,#3) circle (#4);
   \draw[#1, thin] (#2-#4,#3) arc (180:360:#4 and #4*0.35); \draw[#1, thin, dashed] (#2-#4,#3) arc (180:0:#4 and #4*0.35);}
@@ -94,6 +96,7 @@ Each frame the lookup finds the camera's bucket in about 55 ns. The kept groups 
     \begin{scope}[shift={(-0.9,-0.55)}]
       \nospcube[nospWin]{0}{0}{0}{0.8}\nospcube[nospWin]{0}{0.8}{0}{0.8}\end{scope}}
 \end{nosppipeline}
+% source: winning_ideas\145_table_vs_live_occlusion\README.md; playground\132_bucket_answer_table\README.md
 
 \subsection*{Architecture}
 \Cref{fig:w145-arch} shows which part runs where: everything that decides is a lookup on the CPU, and the GPU only draws the kept ranges from a buffer that never changes.
@@ -117,6 +120,7 @@ Each frame the lookup finds the camera's bucket in about 55 ns. The kept groups 
 \end{tikzpicture}
 \caption{145 architecture: the stored table (built earlier, read here) feeds a lookup; no network runs and nothing is read back from the GPU.}\label{fig:w145-arch}
 \end{figure}
+% source: winning_ideas\145_table_vs_live_occlusion\README.md; playground\132_bucket_answer_table\README.md
 \Cref{fig:w145-sbs} compares what the live arm and the table do each frame before the draw.
 \nospsidebyside{live culls (baseline)}{%
   \node[nosp/gpu, font=\scriptsize, text width=1.8cm, minimum height=1.3cm] at (-2.3,0) {GPU asked which groups are hidden};
@@ -145,11 +149,13 @@ Each frame the lookup finds the camera's bucket in about 55 ns. The kept groups 
 \end{tikzpicture}
 \caption{Schematic: groups of a mesh in one buffer. Green groups are kept by the table for the camera's bucket; grey groups are not drawn.}\label{fig:w145-2}
 \end{figure}
+% source: winning_ideas\145_table_vs_live_occlusion\README.md; playground\132_bucket_answer_table\README.md
 
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w145_app_clean.png}
 \caption{App screenshot of a test run, frame 60: the scene as drawn (left) and the debug view, what the method keeps or skips (right). Not a measurement.}\label{fig:w145-v4}
 \end{figure}
+% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_145_plain.png; doc\repport\figures\snapshots\app_scene\scene_145_debug.png; doc\repport\figures\winners\scripts\w145_app_clean.py
 \Cref{fig:w145-v4} shows the scene itself, as drawn, and beside it the debug view of what the method keeps or skips.
 
 \subsection*{Model}
@@ -165,6 +171,7 @@ No model is trained in this idea. The table is idea \idearef{132}'s bucket table
 \end{tikzpicture}
 \caption{145 table path: built from an earlier network's masks; at run time it is a lookup only.}\label{fig:w145-3}
 \end{figure}
+% source: winning_ideas\145_table_vs_live_occlusion\README.md; playground\132_bucket_answer_table\README.md
 
 \subsection*{Test gate}
 \Cref{fig:w145-4} shows the gate.
@@ -180,6 +187,7 @@ No model is trained in this idea. The table is idea \idearef{132}'s bucket table
 \end{tikzpicture}
 \caption{145 gate. The A/A control (the whole mesh drawn from two uploads) must be within 0.25 \% of 1.}\label{fig:w145-4}
 \end{figure}
+% source: winning_ideas\145_table_vs_live_occlusion\README.md; playground\132_bucket_answer_table\README.md
 Gate, as recorded: for every size tier (T100k, T250k, T500k), the median over meshes of the table's whole frame cost divided by the live culls' cost is below 1, and the upper end of its 95 \% bootstrap interval is below 1.
 
 \subsection*{Guards of a run}
@@ -201,21 +209,25 @@ Gate, as recorded: for every size tier (T100k, T250k, T500k), the median over me
   \nospmsg{3}{4}{per tier: median and CI upper of table / live}
   \nospnote{4}{PASS 3/3 (2026-11-17); integrity BROKEN, my override}
 \end{nospseq}
+% source: winning_ideas\145_table_vs_live_occlusion\README.md; playground\132_bucket_answer_table\README.md
 
 \subsection*{Results against the baselines}
 \Cref{fig:w145-c1} charts the recorded results.
 \begin{nospchart}[nosp gain, height=3.2cm, xmin=0]{\% faster than the whole mesh (right) or slower (left)}{T100k,T250k,T500k}{The table against the whole mesh with back-face culling, 9 meshes, 3 seeds: the honest figure.\label{fig:w145-c1}}
   \addplot[nosp better] coordinates {(17.9,T100k) (15.5,T250k) (28.6,T500k)};
 \end{nospchart}
+% source: winning_ideas\145_table_vs_live_occlusion\GRADUATION.md
 \Cref{fig:w145-c2} charts the recorded results.
 \begin{nospchart}[nosp gain, height=3.2cm, xmin=0]{\% faster than live GPU occlusion culling}{T100k,T250k,T500k}{The table against live culling, the baseline of the gate; the live culler is weak, so every tier is near 99 \%.\label{fig:w145-c2}}
   \addplot[nosp better] coordinates {(98.9,T100k) (99.0,T250k) (99.0,T500k)};
 \end{nospchart}
+% source: winning_ideas\145_table_vs_live_occlusion\GRADUATION.md
 \Cref{fig:w145-v1} puts the two comparisons in one picture: the table against the whole mesh (honest) and against live culling (weak baseline), per size tier.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w145_result.png}
 \caption{Recorded results per size tier. Left: the table against the whole mesh, both with back-face culling; the black tick is the 95 \% bound (the gain is at least this). Right: the table and the whole mesh with back faces culled only, both against live culling. Source: the 145 gate summary (06\_summary/gate\_summary.md) and GRADUATION.md.}\label{fig:w145-v1}
 \end{figure}
+% source: winning_ideas\_output\145_table_vs_live_occlusion\full\06_summary\gate_summary.md; playground\_output\145_table_vs_live_occlusion\full\06_summary\gate_summary.md; winning_ideas\145_table_vs_live_occlusion\verdict.json; playground\_output\...\full\verdict.json; doc\repport\figures\winners\scripts\w145_result.py
 \Cref{tab:w145-5} lists the arms and their numbers.
 \begin{table}[H]\centering\small
 \caption{145 against its baselines. Percentages are of frame time; ``faster by 99 \%'' is recorded as a ratio of 0.0105 to 0.0097 of live cost.}\label{tab:w145-5}
@@ -230,6 +242,7 @@ Every-frame network (reported) & 9 & idea \idearef{100} network & every frame & 
 A/A control (whole mesh, twice) & 9 & none & none & ratio 0.9998 to 1.0001 \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: winning_ideas\145_table_vs_live_occlusion\GRADUATION.md
 
 \nospspec{CI upper ends against live (gate: below 1)}{T100k/0.0111, T250k/0.0107, T500k/0.0103}
 

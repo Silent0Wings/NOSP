@@ -36,6 +36,7 @@ The renderer draws splats in depth order and stops each pixel once it is almost 
 \end{tikzpicture}
 \caption{238 at run time. The cell test, the cache lookup and the tree fall-back all run on the CPU, and the timed frame includes them. The only change from winner 232 is the floor the level must keep.}\label{fig:w238-1}
 \end{figure}
+% source: playground\_output\238_splat_view_stop_floor_28\full\reports\summary.md; doc\ideas\catalog.json
 
 \subsection*{How it works}
 The cell test is exact: a cell is skipped only when its box lies outside the view. The stop level is chosen per view. A cache keeps one stop level for each zone of views. When a zone has no entry, a small tree model gives the level. The arm \texttt{frustum\_level} uses both parts. Its time is counted against the best fixed constant of the same scene at the same 28 dB floor, on the same views.
@@ -44,6 +45,7 @@ The cell test is exact: a cell is skipped only when its box lies outside the vie
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w238_mechanism_floor.png}
 \caption{Schematic, not to scale. Left: the view cone and cells, with the cells outside the view skipped by the exact box test. Right: the transmittance along one pixel ray, with the stop level the 28 dB floor allows and the one the 30 dB floor allows. The stop levels and opacities are illustrative. The picture shows the rule, not a measured value. Source of the floors and the gate: \texttt{winning\_ideas/238\_splat\_view\_stop\_floor\_28/GRADUATION.md}.}\label{fig:w238-v2}
 \end{figure}
+% source: playground\_output\238_splat_view_stop_floor_28\full\reports\summary.md; winning_ideas\238_splat_view_stop_floor_28\GRADUATION.md; doc\repport\figures\winners\scripts\w238_mechanism_floor.py
 
 \subsection*{Visual}
 \textbf{Schematic:} the figure above shows the steps, not measured pictures; the real pictures are the review screenshots in \Cref{fig:w238-v3}. The summary points to one review sheet per scene, with 12 screenshots each, in the run folder (\texttt{playground\textbackslash\_output}). I read the four sheets after the run: each shows the full sort, the arm and their difference side by side for the worst and the median judged view. The arm shows the same scene with no missing part, and the difference panel holds fine texture detail only.
@@ -52,6 +54,7 @@ The cell test is exact: a cell is skipped only when its box lies outside the vie
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w238_real_sheets.png}
 \caption{Screenshots from the full run, not re-rendered. Each sheet shows the median judged view of arm \texttt{frustum\_level}, with three panels: full sort, method, and difference. The PSNR is the median judged view. Source: \texttt{playground/\_output/238\_splat\_view\_stop\_floor\_28/full/reports/summary.md} and the four \texttt{screenshots} folders of the run.}\label{fig:w238-v3}
 \end{figure}
+% source: playground\_output\238_splat_view_stop_floor_28\full\11_quality_bonsai\bonsai\screenshots\; playground\_output\238_splat_view_stop_floor_28\full\12_quality_truck\truck\screenshots\; playground\_output\238_splat_view_stop_floor_28\full\13_quality_garden\garden\screenshots\; playground\_output\238_splat_view_stop_floor_28\full\14_quality_stump\stump\screenshots\; playground\_output\238_splat_view_stop_floor_28\full\reports\summary.md; doc\repport\figures\winners\scripts\w238_real_sheets.py
 
 \subsection*{Model}
 No network is trained. The models are small tree models, the fall-back of the stop level. The cache holds 142 to 163 entries per scene (1.14 KB to 1.30 KB). The cache-off arm \texttt{frustum\_level\_model} answers every view with the model. Memory is in \Cref{tab:w238-5}.
@@ -70,6 +73,7 @@ No network is trained. The models are small tree models, the fall-back of the st
 \end{tikzpicture}
 \caption{238 gate. The 28 dB floor is a second criterion on every judged view.}\label{fig:w238-2}
 \end{figure}
+% source: playground\_output\238_splat_view_stop_floor_28\full\reports\summary.md; doc\ideas\catalog.json
 The gate, as fixed before the full run (decision 407):
 
 \begin{quote}\small
@@ -90,12 +94,14 @@ garden & 0.1 (5) & 0.9506 (0.9413 to 0.9604) & 4.94 \% & 28.41 dB \\
 stump & 0.15 (6) & 0.9292 (0.9201 to 0.9338) & 7.08 \% & 28.19 dB \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: playground\_output\238_splat_view_stop_floor_28\full\reports\summary.md
 Judged views at 28 dB or more: 96 of 96 on every scene.
 \Cref{fig:w238-v1} plots these numbers beside the 30 dB result.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w238_result_floors.png}
 \caption{Frame time of arm \texttt{frustum\_level} against its baseline (1.0 is the baseline's own time, lower is faster). Left: the 28 dB gate, with the 95 \% range and the stop level alone (\texttt{level}); the worst judged view is under each scene. Right: the 30 dB floor against winner 232's best constant, reported only, with medians and no range. Sources: \texttt{playground/\_output/238\_splat\_view\_stop\_floor\_28/full/reports/summary.md} (deciding numbers, arm tables, 30 dB section) and \texttt{winning\_ideas/238\_splat\_view\_stop\_floor\_28/GRADUATION.md} (gate 1.015).}\label{fig:w238-v1}
 \end{figure}
+% source: playground\_output\238_splat_view_stop_floor_28\full\reports\summary.md; playground\_output\238_splat_view_stop_floor_28\full\reported_arms.json; winning_ideas\238_splat_view_stop_floor_28\GRADUATION.md; doc\ideas\catalog.json; doc\repport\figures\winners\scripts\w238_result_floors.py
 
 \Cref{tab:w238-2} sets the level alone beside the cells and the level together. The last column is the gain the cells add over the level alone, in percentage points, computed here from the two savings.
 \begin{table}[H]\centering\small
@@ -108,6 +114,7 @@ garden & 0.17 \% & 4.94 \% & 4.77 & PASS \\
 stump & 0.01 \% & 7.08 \% & 7.07 & PASS \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: playground\_output\238_splat_view_stop_floor_28\full\reports\summary.md
 The level alone passes on all four scenes, but on truck, garden and stump it is barely faster than the constant (0.18 \%, 0.17 \% and 0.01 \%). The cell test gives most of the gain there.
 
 \Cref{tab:w238-3} sets the result against the best constant of the 30 dB floor. This comparison is reported, not a criterion. It shows what the lower floor buys.
@@ -121,6 +128,7 @@ garden & fixed, stop 0.08 & 7.30 \% & 28.41 dB & 30.45 dB \\
 stump & fixed, stop 0.10 & 12.43 \% & 28.19 dB & 32.03 dB \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: playground\_output\238_splat_view_stop_floor_28\full\reports\summary.md
 The reported arms are these. With no cache (\texttt{frustum\_level\_model}, the model answers every view) the arm is faster than the best constant at 28 dB by 5.22 \%, 5.88 \%, 4.95 \% and 7.18 \% (bonsai, truck, garden, stump). The oracle arm (the loosest passing rung for each view) is faster by 4.62 \%, 3.50 \%, 0.76 \% and 0.90 \%.
 
 \paragraph{Time by part (bonsai).} \Cref{tab:w238-4} gives the frame time of one scene in the arms that matter. The shares are of the frame.
@@ -134,6 +142,7 @@ level & 432.17 & 0.00 \% & 3.69 \% & 5.58 \% & 4.12 \% & 86.60 \% & 81.25 \% \\
 frustum\_level & 423.82 & 0.01 \% & 1.81 \% & 5.68 \% & 4.21 \% & 88.29 \% & 81.25 \% \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: playground\_output\238_splat_view_stop_floor_28\full\reports\summary.md
 The blend is most of the frame in every arm. Across the four scenes the blend takes 84.98 \% to 88.31 \% of the frame in \texttt{frustum\_level}. The cell test takes 1.81 \% of the frame in bonsai against 3.54 \% in the constant, and 1.51 \% to 2.60 \% across the four scenes against 3.54 \% to 9.45 \% in the constants. The decision costs 0.01 \% in every scene.
 
 \paragraph{Adaptivity.} The stop levels used per view show whether the arm adapts. \Cref{tab:w238-5b} counts the views of the 96 per scene. ``Looser'' means the arm's rung is above the constant's rung.
@@ -147,6 +156,7 @@ garden & 0.1 (5) & 1 & 0 of 96 & 96 & 0 \\
 stump & 0.15 (6) & 2 & 7 of 96 & 89 & 0 \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: playground\_output\238_splat_view_stop_floor_28\full\reports\summary.md
 On no judged view was the constant under 28 dB while the arm held 28 dB. On garden the arm uses one rung for every view, the same as the constant, so the gain there comes from the cell test.
 
 \subsection*{Limits and disclaimer}
@@ -178,7 +188,9 @@ garden & 1.02 MB & 0.48 MB & 163, 1.30 KB & 29.51 dB & 28.41 dB \\
 stump & 1.03 MB & 0.49 MB & 149, 1.19 KB & 30.36 dB & 28.19 dB \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: playground\_output\238_splat_view_stop_floor_28\full\reports\summary.md
 
+\Cref{tab:w238-6} compares the quality of winner 232's constant with the 28 dB arm.
 \begin{table}[H]\centering\small
 \caption{238, quality of winner 232's constant at 0.03 (its arm \texttt{base\_t03}) against the 28 dB arm, worst view. Reported, not a criterion.}\label{tab:w238-6}
 \begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
@@ -189,6 +201,7 @@ garden & 28.41 dB & 39.30 dB \\
 stump & 28.19 dB & 43.52 dB \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: playground\_output\238_splat_view_stop_floor_28\full\reports\summary.md
 
 \subsection*{Scene sources and disclaimer}
 The four real scenes (bonsai, garden, stump and truck) were taken from the demo data of the GaussianSplats3D viewer by Mark Kellogg (\url{https://github.com/mkkellogg/GaussianSplats3D}). Bonsai, garden and stump are scenes of the Mip-NeRF 360 dataset (Barron, Mildenhall, Verbin, Srinivasan, Hedman, CVPR 2022, \url{https://jonbarron.info/mipnerf360/}). Truck is a scene of the Tanks and Temples benchmark (Knapitsch, Park, Zhou, Koltun, ACM Transactions on Graphics, 2017, \url{https://tanksandtemples.org/}). The splats are 3D Gaussian Splatting models (Kerbl, Kopanas, Leimk\"uhler, Drettakis, ACM Transactions on Graphics, 2023). These scenes are not mine and are not covered by this project's licence; all rights stay with their authors. They are used here for non-commercial research only; the scene files are not part of this repository.

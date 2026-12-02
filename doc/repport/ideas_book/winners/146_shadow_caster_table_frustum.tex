@@ -51,10 +51,12 @@ A light's position picks one cell of a table (a distance shell and a 16 by 16 di
 \end{tikzpicture}
 \caption{146 at run time, for one light pose. Decision and hand-off time are both counted.}\label{fig:w146-1}
 \end{figure}
+% source: winning_ideas\146_shadow_caster_table_frustum\README.md
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w146_mechanism_geometry.png}
 \caption{Schematic, not to scale: one light pose in plan view, with its frustum and the camera's view cone. Orange groups are kept (in the cell's stored list and inside the light frustum); grey dotted groups are dropped (outside the frustum, or not in the list). Right: the 16 by 16 direction grid of one distance shell, with the light's cell and its stored list. Source: winning\_ideas/146\_shadow\_caster\_table\_frustum/README.md (grid and cell rule).}\label{fig:w146-v2}
 \end{figure}
+% source: winning_ideas\146_shadow_caster_table_frustum\README.md; winning_ideas\146_shadow_caster_table_frustum\GRADUATION.md; winning_ideas\_output\146_shadow_caster_table_frustum\full\10_summary\gate_summary.md; doc\repport\figures\winners\scripts\w146_mechanism_geometry.py
 
 \subsection*{How it works}
 \Cref{fig:w146-pipe} follows one light pose through 146, from the stored table to the shadow pass.
@@ -94,6 +96,7 @@ A light's position picks one cell of a table (a distance shell and a 16 by 16 di
     \filldraw[draw=nospWin, thick, fill=nospWin!35] (0.1,-0.3) rectangle ++(0.8,0.55);
     \node[font=\tiny] at (0,0.68) {depth only};}
 \end{nosppipeline}
+% source: winning_ideas\146_shadow_caster_table_frustum\README.md
 
 \subsection*{Architecture}
 \Cref{fig:w146-arch} shows which part runs where: the table and the group boxes are built once, the CPU picks a cell and tests the listed boxes each frame, and the GPU draws depth only.
@@ -120,6 +123,7 @@ A light's position picks one cell of a table (a distance shell and a 16 by 16 di
 \end{tikzpicture}
 \caption{146 architecture: decision and hand-off both run on the CPU and both count; the GPU only draws the survivors.}\label{fig:w146-arch}
 \end{figure}
+% source: winning_ideas\146_shadow_caster_table_frustum\README.md
 \Cref{fig:w146-state} shows which test a light gets, depending on where it falls in the table.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=10mm and 14mm]
@@ -133,6 +137,7 @@ A light's position picks one cell of a table (a distance shell and a 16 by 16 di
 \end{tikzpicture}
 \caption{146 states of a light pose: the table is used only where it has enough training poses.}\label{fig:w146-state}
 \end{figure}
+% source: winning_ideas\146_shadow_caster_table_frustum\README.md
 
 \subsection*{Visual}
 \Cref{fig:w146-2} is a schematic.
@@ -149,11 +154,13 @@ A light's position picks one cell of a table (a distance shell and a 16 by 16 di
 \end{tikzpicture}
 \caption{Schematic: direction grid of one distance shell. The highlighted cell is looked up for a light; blue cells mark cells that list extra groups.}\label{fig:w146-2}
 \end{figure}
+% source: winning_ideas\146_shadow_caster_table_frustum\README.md
 
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w146_app_clean.png}
 \caption{App screenshot of a test run, frame 60: the scene as drawn (left) and the debug view, what the method keeps or skips (right). Not a measurement.}\label{fig:w146-v4}
 \end{figure}
+% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_146_plain.png; doc\repport\figures\snapshots\app_scene\scene_146_debug.png; doc\repport\figures\winners\scripts\w146_app_clean.py
 \Cref{fig:w146-v4} shows the scene itself, as drawn, and beside it the debug view of what the method keeps or skips.
 
 \subsection*{Model}
@@ -170,6 +177,7 @@ No neural network. Each seed draws its training light poses, listed in the card.
 \end{tikzpicture}
 \caption{146 table path: a union over training poses, not a learned model.}\label{fig:w146-3}
 \end{figure}
+% source: winning_ideas\146_shadow_caster_table_frustum\README.md
 
 \subsection*{Test gate}
 \Cref{fig:w146-4} shows the gate.
@@ -185,6 +193,7 @@ No neural network. Each seed draws its training light poses, listed in the card.
 \end{tikzpicture}
 \caption{146 gate. Holes (light-visible groups the table drops) are reported, never gated.}\label{fig:w146-4}
 \end{figure}
+% source: winning_ideas\146_shadow_caster_table_frustum\README.md
 Gate: at every size tier where a mesh applies, on 9 meshes and 3 seeds, the table must beat the flat test and the box-tree test of the light frustum. The median and the CI upper end must be below 1 against each. Every decision and hand-off cost is counted.
 
 \subsection*{Guards of a run}
@@ -211,6 +220,7 @@ Gate: at every size tier where a mesh applies, on 9 meshes and 3 seeds, the tabl
   \nospmsg{3}{4}{per tier: ratio and CI upper, two baselines}
   \nospnote{4}{PASS 3/3 (2026-11-18); integrity REVIEW}
 \end{nospseq}
+% source: winning_ideas\146_shadow_caster_table_frustum\README.md
 
 \subsection*{Results against the baselines}
 \Cref{fig:w146-v1} gives the ratios with their 95\% CI, against both light-frustum baselines.
@@ -218,15 +228,18 @@ Gate: at every size tier where a mesh applies, on 9 meshes and 3 seeds, the tabl
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w146_result_ratio.png}
 \caption{Frame cost of the pose table against each baseline, per size tier (1.0 is the baseline's own frame time). Bars show the 95\% bootstrap CI; points below 1 mean the table is faster. Source: winning\_ideas/\_output/146\_shadow\_caster\_table\_frustum/full/09\_score/scores.json.}\label{fig:w146-v1}
 \end{figure}
+% source: winning_ideas\_output\146_shadow_caster_table_frustum\full\09_score\scores.json; winning_ideas\_output\146_shadow_caster_table_frustum\full\10_summary\gate_summary.md; winning_ideas\146_shadow_caster_table_frustum\GRADUATION.md; doc\repport\figures\winners\scripts\w146_result_ratio.py
 \Cref{fig:w146-c1} charts the recorded results.
 \begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than the flat light-frustum test}{T100k,T250k,T500k}{The pose table against the flat test, 9 meshes, 64 held-out light directions at two shells, worst of 3 seeds, decision and hand-off counted.\label{fig:w146-c1}}
   \addplot[nosp better] coordinates {(48.7,T100k) (50.7,T250k) (54.7,T500k)};
 \end{nospchart}
+% source: winning_ideas\146_shadow_caster_table_frustum\GRADUATION.md
 \Cref{fig:w146-c2} charts the recorded results.
 \begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the other arms}{Box tree T100k,Box tree T250k,Box tree T500k,Whole T100k,Whole T250k,Whole T500k}{The pose table against the box-tree test (green, baseline) and against the whole mesh (yellow, reported only).\label{fig:w146-c2}}
   \addplot[nosp better] coordinates {(67.3,Box tree T100k) (70.8,Box tree T250k) (81.0,Box tree T500k)};
   \addplot[nosp reported] coordinates {(40.9,Whole T100k) (43.8,Whole T250k) (51.7,Whole T500k)};
 \end{nospchart}
+% source: winning_ideas\146_shadow_caster_table_frustum\GRADUATION.md
 \Cref{tab:w146-5} lists the arms and their numbers.
 \begin{table}[H]\centering\small
 \caption{146 against its baselines. Percentages are of frame time (decision and hand-off included), from the graduation record.}\label{tab:w146-5}
@@ -242,10 +255,12 @@ One-cell table (reported) & 9 & one cell & none & at least as fast as the table 
 A/A control (whole mesh, twice) & 9 & none & none & ratio 1.0000 to 1.0001 \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: winning_ideas\146_shadow_caster_table_frustum\GRADUATION.md
 \Cref{fig:w146-c3} charts the recorded results.
 \begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% win that would remain}{T100k 2x,T100k 4x,T250k 2x,T250k 4x,T500k 2x,T500k 4x}{Estimated win left if the baseline's decision were 2 times or 4 times faster (decisions item 143, estimate only).\label{fig:w146-c3}}
   \addplot[nosp reported] coordinates {(37,T100k 2x) (27,T100k 4x) (36,T250k 2x) (26,T250k 4x) (45,T500k 2x) (36,T500k 4x)};
 \end{nospchart}
+% source: winning_ideas\146_shadow_caster_table_frustum\GRADUATION.md
 Holes: 0.2 to 0.8 \% of the light-visible groups (reported only).
 
 \subsection*{Limits and disclaimer}

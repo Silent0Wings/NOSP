@@ -20,6 +20,10 @@
 \end{winnercard}
 
 \subsection*{Mechanism}
+\Cref{fig:onion_prefetch_momentum} shows when the second layer's prefetch pays and how it fails safe.
+\paperfig[\linewidth]{onion_prefetch_momentum}{How the second layer prefetches (schematic). Left: with steady motion the confidence test passes and layer 2 runs the network once, early, for a zone placed ahead along the motion; the frame that crosses the edge is a hit. Right: with jumpy motion the guess points the wrong way, the prefetched zone goes unused and is counted as waste, the real step is an ordinary miss, and after too many unused prefetches layer 2 switches off. In the figure, a ``case'' number is an idea number.}
+% source: winning_ideas\180_two_layer_prefetch_onion\README.md (predicts a zone, not an exact pose; switch-off: more than half of the last 64 finished prefetches unused)
+
 Winner 160 keeps a list of visible parts and reuses it inside a small zone. When the camera leaves the zone, that frame runs the network. This idea adds one early run. When the camera is about to leave its zone, layer 2 runs the network for a zone placed ahead of the edge, and keeps the result in a spare list. The frame that changes zone then finds its answer ready.
 \Cref{fig:w180-1} shows the run-time steps.
 \begin{figure}[H]\centering
@@ -40,11 +44,7 @@ Winner 160 keeps a list of visible parts and reuses it inside a small zone. When
 \end{tikzpicture}
 \caption{180 at run time: layer 1 is winner 160's cache. Layer 2 adds at most one early network run per frame.}\label{fig:w180-1}
 \end{figure}
-\Cref{fig:w180-v2} shows the second layer computing the next zone ahead of the camera.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w180_mechanism.png}
-\caption{Schematic, not to scale: layer 1 holds the zone the camera is in; layer 2 computes the next zone from the predicted motion. Source: the mechanism of this idea.}\label{fig:w180-v2}
-\end{figure}
+% source: winning_ideas\180_two_layer_prefetch_onion\README.md
 
 \subsection*{How it works}
 Layer 2 predicts a zone, not an exact camera pose. Its zone is placed so that the frames it serves sit in its middle. When a miss happens while the camera moves in a known direction, the run computes the zone ahead of the camera, not the camera's own zone. Two spare lists are kept. A prefetch is skipped when the next zone is already stored. Layer 2 switches itself off when most of its recent prefetches go unused.
@@ -53,20 +53,7 @@ Layer 2 predicts a zone, not an exact camera pose. Its zone is placed so that th
 Layer 1 is winner 160's rule, unchanged in its logic. The network is idea \idearef{149}'s. The timed arm uses a lean network run, a vertex-stage pass, which is the same arithmetic as winner 160's pass but cheaper (the table in Results). The GPU network run costs are in the cost table below.
 
 \subsection*{Visual}
-\begin{figure}[H]\centering
-\begin{tikzpicture}[scale=.9]
-  \foreach \x in {0,1,2,3}{\draw[thick, nospCpu] (\x*2.2,0) rectangle ++(1.9,0.9);}
-  \node[font=\scriptsize] at (0.95,-0.3) {zone 1};
-  \node[font=\scriptsize] at (3.15,-0.3) {zone 2};
-  \node[font=\scriptsize] at (5.35,-0.3) {zone 3};
-  \node[font=\scriptsize] at (7.55,-0.3) {zone 4};
-  \fill[nospCpu] (1.5,0.45) circle (0.09);
-  \node[font=\scriptsize, above] at (1.5,0.75) {camera};
-  \draw[nosp/arrow, nospGpu] (1.5,1.5) -- (3.15,1.5);
-  \node[font=\scriptsize, nospGpu, above] at (3.2,1.55) {layer 2 runs the network for zone 2 early};
-\end{tikzpicture}
-\caption{Schematic: the camera moves through a row of zones. Layer 2 runs the network for the next zone while the camera is still in the current one.}\label{fig:w180-2}
-\end{figure}
+The picture of this idea is \cref{fig:onion_prefetch_momentum}: steady motion on the left, where the prefetch pays, and jumpy motion on the right, where it is wasted and layer 2 switches off. \Cref{fig:w180-v3} shows real frames of one view.
 
 \subsection*{Model}
 No model is trained here. The settings were fixed before timing: lead 1, share 0.5, margin 0.1; the new zone is widened to hold one step, up to 4.0 degrees; 2 spare lists; the lean network run (gate summary).
@@ -85,14 +72,24 @@ No model is trained here. The settings were fixed before timing: lead 1, share 0
 \end{tikzpicture}
 \caption{180 gate, option A. The A/A control (the live baseline twice) must be within 0.25 \% of 1.}\label{fig:w180-3}
 \end{figure}
+% source: winning_ideas\180_two_layer_prefetch_onion\README.md
 The gate, as recorded (option A, confirmed by the owner on 2026-11-24): for every size tier, the median over the tier's meshes of the worst seed is below 1, and the 95 \% upper end is below 1, for (a) two160 against V2 on winner 160's own path, (b) two160 against the whole-mesh draw on that path, and (c) two160 against V2 on the path of 0.5 degrees per frame. Holes and spikes are reported only.
 
 \subsection*{Results against the baselines}
+\Cref{fig:onion_frame_timeline} gives the GPU time of the three kinds of frame, which is why the hit rate decides the result.
+\paperfig[.55\linewidth]{onion_frame_timeline}{GPU time of a frame (measured): the whole-mesh draw, a hit frame (stored list draw), and a miss frame (the list draw plus one network run). A hit is cheaper than the whole mesh; a miss, which adds one network run of 1.8 to 4.6 times a hit frame's draw, is dearer. In the figure, a ``case'' number is an idea number.}
+% source: winning_ideas\_output\180_two_layer_prefetch_onion\full\13_summary\gate_summary.md (What one network run costs)
+\Cref{fig:onion_camera_speed} shows how far the result holds as the camera speeds up.
+\paperfig[\linewidth]{onion_camera_speed}{Camera speed (measured): frame cost relative to the whole-mesh draw (below 1 is faster) for the onion with one layer and with two, at 0.125, 0.5 and 2 degrees per frame and on a walk without momentum, with the speed above which the camera-cell table of idea \idearef{149} loses (dotted). The 0.5-degree path is 3 meshes and 3 seeds; the other paths are the first mesh and seed of each tier. In the figure, a ``case'' number is an idea number.}
+% source: winning_ideas\_output\180_two_layer_prefetch_onion\full\13_summary\gate_summary.md (Every path: s0.125, s0.5, s2, nomom; two160 and V2 against whole)
+
+
 \Cref{fig:w180-v1} shows the gains on the own path and on the 0.5 degrees per frame path.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w180_results.png}
 \caption{Winner 180 against the whole-mesh draw (a) and against winner 160's V2 setting (b), on two camera paths. Bars are medians; the black dash is the least gain the 95\% interval allows. Source: winning\_ideas/\_output/180\_two\_layer\_prefetch\_onion/full/13\_summary/gate\_summary.md.}\label{fig:w180-v1}
 \end{figure}
+% source: winning_ideas\_output\180_two_layer_prefetch_onion\full\13_summary\gate_summary.md; winning_ideas\180_two_layer_prefetch_onion\GRADUATION.md; doc\repport\figures\winners\scripts\w180_results.py
 \Cref{tab:w180-1} gives the gate result per tier. Each cell shows how much faster two160 is, with the 95 \% upper end in brackets.
 \begin{table}[H]\centering\small
 \caption{180 gate result per tier (Turbo, worst seed, median over the tier's meshes). All three tiers pass, and the A/A control is within 0.07 \% of 1 on every tier and both paths.}\label{tab:w180-1}
@@ -103,6 +100,7 @@ T250k & 14.2 \% (0.860) & 39.9 \% (0.611) & 27.9 \% (0.724) & PASS \\
 T500k & 11.5 \% (0.886) & 52.0 \% (0.493) & 25.3 \% (0.753) & PASS \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: winning_ideas\180_two_layer_prefetch_onion\GRADUATION.md; winning_ideas\_output\180_two_layer_prefetch_onion\full\verdict.json; winning_ideas\_output\180_two_layer_prefetch_onion\full\13_summary\gate_summary.md
 Winner 160's own path is a walk of 4 degrees out and back. The 0.5 degrees per frame path is idea \idearef{163}'s constant turn. Both are in the gate.
 
 \Cref{tab:w180-2} shows the paths the gate does not read. They are reported only.
@@ -114,6 +112,7 @@ Path & T100k vs V2 & T100k vs whole & T250k vs V2 & T250k vs whole & T500k vs V2
 Walk without momentum & 35.1 \% faster & 121 \% slower & 25.9 \% faster & 51 \% slower & 22.6 \% faster & 14 \% slower \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: winning_ideas\180_two_layer_prefetch_onion\GRADUATION.md; winning_ideas\_output\180_two_layer_prefetch_onion\full\verdict.json; winning_ideas\_output\180_two_layer_prefetch_onion\full\13_summary\gate_summary.md
 On fast motion the small tier loses to the whole-mesh draw. The large tiers keep their gain on the 2 degrees path.
 
 \Cref{tab:w180-3} gives the GPU cost of one network run, against one frame's draw. It shows that most of a run's cost is a fixed cost of the pass.
@@ -126,6 +125,7 @@ T250k\_1 & 28.2 & 18.2 & 39.0 & 28.0 \\
 T500k\_1 & 58.4 & 29.9 & 52.8 & 41.9 \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: winning_ideas\180_two_layer_prefetch_onion\GRADUATION.md; winning_ideas\_output\180_two_layer_prefetch_onion\full\verdict.json; winning_ideas\_output\180_two_layer_prefetch_onion\full\13_summary\gate_summary.md
 A second, third and fourth run in the same pass cost only a few microseconds each. That is why layer 2 is cheap in one pass. The host decision is about 0.30 microseconds per frame for the improved rule (README, cost section).
 
 \Cref{tab:w180-4} gives the frame spikes (per-frame timer pass; reported only, never the gated time).
@@ -138,6 +138,7 @@ T250k & 25.6 & 28.7 & 55.3 & 16.4 & 43.0 \\
 T500k & 57.3 & 63.0 & 87.6 & 30.2 & 71.2 \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: winning_ideas\180_two_layer_prefetch_onion\GRADUATION.md; winning_ideas\_output\180_two_layer_prefetch_onion\full\verdict.json; winning_ideas\_output\180_two_layer_prefetch_onion\full\13_summary\gate_summary.md
 The spikes stay. The p99 of two160 is above the whole-mesh draw's p99 on every tier, but it is well below V2's.
 
 Wrongly hidden pixels: the graduation record gives 0.02 \% of covered pixels in the screenshots, the same as V2. The gate summary's timed stats pass gives 0.36 to 0.63 \% on the own path, for both two160 and V2. The two figures come from different sets of views: the screenshots are a sample, and the stats pass covers every timed view. The larger figure is the fuller one. Both are the same for the new rule and for V2, so the rule adds no wrongly hidden pixels of its own. They are reported and do not decide.
@@ -149,6 +150,7 @@ Network runs: on the own path, two160 cuts the network runs per frame by about 7
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w180_screenshots.png}
 \caption{Real frames of view 924 on mesh T100k\_1 (own path), from the record. Each caption gives the groups kept, the visible parts and the wrongly hidden parts in that frame. Source: winning\_ideas/\_output/180\_two\_layer\_prefetch\_onion/full/11\_shots/screenshots.json.}\label{fig:w180-v3}
 \end{figure}
+% source: the NOSP app, this idea's feature (shown, not recorded); playground\_output; winning_ideas\_output\180_two_layer_prefetch_onion\full\11_shots\screenshots.json; doc\repport\figures\winners\scripts\w180_screenshots.py
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

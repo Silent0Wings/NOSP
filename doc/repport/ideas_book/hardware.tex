@@ -124,6 +124,25 @@ measured on the CPU. I have not yet measured them through a GPU tracer. Hardware
 its own tree, so using these trees on a GPU needs my own traversal in a compute shader. That
 measurement is planned (ideas 181 and 182).
 
+\subsection{How the GPU and splat winners were measured}
+\label{hw:gpu-splat-measured}
+
+The GPU visibility winners (ideas \idearef{149}, \idearef{160}, \idearef{165} and \idearef{180}) share one way of
+measuring, and the splat winners (ideas \idearef{231}, \idearef{232} and \idearef{238}) share another.
+\Cref{fig:onion_measurement_setup} gives both: the machine, the meshes, views and seeds, and the rule under which
+a speed-up counts. A GPU frame time is the GPU time plus the host work, the zone test included. It counts as faster
+only when the median over meshes and the upper end of a 95 \% bootstrap interval over whole camera paths are both
+below the baseline, with an A/A control within 0.25 \% (idea \idearef{180}: on the first seed only). The splat gates
+are looser: the median per-view ratio and the upper end of its interval must be at or below 1.015, with every judged
+view at 30 dB or more (28 dB for idea \idearef{238}). Wrongly hidden parts are reported and never decide.
+\paperfig{onion_measurement_setup}{How the GPU and splat winners were measured: the machine, the meshes, views and seeds, the rule under which a speed-up counts (drawn as a schematic forest plot: one arm that passes, one whose interval crosses the baseline, and the A/A control), and the splat rule. The numbers in the boxes are the gates' own; the forest plot is a schematic.}
+% source: winning_ideas\{149,160,165,180}\GRADUATION.md (gate lines); winning_ideas\_output\125_occlusion_live_cache_rebuilt\full\hardware_run.md (CPU, RAM); winning_ideas\231_splat_single_onion_cache\README.md and winning_ideas\232_splat_frustum_cells_view_stop\README.md (ratio at or below 1.015, every judged view at 30 dB or more)
+
+\Cref{fig:onion_metrics_glossary} lists the metrics these winners report, what each measures, its unit and which
+direction is better.
+\paperfig{onion_metrics_glossary}{Metrics and units of the cache winners: what each measures, its unit, and which direction is better. Definitions follow the gates and summaries of the record.}
+% source: winning_ideas\{149,160,165,180}\GRADUATION.md (gate lines); playground\158_onion_low_latency_gpu\README.md (T100k\_1: 92,507 triangles, 1,464 parts); winning_ideas\_output\231_splat_single_onion_cache\full\reports\summary.md (hidden cells); playground\_output\211_shared_cache_non_blocking_batch\full\06_summary\summary.md (99th percentile host time)
+
 \section{Training flow}
 \label{hw:flow}
 
@@ -160,6 +179,7 @@ and the \path{tools/training/export_*.py} scripts. Not every idea uses every ste
 files. Orange: GPU work. Teal: CPU work. Grey: the run. The dashed arrow is the GPU path for inference.
 Training is always on the GPU. Inference is on the CPU or the GPU, as \cref{hw:machine} states.}\label{fig:hardware-1}
 \end{figure}
+% source: external\dependency.md; CMakeLists.txt; playground\PLAYGROUND_RULES.md (sections 11, 14, 17); tools\bench\run_measured.py
 
 \begin{enumerate}[leftmargin=*]
   \item \textbf{Data collection.} The dataset tool \texttt{nosp\_datagen} takes a real mesh (the Stanford
@@ -287,6 +307,7 @@ idea catalog and writes the book. \Cref{fig:hardware-2} shows the stack.
 Grey: documentation and the machine. Arrows show the main calls: the run queue starts the OpenGL program, the
 measured-run tool starts the engine, and the training tools export the ONNX file that the engine loads.}\label{fig:hardware-2}
 \end{figure}
+% source: external\dependency.md; CMakeLists.txt; playground\PLAYGROUND_RULES.md (sections 11, 14, 17); tools\bench\run_measured.py
 
 \subsection{The app: the winners, runnable (since 2026-11-21)}
 \label{hw:app}
@@ -316,6 +337,7 @@ and \path{winning_ideas/} stay as they are, as the record (decisions items 230 t
 \caption{Schematic: the app's layers. Each winner is ported into the engine (its logic copied, never linked to
 \texttt{winning\_ideas/}) and checked to make the same decisions as the winner on recorded camera frames.}\label{fig:hardware-3}
 \end{figure}
+% source: external\dependency.md; CMakeLists.txt; playground\PLAYGROUND_RULES.md (sections 11, 14, 17); tools\bench\run_measured.py
 
 \begin{itemize}[leftmargin=*]
   \item \textbf{CPU or GPU, as the winners did.} Each method's Decide runs on the CPU (frustum tests, table keys,
