@@ -20,7 +20,7 @@ from start to push, then moves to the next. Do not ask the owner which winner, w
 - [x] 56 + 62: split classifier against SAH, and its re-jittered confirmation -> done (decision 449)
 - [x] 47 + 61: hybrid global and local split, and its confirmation -> done (decision 450)
 - [x] 09 + 59: recursive node-wise predictor, and its confirmation -> done (decision 451)
-- [ ] 14: per-view structure selection (a measurement)
+- [x] 14: per-view structure selection (a measurement) -> done (decision 453)
 
 Not in the queue: the onion family (125, 149, 160, 165, 171, 175, 180, 209, 211, 212, 213, 231, 232, 238). The onion
 paper in `C:\Users\Gica\Github_Clones\Onion 1-NN cache\paper\` already covers them. Never touch that folder's git.

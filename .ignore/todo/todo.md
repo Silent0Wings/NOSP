@@ -5470,3 +5470,4 @@ Opened from the owner's request (2026-11-02). Idea number = 37 + n. **Planned on
 - [x] `paper-056-split-classifier` [done 2026-12-02 11:33] (decision 449) paper of the loop.
 - [x] `paper-047-hybrid-split` [done 2026-12-02 11:36] (decision 450) paper of the loop.
 - [x] `paper-009-node-predictor` [done 2026-12-02 11:39] (decision 451) paper of the loop.
+- [x] `paper-014-structure-choice` [done 2026-12-02 11:43] (decision 453) paper of the loop.
