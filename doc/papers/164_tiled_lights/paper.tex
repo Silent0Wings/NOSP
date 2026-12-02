@@ -1,0 +1,136 @@
+\documentclass[11pt]{article}
+% Single column, 1-inch margins (arXiv accepts either layout).
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage[font=small, labelfont=bf]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=[rgb]{0.60,0.20,0.07},
+  pdftitle={Stored Tile Light Lists by Camera Pose: Faster, Conservative, and Larger Than They Need to Be},
+  pdfauthor={Yahya Belgharbi}}
+\newcommand{\fig}[3][\linewidth]{\begin{figure}[H]\centering\includegraphics[width=#1]{#2}\caption{#3}\label{fig:#2}\end{figure}}
+\raggedbottom
+
+\title{Stored Tile Light Lists by Camera Pose:\\Faster, Conservative, and Larger Than They Need to Be}
+\author{Yahya Belgharbi\\[2pt]\small Independent researcher\\\small\url{https://github.com/Silent0Wings/NOSP}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Tiled shading builds, every frame, the list of lights that touch each screen tile. For a static scene seen by a
+moving camera we store those lists instead, in a table indexed by camera pose (a grid of pose cells, layout 12 by 6
+by 6), and copy a cell's lists out when the camera falls in it. The lists are conservative: no
+light-tile pair that the exact build would produce may be missing. With 128 point lights on nine meshes and 108
+held-out views each, counting the lookup, the per-tile light loop and the upload, the table was 42.0 to 43.8 percent
+faster than the binned build at every size tier, served 98 percent of views, and missed no light-tile pair. The limits
+come first. The stored lists hold 3.6 to 3.8 times the exact pairs, and the record's own rule therefore calls the pass
+unearned: the light loop that pays for those extra pairs is only a stand-in for shading. The table takes 401 to 431 MiB
+per mesh. The absolute saving is about 1.3 microseconds per call, and a single call with the table cell not in the CPU
+cache is only 16 to 22 percent faster.
+% source: winning_ideas\_output\164_tiled_lights_wide_pose_table\full\08_summary\gate_summary.md; winning_ideas\164_tiled_lights_wide_pose_table\GRADUATION.md
+\end{abstract}
+
+\section{Introduction}
+
+Tiled and clustered shading split the screen into tiles and give each tile the list of lights that can reach it, so
+that a pixel loops over a few lights instead of all of them \cite{olsson2011tiled,akenine2018}. The lists are rebuilt
+every frame by testing each light against each tile's bounds. When the scene and lights are static and only the camera
+moves, the lists depend only on the camera pose, so they can be stored (Fig.~\ref{fig:tiles_overview}).
+
+\fig{tiles_overview}{Overview. Left (schematic): screen tiles and point lights with their reach; the binned build tests
+every light against the tiles each frame. Middle (schematic): the pose table stores each cell's conservative tile lists
+and copies them out on a hit; a miss falls back to the binned build. Right (measured): the recorded gain and the limits.}
+% source: winning_ideas\164_tiled_lights_wide_pose_table\README.md (Abstract)
+
+An earlier version of this table answered only a third of the held-out views, because its cells stopped at a direction
+cap that almost every view lay above and it skipped the pole cells. This version lifts the cap, builds the pole cells
+with their own frame, and times the per-tile light loop in every arm, so that the cost of longer lists is counted.
+
+\section{Method}
+
+\paragraph{The table} The camera pose is mapped to a cell of a pose grid (layout 12 by 6 by 6).
+For each cell, the tile lists are built once, conservatively: a light enters a tile's list if it can touch that tile
+from any pose in the cell. The table is built before use, outside the timing. On a hit the cell's lists are copied
+out; on a miss the frame uses the binned build.
+
+\paragraph{The timed work} Every arm does the same work after its lists: a per-tile loop over the listed lights (one
+weight per light summed per tile, a stand-in for shading) and the upload of the tile grid and the light index list to
+two GPU buffers (the CPU time of the two calls).
+
+\section{Experimental Setup}
+
+Nine merged meshes in three size tiers (about 100, 250 and 500 thousand triangles), 128 point lights, the held-out far
+views of an earlier run (108 per mesh), three draw-order seeds with the worst kept per mesh, one CPU thread. Arms: the
+binned build (the baseline, with a twin as control), the wide table, two other table layouts, exact lists copied from
+storage (a best case, not a method), and a plain arm with no tiling, in which every tile loops over all lights. Gate,
+fixed before the run: per tier, the median over meshes of the table's cost over the binned build's below 1 with the
+upper end of its 95 percent bootstrap interval \cite{efron1979} below 1, and the same against the plain arm; no missed
+light-tile pair; table memory under 512 MiB.
+
+\section{Results}
+
+\subsection{The gate}
+
+The table passed at every tier (Fig.~\ref{fig:tiles_results}): its cost was 0.562, 0.575 and 0.580 of the binned
+build's (upper ends 0.610 to 0.632), and 0.130 to 0.135 of the plain arm's. It served 97.8 to 98.5 percent of views from
+the table and missed no light-tile pair. The control stayed within 0.05 percent.
+
+\fig{tiles_results}{(a) The gated result (measured): percent faster than the binned build per tier, with the least gain
+the interval allows. (b) Every arm against the binned build (log scale): two other table layouts, the exact lists as a
+best case, and the plain arm with no tiling.}
+% source: winning_ideas\_output\164_tiled_lights_wide_pose_table\full\08_summary\gate_summary.md (gate table; reported arms)
+
+\subsection{Per call}
+
+The numbers are small (Fig.~\ref{fig:tiles_permesh}): the binned build takes 2.94 to 2.99 microseconds per call, the
+table 1.57 to 1.77, and exact lists copied from storage 1.03 to 1.07. No tiling at all costs 12.8 to 12.9.
+
+\fig[0.9\linewidth]{tiles_permesh}{Microseconds per call per mesh (measured, worst seed): the binned build, the wide
+table and exact lists copied from storage.}
+% source: winning_ideas\_output\164_tiled_lights_wide_pose_table\full\08_summary\gate_summary.md (Per mesh)
+
+\subsection{What the table costs}
+
+The conservative lists hold 359 to 379 percent more pairs than the exact lists, the table takes 401 to 431 MiB per
+mesh, and when one call is timed with the cell evicted from the CPU cache the table is 16.2 to 22.0 percent faster
+instead of 42 to 44 (Fig.~\ref{fig:tiles_costs}).
+
+\fig{tiles_costs}{What the gain costs (measured, per tier): (a) extra pairs in the stored lists against the exact
+lists; (b) table memory per mesh against the 512 MiB limit; (c) the gain of a single call with the cell not cached.}
+% source: winning_ideas\_output\164_tiled_lights_wide_pose_table\full\08_summary\gate_summary.md (list growth, table MiB, cold / binned)
+
+\section{Discussion and Limitations}
+
+Storing tile light lists by camera pose is faster than building them, by about 1.3 microseconds per call here, and it
+never drops a light. It is also wasteful: each tile's list holds about four times the lights the exact build would give,
+because a cell must cover every pose inside it. In this test the extra lights are cheap because the per-tile loop is a
+stand-in that sums one weight per light; real shading per light costs far more, and the record's rule, inherited from
+the earlier version, calls the pass unearned for that reason. The exact lists, if they could be stored, would cost
+about a third of the binned build. The table needs about 400 MiB per mesh, the scene and lights must be static, the
+timed calls repeat one view's cell and so find it in the CPU cache, and the upload time is the CPU side only.
+
+\section{Conclusion}
+
+A pose-indexed table of conservative tile light lists made the list stage of tiled shading 42 to 44 percent faster than
+building it, with no light missed, on nine static meshes with 128 lights. Its lists are about four times longer than
+needed and its memory is large; the gain holds only where the extra lights are cheap to loop over.
+
+\paragraph{Reproducibility} Every number above is copied from the public record of the NOSP project
+(\url{https://github.com/Silent0Wings/NOSP}): the experiment's folder, its gate fixed before the run, and its summary.
+The figures are drawn by one script that names its source file for each number.
+
+\bibliographystyle{plainnat}
+\bibliography{tiled_lights}
+
+\end{document}
