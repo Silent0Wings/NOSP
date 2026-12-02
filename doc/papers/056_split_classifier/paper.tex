@@ -1,0 +1,95 @@
+\documentclass[11pt]{article}
+% Single column, 1-inch margins (arXiv accepts either layout).
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage[font=small, labelfont=bf]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=[rgb]{0.60,0.20,0.07},
+  pdftitle={A Root-Cell Classifier Against the SAH Tree, Checked on Re-Jittered Rays},
+  pdfauthor={Yahya Belgharbi}}
+\newcommand{\fig}[3][\linewidth]{\begin{figure}[H]\centering\includegraphics[width=#1]{#2}\caption{#3}\label{fig:#2}\end{figure}}
+\raggedbottom
+
+\title{A Root-Cell Classifier Against the SAH Tree,\\Checked on Re-Jittered Rays}
+\author{Yahya Belgharbi\\[2pt]\small Independent researcher\\\small\url{https://github.com/Silent0Wings/NOSP}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A small classifier picks, from the camera's direction and distance, the root cell under which a ray-tracing tree is
+built. On 972 views of the Stanford bunny from directions it never trained on, every pick rebuilt and traced, the
+counted ray cost of its trees was 0.23 to 0.54 percent below the SAH tree on three of three seeds, with the upper ends of
+the 95 percent intervals below 1 (winner 56). A second experiment (winner 62) retrained nothing and counted the same
+picks on four other jitter seeds of the rays, because the first had scored on the very ray grid its labels came from;
+the gain held at 0.22 to 0.53 percent. The limits come first. The gain is very small and counted, not timed, on one
+mesh, with the classifier's inference not charged. The best fixed root cell is already 0.04 percent below SAH, which is
+why the gate also required beating it, and a per-view oracle sits 1.4 percent below SAH, so the classifier recovers
+less than half of what is available.
+% source: winning_ideas\_output\56_classifier_vs_sah\full\07_summary\gate_summary.md; winning_ideas\_output\62_classifier_rejittered_rays\full\04_summary\gate_summary.md
+\end{abstract}
+
+\section{Introduction}
+
+The surface area heuristic builds a tree that is good for rays from every direction \cite{goldsmith1987,macdonald1990sah}.
+If the rays come from a known side, another root cell can be cheaper. This study asks whether a classifier can pick that
+cell per view, and whether the small gain survives a change of the rays it was measured on
+(Fig.~\ref{fig:cls_overview}).
+
+\fig{cls_overview}{Overview. Left (schematic): candidate root cells, one picked for a view. Middle (schematic): the
+classifier picks the cell; the second experiment counts the same picks on other ray grids. Right (measured): the gains
+and the limits.}
+% source: winning_ideas\56_classifier_vs_sah\README.md; winning_ideas\62_classifier_rejittered_rays\README.md
+
+\section{Method and Setup}
+
+The classifier was trained on 1,080 view directions over six distance shells around the bunny, with each candidate
+root cell's counted cost as the label. On held-out directions (972 views over 162 directions) its pick is rebuilt and
+the rays are traced; the cost is the number of box tests plus 1.2 times the triangle tests, not time. The gate, fixed
+before the run, required on every seed: cost below the SAH tree's and below the best fixed cell's, each with the upper
+end of a 95 percent bootstrap interval over directions \cite{efron1979} below 1. The second experiment reused the trained
+models and their picks, checked that they reproduce, and counted the classifier, SAH and fixed-cell trees on four other
+jitter seeds of the same views under the same rule.
+
+\section{Results}
+
+Both experiments passed on every seed (Fig.~\ref{fig:cls_results}, panel a). On the label ray grid the classifier cost
+0.99459, 0.99641 and 0.99773 of SAH; on the four other jitter seeds pooled, 0.99467, 0.99637 and 0.99777, with upper ends
+0.99549 to 0.99893. Against the best fixed cell it was 0.99511 to 0.99821. No pick was rejected. By camera distance the
+gain is largest for near views, which carry half of the cost, and shrinks to almost nothing at the farthest shell (panel
+b).
+
+\fig{cls_results}{(a) Counted cost against the SAH tree per seed, on the label ray grid and on four other jitter seeds,
+with 95 percent intervals; the band is the best fixed cell. (b) The same by camera distance shell on the label grid, with
+each shell's share of the SAH cost.}
+% source: winning_ideas\_output\56_classifier_vs_sah\full\07_summary\gate_summary.md; winning_ideas\_output\62_classifier_rejittered_rays\full\04_summary\gate_summary.md
+
+\section{Discussion and Limitations}
+
+The re-jittered check matters: the first experiment's gain was smaller than the label noise that re-jittering the rays
+produces, and it held when the rays changed. Still, the gain is a fraction of a percent of counted cost on one mesh, the
+classifier's inference is not charged, and no frame was timed. The per-view oracle (0.986 of SAH) shows that most of the
+available gain is not captured.
+
+\section{Conclusion}
+
+A root-cell classifier gave trees 0.2 to 0.5 percent cheaper than SAH in counted ray cost on unseen views of the bunny, and
+the gain held on other ray grids. It is a small, honest gain, not a speed-up.
+
+\paragraph{Reproducibility} Every number above is copied from the public record of the NOSP project
+(\url{https://github.com/Silent0Wings/NOSP}): the two experiments' folders, their gates and their summaries. The figures
+are drawn by one script that names its source file for each number.
+
+\bibliographystyle{plainnat}
+\bibliography{split_classifier}
+
+\end{document}
