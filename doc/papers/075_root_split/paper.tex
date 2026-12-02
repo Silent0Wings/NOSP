@@ -1,0 +1,154 @@
+\documentclass[11pt]{article}
+% Single column, 1-inch margins (arXiv accepts either layout).
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage[font=small, labelfont=bf]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=[rgb]{0.60,0.20,0.07},
+  pdftitle={A Root Split per View: Choosing the First Split of a Ray-Tracing Tree from the Camera},
+  pdfauthor={Yahya Belgharbi}}
+\newcommand{\fig}[3][\linewidth]{\begin{figure}[H]\centering\includegraphics[width=#1]{#2}\caption{#3}\label{fig:#2}\end{figure}}
+\raggedbottom
+
+\title{A Root Split per View:\\Choosing the First Split of a Ray-Tracing Tree from the Camera}
+\author{Yahya Belgharbi\\[2pt]\small Independent researcher\\\small\url{https://github.com/Silent0Wings/NOSP}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A bounding volume hierarchy is built once and used for every view, though which first split serves a ray best
+depends on where the rays come from. We prebuild one joined tree for each of 153 axis-aligned root planes, each made of
+two subtrees built by a fast tree builder (bvh-index), and pick one tree per view with a nearest-neighbour lookup on
+the view's direction and distance, trained on the counted costs of every joined tree. Against the default SAH tree the
+pick was 1.5 to 15.5 percent cheaper in counted ray cost on 9 of 9 meshes, and on 26 further meshes its timed CPU ray
+walk was 1.4 to 86.7 percent faster on 26 of 26, held when the run was repeated in a second power mode. The limits come
+first. Much of the gain belongs to the subtree builder, not to the pick: against a plain bvh-index tree with no pick
+the gain is -0.2 to 11.5 percent, and on the mesh that gains 87 percent it is 4 percent. The trees are prebuilt, so their
+build time and their memory (up to 88 MB picked, 267 MB usable) are not in the timed number. And an 8-wide tree from
+the same record took 0.23 to 0.40 of the default SAH cost, far more than this method gives.
+% source: winning_ideas\_output\75_root_split_bvh_index\full\04_summary\gate_summary.md; winning_ideas\_output\81_root_bvh_time_wider\full\05_summary\gate_summary.md; winning_ideas\_output\191_root_bvh_time_wider_turbo_confirm\full\gate_summary.md; winning_ideas\75_root_split_bvh_index\GRADUATION.md
+\end{abstract}
+
+\section{Introduction}
+
+A ray tracer walks a tree of boxes; the surface area heuristic (SAH) builds that tree well for rays from everywhere
+\cite{goldsmith1987,macdonald1990sah}. A renderer, though, sees a scene from a few directions at a time, and the first
+split decides which boxes a ray enters first. This paper asks whether choosing the root split per view, among trees
+prebuilt for many root planes, makes rays cheaper on real scenes and in real time (Fig.~\ref{fig:root_overview}).
+
+\fig{root_overview}{Overview. Left (schematic): one fixed root split for every view, though another split is better for
+this view. Middle (schematic): a joined tree is prebuilt for each of 153 root planes and one is picked per view by a
+nearest-neighbour lookup. Right (measured): the recorded gains and the limits.}
+% source: winning_ideas\75_root_split_bvh_index\README.md (Idea; How it works)
+
+The study has three parts in the record: a counted test on nine meshes (idea 75), a timed test on 26 more meshes
+(idea 81) and a re-time of those 26 in another power mode (idea 191). Each gate was declared before its run.
+
+\section{Method}
+
+\paragraph{Joined trees} For each of 153 axis planes of a mesh, the triangles are split by the plane, each side is
+built with the bvh-index builder (bucket size 4), and the two subtrees are joined under a root on the plane's axis. A
+plane that leaves a side empty or fails validation is rejected; a view that picks it uses the plain bvh-index tree.
+
+\paragraph{The pick} Every joined tree is counted on the training views (64 by 64 rays per view; traversal cost 1.0
+per box test and 1.2 per triangle test). A nearest-neighbour lookup \cite{fix1951} on the view direction and distance,
+tuned on training rows ($k$, a distance weight and a smoothing term), returns the plane whose counted cost was lowest
+for the nearest training views. No network is trained.
+
+\section{Experimental Setup}
+
+\paragraph{Counted test (idea 75)} Nine meshes, held-out unseen view directions. Gate: on every mesh, pooled cost of
+the pick over pooled cost of the default SAH tree below 1, the upper end of its 95 percent bootstrap interval over
+directions \cite{efron1979} below 1, and cheaper than more than half of a panel of eight other builders.
+
+\paragraph{Timed test (idea 81)} The 26 meshes of two earlier counted runs whose recorded counted cost predicted a gain
+(below 0.98 of the SAH tree): architecture, clutter, interior, organic, thin and low-poly scenes and a few test meshes,
+of 192 to 86,328 triangles. Traversal only, one CPU thread, trees prebuilt outside every timed loop. Gate: on every
+mesh, pooled median traversal time of the pick over the SAH tree below 1, upper end below 1, with an A/A control of
+two copies of the SAH tree within 0.25 percent.
+
+\paragraph{Re-time (idea 191)} The same tool binary, meshes, views and picks, timed again in the Turbo power plan
+(idea 81 was timed in Performance), under idea 81's gate unchanged.
+
+\section{Results}
+
+\subsection{Counted cost}
+
+The pick passed on 9 of 9 meshes (Fig.~\ref{fig:root_counted}): 0.845 to 0.985 of the SAH cost, every upper end
+below 1, and cheaper than at least 7 of the 8 panel builders on each mesh. The plain bvh-index tree alone was already
+below the SAH tree on eight of the nine meshes (0.883 to 0.997); against it the pick was 0.928 to 0.998.
+
+\fig[0.85\linewidth]{root_counted}{Counted ray cost against the default SAH tree on nine meshes (measured): the
+per-view pick, with its upper end, and the plain bvh-index tree with no pick.}
+% source: winning_ideas\_output\75_root_split_bvh_index\full\04_summary\gate_summary.md
+
+\subsection{Timed}
+
+The pick passed on 26 of 26 meshes in time (Fig.~\ref{fig:root_timed}, panel a): the traversal took 0.133 to 0.986 of
+the SAH tree's time, every upper end below 1, and the control stayed within 0.23 percent of 1 (half-width at most 0.32
+percent). The re-time in Turbo agreed mesh by mesh, within one point, at 0.126 to 0.986. By scene type, the median time
+against the SAH tree was 0.840 for architecture, 0.858 for clutter, 0.932 for interior, 0.952 for organic, 0.971 for
+thin and 0.979 for low-poly meshes, with three or four meshes per type.
+
+\fig{root_timed}{(a) Timed ray walk on 26 meshes (measured, CPU, one thread): percent faster than the default SAH tree
+in the recorded run and in the Turbo re-time; the line runs to the least gain the interval allows. Mesh names are
+shortened; triangles in brackets. (b) The same gain against the SAH tree and against a plain bvh-index tree with no
+pick: most of the gain is the builder's.}
+% source: winning_ideas\_output\81_root_bvh_time_wider\full\05_summary\gate_summary.md; winning_ideas\_output\191_root_bvh_time_wider_turbo_confirm\full\gate_summary.md
+
+\subsection{How much is the pick's own}
+
+Against the plain bvh-index tree, which needs no pick and one tree, the timed gain is -0.2 to 11.5 percent: below 1 on
+25 of 26 meshes and with the upper end below 1 on 24 (Fig.~\ref{fig:root_timed}, panel b). The largest gain, 86.7
+percent on one architecture scene, is mostly the SAH tree being poor there: against bvh-index the pick is 4 percent
+faster.
+
+\subsection{What the pick costs}
+
+Fig.~\ref{fig:root_cost} shows what the timed number leaves out. All usable joined trees of a mesh take 0.8 to 267 MB
+and the trees the views actually picked 0.02 to 88 MB. Building one joined tree takes 0.08 to 59 milliseconds; at the
+measured gain per ray it pays back after 26 thousand to 16 million rays, several to thousands of 64 by 64 views. The
+record puts the pick at 50 to 304 nanoseconds per ray.
+
+\fig{root_cost}{What is not in the timed number (measured, 26 meshes): (a) memory of all usable joined trees and of the
+trees the views picked; (b) rays needed to pay back building one joined tree, against the 4,096 rays of one test view.}
+% source: winning_ideas\_output\81_root_bvh_time_wider\full\05_summary\gate_summary.md (Cost of the pick)
+
+\section{Discussion and Limitations}
+
+The method does what its gates asked: on the views tested, the per-view tree is cheaper and faster to walk than the
+default SAH tree, on every mesh. Its practical value is smaller than the headline. Most of the gain comes from using a
+better subtree builder, which needs no pick; the pick's own share is a few percent on most meshes. The trees are built
+before use, and their time and memory are left out; a renderer would need many views per pick, or trees kept across
+frames, to pay for them. The rays are the test's own primary rays from the held-out directions, on one CPU thread; a
+GPU tracer was not measured here. The scene types have three or four meshes each. Finally, a different tree layout in
+the same record, an 8-wide tree, took 0.23 to 0.40 of the default SAH cost on its own test, so a renderer looking for
+speed should change the tree layout before choosing roots per view.
+% source: winning_ideas\75_root_split_bvh_index\GRADUATION.md (Evidence: gain 2 to 7 % at the median; idea 86's 8-wide BVH 0.23 to 0.40)
+
+\section{Conclusion}
+
+Choosing a ray-tracing tree's root split per view, among prebuilt trees, made ray walks cheaper than the default SAH
+tree on 35 of 35 meshes, counted and timed, and the timing held in a second power mode. Most of that gain is the subtree
+builder's; the per-view choice adds a few percent on most meshes, at the cost of prebuilt trees that are not counted.
+
+\paragraph{Reproducibility} Every number above is copied from the public record of the NOSP project
+(\url{https://github.com/Silent0Wings/NOSP}): the three experiments' folders, their gates fixed before each run, and
+their summaries. The figures are drawn by one script that names its source file for each number.
+
+\bibliographystyle{plainnat}
+\bibliography{root_split}
+
+\end{document}
