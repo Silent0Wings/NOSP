@@ -1,0 +1,94 @@
+\documentclass[11pt]{article}
+% Single column, 1-inch margins (arXiv accepts either layout).
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage[font=small, labelfont=bf]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=[rgb]{0.60,0.20,0.07},
+  pdftitle={A Fixed Root With Learned Splits Below It: The Root Need Not Depend on the View},
+  pdfauthor={Yahya Belgharbi}}
+\newcommand{\fig}[3][\linewidth]{\begin{figure}[H]\centering\includegraphics[width=#1]{#2}\caption{#3}\label{fig:#2}\end{figure}}
+\raggedbottom
+
+\title{A Fixed Root With Learned Splits Below It:\\The Root Need Not Depend on the View}
+\author{Yahya Belgharbi\\[2pt]\small Independent researcher\\\small\url{https://github.com/Silent0Wings/NOSP}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A network that predicts every split of a ray-tracing tree per view runs once per node. We fix the root split for all
+views, chosen on training views, and predict only the splits below it with the same node-wise network (H1). On held-out
+views of the Stanford bunny, in counted ray cost, the hybrid was 0.8 to 1.1 percent cheaper than predicting every split
+including the root (H0) and 1.8 to 1.9 percent cheaper than a longest-axis heuristic tree, on every seed (winner 47);
+a confirmation with 1,024 views, 256 held out and a fairly trained control gave the same (winner 61). So the root does
+not need to depend on the view. The limits come first. The hybrid tree is about 1 percent more expensive than a plain
+SAH tree on every seed. Re-measured later on a GPU tracer at full resolution, its gain over the heuristic shrank to 0.9
+percent for 61 and was no longer sure for 47. The cost is counted, on one mesh.
+% source: winning_ideas\_output\47_hybrid_global_local_split\full\*\gate_summary.md; winning_ideas\_output\61_hybrid_root_confirm\full\10_summary\gate_summary.md; playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md
+\end{abstract}
+
+\section{Introduction}
+
+Learned tree builders can choose each split for the current view, at the price of an inference per node. If the top
+of the tree barely depends on the view, its split can be fixed once and the network kept for the levels where views
+differ (Fig.~\ref{fig:hybrid_overview}). This is the question of these two experiments.
+
+\fig{hybrid_overview}{Overview. Left (schematic): a tree whose every split is predicted per view (H0). Middle
+(schematic): the root split is fixed; the node-wise network predicts the splits below it; deeper levels use an SAH
+build. Right (measured): the result and the limits.}
+% source: winning_ideas\47_hybrid_global_local_split\README.md (Abstract)
+
+\section{Method and Setup}
+
+The root split (one axis and position) is chosen on training views and kept for all views. Below it, the node-wise
+network of an earlier winner predicts each split for the view; below the predicted levels the tree is built with SAH
+\cite{goldsmith1987,macdonald1990sah}. Arms: H1 (the hybrid), H0 (every split predicted, the root too), H2 (a variant),
+a longest-axis midpoint heuristic tree, and SAH. Cost is counted: box tests plus 1.2 times triangle tests, on held-out
+views. Gate, fixed before the run, per seed: H1 / H0 at most 1, and H1 / heuristic below 1. Winner 61 repeated winner 47
+with 1,024 views (256 held out) and the control trained for 120 epochs instead of 60.
+
+\section{Results}
+
+Both runs passed on every seed (Fig.~\ref{fig:hybrid_results}, panel a). H1 / H0 was 0.990, 0.992 and 0.989 in 47 and
+0.990, 0.992 and 0.991 in 61; H1 / heuristic 0.982 to 0.984 and 0.981 to 0.982. Against SAH, reported and not gated, H1
+was 1.008 to 1.011 and 1.010 to 1.011: more expensive on every seed.
+
+\fig{hybrid_results}{(a) Counted cost ratios per seed in the two runs (circles 47, squares 61): the hybrid against
+node-wise prediction, against the heuristic tree and against SAH. (b) A later re-measure on a GPU tracer at 1920 by 1080
+(idea 182): the counted ratios beside the timed ones with their ranges.}
+% source: the two gate summaries; playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md (Family hybrid61, hybrid47)
+
+A later experiment traced these trees on a GPU at 1920 by 1080 (panel b). For 61 the hybrid stayed faster than the
+heuristic tree but by less (0.991 against a counted 0.981); for 47 the range crossed 1 (0.991 to 1.003). The heuristic
+tree itself was slower than SAH there too.
+
+\section{Discussion and Limitations}
+
+The result supports a narrow claim: fixing the root and predicting only below it loses nothing against predicting the
+root as well, so the root's inference can be dropped. It does not show a better tree than the standard one: SAH is
+cheaper on every seed, and the measured gain over the heuristic is smaller on a GPU than in the counted cost. One mesh
+was tested.
+
+\section{Conclusion}
+
+A fixed root with learned splits below it was 1 to 2 percent cheaper in counted ray cost than predicting every split
+and than a heuristic tree, in two runs, but about 1 percent more expensive than SAH.
+
+\paragraph{Reproducibility} Every number above is copied from the public record of the NOSP project
+(\url{https://github.com/Silent0Wings/NOSP}): the experiments' folders, their gates and their summaries. The figures are
+drawn by one script that names its source file for each number.
+
+\bibliographystyle{plainnat}
+\bibliography{hybrid_split}
+
+\end{document}
