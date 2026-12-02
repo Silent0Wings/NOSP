@@ -1,0 +1,97 @@
+\documentclass[11pt]{article}
+% Single column, 1-inch margins (arXiv accepts either layout).
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage[font=small, labelfont=bf]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=[rgb]{0.60,0.20,0.07},
+  pdftitle={Does the Best Ray-Tracing Structure Change With the View? A Counted Measurement},
+  pdfauthor={Yahya Belgharbi}}
+\newcommand{\fig}[3][\linewidth]{\begin{figure}[H]\centering\includegraphics[width=#1]{#2}\caption{#3}\label{fig:#2}\end{figure}}
+\raggedbottom
+
+\title{Does the Best Ray-Tracing Structure Change With the View?\\A Counted Measurement}
+\author{Yahya Belgharbi\\[2pt]\small Independent researcher\\\small\url{https://github.com/Silent0Wings/NOSP}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We trace the same rays through eleven acceleration structures for the Stanford bunny, from 6,000 views (1,000
+directions at six distances, 4,096 rays each), and count each structure's cost with one common kernel over exported
+trees. One structure, tinybvh's BVH, is cheapest overall, 5.9 percent below a flat SAH BVH. But on 39.6 percent of the
+views another structure is cheaper, mostly a uniform grid, and choosing the cheapest structure for every view would cut
+the mean counted cost by a further 5.7 percent. This is a measurement, not a method, and its limits come first. The 5.7
+percent is in-sample: it picks the best structure after counting all of them, so no practical selector reaches it. On a
+GPU tracer at full resolution, a per-view pick among the binary-tree structures was no faster than using tinybvh's tree
+for every view. Two structures (an octree and a k-d tree) could not be exported to the common format, and one mesh was
+tested.
+% source: winning_ideas\_output\14_per_view_structure_selection\full\03_report\structure_selection_bunny.md; playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md (Family structure)
+\end{abstract}
+
+\section{Introduction}
+
+Renderers usually pick one acceleration structure for a scene, commonly a BVH built with the surface area heuristic
+\cite{goldsmith1987,macdonald1990sah}. If the best structure depended strongly on where the camera is, a per-view choice
+could pay. This measurement asks how often the best structure changes with the view, and what an ideal per-view choice
+would save (Fig.~\ref{fig:struct_overview}).
+
+\fig{struct_overview}{Overview. Left (schematic): the structures entered. Middle (schematic): every tree is exported to
+one format and counted on every view's rays with the same kernel. Right (measured): what was found and its limits.}
+% source: winning_ideas\14_per_view_structure_selection\README.md (Abstract)
+
+\section{Method}
+
+Each structure is built once for the mesh and exported as a counted tree; the same ray grid of every view is traced
+through each with one kernel that counts box tests and triangle tests, combined as box tests plus 1.2 times triangle
+tests. Per view, the cheapest structure is recorded. The view-dependence index is the share of views whose cheapest
+structure is not the one with the lowest mean cost over all views; the oracle gain is the saving of always taking the
+per-view cheapest. The gate was structural: at least 7 of the 10 applicable entrants counted, and the report written.
+
+\section{Results}
+
+Eight structures counted on all 6,000 views; two could not be exported, and a 2-D quadtree did not apply
+(Fig.~\ref{fig:struct_results}, panel a). Against the flat SAH BVH, tinybvh's tree cost 0.941, a uniform grid and
+bvh-index were close, a PCA-oriented tree 1.43, an R-tree 5.5 and brute force 165. Tinybvh was cheapest on 60.5 percent
+of the views, the uniform grid on 35.5 percent, and two BVHs on the rest (panel b), giving a view-dependence index of
+0.3955 and an oracle gain of 5.693 percent over tinybvh alone.
+
+\fig{struct_results}{(a) Counted cost of each structure against the flat SAH BVH, paired over 6,000 views (log scale).
+(b) Which structure is cheapest per view. (c) A later re-measure on a GPU tracer at 1920 by 1080: counted ratios beside
+timed ones with their ranges; the per-view pick is limited to the binary-tree structures there.}
+% source: winning_ideas\_output\14_per_view_structure_selection\full\03_report\structure_selection_bunny.md; playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md
+
+A later experiment traced the binary trees on a GPU (panel c). The counted 5.9 percent of tinybvh over SAH became 2.9
+percent, and a per-view pick among the binary trees, by their recorded counts, took 0.975 of SAH's time against 0.971
+for tinybvh alone: the per-view choice did not help there.
+
+\section{Discussion and Limitations}
+
+The best structure does change with the view: for four views in ten something other than the overall best is cheaper.
+What a per-view choice could gain is bounded by 5.7 percent of counted cost on this mesh, and that bound assumes knowing
+every structure's cost before choosing; a real selector, and the memory of keeping several structures, would cost more.
+On a GPU the counted differences shrink and the choice among binary trees did not pay. The uniform grid, which wins a
+third of the views, was not part of the GPU test. One mesh was measured.
+
+\section{Conclusion}
+
+On the bunny, the cheapest acceleration structure differs from the overall best on 40 percent of views, and an ideal
+per-view choice would save 5.7 percent of counted cost. That is an upper bound, not a result a renderer can bank on.
+
+\paragraph{Reproducibility} Every number above is copied from the public record of the NOSP project
+(\url{https://github.com/Silent0Wings/NOSP}): the experiment's folder and its report, and the GPU re-measure's summary.
+The figures are drawn by one script that names its source file for each number.
+
+\bibliographystyle{plainnat}
+\bibliography{structure_choice}
+
+\end{document}
