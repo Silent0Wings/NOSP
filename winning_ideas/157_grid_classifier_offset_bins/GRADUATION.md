@@ -14,3 +14,7 @@
 ## This is a frozen record
 
 `winning_ideas/157_grid_classifier_offset_bins/` and `winning_ideas/_output/157_grid_classifier_offset_bins/full/` are byte copies of `playground/157_grid_classifier_offset_bins/` and `playground/_output/157_grid_classifier_offset_bins/full/` at graduation. Paths inside `state.json` and `verdict.json` still point at `playground/`, where the run happened. Nothing here is built or run: re-run the idea from `playground/157_grid_classifier_offset_bins/run_all.bat`. `MANIFEST.sha256` lists the sha256 of every copied file, and `tests/lint/test_winning_ideas.py` fails if one changes.
+
+## Correction (2026-12-02, owner's instruction "make the logical fixes when needed"; decisions 448 and 452)
+
+The Evidence line above says the gated arm "beats its ablation (the plain 21 x 25 grid) on the same views for every seed". The run's own evaluation files say the reverse: counted cost against AA-SAH, offset bins / plain grid, seed 1337 0.991002 / 0.990399, seed 2024 0.990852 / 0.990533, seed 7 0.990979 / 0.990542 (`_output/157_grid_classifier_offset_bins/full/12_eval/{offset_bins,grid_21x25}_s{1337,2024,7}.md`). The plain grid is 0.03 to 0.06 points cheaper on every seed; the offset-bin head did not help. The verdict is unchanged: the gate is against AA-SAH and PCA and passes on all three seeds. By the workflow's clean-pass rule (a real reported arm faster than the gated one) this was not a clean pass; it stays graduated on the owner's word, as winner 190.
