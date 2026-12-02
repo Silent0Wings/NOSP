@@ -15,7 +15,7 @@
   input={view (camera pose) and exported trees}, model={exact count}, modelkind=count,
   output={counted cost per structure, cheapest per view},
   goal={measure how often the cheapest structure changes with the view},
-  render=14, renderlabel={the app, bunny: the counted cost of this view for each structure (bars), the cheapest highlighted}}
+  render=none}
 
 \starsummary{Studies usually pick one partitioning structure for all views. It was not known how often the cheapest structure changes with the view.}{Run every structure through the same counted test on every view and report how view-dependent the winner is. The gate asks for coverage (at least 7 of 10 structures counted) and a written report, not for a win.}{For every view, the same ray grid is traced through every exported tree with one counted kernel. The cheapest structure is recorded per view. The study then reports the share of views whose winner is not the single best structure.}{On the bunny \citep{turk1994zippered}, 6000 views, picking the best structure per view costs a little less than the best single structure, but the gain is in-sample, in counted units, nothing is timed, and one mesh only (charts in the results).}
 
@@ -144,12 +144,6 @@ For every view, the same ray grid is traced through every partitioning structure
 % source: doc\repport\diagrams\mechanism_14_per_view_structure_selection.puml
 
 
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w14_app_clean.png}
-\caption{App screenshot of a test run, view 4 of 600, without the app's text panel. Left: the whole frame; the orange box marks the app's cost box. Right: that box enlarged, the counted cost of each structure on this view, with the cheapest one in yellow. Not a measurement.}\label{fig:w14-v4}
-\end{figure}
-% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_14_plain.png; doc\repport\figures\winners\scripts\w14_app_clean.py
-\Cref{fig:w14-v4} shows the scene itself, without the app's text panel.
 
 \subsection*{Model}
 No model is trained. Eleven structures are scored with one counted kernel. Eight were counted (Ok), two (octree and kdtree) could not be exported as counted trees, and quadtree does not apply because it is two-dimensional.

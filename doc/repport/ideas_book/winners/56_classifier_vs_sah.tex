@@ -15,7 +15,7 @@
   input={view (direction and distance)}, model={MLP, 40 hidden units}, modelkind=nn,
   output={root cell for the tree},
   goal={generalize the best root to unseen directions},
-  render=56, renderlabel={the app, bunny: the classifier's root cut and the SAH root cut, drawn as planes}}
+  render=none}
 
 \starsummary{Idea 51's gate tested a surrogate, so nothing decided the plain classifier it reported as a control. A tree built with the usual surface-area-heuristic (SAH \citep{goldsmith1987automatic,macdonald1990heuristics}) rule costs a fixed amount to search, whatever the view.}{Beat the SAH tree on directions the classifier never saw: pooled cost ratio below 1 with its 95 \% CI upper end below 1, and also below the best fixed root cell, for every seed.}{A small classifier scores each candidate root cell for the view, and the best score becomes the root. The tool builds the tree below it and counts its cost on the same rays as the SAH tree.}{On unseen directions of the bunny \citep{turk1994zippered} the classifier's trees cost slightly less than SAH for all three seeds, a little better than the best fixed cell and far from the oracle; cost is counted, not timed, and idea \idearef{58} found no speed-up on the clock (chart in the results).}
 
@@ -148,12 +148,6 @@ For each view, the classifier gives one score to each candidate root cell. The t
 % source: doc\repport\diagrams\mechanism_56_classifier_vs_sah.puml
 
 
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w56_app_clean.png}
-\caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w56-v4}
-\end{figure}
-% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_56_plain.png; doc\repport\figures\winners\scripts\w56_app_clean.py
-\Cref{fig:w56-v4} shows the scene itself, without the app's text panel.
 
 \subsection*{Model}
 Model family: one hidden layer of 40 units (\texttt{configs/classifier.json}). The training settings are in the card below. The device is \notrecorded{}. Epochs are fixed, and no validation view is read.

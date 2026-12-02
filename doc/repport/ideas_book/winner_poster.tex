@@ -199,10 +199,12 @@
     \draw[nospFail, thick] (mgoal) -- (mnet);
     \node[np/frame, fit=(mtag)(min)(mout)(mgoal), inner sep=4pt] (mframe) {};
     % 5. Real render (bottom right)
+    \def\npNone{none}\ifx\npRender\npNone\else % render=none: no picture good enough to show (owner, 2026-12-02)
     \node[np/tag, anchor=north west] (rtag) at ($(mframe.north east)+(0.8,0)$) {real example};
     \node[anchor=north west, inner sep=0] (img) at ($(rtag.south west)+(0,-0.15)$)
       {\includegraphics[height=5.2cm]{doc/repport/ideas_book/assets/renders/\npRender.jpg}};
     \node[font=\scriptsize, below=1mm of img.south, text width=8cm, align=center] {\npRenderLabel};
+    \fi
   \end{tikzpicture}}
   \caption{Idea \npId\ at a glance: \npTitle.}\label{fig:poster-\npId}
   \end{figure}%

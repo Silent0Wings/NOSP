@@ -15,7 +15,7 @@
   input={camera in each object's frame (direction and distance)}, model={stored table (idea 145)}, modelkind=table,
   output={the groups to draw for each object},
   goal={draw only the groups each object shows to the camera},
-  render=168, renderlabel={the app, scene of 10 objects, debug view: magenta ghosts: the groups the table skips for each object; yellow glyph: the camera's cell and band}}
+  render=none}
 
 \starsummary{Idea 145 and idea \idearef{147} stored tables were gated on one mesh. A real scene holds many objects, each seen from its own direction, and the host lookup is paid once per object.}{Per table arm, whole frame time below per-object frustum culling and below draw everything at 10, 40 and 160 objects, worst of 3 seeds, CI upper below 1.}{For each object that survives frustum culling, the camera is moved into the object's frame and its direction and distance pick a row of its mesh's table. Only the groups the row lists are drawn. The t147 arm adds idea \idearef{147}'s normal bins inside each kept group.}{On the walk-through mix, t145 is faster than both baselines at 10, 40 and 160 objects, while the t147 arm is slower and fails; the tables' own hides show on screen (charts in the results).}
 
@@ -133,12 +133,6 @@ The scene holds 10, 40 or 160 objects of nine meshes. For each object that survi
 \end{figure}
 % source: winning_ideas\168_scene_stored_tables\README.md; winning_ideas\168_scene_stored_tables\configs\scene\_stored\_tables.json
 
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w168_app_clean.png}
-\caption{App screenshot of a test run, frame 60: the scene as drawn (left) and the debug view, what the method keeps or skips (right). Not a measurement.}\label{fig:w168-v4}
-\end{figure}
-% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_168_plain.png; doc\repport\figures\snapshots\app_scene\scene_168_debug.png; doc\repport\figures\winners\scripts\w168_app_clean.py
-\Cref{fig:w168-v4} shows the scene itself, as drawn, and beside it the debug view of what the method keeps or skips.
 
 \subsection*{Model}
 No model is trained. The stored table is idea \idearef{145}'s table, one table per mesh and seed (card below). The t147 arm adds idea \idearef{147}'s normal bins inside each kept group (open parts always drawn). Fill time: \notrecorded.

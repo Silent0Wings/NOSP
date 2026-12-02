@@ -16,7 +16,7 @@
   model={MLP 24-16 (table first)}, modelkind=nn,
   output={parts to draw, kept on the GPU},
   goal={decide visible parts on the GPU and beat live culls and whole mesh},
-  render=149, renderlabel={the app, one mesh, debug view: green: the picture came from the cache, orange: the network ran; dots and cone: the cache's stored eyes}}
+  render=none}
 
 \starsummary{An 80-second pre-check showed live GPU culls (frustum, back-face, depth pyramid) slower than drawing the whole mesh at every size tier. Only a stored visible list was faster. Ideas \idearef{125} and \idearef{145} won with cached answers, but not with everything on the GPU.}{Make the whole frame time, host decision included, lower than both the live GPU culls and the whole-mesh draw on every tier, with the upper end of the 95 \% CI below 1 against each. The best of four variants is judged per tier.}{A small network runs in a GPU compute shader and its answer stays on the GPU, feeding an indirect draw. The host only does a zone test and cell lookup. The best variant, V3, keeps a table of answers and calls the network only on a table miss.}{V3 is faster than both the live culls and the whole mesh on all three tiers, most on the largest mesh, but only for a slow camera: above a small speed it is slower than the whole mesh (charts in the results).}
 
@@ -286,12 +286,6 @@ A/A control (live culls, twice) & 9 & none & none & pooled ratio 0.9996 to 0.999
 Holes: about 1 \% of visible parts (reported only).
 
 
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w149_app_clean.png}
-\caption{App screenshot of a test run, frame 60: the scene as drawn (left) and the debug view, what the method keeps or skips (right). Not a measurement.}\label{fig:w149-v4}
-\end{figure}
-% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_149_plain.png; doc\repport\figures\snapshots\app_scene\scene_149_debug.png; doc\repport\figures\winners\scripts\w149_app_clean.py
-\Cref{fig:w149-v4} shows the scene itself, as drawn, and beside it the debug view of what the method keeps or skips.
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

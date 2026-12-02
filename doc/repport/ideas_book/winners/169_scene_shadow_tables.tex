@@ -144,12 +144,6 @@ The scene holds 10, 40 or 160 objects. Each object looks up its row for the sun'
 % source: winning_ideas\169_scene_shadow_tables\README.md; winning_ideas\169\_scene\_shadow\_tables\configs\scene\_shadow\_tables.json
 
 
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w169_app_clean.png}
-\caption{App screenshot of a test run, frame 60: the scene as drawn (left) and the debug view, what the method keeps or skips (right). Not a measurement.}\label{fig:w169-v4}
-\end{figure}
-% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_169_plain.png; doc\repport\figures\snapshots\app_scene\scene_169_debug.png; doc\repport\figures\winners\scripts\w169_app_clean.py
-\Cref{fig:w169-v4} shows the scene itself, as drawn, and beside it the debug view of what the method keeps or skips.
 
 \subsection*{Model}
 No model is trained. Each mesh has one stored shadow table (\texttt{X169SUN1}) of octahedral cells of the sun direction in the mesh frame (card below). The nine tables were filled on the GPU, untimed, and are pinned by hash. The tables come from idea \idearef{146}/\idearef{162}'s approach, refilled for a far sun. The tables are valid for a far sun over the scene, not for a near light.

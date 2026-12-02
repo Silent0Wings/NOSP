@@ -361,7 +361,7 @@ The app's live figures run under other conditions (a 16:9 view, one frame at a t
 
 \subsection*{Pictures from the app}
 
-The eight pictures below (\cref{fig:appchapter-1,fig:appchapter-2,fig:appchapter-3,fig:appchapter-4,fig:appchapter-5,fig:appchapter-6,fig:appchapter-7,fig:appchapter-8}) are example runs of the app (\nolinkurl{.ignore/benchmark_results/}), taken to show what it looks like. They are not measurements and prove nothing; the recorded results are in each winner's chapter. Each is a running frame, not a loading screen, and the live panels say ``shown, not recorded''.
+The three pictures below (\cref{fig:appchapter-1,fig:appchapter-2,fig:appchapter-3}) are example runs of the app (\nolinkurl{.ignore/benchmark_results/}), taken to show what it looks like. They are not measurements and prove nothing; the recorded results are in each winner's chapter. Each is a running frame, not a loading screen, and the live panels say ``shown, not recorded''.
 
 \begin{figure}[H]
 \centering
@@ -383,41 +383,6 @@ The eight pictures below (\cref{fig:appchapter-1,fig:appchapter-2,fig:appchapter
 \caption{169 sun shadow table at 40 objects, path mix\_1. The panel keeps 39 of 40 objects; the decide and GPU times are shown and not recorded.}\label{fig:appchapter-3}
 \end{figure}
 % source: the NOSP app, screen capture (shown, not recorded): .ignore\benchmark_results\app_feature_169\S40\w01.png
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{.ignore/benchmark_results/app_feature_149/book_v2/b02.png}
-\caption{149 GPU visibility, V3 cell table on T100k\_1, path frame 306. The network keeps 611 of 1464 groups; the live line, averaged over about 2\,s, reads 13\,\% faster than the whole mesh (shown, not recorded; the record is 36.5\,\%).}\label{fig:appchapter-4}
-\end{figure}
-% source: the NOSP app, screen capture (shown, not recorded): .ignore\benchmark_results\app_feature_149\book_v2\b02.png
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{.ignore/benchmark_results/app_feature_145/book_v2/b04.png}
-\caption{145 one-mesh stored table on T100k\_1, path frame 48. The path frames sit two to eight mesh radii away, so the mesh is small. The live line reads 43\,\% faster than the whole mesh (shown, not recorded; the record is 15.5 to 28.6\,\%).}\label{fig:appchapter-5}
-\end{figure}
-% source: the NOSP app, screen capture (shown, not recorded): .ignore\benchmark_results\app_feature_145\book_v2\b04.png
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{.ignore/benchmark_results/app_feature_14/book_v2/b02.png}
-\caption{14 per-view structure choice, view 16 of 600. The bars give each structure's counted traversal cost against tinybvh alone; the pick here is the uniform grid, 22.2\,\% below. Counted work, not time, and in-sample, as recorded.}\label{fig:appchapter-6}
-\end{figure}
-% source: the NOSP app, screen capture (shown, not recorded): .ignore\benchmark_results\app_feature_14\book_v2\b02.png
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{.ignore/benchmark_results/app_feature_164/book_v2/b02.png}
-\caption{164 tiled lights on its own scene, path frame 91. The tile grid shows which lights touch each tile. Its gain is the list build on the CPU, so the panel gives a counted line (light-tile pairs) and no time verdict.}\label{fig:appchapter-7}
-\end{figure}
-% source: the NOSP app, screen capture (shown, not recorded): .ignore\benchmark_results\app_feature_164\book_v2\b02.png
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{.ignore/benchmark_results/app_feature_75/S10/w01.png}
-\caption{75 root split over the BVH on the bunny's own scene. The counted line compares it with the default SAH tree on the same rays.}\label{fig:appchapter-8}
-\end{figure}
-% source: the NOSP app, screen capture (shown, not recorded): .ignore\benchmark_results\app_feature_75\S10\w01.png
 
 \subsection*{Winners added on 2026-11-27}
 \phantomsection\label{sec:app-new-winners}
@@ -475,7 +440,7 @@ The live numbers of these four are an example, not a measurement. Where a live n
   \src{src/features/FeatureRegistry.cpp}{the six tabs, the 27 entries in menu order, the categories, and the recorded sentences of each panel}
   \src{include/nosp/features/SceneFeature.hpp}{the feature interface (\texttt{Load}, \texttt{Decide}, \texttt{Submit}), the live baseline, the own-scene flag}
   \src{src/ui/GuiRunning.cpp}{the 120-frame warm-up and the averaged live comparison}
-  \src{.ignore/benchmark_results/app_feature_171/S160/w01.png, app_feature_175/S160/w01.png, app_feature_169/S40/w01.png, app_feature_149/book_v2/b02.png, app_feature_145/book_v2/b04.png, app_feature_14/book_v2/b02.png, app_feature_164/book_v2/b02.png, app_feature_75/S10/w01.png}{the eight app pictures (171, 175, 169, 149, 145, 14, 164, 75); each was opened and checked to be a running frame}
+  \src{.ignore/benchmark_results/app_feature_171/S160/w01.png, app_feature_175/S160/w01.png, app_feature_169/S40/w01.png}{the three app pictures (171, 175, 169); each was opened and checked to be a running frame}
   \src{src/features/Feature149GpuVisibility.cpp, Feature183CurvedField.cpp, Feature212SharedBatch.cpp, Feature205GrowthRule.cpp}{the keys (\texttt{KeysHelp}), the limits and the panel sentences of the four new winners}
   \src{tools/sessions_sandbox/ideas/x183.py, x212.py, x205.py, x160.py}{the training stages of own-mesh sessions (180 is written by x160)}
   \src{tests/features/same_answers_180.cpp, same_answers_183.cpp, same_answers_212.cpp, same_answers_205.cpp}{the same-answers checks and their counts (183: 108 held views per mesh, 2 modes; 205: 32 paths of 32 frames)}

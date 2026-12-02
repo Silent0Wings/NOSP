@@ -1,0 +1,308 @@
+\documentclass[11pt]{article}
+% Single column, 1-inch margins: arXiv accepts either layout; single column keeps the wide figures readable.
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage[font=small, labelfont=bf]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=[rgb]{0.60,0.20,0.07},
+  pdftitle={A Blended Occlusion Field for Self-Hiding Statues: Skipping Hidden Mesh Parts with One GPU Pass, and Where a Stored Mask Still Wins},
+  pdfauthor={Yahya Belgharbi}}
+% figures: cited before they appear, placed where they are cited
+\newcommand{\fig}[3][\linewidth]{\begin{figure}[H]\centering\includegraphics[width=#1]{#2}\caption{#3}\label{fig:#2}\end{figure}}
+\raggedbottom
+
+\title{A Blended Occlusion Field for Self-Hiding Statues:\\Skipping Hidden Mesh Parts with One GPU Pass,\\and Where a Stored Mask Still Wins}
+\author{Yahya Belgharbi\\[2pt]\small Independent researcher\\\small\url{https://github.com/Silent0Wings/NOSP}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A large scanned statue hides much of itself: from any one view, a quarter to a third of its triangles lie behind other
+parts of the same mesh, and a plain draw call sends them all. We study a small learned model that decides, per view,
+which parts to skip. The mesh is cut into units of 64 triangles. For each of 1,792 anchor views one weight set of a
+256-feature Fourier field is fitted on the GPU; at run time the weights of the three nearest anchors are blended for
+the camera, 516 coefficients go to the GPU as one 2 KB uniform, one pass scores every unit and writes its draw command,
+and one indirect draw follows. No network runs in the frame, and the list is reused while the camera stays inside a
+2-degree zone. On five statues of 0.35 to 2.5 million triangles the frame, with every cost counted, was 17 to 24 percent
+faster than the whole-mesh draw in the recorded run and 14 to 22 percent faster when re-timed in a second power mode,
+with 0.09 to 0.14 percent of pixels wrongly hidden. We also report what the method does not do. A stored visibility
+mask, widened until its wrong pixels are close to the field's, was timed beside it and is faster on all five statues;
+the field's advantages are a model file of constant size and pictures without visible holes, not speed against a table.
+The method helps only where a mesh hides itself.
+% source: winning_ideas\183_curved_occlusion_statues\GRADUATION.md (Evidence); winning_ideas\_output\190_curved_statues_turbo_confirm\full\gate_summary.md
+\end{abstract}
+
+\section{Introduction}
+
+Real-time renderers avoid drawing what the camera cannot see. View-frustum and back-face culling are cheap and exact;
+occlusion culling, which removes what other geometry hides, needs either precomputed visibility \cite{teller1991} or
+tests against the depth of the frame \cite{greene1993,zhang1997,bittner2004chc}. A single dense mesh is an awkward case
+for both: it is one object, so object-level culling keeps all of it, yet much of it is hidden by the mesh itself. A
+scanned statue with folds, limbs and undercuts is the clearest example (Fig.~\ref{fig:field_overview}).
+
+\fig{field_overview}{Overview. Left (schematic): from one view, many 64-triangle units of a statue are hidden by the
+statue itself, and the whole-mesh draw sends them anyway. Middle (schematic): the blended field keeps one weight set per
+anchor view, blends the three nearest for the camera, scores every unit in one GPU pass and draws the kept ones. Right
+(measured): the recorded gains and the limits stated with them.}
+% source: winning_ideas\183_curved_occlusion_statues\GRADUATION.md (Evidence: limits first, then the result); winning_ideas\_output\183_curved_occlusion_statues\full\gate_summary.md
+
+This paper asks a narrow question: can a small learned model, evaluated on the GPU inside the frame, skip enough hidden
+parts of such a mesh to pay for itself? The model is a \emph{blended occlusion field}: a random-feature field
+\cite{rahimi2007} over the units of the mesh, with one weight set per anchor view and a blend of the nearest anchors at
+run time. We time the whole frame against the plain whole-mesh draw, count every cost of the method inside the timed
+number, and report the arms that beat it.
+
+The contribution is an honest measurement more than a new record:
+\begin{enumerate}
+  \item \textbf{A field that reaches a frame time.} An atlas of per-view weight sets fitted together on the GPU, a
+  closed-form step from the blended weights to 516 coefficients, and one scoring pass that writes indirect draw
+  commands without reading anything back (Section~\ref{sec:method}).
+  \item \textbf{A timed result on five statues.} Faster than the whole-mesh draw on five of five, in two power modes of
+  the same machine, with a control and a bootstrap interval per mesh (Section~\ref{sec:results}).
+  \item \textbf{The comparison that limits the claim.} A stored mask at similar wrong pixels is faster than the field on
+  every statue; we give the numbers and say what the field is still good for (Sections~\ref{sec:masks}
+  and~\ref{sec:discussion}).
+\end{enumerate}
+
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Visibility and occlusion culling} Precomputed visibility stores, per cell, what may be seen
+\cite{teller1991}; hierarchical depth buffers and occlusion maps cull against the frame's own depth
+\cite{greene1993,zhang1997}, and coherent hierarchical culling reuses the previous frame's query results
+\cite{bittner2004chc}. The camera offset space computes a potentially visible set that holds for a region of camera
+offsets \cite{hladky2019cos}. GPU-driven pipelines cut meshes into small clusters and cull them on the GPU before an
+indirect draw \cite{haar2015gpudriven}; our units of 64 triangles and the indirect draw follow that design
+\cite{akenine2018}. What differs here is the source of the decision: a learned score per unit for the current view,
+not a depth test.
+
+\paragraph{Learned visibility} NeuralPVS estimates potentially visible sets with a network \cite{wang2025neuralpvs}.
+The field studied here is much smaller than a network: its run-time form is one dot product per unit against
+coefficients computed once per zone.
+
+\paragraph{Random and periodic features} Random Fourier features approximate a kernel machine with a fixed set of
+sinusoids and a linear readout \cite{rahimi2007}; periodic activations also underlie small implicit networks
+\cite{sitzmann2020}. The field uses the first idea: fixed features per unit, and weights that depend on the view.
+
+\section{The Blended Occlusion Field}
+\label{sec:method}
+
+\subsection{Units, labels and the field}
+
+The mesh is cut once into units of at most 64 consecutive triangles. For a camera view, a unit is \emph{visible} when at
+least one of its triangles reaches the picture; the labels come from a picture of unit identifiers rendered on the GPU
+and counted by a compute pass, so they are exact for the picture's resolution.
+% source: playground\179_curved_occlusion_large_meshes\README.md (Card; Where each piece runs: labels on the GPU, unit-id picture counted by a compute pass)
+
+The field gives each unit $u$ a score for the current view and draws the unit when the score is above a threshold. Each
+unit carries a fixed row of $D = 256$ cosine and sine features, $c_k(u)$ and $s_k(u)$, stored as a half-precision table
+on the GPU. A view supplies the coefficients, and the score is their dot product with the unit's row:
+\begin{equation}
+  \mathrm{score}(u; v) = \sum_{k=1}^{D} \alpha_k(v)\, c_k(u) + \beta_k(v)\, s_k(u) .
+\end{equation}
+A single weight set for all views fitted badly in an earlier attempt. The model is therefore an \emph{atlas}: one weight
+set per anchor view, all fitted at once on the GPU from the labels of the training views (2,048 training views, of
+which 1,792 are anchors). For a camera between anchors, the weights of the three nearest anchors are blended, and the
+coefficients $\alpha, \beta$ follow from the blended weights in closed form (516 values in the record's layout). No
+network is evaluated at run time.
+% source: playground\179_curved_occlusion_large_meshes\README.md (Card: 256 random Fourier features, atlas, 3 nearest anchors, coefficients in closed form; What one frame does: 516 coefficients, 256 sin and 256 cos); winning_ideas\183_curved_occlusion_statues\README.md (2048 training views, 1792 anchors, D = 256)
+
+\subsection{One frame}
+
+Fig.~\ref{fig:field_frame} follows one frame. The host first tests whether the camera is still inside the zone of the
+last scored view, a ball of 2 degrees; inside it the stored command list is drawn again and nothing is scored. When the
+camera leaves the zone, the host finds the three nearest anchors, blends their weights and computes the coefficients
+with AVX2. They go to the GPU as one uniform array of 2 KB, so no buffer is uploaded. The GPU then runs one scoring pass
+over every unit, as the vertex stage of a point draw with the rasterizer off: one vertex per unit reads the unit's row
+and writes one indirect draw command, with a count of zero for a skipped unit. One multi-draw indirect call draws the
+kept units. Nothing is read back to the host.
+
+\fig{field_frame}{One frame of the field (schematic). The host tests the zone and, only when the camera has left it,
+blends the three nearest anchors and computes 516 coefficients; they cross to the GPU as one 2 KB uniform. One scoring
+pass writes a draw command per unit and one indirect draw follows. The coefficients, the scoring pass and its memory
+barrier are inside the GPU timer; the zone test, the nearest search and the blend are the host's decide time, also
+counted.}
+% source: playground\179_curved_occlusion_large_meshes\README.md (What one frame of the gated arm does; frame time = max(GPU, submit) + decide)
+
+When the model cannot be used (no model file, a model made for other units, a camera outside the trained distances), the
+whole mesh is drawn and counted as it is; a timed run in which the gated arm fell back is refused.
+
+\subsection{Cost model}
+
+Let $t_w$ be the time of the whole-mesh draw, $p$ the share of triangles the field skips, and $t_f$ the field's own cost
+per frame (scoring, amortised over the frames of a zone, plus the host's decision). If draw time is proportional to the
+triangles drawn, the field pays off when
+\begin{equation}
+  p\, t_w > t_f , \qquad\text{that is,}\qquad p > p^{*} = t_f / t_w .
+\end{equation}
+With the rates of the quick runs (4.3 microseconds per frame for the field, 0.29 microseconds per thousand triangles
+drawn) the break-even share $p^{*}$ is 4.3 percent for the smallest statue and 0.6 percent for the largest. The fixed
+cost matters less as the mesh grows, which is why the method is aimed at large meshes. This model is a projection used
+to decide whether a timed run was worth making; the results below are timings.
+% source: winning_ideas\183_curved_occlusion_statues\README.md (step 1 table: break-even 4.3 / 1.4 / 0.6 / 0.6 / 1.7 %; rates 4.3 us per frame, 0.29 us per thousand triangles)
+
+\section{Experimental Setup}
+\label{sec:setup}
+
+\paragraph{Statues} Five meshes from the Stanford 3D Scanning Repository \cite{stanford3d}: the Armadillo
+\cite{krishnamurthy1996} (345,944 triangles), the Happy Buddha and the Dragon \cite{curless1996} (1,087,474 and 871,414
+triangles), and Lucy and the Thai Statue. The last two are 28 and 10 million triangles in the repository and were run
+as simplified copies of 2,449,662 and 2,479,962 triangles, made by uniform vertex clustering \cite{rossignac1993}.
+% source: winning_ideas\183_curved_occlusion_statues\README.md (The meshes: sources, triangle counts, simplified copies by vertex clustering)
+
+\paragraph{Machine and frame} One laptop: an AMD Ryzen 9 5900HS and an NVIDIA GeForce RTX 3080 Laptop GPU, pictures of
+1024 by 1024. A frame time is the larger of the GPU time and the submit time, plus the host's decide time; it is the
+cost of deciding and drawing this one mesh, not of a whole application frame.
+
+\paragraph{Arms} The baseline is the whole mesh in one draw call with hardware back-face culling. The gated arm is the
+field. A second copy of the baseline is timed as an A/A control. Two stored masks are timed and reported, never gated:
+the \emph{plain} mask draws the units seen from the nearest stored view; the \emph{widened} mask draws a unit when any
+of the $k$ nearest stored views saw it, with $k$ chosen on validation views so that its wrong pixels come down to about
+the field's.
+
+\paragraph{Protocol and gate} Each mesh has 108 held-out views and three training seeds; every arm is timed in shuffled
+rounds, 5 for warm-up and 20 timed. The gate was fixed before the timed run: the field must be faster than the
+whole-mesh draw on at least four of the five statues, where a statue passes when, for its worst seed, the median over
+the held-out views of the ratio field / whole and the upper end of its 95 percent bootstrap interval \cite{efron1979}
+(2,000 resamples) are both below 1. The A/A control must be within 0.25 percent of 1. Wrongly hidden pixels are
+reported and never decide.
+% source: winning_ideas\183_curved_occlusion_statues\README.md (Step 2: gate option A, seeds 1337, 2024, 7, A/A limits, 5 warm-up and 20 timed rounds, 2000 bootstrap resamples); winning_ideas\183_curved_occlusion_statues\configs\gate.yaml
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Against the whole-mesh draw}
+
+The field passed on five of five statues (Fig.~\ref{fig:field_results}, Table~\ref{tab:results}). In the recorded run,
+made in the laptop's Silent power mode, the frame was 16.6 to 24.4 percent faster than the whole-mesh draw, with upper
+ends of 0.777 to 0.852 and the control within 0.1 percent. The whole run was then re-timed in Turbo mode with the same
+tool binary, meshes, views, seeds and trained fields: 13.6 to 21.8 percent faster, every upper end below 1 (the largest
+0.885), the control within 0.014 percent. The gain is smaller in Turbo because the whole-mesh draw speeds up more than
+the field's fixed cost does.
+
+\fig[0.78\linewidth]{field_results}{The field against the whole-mesh draw (measured): percent faster per statue, worst
+of three seeds, median over 108 held-out views, in the recorded Silent run and in the Turbo re-time. The black dash is
+the least gain the 95 percent bootstrap interval allows.}
+% source: winning_ideas\_output\183_curved_occlusion_statues\full\gate_summary.md (Per mesh: ratio worst seed, upper end); winning_ideas\_output\190_curved_statues_turbo_confirm\full\gate_summary.md (Turbo worst-seed median, upper end)
+
+\begin{table}[H]
+\centering
+\caption{The field against the whole-mesh draw, worst of three seeds: median ratio of frame times over 108 held-out
+views (below 1 is faster) and the upper end of its 95 percent bootstrap interval, in two power modes.}
+\label{tab:results}
+\small
+\begin{tabular}{@{}lrcccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{Silent (recorded)} & \multicolumn{2}{c}{Turbo (re-timed)} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Statue & Triangles & ratio & upper end & ratio & upper end \\
+\midrule
+Armadillo & 345,944 & 0.800 & 0.817 & 0.8645 & 0.8847 \\
+Happy Buddha & 1,087,474 & 0.756 & 0.777 & 0.7821 & 0.8035 \\
+Lucy (simplified) & 2,449,662 & 0.834 & 0.852 & 0.8599 & 0.8826 \\
+Thai Statue (simplified) & 2,479,962 & 0.807 & 0.822 & 0.8318 & 0.8487 \\
+Dragon & 871,414 & 0.799 & 0.819 & 0.8223 & 0.8456 \\
+\bottomrule
+\end{tabular}
+\end{table}
+% source: winning_ideas\_output\183_curved_occlusion_statues\full\gate_summary.md; winning_ideas\_output\190_curved_statues_turbo_confirm\full\gate_summary.md
+
+\subsection{What the frames look like}
+
+Fig.~\ref{fig:field_renders} shows recorded frames of one held-out view per statue. The field's frame matches the
+whole-mesh frame to the eye; in the timed runs it hid 0.087 to 0.138 percent of pixels wrongly (first seed), and the
+Turbo re-time measured 0.23 percent of covered pixels over 15 screenshots. The plain stored mask loses 0.6 to 5.1
+percent of pixels in the timed runs; in the record's pictures its holes are clear at the far views.
+
+\fig[0.92\linewidth]{field_renders}{Recorded frames of the nearest of the three screenshot views, seed 1337 (run
+pictures, not re-rendered; cropped to the statue). Top: the whole-mesh draw. Middle: the field. Bottom: the plain stored
+mask of the nearest stored view.}
+% source: winning_ideas\_output\183_curved_occlusion_statues\full\pictures\<mesh>_seed1337_timed_{whole,field,stored_mask}_v0.png; winning_ideas\190_curved_statues_turbo_confirm\GRADUATION.md
+
+\subsection{How much it skips, view by view}
+
+The gain follows the share of triangles skipped, and that share varies with the view (Fig.~\ref{fig:field_spread_size},
+panel a). At the median held-out view the field skips 25.7 to 35.1 percent of the triangles; at single views the share
+runs from 9 to 80 percent. Every statue is far above its break-even share. The answer does not depend on mesh size
+(panel b): the Thai Statue gave 28.6, 27.4 and 25.4 percent at 1, 2.5 and 10 million triangles, the last at its full
+size in the untimed check.
+
+\fig{field_spread_size}{(a) Triangles the field skips per held-out view: median (dot) and lowest to highest view (bar),
+against the break-even share of the cost model (red). (b) The same statue at several sizes. (c) What is stored: the
+field's model file is 1.9 MB for any mesh, but at run time it also keeps a per-unit table that grows with the mesh and
+is larger than the stored mask's file. Panels a to c are from the untimed skip-share check, seed 1337.}
+% source: winning_ideas\183_curved_occlusion_statues\README.md (step 1 table and the sizes table); winning_ideas\222_sine_field_small_file\GRADUATION.md (5448 bytes against 1879140)
+
+\subsection{Against stored masks}
+\label{sec:masks}
+
+The field is not the fastest arm in its own run (Fig.~\ref{fig:field_vs_masks}). A plain stored mask skips about twice
+as much as the field and its frame takes 0.43 to 0.58 of the whole-mesh frame, but it hides 0.6 to 5.1 percent of
+pixels wrongly. Widened to the $k$ nearest stored views, the mask comes down to 0.07 to 0.33 percent wrong pixels,
+below the field's on one statue, level on one and above it on three, and still skips 52 to 62 percent of the triangles;
+its frame takes 0.53 to 0.63 of the whole-mesh frame. Against that widened mask the field's frame is 1.31 to 1.45 times
+as long, in both power modes. The widened mask that was timed is an approximation of the equal-quality rule (it unions
+the neighbours of each stored view, not of the camera), so the comparison is at similar, not equal, wrong pixels.
+
+\fig{field_vs_masks}{The field beside the two stored masks (measured, recorded Silent run). (a) Triangles not drawn and
+(b) wrongly hidden pixels, first seed. (c) Frame time as a ratio to the whole-mesh draw, worst seed. The masks skip more
+and are faster; the plain mask pays with wrong pixels, the widened mask much less.}
+% source: winning_ideas\_output\183_curved_occlusion_statues\full\gate_summary.md (Masks beside the field; Reported arms: stored mask / whole, widened mask / whole, field / widened mask)
+
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+\paragraph{What the result supports} A learned field that never calls a network at run time can decide per-unit
+visibility inside a frame and pay for itself on meshes that hide much of themselves. The result held on five statues
+of 0.35 to 2.5 million triangles, with three seeds and in two power modes.
+
+\paragraph{What it does not support} It does not show that the field is better than a table. Where a view-indexed
+stored mask exists it is faster, because it skips more. The field's remaining advantages are qualitative and about
+storage: its frames show no visible holes where the plain mask does, and its model file is 1.9 MB whatever the mesh.
+That second advantage is weaker than it looks, because at run time the field also keeps a per-unit feature table that
+is larger than the mask's file (Fig.~\ref{fig:field_spread_size}, panel c). A follow-up in the same record replaced the
+atlas with a sine field of two layers of 32 units: on four of five statues it was as fast as the atlas or faster, 13.8
+to 22.9 percent faster than the whole-mesh draw, with a model file of 5,448 bytes against 1,879,140, at the price of up
+to 3.4 points fewer triangles skipped on three statues.
+% source: winning_ideas\222_sine_field_small_file\GRADUATION.md (Evidence)
+
+\paragraph{Where it does not help} On a mesh with little self-hiding the field skips too little: 3.0 percent of a
+500-thousand-triangle test mesh in the parent experiment, below its break-even share of 3.7 percent. Mesh size is not
+what decides; the kind of mesh is.
+% source: playground\179_curved_occlusion_large_meshes\README.md (T500k_1: 3.0 % skipped, break-even 3.7 %)
+
+\paragraph{Other limits} Lucy and the Thai Statue were timed as simplified copies; the Thai Statue's full size entered
+only the untimed check and Lucy's full size was not run for lack of memory. All timings come from one machine and one
+renderer, with a static mesh and a camera that moves slowly enough for the 2-degree zone to be reused. The training
+views were flagged as sparse by the record's own density check (wrong pixels grow with the distance to the nearest
+stored view), so more training views are the first thing to try. Wrongly hidden pixels were measured and reported, not
+bounded.
+
+\section{Conclusion}
+
+A blended occlusion field skips a quarter to a third of the triangles of a self-hiding statue with one GPU pass and no
+network in the frame, and the frame is 14 to 24 percent faster than drawing the whole mesh across two power modes. A
+stored mask is faster still where it can be stored, so the field is a choice for when a view-indexed table is not
+wanted, not a replacement for one.
+
+\paragraph{Reproducibility} Every number above is copied from the public record of the NOSP project
+(\url{https://github.com/Silent0Wings/NOSP}): the experiment's folder, its gate file fixed before the run, the
+per-mesh summaries and the run pictures. The figures of this paper are drawn by one script that names its source file
+for each number. The statues are not redistributed; they are available from the Stanford repository under its terms.
+
+\bibliographystyle{plainnat}
+\bibliography{occlusion_field}
+
+\end{document}
