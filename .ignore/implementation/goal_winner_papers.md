@@ -12,7 +12,7 @@ from start to push, then moves to the next. Do not ask the owner which winner, w
 - [x] 205: growth rule, five percent -> done (decision 441)
 - [x] 75 + 81 + 191: per-view root split of the ray-tracing tree, counted, timed, re-timed in Turbo -> done (decision 442)
 - [x] 222: sine field with a small file (its own short paper; variant of 183) -> done (decision 443)
-- [ ] 164: tiled lights, wide pose table
+- [x] 164: tiled lights, wide pose table -> done (decision 444)
 - [ ] 145 + 147: stored table against live occlusion; normal bins on one mesh
 - [ ] 146 + 162: shadow-caster table, and the tuned baseline
 - [ ] 168 + 169 + 174: scene stored tables, sun shadow tables, GPU bins pass
