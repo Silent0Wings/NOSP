@@ -1,0 +1,96 @@
+\documentclass[11pt]{article}
+% Single column, 1-inch margins (arXiv accepts either layout).
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage[font=small, labelfont=bf]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=[rgb]{0.60,0.20,0.07},
+  pdftitle={A Recursive Node-Wise Split Predictor for View-Dependent Trees},
+  pdfauthor={Yahya Belgharbi}}
+\newcommand{\fig}[3][\linewidth]{\begin{figure}[H]\centering\includegraphics[width=#1]{#2}\caption{#3}\label{fig:#2}\end{figure}}
+\raggedbottom
+
+\title{A Recursive Node-Wise Split Predictor\\for View-Dependent Trees}
+\author{Yahya Belgharbi\\[2pt]\small Independent researcher\\\small\url{https://github.com/Silent0Wings/NOSP}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+One small network, shared by every node, predicts a tree's splits for the current camera view: it runs once per tree
+level on the whole level's batch of nodes and gives each node an axis, a position and a leaf flag. Unrolled to a fixed
+depth, it exports as a static graph. On held-out views of the Stanford bunny, the depth-2 trees it builds had a counted
+ray cost 6.3 to 6.8 percent below a depth-2 longest-axis midpoint tree on every seed (winner 09, 60 held-out views), and
+6.1 to 6.8 percent below it with 256 held-out views (winner 59). They were also 4.4 to 6.1 percent below the trees of
+the labeller that produced the training targets. The limits come first. The baseline is a simple heuristic, not the SAH
+tree: in other runs of the same record that heuristic was 1.4 to 3.0 percent more expensive than SAH, and this study
+never compared against SAH. The trees are two levels deep, the cost is counted rather than timed, inference is not
+charged, and only one mesh was tested.
+% source: winning_ideas\_output\09_recursive_node_wise_predictor\full\verdict.json; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json; playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md
+\end{abstract}
+
+\section{Introduction}
+
+Tree builders choose a split at every node, usually with the surface area heuristic \cite{goldsmith1987,macdonald1990sah},
+which assumes rays from every direction. A view-dependent builder could choose differently for the current camera.
+Running a separate model per node is costly; one shared step applied level by level keeps it to one call per level
+(Fig.~\ref{fig:node_overview}).
+
+\fig{node_overview}{Overview. Left (schematic): a tree whose splits are decided level by level. Middle (schematic): one
+shared step takes camera and node features and returns each node's split; the recursion is unrolled to a fixed depth.
+Right (measured): the gains and the limits.}
+% source: winning_ideas\09_recursive_node_wise_predictor\README.md (Abstract)
+
+\section{Method and Setup}
+
+For each node the network reads 12 camera features and 24 node features and outputs a split axis, a position and a leaf
+flag. All nodes of a level go through the same step in one batch, and the recursion is unrolled to depth 2, so the
+exported graph is static. Labels come from an exhaustive per-node labeller; the network was trained for 120 epochs on
+three seeds. On held-out views each tree is counted over the view's ray grid (box tests plus 1.2 times triangle tests).
+Gate, fixed before the run: on every seed, the pooled cost of the model's depth-2 tree below that of the depth-2
+longest-axis midpoint tree. Winner 59 repeated winner 09's flow unchanged except for the view count: 1,024 views with
+256 held out, because 09 had held out only 60.
+
+\section{Results}
+
+Both runs passed on every seed (Fig.~\ref{fig:node_results}, panel a). The model's tree cost 0.937, 0.934 and 0.932 of
+the heuristic tree's in 09 and 0.939, 0.939 and 0.932 in 59; against the labeller's own depth-2 trees, 0.951 to 0.956
+and 0.939 to 0.946. The record of this study has no SAH arm. Other runs on the same mesh give the heuristic tree at
+1.027 and 1.030 of SAH in counted cost, and 1.014 and 1.020 on a GPU tracer (panel b). Those runs used other trees and depths, so they say how weak the baseline is,
+not how this model compares with SAH; that comparison was not made.
+
+\fig{node_results}{(a) Counted cost of the model's depth-2 tree against the heuristic tree and against the labeller's
+trees, per seed, in both runs (measured). (b) The heuristic tree against SAH, from other runs on the same mesh
+(experiments 47, 61 and a GPU re-measure), for context.}
+% source: the two verdict.json files; playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md (Family hybrid47, hybrid61)
+
+\section{Discussion and Limitations}
+
+The recursive step does what it was built for: one shared model, one call per level, a static graph, and trees cheaper
+than its own labels and than a simple heuristic. The comparison that matters for a renderer, against SAH and in time,
+was not part of this study. The trees are two levels deep, the bunny is the only mesh, and the inference time is not in
+the counted cost.
+
+\section{Conclusion}
+
+A shared node-wise network applied level by level built depth-2 trees 6 percent cheaper in counted ray cost than a
+longest-axis heuristic on held-out views, confirmed on 256 views. Whether it beats SAH, or saves time, remains to be
+shown.
+
+\paragraph{Reproducibility} Every number above is copied from the public record of the NOSP project
+(\url{https://github.com/Silent0Wings/NOSP}): the two experiments' folders, their gates and their verdict files. The
+figures are drawn by one script that names its source file for each number.
+
+\bibliographystyle{plainnat}
+\bibliography{node_predictor}
+
+\end{document}

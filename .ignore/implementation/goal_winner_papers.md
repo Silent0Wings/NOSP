@@ -19,7 +19,7 @@ from start to push, then moves to the next. Do not ask the owner which winner, w
 - [x] 157: grid classifier with offset bins -> done (decision 448)
 - [x] 56 + 62: split classifier against SAH, and its re-jittered confirmation -> done (decision 449)
 - [x] 47 + 61: hybrid global and local split, and its confirmation -> done (decision 450)
-- [ ] 09 + 59: recursive node-wise predictor, and its confirmation
+- [x] 09 + 59: recursive node-wise predictor, and its confirmation -> done (decision 451)
 - [ ] 14: per-view structure selection (a measurement)
 
 Not in the queue: the onion family (125, 149, 160, 165, 171, 175, 180, 209, 211, 212, 213, 231, 232, 238). The onion
