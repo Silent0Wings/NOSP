@@ -1,0 +1,114 @@
+\documentclass[11pt]{article}
+% Single column, 1-inch margins (arXiv accepts either layout).
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage[font=small, labelfont=bf]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=[rgb]{0.60,0.20,0.07},
+  pdftitle={Per-Mesh Stored Tables in Scenes of Many Objects: Camera Pass and Sun Shadow Pass},
+  pdfauthor={Yahya Belgharbi}}
+\newcommand{\fig}[3][\linewidth]{\begin{figure}[H]\centering\includegraphics[width=#1]{#2}\caption{#3}\label{fig:#2}\end{figure}}
+\raggedbottom
+
+\title{Per-Mesh Stored Tables in Scenes of Many Objects:\\Camera Pass and Sun Shadow Pass}
+\author{Yahya Belgharbi\\[2pt]\small Independent researcher\\\small\url{https://github.com/Silent0Wings/NOSP}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Stored visibility tables made single meshes cheaper to draw; here we use them in scenes of 10, 40 and 160 objects,
+copies of nine meshes placed at random. Each object first passes per-object frustum culling, then reads its mesh's
+table with the camera moved into the object's own frame, and draws only the groups the table keeps. Three experiments
+were run. With the plain table (winner 168) the camera pass was 17.6 percent faster than per-object frustum culling at
+the worst scene size. Adding a GPU pass that also skips back-facing normal bins (winner 174) gave 10 to 24 percent,
+growing with the scene. A table of shadow casters per sun direction (winner 169) made the sun's shadow pass 27 to 29
+percent faster than drawing every caster and 42 to 43 percent faster than a tuned light-frustum test. The limits come
+first. The tables miss 0.3 to 5.1 percent of visible groups per camera path in the camera pass (reported, not judged). The normal bins tested
+on the CPU made the frame slower than frustum culling alone, and on the GPU they beat the plain table only in the largest
+scene. One fixed sun was gated.
+% source: winning_ideas\_output\168_scene_stored_tables\full\06_summary\gate_summary.md; winning_ideas\_output\169_scene_shadow_tables\full\07_summary\gate_summary.md; winning_ideas\_output\174_scene_table_gpu_bins_pass\full\06_summary\gate_summary.md
+\end{abstract}
+
+\section{Introduction}
+
+Per-object frustum culling drops whole objects that are off screen, but every object on screen is drawn in full,
+including parts its own geometry hides. Earlier experiments stored, per mesh, which 64-triangle groups each bucket of
+views keeps \cite{haar2015gpudriven}. A scene of many copies of a few meshes can share those tables: each copy reads its
+mesh's table with the camera expressed in the copy's frame (Fig.~\ref{fig:scene_overview}).
+
+\fig{scene_overview}{Overview. Left (schematic): a scene of many objects; per-object culling keeps every visible object
+whole. Middle (schematic): each object reads its mesh's table in its own frame; 168 draws the kept groups, 174 adds a GPU
+bin pass, 169 does the same for the sun's shadow pass. Right (measured): the gains and the limits.}
+% source: winning_ideas\168_scene_stored_tables\README.md; winning_ideas\169_scene_shadow_tables\README.md; winning_ideas\174_scene_table_gpu_bins_pass\README.md
+
+\section{Method and Setup}
+
+\paragraph{Camera pass (168, 174)} Each object that survives the frustum test transforms the camera into its frame,
+finds the table row for that direction and distance band, and draws the kept groups. Experiment 168 had two arms: the
+plain table, and the table with normal bins tested on the CPU for every kept object. Experiment 174 moved the bin test to
+one compute pass per frame that decides every bin of every listed group of every kept object and writes the draw commands,
+with nothing read back.
+
+\paragraph{Shadow pass (169)} The single-mesh caster tables were refilled on the GPU for a far sun and used per object;
+the timed thing is the sun's shadow pass with every decision counted. Baselines: drawing every caster, and the tuned
+light-frustum test over every group. One fixed sun is gated; a slowly moving sun is reported.
+
+\paragraph{Gates} Fixed before each run, per scene size, on walk-through camera paths and three seeds: the median frame
+ratio and the upper end of its 95 percent bootstrap interval \cite{efron1979} below 1 against each baseline. For 168,
+each table arm was its own unit and at least one had to pass at every size. Holes (visible groups missing) are reported
+only. Every control stayed within 0.2 percent.
+
+\section{Results}
+
+\fig{scene_results}{(a) Table with the GPU bin pass (174): percent faster than per-object frustum culling and than drawing
+everything, per scene size (measured, median). (b) The same arm against the plain table, with upper ends: slower at 10
+objects, level at 40, faster at 160. (c) Sun shadow tables (169): percent faster than drawing every caster and than the
+tuned light-frustum test.}
+% source: winning_ideas\_output\174_scene_table_gpu_bins_pass\full\06_summary\gate_summary.md; winning_ideas\_output\169_scene_shadow_tables\full\07_summary\gate_summary.md
+
+\paragraph{Camera pass} The plain table passed (Fig.~\ref{fig:scene_arms168}): at the worst scene size its frame was
+0.824 of per-object frustum culling's and 0.531 of drawing everything. The arm with bins on the CPU failed at 1.99 and
+1.07, because the bin test ran for every kept object. Moving the test to the GPU (174) passed at every size, 10, 22 and 24
+percent faster than frustum culling and 41, 57 and 71 percent faster than drawing everything (Fig.~\ref{fig:scene_results},
+panel a); against the plain table it was 12 percent slower at 10 objects, level at 40 and 5 percent faster at 160
+(panel b).
+
+\fig[0.75\linewidth]{scene_arms168}{Experiment 168, worst scene size (measured): the plain table passes against both
+baselines; the table with normal bins tested on the CPU fails.}
+% source: winning_ideas\_output\168_scene_stored_tables\full\06_summary\gate_summary.md
+
+\paragraph{Shadow pass} The sun tables passed at every size (Fig.~\ref{fig:scene_results}, panel c): 0.715, 0.733 and
+0.734 of drawing every caster, 0.567 to 0.580 of the tuned light-frustum test. Drawing every caster was itself faster
+than the tuned test in these scenes.
+
+\section{Discussion and Limitations}
+
+Per-mesh tables carry over from single meshes to scenes of many copies, because a copy only needs the camera in its own
+frame. The gains are smaller than for single meshes against per-object culling, which already removes whole objects.
+The tables miss 0.3 to 5.1 percent of visible groups per camera path in the camera pass, reported, not judged. Extra work per kept object,
+such as bins tested on the CPU, can erase the gain; on the GPU the bins pay only in the largest scene. The scenes are
+random placements of copies, the paths are walk-throughs, one sun was gated, and one GPU was measured.
+
+\section{Conclusion}
+
+Stored per-mesh tables, read in each object's frame, made the camera pass of scenes of 10 to 160 objects 10 to 24 percent
+faster than per-object frustum culling and the sun's shadow pass 27 to 29 percent faster than drawing every caster.
+
+\paragraph{Reproducibility} Every number above is copied from the public record of the NOSP project
+(\url{https://github.com/Silent0Wings/NOSP}): the three experiments' folders, their gates and their summaries. The figures
+are drawn by one script that names its source file for each number.
+
+\bibliographystyle{plainnat}
+\bibliography{scene_tables}
+
+\end{document}
