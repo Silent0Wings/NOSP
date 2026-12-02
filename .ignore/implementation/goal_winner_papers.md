@@ -10,7 +10,7 @@ from start to push, then moves to the next. Do not ask the owner which winner, w
 - [x] 223: shadow rays with the learned surface -> `doc/papers/223_shadow_rays/`
 - [x] 220: opacity stop on real splat scenes -> done (decision 440)
 - [x] 205: growth rule, five percent -> done (decision 441)
-- [ ] 75 + 81 + 191: per-view root split of the ray-tracing tree, counted, timed, re-timed in Turbo
+- [x] 75 + 81 + 191: per-view root split of the ray-tracing tree, counted, timed, re-timed in Turbo -> done (decision 442)
 - [ ] 222: sine field with a small file (its own short paper; variant of 183)
 - [ ] 164: tiled lights, wide pose table
 - [ ] 145 + 147: stored table against live occlusion; normal bins on one mesh
