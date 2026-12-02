@@ -83,7 +83,7 @@ if len(crops) == 1:
     fig.subplots_adjust(left=0.02, right=0.98, top=1 - 0.38 / fh, bottom=0.3 / fh)
 else:
     fw = 7.0
-    fh = 0.75 + (fw / 2 - 0.15) * aspect
+    fh = 0.6 + (fw / 2 - 0.15) * aspect
     fig, axes = plt.subplots(1, 2, figsize=(fw, fh))
     titles = ["as drawn", "debug view: what the method keeps or skips"]
     for ax, img, t in zip(axes, crops, titles):
@@ -94,7 +94,7 @@ else:
             s.set_color("#94A3B8")
         ax.set_title(t, fontsize=7.6, loc="left", color=DARK, pad=3)
     fig.suptitle("Winner 168: stored tables", fontsize=8.2, x=0.01, ha="left", color=DARK, y=0.995)
-    fig.subplots_adjust(left=0.01, right=0.99, top=1 - 0.6 / fh, bottom=0.3 / fh, wspace=0.08)
+    fig.subplots_adjust(left=0.01, right=0.99, top=1 - 0.42 / fh, bottom=0.3 / fh, wspace=0.08)
 
 fig.text(0.01, 0.01, "App screenshot of a test run, frame 60. Not a measurement.",
          fontsize=6.8, color=SLATE, ha="left", va="bottom")

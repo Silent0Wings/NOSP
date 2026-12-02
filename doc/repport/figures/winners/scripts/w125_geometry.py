@@ -32,10 +32,14 @@ def cone(ax, x, y, heading, half=24, length=2.1):
     ax.add_patch(Polygon(pts, closed=True, facecolor=SKY, alpha=0.30, edgecolor=SKY, lw=0.8, zorder=2))
 
 
+KEPT_NEW = {(x, y) for x in range(NX) for y in range(NY) if (2 * x + y) % 3 != 1}  # the rewritten mask after a miss (illustrative)
+
+
 def panel(ax, title, cam, heading, inside, note):
+    kept = KEPT if inside else KEPT_NEW
     for ix in range(NX):
         for iy in range(NY):
-            on = (ix, iy) in KEPT
+            on = (ix, iy) in kept
             ax.add_patch(Rectangle((ix, iy), 1, 1, facecolor=LIGHT if on else "#E2E8F0",
                                    edgecolor="white", lw=1.0, alpha=0.85 if on else 1.0, zorder=1))
     for (cx, cy), r in BALLS:
@@ -57,9 +61,9 @@ def panel(ax, title, cam, heading, inside, note):
 
 fig, (a, b) = plt.subplots(1, 2, figsize=(7.0, 3.7))
 panel(a, "(a) hit: camera inside a stored ball", (1.9, 2.2), 40, True,
-      "saved draw list reused; one multi-draw")
+      "saved draw list reused (same kept\ncells); one multi-draw")
 panel(b, "(b) miss: camera outside every ball", (3.0, 3.9), 300, False,
-      "network runs once; keep mask; list rewritten")
+      "network runs once; a new keep mask\nreplaces the old one; list rewritten")
 b.text(4.35, 3.95, "network\n(once)", fontsize=7, color=RED, ha="left", va="center",
        bbox=dict(boxstyle="round,pad=0.25", fc="white", ec=RED, lw=0.8), zorder=7)
 

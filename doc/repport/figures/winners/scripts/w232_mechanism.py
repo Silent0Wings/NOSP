@@ -43,10 +43,10 @@ SLATE = "#475569"
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7.5})
 
 HALF_ANGLE = math.radians(26.0)
-REACH = 10.5
+REACH = 13.0
 CELL = 1.6
 COLS = range(-4, 4)      # x from -6.4 to 6.4
-ROWS = range(2, 7)       # y from 3.2 to 12.0 (cone reach)
+ROWS = range(1, 6)      # y from 2.9 to 10.7
 N_DOTS = 7
 
 
@@ -95,7 +95,7 @@ skipped = 0
 for c in COLS:
     for r in ROWS:
         bx = c * CELL + 0.1
-        by = r * CELL * 0.8 + 1.3
+        by = r * CELL + 1.3
         size = CELL * 0.92
         inside = box_in_cone(bx, by, size)
         if inside:

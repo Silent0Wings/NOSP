@@ -65,10 +65,10 @@ head.set_clip_path(above)
 body2 = Ellipse((0.5, 0.38), 0.72, 0.5, facecolor=LIGHT, alpha=0.45, edgecolor="none", zorder=1.2)
 a.add_patch(body2)
 body2.set_clip_path(below)
-head2 = Circle((0.44, 0.72), 0.19, facecolor=GREY, alpha=0.35, edgecolor="none", zorder=1.2)
+head2 = Circle((0.44, 0.72), 0.19, facecolor=LIGHT, alpha=0.45, edgecolor="none", zorder=1.2)
 a.add_patch(head2)
 head2.set_clip_path(above)
-body3 = Ellipse((0.5, 0.38), 0.72, 0.5, facecolor=GREY, alpha=0.35, edgecolor="none", zorder=1.2)
+body3 = Ellipse((0.5, 0.38), 0.72, 0.5, facecolor=LIGHT, alpha=0.45, edgecolor="none", zorder=1.2)
 a.add_patch(body3)
 body3.set_clip_path(above)
 
@@ -81,7 +81,7 @@ a.plot([0.66, 0.66], [0.44, 1.0], color=ORANGE, linewidth=1.1, linestyle=(0, (3,
 a.plot([0.3, 0.3], [0.0, 0.44], color=ORANGE, linewidth=1.1, linestyle=(0, (3, 2)), zorder=4)
 
 a.text(0.5, -0.2, "schematic, not to scale", fontsize=6.4, style="italic", ha="center", color=SLATE)
-legend_a = [Patch(facecolor=LIGHT, alpha=0.45, label="below the root: splits from the network"),
+legend_a = [Patch(facecolor=LIGHT, alpha=0.45, label="each side of the root: one split from the network"),
             Patch(facecolor=SKY, alpha=0.3, label="view cone (camera)"),
             Line2D([], [], color=RUST, linewidth=1.4, label="fixed root, same for every view")]
 a.legend(handles=legend_a, fontsize=5.6, frameon=False, loc="upper left", bbox_to_anchor=(-0.02, 0.02),

@@ -37,7 +37,7 @@ This idea does not change the field. It re-runs winner \idearef{183}'s timing in
 
 \Cref{fig:w190-v2} draws the mechanism on one statue, as a schematic: the units the camera sees are kept, and the units it does not see are skipped.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w190_mechanism_schematic.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w190_mechanism_schematic.png}
 \caption{Schematic, not to scale: winner 183's curved field on one statue, as this idea re-times it. Orange units face the camera and are drawn; grey units are hidden from this view and skipped. No measured number is shown. Source: the mechanism of winner 183 (its section and its README).}\label{fig:w190-v2}
 \end{figure}
 
@@ -51,18 +51,18 @@ The field's compute pass and the draw both run on the GPU, as in winner 183. The
 \Cref{fig:w190-2} shows one held-out view of the armadillo in Turbo, drawn whole (left) and with the field (right), from the run pictures. Wrongly hidden pixels are reported, not judged.
 \begin{figure}[H]\centering
 \begin{minipage}[t]{.48\linewidth}\centering
-  \includegraphics[width=\linewidth]{winning_ideas/_output/190_curved_statues_turbo_confirm/full/pictures/armadillo_seed1337_timed_whole_v0.png}\\
+  \includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{winning_ideas/_output/190_curved_statues_turbo_confirm/full/pictures/armadillo_seed1337_timed_whole_v0.png}\\
   {\small whole-mesh draw}
 \end{minipage}\hfill
 \begin{minipage}[t]{.48\linewidth}\centering
-  \includegraphics[width=\linewidth]{winning_ideas/_output/190_curved_statues_turbo_confirm/full/pictures/armadillo_seed1337_timed_field_v0.png}\\
+  \includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{winning_ideas/_output/190_curved_statues_turbo_confirm/full/pictures/armadillo_seed1337_timed_field_v0.png}\\
   {\small field (idea \idearef{190})}
 \end{minipage}
 \caption{Armadillo, one held-out view, seed 1337, Turbo (run picture). Left: whole-mesh draw. Right: the field.}\label{fig:w190-2}
 \end{figure}
 \Cref{fig:w190-v3} shows two other meshes from the same run, in the same two arms, so the picture is not the armadillo alone.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w190_real_renders.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w190_real_renders.png}
 \caption{Real renders of idea 190, one held-out view per mesh, seed 1337, Turbo. Top row: whole-mesh draw (baseline). Bottom row: the field. Left: Happy Buddha, 21.8 \% faster. Right: Thai Statue, 2.5 million copy, 16.8 \% faster. Source: the run pictures and the gate summary of idea 190 (full run).}\label{fig:w190-v3}
 \end{figure}
 
@@ -102,7 +102,7 @@ Sources of the table: the Turbo columns are from the gate summary of this idea (
 
 \Cref{fig:w190-v1} plots the same Turbo numbers against the whole-mesh draw, with winner 183's Silent ratios beside them.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w190_result_turbo.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w190_result_turbo.png}
 \caption{Result of idea 190 in Turbo, field time against the whole-mesh draw (ratio 1.0, dashed) for each of the five meshes. Dots are the worst-seed medians and lines run to the 95 \% upper end; the record gives no lower end. Grey diamonds are winner 183's Silent ratios. Every dot lies left of the baseline. Source: the gate summary of idea 190 (full run); the Silent values are from the catalog entry of idea 190.}\label{fig:w190-v1}
 \end{figure}
 

@@ -50,7 +50,7 @@ One frame of my scene runs in two passes that share one GL context. Pass 1, the 
 
 \Cref{fig:w175-v2} puts the two passes side by side and shows what each one skips.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w175_mechanism_passes.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w175_mechanism_passes.png}
 \caption{Schematic, not to scale. Left: the sun shadow pass keeps the casters its sun row lists and skips the rest. Right: the camera pass keeps the parts in view that its list keeps, and reads the sun map where a kept caster's shadow falls into the view. A caster outside the view can still cast a shadow into it. Source: the run's \texttt{README.md} and \texttt{gate\_summary.md}.}\label{fig:w175-v2}
 \end{figure}
 
@@ -127,14 +127,9 @@ One frame of my scene runs in two passes that share one GL context. Pass 1, the 
 \caption{Schematic: one object, lit by the sun, with a shadow cast from only the parts its sun row keeps.}\label{fig:w175-2}
 \end{figure}
 
-\Cref{fig:w175-v3} is a real frame from the app: the chosen method in one shaded frame, with the shadows the sun map gives.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w175_app_screenshot.png}
-\caption{A real app frame of 175 (debug view, recorded path mix\_1, frame 60 of 500). The scene in the screenshot has 10 objects, not 40. The live numbers in the overlay are illustrative; the recorded numbers are in the gate summary. Source: \texttt{feature\_175.png}.}\label{fig:w175-v3}
-\end{figure}
 
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w175_app_clean.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w175_app_clean.png}
 \caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w175-v4}
 \end{figure}
 \Cref{fig:w175-v4} shows the scene itself, without the app's text panel.
@@ -190,12 +185,12 @@ Gate result: PASS 2 of 2 combined arms (full run, 2026-11-20, hardware record VA
   \addplot[nosp reported] coordinates {(14.7,10 objects) (15.1,40 objects) (11.8,160 objects)};
 \end{nospchart}
 \Cref{fig:w175-c3} plots one result.
-\begin{nospchart}[nosp base, height=3.2cm]{frame time at 160 objects, microseconds (shorter is better)}{Plain,comb a,comb b}{Whole shaded frame at 160 objects.\label{fig:w175-c3}}
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=3.2cm]{frame time at 160 objects, microseconds (shorter is better)}{Plain,comb a,comb b}{Whole shaded frame at 160 objects.\label{fig:w175-c3}}
   \addplot[nosp neutral] coordinates {(6531,Plain) (4524,comb a) (4884,comb b)};
 \end{nospchart}
 \Cref{fig:w175-v1} puts the frame times and the ratios to plain side by side. The left panel shows the frame time, and the right panel shows each arm against the plain pipeline, which sits at 1.0.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w175_result_plot.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w175_result_plot.png}
 \caption{Left: whole shaded frame time of the walk-through mix, microseconds. Right: each combined arm against the plain pipeline (1.0), at 10, 40 and 160 objects, and the gate's worst size with its 95\,\% upper end. The record gives a 95\,\% upper end only for the gate's worst size. Source: \texttt{06\_summary/gate\_summary.md}.}\label{fig:w175-v1}
 \end{figure}
 \Cref{tab:w175-4} lists the arms and the results.
@@ -224,7 +219,7 @@ A/A control & aa\_abs\_error\_max 0.000356; half-width 0.000696 \\
 \end{table}
 Reported, not criteria: the share of wrongly hidden visible pixels (comb\_b uses the stored tables of idea \idearef{168}).
 \Cref{fig:w175-c4} plots one result.
-\begin{nospchart}[nosp base, height=2.6cm]{\% of visible pixels wrongly hidden}{comb a,comb b}{Wrongly hidden visible pixels, reported only.\label{fig:w175-c4}}
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=2.6cm]{\% of visible pixels wrongly hidden}{comb a,comb b}{Wrongly hidden visible pixels, reported only.\label{fig:w175-c4}}
   \addplot[nosp reported] coordinates {(0.09,comb a) (5.2,comb b)};
 \end{nospchart}
 The shadow maps are exact, and the camera's list does not change the sun's list: 1,356 off-screen casters are still drawn into the shadow map.
@@ -234,7 +229,7 @@ The shadow maps are exact, and the camera's list does not change the sun's list:
   \item The shadow bias is fixed at 0.0010 and untuned. No value I tried gives a clean picture (the tried range is in the card below): about a quarter of the sun-facing pixels shadow themselves, and the bias removes shadow from some real shadow pixels (chart below). I did not test the cause.
 \nospspec{Shadow bias check}{constant in the recorded runs/0.0010, lowest value tried/0.0005, highest value tried/0.004}
 \Cref{fig:w175-c5} plots one result.
-\begin{nospchart}[nosp base, height=2.6cm, width=0.74\linewidth]{\% of pixels (about)}{Sun-facing pixels self-shadowed,Shadow pixels lost to the bias}{Shadow bias check, about values.\label{fig:w175-c5}}
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=2.6cm, width=0.74\linewidth]{\% of pixels (about)}{Sun-facing pixels self-shadowed,Shadow pixels lost to the bias}{Shadow bias check, about values.\label{fig:w175-c5}}
   \addplot[nosp neutral] coordinates {(24,Sun-facing pixels self-shadowed) (47,Shadow pixels lost to the bias)};
 \end{nospchart}
 The bias is the same for every arm, so it does not change which arm is faster, but the picture is not a finished renderer's.
@@ -247,7 +242,7 @@ The bias is the same for every arm, so it does not change which arm is faster, b
 \subsection*{Cost}
 Time to run: full run of 81 runs in 50.8 minutes, against a written estimate of 75 minutes (item 219).
 \Cref{fig:w175-c6} plots the run time against the estimate.
-\begin{nospchart}[nosp base, height=2.6cm]{minutes}{Full run,Written estimate}{Time of the full run against the written estimate.\label{fig:w175-c6}}
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=2.6cm]{minutes}{Full run,Written estimate}{Time of the full run against the written estimate.\label{fig:w175-c6}}
   \addplot[nosp neutral] coordinates {(50.8,Full run) (75,Written estimate)};
 \end{nospchart}
 The quick run was a check and is not a result. Time to train: none.

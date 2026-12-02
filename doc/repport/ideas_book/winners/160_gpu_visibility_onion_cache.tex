@@ -49,13 +49,13 @@ This is the second variant of idea \idearef{149} judged on its own. The host che
   \draw[nosp/arrow] (z) -- node[above, font=\scriptsize] {yes} (reuse);
   \draw[nosp/arrow] (z.south) -- node[right, font=\scriptsize] {no} (net);
   \draw[nosp/arrow] (reuse) -- (draw);
-  \draw[nosp/arrow] (net.east) -- ++(1.2,0) |- (draw.south);
+  \draw[nosp/arrow] (net.east) -| (draw.south);
 \end{tikzpicture}
 \caption{160 at run time. The network runs only when the camera leaves the zone.}\label{fig:w160-1}
 \end{figure}
 \Cref{fig:w160-v2} shows the zone and the camera path as a picture.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w160_mechanism.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w160_mechanism.png}
 \caption{Schematic, not to scale: a camera path through two stored zones. Inside a zone the stored list is reused; the network runs where the camera leaves it. Source: the mechanism of this idea.}\label{fig:w160-v2}
 \end{figure}
 
@@ -207,7 +207,7 @@ Gate, as declared on 2026-11-18: per size tier, V2's whole frame time (GPU timer
 \subsection*{Results against the baselines}
 \Cref{fig:w160-v1} shows the gated variant against both baselines, with the reported V3 hatched beside it.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w160_results.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w160_results.png}
 \caption{Winner 160 (V2, gated) against the live GPU culls (a) and the whole-mesh draw (b). Bars are medians; the black dash is the least gain the 95\% interval allows. The hatched bars are the reported V3, not gated. Source: winning\_ideas/\_output/160\_gpu\_visibility\_onion\_cache/full/10\_summary/gate\_summary.md.}\label{fig:w160-v1}
 \end{figure}
 \Cref{fig:w160-c1} plots one result.
@@ -236,7 +236,7 @@ Holes: about 0.9 \% of visible parts (reported only).
 
 \Cref{fig:w160-v3} sets the holes of this winner next to its neighbours.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w160_holes_speed.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w160_holes_speed.png}
 \caption{Speed gained against wrongly hidden parts for 149, 160 and 165. Holes are reported, not gated; 149 and 160 give one value each (about 1\% and about 0.9\%). Source: the GRADUATION.md of ideas 149, 160 and 165.}\label{fig:w160-v3}
 \end{figure}
 
@@ -255,7 +255,7 @@ Holes: about 0.9 \% of visible parts (reported only).
   \item Training: 54 networks on the RTX 3080 Laptop GPU (device cuda); times in the chart below (state.json, stages.train).
 \end{itemize}
 \Cref{fig:w160-c3} plots the training time.
-\begin{nospchart}[nosp base=3.4cm]{seconds}{Each network,All 54 networks,Training stage}{Training time on the GPU: the range of one network, the sum over the 54 networks, and the whole training stage.\label{fig:w160-c3}}
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}=3.4cm]{seconds}{Each network,All 54 networks,Training stage}{Training time on the GPU: the range of one network, the sum over the 54 networks, and the whole training stage.\label{fig:w160-c3}}
   \nosprange{Each network}{1.0}{2.8}{nospPurple}
   \addplot[nosp neutral] coordinates {(77.5,All 54 networks) (81.0,Training stage)};
 \end{nospchart}

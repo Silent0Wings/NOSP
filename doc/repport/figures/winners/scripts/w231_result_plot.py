@@ -31,7 +31,7 @@ g_ratio = [0.9669, 0.9803, 1.0027, 0.9765]
 g_lo = [0.9656, 0.9763, 0.9980, 0.9507]
 g_hi = [0.9709, 0.9908, 1.0045, 0.9788]
 g_save = ["3.31 %", "1.97 %", "-0.27 %", "2.35 %"]
-# reported: winner 220's arm (base_t03) vs const_best  (summary.md lines 6, 9, 12, 15)
+# reported: onion vs winner 220's arm (base_t03): onion time / base_t03 time  (summary.md lines 6, 9, 12, 15)
 r_ratio = [0.8904, 0.9316, 0.8909, 0.8442]
 r_lo = [0.8867, 0.9261, 0.8845, 0.8289]
 r_hi = [0.8943, 0.9411, 0.9042, 0.8580]
@@ -43,7 +43,7 @@ dx = 0.14
 
 ax.axhline(1.0, color=SLATE, linewidth=0.9, linestyle=(0, (4, 2)), zorder=1)
 ax.axhline(GATE, color=RED, linewidth=0.7, linestyle=":", zorder=1)
-ax.text(-0.45, 1.0 - 0.004, "const_best (baseline) = 1.0", ha="left", va="top", fontsize=6.8, color=SLATE)
+ax.text(-0.45, 1.035, "baseline = 1.0 (const_best for orange, winner 220's arm for grey)", ha="left", va="top", fontsize=6.8, color=SLATE)
 ax.text(3.62, GATE + 0.003, "gate limit 1.015", ha="right", va="bottom", fontsize=6.8, color=RED)
 
 ax.errorbar(x - dx, r_ratio, yerr=[np.array(r_ratio) - np.array(r_lo), np.array(r_hi) - np.array(r_ratio)],
@@ -52,7 +52,7 @@ ax.errorbar(x + dx, g_ratio, yerr=[np.array(g_ratio) - np.array(g_lo), np.array(
             fmt="o", color=ORANGE, ecolor=ORANGE, markersize=6, capsize=3, linewidth=1.2, zorder=4)
 
 for xi, v, s in zip(x, g_ratio, g_save):
-    ax.text(xi + dx + 0.10, v + 0.004, f"{s} faster" if not s.startswith("-") else f"{s} (slower)",
+    ax.text(xi + dx + 0.10, v + 0.004, f"{s} faster" if not s.startswith("-") else f"{s[1:]} slower",
             fontsize=6.9, color=DARK, ha="left", va="bottom")
 for xi, v in zip(x, r_ratio):
     ax.text(xi - dx - 0.10, v - 0.006, f"{v:.4f}", fontsize=6.2, color=SLATE, ha="right", va="top")
@@ -60,13 +60,13 @@ for xi, v in zip(x, r_ratio):
 ax.set_xticks(x, scenes)
 ax.set_xlim(-0.5, 3.6)
 ax.set_ylim(0.80, 1.05)
-ax.set_ylabel("median frame time / const_best (lower is faster)")
+ax.set_ylabel("median frame time, onion / baseline\n(lower is faster)")
 
 handles = [
     plt.Line2D([], [], color=ORANGE, marker="o", linestyle="none", markersize=6,
                label="Two-answer onion (231), gated: 95 % range"),
     plt.Line2D([], [], color=GREY, marker="s", linestyle="none", markersize=5,
-               label="Winner 220's arm (base_t03), reported only"),
+               label="onion against winner 220's arm (onion / 220), reported only"),
 ]
 ax.legend(handles=handles, fontsize=6.9, frameon=False, loc="lower left")
 

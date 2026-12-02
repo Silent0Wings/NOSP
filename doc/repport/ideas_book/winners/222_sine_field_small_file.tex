@@ -25,8 +25,8 @@ Winner \idearef{183} draws a statue with a learned field that says which units a
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data, text width=2.2cm] (in) {camera view};
-  \node[nosp/model, text width=2.7cm, right=of in] (tab) {sine file (5448 bytes) and its threshold};
-  \node[nosp/gpu, text width=2.7cm, right=of tab] (f) {sine pass on the GPU: which units to skip};
+  \node[nosp/gpu, text width=2.7cm, right=of in] (f) {sine pass on the GPU: which units to skip};
+  \node[nosp/model, text width=2.7cm, above=of f] (tab) {sine file (5448 bytes) and its threshold};
   \node[nosp/gpu, text width=2.3cm, right=of f] (d) {draw the kept triangles};
   \node[nosp/data, text width=2.2cm, right=of d] (out) {picture};
   \draw[nosp/arrow] (in) -- (f); \draw[nosp/arrow] (tab) -- (f);
@@ -35,7 +35,7 @@ Winner \idearef{183} draws a statue with a learned field that says which units a
 \caption{222 at run time: the sine pass and the draw both run on the GPU, and the timed frame includes both.}\label{fig:w222-1}
 \end{figure}
 \begin{figure}[H]\centering
-  \includegraphics[width=.92\linewidth]{figures/winners/w222_mechanism_geometry.png}
+  \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w222_mechanism_geometry.png}
   \caption{Mechanism, schematic, not to scale: the stored atlas grid against the 2 $\times$ 32 sine network, which has 1345 numbers. The two file sizes are to scale: 1879140 bytes against 5448 bytes. Sources: winning\_ideas/\_output/222\_sine\_field\_small\_file/full/07\_gate/summary.md (file sizes); playground/218\_sine\_field\_timed/scripts/export\_sine.py (layout and formula).}\label{fig:w222-v2}
 \end{figure}
 
@@ -49,18 +49,18 @@ The sine network is a 2 $\times$ 32 network, as named in idea \idearef{218}. Its
 \Cref{fig:w222-2} shows one fresh view of the armadillo, drawn with the atlas field (left) and with the sine field (right). The run picture shows the two match at this view. Wrong pixels are reported, not judged.
 \begin{figure}[H]\centering
 \begin{minipage}[t]{.48\linewidth}\centering
-  \includegraphics[width=\linewidth]{winning_ideas/_output/222_sine_field_small_file/full/06_shots/shots/armadillo_seed1337_field_v0.png}\\
+  \includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{winning_ideas/_output/222_sine_field_small_file/full/06_shots/shots/armadillo_seed1337_field_v0.png}\\
   {\small atlas field (winner 183)}
 \end{minipage}\hfill
 \begin{minipage}[t]{.48\linewidth}\centering
-  \includegraphics[width=\linewidth]{winning_ideas/_output/222_sine_field_small_file/full/06_shots/shots/armadillo_seed1337_sine_v0.png}\\
+  \includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{winning_ideas/_output/222_sine_field_small_file/full/06_shots/shots/armadillo_seed1337_sine_v0.png}\\
   {\small sine field (idea \idearef{222})}
 \end{minipage}
 \caption{Armadillo, one fresh view, seed 1337 (run picture). Left: the atlas field. Right: the sine field. The record counts 4 to 236 differing pixels across the screenshots (the armadillo and the Thai statue were read).}\label{fig:w222-2}
 \end{figure}
 \Cref{fig:w222-v3} shows four more statues the same way, the atlas field above and the sine field below.
 \begin{figure}[H]\centering
-  \includegraphics[width=.92\linewidth]{figures/winners/w222_real_pictures.png}
+  \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w222_real_pictures.png}
   \caption{Real pictures: the atlas field (top) and the sine field (bottom) on four statues, seed 1337, fresh view v0, from the run's screenshots. Source: winning\_ideas/\_output/222\_sine\_field\_small\_file/full/06\_shots/shots/ (png files named by statue, arm and view).}\label{fig:w222-v3}
 \end{figure}
 
@@ -86,7 +86,7 @@ The gate, as recorded: on at least 4 of the 5 statues, on the fresh views, worst
 \subsection*{Results against the baselines}
 \Cref{fig:w222-v1} plots the ratios per statue. Bars run to the 95 \% upper end. Green passes the gate and red misses it.
 \begin{figure}[H]\centering
-  \includegraphics[width=.92\linewidth]{figures/winners/w222_result_plot.png}
+  \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w222_result_plot.png}
   \caption{Result, per statue: the sine field's frame time against winner 183's atlas field (a) and against the whole-statue draw (b), worst of three seeds on fresh views. Dots are medians and bars run to the 95 \% upper end, since the record gives no lower end. Armadillo's upper end is over the gate limit of 1.015. Source: winning\_ideas/\_output/222\_sine\_field\_small\_file/full/07\_gate/summary.md, section 1.}\label{fig:w222-v1}
 \end{figure}
 \Cref{tab:w222-1} gives the frame-time ratio per statue. Below 1 means the sine field is faster than the atlas.

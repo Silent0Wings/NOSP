@@ -30,7 +30,7 @@ for i, (lab, vals, c) in enumerate(series):
     xs = x + (i - 1) * w
     ax.bar(xs, vals, w * 0.92, color=c, label=lab, zorder=2)
     for xx, v in zip(xs, vals):
-        ax.text(xx, v + 0.02, f"{v:.2f}", ha="center", va="bottom", fontsize=6.5, color=DARK)
+        ax.text(xx, v + 0.02, (f"{v:.2f}" if i == 2 else f"about {v:g}"), ha="center", va="bottom", fontsize=6.5, color=DARK)
 ax.axhline(0, color=GREY, lw=1.0, zorder=1)
 ax.set_xticks(x, TIERS)
 ax.set_ylim(0, 1.3)

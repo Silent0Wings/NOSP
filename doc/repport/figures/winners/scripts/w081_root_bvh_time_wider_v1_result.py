@@ -51,13 +51,13 @@ fig, ax = plt.subplots(figsize=(7.0, 4.9))
 for k, (n, ratio, upper) in enumerate(rows):
     ax.plot([ratio, upper], [k, k], color=LIGHT, lw=2.6, solid_capstyle="butt", zorder=2)
     ax.plot(ratio, k, "o", color=ORANGE, ms=4.4, zorder=3)
-    ax.text(upper + 0.012, k, f"{ratio:.3f}", va="center", ha="left", fontsize=5.8, color=DARK)
+    ax.text(ratio - 0.014, k, f"{ratio:.3f}", va="center", ha="right", fontsize=5.8, color=DARK)
 
 ax.axvline(1.0, color=SLATE, lw=0.9, ls="--", zorder=1)
 ax.text(1.0, len(rows) - 0.3, "default SAH tree = 1.0", ha="center", va="bottom",
-        fontsize=6.6, color=SLATE)
+        fontsize=6.6, color=SLATE, bbox=dict(fc="white", ec="none", pad=1.5))
 ax.set_yticks(range(len(rows)), [label(r[0]) for r in rows], fontsize=6.2)
-ax.set_xlim(0.05, 1.12)
+ax.set_xlim(0.0, 1.12)
 ax.set_ylim(-0.6, len(rows) + 0.3)
 ax.set_xlabel("timed traversal against the default SAH tree (left is faster)", color=DARK)
 for s in ("top", "right"):

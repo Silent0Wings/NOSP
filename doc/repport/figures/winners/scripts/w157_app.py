@@ -1,7 +1,7 @@
 """Real picture for winner 56: one app render, labelled.
 
 Source picture (read only, not re-rendered):
-  .ignore/package/smoke_stage/feature_157.png  (app smoke run, frame 60 of 6480)
+  .ignore/package/smoke_stage/feature_157.png  (app smoke run, frame 60 of 600)
 Figures quoted in the picture's own text come from the record:
   winning_ideas/157_*/GRADUATION.md
 
@@ -26,7 +26,7 @@ img = Image.open(SRC).convert("RGB")
 fig, ax = plt.subplots(figsize=(7.0, 4.0))
 ax.imshow(img)
 ax.set_axis_off()
-ax.set_title("Real render: the app with the chosen method (157), smoke run, frame 60 of 6480. "
+ax.set_title("Real render: the app with the chosen method (157), smoke run, frame 60 of 600. "
              "Not a timing.", loc="left", fontsize=7.2, color=DARK)
 fig.tight_layout(pad=0.4)
 fig.savefig(OUT, dpi=300, facecolor="white", bbox_inches="tight")

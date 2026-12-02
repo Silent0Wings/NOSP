@@ -53,7 +53,7 @@ For each view, the classifier gives one score to each candidate root cell. The t
 
 \Cref{fig:w56-v2} draws one view: the candidate root planes, the plane the classifier picks, and the SAH cut.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w56_mechanism.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w56_mechanism.png}
 \caption{Schematic, not to scale: for one view the classifier picks one of the candidate root planes (73 in the record), and the SAH rule gives its own cut. Source: \texttt{verdict.json} (constant\_cell\_cap\_holdout = 73).}\label{fig:w56-v2}
 \end{figure}
 
@@ -137,19 +137,14 @@ For each view, the classifier gives one score to each candidate root cell. The t
 
 \subsection*{Visual}
 \Cref{fig:w56-2} is the picture from the repository.
-\begin{figure}[!htbp]\centering
-\includegraphics[width=.8\linewidth]{doc/repport/diagrams/mechanism_56_classifier_vs_sah.png}
+\begin{figure}[H]\centering
+\includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{doc/repport/diagrams/mechanism_56_classifier_vs_sah.png}
 \caption{Repository picture: the mechanism of idea \idearef{56}.}\label{fig:w56-2}
 \end{figure}
 
-\Cref{fig:w56-v3} is a real render from the app's smoke run.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w56_app.png}
-\caption{Real render: the app's smoke run of idea 56 at frame 60. It shows the chosen cut and the counted cost, not a timing. Source: the app smoke-run screenshot \texttt{feature\_56.png}.}\label{fig:w56-v3}
-\end{figure}
 
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w56_app_clean.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w56_app_clean.png}
 \caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w56-v4}
 \end{figure}
 \Cref{fig:w56-v4} shows the scene itself, without the app's text panel.
@@ -228,7 +223,7 @@ Gate, as recorded (confirmed by me on 2026-11-06, before any full run): for ever
 \subsection*{Results against the baselines}
 \Cref{fig:w56-v1} plots the gated ratios against the SAH tree, with the baselines beside them.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w56_result.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w56_result.png}
 \caption{Idea 56 against the SAH tree on 972 unseen directions (counted cost, left) and on the clock (right). Each point is a pooled ratio; the bar runs to its 95\,\% CI upper end. Source: \texttt{winning\_ideas/\_output/56\_classifier\_vs\_sah/full/verdict.json}, and the idea 58 range cited above.}\label{fig:w56-v1}
 \end{figure}
 \Cref{fig:w56-c1} charts the recorded results.
@@ -276,7 +271,7 @@ In plain terms: the classifier beats SAH by a small margin, and the best fixed p
 
 \subsection*{Cost}
 \Cref{fig:w56-p1} shows where the run time went.
-\begin{nospchart}[nosp base, xmin=0, xmax=300, height=3.6cm]{recorded stage times (seconds)}{new dataset,training six models,scoring,parity}{Where the 340 s of the full run went (recorded stage times, seconds).\label{fig:w56-p1}}
+\begin{nospchart}[nosp base, xmin=0, xmax=300, height=3.6cm, enlarge x limits={upper, value=0.14}]{recorded stage times (seconds)}{new dataset,training six models,scoring,parity}{Where the 340 s of the full run went (recorded stage times, seconds).\label{fig:w56-p1}}
   \addplot[nosp neutral] coordinates {(249.6,new dataset)};
   \addplot[nosp neutral] coordinates {(44.8,training six models)};
   \addplot[nosp neutral] coordinates {(40.6,scoring)};

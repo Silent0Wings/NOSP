@@ -52,7 +52,7 @@ The camera's view direction is compared with the stored anchors (host work). A v
 \end{figure}
 \Cref{fig:w165-v2} shows the four anchors and their zones.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w165_mechanism.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w165_mechanism.png}
 \caption{Schematic, not to scale: four stored anchors with their zones (K = 4). A view inside a zone is a hit; outside every zone it is a miss. Source: winning\_ideas/165\_configurable\_onion\_cache/GRADUATION.md.}\label{fig:w165-v2}
 \end{figure}
 
@@ -200,7 +200,7 @@ No model is trained here. The networks are idea \idearef{149}'s trained networks
 \subsection*{Results against the baselines}
 \Cref{fig:w165-v1} shows the result against winner 160's setting and against the whole mesh.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w165_results.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w165_results.png}
 \caption{Winner 165 against winner 160's V2 setting (a) and the whole-mesh draw (b), for the per-view and the tour protocol. Bars are medians; the black dash is the least gain the 95\% interval allows. Source: winning\_ideas/\_output/165\_configurable\_onion\_cache/full/08\_summary/gate\_summary.md.}\label{fig:w165-v1}
 \end{figure}
 Gate result: PASS 3 of 3 tiers (full run, 2026-11-19). One performance hiccup (see Limits).
@@ -215,7 +215,7 @@ Gate result: PASS 3 of 3 tiers (full run, 2026-11-19). One performance hiccup (s
   \addplot[nosp reported] coordinates {(46.7,Tour T100k) (42.6,Tour T250k) (53.1,Tour T500k)};
 \end{nospchart}
 \Cref{fig:w165-c3} plots one result.
-\begin{nospchart}[nosp base=3.2cm, xmin=0]{share of visible parts wrongly hidden, \% (reported only)}{T100k,T250k,T500k}{Holes per tier; reported, not gated.\label{fig:w165-c3}}
+\begin{nospchart}[nosp base=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{share of visible parts wrongly hidden, \% (reported only)}{T100k,T250k,T500k}{Holes per tier; reported, not gated.\label{fig:w165-c3}}
   \addplot[nosp reported] coordinates {(0.43,T100k) (0.59,T250k) (0.41,T500k)};
 \end{nospchart}
 \Cref{tab:w165-4} lists the arms and the results.
@@ -240,8 +240,8 @@ The configurable onion is at least level with it.
 
 \Cref{fig:w165-v3} compares the wrongly hidden parts per tier.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w165_holes.png}
-\caption{Share of visible parts wrongly hidden, per tier, for 149, 160 and 165. Reported, not gated. Source: the GRADUATION.md of ideas 149, 160 and 165.}\label{fig:w165-v3}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w165_holes.png}
+\caption{Share of visible parts wrongly hidden, per tier, for 149, 160 and 165. Reported, not gated. 149 and 160 give one value each in the record (about 1 \% and about 0.9 \%), drawn at every tier. Source: the GRADUATION.md of ideas 149, 160 and 165.}\label{fig:w165-v3}
 \end{figure}
 
 \subsection*{Limits and disclaimer}
@@ -254,13 +254,13 @@ The configurable onion is at least level with it.
 \end{itemize}
 
 \Cref{fig:w165-c5} plots one result.
-\begin{nospchart}[nosp base=3.2cm, xmin=0]{camera speed in degrees per frame where 160's V2 stops beating the whole mesh (idea 163)}{T100k,T250k,T500k}{Break-even speed of winner 160's V2 setting; this idea's own is not recorded.\label{fig:w165-c5}}
+\begin{nospchart}[nosp base=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{camera speed in degrees per frame where 160's V2 stops beating the whole mesh (idea 163)}{T100k,T250k,T500k}{Break-even speed of winner 160's V2 setting; this idea's own is not recorded.\label{fig:w165-c5}}
   \addplot[nosp neutral] coordinates {(0.15,T100k) (0.45,T250k) (0.89,T500k)};
 \end{nospchart}
 
 \subsection*{Cost}
 \Cref{fig:w165-c6} plots the full run time.
-\begin{nospchart}[nosp base=4.2cm, xmin=0]{minutes}{Estimate 1,Estimate 2,Estimate 3,Measured run}{Full run: three estimates against the measured 146 minutes (item 145). It ran under the 3-hour limit.\label{fig:w165-c6}}
+\begin{nospchart}[nosp base=4.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{minutes}{Estimate 1,Estimate 2,Estimate 3,Measured run}{Full run: three estimates against the measured 146 minutes (item 145). It ran under the 3-hour limit.\label{fig:w165-c6}}
   \addplot[nosp neutral] coordinates {(33,Estimate 1) (64,Estimate 2) (114,Estimate 3) (146,Measured run)};
 \end{nospchart}
 Quick run: \notrecorded. Time to train: none here.

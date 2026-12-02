@@ -144,18 +144,13 @@ Each frame the camera position is tested against the stored balls: a hit reuses 
 \end{figure}
 \Cref{fig:w125-v2} draws the same rule in plan view: a hit reuses the list, a miss runs the network once. It is a schematic, not to scale.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w125_geometry.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w125_geometry.png}
 \caption{Schematic, not to scale. Left: the camera is inside a stored zone, so the saved list is reused. Right: the camera is outside every zone, so the small network runs once and rewrites the keep mask. Source: GRADUATION.md and README.md.}\label{fig:w125-v2}
-\end{figure}
-\Cref{fig:w125-v3} is a crop of the app's own screenshot from a smoke run. The numbers on it are live demo numbers and are not the gated record.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w125_app.png}
-\caption{The app's info panel for idea 125 during a smoke run (150 frames), cropped from the app's own screenshot. The on-screen speed is marked unearned, since a constant mask is faster. Source: .ignore/package/smoke\_stage/feature\_125.png.}\label{fig:w125-v3}
 \end{figure}
 
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w125_app_clean.png}
-\caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w125-v4}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w125_app_clean.png}
+\caption{App screenshots of a test run, frame 60, without the app's text panel. Left: the whole frame, the orange box marks the crop. Middle: the crop enlarged. Right: the debug view of the whole frame, where the thin blue line is the wire ring of a stored cache ball. Not a measurement.}\label{fig:w125-v4}
 \end{figure}
 \Cref{fig:w125-v4} shows the scene itself, without the app's text panel.
 
@@ -239,7 +234,7 @@ A/A control (full, twice) & 9 & none & none & pooled ratio 1.0000 to 1.0002 \\
 Cache hit rate: 99.4 \%. Cache work (lookup, features, mask, upload) is 4.7 to 7.3 \% of the full draw.
 \Cref{fig:w125-v1} plots the same gated medians with their 95\% ranges, one dot per mesh (worst of 3 seeds), and the constant-mask ablation.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w125_result.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w125_result.png}
 \caption{Frame cost of the live cache against the whole mesh's GPU draw (1.0), per tier. Diamonds: median of 3 meshes with its 95\% range; circles: each mesh at its worst seed; squares: the constant mask. One mesh (T100k) is slower than the whole mesh on its worst seed. Source: 10\_score/scores.json and 11\_summary/gate\_summary.md.}\label{fig:w125-v1}
 \end{figure}
 

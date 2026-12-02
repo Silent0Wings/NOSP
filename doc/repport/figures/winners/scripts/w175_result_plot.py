@@ -120,7 +120,7 @@ ax2.legend(fontsize=6.3, frameon=False, loc="upper center", ncol=1, bbox_to_anch
 ax2.spines[["top", "right"]].set_visible(False)
 
 fig.text(0.01, 0.01,
-         "Source: playground/_output/175_scene_combined/full/06_summary/gate_summary.md. "
+         "Source: winning_ideas/_output/175_scene_combined/full/06_summary/gate_summary.md. "
          "Whisker: 95 % upper end, gate worst size only (no per-size range in the record).",
          fontsize=5.8, ha="left", va="bottom", color=GREY_DARK)
 

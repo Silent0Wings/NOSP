@@ -40,13 +40,13 @@ Idea \idearef{209} looks up each copy's hide mask in a shared cache. A miss used
   \draw[nosp/arrow] (hit) -- node[right, font=\scriptsize] {no} (miss);
   \draw[nosp/arrow] (draw) -- (out);
   \draw[nosp/arrow] (miss) -- (batch); \draw[nosp/arrow] (batch) -- (cache);
-  \draw[nosp/arrow] (cache.east) -| (draw.south);
+  \draw[nosp/arrow] (cache.north) -- ++(0,0.5) -| (draw.south);
 \end{tikzpicture}
 \caption{211 at run time. Misses are sent in one call per frame. The timed frame includes the call.}\label{fig:w211-1}
 \end{figure}
 
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w211_mechanism.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w211_mechanism.png}
 \caption{Schematic, not to scale, with no measured number. Panel (a): a copy is a hit when a stored zone covers it, and a miss otherwise; copies outside the view cone are not looked at. Panel (b): a frame's misses go to the network in one call, not one call each. Source: \texttt{GRADUATION.md} (Mechanism) and \texttt{many\_copies\_timed.json} (batch budget 16).}\label{fig:w211-v2}
 \end{figure}
 
@@ -54,7 +54,7 @@ Idea \idearef{209} looks up each copy's hide mask in a shared cache. A miss used
 The record has no real picture of this idea, so the figure above shows the steps, not measured values. The plots are there: the gate result (\Cref{fig:w211-v1}) and the frame times path by path and the slow frames (\Cref{fig:w211-v3}). The measured frame times are in \Cref{tab:w211-1}.
 
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w211_slow_frames.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w211_slow_frames.png}
 \caption{Left: the median frame time of each of the 27 camera paths, shared cache against the batch, at 160 and 640 copies (microseconds). Points below the dashed line are paths where the batch is faster. Right: the 99th percentile of the host time per frame (ms). Source: the summary of the full run (06\_summary, per-path tables and the 99th percentile section).}\label{fig:w211-v3}
 \end{figure}
 
@@ -100,7 +100,7 @@ A/A control (whole against whole) & 1.00002 & 1.00005 \\
 \bottomrule\end{tabularx}
 \end{table}
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w211_result_gate.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w211_result_gate.png}
 \caption{Batch frame time over each baseline: the median over 27 paths at 160 and 640 copies (bars), with the 95\% upper end (black lines). Below 1 is faster. Against idea 209's shared cache the batch only ties (0.971 and 0.998), which is why the gate fixed before the run failed. Source: the summary of the full run (06\_summary, gate baselines).}\label{fig:w211-v1}
 \end{figure}
 Sources of the table: the first four rows and the A/A control are from decision 319 and \texttt{GRADUATION.md}. The pooled means, the 99th percentiles and the path counts are from decision 319, recomputed from the raw timing rows. The A/A control is given as recorded in decision 319 for the two sizes.

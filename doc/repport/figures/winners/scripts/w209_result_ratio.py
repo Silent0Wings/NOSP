@@ -58,7 +58,7 @@ for i, (label, gated, r160, r640) in enumerate(ROWS):
                 va="center", ha="left", fontsize=6.4, color=DARK)
 
 ax.axvline(1.0, color=SLATE, lw=1.0, ls=(0, (4, 2)), zorder=1)
-ax.text(1.0, -0.5, "baseline = 1.0", ha="center", va="bottom", fontsize=6.8, color=SLATE)
+ax.text(0.985, n - 0.15, "baseline = 1.0", ha="right", va="top", fontsize=6.8, color=SLATE)
 
 ax.set_yticks([n - 1 - i for i in range(n)])
 labels = []

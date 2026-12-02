@@ -1,96 +1,3 @@
-\ideaheader{\detokenize{211_shared_cache_non_blocking_batch}}{Idea 211: Shared cache with one batched network call per frame}{\verdictWin}{Culling}{caching}{CPU+GPU}{speed}{Winner \idearef{209}'s shared cache, with a frame's cache misses sent as one batched GPU call instead of up to 16 separate calls. It removes the slow frames. On the median frame it ties \idearef{209}.}
-
-\paragraph{Correction first.} Idea 209's shared cache is slow on some camera paths. Its gate used the median frame, and the median does not show those frames. My first explanation of the slow frames was a read-back: results read back inside the same frame. That was wrong. Idea 209 does not read back inside the frame. Each miss writes its answer to GPU buffers that the draw reads directly (decision 317). The cost is the host waiting on up to 16 separate network calls in one frame (decision 320).
-
-\paragraph{The diagnosis.} On two of idea 209's losing paths at 640 copies (one seed, Turbo, run alone), the shared frame took 5338 and 10392 microseconds, while its GPU time was only 566 and 1106. The host spent 5190 and 10286 microseconds in the submit of the separate calls (decision 318). The fault was the host waiting, not the GPU work.
-
-\subsection*{Mechanism}
-Idea 209's lookups stay the same. Only the misses change. A frame's misses are collected, and they are sent to the network as one batched GPU call. The answers become new entries in the shared cache, and the masks are used in the same frame. The gate of idea 211 was fixed before its run. Its result is in the Results part below.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=5mm and 6mm]
-  \node[nosp/data, text width=2.2cm] (in) {copy in view};
-  \node[nosp/cpu, text width=2.9cm, right=of in] (look) {held entry, then table lookup};
-  \node[nosp/gate, text width=2.0cm, right=of look] (hit) {entry covers the eye?};
-  \node[nosp/cpu, text width=2.6cm, right=of hit] (draw) {draw the entry's list};
-  \node[nosp/data, text width=2.0cm, right=of draw] (out) {picture};
-  \node[nosp/cpu, text width=2.9cm, below=of hit] (miss) {collect the frame's misses (at most 16)};
-  \node[nosp/gpu, text width=2.9cm, below=of miss] (batch) {one batched network call on the GPU};
-  \node[nosp/model, text width=2.6cm, right=of batch] (cache) {new entries in the shared cache};
-  \draw[nosp/arrow] (in) -- (look); \draw[nosp/arrow] (look) -- (hit);
-  \draw[nosp/arrow] (hit) -- node[above, font=\scriptsize] {yes} (draw);
-  \draw[nosp/arrow] (hit) -- node[right, font=\scriptsize] {no} (miss);
-  \draw[nosp/arrow] (draw) -- (out);
-  \draw[nosp/arrow] (miss) -- (batch); \draw[nosp/arrow] (batch) -- (cache);
-  \draw[nosp/arrow] (cache.east) -| (draw.south);
-\end{tikzpicture}
-\caption{211 at run time. Misses are sent in one call per frame. The timed frame includes the call.}\label{fig:w211-1}
-\end{figure}
-
-\subsection*{Visual}
-The figure above shows the steps, not measured values. The new figures are the mechanism (\Cref{fig:w212-v2}), an app screenshot of this mode (\Cref{fig:w212-v3}) and the frame-time result (\Cref{fig:w212-v1}). The measured frame times are in \Cref{tab:w212-2}.
-
-\subsection*{Model}
-No model is trained in this idea. It uses idea \idearef{209}'s network: idea \idearef{149}'s visibility network, retrained by idea 209 on the GPU for three model seeds (1337, 2024 and 7). The network answers on the GPU only.
-
-\subsection*{Test gate}
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=5mm and 6mm]
-  \node[nosp/data, text width=3.0cm] (arms) {batch arm against 209's arm, live culling and winner 168's tables};
-  \node[nosp/gpu, text width=2.8cm, right=of arms] (runs) {scenes of 160 and 640 copies, idea 209's 27 paths, 3 seeds};
-  \node[nosp/gate, text width=2.8cm, right=of runs] (crit) {gate fixed before the run: each below 1 (median, upper end)};
-  \node[nosp/fail, text width=2.2cm, above right=3mm and 6mm of crit] (fail) {FAIL as gated, 0 of 2};
-  \node[nosp/pass, text width=2.6cm, below right=3mm and 6mm of crit] (pass) {PASS, owner's rule: faster or equal (limit 1.015)};
-  \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
-  \draw[nosp/arrow] (crit) -- (fail); \draw[nosp/arrow] (crit) -- (pass);
-\end{tikzpicture}
-\caption{211 gate, twice. First as fixed before the run (FAIL). Then with the owner's changed rule, applied to the same recorded timings (PASS).}\label{fig:w211-2}
-\end{figure}
-The gate fixed before the run (decision 319): at 160 and 640 copies, the batch's median frame time must be below each of idea 209's shared arm, live culling and winner 168's tables, with the 95 \% upper end below 1. On 2026-11-26 the owner changed the leg against idea 209's arm to ``faster or equal'' (decision 321). Equal means within the 1.5 \% stopwatch tolerance, a limit of 1.015 on the ratio and its upper end. The owner changed it after the run. The record keeps both results. This is the owner's own exception: I do not apply it to any other idea.
-
-\subsection*{Results against the baselines}
-\begin{table}[H]\centering\small
-\caption{211 against its baselines, median frame time, worst of 3 seeds. A ratio below 1 means the batch is faster. The upper end is the 95 \% bootstrap upper end, in brackets. The percentage is 1 minus the recorded ratio.}\label{tab:w211-1}
-\begin{tabularx}{\linewidth}{@{}Xll@{}}\toprule
-Arm (median frame, gate statistic) & 160 copies & 640 copies \\\midrule
-Idea 209's shared arm, fixed gate (below 1) & 0.971 (1.002): tie, fails the upper end & 0.998 (1.001): tie, fails the upper end \\
-Idea 209's shared arm, owner's rule (limit 1.015) & 0.971 (1.002): passes & 0.998 (1.001): passes \\
-Live culling & 0.36 (0.40): 64 \% less, passes & 0.30 (0.34): 70 \% less, passes \\
-Winner 168's tables & 0.46 (0.57): 54 \% less, passes & 0.39 (0.44): 61 \% less, passes \\
-\bottomrule\end{tabularx}
-\end{table}
-Source of the table: decision 319 and decision 321. The percentages are computed from the recorded ratios.
-
-\paragraph{What the median hides.} The batch removes the slow frames. On mean frame time, batch against idea 209's arm, the median over paths is 0.36 at 160 copies and 0.35 at 640 copies. Pooled mean frame time is 636 and 2020 microseconds for idea 209's arm, and 209 and 551 for the batch. The 99th percentile of host time per frame is 14.4 and 48.5 ms for idea 209's arm, and 0.83 and 2.69 ms for the batch. On mean frames, idea 209's arm loses to live culling on 13 of 27 paths at each size. The batch loses on none.
-
-\paragraph{Time by part (which part decides).} Of the host time in the batch arm, the decision (lookups and ranking) is 72 \% and 75 \%. The draw is 12 \% and 13 \%. The network call is 0.4 \% and 0.3 \%. The GPU takes 176 and 473 microseconds per frame. So the decision on the host decides the frame, not the network call (decision 319).
-
-\paragraph{Reported arms.} The fence arm, which adopts answers a frame or more later, is 27 \% and 24 \% slower than the plain batch, as expected once nothing is read back. A budget of 4 answers per frame does not help. Against a cache per copy the batch is 0.973 (1.000) at 160 copies and 1.004 at 640 copies.
-
-\subsection*{Limits and disclaimer}
-\begin{itemize}[nosep]
-  \item \textbf{The fix is for the slow frames.} On the median frame the batch is not better than idea 209's arm at 640 copies. The gain is the removed slow frames, which the median does not show.
-  \item \textbf{The first gate was missed.} As fixed, the gate failed on its first leg at both sizes. The pass depends on the owner's changed rule.
-  \item \textbf{The verdict file disagrees with the record.} The file \texttt{full/verdict.json} reads PASS 2 of 2, and its detail line uses the 1.015 limit. Its gate text still reads ``PROPOSED'' and ``below 1''. I used the decision record for the gate.
-  \item \textbf{Holes were not measured for this batch arm separately.} The decision says the batch's holes are not measured separately (item 319).
-\end{itemize}
-
-\subsection*{Cost}
-\begin{itemize}[nosep]
-  \item Run, Turbo: the timing stage took 3524.1 s (about 59 minutes). The parity stage took 13.9 s and the score stage 2.2 s (\texttt{state.json}).
-  \item Training: none. The network is idea 209's.
-  \item Inference cost on the CPU: \notrecorded{} (no CPU arm was timed). On the GPU, the frame time is in \Cref{tab:w211-1}.
-\end{itemize}
-
-\subsection*{Sources}
-\begin{itemize}[nosep]
-  \src{doc/ideas/catalog.json}{entry 211: abstract, gate note (FAIL as gated, PASS under the changed rule)}
-  \src{.ignore/owner_decisions.md}{items 315 (the slow network frames), 317 (the correction: no read-back), 318 (the diagnosis, the batched call), 319 (FAIL as gated, the mean-frame facts, time by part), 320 (the owner's choices), 321 (the changed rule, PASS), 322 (the standing rule)}
-  \src{playground/_output/211_shared_cache_non_blocking_batch/full/state.json}{stage times: timing 3524.1 s, parity 13.9 s, score 2.2 s}
-  \src{playground/_output/211_shared_cache_non_blocking_batch/full/verdict.json}{PASS 2 of 2 under the changed rule; gate text still says PROPOSED; power plan Turbo}
-  \src{doc/repport/ideas_book/winners/209\_many\_copies\_shared\_cache\_timed.tex}{the network: idea 149's visibility network retrained by idea 209 for seeds 1337, 2024 and 7}
-\end{itemize}
-
-\clearpage
 \ideaheader{\detokenize{212_batched_cache_mean_frame}}{Idea 212: Batched shared cache, judged on mean frame time}{\verdictWin}{Culling}{caching}{CPU+GPU}{speed}{Idea \idearef{211}'s batched cache, timed on 27 new camera paths against idea \idearef{209}'s arm, live culling and winner \idearef{168}'s tables. It is judged on mean frame time and on the worst path.}
 
 \starsummary{Idea \idearef{209} won on the median frame. On mean frame time its arm loses to live culling on 13 of 27 paths at each size. Its slow frames come from the host waiting on separate network calls.}{Re-time the batched cache on new camera paths, with a gate fixed before the run on mean frame time and the worst path. Measure the wrongly hidden pixels too.}{One batched GPU network call per frame for the cache misses, with the masks used in the same frame. Idea 209's networks, nothing trained. The gate was fixed before the run, as the owner chose.}{PASS, 2 of 2 scene sizes. Against idea 209's arm the mean frame is 69 \% less at 160 copies and 67 \% less at 640. Against live culling it is 61 \% and 67 \% less. Against winner \idearef{168}'s tables 46 \% and 56 \% less. No path is slower than live culling.}
@@ -117,7 +24,7 @@ Idea 209 sends each miss to the network as its own call, and the host waits for 
   \node[nosp/data] (f1) {frame with misses};
   \node[nosp/fail, right=of f1, text width=3.4cm] (c1) {up to 16 separate calls, host waits for each};
   \node[nosp/data, right=of c1] (d1) {draw};
-  \node[nosp/data, below=of f1] (f2) {frame with misses};
+  \node[nosp/data, below=12mm of f1] (f2) {frame with misses};
   \node[nosp/pass, right=of f2, text width=3.4cm] (c2) {one batched call, masks used in the same frame};
   \node[nosp/data, right=of c2] (d2) {draw};
   \draw[nosp/arrow] (f1) -- (c1); \draw[nosp/arrow] (c1) -- (d1);
@@ -126,19 +33,15 @@ Idea 209 sends each miss to the network as its own call, and the host waits for 
 \caption{Top: idea 209's arm. Bottom: idea 212's batched arm. Both run on the GPU, and both are timed in the frame.}\label{fig:w212-1}
 \end{figure}
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w212_mechanism.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w212_mechanism.png}
 \caption{Schematic, not to scale. Left: a frame seen from above. A copy inside a stored zone is a hit and needs no call; a copy outside every zone is a miss. Right: idea 209 waits for one call per miss, while idea 212 sends the misses as one batched call. No measured value is shown. Source: the mechanism of this section.}\label{fig:w212-v2}
 \end{figure}
 
 \subsection*{Visual}
-The figure above shows the two frames side by side, as steps, not measured values. The record has no picture of this run, but \Cref{fig:w212-v3} is an app screenshot of this mode, the only real picture I have, and \Cref{fig:w212-v1} plots the measured frame times.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w212_app_screenshot.png}
-\caption{App screenshot of the 212 mode with 160 copies (\texttt{feature\_212.png}, not a render of the record run). The app's live numbers on the panel are illustrative; the record numbers are in the tables. Source: the app screen.}\label{fig:w212-v3}
-\end{figure}
+The figure above shows the two frames side by side, as steps, not measured values. The record has no picture of this run, but \Cref{fig:w212-v4} is an app screenshot of this mode, the only real picture I have, and \Cref{fig:w212-v1} plots the measured frame times.
 
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w212_app_clean.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w212_app_clean.png}
 \caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w212-v4}
 \end{figure}
 \Cref{fig:w212-v4} shows the scene itself, without the app's text panel.
@@ -175,7 +78,7 @@ Slowest path against live culling & 48.5 \% less on that path (ratio 0.52) & 56.
 \end{table}
 All four lines hold at both sizes. The percentages come from \texttt{summary.md}; decision 323 gives the same figures, rounded. \Cref{fig:w212-v1} plots the gate ratios with their upper ends, and the pooled mean frame times per arm.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w212_result_plot.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w212_result_plot.png}
 \caption{Left: the batched cache's mean frame time as a ratio of each baseline, at 160 and 640 copies; below 1 is faster, and each whisker runs to the 95\% bootstrap upper end. Right: pooled mean frame time per arm in microseconds. Source: \texttt{full/07\_summary/summary.md} of the record run.}\label{fig:w212-v1}
 \end{figure}
 

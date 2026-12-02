@@ -38,7 +38,6 @@ def panel(ax, series, title, xlabel_base):
             ax.text(xx, m + 1.2, f"{m:.1f}", ha="center", va="bottom", fontsize=6.5, color=DARK)
             ax.plot([xx - w * 0.42, xx + w * 0.42], [l, l], color=DARK, lw=1.1, zorder=3)
     ax.axhline(0, color=GREY, lw=1.2, zorder=1)
-    ax.text(2.62, 1.2, "baseline\n(ratio 1.0)", ha="right", va="bottom", fontsize=6.2, color=SLATE)
     ax.set_xticks(x, TIERS)
     ax.set_ylim(0, 100)
     ax.set_ylabel(xlabel_base)

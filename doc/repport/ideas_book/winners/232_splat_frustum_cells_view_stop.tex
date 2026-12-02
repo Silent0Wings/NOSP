@@ -21,10 +21,10 @@
 The renderer draws splats in depth order and stops each pixel once it is almost opaque. Idea \idearef{230} groups the splats into cells, so whole cells can be skipped. This variant keeps only two parts of that idea: an exact box test of each cell against the view, and a per-view stop level. Both run on the CPU, inside the timed frame.
 \Cref{fig:w232-1} shows the run-time steps.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=5mm and 7mm]
-  \node[nosp/data, text width=2.2cm] (in) {camera view};
-  \node[nosp/cpu, text width=2.8cm, right=of in] (box) {exact box test: skip cells outside the view};
-  \node[nosp/cpu, text width=2.8cm, right=of box] (key) {zone key from the view, then cache lookup};
+\begin{tikzpicture}[node distance=5mm and 4mm, every node/.append style={font=ootnotesize}]
+  \node[nosp/data, text width=1.5cm] (in) {camera view};
+  \node[nosp/cpu, text width=2.3cm, right=of in] (box) {exact box test: skip cells outside the view};
+  \node[nosp/cpu, text width=2.3cm, right=of box] (key) {zone key from the view, then cache lookup};
   \node[nosp/model, text width=2.8cm, below=of key] (tree) {tree fall-back on a miss};
   \node[nosp/cpu, text width=2.6cm, right=of key] (lvl) {stop level of this view};
   \node[nosp/cpu, text width=2.6cm, right=of lvl] (blend) {draw the kept splats, stop at the level};
@@ -40,14 +40,14 @@ The renderer draws splats in depth order and stops each pixel once it is almost 
 \subsection*{How it works}
 The cell test is exact: a cell is skipped only when its box lies outside the view. The stop level is chosen per view. A cache keeps one stop level for each zone of views. When a zone has no entry, a small tree model gives the level. The arm \texttt{frustum\_level} uses both parts. Its time is counted against the best fixed constant of the same scene, on the same views. \Cref{fig:w232-v2} draws these steps on a top-down view of the cells, with the view cone.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w232_mechanism.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w232_mechanism.png}
 \caption{Schematic, not to scale (top-down). The camera's view cone keeps the cells it reaches; cells outside the cone are greyed and skipped. One stop level is set for the view, from the cache or from the tree on a miss. The record reports zero wrongly hidden parts, so no part is drawn in red. Source: the mechanism in playground/232\_splat\_frustum\_cells\_view\_stop/README.md and the section above.}\label{fig:w232-v2}
 \end{figure}
 
 \subsection*{Visual}
 \textbf{Schematic:} the review sheets stay in the run folder (\texttt{playground\textbackslash\_output}); the figure above shows the steps, not measured pictures, and the real pictures are the scene views in \Cref{fig:w232-v3}. The record says the four review sheets were checked by eye, with zero holes and an exact match of \texttt{frustum\_level} and \texttt{level} in PSNR. \Cref{fig:w232-v3} shows the median view of each scene from these sheets.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w232_real.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w232_real.png}
 \caption{Median judged view of each scene. Left: the full sort (reference). Middle: \texttt{frustum\_level}. Right: the difference. The labels give the saving against the best constant and the worst judged view. Source: playground/\_output/232\_splat\_frustum\_cells\_view\_stop/full/11 to 14 quality folders, screenshots (median view sheets), and full/reports/summary.md for the numbers.}\label{fig:w232-v3}
 \end{figure}
 
@@ -90,7 +90,7 @@ stump & 0.10 (5) & 0.9315 (0.8984 to 0.9383) & 6.85 \% & 19.10 \% & 30.63 dB \\
 \end{table}
 Judged views at 30 dB or more: 96 of 96 on every scene. Every scene passed the gate. Winner 220's arm is slower than the best constant on all four scenes (by 5.47 \% to 14.86 \%). \Cref{fig:w232-v1} plots the same ratios against the best constant, with their 95 \% ranges, and the worst views against the 30 dB floor.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w232_result.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w232_result.png}
 \caption{Deciding arm \texttt{frustum\_level} and the level-only arm, against the best constant stop level of each scene (ratio 1.0, the solid line; the dashed red line is the gate at 1.015). Whiskers show the 95 \% range. The labels give the saving. Right: the worst of the 96 judged views of \texttt{frustum\_level} is above the 30 dB floor on every scene. Source: playground/\_output/232\_splat\_frustum\_cells\_view\_stop/full/reports/summary.md (arms per scene, deciding numbers) and full/verdict.json (gate).}\label{fig:w232-v1}
 \end{figure}
 

@@ -128,27 +128,22 @@ The screen is cut into tiles, and each tile keeps a list of the lights that touc
 \begin{tikzpicture}[scale=.8]
   \foreach \i in {0,...,3}{\foreach \j in {0,...,3}{\draw[gray!60] (\i,\j) rectangle (\i+1,\j+1);}}
   \fill[nospWin!35] (1,2) rectangle (2,3);
-  \fill[nospData!70] (1.5,2.5) circle (.12);
-  \fill[nospData!70] (3.4,0.6) circle (.12);
+  \draw[nospData!70, dashed] (1.5,2.5) circle (.7); \fill[nospData!70] (1.5,2.5) circle (.12); \draw[nospData!70, dashed] (2.5,1.6) circle (.8); \fill[nospData!70] (2.5,1.6) circle (.12);
+  \draw[nospSkip, dashed] (3.4,0.5) circle (.45); \draw[nospSkip, thick] (3.4,0.5) circle (.1);
   \draw[nosp/arrow] (4.6,1.5) -- (6,1.5);
   \node[nosp/box, anchor=west, text width=3.6cm] at (6,1.5) {the tile's list: only the lights that touch it};
 \end{tikzpicture}
-\caption{Schematic: one tile (shaded) and the two lights that touch it. The other lights are left out.}\label{fig:w164-2}
+\caption{Schematic: one tile (shaded) and three point lights with their reach (dashed circles). The two blue lights reach the tile and are in its list; the magenta light does not reach it and is left out.}\label{fig:w164-2}
 \end{figure}
 
 \Cref{fig:w164-v2} draws the same idea on a whole scene and on one screen, as a schematic.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w164_mechanism_geometry.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w164_mechanism_geometry.png}
 \caption{Schematic, not to scale. Left: 128 point lights around a mesh, and one camera with its view cone. Right: the screen cut into tiles, and the lights that reach one tile (filled); the others are left out. The light count is from the record; the positions are drawn for the picture.}\label{fig:w164-v2}
-\end{figure}
-\Cref{fig:w164-v3} is one real picture from the app, for one view.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w164_app_screenshot.png}
-\caption{The app's own screen for one view of a smoke scene (frame 60 of 108): the text panel (top) and the screen tiles (bottom). The numbers on it are the app's live numbers for that view and are illustrative only; the record numbers are in the result plot. Source: the app screenshot \texttt{feature\_164.png} from the smoke stage.}\label{fig:w164-v3}
 \end{figure}
 
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w164_app_clean.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w164_app_clean.png}
 \caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w164-v4}
 \end{figure}
 \Cref{fig:w164-v4} shows the scene itself, without the app's text panel.
@@ -201,7 +196,7 @@ No model is trained. The table is a stored set of conservative per-tile lists, k
 Gate result: PASS 3 of 3 tiers (full run, 2026-11-19, hardware record VALID). The pass is marked UNEARNED by the flow (see Limits).
 \Cref{fig:w164-v1} shows the two deciding ratios per tier, with the 95 \% range from the record.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w164_result_plot.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w164_result_plot.png}
 \caption{Cost ratio of the wide table against the binned build (left) and the plain no-tiling arm (right), per size tier. Lower is faster; the dashed line is the baseline at 1.0. Dots are medians, bars the 95 \% bootstrap range. All six points lie below 1. Source: \texttt{scores.json} and \texttt{gate\_summary.md} of the full run.}\label{fig:w164-v1}
 \end{figure}
 \Cref{fig:w164-c1} plots one result.
@@ -234,7 +229,7 @@ Lists held by the table, against exact pairs & +359.4\,\% & +374.5\,\% & +378.5\
 \end{table}
 Reported beside the gate, not gated: two other layouts, slower than the wide table (ranges over the tiers). The exact lists are a best case and not a method.
 \Cref{fig:w164-c4} plots one result.
-\begin{nospchart}[nosp base=3.4cm]{\% slower than the wide table, range over the tiers}{16 x 4 x 4 layout,Idea 148 narrow layout}{Two reported layouts against the wide table (not gated).\label{fig:w164-c4}}
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}=3.4cm]{\% slower than the wide table, range over the tiers}{16 x 4 x 4 layout,Idea 148 narrow layout}{Two reported layouts against the wide table (not gated).\label{fig:w164-c4}}
   \nosprange{16 x 4 x 4 layout}{6}{9}{nospFail}
   \nosprange{Idea 148 narrow layout}{49}{53}{nospFail}
 \end{nospchart}

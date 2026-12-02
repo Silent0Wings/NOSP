@@ -56,14 +56,14 @@ for k, (mesh, ratio, upper, plain) in enumerate(rows):
     ax.plot([ratio, upper], [k, k], color=LIGHT, lw=3.0, solid_capstyle="butt", zorder=2)
     ax.plot(ratio, k, "o", color=ORANGE, ms=5.0, zorder=4)
     ax.plot(plain, k, "D", mfc="white", mec=GREY, mew=1.0, ms=4.2, zorder=3)
-    ax.text(max(upper, plain) + 0.0065, k, f"{ratio:.3f}", va="center", ha="left",
+    ax.text(min(ratio, plain) - 0.005, k, f"{ratio:.3f}", va="center", ha="right",
             fontsize=6.5, color=DARK)
 
 ax.axvline(1.0, color=SLATE, lw=0.9, ls="--", zorder=1)
 ax.text(1.0, len(rows) - 0.35, "default SAH tree = 1.0", ha="center", va="bottom",
-        fontsize=6.8, color=SLATE)
+        fontsize=6.8, color=SLATE, bbox=dict(fc="white", ec="none", pad=1.5))
 ax.set_yticks(range(len(rows)), [LABEL[r[0]] for r in rows])
-ax.set_xlim(0.82, 1.06)
+ax.set_xlim(0.80, 1.06)
 ax.set_ylim(-0.6, len(rows) - 0.1)
 ax.set_xlabel("counted cost against the default SAH tree (left is cheaper)", color=DARK)
 for s in ("top", "right"):

@@ -41,9 +41,9 @@ plt.rcParams.update({
 # Top-down view of the ground plane, schematic.
 # name, centre x, centre y, width, height, kept by sun pass, kept by camera pass
 OBJECTS = [
-    ("A", 0.9, 6.4, 1.3, 0.9, True, False),
+    ("A", 0.75, 6.4, 1.0, 0.9, True, False),
     ("B", 4.7, 4.6, 1.4, 0.9, True, True),
-    ("C", 8.6, 5.6, 1.1, 1.0, True, False),
+    ("C", 9.0, 5.6, 1.1, 1.0, True, False),
     ("D", 4.6, 2.4, 1.1, 0.8, False, True),
     ("E", 8.3, 1.8, 1.0, 0.8, False, False),
 ]
@@ -51,7 +51,7 @@ CAMERA = (5.0, 0.4)
 HALF_ANGLE_TAN = np.tan(np.radians(30))
 SUN_POS = (9.5, 9.0)
 SHADOW_DIR = np.array([-1.0, -0.8])
-SHADOW_LEN = 1.2
+SHADOW_LEN = 1.6
 
 
 def hull(points):
@@ -94,6 +94,30 @@ def camera_cone():
     return [(cx, cy), (cx - hw, top), (cx + hw, top)]
 
 
+def _hits_cone(poly):
+    """True when the polygon overlaps the camera cone (sampled, exact enough for a drawing)."""
+    from matplotlib.path import Path as MPath
+    cone = MPath(camera_cone())
+    poly = MPath(poly)
+    xs = [p[0] for p in poly.vertices]
+    ys = [p[1] for p in poly.vertices]
+    for x in np.linspace(min(xs), max(xs), 40):
+        for y in np.linspace(min(ys), max(ys), 40):
+            if poly.contains_point((x, y)) and cone.contains_point((x, y)):
+                return True
+    return False
+
+
+# The rule, computed: the camera pass keeps an object that overlaps the view cone; the sun pass keeps
+# an object whose shadow (the box swept along the sun direction) overlaps the view cone.
+OBJECTS = [(n, cx, cy, w, h, _hits_cone(shadow_poly(cx, cy, w, h)) or _hits_cone(rect_corners(cx, cy, w, h)),
+            _hits_cone(rect_corners(cx, cy, w, h)))
+           for n, cx, cy, w, h, _a, _b in OBJECTS]
+SUN_KEPT = [o[0] for o in OBJECTS if o[5]]
+CAM_KEPT = [o[0] for o in OBJECTS if o[6]]
+print("sun keeps", SUN_KEPT, "camera keeps", CAM_KEPT)
+
+
 def draw_panel(ax, mode):
     ax.set_xlim(0, 10)
     ax.set_ylim(-0.3, 9.8)
@@ -123,7 +147,7 @@ def draw_panel(ax, mode):
                                        ec=GREY_DARK, lw=0.7, ls="--", zorder=3))
                 ax.text(cx, cy, name, ha="center", va="center", color=GREY_DARK,
                         fontsize=8, zorder=6)
-        ax.text(0.2, -0.1, "skipped: not in the sun row (grey, dashed)", fontsize=6.5,
+        ax.text(0.2, -0.1, "skipped: its shadow cannot reach the view (grey, dashed)", fontsize=6.5,
                 color=GREY_DARK, va="top")
     else:
         cone = Polygon(camera_cone(), closed=True, fc=SKY, ec=SKY, alpha=0.18, lw=0.8, zorder=1)
@@ -161,9 +185,9 @@ fig, axes = plt.subplots(1, 2, figsize=(7.0, 4.0))
 draw_panel(axes[0], "sun")
 draw_panel(axes[1], "camera")
 
-axes[0].set_title("Pass 1: sun shadow pass\nkeeps A, B, C; skips D, E",
+axes[0].set_title("Pass 1: sun shadow pass\nkeeps %s; skips %s" % (", ".join(SUN_KEPT), ", ".join(o[0] for o in OBJECTS if o[0] not in SUN_KEPT)),
                   loc="left", fontsize=8.5, fontweight="bold")
-axes[1].set_title("Pass 2: camera pass (samples the sun map)\nkeeps B, D; skips A, C, E",
+axes[1].set_title("Pass 2: camera pass (samples the sun map)\nkeeps %s; skips %s" % (", ".join(CAM_KEPT), ", ".join(o[0] for o in OBJECTS if o[0] not in CAM_KEPT)),
                   loc="left", fontsize=8.5, fontweight="bold")
 
 # Legend below both panels.

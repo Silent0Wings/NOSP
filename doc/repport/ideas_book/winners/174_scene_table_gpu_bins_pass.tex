@@ -50,7 +50,7 @@ Each kept object reads its stored row, as in winner \idearef{168} (host work). T
 
 \Cref{fig:w174-v2} shows the same mechanism as geometry: the camera's view cone, the table's bucket lookup, and the one GPU pass that tests the bins.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w174_mechanism.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w174_mechanism.png}
 \caption{Schematic, not to scale. (a) The camera's view cone; groups facing away are greyed and skipped. (b) The stored table's bucket lookup for one object. (c) One GPU pass tests the bins of each group in order and writes one draw command per kept entry. Source: winning\_ideas/174\_scene\_table\_gpu\_bins\_pass/README.md.}\label{fig:w174-v2}
 \end{figure}
 
@@ -126,14 +126,9 @@ Each kept object reads its stored row, as in winner \idearef{168} (host work). T
 \caption{Schematic: many bin entries (left) are decided in one pass; the commands it writes are drawn (right).}\label{fig:w174-2}
 \end{figure}
 
-\Cref{fig:w174-v3} shows two real pictures from the app: the debug view of the scene and the app's screen on the recorded path.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w174_real.png}
-\caption{Two app screenshots, not re-rendered. (a) The debug view with 40 objects: magenta marks the groups the table skips, yellow the camera's cell. (b) The app screen on the recorded path with 10 objects; its live numbers are shown in the app, not recorded. Source: the app render in the ideas book assets and the smoke-stage screenshot.}\label{fig:w174-v3}
-\end{figure}
 
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w174_app_clean.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w174_app_clean.png}
 \caption{App screenshot of a test run, frame 60: the scene as drawn (left) and the debug view, what the method keeps or skips (right). Not a measurement.}\label{fig:w174-v4}
 \end{figure}
 \Cref{fig:w174-v4} shows the scene itself, as drawn, and beside it the debug view of what the method keeps or skips.
@@ -199,7 +194,7 @@ vs winner \idearef{168}'s stored table alone: & 12\,\% slower & 1.4\,\% faster (
 \end{table}
 \Cref{fig:w174-v1} puts the gate ratios and the comparison with winner \idearef{168}'s table in one picture. Below 1 is faster, and each whisker runs to the 95 \% upper end.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w174_result.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w174_result.png}
 \caption{Frame-time ratio of 174 at 10, 40 and 160 objects: against per-object frustum culling and against drawing everything (left), and against winner \idearef{168}'s table alone (right). Bars are medians; whiskers run to the 95 \% upper end. The table alone is beaten only at 40 and 160 objects. Source: 06\_summary/gate\_summary.md (full run).}\label{fig:w174-v1}
 \end{figure}
 Recorded medians, as ratios to the baseline, and the gap to the upper limit of idea \idearef{173} (the same pass with its bin ranges precomputed outside the timed loop):
@@ -210,7 +205,7 @@ Recorded medians, as ratios to the baseline, and the gap to the upper limit of i
   \nospratio{S40 against draw everything}{0.4252}{nospWin}
 \end{nospchart}
 \Cref{fig:w174-c4} plots one result.
-\begin{nospchart}[nosp base, xmin=0, height=2cm]{percent}{Behind idea 173's upper limit}{How far this arm is behind the upper limit of idea 173.\label{fig:w174-c4}}
+\begin{nospchart}[nosp base, xmin=0, height=2cm, enlarge x limits={upper, value=0.14}]{percent}{Behind idea 173's upper limit}{How far this arm is behind the upper limit of idea 173.\label{fig:w174-c4}}
   \nosprange{Behind idea 173's upper limit}{6}{25}{nospPurple}
 \end{nospchart}
 

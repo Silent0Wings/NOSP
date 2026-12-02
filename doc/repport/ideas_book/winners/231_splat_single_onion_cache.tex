@@ -5,14 +5,14 @@
 \subsection*{Mechanism}
 The cache gives two answers from one lookup: which of the 4096 splat cells to draw, and the stop level for the pixels. The key has five parts: two angles round the scene, a distance step, and two look angles. A stored entry is used when one exists for the view's zone. On a miss inside the trained range, the trees answer for the whole zone, the answer is used, and it is written back. On a miss with no usable model, the whole-scene entry answers. The renderer keeps its own per-splat frustum test, as in winner \idearef{220}. No exact box test of the cells is made. \Cref{fig:w231-v2} draws the geometry.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=5mm and 8mm]
-  \node[nosp/data, text width=2.0cm] (in) {camera view};
-  \node[nosp/cpu, text width=2.6cm, right=of in] (key) {zone key: angles, distance, look bin};
-  \node[nosp/gate, text width=2.4cm, right=of key] (hit) {stored answer for this zone?};
-  \node[nosp/cpu, text width=2.5cm, above right=3mm and 8mm of hit] (use) {use stored mask and stop rung};
-  \node[nosp/model, text width=2.7cm, below right=3mm and 8mm of hit] (mdl) {trees answer for the zone, then write back};
-  \node[nosp/cpu, text width=2.6cm, right=of mdl, xshift=12mm] (draw) {draw kept cells at one stop level};
-  \node[nosp/data, text width=2.0cm, right=of draw] (out) {picture};
+\begin{tikzpicture}[node distance=5mm and 5mm]
+  \node[nosp/data, text width=1.4cm] (in) {camera view};
+  \node[nosp/cpu, text width=2.0cm, right=of in] (key) {zone key: angles, distance, look bin};
+  \node[nosp/gate, text width=1.9cm, right=of key] (hit) {stored answer for this zone?};
+  \node[nosp/cpu, text width=2.5cm, above right=3mm and 5mm of hit] (use) {use stored mask and stop rung};
+  \node[nosp/model, text width=2.7cm, below right=3mm and 5mm of hit] (mdl) {trees answer for the zone, then write back};
+  \node[nosp/cpu, text width=2.0cm, right=of mdl] (draw) {draw kept cells at one stop level};
+  \node[nosp/data, text width=1.2cm, right=of draw] (out) {picture};
   \draw[nosp/arrow] (in) -- (key); \draw[nosp/arrow] (key) -- (hit);
   \draw[nosp/arrow] (hit) -- node[above, font=\scriptsize]{yes} (use);
   \draw[nosp/arrow] (hit) -- node[below, font=\scriptsize]{no} (mdl);
@@ -22,7 +22,7 @@ The cache gives two answers from one lookup: which of the 4096 splat cells to dr
 \caption{231 at run time. The lookup and the cache run on the CPU in one thread. A hit uses the stored answer and calls no model.}\label{fig:w231-1}
 \end{figure}
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w231_mechanism.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w231_mechanism.png}
 \caption{Schematic, not to scale: splat cells around the scene centre, camera zones on the orbit, and one cache entry per zone holding a 4096-bit cell mask and one stop rung. A camera in zone B looks up its own entry. The mask bits are illustrative. Source: playground/231\_splat\_single\_onion\_cache/README.md, the key and entries lines.}\label{fig:w231-v2}
 \end{figure}
 The owner proposed this idea (decision 394): an opacity model, a culling model over the cells with no exact view test, and one onion cache in front of both. The trees were tried first, with one small network as a second arm.
@@ -39,7 +39,7 @@ The owner proposed this idea (decision 394): an opacity model, a culling model o
 \end{figure}
 \Cref{fig:w231-v3} shows the run pictures from the quality pass, with the onion arm at each scene's median view.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w231_real_sheets.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w231_real_sheets.png}
 \caption{Screenshots from the quality pass, onion arm at the median view of each scene: full sort, onion (231) and the difference. Source: playground/\_output/231\_splat\_single\_onion\_cache/full/11 to 14 (quality folders), screenshots, one file per scene.}\label{fig:w231-v3}
 \end{figure}
 
@@ -81,8 +81,8 @@ The gate changed three times before the full run. Decision 392 first compared wi
 \subsection*{Results against the baselines}
 \begin{table}[H]\centering\small
 \caption{231 full run (Turbo, 512 by 512, one CPU thread). Ratio is the median per-view frame time of onion divided by that of const\_best, with its 95 \% range. Saving is 100 minus the ratio, as recorded. Every scene passes all three criteria.}\label{tab:w231-1}
-\begin{tabularx}{\linewidth}{@{}Xrrrrrr@{}}\toprule
-Scene & Best constant (stop) & Ratio vs const\_best (95 \% range) & Saving & Saving vs 220 & Views at 30 dB & Worst view (dB) \\\midrule
+\setlength{\tabcolsep}{4pt}\begin{tabularx}{\linewidth}{@{}Xrrrrrr@{}}\toprule
+Scene & Constant (stop) & Ratio (95 \% range) & Saving & vs 220 & At 30 dB & Worst (dB) \\\midrule
 Bonsai & 0.065 (rung 3) & 0.9669 (0.9656 to 0.9709) & 3.31 \% & 10.96 \% & 96 of 96 & 32.36 \\
 Truck & 0.05 (rung 2) & 0.9803 (0.9763 to 0.9908) & 1.97 \% & 6.84 \% & 96 of 96 & 32.94 \\
 Garden & 0.08 (rung 4) & 1.0027 (0.9980 to 1.0045) & -0.27 \% & 10.91 \% & 96 of 96 & 32.29 \\
@@ -91,8 +91,8 @@ Stump & 0.10 (rung 5) & 0.9765 (0.9507 to 0.9788) & 2.35 \% & 15.58 \% & 96 of 9
 \end{table}
 Onion's median view was 34.53 dB on bonsai, 34.78 dB on truck, 33.33 dB on garden and 35.86 dB on stump. The worst view of the best constant was 32.33, 32.32, 30.47 and 32.46 dB on the same four scenes. Winner 220's arm (stop 0.03) is reported with no criterion. Its worst view was 39.47, 37.04, 39.29 and 44.04 dB. Garden's ratio of 1.0027 is inside the tolerance of 1.015, and its upper end of 1.0045 is too. \Cref{fig:w231-v1} plots these ratios against the baseline.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w231_result_plot.png}
-\caption{Median per-view frame time of the onion arm against the best constant stop level of each scene (ratio 1.0, dashed line), with its 95 \% range. Winner 220's arm is grey and reported only. The red dotted line is the gate limit 1.015. Source: winning\_ideas/\_output/231\_splat\_single\_onion\_cache/full/reports/summary.md, lines 5 to 16.}\label{fig:w231-v1}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w231_result_plot.png}
+\caption{Median per-view frame time of the onion arm against two baselines, each drawn at ratio 1.0 (dashed line), with its 95 \% range. Orange: onion against the best constant stop level of the scene (the gated comparison). Grey: onion against winner 220's arm, reported only; winner 220's arm itself is slower than the best constant (\Cref{tab:w231-4}). The red dotted line is the gate limit 1.015. Source: the full run summary (\texttt{summary.md}, lines 5 to 16).}\label{fig:w231-v1}
 \end{figure}
 
 Table \ref{tab:w231-2} gives the frame time by part on bonsai, for winner 220's arm, the best constant and the judged arm. Onion's frame took 444.77 ms, against 459.35 ms for the best constant and 500.53 ms for winner 220's arm. Against winner 220, the blend part fell by 50.676 ms per frame and the frustum part by 4.989 ms.
@@ -135,8 +135,8 @@ Network fall-back (\texttt{onion\_net}) & 0.9653 (3.47 \%) & 1.0219 (-2.19 \%) &
 Table \ref{tab:w231-5} gives the quality given up and the memory used. The gate accepts a quality loss down to the 30 dB floor, and measures it. The floor is the only quality criterion. The contribution threshold \texttt{contrib\_eps} was 0 on all four scenes.
 \begin{table}[H]\centering\small
 \caption{231: cells hidden that had a contribution, worst views and memory. Quality is reported only, beyond the 30 dB floor.}\label{tab:w231-5}
-\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}\toprule
-Scene & Most hidden contributing cells in one view (largest contribution) & Worst view: onion / const\_best / 220 (dB) & Memory total (MB) \\\midrule
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+Scene & Hidden cells (largest) & Worst view (dB) & Memory (MB) \\\midrule
 Bonsai & 1 (0.0429) & 32.36 / 32.33 / 39.47 & 6.284 \\
 Truck & 0 (0.0000) & 32.94 / 32.32 / 37.04 & 4.211 \\
 Garden & 0 (0.0000) & 32.29 / 30.47 / 39.29 & 5.011 \\

@@ -57,15 +57,15 @@ for i, s in enumerate(seeds):
     # seed name above its block
     ax.text(0.99262, top + 0.42, f"seed {s}", ha="left", va="bottom", fontsize=7.5, color=DARK, fontweight="bold")
     yticks += [y_new, y_lab, y_const]
-    ylabels += ["classifier, new rays", "same trees, idea 56 rays", "classifier, best fixed cell"]
+    ylabels += ["classifier / SAH, new rays", "same trees / SAH, idea 56 rays", "classifier / best fixed cell"]
 
 ax.set_yticks(yticks, ylabels)
 ax.tick_params(axis="y", length=0)
 ax.axvline(1.0, color=DARK, lw=0.9, ls="--")
-ax.text(1.0005, 9.1, "SAH tree = 1.0", fontsize=7.0, color=DARK, va="bottom")
+ax.text(1.0005, 9.1, "baseline = 1.0", fontsize=7.0, color=DARK, va="bottom")
 ax.set_ylim(0.2, 9.3)
 ax.set_xlim(0.9925, 1.0012)
-ax.set_xlabel("counted cost, ratio to SAH tree (left of 1.0 is cheaper)", fontsize=8.0)
+ax.set_xlabel("counted cost ratio, left of 1.0 is cheaper (row names give the baseline)", fontsize=8.0)
 handles = [Line2D([], [], color=ORANGE, marker="o", ls="", ms=4.5, label="classifier, new rays (jitter 1 to 4)"),
            Line2D([], [], color=GREY, marker="o", mfc="white", ls="", ms=4.5, label="same trees, idea 56's rays (jitter 0)"),
            Line2D([], [], color=GREY, marker="s", ls="", ms=4.5, label="classifier / best fixed cell")]

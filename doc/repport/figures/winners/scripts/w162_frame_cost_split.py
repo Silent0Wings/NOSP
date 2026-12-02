@@ -92,16 +92,16 @@ ax.grid(axis="x", color="#E2E8F0", lw=0.6, zorder=0)
 
 # arm labels on the right of the first mesh row, as a key
 handles = [
-    Patch(color=GREY, label="tuned flat test: GPU pass"),
+    Patch(color=GPU_C, label="GPU pass: tuned flat test (top bar), whole mesh (bottom bar)"),
     Patch(color=PURPLE, label="tuned flat test: CPU decision"),
-    Patch(color=DARK, label="CPU hand-off (all arms)"),
-    Patch(color="#FDBA74", label="table: GPU pass"),
+    Patch(color=DARK, label="CPU hand-off: tuned test and whole mesh"),
+    Patch(color=TABLE_HAND, label="CPU hand-off: table"),
+    Patch(color=TABLE_GPU, label="table (middle bar): GPU pass"),
     Patch(color=ORANGE, label="table: CPU decision (cell lookup + tuned test)"),
-    Patch(color=GREY, label="whole mesh (bottom bar): GPU pass, no decision"),
 ]
-fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, fontsize=6.8,
+fig.legend(handles=handles, loc="lower center", ncol=2, frameon=False, fontsize=6.8,
            bbox_to_anchor=(0.5, -0.02), handlelength=1.4, columnspacing=1.0)
 
-fig.subplots_adjust(left=0.2, right=0.98, top=0.97, bottom=0.2)
+fig.subplots_adjust(left=0.2, right=0.98, top=0.97, bottom=0.24)
 fig.savefig(OUT, dpi=300, facecolor="white", bbox_inches="tight")
 print("wrote", OUT)

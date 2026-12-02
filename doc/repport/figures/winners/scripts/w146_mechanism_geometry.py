@@ -62,7 +62,7 @@ ax.add_patch(Polygon(cone, closed=True, facecolor="none", edgecolor=DARK, linewi
                      linestyle=(0, (3, 2)), zorder=1))
 ax.add_patch(Rectangle((cam[0] - 0.26, cam[1] - 0.2), 0.52, 0.4, facecolor=DARK, edgecolor=DARK, zorder=4))
 ax.text(cam[0] + 0.45, cam[1] - 0.25, "camera", fontsize=7.5, color=DARK, ha="left", va="top")
-ax.text(cfar[0] + 1.0, cfar[1] - 0.2, "camera view cone", fontsize=7.5, color=DARK, ha="left", va="center")
+ax.text(cfar[0] + 1.75, cfar[1] - 0.2, "camera view cone", fontsize=7.5, color=DARK, ha="left", va="center")
 
 # the light
 ax.add_patch(Circle(light, 0.28, facecolor=YELLOW, edgecolor=DARK, linewidth=0.7, zorder=5))

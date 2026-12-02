@@ -36,12 +36,12 @@ The batch works as in idea \idearef{212}, on mixed scenes. Each object looks up 
   \draw[nosp/arrow] (hit) -- node[right, font=\scriptsize] {no} (miss);
   \draw[nosp/arrow] (draw) -- (out);
   \draw[nosp/arrow] (miss) -- (batch); \draw[nosp/arrow] (batch) -- (cache);
-  \draw[nosp/arrow] (cache.east) -| (draw.south);
+  \draw[nosp/arrow] (cache.north) -- ++(0,0.5) -| (draw.south);
 \end{tikzpicture}
 \caption{213 at run time. The table and the entries belong to one mesh. The timed frame includes the batched call.}\label{fig:w213-1}
 \end{figure}
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w213_mechanism.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w213_mechanism.png}
 \caption{Schematic, not to scale: one frame of a scene with three of the nine meshes (A, B, C). Hits are drawn from their mesh's cache entry; misses are collected and sent as one batched GPU call per mesh, and the new entries are used in the same frame. Source: \texttt{winning\_ideas/213\_batched\_cache\_mixed\_scenes/README.md}.}\label{fig:w213-v2}
 \end{figure}
 
@@ -49,14 +49,10 @@ The batch works as in idea \idearef{212}, on mixed scenes. Each object looks up 
 Fix A: a freed GPU buffer keeps the capacity it was sized for, and an answer reuses only a buffer of the same capacity. Fix B: in the replay, the shared arm's table belongs to the copy's own mesh, as in the tool. Single-mesh behaviour is unchanged (\texttt{x213\_shared.hpp}, \texttt{timed\_core.py}).
 
 \subsection*{Visual}
-The figure above shows the steps, not measured values, and the tool has no picture mode. Correctness rests on the parity hashes and on the hole counts. The measured frame times are in \Cref{tab:w213-1}. \Cref{fig:w213-v3} is a real picture: a screenshot of the app running this idea.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w213_app_screenshot.png}
-\caption{The NOSP app running idea 213 on a scene of 160 copies, own camera path, frame 60. The overlay is the app's own readout and is not a record number. Source: \texttt{.ignore/package/smoke\_stage/feature\_213.png} (app screenshot).}\label{fig:w213-v3}
-\end{figure}
+The figure above shows the steps, not measured values, and the tool has no picture mode. Correctness rests on the parity hashes and on the hole counts. The measured frame times are in \Cref{tab:w213-1}. \Cref{fig:w213-v4} is a real picture: a screenshot of the app running this idea.
 
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w213_app_clean.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w213_app_clean.png}
 \caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w213-v4}
 \end{figure}
 \Cref{fig:w213-v4} shows the scene itself, without the app's text panel.
@@ -83,7 +79,7 @@ The gate, as recorded: at 160 and 640 objects, the mean frame time of the batch,
 \subsection*{Results against the baselines}
 \Cref{tab:w213-1} gives the recorded numbers. Ratios below 1 mean the batch is faster. Each ratio gives the median over paths and, in brackets, the 95 \% upper end. \Cref{fig:w213-v1} plots the main ratios beside the pooled frame times.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w213_result_plot.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w213_result_plot.png}
 \caption{Left: the batch's mean frame time against each baseline, as a ratio (median over 27 paths); the dark tick is the 95 \% upper end, and the red line is ratio 1.0. Right: pooled mean frame time per arm, at 160 and 640 objects. Source: \texttt{playground/\_output/213\_batched\_cache\_mixed\_scenes/full/07\_summary/summary.md}.}\label{fig:w213-v1}
 \end{figure}
 \begin{table}[H]\centering\small
@@ -134,7 +130,6 @@ Sources: decision 330.
   \item Mean frame time is the gate. On the median frame the batch ties the fixed shared cache (0.980 and 1.000). At 640 objects the gain comes from the removed slow frames: the shared cache's 99th percentile host time is 33.3 ms, the batch's is 0.31 ms. At 160 objects there are no slow frames to remove, and the batch's 99th percentile is higher (96 against 70 \textmu s).
   \item Against the fixed shared cache the margin is small: 3.7 \% and 7.4 \% less mean frame time. Its limit allows a 1.5 \% tolerance, so this leg passes as faster or equal, and the record says so.
   \item Holes (wrongly hidden pixels) are measured in an untimed pass, on one path per scene. They are reported only. The batch equals the shared cache in every distance band.
-  \item Screenshots: the tool has no picture mode, so the one real picture is an app screenshot (\Cref{fig:w213-v3}).
   \item The shared arm at 640 objects made 36 buffer allocations inside its timed samples (the batch made none). This is a small cost on the baseline's side, which I did not remove.
   \item The hit rate is lower than on single-mesh scenes (85 \%), so more objects are drawn whole.
   \item Turbo power plan, run alone, one GPU. Objects moved and rotated, uniform scale only.

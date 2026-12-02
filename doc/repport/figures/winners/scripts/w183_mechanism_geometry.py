@@ -109,10 +109,10 @@ for uid in unit_ids:
     unit_visible[uid] = vis[sel].mean() >= 0.5
 edge_unit_visible = np.array([unit_visible[u] for u in U])
 
-fig, ax = plt.subplots(figsize=(7.0, 3.5))
+fig, ax = plt.subplots(figsize=(7.0, 4.6))
 
 # view cone from the camera
-cone = Polygon([CAM, (1.9, 2.05), (1.9, -1.75)], closed=True,
+cone = Polygon([CAM, (1.9, 2.8), (1.9, -2.6)], closed=True,
                facecolor=SKY, alpha=0.16, edgecolor=SKY, linewidth=0.8, linestyle="--")
 ax.add_patch(cone)
 
@@ -138,7 +138,7 @@ ax.text(0.0, -0.05, "statue", ha="center", va="center", fontsize=7.6, color=DARK
 ax.text(-0.78, -0.52, "front arm", ha="center", va="center", fontsize=7.2, color=DARK, zorder=5)
 ax.text(1.55, -1.0, "behind the arm:\nnot seen, skipped", ha="left", va="center",
         fontsize=7.2, color="#475569", zorder=5)
-ax.text(1.55, 1.45, "view cone", ha="left", va="center", fontsize=7.4, color="#0369A1")
+ax.text(1.0, 2.3, "view cone", ha="left", va="center", fontsize=7.4, color="#0369A1")
 
 handles = [
     Line2D([0], [0], color=ORANGE, linewidth=2.6, label="visible unit: kept (drawn)"),
@@ -149,11 +149,11 @@ handles = [
 ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=3,
           frameon=False, fontsize=7.4)
 
-ax.text(-3.55, -1.55, "schematic, not to scale", ha="left", va="bottom",
+ax.text(-3.55, -2.65, "schematic, not to scale", ha="left", va="bottom",
         fontsize=7.4, style="italic", color="#475569")
 
 ax.set_xlim(-3.6, 2.9)
-ax.set_ylim(-1.6, 1.9)
+ax.set_ylim(-2.7, 2.9)
 ax.set_aspect("equal")
 ax.axis("off")
 

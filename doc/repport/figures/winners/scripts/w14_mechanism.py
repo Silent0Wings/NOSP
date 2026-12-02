@@ -20,7 +20,7 @@ OUT = Path(__file__).resolve().parents[1] / "w14_mechanism.png"
 ORANGE, GREY, SKY, DARK = "#E8701A", "#94A3B8", "#38BDF8", "#1F2937"
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7.5})
 
-objects = [(0.3, 0.4, 0.7, 0.6), (1.4, 0.3, 0.6, 0.9), (0.6, 1.5, 0.9, 0.5), (2.1, 1.4, 0.5, 0.7)]
+objects = [(0.3, 0.4, 0.7, 0.6), (1.4, 0.3, 0.6, 0.9), (0.2, 1.5, 0.9, 0.5), (2.1, 1.4, 0.5, 0.7)]
 fig, axes = plt.subplots(1, 3, figsize=(7.0, 3.1))
 titles = ["(a) BVH-style boxes", "(b) uniform grid", "(c) SAH-split boxes"]
 
@@ -39,9 +39,9 @@ for ax, title in zip(axes, titles):
     draw_objects(ax)
 
 # (a) BVH-style: nested boxes around pairs
-axes[0].add_patch(Rectangle((0.2, 0.3), 1.6, 0.85, fill=False, ec=DARK, lw=0.9, zorder=3))
-axes[0].add_patch(Rectangle((0.5, 1.3), 1.5, 0.9, fill=False, ec=DARK, lw=0.9, zorder=3))
-axes[0].add_patch(Rectangle((0.15, 0.25), 2.6, 2.1, fill=False, ec=GREY, lw=0.8, ls="--", zorder=3))
+axes[0].add_patch(Rectangle((0.2, 0.25), 1.9, 1.05, fill=False, ec=DARK, lw=0.9, zorder=3))
+axes[0].add_patch(Rectangle((0.1, 1.4), 2.6, 0.8, fill=False, ec=DARK, lw=0.9, zorder=3))
+axes[0].add_patch(Rectangle((0.05, 0.15), 2.75, 2.15, fill=False, ec=GREY, lw=0.8, ls="--", zorder=3))
 
 # (b) uniform grid: equal cells
 for i in range(4):
@@ -50,13 +50,13 @@ for i in range(4):
                                     lw=0.6, zorder=3))
 
 # (c) SAH split: boxes cut where the surface area rule says
-axes[2].plot([1.2, 1.2], [0.0, 2.5], color=ORANGE, lw=1.4, zorder=3)
-axes[2].add_patch(Rectangle((0.2, 0.25), 1.0, 2.1, fill=False, ec=DARK, lw=0.9, zorder=3))
-axes[2].add_patch(Rectangle((1.4, 0.25), 1.4, 2.1, fill=False, ec=DARK, lw=0.9, zorder=3))
+axes[2].plot([1.28, 1.28], [0.0, 2.5], color=ORANGE, lw=1.4, zorder=3)
+axes[2].add_patch(Rectangle((0.15, 0.25), 1.05, 2.1, fill=False, ec=DARK, lw=0.9, zorder=3))
+axes[2].add_patch(Rectangle((1.35, 0.25), 1.45, 2.1, fill=False, ec=DARK, lw=0.9, zorder=3))
 
 # camera views: view A (left) and view B (right), drawn on the top structure row only as sky cones
 for ax in axes:
-    ax.add_patch(Polygon([(-0.2, -0.1), (3.0, 1.3), (3.0, -0.1)], closed=True, fc=SKY, ec="none", alpha=0.10,
+    ax.add_patch(Polygon([(-0.15, 1.2), (3.0, 2.5), (3.0, -0.1)], closed=True, fc=SKY, ec="none", alpha=0.10,
                          zorder=0))
     ax.plot(-0.15, 1.2, marker="^", ms=6, color=DARK, zorder=5)
 

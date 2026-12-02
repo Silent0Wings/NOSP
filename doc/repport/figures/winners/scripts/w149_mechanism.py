@@ -72,32 +72,35 @@ b.set_xticks([])
 b.set_yticks([])
 for s in b.spines.values():
     s.set_color(GREY)
-visits = {(0, 0): "miss", (0, 1): "hit", (1, 1): "miss", (2, 1): "hit", (2, 2): "miss", (3, 2): "hit",
-          (1, 2): "hit", (3, 3): "miss", (2, 3): "hit"}
+views = [(0.3, 0.4), (0.7, 0.7), (1.3, 1.2), (1.7, 1.5), (2.3, 1.4), (2.6, 1.8),
+         (2.5, 2.3), (3.2, 2.6), (3.6, 3.2), (3.8, 3.6)]
+seen = []
+kinds = []
+for x, y in views:
+    c = (int(x), int(y))
+    kinds.append("hit" if c in seen else "miss")
+    if c not in seen:
+        seen.append(c)
 for i in range(4):
     for j in range(4):
-        v = visits.get((i, j))
-        fc = "#FFFFFF"
-        if v == "miss":
-            fc = "#FDE2C8"
-        elif v == "hit":
-            fc = "#DBEAFE"
+        fc = "#FDE2C8" if (i, j) in seen else "#FFFFFF"  # shaded = answer stored after the first view
         b.add_patch(Rectangle((i, j), 1, 1, fc=fc, ec=GREY, lw=0.6, zorder=1))
-        if v:
-            b.add_patch(plt.Circle((i + 0.5, j + 0.5), 0.2, color=ORANGE if v == "miss" else BLUE, zorder=3))
-path = [(0.35, 0.35), (1.6, 1.3), (2.5, 2.0), (2.85, 2.6), (3.5, 3.3)]
-xs, ys = zip(*path)
-b.plot(xs, ys, color=SLATE, lw=0.9, ls="--", zorder=4)
-b.plot(xs[-1], ys[-1], marker="^", ms=5, color=DARK, zorder=5)
+xs, ys = zip(*views)
+b.plot(xs, ys, color=SLATE, lw=0.8, ls="--", zorder=2)
+for (x, y), k in zip(views, kinds):
+    b.add_patch(plt.Circle((x, y), 0.11, color=ORANGE if k == "miss" else BLUE, zorder=3))
+b.plot(xs[-1] + 0.05, ys[-1] + 0.25, marker="^", ms=5, color=DARK, zorder=5)
 b.set_title("(b) the table of camera cells", fontsize=8, loc="left", color=DARK)
 b.add_patch(plt.Circle((0.3, -0.25), 0.1, color=ORANGE, clip_on=False))
-b.text(0.45, -0.25, "miss: network runs, answer stored", fontsize=6.3, color=DARK, va="center")
+b.text(0.45, -0.25, "miss: first view in a cell, network runs", fontsize=6.3, color=DARK, va="center")
 b.add_patch(plt.Circle((0.3, -0.5), 0.1, color=BLUE, clip_on=False))
-b.text(0.45, -0.5, "hit: stored answer reused", fontsize=6.3, color=DARK, va="center")
+b.text(0.45, -0.5, "hit: cell already stored, answer reused", fontsize=6.3, color=DARK, va="center")
+b.add_patch(Rectangle((0.2, -0.85), 0.2, 0.2, fc="#FDE2C8", ec=GREY, lw=0.5, clip_on=False))
+b.text(0.45, -0.75, "shaded cell: its answer is stored", fontsize=6.3, color=DARK, va="center")
 
 fig.text(0.5, 0.01, "Schematic, not to scale. Winner 149 (V3): the network runs only on a miss.",
          ha="center", fontsize=7, color=DARK)
-fig.tight_layout(rect=(0, 0.06, 1, 1))
+fig.tight_layout(rect=(0, 0.1, 1, 1))
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 fig.savefig(OUT, dpi=300, facecolor="white", bbox_inches="tight")
 print("wrote", OUT)

@@ -52,8 +52,8 @@ A light's position picks one cell of a table (a distance shell and a 16 by 16 di
 \caption{146 at run time, for one light pose. Decision and hand-off time are both counted.}\label{fig:w146-1}
 \end{figure}
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w146_mechanism_geometry.png}
-\caption{Schematic, not to scale: one light pose in plan view, with its frustum and the camera's view cone. Orange groups are kept; grey dotted groups are dropped. Right: the 16 by 16 direction grid of one distance shell, with the light's cell and its stored list. Source: winning\_ideas/146\_shadow\_caster\_table\_frustum/README.md (grid and cell rule).}\label{fig:w146-v2}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w146_mechanism_geometry.png}
+\caption{Schematic, not to scale: one light pose in plan view, with its frustum and the camera's view cone. Orange groups are kept (in the cell's stored list and inside the light frustum); grey dotted groups are dropped (outside the frustum, or not in the list). Right: the 16 by 16 direction grid of one distance shell, with the light's cell and its stored list. Source: winning\_ideas/146\_shadow\_caster\_table\_frustum/README.md (grid and cell rule).}\label{fig:w146-v2}
 \end{figure}
 
 \subsection*{How it works}
@@ -149,14 +149,9 @@ A light's position picks one cell of a table (a distance shell and a 16 by 16 di
 \end{tikzpicture}
 \caption{Schematic: direction grid of one distance shell. The highlighted cell is looked up for a light; blue cells mark cells that list extra groups.}\label{fig:w146-2}
 \end{figure}
-\Cref{fig:w146-v3} is the one real picture I have: the app's own debug panel from the smoke-stage run.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w146_app_screenshot.png}
-\caption{The app's debug panel for 146 in its smoke-stage run, cropped and not re-rendered. The text on screen is the app's own label, with the recorded range for 146 and the tuned baseline 162. Source: .ignore/package/smoke\_stage/feature\_146.png.}\label{fig:w146-v3}
-\end{figure}
 
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w146_app_clean.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w146_app_clean.png}
 \caption{App screenshot of a test run, frame 60: the scene as drawn (left) and the debug view, what the method keeps or skips (right). Not a measurement.}\label{fig:w146-v4}
 \end{figure}
 \Cref{fig:w146-v4} shows the scene itself, as drawn, and beside it the debug view of what the method keeps or skips.
@@ -220,7 +215,7 @@ Gate: at every size tier where a mesh applies, on 9 meshes and 3 seeds, the tabl
 \subsection*{Results against the baselines}
 \Cref{fig:w146-v1} gives the ratios with their 95\% CI, against both light-frustum baselines.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w146_result_ratio.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w146_result_ratio.png}
 \caption{Frame cost of the pose table against each baseline, per size tier (1.0 is the baseline's own frame time). Bars show the 95\% bootstrap CI; points below 1 mean the table is faster. Source: winning\_ideas/\_output/146\_shadow\_caster\_table\_frustum/full/09\_score/scores.json.}\label{fig:w146-v1}
 \end{figure}
 \Cref{fig:w146-c1} charts the recorded results.

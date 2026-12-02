@@ -56,13 +56,22 @@ for k in range(1, 5):
     ax.plot([6 + 4 * k, 6 + 4 * k], [38, 72], color=GREY, lw=0.4, zorder=0)
 for k in range(1, 5):
     ax.plot([6, 26], [38 + 6.8 * k, 38 + 6.8 * k], color=GREY, lw=0.4, zorder=0)
-body = [(11, 52), (21, 52), (23, 44), (20, 40), (12, 40), (9, 44)]
-ax.add_patch(Polygon(body, closed=True, fc=LIGHT, ec=ORANGE, lw=1.0, zorder=2))
-ax.add_patch(Circle((16, 66), 2.8, fc=LIGHT, ec=ORANGE, lw=1.0, zorder=2))
-ax.add_patch(Rectangle((7, 36.6), 18, 2.6, fc=LIGHT_GREY, ec=GREY, lw=0.6, zorder=2))
-hidden = [(18.5, 51), (22.5, 51), (22.3, 43), (19.5, 43)]  # the part behind the arm: skipped
-ax.add_patch(Polygon(hidden, closed=True, fc=GREY, ec=GREY, lw=0.5, alpha=0.7, zorder=3))
-ax.text(16, 33.2, "one cell: visible or hidden", ha="center", fontsize=6.6, color=DARK)
+# cells of a stick statue: V visible (drawn), H hidden (skipped by the draw), . empty (no statue)
+CELLS = [
+    ". . V . .",
+    ". . V . .",
+    ". V V V .",
+    ". V V H .",
+    ". V H V .",
+]
+for r, row in enumerate(CELLS):
+    for c, k in enumerate(row.split()):
+        if k == ".":
+            continue
+        fc, ec = (LIGHT, ORANGE) if k == "V" else (GREY, GREY)
+        ax.add_patch(Rectangle((6 + 4 * c, 72 - 6.8 * (r + 1)), 4, 6.8, fc=fc, ec=ec, lw=0.8,
+                               alpha=1.0 if k == "V" else 0.7, zorder=2))
+ax.text(16, 33.2, "each cell: visible or hidden (schematic)", ha="center", fontsize=6.6, color=DARK)
 
 # ---- panel 2: the atlas, a stored grid of values (x 38..65.6, y 42.4..70)
 ax.text(51.8, 78, "2. atlas: a stored grid", ha="center", fontsize=7.6, color=DARK, fontweight="bold")
@@ -82,8 +91,9 @@ lines = [
     "h1 = sin(w0 (W0 x + b0))",
     "h2 = sin(w0 (W1 h1 + b1))",
     "o = W2 h2 + b2",
-    "f = a (omega . x) + b0 - o",
+    "f = a (omega . x) + b - o",
     "cell drawn when f >= tau",
+    "(w0, a, b, tau: header numbers)",
     "",
     "parameters:",
     "224 + 32 + 1024 + 32 + 32 + 1",
@@ -99,10 +109,10 @@ ax.text(84.5, 33.0, "replaces the atlas, same cells", ha="center", fontsize=6.6,
 ax.add_patch(FancyArrowPatch((27.5, 55), (36.5, 55), arrowstyle="-|>", mutation_scale=9, color=SLATE, lw=0.9))
 
 # key (visual swatches), placed under panel 3
-ax.add_patch(Rectangle((70.5, 22.0), 2.6, 1.8, fc=LIGHT, ec=ORANGE, lw=0.6))
-ax.text(74.0, 22.9, "visible cell", va="center", fontsize=6.3, color=DARK)
-ax.add_patch(Rectangle((70.5, 18.6), 2.6, 1.8, fc=GREY, ec=GREY, lw=0.6, alpha=0.7))
-ax.text(74.0, 19.5, "hidden, skipped by the draw", va="center", fontsize=6.3, color=DARK)
+ax.add_patch(Rectangle((6, 27.0), 2.6, 1.8, fc=LIGHT, ec=ORANGE, lw=0.6))
+ax.text(9.5, 27.9, "visible cell", va="center", fontsize=6.3, color=DARK)
+ax.add_patch(Rectangle((6, 23.6), 2.6, 1.8, fc=GREY, ec=GREY, lw=0.6, alpha=0.7))
+ax.text(9.5, 24.5, "hidden, skipped by the draw", va="center", fontsize=6.3, color=DARK)
 
 # ---- bottom: file sizes, drawn to scale
 ax.text(6, 14.6, "file size, drawn to scale", ha="left", fontsize=7.4, color=DARK, fontweight="bold")
