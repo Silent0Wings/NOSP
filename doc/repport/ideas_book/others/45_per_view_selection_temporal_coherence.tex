@@ -29,7 +29,7 @@ Idea \idearef{46}'s selector runs along scripted camera paths, and switching str
 
 \subsection*{Visual}
 \Cref{fig:o45-2} shows the repository picture.
-\begin{figure}[!htbp]\centering
+\begin{figure}[H]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/45_per_view_selection_temporal_coherence.png}
 \caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o45-2}
 \end{figure}
@@ -79,7 +79,7 @@ Front arc and revisit paths & held-out frames & idea \idearef{46} selector & ONN
 \bottomrule\end{tabularx}
 \end{table}
 \Cref{fig:o45-c} charts the switch rates against the pre-check.
-\begin{nospchart}[nosp base, height=4.2cm, nodes near coords={\pgfmathprintnumber[fixed,precision=3]{\pgfplotspointmeta}\,\%}]{frames on which the raw selector switches, \%}{All paths,Great circle path,Front arc path,Revisit path,Needed to continue}{45: raw selector switch rate on held-out perturbed runs (red) against the 5 \% the pre-check needs (yellow).\label{fig:o45-c}}
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=4.2cm, nodes near coords={\pgfmathprintnumber[fixed,precision=3]{\pgfplotspointmeta}\,\%}]{frames on which the raw selector switches, \%}{All paths,Great circle path,Front arc path,Revisit path,Needed to continue}{45: raw selector switch rate on held-out perturbed runs (red) against the 5 \% the pre-check needs (yellow).\label{fig:o45-c}}
   \addplot[nosp worse, point meta=x] coordinates {(0.245,All paths) (0.49,Great circle path) (0.16,Front arc path) (0.16,Revisit path)};
   \addplot[nosp reported, point meta=x] coordinates {(5,Needed to continue)};
 \end{nospchart}

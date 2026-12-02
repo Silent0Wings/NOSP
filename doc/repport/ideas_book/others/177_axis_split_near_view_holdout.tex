@@ -20,14 +20,14 @@ Costs are counted, as in idea 56, and no speed claim is made. Idea 22 is not cha
 
 \subsection*{Test gate}
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (a) {8 seeds\\near views (under 6 deg)};
   \node[nosp/model, right=of a] (b) {three bars: eta at least 0.85;\\cheaper than the best fixed plane;\\cheaper than SAH};
   \node[nosp/cpu, right=of b] (c) {counted cost against\\SAH and the lookup};
   \node[nosp/gate, right=of c] (g) {gate};
   \node[nosp/fail, right=of g] (q) {FAIL: 0 of 8 seeds\\(eta 0.798 to 0.832)};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g); \draw[nosp/arrow] (g) -- (q);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{177 gate: every seed must meet all three bars on the near views. All eight fail the quality bar.}
 \end{figure}
 

@@ -154,7 +154,7 @@
   nosp base/.default=4.6cm,
   nosp gain/.style={nosp base, extra x ticks={0}, extra x tick labels={}, extra x tick style={grid style={black, thick}},
     point meta=x, nodes near coords={\pgfmathprintnumber[fixed,precision=1]{\pgfplotspointmeta}\,\%}},
-  nosp ratio/.style={nosp base, extra x ticks={1}, extra x tick labels={1 = baseline},
+  nosp ratio/.style={nosp base, max space between ticks=60, extra x ticks={1}, extra x tick labels={1 = baseline},
     extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}},
     xticklabel={\pgfmathprintnumber[fixed, precision=4]{\tick}}, scaled x ticks=false},
   nosp better/.style={fill=nospWin!70, draw=nospWin},
@@ -249,3 +249,9 @@
 \input{pipeline_sketch.tex}
 % Cards for tables whose cells are sentences (owner, 2026-11-23).
 \input{cards.tex}
+
+% FIT TO WIDTH: \begin{nospfit} ... \end{nospfit} around a tikzpicture or a table. Content that fits is left as it
+% is; content wider than the line is scaled down to the line (so nothing runs off the page).
+\newsavebox{\nospfitbox}
+\newenvironment{nospfit}{\begin{lrbox}{\nospfitbox}}{\end{lrbox}%
+  \ifdim\wd\nospfitbox>\linewidth \resizebox{\linewidth}{!}{\usebox{\nospfitbox}}\else \usebox{\nospfitbox}\fi}

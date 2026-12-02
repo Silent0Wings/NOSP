@@ -26,20 +26,20 @@ Ideas 192, 195 and 196 tried to predict which texture levels to load before the 
 No new model is trained. The network is idea 192's stored network (\texttt{predict\_stacked}, torch, inference only), with three model seeds. The network was trained on idea 195's tuning walk, so the chosen settings are optimistic. The network scores ran on CUDA. The per-view times come from idea 196's recorded breakdown, measured on the CPU. The hysteresis value P = 4 is read from idea 195's recorded table.
 
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (d) {idea 192's texture seeds (3)\\and the recorded mesh runs};
   \node[nosp/model, right=of d] (l) {stored network, 3 model seeds\\(not retrained)};
   \node[nosp/gpu, right=of l] (s) {scores on the GPU\\(inference only)};
   \node[nosp/cpu, right=of s] (c) {count: runs, uploads,\\stalls, plan changes};
   \node[nosp/data, right=of c] (r) {counts per arm\\and tier};
   \draw[nosp/arrow] (d) -- (l); \draw[nosp/arrow] (l) -- (s); \draw[nosp/arrow] (s) -- (c); \draw[nosp/arrow] (c) -- (r);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{206 counting: the stored networks score the scoring walks on the GPU. Nothing is trained and nothing is timed in this step.}
 \end{figure}
 
 \subsection*{Test gate}
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (a) {arms: feedback, every view,\\on demand, with and without P};
   \node[nosp/data, right=of a] (b) {new camera paths, coarse\\and slow, never read before};
   \node[nosp/cpu, right=of b] (c) {counts for every run,\\coverage check};
@@ -48,7 +48,7 @@ No new model is trained. The network is idea 192's stored network (\texttt{predi
   \node[nosp/fail, below right=4mm and 6mm of g] (q) {FAIL or INCOMPLETE\\if a pin or a plan check fails};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
   \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{206 gate: the count is valid when every pinned file matches and no view the rule skips has a changed plan.}
 \end{figure}
 
@@ -82,7 +82,7 @@ On the coarse new paths the chosen arm is above feedback on all three measures a
 \end{itemize}
 
 \subsection*{Cost}
-The tuning stage ended 19 minutes after the labels stage (01:48:20 and 02:07:16 UTC in the verdict). The count stage ended 92 seconds after that. The quick and full run times are \notrecorded. Timed GPU inference is \notrecorded here. The decision cost is a model, built from idea 196's CPU times: the network takes 6.4, 14.5 and 30.4 microseconds per run at the three tiers, which is 16 to 24 \% of the learned decision. The plan step is the larger part.
+The tuning stage ended 19 minutes after the labels stage (01:48:20 and 02:07:16 UTC in the verdict). The count stage ended 92 seconds after that. The quick and full run times are \notrecorded. Timed GPU inference is \notrecorded{} here. The decision cost is a model, built from idea 196's CPU times: the network takes 6.4, 14.5 and 30.4 microseconds per run at the three tiers, which is 16 to 24 \% of the learned decision. The plan step is the larger part.
 
 \subsection*{Sources}
 \begin{itemize}[nosep]

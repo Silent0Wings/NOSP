@@ -25,7 +25,7 @@ Idea \idearef{24}'s seed ensembles, run again as eight fresh ensembles of four m
 
 \subsection*{Visual}
 \Cref{fig:o64-2} shows the picture from the repository.
-\begin{figure}[!htbp]\centering
+\begin{figure}[H]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/64_hdc_ensemble_fresh_seeds.png}
 \caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o64-2}
 \end{figure}
@@ -94,7 +94,7 @@ E1 to E6, E8 & interleaved, cap & 4 models & \notrecorded & all pass both checks
 \bottomrule\end{tabularx}
 \end{table}
 \Cref{fig:o64-c1} charts the numbers of the table.
-\begin{nospchart}[nosp base=3.4cm, xmin=0, xmax=1.1]{pooled eta (interleaved needs 0.85; cap holdout needs above 0.514)}{E7 interleaved,E7 cap holdout,E1 to E6 and E8 cap holdout}{Idea 64, ensembles. E7 passes interleaved and misses the cap-holdout bar (red); the other seven ensembles reach 0.56 to 0.80 on cap holdout (purple range).\label{fig:o64-c1}}
+\begin{nospchart}[nosp base=3.4cm, xmin=0, xmax=1.1, enlarge x limits={upper, value=0.14}]{pooled eta (interleaved needs 0.85; cap holdout needs above 0.514)}{E7 interleaved,E7 cap holdout,E1 to E6 and E8 cap holdout}{Idea 64, ensembles. E7 passes interleaved and misses the cap-holdout bar (red); the other seven ensembles reach 0.56 to 0.80 on cap holdout (purple range).\label{fig:o64-c1}}
   \addplot[nosp better] coordinates {(0.864,E7 interleaved)};
   \addplot[nosp worse] coordinates {(0.396,E7 cap holdout)};
   \nosprange{E1 to E6 and E8 cap holdout}{0.56}{0.80}{nospPurple}

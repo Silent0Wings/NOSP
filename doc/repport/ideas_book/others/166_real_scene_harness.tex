@@ -40,9 +40,9 @@ Copies of nine merged meshes are placed as instances at different distances, in 
 \Cref{fig:o166-2} shows how the idea picks its answer.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (s0) {one view};
-  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {same walk, counters off};
-  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {time set beside counted work};
+  \node[nosp/data, text width=2.9cm] (s0) {scene of 10, 40 or 160 objects and a camera path};
+  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {three baselines drawn in shuffled rounds};
+  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {frame time per baseline};
   \draw[nosp/arrow] (s0) -- (s1);
   \draw[nosp/arrow] (s1) -- (s2);
 \end{tikzpicture}

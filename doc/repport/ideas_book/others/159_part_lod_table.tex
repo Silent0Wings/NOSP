@@ -92,10 +92,10 @@ Indicative frame times, T100k\_1 (microseconds) & 1 mesh & none & none & whole m
   \nospratio{T250k}{0.7848}{nospWin}
   \nospratio{T500k}{0.8668}{nospWin}
 \end{nospchart}
-\begin{nospchart}[nosp base=3.2cm, point meta=x, extra x ticks={10}, extra x tick labels={limit 10}, extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}}]{share of best-case views under 40 dB, in \%}{T100k,T250k,T500k}{159, the share of best-case views under 40 dB, from the table. Red: far above the limit of 10 \%.\label{fig:o159-c2}}
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}=3.2cm, point meta=x, extra x ticks={10}, extra x tick labels={limit 10}, extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}}]{share of best-case views under 40 dB, in \%}{T100k,T250k,T500k}{159, the share of best-case views under 40 dB, from the table. Red: far above the limit of 10 \%.\label{fig:o159-c2}}
   \addplot[nosp worse] coordinates {(25.5,T100k) (55.1,T250k) (46.6,T500k)};
 \end{nospchart}
-\begin{nospchart}[nosp base=3.2cm, point meta=x]{microseconds, T100k\_1 (indicative, not a verdict)}{Whole mesh,Distance rule,Table}{159, indicative frame times on one mesh, from the table. Cyan: neutral readings, not gated.\label{fig:o159-c3}}
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}=3.2cm, point meta=x]{microseconds, T100k\_1 (indicative, not a verdict)}{Whole mesh,Distance rule,Table}{159, indicative frame times on one mesh, from the table. Cyan: neutral readings, not gated.\label{fig:o159-c3}}
   \addplot[nosp neutral] coordinates {(21.6,Whole mesh) (31.1,Distance rule) (22.9,Table)};
 \end{nospchart}
 

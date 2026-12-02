@@ -26,8 +26,8 @@ The same network as idea \idearef{18}, with fewer high-frequency inputs. The net
 
 \subsection*{Visual}
 \Cref{fig:o19-2} shows the picture from the repository.
-\begin{figure}[!htbp]\centering
-\includegraphics[width=.42\linewidth]{doc/repport/diagrams/19_axis_split_model1_hdc_lowfreq.png}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.8\textheight,keepaspectratio]{doc/repport/diagrams/19_axis_split_model1_hdc_lowfreq.png}
 \caption{Picture from the repository: idea \idearef{19} (3 Fourier bands).}\label{fig:o19-2}
 \end{figure}
 
@@ -90,7 +90,7 @@ Seed & Meshes & Training & Inference & Result \\\midrule
 \end{tabularx}
 \end{table}
 \Cref{fig:o19-c1} charts the numbers of the table.
-\begin{nospchart}[nosp base=5.2cm, xmin=0, xmax=1.1]{mean eta (interleaved needs 0.85; cap holdout needs above 0.514)}{Seed 1337 interleaved,Seed 2024 interleaved,Seed 7 interleaved,Seed 1337 cap holdout,Seed 2024 cap holdout,Seed 7 cap holdout}{Idea 19 by seed. Green: meets its bar; red: misses it. Full run, 2026-11-05.\label{fig:o19-c1}}
+\begin{nospchart}[nosp base=5.2cm, xmin=0, xmax=1.1, enlarge x limits={upper, value=0.14}]{mean eta (interleaved needs 0.85; cap holdout needs above 0.514)}{Seed 1337 interleaved,Seed 2024 interleaved,Seed 7 interleaved,Seed 1337 cap holdout,Seed 2024 cap holdout,Seed 7 cap holdout}{Idea 19 by seed. Green: meets its bar; red: misses it. Full run, 2026-11-05.\label{fig:o19-c1}}
   \addplot[nosp worse] coordinates {(0.846,Seed 1337 interleaved)};
   \addplot[nosp better] coordinates {(0.854,Seed 2024 interleaved)};
   \addplot[nosp better] coordinates {(0.873,Seed 7 interleaved)};

@@ -108,7 +108,7 @@ Live network GPU draw alone (idea \idearef{96} style) & all & idea \idearef{95} 
 \bottomrule\end{tabularx}
 \end{table}
 \Cref{fig:o99-c1} charts the frame cost per tier against the full draw.
-\begin{nospchart}[nosp base, height=3.6cm, xmin=0, xmax=2000, xtick={0,500,1000,1500,2000}, extra x ticks={100},extra x tick labels={100 = full draw}, extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}}]{frame cost, \% of the full mesh GPU draw (the gate needs under 100)}{T100k,T250k,T500k,GPU draw alone}{99 live cached frames against the full draw (re-timed run, record VALID). Red: all three tiers fail. Purple: the live network GPU draw alone (idea \idearef{96} style, 40 to 55, reported).\label{fig:o99-c1}}
+\begin{nospchart}[nosp base, height=3.6cm, xmin=0, xmax=2000, xtick={0,500,1000,1500,2000}, extra x ticks={100},extra x tick labels={100 = full draw}, extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}}, enlarge x limits={upper, value=0.14}]{frame cost, \% of the full mesh GPU draw (the gate needs under 100)}{T100k,T250k,T500k,GPU draw alone}{99 live cached frames against the full draw (re-timed run, record VALID). Red: all three tiers fail. Purple: the live network GPU draw alone (idea \idearef{96} style, 40 to 55, reported).\label{fig:o99-c1}}
   \addplot[nosp worse] coordinates {(1764,T100k) (1689,T250k) (1745,T500k)};
   \nosprange{GPU draw alone}{40}{55}{nospPurple}
 \end{nospchart}

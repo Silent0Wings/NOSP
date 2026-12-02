@@ -4,13 +4,13 @@
 Idea 26 moved the tree used for a camera path from one tree to another along the path. It answered "no" from one bunny run. The swap price in that run was chosen, not measured. This idea measures the price. A new tool times the ray work of each tree on each path segment. It also times the load of a tree, warm and cold, and the upload of its buffers to the GPU. The oracle from idea 26 then picks the best schedule of trees, first at no swap cost and then at the measured cost.
 
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (in) {camera paths\\(5 paths)};
   \node[nosp/cpu, right=of in] (trees) {trees per bucket\\(one whole-path tree, five single trees)};
   \node[nosp/cpu, right=of trees] (time) {timed ray work\\and swap ms};
   \node[nosp/cpu, right=of time] (orc) {exact oracle\\at lambda 0 and at the measured cost};
   \draw[nosp/arrow] (in) -- (trees); \draw[nosp/arrow] (trees) -- (time); \draw[nosp/arrow] (time) -- (orc);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{178 at run time: the trees are built on the CPU, the ray work and the swap cost are timed, and the oracle prices the schedules. Only the buffer upload touches the GPU.}
 \end{figure}
 
@@ -21,13 +21,13 @@ Idea 26 moved the tree used for a camera path from one tree to another along the
 No model is trained and nothing is inferred. The trees are built by idea 26's builder. The tree builds, ray traces and the oracle run on the CPU. The GPU is used only to time a buffer upload. The mesh for the claim is dragon\_res1 (871,414 triangles). The bunny is a control only.
 
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (d) {dragon\_res1 and bunny\\(control)};
   \node[nosp/cpu, right=of d] (p) {five paths at 64 segments\\(quick run: one path)};
   \node[nosp/cpu, right=of p] (m) {measure: ray work in ms,\\swap ms (warm, cold, GPU upload)};
   \node[nosp/model, right=of m] (l) {labels: oracle schedule\\at the measured price};
   \draw[nosp/arrow] (d) -- (p); \draw[nosp/arrow] (p) -- (m); \draw[nosp/arrow] (m) -- (l);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{178 flow, stage by stage. The stages that time the machine are the two measure stages.}
 \end{figure}
 

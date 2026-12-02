@@ -195,3 +195,102 @@ Result: all 39 sections state the recorded verdict, gate and numbers, and carry 
 BROKEN/REVIEW integrity marks, unearned or conditional passes, the changed gate of 211).
 Fixed: 191 header said family "Splits", method "inference" (catalog and parent 81: gradient, build rule); 220 header
 said family "Splat rendering" (catalog: culling); 09 named a source file at a path that does not exist.
+
+# Other four reports (owner: "Yes, check them", 2026-12-01)
+- Structural: the file of losing idea 192 carried stale copies of ideas 196, 195 and 206 (each has its own file), so
+  those three were printed twice in the losing report. FIX done (240 lines removed).
+- Shared fixes applied to others/ and the chapter files: 75 floating figures fixed in place, 67 pictures height-limited,
+  30 bar charts start at 0.
+- Source search for the winners' fault patterns (arrow through a box, alternating bins, unescaped percent): none.
+
+## Method report (18 pages, 8 figures)
+- Fig 3 idea graph: STALE. Title and text said 232 ideas, 215 variant edges, 151 builds-on edges; the catalog and
+  section 3 say 236, 223, 156. FIX done: graph redrawn from the two files, text updated.
+- Fig 1, 2, 4, 5, 6, 7, 8, family bars and the seven family graphs: OK (family sums 236 / 39 / 102 / 95 checked).
+
+## Setup report (16 pages, 4 figures and the mesh cards)
+- Fig 1 to 4 and the 14 mesh pictures: OK.
+
+## App report (23 pages, 27 figures)
+- Fig 1, 2, 13 to 19 and the 18 screenshots: OK.
+- TEXT STALE, fixed: installer 0.1.5 -> 0.1.10 (decision 433); 26 entries -> 27 (winner 238); "37 ideas, every
+  winner but 231" -> 39; "winner 231 has no session" -> sessions of 231 and 238 with their measured times.
+
+## Losing report (682 pages), read page by page
+- Shared, found in the first pages: 36 repository diagrams were shown at 42 to 80 % of the line and could not be read.
+  FIX done (full line width). Ratio charts with many ticks printed overlapping tick numbers (idea 16). FIX done
+  (fewer ticks). All diagram titles checked against their idea number by script: no mismatch.
+- Ideas 01 to 24 (pages 3 to 80, 140 figures): no wrong figure. Values of every result chart read against its table
+  (01, 02, 03, 04, 05, 06, 07, 08, 10, 11, 12, 13, 15, 16, 17, 18, 19, 20, 21, 22, 23): all match.
+- Ideas 24 to 34 (pages 79 to 118): no wrong figure; charts of 24, 25, 26, 27, 30, 31, 32, 33, 34 read against their tables, all match.
+- Ideas 35 to 40 (pages 119 to 138): idea 40 Fig 228: the decision "confidence high?" had a single exit to the kNN
+  vote, which reads as "high confidence -> kNN vote". FIX done (yes: keep the pick; no: kNN vote, else global best).
+  Others OK (36, 37, 39 charts match their tables).
+- Script search for decision boxes with fewer than two exits (25 hits, each read): most are test-gate boxes whose one
+  exit is the recorded verdict (fine). Wrong: idea 127 Fig (run time): the chain read "inside the envelope? -> reuse
+  last answer -> network runs again"; FIX done (yes: reuse; no: network runs; both to "answer used"). Idea 198: the
+  gate's exit now says what yes and no do.
+- Ideas 41 to 46 (pages 139 to 158): no wrong figure; charts of 41, 42, 43, 44, 45, 46 match their tables. Fig 249 had
+  overlapping tick numbers (shared tick fix).
+- Ideas 48 to 53 (pages 159 to 178): no wrong figure; charts of 48, 49, 50, 51, 52 match their tables.
+- Ideas 53 to 60 (pages 179 to 198): no wrong figure; charts of 53, 54, 55, 57, 58, 60 match their tables.
+- Ideas 63 to 68 (pages 199 to 218): no wrong figure; charts of 63, 64, 65, 66, 67 match their tables.
+- Ideas 68 to 72 (pages 219 to 238): no wrong figure; charts of 68, 69, 70, 71 match their tables.
+- Ideas 72 to 77 (pages 239 to 258): no wrong figure; charts of 72, 73, 74, 76, 77 match their tables.
+- Ideas 78 to 84 (pages 259 to 278): no wrong figure; charts of 78, 80, 82, 83 match their tables. Cosmetic, left: the gate diamond of idea 83 (Fig 463) is drawn very large.
+- Ideas 84 to 89 (pages 279 to 298): no wrong figure; charts of 84, 85, 86, 87, 88, 89 match their tables (89: 24 pass + 11 fail = 35 gated).
+- Ideas 90 to 95 (pages 299 to 318): idea 90 Fig 500: the camera dot sat inside the half labelled "far tree", and its
+  label ran out of the box. FIX done (camera outside the mesh, on the near tree's side, with a view arrow). Others OK
+  (90, 91, 92, 93, 94, 95 charts match their tables).
+- Ideas 96 to 100 (pages 319 to 338): idea 97 Fig 542: garbled label ("0.2 microseconds of the full draw's time");
+  ADJUST done. Idea 100 Fig 564: the last note ran off the page; FIX done (shortened). Others OK (96, 97, 98, 99, 100
+  charts match their tables).
+- Ideas 101 to 105 (pages 339 to 358): idea 101 Fig 567: a leaf drawn "surely visible" (green) sat under a node drawn
+  "surely hidden"; a hidden node's children are hidden. FIX done (that leaf is magenta). Ideas 150 and 154: a note
+  long enough to run off the page was shortened. Others OK (101, 102, 103, 104, 105 charts match their tables).
+- Ideas 106 to 111 (pages 359 to 378): no wrong figure; charts of 106, 108, 109 match their tables.
+- Ideas 111 to 117 (pages 379 to 398): no wrong figure; charts of 111, 112, 113, 114, 116 match their tables.
+- Ideas 117 to 122 (pages 399 to 418): no wrong figure; charts of 118, 119, 120, 121 match their tables.
+- Ideas 122 to 128 (pages 419 to 438): idea 127 Fig 727 (architecture): the "no" branch to "network runs again" was
+  missing (only "yes" was drawn). FIX done. Others OK (122, 124 charts match their tables).
+- Ideas 128 to 133 (pages 439 to 458): no wrong figure; charts of 129, 130, 131, 132 match their tables.
+- Ideas 134 to 140 (pages 459 to 478): no wrong figure; charts of 134, 135, 136, 139, 140 match their tables.
+- Ideas 141 to 150 (pages 479 to 498): ideas 141 and 143: the text said a figure "shows the picture from the
+  repository" while the figure's own caption says it is a schematic because no picture exists. FIX done (sentence
+  reworded; same search run on every losing section). Others OK (141, 144, 148 charts match their tables).
+- Ideas 150 to 159 (pages 499 to 518): no wrong figure beyond the sentence fix in 158 above; charts of 150, 153, 154,
+  155, 156 match their tables.
+- Ideas 159 to 173 (pages 519 to 538): WRONG, a template schematic reused with another idea's boxes: ideas 163, 166,
+  172 and 176 all showed idea 156's three boxes ("one view / same walk, counters off / time set beside counted work"),
+  and idea 140 showed "list of parts or instances" for a light-list idea. FIX done: each has its own boxes, taken from
+  its mechanism text. Idea 173 Fig 914: crowded axis numbers; ADJUST done. Charts of 159, 161, 163, 166, 172, 173
+  match their tables.
+- From the build log (script, every wide overflow of the losing report listed by file and line): 52 places where a
+  diagram or a table ran off the page, in 22 of the newer sections (ideas 177 to 230; seen on the page for 177 and
+  178). FIX done: each is wrapped in a fit-to-width box (new nospfit in preamble.tex: content that fits is untouched,
+  wider content is scaled to the line). Two long file paths in running text (215, 218) may now break.
+- Ideas 176 to 185 (pages 539 to 558): charts of 176, 177, 178, 181, 182, 184, 185 match their tables.
+- Ideas 185 to 193 (pages 559 to 578): idea 186 Fig 936: two boxes were drawn on top of each other ("select poses"
+  and "build candidate trees"); FIX done ("select poses" sits above "choose", where its arrow goes). Idea 189 Table
+  160: a mesh name ran into the next column; FIX done. Charts of 186, 187, 188, 192, 193 match their tables.
+- Ideas 194 to 200 (pages 579 to 598): idea 198 Table 170: BROKEN, column heads and cells printed on top of each
+  other ("ViewsTraining", "InfereResult", "CPUgap 0.7 %"); FIX done (fitted columns). Idea 196 Table 168: the result
+  column was one word wide; FIX done. "not recordedper arm", "not recordedin the files": the space after the phrase
+  was missing in 5 files; FIX done. Diagrams of 195, 197, 198 ran off the page (covered by the fit-to-width pass).
+  Charts and tables of 194, 195, 196, 197, 199 read against each other: consistent.
+- Ideas 200 to 208 (pages 599 to 618): no wrong figure; diagrams of 202, 203, 204, 206 ran off the page (covered by
+  the fit-to-width pass). Tables of 200, 201, 202, 203, 204, 206, 207 read against their text: consistent.
+- Ideas 208 to 218 (pages 619 to 638): the result tables of the newer sections (214, 215, 216, 217, 218 and others)
+  squeezed the result column to one word per line; ADJUST done: the standard five-column tables written as lXXXX now
+  use the book's fitted layout. Ring labels overlapped in the schematics of 208 and 215; ADJUST done. Idea 210's
+  repository diagram was unreadably small (covered by the full-width pass). Numbers of 208, 210, 214, 215, 216, 217,
+  218 read against their text and tables: consistent.
+- Ideas 219 to 228 (pages 639 to 658): idea 228 Fig 1027: a box printed an internal node name ("printed only if ck
+  passes"); FIX done. Idea 227: boxes printed an internal arm token ("growth:2.5"); ADJUST done ("the growth rule,
+  tau 2.5"). Diagrams of 219, 221, 225, 226 ran off the page (covered by the fit-to-width pass). Tables of 219, 221,
+  224, 225, 226, 227, 228 read against their text: consistent.
+- Ideas 229 to 241 and the drift-picker summary (pages 659 to 682): no wrong figure. Table 196 (idea 229) ran off the
+  page (covered by the fit-to-width pass). Repository diagrams of 239, 240, 241 were unreadably small (covered by the
+  full-width pass). Numbers of 229, 230, 236, 237, 239, 240, 241 read against their text: consistent.
+
+LOSING REPORT: ALL 682 PAGES READ.

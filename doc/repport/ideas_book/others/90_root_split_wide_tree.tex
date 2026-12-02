@@ -29,8 +29,9 @@ For each camera pose, the root plane is picked by idea \idearef{75}'s recipe. Ea
   \draw[very thick, nospModel] (3,0) -- (3,3);
   \node[font=\small] at (1.5,1.5) {near tree};
   \node[font=\small] at (4.5,1.5) {far tree};
-  \fill[nospCpu] (4.7,2.4) circle (3pt);
-  \node[font=\small, anchor=west] at (4.9,2.4) {camera};
+  \fill[nospCpu] (-1.0,1.5) circle (3pt);
+  \node[font=\small, anchor=south] at (-1.0,1.65) {camera};
+  \draw[nosp/arrow, gray] (-0.8,1.5) -- (0,1.5);
 \end{tikzpicture}
 \caption{Schematic: one root plane splits the mesh; the side nearer the camera is traced first.}\label{fig:o90-2}
 \end{figure}

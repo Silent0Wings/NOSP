@@ -90,7 +90,7 @@ Per view: measured choice against best single & 4 units & none & none & 0.00 \%,
 \end{tabularx}
 \end{table}
 \Cref{fig:o156-c1} charts the A/A copy of each unit against its 0.01 limit.
-\begin{nospchart}[nosp base, height=3.2cm, extra x ticks={0.01}, extra x tick labels={limit 0.01}, extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}}, scaled x ticks=false, xtick={0,0.005,0.01,0.015,0.02}, xticklabel={\pgfmathprintnumber[fixed,precision=3]{\tick}}]{A/A copy spread (the gate allows 0.01)}{bunny A,bunny B,dragon res4 B,dragon res3 B}{156 A/A copy per unit. Cyan: within the limit. Red: dragon res3 B misses it.\label{fig:o156-c1}}
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=3.2cm, extra x ticks={0.01}, extra x tick labels={limit 0.01}, extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}}, scaled x ticks=false, xtick={0,0.005,0.01,0.015,0.02}, xticklabel={\pgfmathprintnumber[fixed,precision=3]{\tick}}]{A/A copy spread (the gate allows 0.01)}{bunny A,bunny B,dragon res4 B,dragon res3 B}{156 A/A copy per unit. Cyan: within the limit. Red: dragon res3 B misses it.\label{fig:o156-c1}}
   \addplot[nosp neutral, nodes near coords style={font=\scriptsize, /pgf/number format/fixed, /pgf/number format/precision=7}] coordinates {(0.0008413,bunny A) (0.0004505,bunny B) (0.0003515,dragon res4 B)};
   \addplot[nosp worse, nodes near coords style={font=\scriptsize, /pgf/number format/fixed, /pgf/number format/precision=7}] coordinates {(0.0195,dragon res3 B)};
 \end{nospchart}

@@ -113,11 +113,11 @@ A/A control & all tiers & none & none & ratio 1.0002 to 1.0004; half-width 0.001
 \end{table}
 
 \Cref{fig:o148-c1} charts the recorded numbers.
-\begin{nospchart}[nosp base, height=3.4cm]{brute force time as a multiple of the binned build time}{T100k,T250k,T500k}{148 brute force against the binned build, per tier (reported; cyan: neutral counts).\label{fig:o148-c1}}
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=3.4cm]{brute force time as a multiple of the binned build time}{T100k,T250k,T500k}{148 brute force against the binned build, per tier (reported; cyan: neutral counts).\label{fig:o148-c1}}
   \addplot[nosp neutral] coordinates {(22.94,T100k) (22.63,T250k) (22.88,T500k)};
 \end{nospchart}
 \Cref{fig:o148-c2} charts the coverage against the gate.
-\begin{nospchart}[nosp base, height=3.0cm]{held-out views served by the pose table, \%}{Table at T100k,Gate needs}{148 coverage at T100k. Red: below the 50 \% the gate needs (cyan).\label{fig:o148-c2}}
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=3.0cm]{held-out views served by the pose table, \%}{Table at T100k,Gate needs}{148 coverage at T100k. Red: below the 50 \% the gate needs (cyan).\label{fig:o148-c2}}
   \addplot[nosp worse] coordinates {(33.02,Table at T100k)};
   \addplot[nosp neutral] coordinates {(50,Gate needs)};
 \end{nospchart}

@@ -5,13 +5,13 @@ The sphere of view directions is cut into n regions (6, 14, 26 or 62). For each 
 At run time the tree of the nearest region is picked, and camera rays are traced through it. Winner 75 is different: its trees differ only in the root plane and keep every triangle.
 
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (s) {view directions\\(sphere cut into n regions)};
   \node[nosp/box, right=of s] (t) {one tree per region,\\only the triangles seen from it};
   \node[nosp/box, right=of t] (p) {run time: the tree of the\\nearest region};
   \node[nosp/cpu, right=of p] (r) {camera rays traced\\(counted tests, not time)};
   \draw[nosp/arrow] (s) -- (t); \draw[nosp/arrow] (t) -- (p); \draw[nosp/arrow] (p) -- (r);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{181 at run time: the tree of the nearest region is picked and camera rays are traced through it. Only step 1 was built, and its tests were counted on the CPU.}
 \end{figure}
 

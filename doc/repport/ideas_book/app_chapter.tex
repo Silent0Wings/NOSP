@@ -13,7 +13,7 @@ Two of my decisions set the rules (\texttt{owner\_decisions.md}, items 230 and 2
   \item The app's live numbers are illustrative. They are shown on the panel and never recorded. A winner is proven by its playground run, not by the app. Gaps between an app number and the record are noted here, not chased.
 \end{itemize}
 
-The app holds 26 entries in six tabs (the list in \path{src/features/FeatureRegistry.cpp}). Every entry is a winner or its confirmation, plus the plain baseline. Each one was checked for same answers: on fixed camera paths, the ported feature makes the same decisions as the winner's own program. The table below gives the result of that check, the live number from the app, the recorded result, and what is still open.
+The app holds 27 entries in six tabs (the list in \path{src/features/FeatureRegistry.cpp}). Every entry is a winner or its confirmation, plus the plain baseline. Each one was checked for same answers: on fixed camera paths, the ported feature makes the same decisions as the winner's own program. The table below gives the result of that check, the live number from the app, the recorded result, and what is still open.
 
 The scenes are the winners' scenes. The shared scene and the app's platform are in the card (items 233 and 234).
 \nospspec{Scene and platform of the app}{objects in the shared scene/10 or 40 or 160, meshes per object/one of nine, triangles per mesh/86\,000 to 440\,000, OpenGL version/4.3, graphics card/RTX 3080}
@@ -32,7 +32,7 @@ The source code is at \url{https://github.com/Silent0Wings/NOSP}; clone it, then
   \item Read the live panel: what the winner wins on, the recorded result, the limit, the baseline's live cost, the winner's live cost, the extra memory, and the counts of parts kept and drawn (\texttt{src/ui/GuiRunning.cpp}).
 \end{enumerate}
 
-\paragraph{Install NOSP (no build).} The released installer is \path{NOSP-0.1.5-x64.msi} (release v0.1.5, 2026-11-29). It is made by \path{scripts/package/build_installer.bat} (WiX v5, files listed in \path{tools/package/package_manifest.json}). It holds the app, the recorded runs the winners replay (about 470\,MB installed) and the tools and scripts that train a winner; it does not hold Python. The four new winners came with version 0.1.3; Version 0.1.6 was built on 2026-11-30 and checked from its staged files and from an extracted copy (28 of 28 entries start); it adds the splat winners 232 and 231 and is not released (\path{tools/package/package_manifest.json}).
+\paragraph{Install NOSP (no build).} The released installer is \path{NOSP-0.1.10-x64.msi} (release v0.1.10, 2026-12-01). It is made by \path{scripts/package/build_installer.bat} (WiX v5, files listed in \path{tools/package/package_manifest.json}). It holds the app, the recorded runs the winners replay (about 470\,MB installed) and the tools and scripts that train a winner; it does not hold Python. The four winners of 2026-11-27 came with version 0.1.3, and the splat winners 232, 231 and 238 with version 0.1.9. Version 0.1.10 was checked from its staged files (29 of 29 entries and screens start) and from an extracted copy (13 of 13); installing that exact file on a clean machine was not checked. It ships one small splat scene, a trimmed copy of the bonsai scene; the scene sources and the disclaimer are in the README and are shown in the app on the splat winners.
 \begin{enumerate}
   \item Run the MSI. It installs for all users into \texttt{C:\textbackslash{}Program~Files\textbackslash{}NOSP} and adds a Start menu shortcut (a desktop one is optional). The installer is not signed, so Windows may ask once.
   \item Start NOSP. Replaying the winners works at once.
@@ -52,7 +52,7 @@ set NOSP_149_MODE=180
 build\bin\nosp_app.exe --winners S10 --feature 149
 \end{verbatim}
 
-The last two lines start winner 180, which is a mode of feature 149. Its title reads ``180 two-layer onion'' when the mode is on. These four winners came with installer version 0.1.3; the released version is 0.1.5.
+The last two lines start winner 180, which is a mode of feature 149. Its title reads ``180 two-layer onion'' when the mode is on. These four winners came with installer version 0.1.3; the released version is 0.1.10.
 
 \begin{figure}[H]
 \centering
@@ -111,7 +111,7 @@ The Interactive tab lets me train a winner on my own mesh and use that model in 
 \end{figure}
 
 \begin{nospcards}[3]{Interactive mode}{nospData}{\path{src/ui/GuiInteractive.cpp}; \path{src/ui/FileDialogWin.cpp}; \path{src/features/DataRoot.cpp}; \path{tools/sessions_sandbox/train_session.py}; \path{tests/test_sessions.py}}
-\nospcard{Ideas offered}{The list holds 37 ideas, one for every winner but 231, and none is greyed. 30 train in a session, and 232 prepares its stop levels in one on the CPU. Six need no training of their own and were added on 2026-11-29 so that every winner can be used on the user's own data: 190 (the session of 183), 191 (the session of 81, on a finished 75 session), 209 and 211 (the session of 212, run with 212's batched call), 213 (a mixed scene built from two or more finished 212 sessions) and 220 (the user's own splat scene file). The list keeps the app's order: 09, 59, 47, 61, 56, 62, 75, 81; 149, 160, 165, 180; 14; 145, 147, 168, 171, 174, 125, 169; 146, 162, 175, 164; 157; 183, 212, 205. Some reuse a finished session on the same mesh, or train their base first: 160, 165, 171 and 180 reuse 149; 62 reuses 56; 81 reuses 75; 147, 125, 168 and 174 reuse 145 (168 and 174 use its table); 162 reuses 146; 175 combines 169 and 171, so it reuses 149, and copies the sun table of a finished 169 session on the same mesh instead of filling it again. The scene winners (164, 168, 169, 171, 174, 175) run on a scene of 10, 40 or 160 copies of my mesh.}
+\nospcard{Ideas offered}{The list holds 39 ideas, one for every winner, and none is greyed. 30 train in a session, and 232 prepares its stop levels in one on the CPU. Six need no training of their own and were added on 2026-11-29 so that every winner can be used on the user's own data: 190 (the session of 183), 191 (the session of 81, on a finished 75 session), 209 and 211 (the session of 212, run with 212's batched call), 213 (a mixed scene built from two or more finished 212 sessions) and 220 (the user's own splat scene file). The list keeps the app's order: 09, 59, 47, 61, 56, 62, 75, 81; 149, 160, 165, 180; 14; 145, 147, 168, 171, 174, 125, 169; 146, 162, 175, 164; 157; 183, 212, 205. Some reuse a finished session on the same mesh, or train their base first: 160, 165, 171 and 180 reuse 149; 62 reuses 56; 81 reuses 75; 147, 125, 168 and 174 reuse 145 (168 and 174 use its table); 162 reuses 146; 175 combines 169 and 171, so it reuses 149, and copies the sun table of a finished 169 session on the same mesh instead of filling it again. The scene winners (164, 168, 169, 171, 174, 175) run on a scene of 10, 40 or 160 copies of my mesh.}
 \nospcard{Time}{Each idea in the list shows an estimate, quick and full. The quick estimates for the small test mesh (768 triangles) were checked against measured warm runs: 09 about 11 s, 75 5 s, 149 19 s, 14 7 s, 157 12 s, 146 9 s, 168 14 s, 169 24 s, 175 28 s (a cold first run took 36 s). The full-size estimates of the 145, 149 and scene families are fitted on the app's real sessions (41 runs, 20 to 5.4 million triangles) and land within 30\,\% of each, except two slow runs of one evening; on meshes under 10\,000 triangles 125, 145, 147, 168 and 174 add that the session may stop early when the mesh hides nothing.}
 \nospcard{Session folder}{Sessions live outside the repository, in \texttt{\%LOCALAPPDATA\%/NOSP/sessions/}, so a session can never change the recorded runs. Each session folder (\texttt{<stamp>\_<idea>\_<mesh>}) holds \texttt{session.json}, \texttt{mesh.obj}, \texttt{progress.json}, \texttt{log.txt} and the model.}
 \nospcard{GPU only}{Training runs on the GPU; the runner has no CPU fallback and fails without CUDA.}
@@ -121,7 +121,7 @@ The Interactive tab lets me train a winner on my own mesh and use that model in 
 
 I treat a session's live numbers like the rest of the app: they are an example, not a measurement.
 
-Sessions exist for three of the newest winners: 220, 222 and 223 (\path{tools/sessions_sandbox/ideas/x220.py}, \path{x222.py} and \path{x223.py}). Idea 220 trains nothing: its session checks the scene file and writes the recorded numbers. Ideas 222 and 223 train on the GPU only, and they never train on the CPU. The sessions of 222 and 223 were first run on 2026-11-29 on the armadillo (346 thousand triangles): 222 took 280 s, of which 269 s was GPU training, and 223 took 17 s. Both sessions then opened in the app, which drew the statue from the session's own files. On the same day one real session of each new entry was run and opened in the app: 220 on a splat scene (4 s), 212 on two meshes (13 and 14 s), 209 and 211 (14 and 13 s), 213 from those two meshes (14 s), 190 on the armadillo (18 s), and 75 then 191 on a small mesh of 4968 triangles (146 s and 110 s). The data stage of idea 75 grows with the mesh: it takes about two hours on the armadillo, so 75, 81 and 191 take over an hour above about 165 thousand triangles, and the list shows that estimate before a session starts. On 2026-11-30 winner 232 got its session (\path{tools/sessions_sandbox/ideas/x232.py}): it renders 432 new views of my splat scene at the eight stop levels with the winner's own tool, builds the zone cache and fits the level trees, all on the CPU as the winner's run did. One real session on the trimmed bonsai took 192 s and opened in the app. When the tree libraries are not installed, a cache miss uses the scene's best fixed level and the session says so. Winner 231 has no session.
+Sessions exist for three of the newest winners: 220, 222 and 223 (\path{tools/sessions_sandbox/ideas/x220.py}, \path{x222.py} and \path{x223.py}). Idea 220 trains nothing: its session checks the scene file and writes the recorded numbers. Ideas 222 and 223 train on the GPU only, and they never train on the CPU. The sessions of 222 and 223 were first run on 2026-11-29 on the armadillo (346 thousand triangles): 222 took 280 s, of which 269 s was GPU training, and 223 took 17 s. Both sessions then opened in the app, which drew the statue from the session's own files. On the same day one real session of each new entry was run and opened in the app: 220 on a splat scene (4 s), 212 on two meshes (13 and 14 s), 209 and 211 (14 and 13 s), 213 from those two meshes (14 s), 190 on the armadillo (18 s), and 75 then 191 on a small mesh of 4968 triangles (146 s and 110 s). The data stage of idea 75 grows with the mesh: it takes about two hours on the armadillo, so 75, 81 and 191 take over an hour above about 165 thousand triangles, and the list shows that estimate before a session starts. On 2026-11-30 winner 232 got its session (\path{tools/sessions_sandbox/ideas/x232.py}): it renders 432 new views of my splat scene at the eight stop levels with the winner's own tool, builds the zone cache and fits the level trees, all on the CPU as the winner's run did. One real session on the trimmed bonsai took 192 s and opened in the app. When the tree libraries are not installed, a cache miss uses the scene's best fixed level and the session says so. On 2026-12-01 winners 231 and 238 got their sessions too (\path{tools/sessions_sandbox/ideas/x231.py} and \path{x238.py}). The session of 231 runs the winner's own flow: on the trimmed bonsai it took 914 s and held 48 of 48 checked views at 30 dB or more; its estimate grows to about an hour on a large scene, and the list shows it. The session of 238 is that of 232 with the 28 dB floor and took 194 s on the same scene.
 
 \paragraph{Export model.} When a session has finished, an \emph{Export model} button sits under Main menu on its running screen and next to Refresh in Load session. I pick a folder in the Windows folder dialog (it opens in Documents), and the app copies the session's trained files into a new folder \texttt{NOSP\_<idea>\_<session>} there: the \texttt{.onnx} networks, or for an idea without an ONNX network its learned tables and its own network files, with \texttt{mesh.obj}, \texttt{session.json} and an \texttt{export.json} (idea, mesh, settings, NOSP version, each file's SHA-256) that says when the result is not an ONNX network. It only reads the session and writes nowhere but that folder (\path{src/ui/SessionExport.cpp}).
 
@@ -130,11 +130,11 @@ Sessions exist for three of the newest winners: 220, 222 and 223 (\path{tools/se
 \begin{figure}[H]
 \centering
 \begin{minipage}[t]{.48\linewidth}\centering
-\includegraphics[width=\linewidth]{doc/repport/ideas_book/assets/interactive/01_menu.png}
+\includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{doc/repport/ideas_book/assets/interactive/01_menu.png}
 \caption{The menu opens on the Hidden parts tab.}\label{fig:inter-01}
 \end{minipage}\hfill
 \begin{minipage}[t]{.48\linewidth}\centering
-\includegraphics[width=\linewidth]{doc/repport/ideas_book/assets/interactive/02_interactive_tab.png}
+\includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{doc/repport/ideas_book/assets/interactive/02_interactive_tab.png}
 \caption{I go to the Interactive tab and press Enter.}\label{fig:inter-02}
 \end{minipage}
 \end{figure}
@@ -142,11 +142,11 @@ Sessions exist for three of the newest winners: 220, 222 and 223 (\path{tools/se
 \begin{figure}[H]
 \centering
 \begin{minipage}[t]{.48\linewidth}\centering
-\includegraphics[width=\linewidth]{doc/repport/ideas_book/assets/interactive/03_new_or_load.png}
+\includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{doc/repport/ideas_book/assets/interactive/03_new_or_load.png}
 \caption{I choose New session; Load session opens one I trained before.}\label{fig:inter-03}
 \end{minipage}\hfill
 \begin{minipage}[t]{.48\linewidth}\centering
-\includegraphics[width=\linewidth]{doc/repport/ideas_book/assets/interactive/04_pick_mesh.png}
+\includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{doc/repport/ideas_book/assets/interactive/04_pick_mesh.png}
 \caption{A shipped mesh, or Choose OBJ file for my own.}\label{fig:inter-04}
 \end{minipage}
 \end{figure}
@@ -154,11 +154,11 @@ Sessions exist for three of the newest winners: 220, 222 and 223 (\path{tools/se
 \begin{figure}[H]
 \centering
 \begin{minipage}[t]{.48\linewidth}\centering
-\includegraphics[width=\linewidth]{doc/repport/ideas_book/assets/interactive/05_file_dialog.png}
+\includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{doc/repport/ideas_book/assets/interactive/05_file_dialog.png}
 \caption{The Windows file dialog shows only OBJ files; I pick \texttt{2.obj}.}\label{fig:inter-05}
 \end{minipage}\hfill
 \begin{minipage}[t]{.48\linewidth}\centering
-\includegraphics[width=\linewidth]{doc/repport/ideas_book/assets/interactive/06_mesh_chosen.png}
+\includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{doc/repport/ideas_book/assets/interactive/06_mesh_chosen.png}
 \caption{The app reads the mesh: 5,382,144 triangles.}\label{fig:inter-06}
 \end{minipage}
 \end{figure}
@@ -166,11 +166,11 @@ Sessions exist for three of the newest winners: 220, 222 and 223 (\path{tools/se
 \begin{figure}[H]
 \centering
 \begin{minipage}[t]{.48\linewidth}\centering
-\includegraphics[width=\linewidth]{doc/repport/ideas_book/assets/interactive/07_pick_winner.png}
+\includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{doc/repport/ideas_book/assets/interactive/07_pick_winner.png}
 \caption{I pick winner 165 and set its stored answers K and zone, then Start training.}\label{fig:inter-07}
 \end{minipage}\hfill
 \begin{minipage}[t]{.48\linewidth}\centering
-\includegraphics[width=\linewidth]{doc/repport/ideas_book/assets/interactive/08_training_start.png}
+\includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{doc/repport/ideas_book/assets/interactive/08_training_start.png}
 \caption{Training starts; the window stays responsive and Cancel stops it.}\label{fig:inter-08}
 \end{minipage}
 \end{figure}
@@ -178,11 +178,11 @@ Sessions exist for three of the newest winners: 220, 222 and 223 (\path{tools/se
 \begin{figure}[H]
 \centering
 \begin{minipage}[t]{.48\linewidth}\centering
-\includegraphics[width=\linewidth]{doc/repport/ideas_book/assets/interactive/09_training_progress.png}
+\includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{doc/repport/ideas_book/assets/interactive/09_training_progress.png}
 \caption{Progress shows the stage, the percent and the time left.}\label{fig:inter-09}
 \end{minipage}\hfill
 \begin{minipage}[t]{.48\linewidth}\centering
-\includegraphics[width=\linewidth]{doc/repport/ideas_book/assets/interactive/10_running.png}
+\includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{doc/repport/ideas_book/assets/interactive/10_running.png}
 \caption{The session runs on my mesh. Its numbers (65\,\% faster) are one example run on my own mesh, not recorded results.}\label{fig:inter-10}
 \end{minipage}
 \end{figure}
@@ -289,7 +289,7 @@ The running scene has three views (\cref{fig:app_views}). The panel gives, in pl
 
 \subsection*{The entries in menu order}
 
-The cards below give 17 of the 26 entries in menu order, one group per tab. The other nine (183, 212, 205, 213, 220, 222, 223, 232 and 231) are in their own sections below. ``Same answers'' is the check against the winner's own program. ``Live'' is the app's number, averaged in the running scene. It is illustrative (item 240). ``Record'' is the result in the decisions file, the same figure the panel quotes.
+The cards below give 17 of the 27 entries in menu order, one group per tab. The other ten (183, 212, 205, 213, 220, 222, 223, 232, 231 and 238) are in their own sections below; 238 is winner 232's rule with a 28 dB floor and uses the same feature. ``Same answers'' is the check against the winner's own program. ``Live'' is the app's number, averaged in the running scene. It is illustrative (item 240). ``Record'' is the result in the decisions file, the same figure the panel quotes.
 
 \Cref{fig:appchapter-c1,fig:appchapter-c2,fig:appchapter-c3} give the single-value comparisons: the live number (cyan) is mostly higher than the record, and at T100k it is slower than the whole mesh. Ranges, the counted-work row of 14, and rows with no live time are only in the table.
 
@@ -354,49 +354,49 @@ The eight pictures below (\cref{fig:appchapter-1,fig:appchapter-2,fig:appchapter
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=.8\linewidth]{.ignore/benchmark_results/app_feature_171/S160/w01.png}
+\includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{.ignore/benchmark_results/app_feature_171/S160/w01.png}
 \caption{171 visibility caches at 160 objects, path mix\_1. The panel keeps 85 of 160 objects. The GPU timing reads ``pending'' in this first frame.}\label{fig:appchapter-1}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=.8\linewidth]{.ignore/benchmark_results/app_feature_175/S160/w01.png}
+\includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{.ignore/benchmark_results/app_feature_175/S160/w01.png}
 \caption{175 combined at 160 objects, shaded with the shadow map. The baseline is the plain shaded frame, drawing all casters.}\label{fig:appchapter-2}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=.8\linewidth]{.ignore/benchmark_results/app_feature_169/S40/w01.png}
+\includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{.ignore/benchmark_results/app_feature_169/S40/w01.png}
 \caption{169 sun shadow table at 40 objects, path mix\_1. The panel keeps 39 of 40 objects; the decide and GPU times are shown and not recorded.}\label{fig:appchapter-3}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=.8\linewidth]{.ignore/benchmark_results/app_feature_149/book_v2/b02.png}
+\includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{.ignore/benchmark_results/app_feature_149/book_v2/b02.png}
 \caption{149 GPU visibility, V3 cell table on T100k\_1, path frame 306. The network keeps 611 of 1464 groups; the live line, averaged over about 2\,s, reads 13\,\% faster than the whole mesh (shown, not recorded; the record is 36.5\,\%).}\label{fig:appchapter-4}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=.8\linewidth]{.ignore/benchmark_results/app_feature_145/book_v2/b04.png}
+\includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{.ignore/benchmark_results/app_feature_145/book_v2/b04.png}
 \caption{145 one-mesh stored table on T100k\_1, path frame 48. The path frames sit two to eight mesh radii away, so the mesh is small. The live line reads 43\,\% faster than the whole mesh (shown, not recorded; the record is 15.5 to 28.6\,\%).}\label{fig:appchapter-5}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=.8\linewidth]{.ignore/benchmark_results/app_feature_14/book_v2/b02.png}
+\includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{.ignore/benchmark_results/app_feature_14/book_v2/b02.png}
 \caption{14 per-view structure choice, view 16 of 600. The bars give each structure's counted traversal cost against tinybvh alone; the pick here is the uniform grid, 22.2\,\% below. Counted work, not time, and in-sample, as recorded.}\label{fig:appchapter-6}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=.8\linewidth]{.ignore/benchmark_results/app_feature_164/book_v2/b02.png}
+\includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{.ignore/benchmark_results/app_feature_164/book_v2/b02.png}
 \caption{164 tiled lights on its own scene, path frame 91. The tile grid shows which lights touch each tile. Its gain is the list build on the CPU, so the panel gives a counted line (light-tile pairs) and no time verdict.}\label{fig:appchapter-7}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=.8\linewidth]{.ignore/benchmark_results/app_feature_75/S10/w01.png}
+\includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{.ignore/benchmark_results/app_feature_75/S10/w01.png}
 \caption{75 root split over the BVH on the bunny's own scene. The counted line compares it with the default SAH tree on the same rays.}\label{fig:appchapter-8}
 \end{figure}
 
@@ -432,7 +432,7 @@ Two more winners run in the app since 2026-11-30: the splat winners 232 and 231,
 
 \begin{nospcards}[2]{Winners added on 2026-11-30}{nospWin}{\path{src/features/Feature232SplatCells.cpp}; \path{src/features/X231Cells.cpp}, \path{X231Policy.cpp}, \path{X231Onion.cpp}; \path{tests/features/same_answers_232.cpp}}
 \nospcard{232 splat cells and stop level per view (CPU)}{\nospfield{Shows}{The splats are grouped into 4096 cells. Cells outside the view are skipped, and each view gets its own stop level from a zone cache, with level trees on a miss. The decision is timed inside the frame.}\nospfield{Keys}{\texttt{M}: next mode (winner 232's rule; cells in view at stop 0.03; winner 220; full blend). \texttt{N}: next scene.}\nospfield{Check}{96 of 96 judged views of bonsai equal the record.}\nospfield{Session}{Prepares the stop levels for my own splat scene on the CPU with the winner's own tool: 192 s on the trimmed bonsai, about 28 minutes estimated for a scene of 3 million splats.}\nospfield{Limit}{A scene with no recorded file (the trimmed bonsai of an installed copy) is drawn with the cells only, at stop 0.03, and the title says so.}\nospfield{Record}{4.1 to 6.9 \% faster than the best fixed stop level of each of four real scenes, every judged view at 30 dB or more; one CPU thread (item 403).}}
-\nospcard{231 one cache for cells and stop level (CPU)}{\nospfield{Shows}{One cache lookup per frame, keyed by where the camera is, gives the cells to draw and the stop level. Two tree models answer for the zone on a miss and the answer is stored. The panel says where each answer came from.}\nospfield{Keys}{\texttt{M}: next mode. \texttt{N}: next scene.}\nospfield{Check}{96 of 96 judged views of bonsai equal the record.}\nospfield{Session}{None. Its preparation took 47 to 75 minutes a scene on record and needs tree libraries the training setup does not install.}\nospfield{Limit}{As 232: without the recorded files a scene is drawn with the cells only.}\nospfield{Record}{3.3, 2.0 and 2.4 \% faster than the best fixed stop level on three real scenes, 0.3 \% slower on the garden (inside the 1.5 \% tolerance); one CPU thread (item 403).}}
+\nospcard{231 one cache for cells and stop level (CPU)}{\nospfield{Shows}{One cache lookup per frame, keyed by where the camera is, gives the cells to draw and the stop level. Two tree models answer for the zone on a miss and the answer is stored. The panel says where each answer came from.}\nospfield{Keys}{\texttt{M}: next mode. \texttt{N}: next scene.}\nospfield{Check}{96 of 96 judged views of bonsai equal the record.}\nospfield{Session}{Runs the winner's own flow on the CPU (truth, policy, cache): 914 s on the trimmed bonsai, up to about an hour on a large scene; it needs the tree libraries of the training setup.}\nospfield{Limit}{As 232: without the recorded files a scene is drawn with the cells only.}\nospfield{Record}{3.3, 2.0 and 2.4 \% faster than the best fixed stop level on three real scenes, 0.3 \% slower on the garden (inside the 1.5 \% tolerance); one CPU thread (item 403).}}
 \end{nospcards}
 
 
@@ -453,7 +453,7 @@ The live numbers of these four are an example, not a measurement. Where a live n
 \begin{itemize}
   \src{.ignore/owner_decisions.md}{items 230 to 240: the phase, the plan, the GUI, steps 1 to 8, batch 2, and the rule that the app is a demo; every live and recorded number in the table}
   \src{.ignore/implementation/plan_app_runnable_winners.md}{the first batch, the scene, the OpenGL plan, the flow, and the rule that winners are copied, not edited}
-  \src{src/features/FeatureRegistry.cpp}{the six tabs, the 26 entries in menu order, the categories, and the recorded sentences of each panel}
+  \src{src/features/FeatureRegistry.cpp}{the six tabs, the 27 entries in menu order, the categories, and the recorded sentences of each panel}
   \src{include/nosp/features/SceneFeature.hpp}{the feature interface (\texttt{Load}, \texttt{Decide}, \texttt{Submit}), the live baseline, the own-scene flag}
   \src{src/ui/GuiRunning.cpp}{the 120-frame warm-up and the averaged live comparison}
   \src{.ignore/benchmark_results/app_feature_171/S160/w01.png, app_feature_175/S160/w01.png, app_feature_169/S40/w01.png, app_feature_149/book_v2/b02.png, app_feature_145/book_v2/b04.png, app_feature_14/book_v2/b02.png, app_feature_164/book_v2/b02.png, app_feature_75/S10/w01.png}{the eight app pictures (171, 175, 169, 149, 145, 14, 164, 75); each was opened and checked to be a running frame}
@@ -462,7 +462,7 @@ The live numbers of these four are an example, not a measurement. Where a live n
   \src{tests/features/same_answers_180.cpp, same_answers_183.cpp, same_answers_212.cpp, same_answers_205.cpp}{the same-answers checks and their counts (183: 108 held views per mesh, 2 modes; 205: 32 paths of 32 frames)}
   \src{.ignore/implementation/plan_app_ports_180_183_205_212.md}{the plan of the four ports}
   \src{.ignore/owner_decisions.md}{items 261, 265, 305, 313 to 327: the records and the owner's choices}
-  \src{tools/package/package_manifest.json}{the installer version, 0.1.6 (built, not released; the released one is 0.1.5)}
+  \src{tools/package/package_manifest.json}{the installer version, 0.1.10 (released 2026-12-01)}
   \src{src/features/Feature232SplatCells.cpp, tests/features/same\_answers\_232.cpp}{the splat winners 232 and 231 in the app, and their same-answers test}
   \src{tools/sessions\_sandbox/ideas/x232.py}{the session of 232 (CPU renders and tree fits, as the winner's own run)}
   \src{src/features/Feature213MixedScenes.cpp, Feature220OpacityStop.cpp, Feature222SineField.cpp, Feature223ShadowRays.cpp}{the keys, the limits and the panel sentences of the four newest winners}

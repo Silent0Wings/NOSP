@@ -9,13 +9,13 @@ The network's answer is kept while the camera stays inside a zone, set per direc
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.5cm] (n0) {camera position};
   \node[nosp/gate, text width=2.5cm, right=of n0] (n1) {inside the envelope?};
-  \node[nosp/data, text width=2.5cm, right=of n1] (n2) {reuse last answer};
-  \node[nosp/cpu, text width=2.5cm, right=of n2] (n3) {network runs again (CPU)};
-  \node[nosp/pass, text width=2.5cm, right=of n3] (n4) {answer used};
+  \node[nosp/data, text width=2.5cm, above right=1mm and 9mm of n1] (n2) {reuse last answer};
+  \node[nosp/cpu, text width=2.5cm, below right=1mm and 9mm of n1] (n3) {network runs again (CPU)};
+  \node[nosp/pass, text width=2.0cm, right=38mm of n1] (n4) {answer used};
   \draw[nosp/arrow] (n0) -- (n1);
-  \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
-  \draw[nosp/arrow] (n3) -- (n4);
+  \draw[nosp/arrow] (n1) -- node[above, font=\scriptsize] {yes} (n2.west);
+  \draw[nosp/arrow] (n1) -- node[below, font=\scriptsize] {no} (n3.west);
+  \draw[nosp/arrow] (n2.east) -- (n4); \draw[nosp/arrow] (n3.east) -- (n4);
 \end{tikzpicture}
 \caption{Schematic: 127\_onion\_inference\_hysteresis at run time.}\label{fig:o127-1}
 \end{figure}
@@ -30,7 +30,7 @@ The network's answer is kept while the camera stays inside a zone, set per direc
   \node[nosp/cpu, text width=2.3cm, right=of env] (reuse) {reuse the last answer};
   \node[nosp/cpu, text width=2.3cm, right=of reuse] (run) {network runs again (CPU)};
   \draw[nosp/arrow] (cal) -- (env); \draw[nosp/arrow] (net) -- (run);
-  \draw[nosp/arrow] (cam) -- (env); \draw[nosp/arrow] (env) -- node[above, font=\scriptsize] {yes} (reuse); 
+  \draw[nosp/arrow] (cam) -- (env); \draw[nosp/arrow] (env) -- node[above, font=\scriptsize] {yes} (reuse); \draw[nosp/arrow] (env.south) -- ++(0,-0.45) -| node[below, font=\scriptsize, pos=0.25] {no} (run.south);
   \begin{scope}[on background layer]\node[draw=nospCpu, dashed, rounded corners, fit=(cam)(env)(reuse)(run), inner sep=6pt, label={[font=\scriptsize, text=nospCpu]north east:CPU, each frame}] {};\end{scope}
   \begin{scope}[on background layer]\node[draw=nospData, dashed, rounded corners, fit=(cal)(net), inner sep=6pt, label={[font=\scriptsize, text=nospData]north east:built once}] {};\end{scope}
 \end{tikzpicture}

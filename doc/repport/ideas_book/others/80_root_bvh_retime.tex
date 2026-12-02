@@ -83,7 +83,7 @@ crytek\_sponza & 0.816 (0.820) & 0.966 (0.970) & 0.099 ms & 0.118 \% \\
   \nospratio{sponza vs plain}{0.966}{nospWin}
 \end{nospchart}
 \Cref{fig:o80-c2} charts the control's half-width against the limit.
-\begin{nospchart}[nosp base, height=3.6cm, xmin=0, xmax=0.6, point meta=x, nodes near coords={\pgfmathprintnumber[fixed,precision=4]{\pgfplotspointmeta}\,\%}, extra x ticks={0.5}, extra x tick labels={limit 0.5 \%}, extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}}]{A/A half-width (\%)}{bunny,dragon res4,dragon res3,crytek sponza}{80, the A/A control's half-width on each mesh. All are inside the 0.5 \% limit (dashed line).\label{fig:o80-c2}}
+\begin{nospchart}[nosp base, height=3.6cm, xmin=0, xmax=0.6, point meta=x, nodes near coords={\pgfmathprintnumber[fixed,precision=4]{\pgfplotspointmeta}\,\%}, extra x ticks={0.5}, extra x tick labels={limit 0.5 \%}, extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}}, enlarge x limits={upper, value=0.14}]{A/A half-width (\%)}{bunny,dragon res4,dragon res3,crytek sponza}{80, the A/A control's half-width on each mesh. All are inside the 0.5 \% limit (dashed line).\label{fig:o80-c2}}
   \addplot[nosp neutral] coordinates {(0.124,bunny) (0.067,dragon res4) (0.108,dragon res3) (0.118,crytek sponza)};
 \end{nospchart}
 

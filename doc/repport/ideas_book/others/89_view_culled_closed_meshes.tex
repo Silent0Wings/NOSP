@@ -104,7 +104,7 @@ high\_depth\_complexity & 0.875 (0.890) & 0.905 & 14.1 \% & fail \\
   \nospratio{high depth vs back-face}{0.905}{nospWin}
 \end{nospchart}
 \Cref{fig:o89-c2} charts the worst view's hole share against the 10 \% limit.
-\begin{nospchart}[nosp base, height=4.8cm, xmin=0, xmax=16, point meta=x, nodes near coords={\pgfmathprintnumber[fixed,precision=4]{\pgfplotspointmeta}\,\%}, extra x ticks={10}, extra x tick labels={limit 10 \%}, extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}}]{worst-view hole share (\%)}{clutter,elongated,torus,interior,lowpoly,high depth}{89, the share of hit rays that land on a removed triangle on the worst view. Red: over the 10 \% limit. Cyan: inside it.\label{fig:o89-c2}}
+\begin{nospchart}[nosp base, height=4.8cm, xmin=0, xmax=16, point meta=x, nodes near coords={\pgfmathprintnumber[fixed,precision=4]{\pgfplotspointmeta}\,\%}, extra x ticks={10}, extra x tick labels={limit 10 \%}, extra x tick style={grid style={black, dashed}, tick label style={font=\scriptsize\itshape, yshift=-11pt}}, enlarge x limits={upper, value=0.14}]{worst-view hole share (\%)}{clutter,elongated,torus,interior,lowpoly,high depth}{89, the share of hit rays that land on a removed triangle on the worst view. Red: over the 10 \% limit. Cyan: inside it.\label{fig:o89-c2}}
   \addplot[nosp neutral] coordinates {(2.8,clutter) (8.5,elongated) (4.0,torus) (1.2,interior)};
   \addplot[nosp worse] coordinates {(10.3,lowpoly) (14.1,high depth)};
 \end{nospchart}

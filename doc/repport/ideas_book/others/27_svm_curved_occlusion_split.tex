@@ -26,7 +26,7 @@ A flat cut cannot follow the concave visibility edge of a shape. A kernel SVM dr
 
 \subsection*{Visual}
 \Cref{fig:o27-2} shows the picture from the repository.
-\begin{figure}[!htbp]\centering
+\begin{figure}[H]\centering
 \includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{doc/repport/diagrams/27_svm_curved_occlusion_split.png}
 \caption{Picture from the repository: idea \idearef{27} (curved occlusion split).}\label{fig:o27-2}
 \end{figure}
@@ -75,7 +75,7 @@ Quick run, same gate & bunny; dragon & none & none & 1.64 and 14.23 points (smok
 \end{tabularx}
 \end{table}
 \Cref{fig:o27-c1} charts the numbers of the table.
-\begin{nospchart}[nosp base=3.6cm, xmin=0, xmax=26]{points over the planar depth oracle (the gate needs 10)}{Bunny,Dragon res 4,Bunny quick,Dragon quick}{Idea 27, G1c. Full run: red misses the 10 points, green passes. Yellow: quick run, smoke only.\label{fig:o27-c1}}
+\begin{nospchart}[nosp base=3.6cm, xmin=0, xmax=26, enlarge x limits={upper, value=0.14}]{points over the planar depth oracle (the gate needs 10)}{Bunny,Dragon res 4,Bunny quick,Dragon quick}{Idea 27, G1c. Full run: red misses the 10 points, green passes. Yellow: quick run, smoke only.\label{fig:o27-c1}}
   \addplot[nosp worse] coordinates {(6.93,Bunny)};
   \addplot[nosp better] coordinates {(21.09,Dragon res 4)};
   \addplot[nosp reported] coordinates {(1.64,Bunny quick)};

@@ -108,7 +108,7 @@ Counted cost, network over back-face (reported) & 7 & none & none & 0.975 to 0.9
 \bottomrule\end{tabularx}
 \end{table}
 \Cref{fig:o95-c1} charts the mesh counts of the table, and \Cref{fig:o95-c2} its counted-cost range.
-\begin{nospchart}[nosp base=3.0cm, xmin=0, xmax=10, xtick={0,3,6,9}]{merged meshes}{Built,Kept,Needed}{95 mesh counts. Cyan: built, and needed by the gate (3 per tier). Red: kept, fewer than needed.\label{fig:o95-c1}}
+\begin{nospchart}[nosp base=3.0cm, xmin=0, xmax=10, xtick={0,3,6,9}, enlarge x limits={upper, value=0.14}]{merged meshes}{Built,Kept,Needed}{95 mesh counts. Cyan: built, and needed by the gate (3 per tier). Red: kept, fewer than needed.\label{fig:o95-c1}}
   \addplot[nosp neutral] coordinates {(9,Built) (9,Needed)};
   \addplot[nosp worse] coordinates {(7,Kept)};
 \end{nospchart}

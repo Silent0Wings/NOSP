@@ -4,14 +4,14 @@
 Feedback prefetch of texture levels lags one step behind the camera. Idea 198 asks whether a guess of the next camera pose can close that lag. I tested a plain velocity guess: the pose of view v is extrapolated from the two views before it. The guess is gated by the previous view's angle error, and it is used only when that error was within 2 degrees. Each arm then plans texture levels within a byte budget of 1 \% of all mip bytes. Stall bytes and upload bytes are counted. Times come from idea 196's record. No model is used.
 
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 14mm]
   \node[nosp/data] (in) {camera poses of\\views v-2 and v-1};
   \node[nosp/cpu, right=of in] (g) {velocity guess\\for view v};
   \node[nosp/gate, right=of g] (gate) {previous error\\within 2 degrees?};
   \node[nosp/cpu, right=of gate] (plan) {texture plan\\(1 \% byte budget)};
   \node[nosp/cpu, right=of plan] (out) {stall and upload\\bytes};
-  \draw[nosp/arrow] (in) -- (g); \draw[nosp/arrow] (g) -- (gate); \draw[nosp/arrow] (gate) -- (plan); \draw[nosp/arrow] (plan) -- (out);
-\end{tikzpicture}
+  \draw[nosp/arrow] (in) -- (g); \draw[nosp/arrow] (g) -- (gate); \draw[nosp/arrow] (gate) -- node[above, font=\scriptsize, align=center] {yes: guess\\no: last pose} (plan); \draw[nosp/arrow] (plan) -- (out);
+\end{tikzpicture}\end{nospfit}
 \caption{198 at run time: a guess of the next pose, gated, then a texture plan. Every step is a count on the CPU.}
 \end{figure}
 
@@ -22,14 +22,14 @@ Feedback prefetch of texture levels lags one step behind the camera. Idea 198 as
 No model is trained or loaded. The four arms are feedback, the oracle (idea 187's rule on the true need of each view), the velocity guess, and the gated guess. The walks are 9 meshes in three size tiers (T100k, T250k and T500k), three new texture seeds, five camera speeds (1, 2, 4, 8 and 16), and four motion kinds: smooth, sudden turns, stop and go, and reversals. Each walk has 108 views. The count runs on the CPU.
 
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (a) {9 meshes, 3 tiers,\\3 texture seeds};
   \node[nosp/data, right=of a] (b) {5 speeds x 4 motion kinds\\108 views per walk};
   \node[nosp/cpu, right=of b] (c) {four arms on the same walks\\and the same byte budget};
   \node[nosp/gate, right=of c] (g) {per motion kind:\\gap 2 \% and uploads at most 1.0 x};
   \node[nosp/fail, right=of g] (q) {NO second step\\(all four kinds)};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g); \draw[nosp/arrow] (g) -- (q);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{198 gate: the count is valid when every run matches its pins. The rule for a second step is applied to each motion kind on its own.}
 \end{figure}
 
@@ -39,7 +39,7 @@ The gate of the flow is validity only: every pinned file matches its pin, so PAS
 \subsection*{Results against the baselines}
 \begin{table}[H]\centering\small
 \caption{198 against feedback and the oracle. Gap is the share of the needed bytes that the gated guess leaves to the best possible. Upload is relative to feedback.}
-\begin{tabularx}{\linewidth}{@{}lXlXl@{}}\toprule
+\begin{tabularx}{\linewidth}{@{}p{4.6cm}p{2.3cm}p{1.3cm}p{1.5cm}X@{}}\toprule
 Arm or case & Views & Training & Inference & Result \\\midrule
 Feedback (reference) & 9 meshes, 3 tiers & none & none & upload 1.00 times \\
 Oracle (idea 187's rule, a reference) & 9 meshes, 3 tiers & none & none & not an optimal plan \\

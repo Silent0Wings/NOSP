@@ -10,7 +10,7 @@ I did not train or time anything. The tree cost is a count of the surface area h
   \node[nosp/data] (in) {held meshes and\\motion files (read by path)};
   \node[nosp/cpu, right=of in] (arm) {10 arms: growth,\\plain picker, keep-better,\\retry net};
   \node[nosp/cpu, right=of arm] (sah) {SAH tree cost\\per path};
-  \node[nosp/gate, right=of sah] (out) {tree cost against\\growth:2.5};
+  \node[nosp/gate, right=of sah] (out) {tree cost against the\\growth rule (tau 2.5)};
   \draw[nosp/arrow] (in) -- (arm); \draw[nosp/arrow] (arm) -- (sah); \draw[nosp/arrow] (sah) -- (out);
 \end{tikzpicture}
 \caption{227 at run time: the replay scores every arm on the same held paths. Nothing is trained, picked or timed.}
@@ -35,15 +35,15 @@ No model is trained. The picker's seed models are fixed: idea 217's \texttt{mlp\
 
 \subsection*{Test gate}
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (a) {4 gated draws:\\217, 221, 225 A, 225 C};
-  \node[nosp/cpu, right=of a] (c) {tree cost of keep-better\\against growth:2.5 (worst seed)};
+  \node[nosp/cpu, right=of a] (c) {tree cost of keep-better\\against the growth rule, tau 2.5 (worst seed)};
   \node[nosp/gate, right=of c] (g) {each draw:\\median $\le$ +1 \% and\\worst mesh $\le$ +3 \%};
   \node[nosp/pass, above right=4mm and 6mm of g] (p) {PASS (all 4 needed)};
   \node[nosp/fail, below right=4mm and 6mm of g] (q) {FAIL: 3 of 4 draws};
   \draw[nosp/arrow] (a) -- (c); \draw[nosp/arrow] (c) -- (g);
   \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{227 gate: every gated draw must pass both legs. Idea 224's draw and idea 225's draw B are reported only.}
 \end{figure}
 

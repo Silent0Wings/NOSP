@@ -49,7 +49,7 @@ The gate is idea 188's gate A, applied to fresh held-out views. On the claim mes
 Costs are counted cost against the default SAH. Lower is better. The claim mesh is \texttt{high\_depth\_complexity}.
 \begin{table}[H]\centering\small
 \caption{Idea 201 against its baselines, claim mesh, 216 fresh views.}\label{tab:o201-1}
-\begin{tabularx}{\linewidth}{@{}lXXXX@{}}\toprule
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference (CPU, one pick) & Result \\\midrule
 Nearest-view table (idea 75) & 216 views & none & 6.85 microseconds & cost 0.934 \\
 Radial basis, seed 1337 & 216 views & GPU & 10.47 microseconds (top 8: 4.74) & cost 0.965 \\

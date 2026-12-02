@@ -53,7 +53,7 @@ The gate, as recorded: the learned decision plus its stall uploads, against \tex
 \subsection*{Results against the baselines}
 \begin{table}[H]\centering\small
 \caption{196 against the fast feedback baseline. Ratio is the learned decision plus stall over \texttt{feedback\_fast}, per view (higher is slower). Lower than 1 is needed to pass.}
-\begin{tabularx}{\linewidth}{@{}lXlXX@{}}\toprule
+\begin{tabularx}{\linewidth}{@{}p{5.2cm}p{1.9cm}p{2.0cm}p{1.9cm}X@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 \texttt{feedback\_fast} (baseline, timed twice as the A/A control) & 9 meshes, coarse path & none & none (plan step only, CPU) & A/A 0.9999, 1.0014, 1.0002 at T100k, T250k, T500k; half-width at most 0.18 \% \\
 Learned (idea 192), decision plus stall, gated & 9 meshes, 3 model seeds & stored, not retrained & native float32, CPU & 2.03 (CI 2.00 to 2.25), 2.99 (2.93 to 3.10), 3.32 (3.26 to 3.44): FAIL \\
