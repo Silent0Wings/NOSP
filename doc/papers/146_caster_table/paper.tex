@@ -1,0 +1,108 @@
+\documentclass[11pt]{article}
+% Single column, 1-inch margins (arXiv accepts either layout).
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage[font=small, labelfont=bf]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=[rgb]{0.60,0.20,0.07},
+  pdftitle={A Light-Pose Table of Shadow Casters, Against a Tuned Light-Frustum Test},
+  pdfauthor={Yahya Belgharbi}}
+\newcommand{\fig}[3][\linewidth]{\begin{figure}[H]\centering\includegraphics[width=#1]{#2}\caption{#3}\label{fig:#2}\end{figure}}
+\raggedbottom
+
+\title{A Light-Pose Table of Shadow Casters,\\Against a Tuned Light-Frustum Test}
+\author{Yahya Belgharbi\\[2pt]\small Independent researcher\\\small\url{https://github.com/Silent0Wings/NOSP}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A shadow map pass draws the parts of a mesh that can cast a shadow \cite{williams1978}. We store, for each cell of a
+grid of light poses (a distance shell by 16 by 16 directions), the 64-triangle groups that owned a shadow texel for the
+training poses of that cell. Each frame the cell's groups are tested against the light frustum and drawn as merged
+ranges of one buffer; a pose outside the table falls back to the frustum test alone. No network is used. On nine meshes
+with held-out light poses, counting the GPU pass, the CPU decision and the hand-off, the table was 32.7 to 46.3 percent
+faster than a tuned light-frustum test (winner 162) and 45.8 to 58.3 percent faster than drawing the whole mesh. The
+limits come first. The first result (winner 146) reported 49 to 55 percent against a scalar frustum loop that an audit
+later found slow: the tuned loop is itself 37 to 40 percent faster than it, and the second experiment exists to correct
+that. The table hides 0.2 to 0.8 percent of the groups that should cast, reported and not judged. And an exact
+per-pose list, not a usable method, would be cheaper than the table.
+% source: winning_ideas\_output\146_shadow_caster_table_frustum\full\10_summary\gate_summary.md; winning_ideas\_output\162_shadow_caster_table_tuned_baseline\full\10_summary\gate_summary.md; winning_ideas\146_shadow_caster_table_frustum\GRADUATION.md; winning_ideas\162_shadow_caster_table_tuned_baseline\GRADUATION.md
+\end{abstract}
+
+\section{Introduction}
+
+To draw a shadow map, a renderer sends to the light's view every part that might cast \cite{williams1978,akenine2018}.
+Testing each group's box against the light frustum removes what is outside it, but many groups inside the frustum still
+own no texel of the final map, because other parts of the mesh cover them from the light. Which groups matter depends
+mostly on the light's position, so it can be stored per light pose (Fig.~\ref{fig:caster_overview}).
+
+\fig{caster_overview}{Overview. Left (schematic): the light's frustum and the groups that own a shadow texel. Middle
+(schematic): the light pose picks a table cell, whose listed groups are frustum-tested and drawn; a miss uses the
+frustum test alone. Right (measured): the gains and the limits.}
+% source: winning_ideas\146_shadow_caster_table_frustum\README.md (Abstract)
+
+\section{Method}
+
+The mesh is cut into groups of up to 64 triangles \cite{haar2015gpudriven}. The light poses are divided into cells by
+distance shell and a 16 by 16 grid of directions; 8,192 training poses per seed fill each cell with the groups that owned
+at least one shadow texel. Each frame the light's cell is found, its groups are tested against the light frustum, and
+the survivors are drawn as merged index ranges of one resident buffer. The table is built once per mesh, outside the
+timing. Frame cost is the GPU pass plus the CPU decision plus the CPU hand-off.
+
+\section{Experimental Setup}
+
+Nine merged meshes in three size tiers, held-out light poses, three seeds with the worst kept per mesh, an RTX 3080
+laptop GPU. Winner 146's gate: per tier, the table's cost below the flat light-frustum test's and below a box-tree
+frustum test's, with the upper ends of 95 percent bootstrap intervals \cite{efron1979} below 1. After an audit found the
+flat test slow (a scalar, branchy loop of about 5.4 nanoseconds per box), winner 162 replaced it with a tuned test
+(structure-of-arrays boxes, branchless, AVX2) used by both arms, and gated against it and against the whole mesh.
+
+\section{Results}
+
+Both experiments passed at every tier (Fig.~\ref{fig:caster_results}). Against the tuned flat test the table's cost was
+0.673, 0.613 and 0.537 (upper ends 0.707 to 0.554), against the whole mesh 0.542, 0.494 and 0.417. Against the slow
+scalar test of the first experiment it was 0.513, 0.493 and 0.454. The controls stayed within 0.06 percent.
+
+\fig{caster_results}{(a) Percent faster than each baseline per tier (measured, worst seed; dash: least gain allowed): the
+slow scalar flat test of the first experiment, the tuned flat test of the second, and the whole mesh. (b) Every arm
+against the tuned flat test (log scale): the box tree, the scalar flat test, the whole mesh, the table, and an exact
+per-pose list (a best case, not a method).}
+% source: winning_ideas\_output\162_shadow_caster_table_tuned_baseline\full\10_summary\gate_summary.md; winning_ideas\_output\146_shadow_caster_table_frustum\full\10_summary\gate_summary.md
+
+The other arms frame the result. The tuned flat test is 14 to 22 percent faster than drawing the whole mesh; the scalar
+test of the first experiment was 37 to 40 percent slower than the tuned one, and the box tree 130 to 226 percent slower.
+An exact list per light pose, which cannot be stored for every pose, would be 48 to 60 percent cheaper than the tuned
+test, so the table recovers a large part but not all of what is available.
+
+\section{Discussion and Limitations}
+
+The table avoids drawing groups that are inside the light frustum but cast nothing, and that is worth a third to a half
+of the cost of the pass on these meshes. The first experiment's baseline was too weak, which is why the honest number is
+the second experiment's. The table is built from training poses: a held-out light pose served by its cell can miss a
+group that casts there, and 0.2 to 0.8 percent of visible groups were missed this way, reported and not gated. The light
+and mesh are static; one GPU was measured; the hand-off is the CPU side only.
+
+\section{Conclusion}
+
+Storing, per light-pose cell, which groups own a shadow texel made the shadow pass 33 to 46 percent faster than a tuned
+light-frustum test on nine meshes, at a small rate of missed casters. The first, larger figure was against a slow
+baseline and should not be cited alone.
+
+\paragraph{Reproducibility} Every number above is copied from the public record of the NOSP project
+(\url{https://github.com/Silent0Wings/NOSP}): the two experiments' folders, their gates fixed before each run, and their
+summaries. The figures are drawn by one script that names its source file for each number.
+
+\bibliographystyle{plainnat}
+\bibliography{caster_table}
+
+\end{document}
