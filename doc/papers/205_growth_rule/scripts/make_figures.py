@@ -51,7 +51,7 @@ def overview():
     ax.text(3.2, 6.75, "a part moved: its box stretched (red)", ha="center", fontsize=7.5, color=RED)
     box(ax, 0.35, 0.25, 6.2, 1.9, "Engine rule: refit every box each frame, and\nrebuild the WHOLE tree when its cost (SAH sum)\nhas grown past 1.2 times its value.\nOne rebuild is most of the frame.", fc="white", ec=GREY, fs=7)
     box(ax, 7.4, 5.85, 6.5, 0.95, "every frame: refit every box (cheap)", fc=PALE, ec=GREY, fs=7.6)
-    box(ax, 7.4, 4.35, 6.5, 0.95, "a top-five-level subtree whose box area grew past\n2.5 times its area at its last rebuild: rebuild it", fc=PEACH, ec=ORANGE, fs=7.2)
+    box(ax, 7.4, 4.35, 6.5, 0.95, "a top-five-level subtree whose box area grew\npast 2.5 times its last size: rebuild it", fc=PEACH, ec=ORANGE, fs=7.2)
     box(ax, 7.4, 2.85, 6.5, 0.95, "every other subtree: keep it as it is", fc=PALE, ec=GREY, fs=7.6)
     arrow(ax, (10.65, 5.85), (10.65, 5.3)); arrow(ax, (10.65, 4.35), (10.65, 3.8))
     box(ax, 7.2, 0.25, 6.85, 1.55, "The 2.5 was chosen beforehand on 8 separate\ncalibration meshes, then frozen. No network:\nnothing is trained, nothing is inferred.", fc="white", ec=GREY, fs=7.5)

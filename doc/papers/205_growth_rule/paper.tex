@@ -1,0 +1,190 @@
+\documentclass[11pt]{article}
+% Single column, 1-inch margins (arXiv accepts either layout).
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage[font=small, labelfont=bf]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=[rgb]{0.60,0.20,0.07},
+  pdftitle={Rebuild Only What Grew: A Growth Rule for Updating a Bounding Volume Hierarchy of a Moving Mesh},
+  pdfauthor={Yahya Belgharbi}}
+\newcommand{\fig}[3][\linewidth]{\begin{figure}[H]\centering\includegraphics[width=#1]{#2}\caption{#3}\label{fig:#2}\end{figure}}
+\raggedbottom
+
+\title{Rebuild Only What Grew:\\A Growth Rule for Updating a Bounding Volume Hierarchy of a Moving Mesh}
+\author{Yahya Belgharbi\\[2pt]\small Independent researcher\\\small\url{https://github.com/Silent0Wings/NOSP}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+When parts of a mesh move, its bounding volume hierarchy must be updated every frame. A common engine rule refits
+every box each frame and rebuilds the whole tree once its cost has grown by a fifth. We test a simpler rule: refit
+every box, and rebuild only those subtrees of the top five levels whose box area has grown past 2.5 times its area at
+their last rebuild. The threshold was chosen beforehand on eight separate calibration meshes and frozen. On twelve
+fresh meshes of 81 to 114 thousand triangles and 32 new motion paths each, the growth rule's update time was 0.402 of
+the engine rule's at the median (60 percent faster, upper end of the 95 percent interval 0.433), with a tree 2.6
+percent worse in SAH cost, inside the 5 percent limit fixed before the run. We state the limits first. Never
+rebuilding at all was faster still (0.273, 73 percent faster) with a tree 4.1 percent worse, also inside the limit, so
+on these short paths the rule's advantage over doing nothing is tree quality, not speed. Four of the twelve meshes lost
+more than 5 percent on their own, and on larger meshes the same threshold lost 5.0 and 9.5 percent.
+% source: winning_ideas\_output\205_growth_rule_five_percent\full\09_summary\gate_summary.md; winning_ideas\205_growth_rule_five_percent\GRADUATION.md (Evidence)
+\end{abstract}
+
+\section{Introduction}
+
+A ray tracer walks a bounding volume hierarchy (BVH) to find what a ray hits; its cost depends on how tight the
+boxes are, usually measured by the surface area heuristic (SAH) \cite{macdonald1990sah}. When parts of the mesh
+move, the boxes must follow. Refitting, recomputing each box from its children, keeps the tree's shape and is cheap,
+but the boxes grow loose as parts drift apart; rebuilding restores a good tree and costs much more
+\cite{wald2007deformable}. An engine therefore needs a rule for when to rebuild (Fig.~\ref{fig:growth_overview}).
+
+\fig{growth_overview}{Overview. Left (schematic): when a part moves its box stretches; the engine rule refits every box
+and rebuilds the whole tree once the tree's SAH cost has grown past 1.2 times its value. Middle (schematic): the
+growth rule refits every box and rebuilds only the top subtrees whose box has grown too much. Right (measured): the
+recorded gain, the tree quality, and the limits.}
+% source: winning_ideas\_output\205_growth_rule_five_percent\full\09_summary\gate_summary.md (gate text: the two rules)
+
+The rule studied here looks at the boxes, not at the whole tree: a subtree of the top five levels is rebuilt when its
+box area has grown past a threshold $\tau$ times its area at its last rebuild, and every other subtree is only
+refitted. It uses no learned model. The question is whether it is faster than the engine rule while keeping the tree
+within a stated loss of quality, and whether that holds on meshes and motion it has not seen.
+
+\section{Method}
+
+\paragraph{Engine rule (baseline)} Each frame: refit every box; compute the tree's SAH sum; if it exceeds 1.2 times
+its value after the last rebuild, rebuild the whole tree.
+
+\paragraph{Growth rule} Each frame: refit every box; for each subtree rooted in the top five levels, compare its box
+area with its area at its last rebuild; if the ratio exceeds $\tau$, rebuild that subtree; then refit again above the
+rebuilt subtrees. No SAH sum of the whole tree is needed per frame.
+
+\paragraph{Choosing $\tau$} The threshold was fixed before any test, on eight calibration meshes drawn and kept by
+the same rule as the test meshes but never used for testing, and on separate motion paths. For each value of a grid
+from 1.05 to 6, the median over the calibration meshes of the time ratio and of the SAH ratio was computed; the chosen
+value is the fastest whose median SAH ratio is at most 1.04, the 5 percent limit less a margin of one point
+(Fig.~\ref{fig:growth_calibration}). That gave $\tau = 2.5$, an interior value of the grid; its calibration SAH ratio
+was 1.038.
+
+\fig[0.8\linewidth]{growth_calibration}{Calibration (measured, 8 calibration meshes, paths not used for the test): for
+each threshold $\tau$, the median update time and the median tree cost against the engine rule, with the spread over
+the meshes. The circle marks $\tau = 2.5$, the fastest value under the cap of 1.04.}
+% source: winning_ideas\_output\205_growth_rule_five_percent\full\09_summary\gate_summary.md (Calibration table)
+
+\section{Experimental Setup}
+
+\paragraph{Meshes and motion} Twelve fresh test meshes of 80,773 to 113,526 triangles, each a new grouping of closed
+meshes from the record's model pool (new groupings, not new source models), and 32 new synthetic motion paths of 32
+frames per mesh, none read by an earlier run.
+
+\paragraph{Timing} One CPU thread, the same timing tool for every arm, 60 timed rounds per mesh, in the Turbo power
+plan. Arms: the engine rule (twice, as an A/A control), the growth rule, never rebuilding (refit only), and
+rebuilding every eight frames.
+
+\paragraph{Gate} Fixed before the run: the median over the test meshes of the pooled update time, growth over engine,
+below 1; the upper end of its 95 percent bootstrap interval over whole motion paths \cite{efron1979} below 1; and the
+median pooled SAH ratio at most 1.05. The A/A control had to stay within 1.5 percent on every mesh.
+
+\section{Results}
+
+\subsection{The gate}
+
+The rule passed (Fig.~\ref{fig:growth_results}, panel a; Table~\ref{tab:meshes}). The median time ratio over the
+twelve meshes was 0.4022 with an upper end of 0.4333, and the median SAH ratio 1.0264. Per mesh the time ratio ran
+from 0.254 to 0.742 and every mesh was faster on its own; the SAH ratio ran from 0.991 (better) to 1.086. Four meshes
+were above 1.05 on their own; the gate is on the median, which they do not move past the limit. The control stayed
+between 0.9934 and 1.0081.
+
+\fig{growth_results}{(a) The gated test set (measured): each mesh by update time against the engine rule (line: to its
+own upper end) and by tree cost; the star is the median over the twelve meshes. (b) The other arms on the test paths
+(measured, pooled, with upper ends), and the same rule on two larger meshes, reported only.}
+% source: winning_ideas\_output\205_growth_rule_five_percent\full\09_summary\gate_summary.md (test mesh table; Reported, never gated)
+
+\begin{table}[H]
+\centering
+\caption{The test meshes: update time and SAH cost of the growth rule against the engine rule, and the A/A control.}
+\label{tab:meshes}
+\small
+\begin{tabular}{@{}lrcccc@{}}
+\toprule
+Mesh & Triangles & time ratio & upper end & SAH ratio & A/A \\
+\midrule
+F1\_T100k\_1 & 93,534 & 0.4003 & 0.4626 & 1.0117 & 1.0021 \\
+F1\_T100k\_2 & 102,536 & 0.2784 & 0.3181 & 1.0471 & 1.0005 \\
+F1\_T100k\_3 & 83,343 & 0.4109 & 0.4643 & 1.0267 & 1.0034 \\
+F2\_T100k\_1 & 113,526 & 0.4041 & 0.4492 & 1.0812 & 0.9934 \\
+F2\_T100k\_2 & 86,041 & 0.2775 & 0.3113 & 1.0615 & 0.9989 \\
+F2\_T100k\_3 & 80,773 & 0.2846 & 0.3148 & 0.9907 & 1.0009 \\
+F3\_T100k\_1 & 105,875 & 0.4817 & 0.6026 & 1.0858 & 0.9988 \\
+F3\_T100k\_2 & 85,883 & 0.6836 & 0.8884 & 1.0196 & 0.9990 \\
+F3\_T100k\_3 & 81,207 & 0.5048 & 0.6373 & 1.0261 & 0.9970 \\
+F4\_T100k\_1 & 113,502 & 0.3172 & 0.3507 & 1.0072 & 1.0019 \\
+F4\_T100k\_2 & 89,512 & 0.2543 & 0.2934 & 1.0519 & 1.0017 \\
+F4\_T100k\_3 & 83,212 & 0.7415 & 0.8818 & 0.9934 & 1.0081 \\
+\midrule
+median & & 0.4022 & 0.4333 (pooled) & 1.0264 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+% source: winning_ideas\_output\205_growth_rule_five_percent\full\09_summary\gate_summary.md
+
+\subsection{Where the time goes}
+
+The rebuilds decide (Fig.~\ref{fig:growth_parts}). Per frame the engine rule spent 41.7 microseconds, 21.9 of them
+on rebuilds and 3.2 on the SAH sum; the growth rule spent 16.1, of which 2.4 on subtree rebuilds and 0.1 on its area
+test. The refit itself is cheaper in the growth rule (12.2 against 16.0 microseconds), and it adds a second, partial
+refit of 1.3.
+
+\fig[0.85\linewidth]{growth_parts}{Time by part per frame (measured, profile pass on the test meshes): the engine rule
+against the growth rule.}
+% source: winning_ideas\_output\205_growth_rule_five_percent\full\09_summary\gate_summary.md (Time by part per frame)
+
+\subsection{The arms that limit the claim}
+
+\paragraph{Never rebuilding} Refitting only, with no rebuild at all, took 0.273 of the engine rule's time (upper end
+0.303) with a tree 4.1 percent worse at the median. That is faster than the growth rule and also inside the 5 percent
+limit. On these 32-frame paths the growth rule's advantage over doing nothing is a better tree (2.6 against 4.1
+percent), not speed; longer motion would loosen a never-rebuilt tree further, which was not measured.
+
+\paragraph{Rebuilding on a schedule} Rebuilding every eight frames gave a slightly better tree (0.991) and took 1.93
+times the engine rule's time.
+
+\paragraph{Larger meshes} On two larger meshes, reported and not gated, the same threshold was 70 and 71 percent
+faster with trees 5.0 and 9.5 percent worse. The threshold chosen for small meshes does not keep the tree within the
+limit there.
+
+\section{Discussion and Limitations}
+
+The growth rule is a cheap, local test that avoids most of the cost of whole-tree rebuilds on small moving meshes,
+and it was fixed before it was tested. The result is limited in ways the record states: it holds for meshes of about
+80 to 130 thousand triangles; the gate is on the median, and a third of the meshes lost more than 5 percent of tree
+quality on their own; the motion is synthetic and the paths are 32 frames long, which favours never rebuilding; the
+test meshes are new groupings of models from the same pool as earlier experiments; the boxes are cubes around group
+centres rather than exact bounds; and some timed blocks of the fast arm were shorter than the main session's own
+5-millisecond floor, a floor that is not part of the gate. Timing is on one CPU thread of one laptop.
+
+\section{Conclusion}
+
+Rebuilding only the top subtrees whose box has grown past 2.5 times its size made the per-frame update of a BVH 60
+percent faster than a whole-tree rebuild rule on twelve fresh small meshes, at 2.6 percent worse tree cost. On short
+paths, not rebuilding at all is faster still with a worse tree; the rule is a way to keep the tree near its quality
+for little time, and its threshold does not carry over to larger meshes.
+
+\paragraph{Reproducibility} Every number above is copied from the public record of the NOSP project
+(\url{https://github.com/Silent0Wings/NOSP}): the experiment's folder, its gate fixed before the run, and its summary.
+The figures are drawn by one script that names its source file for each number.
+
+\bibliographystyle{plainnat}
+\bibliography{growth_rule}
+
+\end{document}
