@@ -5458,3 +5458,4 @@ Opened from the owner's request (2026-11-02). Idea number = 37 + n. **Planned on
 - [ ] `pilot-paper-183-references` [LOW] Look up the eight bibliography entries of the two papers that were written from memory (six in 183, plus Williams 1978 and Whitted 1980 in 223) against a bibliographic record; fix or drop any that do not match.
 - [ ] `papers-other-winners` [waits on the owner: verdict on the pilot paper] One paper per winner or per family in the pilot's format; not started.
 - [x] `paper-223-shadow-rays` [done 2026-12-02 10:21] (decision 439) Second paper, winner 223, single column, 9 pages, five designed figures, doc/papers/223_shadow_rays.
+- [x] `paper-220-opacity-stop` [done 2026-12-02 10:38] (decision 440) paper of the loop.
