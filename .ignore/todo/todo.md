@@ -5464,3 +5464,4 @@ Opened from the owner's request (2026-11-02). Idea number = 37 + n. **Planned on
 - [x] `paper-222-sine-field` [done 2026-12-02 11:12] (decision 443) paper of the loop.
 - [x] `paper-164-tiled-lights` [done 2026-12-02 11:16] (decision 444) paper of the loop.
 - [x] `paper-145-stored-table` [done 2026-12-02 11:20] (decision 445) paper of the loop.
+- [x] `paper-146-caster-table` [done 2026-12-02 11:23] (decision 446) paper of the loop.

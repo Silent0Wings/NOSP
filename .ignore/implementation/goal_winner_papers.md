@@ -14,7 +14,7 @@ from start to push, then moves to the next. Do not ask the owner which winner, w
 - [x] 222: sine field with a small file (its own short paper; variant of 183) -> done (decision 443)
 - [x] 164: tiled lights, wide pose table -> done (decision 444)
 - [x] 145 + 147: stored table against live occlusion; normal bins on one mesh -> done (decision 445)
-- [ ] 146 + 162: shadow-caster table, and the tuned baseline
+- [x] 146 + 162: shadow-caster table, and the tuned baseline -> done (decision 446)
 - [ ] 168 + 169 + 174: scene stored tables, sun shadow tables, GPU bins pass
 - [ ] 157: grid classifier with offset bins
 - [ ] 56 + 62: split classifier against SAH, and its re-jittered confirmation
