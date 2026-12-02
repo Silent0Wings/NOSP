@@ -1064,6 +1064,7 @@ struct Decision {
 struct GpuVisibility149::Impl {
     // what is loaded
     bool loaded = false;
+    float aspect = 1.0f; ///< width / height of the picture drawn; the winner's own frame was square (1)
     int mesh = -1;
     GpuVisMode mode = GpuVisMode::V3;
     MeshCpu cpu;
@@ -1282,7 +1283,7 @@ struct GpuVisibility149::Impl {
         CamState c;
         c.cam = cam;
         c.view = ViewMatrix(cam);
-        c.proj = ProjMatrix(cam, 1.0f);
+        c.proj = ProjMatrix(cam, aspect); // the frame's own aspect: a square projection stretched a wide window
         c.vp = Mul(c.proj, c.view);
         c.planes = FrustumPlanes(c.vp);
         c.fwd = Norm(cam.target - cam.eye);
@@ -1889,9 +1890,12 @@ float GpuVisibility149::OnionZoneDeg() const noexcept { return impl_->onionZone;
 GpuVisMode GpuVisibility149::Mode() const noexcept { return impl_->mode; }
 
 void GpuVisibility149::Decide(const Camera3D& camera, float aspect) {
-    (void)aspect; // the winner's square frame, as its own MakeCam
     Impl& s = *impl_;
     if (!s.loaded) return;
+    // The picture's own aspect (the winner's run used a square frame). With 1 here a 16:9 window was drawn stretched
+    // sideways and the view warped as the free camera turned (owner, 2026-12-02). The frustum planes follow the same
+    // projection, so the culling matches what is drawn.
+    s.aspect = (aspect > 0.0f && std::isfinite(aspect)) ? aspect : 1.0f;
     Cam cam;
     cam.eye = FromRl(camera.position);
     cam.target = FromRl(camera.target);
