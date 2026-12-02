@@ -1,0 +1,191 @@
+\documentclass[11pt]{article}
+% Single column, 1-inch margins (arXiv accepts either layout).
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage[font=small, labelfont=bf]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=[rgb]{0.60,0.20,0.07},
+  pdftitle={Stopping a Splat Pixel at 97 Percent Opacity: A Gated Measurement on Four Real Scenes},
+  pdfauthor={Yahya Belgharbi}}
+\newcommand{\fig}[3][\linewidth]{\begin{figure}[H]\centering\includegraphics[width=#1]{#2}\caption{#3}\label{fig:#2}\end{figure}}
+\raggedbottom
+
+\title{Stopping a Splat Pixel at 97 Percent Opacity:\\A Gated Measurement on Four Real Scenes}
+\author{Yahya Belgharbi\\[2pt]\small Independent researcher\\\small\url{https://github.com/Silent0Wings/NOSP}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A Gaussian splat renderer blends, for every pixel, the splats behind it from front to back, and most renderers stop
+a pixel once almost no light is left. Where to stop is a known setting; how far it can be raised on real captured
+scenes, and at what quality, is rarely measured. We fix one level before the run, stopping a pixel at 97 percent
+opacity (0.03 of the light left), and gate it on four real scenes with fresh views: it must be faster than the full
+sort in every scene, with the upper end of a 95 percent bootstrap range below 1, and every one of 96 judged views
+per scene must stay at 35 dB or more against the full sort. On a one-thread CPU reference renderer at 512 by 512 it
+passed in all four scenes: 25.5 to 32.3 percent faster, with the worst of 384 judged views at 37.00 dB. Four other
+levels are reported beside it: 0.01 and 0.02 are slower and lose less, 0.05 and 0.10 are faster and drop under
+35 dB on some views. This is a measured setting of a known knob, not a new method, and no GPU renderer was measured.
+% source: playground\_output\220_opacity_stop_real_scenes\full\reports\summary.md (Deciding numbers; arms tables)
+\end{abstract}
+
+\section{Introduction}
+
+3D Gaussian splatting draws a scene as millions of semi-transparent ellipsoids \cite{kerbl2023}. For each pixel the
+renderer sorts the splats that cover it and blends them front to back; every splat adds its colour and takes away
+part of the light that is left. When the light left falls below a small level, the pixel is done and the renderer
+stops (Fig.~\ref{fig:stop_overview}). The reference renderer we measure stops at 0.0001; on it the blend is 88 to 91
+percent of the frame.
+
+\fig{stop_overview}{Overview. Left (schematic): a pixel blends the splats behind it, and after a few of them almost
+no light is left. Middle (schematic): the light left along one pixel, and the stop level; the full sort stops at
+0.0001, the gated level at 0.03 (the dashed line is drawn four times higher to be visible). Right (measured): the
+recorded gain, the quality, and the limits.}
+% source: playground\_output\220_opacity_stop_real_scenes\full\reports\summary.md (Time by part: blend 87.80 to 91.17 % of the full frame)
+
+Raising the level is an old trick, and that is the point of this paper: it is a setting every splat renderer has,
+and its effect on real scenes should be a measured number with a stated quality, not a guess. An earlier run in the
+same record found the level 0.03 fast and clean on four real scenes but did not gate it. Here the level is fixed
+before the run and judged on new views under a gate written in advance.
+
+\section{Related Work}
+
+Splat renderers blend front to back and stop a pixel when its transmittance is small \cite{kerbl2023}; the stop is
+the same early termination long used in volume rendering. The scenes are captures from the Mip-NeRF 360 set
+\cite{barron2022mipnerf360} and from Tanks and Temples \cite{knapitsch2017tanks}, as distributed with the
+GaussianSplats3D viewer \cite{kellogg_gaussiansplats3d}. Quality is reported as PSNR against the renderer's own full
+picture \cite{huynhthu2008}.
+
+\section{Method}
+
+For a pixel with splats $1, 2, \dots$ in front-to-back order, each with colour $c_i$ and opacity $\alpha_i$ at the
+pixel, the colour is
+\begin{equation}
+  C = \sum_i T_i\, \alpha_i\, c_i, \qquad T_i = \prod_{j<i} (1 - \alpha_j),
+\end{equation}
+where $T_i$ is the light left before splat $i$. The stop rule ends the sum at the first splat where $T_i$ falls below
+the level $\tau$. Everything after it would add at most $\tau$ of the colour scale, so the error of a pixel is bounded
+by $\tau$, and the picture's PSNR has a floor of $-20\log_{10}\tau$: 30.46 dB for $\tau = 0.03$. The run checks that
+floor on every judged view. Nothing else changes: the frustum test, the projection and the sort are the same, and
+no model is trained or run.
+
+\section{Experimental Setup}
+
+\paragraph{Scenes and renderer} Four real scenes: bonsai, truck, garden and stump. One CPU tile renderer on one
+thread, 512 by 512, the same tool as the earlier run, pinned by its hash, on a laptop in the Turbo power plan.
+
+\paragraph{Views} Per scene, 32 timed views and 64 more judged for quality only, all new: every view stands at least
+2 degrees from every view the earlier run used, on the same orbit bands.
+
+\paragraph{Arms} The baseline is the full sort at the engine's own level 0.0001; a second copy of it is the control.
+The gated arm stops at 0.03. Reported beside it: 0.01, 0.02, 0.05 and 0.10.
+
+\paragraph{Gate} Fixed before the run. In every scene: the median per-view ratio of frame times, stop over full, is
+below 1; the upper end of its 95 percent bootstrap range over views \cite{efron1979} is below 1; and every one of the
+96 judged views is at 35 dB or more against the full sort. Validity lines (pins, new views, a control within 1.5
+percent, the renderer's own picture equal to the timed copy) stop the run as incomplete, never as a failure.
+% source: winning_ideas\220_opacity_stop_real_scenes\README.md (The gate; Views; Arms)
+
+\section{Results}
+
+\subsection{The gated level}
+
+The stop at 0.03 passed in all four scenes (Fig.~\ref{fig:stop_results}, panel a; Table~\ref{tab:gate}): 25.46,
+32.25, 30.40 and 28.61 percent faster than the full sort, with the upper ends of the ranges at 0.7486 or below. All
+384 judged views were at 35 dB or more, the worst at 37.00 dB on truck. The control stayed between 0.9987 and 1.0017.
+
+\fig{stop_results}{(a) The gated level (measured): percent faster than the full sort, median over 32 timed views;
+the dash is the least saving the 95 percent range allows. (b) Five stop levels (measured): speed against the worst
+of 96 judged views, one line per scene; the circle marks the gated level 0.03.}
+% source: playground\_output\220_opacity_stop_real_scenes\full\reports\summary.md (Deciding numbers; arms tables)
+
+\begin{table}[H]
+\centering
+\caption{The gate per scene, stop at 0.03 against the full sort: median per-view time ratio with its 95 percent
+range, saving, judged views at 35 dB or more, and the worst judged view.}
+\label{tab:gate}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Scene & ratio & 95 \% range & faster by & at 35 dB & worst view \\
+\midrule
+bonsai & 0.7454 & 0.7317 to 0.7486 & 25.46 \% & 96 / 96 & 39.51 dB \\
+truck & 0.6775 & 0.6707 to 0.6898 & 32.25 \% & 96 / 96 & 37.00 dB \\
+garden & 0.6960 & 0.6916 to 0.7061 & 30.40 \% & 96 / 96 & 39.51 dB \\
+stump & 0.7139 & 0.7001 to 0.7220 & 28.61 \% & 96 / 96 & 43.93 dB \\
+\bottomrule
+\end{tabular}
+\end{table}
+% source: playground\_output\220_opacity_stop_real_scenes\full\reports\summary.md
+
+\subsection{Every view, every level}
+
+Fig.~\ref{fig:stop_perview} shows every judged view. At 0.03 the views of a scene sit in a narrow band well above the
+35 dB line. The levels around it behave as expected: 0.01 and 0.02 lose less and save less (18.9 to 29.5 percent,
+every view at 40.8 dB or more); 0.05 saves more (29.6 to 36.1 percent) but drops under 35 dB on bonsai, truck and
+garden (worst 32.28 dB); 0.10 saves 35.6 to 41.1 percent with worst views of 25.9 to 32.5 dB.
+
+\fig{stop_perview}{PSNR of each of the 96 judged views per scene against the full sort, at the five stop levels
+(measured). Orange: the gated level 0.03. The dashed line is the gate's 35 dB.}
+% source: playground\_output\220_opacity_stop_real_scenes\full\0?_quality_<scene>\<scene>\quality.csv (psnr_vs_full per view and arm)
+
+\subsection{Where the time goes}
+
+Only the blend shrinks (Fig.~\ref{fig:stop_parts}). The frustum test, the projection and the sort take the same
+milliseconds in both arms; the blend, 88 to 91 percent of the full frame, is cut by about a third. Per frame the full
+sort takes 680 to 1,380 ms and the stop at 0.03 takes 488 to 956 ms.
+
+\fig[0.85\linewidth]{stop_parts}{Time by part per frame (measured, median, one CPU thread): the full sort against the
+stop at 0.03. The first three parts are unchanged; the blend is the only part the stop shortens.}
+% source: playground\_output\220_opacity_stop_real_scenes\full\reports\summary.md (Time by part: ms per frame and shares)
+
+\subsection{What the pictures look like}
+
+Fig.~\ref{fig:stop_frames} shows the worst judged view of each scene at the gated level, with the full sort and the
+difference, and beside it the worst view at 0.10. At 0.03 the difference is faint even at four times its brightness;
+at 0.10 swirl marks appear on flat walls and on the truck's paint.
+
+\fig{stop_frames}{Recorded frames (run pictures, not re-rendered). Columns 1 to 3: the worst judged view of each scene
+at the gated level 0.03, as full sort, stop and their difference. Columns 4 and 5: the worst judged view at 0.10 and
+its difference, which may be another view of the same scene. Differences are brightened four times for display; the
+label gives the view's PSNR.}
+% source: playground\_output\220_opacity_stop_real_scenes\full\0?_quality_<scene>\<scene>\screenshots\<scene>_stop_t03_worst_psnr_*.png and *_stop_t10_worst_psnr_*.png
+
+\section{Discussion and Limitations}
+
+The result is a number for a setting, measured under a gate fixed in advance: on these four scenes, stopping a pixel
+at 97 percent opacity saves a quarter to a third of a CPU reference frame and keeps every judged view at 37 dB or
+more. It is not a new method; renderers already stop at some level, and the stricter default leaves time unused.
+
+Its limits: a GPU renderer was not measured, and on a GPU the blend's share of the frame, and so the saving, may be
+very different; the renderer is a reference one on one CPU thread, not a tuned or multi-thread one; flicker between
+frames, views from inside a scene, and scenes with higher-order colour were not tested; and one level was used for
+all scenes, not tuned per scene. No region of any view was lost at any level, which is expected from a stop that
+only drops the last few percent of the light.
+
+\section{Conclusion}
+
+Stopping a splat pixel at 97 percent opacity made a one-thread CPU reference renderer 25 to 32 percent faster on
+four real scenes, with every one of 384 fresh judged views at 37 dB or more against the full sort. Higher levels are
+faster and fail the quality floor on some views; lower levels are safer and slower.
+
+\paragraph{Reproducibility} Every number above is copied from the public record of the NOSP project
+(\url{https://github.com/Silent0Wings/NOSP}): the experiment's folder, its gate fixed before the run, its summary and
+its run pictures. The figures are drawn by one script that names its source file for each number. The scene files are
+not redistributed.
+
+\bibliographystyle{plainnat}
+\bibliography{opacity_stop}
+
+\end{document}
