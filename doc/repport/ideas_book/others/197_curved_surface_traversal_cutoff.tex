@@ -23,7 +23,7 @@ The test set is five statues, 108 held views each, and the same positions with t
 
 \subsection*{Test gate}
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (a) {unlimited walk (baseline),\\cutoff, best possible, control};
   \node[nosp/data, right=of a] (b) {5 statues, 2 view sets,\\3 seeds per mesh};
   \node[nosp/cpu, right=of b] (c) {weighted tests\\(1.0 box, 1.2 triangle)};
@@ -36,7 +36,7 @@ The test set is five statues, 108 held views each, and the same positions with t
   \draw[nosp/arrow] (g) -- node[above, font=\scriptsize] {no} (q);
   \draw[nosp/arrow] (h) -- node[above, font=\scriptsize] {yes} (p);
   \draw[nosp/arrow] (h.east) -- ++(0.6,0) |- node[near end, below, font=\scriptsize] {no} (q.south);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{197 gate: the count rule as recorded. A PASS here is a valid count, never a winner.}
 \end{figure}
 

@@ -21,20 +21,20 @@ Idea 185 lost because its quality bar forced a wide safety margin. The owner ask
 Four arms: idea 185's scalar network head, its grid network head (both as ONNX, run on the CPU with batch 1 for the predictions), the pose table, and a constant cutoff. The networks are reused as recorded; nothing is trained. The test set is idea 185's 309 test views on one mesh (bunny splats, 256 by 256). Each arm runs at eight safety margins, which makes 32 evaluator runs. The fast feature build in the breakdown is a plain Python rewrite of idea 185's 30 pose features. It is used only for timing, and only because it gives the same values.
 
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (d) {idea 185's trained networks\\and pose table (read only)};
   \node[nosp/model, right=of d] (p) {raw cutoffs per view\\(ONNX on the CPU)};
   \node[nosp/cpu, right=of p] (m) {one CSV per arm and margin};
   \node[nosp/cpu, right=of m] (e) {32 evaluator runs\\(309 views each)};
   \node[nosp/model, right=of e] (r) {curve and matched-quality read};
   \draw[nosp/arrow] (d) -- (p); \draw[nosp/arrow] (p) -- (m); \draw[nosp/arrow] (m) -- (e); \draw[nosp/arrow] (e) -- (r);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{193 measurement: no training. The networks and the table only give cutoffs.}
 \end{figure}
 
 \subsection*{Test gate}
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (a) {32 evaluator runs\\(4 arms x 8 margins)};
   \node[nosp/cpu, right=of a] (b) {pins match, every view\\scored (309)};
   \node[nosp/cpu, right=of b] (c) {no-cutoff and oracle key\\sums equal idea 185's record};
@@ -43,7 +43,7 @@ Four arms: idea 185's scalar network head, its grid network head (both as ONNX, 
   \node[nosp/fail, below right=4mm and 6mm of g] (q) {FAIL if a run breaks};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
   \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{193 gate: the validity checks decide the verdict. The curve is reported only.}
 \end{figure}
 

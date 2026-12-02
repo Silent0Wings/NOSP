@@ -66,11 +66,11 @@ Best stored-view table (idea 75 kNN, frozen) & claim mesh & none & 6.7 to 11.7 \
 Table refitted on the same views & claim mesh & none & 6.7 \textmu s on the claim mesh, CPU & 0.950 \\
 Oracle (perfect pick, a reference) & claim mesh & none & none & 0.808 \\
 Random forest on the pick & claim mesh & CPU, whole run about 10 min & 1.3 to 5.6 \textmu s, CPU & 0.946 \\
-Boosted trees on the pick & claim mesh & \notrecorded per arm & 0.7 to 58 \textmu s, CPU & 0.946 \\
-Boosted re-rank of the table's candidates (gated arm) & claim mesh; passes on 4 of 9 & \notrecorded per arm & 6.7 to 12.3 \textmu s, CPU, not counting the table lookup (about 7 \textmu s more) & 0.949; 1.7 points behind the table's best \\
-Random forest on costs & claim mesh & \notrecorded per arm & 1.4 to 3.9 \textmu s, CPU & 1.012 \\
-Idea 201 radial basis network & claim mesh & \notrecorded here & \notrecorded here & 0.970 \\
-Idea 188 smooth network & claim mesh & \notrecorded here & \notrecorded here & 1.000 \\
+Boosted trees on the pick & claim mesh & \notrecorded{} per arm & 0.7 to 58 \textmu s, CPU & 0.946 \\
+Boosted re-rank of the table's candidates (gated arm) & claim mesh; passes on 4 of 9 & \notrecorded{} per arm & 6.7 to 12.3 \textmu s, CPU, not counting the table lookup (about 7 \textmu s more) & 0.949; 1.7 points behind the table's best \\
+Random forest on costs & claim mesh & \notrecorded{} per arm & 1.4 to 3.9 \textmu s, CPU & 1.012 \\
+Idea 201 radial basis network & claim mesh & \notrecorded{} here & \notrecorded{} here & 0.970 \\
+Idea 188 smooth network & claim mesh & \notrecorded{} here & \notrecorded{} here & 1.000 \\
 \bottomrule\end{tabularx}
 \end{table}
 
@@ -121,8 +121,8 @@ Idea 207 left every picker about 12 points short of the perfect pick on the clai
   \foreach \a in {30,90,...,330} { \fill[nospCpu] (\a:1.9) circle (2pt); }
   \foreach \a in {15,105,...,345} { \fill[nospGpu] (\a:1.25) circle (2pt); }
   \node[font=\scriptsize, right] at (2.7,0) {13 deg: stored views};
-  \node[font=\scriptsize, right] at (1.95,-0.6) {9 deg};
-  \node[font=\scriptsize, right] at (1.3,-0.9) {6.5 deg};
+  \node[font=\scriptsize, right] at (1.95,-0.45) {9 deg};
+  \node[font=\scriptsize, right] at (1.35,-1.0) {6.5 deg};
   \node[font=\scriptsize, below] at (0,-2.8) {red: held-out test view; dots: stored views at each level};
 \end{tikzpicture}
 \caption{Schematic: extra stored views at closer distances to a held-out test view. Not to scale.}
@@ -164,7 +164,7 @@ Claim mesh (high\_depth\_complexity): with no extra views the table is 0.931 and
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
   \item A measurement. Nothing here is graduated or called a win.
-  \item Pick time and table size at each density were \notrecorded here. The table grows with the views it stores; a forest does not have to.
+  \item Pick time and table size at each density were \notrecorded{} here. The table grows with the views it stores; a forest does not have to.
   \item Real frame time was not measured.
   \item Test views were a median of 24 degrees from the nearest stored view at the baseline, never closer than 13.
   \item Hidden parts: \notrecorded.

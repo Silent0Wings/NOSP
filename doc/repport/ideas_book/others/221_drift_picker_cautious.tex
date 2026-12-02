@@ -4,7 +4,7 @@
 Each frame, the tree over the moving meshes is updated. Most subtrees are only refitted, which is cheap but loosens their boxes. A subtree that has grown too much has to be rebuilt, and the rebuild is the costly step. The growth rule rebuilds only the subtrees that have grown, and it is the baseline here (growth 2.5 in the record). The drift picker replaces that test with a small network. The network scores each candidate subtree, and the subtree is rebuilt when its score is above a threshold. Idea 221 keeps idea 217's picker and changes how the threshold is picked and which meshes are used for the test.
 
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 8mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (in) {moving meshes,\\one frame};
   \node[nosp/cpu, right=of in] (ref) {refit the tree};
   \node[nosp/cpu, right=of ref] (feat) {features of each\\candidate subtree};
@@ -14,7 +14,7 @@ Each frame, the tree over the moving meshes is updated. Most subtrees are only r
   \node[nosp/pass, below right=4mm and 6mm of th] (keep) {keep the refit subtree};
   \draw[nosp/arrow] (in) -- (ref); \draw[nosp/arrow] (ref) -- (feat); \draw[nosp/arrow] (feat) -- (net);
   \draw[nosp/arrow] (net) -- (th); \draw[nosp/arrow] (th) -- (rb); \draw[nosp/arrow] (th) -- (keep);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{221 at run time: the threshold decides the rebuilds. The network runs on the CPU inside the timed frame.}
 \end{figure}
 

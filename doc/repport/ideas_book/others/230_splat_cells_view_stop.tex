@@ -23,14 +23,14 @@ No network is trained. The tree models are fitted on the CPU on the train views 
 The picks on the calib views were the same family for the cell mask on all four scenes: \texttt{rf\_union}, a random forest whose leaves store OR-ed masks. The stop-level family was a random forest on bonsai, truck and garden, and boosted trees on stump. The cache held 171, 132, 58 and 65 entries (bonsai, truck, garden, stump). The fit time per model is \notrecorded.
 
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (d) {384 train views\\per scene};
   \node[nosp/model, right=of d] (l) {labels: the loosest\\passing rung and the cell mask};
   \node[nosp/cpu, right=of l] (f) {fit on the CPU\\(random forest, boosted trees)};
   \node[nosp/model, right=of f] (e) {export to flat arrays\\and the cache entries};
   \node[nosp/cpu, right=of e] (r) {runtime lookup\\(native CPU)};
   \draw[nosp/arrow] (d) -- (l); \draw[nosp/arrow] (l) -- (f); \draw[nosp/arrow] (f) -- (e); \draw[nosp/arrow] (e) -- (r);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{230 training: the cache and the tree models are built from train views only, then read back in native CPU code.}
 \end{figure}
 

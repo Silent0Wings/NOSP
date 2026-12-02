@@ -46,7 +46,7 @@ Idea \idearef{147} passed against the whole mesh, but its per-frame normal-bin t
 \Cref{fig:o161-sbs} compares where the work runs.
 
 \Cref{fig:o161-c1} charts the pre-check numbers from the catalog.
-\begin{nospchart}[nosp base, height=3.4cm]{microseconds per frame}{GPU compute pass,CPU work removed}{161 pre-check: one GPU compute pass costs more than the CPU work it removes, so there is no room. Red: the added cost (about 6); purple: the range of CPU work removed (1 to 3).\label{fig:o161-c1}}
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=3.4cm]{microseconds per frame}{GPU compute pass,CPU work removed}{161 pre-check: one GPU compute pass costs more than the CPU work it removes, so there is no room. Red: the added cost (about 6); purple: the range of CPU work removed (1 to 3).\label{fig:o161-c1}}
   \addplot[nosp worse] coordinates {(6,GPU compute pass)};
   \nosprange{CPU work removed}{1}{3}{nospPurple}
 \end{nospchart}

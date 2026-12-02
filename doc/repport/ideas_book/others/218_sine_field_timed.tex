@@ -17,7 +17,7 @@ Winner 183 draws a statue with a stored atlas field: a table that says which cel
 \end{figure}
 
 \subsection*{Visual}
-\textbf{Schematic:} the figure above is the sketch. The run's screenshots (dragon, lucy, thai statue) are in \texttt{playground/\_output/218\string_sine\string_field\string_timed/full/11\string_shots\string_small/}. They are not reproduced here.
+\textbf{Schematic:} the figure above is the sketch. The run's screenshots (dragon, lucy, thai statue) are in \path{playground/_output/218_sine_field_timed/full/11_shots_small/}. They are not reproduced here.
 
 \subsection*{Model}
 Idea 204's network, trained again on the five statues in a smaller size: two layers of 32 units (2 $\times$ 32). Candidates were a starting weight of 10 with learning rate 3e-4, and a starting weight of 30 with learning rates 3e-4 and 1e-4. The lowest validation loss of seed 1337 was chosen per statue. Seeds 2024 and 7 trained the chosen setting. Training ran for 400 epochs on CUDA, in batches of 64 views. The file that the tool reads is 5448 bytes. Each statue needed five trainings. The training took 5911 seconds in this run.
@@ -35,7 +35,7 @@ Idea 204's network, trained again on the five statues in a smaller size: two lay
 
 \subsection*{Test gate}
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (a) {arms: sine, atlas, whole statue,\\and their A/A twins};
   \node[nosp/data, right=of a] (b) {5 statues, 3 seeds,\\108 fresh timed views each};
   \node[nosp/gpu, right=of b] (c) {frame times on the GPU\\and triangles skipped};
@@ -44,7 +44,7 @@ Idea 204's network, trained again on the five statues in a smaller size: two lay
   \node[nosp/fail, below right=4mm and 6mm of g] (q) {FAIL: 1 of 5 statues};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
   \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{218 gate: a statue passes when all four of its parts hold (worst seed).}
 \end{figure}
 
@@ -53,7 +53,7 @@ The gate, as recorded: at least 4 of the 5 statues must pass. A statue passes wh
 \subsection*{Results against the baselines}
 \begin{table}[H]\centering\small
 \caption{218 against the atlas and the whole-statue draw. Frame times are microseconds per frame (seed 1337, GPU-bound). Ratios are sine over atlas, worst seed, with the 95 \% upper end in brackets.}
-\begin{tabularx}{\linewidth}{@{}lXXXX@{}}\toprule
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Statues & Training & Inference & Result \\\midrule
 Winner 183 atlas field (parent) & 5 statues & none & GPU, in the frame; file 1879140 bytes & 39.2 (armadillo), 102.8 (happy\_buddha), 274.2 (lucy), 258.5 (thai\_statue), 87.0 (dragon) \\
 Idea 204 sine field, 2 $\times$ 32 (this idea) & 5 statues & 5 trainings per statue, 5911 s in this run & GPU, FP32 shader; file 5448 bytes & 39.2, 102.4, 259.8, 254.3, 86.1; ratios 1.0096 (1.0198), 0.9928 (0.9996), 0.9624 (0.9753), 0.9763 (0.9896), 0.9924 (1.0061); 1 of 5 passes \\

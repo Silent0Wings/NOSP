@@ -22,7 +22,7 @@ No model is trained. The count uses no network. The graph network of the plan is
 
 \subsection*{Test gate}
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (a) {growth rule and\\oracle arms};
   \node[nosp/data, right=of a] (b) {first count: 8 meshes, 32 paths\\recount: 32 mesh runs\\(8 short, 12 drift, 12 growing)};
   \node[nosp/cpu, right=of b] (c) {rebuilds avoided and\\tree no worse};
@@ -31,7 +31,7 @@ No model is trained. The count uses no network. The graph network of the plan is
   \node[nosp/pass, below right=4mm and 6mm of g] (p) {recount: drift case picked\\to build later};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
   \draw[nosp/arrow] (g) -- (q); \draw[nosp/arrow] (g) -- (p);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{203 gate: the plan builds the network only if a best-possible arm is clearly ahead of the growth rule at the same tree quality.}
 \end{figure}
 

@@ -40,8 +40,8 @@ Four ensembles, each of four 3-band models (from 16 seeds). The ensemble average
 \end{figure}
 \subsection*{Visual}
 \Cref{fig:o24-2} shows the picture from the repository.
-\begin{figure}[!htbp]\centering
-\includegraphics[width=.42\linewidth]{doc/repport/diagrams/24_axis_split_model1_hdc_3bands_ensemble.png}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.8\textheight,keepaspectratio]{doc/repport/diagrams/24_axis_split_model1_hdc_3bands_ensemble.png}
 \caption{Picture from the repository: idea \protect\idearef{24} (3-band seed ensembles).}\label{fig:o24-2}
 \end{figure}
 
@@ -100,7 +100,7 @@ Confirmation idea \idearef{64}, \idearef{8} ensembles & high depth complexity & 
 \end{tabularx}
 \end{table}
 \Cref{fig:o24-c1} charts the cap-holdout pooled eta of the table.
-\begin{nospchart}[nosp base=3.0cm, xmin=0, xmax=1, xtick={0,0.25,0.5,0.75,1}, extra x ticks={0.514}, extra x tick labels={}, extra x tick style={grid style={black, dashed}}]{cap-holdout pooled eta (higher is better)}{Own run,Confirmation E7}{Cap-holdout eta against the limit 0.514 (dashed). Purple: range over the four ensembles of the own run, all above the limit. Red: ensemble E7 of the confirmation, below it.\label{fig:o24-c1}}
+\begin{nospchart}[nosp base=3.0cm, xmin=0, xmax=1, xtick={0,0.25,0.5,0.75,1}, extra x ticks={0.514}, extra x tick labels={}, extra x tick style={grid style={black, dashed}}, enlarge x limits={upper, value=0.14}]{cap-holdout pooled eta (higher is better)}{Own run,Confirmation E7}{Cap-holdout eta against the limit 0.514 (dashed). Purple: range over the four ensembles of the own run, all above the limit. Red: ensemble E7 of the confirmation, below it.\label{fig:o24-c1}}
   \nosprange{Own run}{0.631}{0.767}{nospPurple}
   \addplot[nosp worse] coordinates {(0.396,Confirmation E7)};
 \end{nospchart}

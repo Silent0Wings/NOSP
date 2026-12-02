@@ -36,7 +36,7 @@ Idea \idearef{09}'s recursive predictor gets a learned stop decision at each nod
 
 \subsection*{Visual}
 \Cref{fig:o39-2} shows the picture from the repository.
-\begin{figure}[!htbp]\centering
+\begin{figure}[H]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/39_recursive_node_wise_adaptive_depth.png}
 \caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o39-2}
 \end{figure}
@@ -85,7 +85,7 @@ Adaptive depth (learned stop) & held-out views & not trained & not run & not rea
 \end{table}
 
 \Cref{fig:o39-c1} charts the oracle gains against the pre-check.
-\begin{nospchart}[nosp base]{oracle stop policy gain on training views, \%}{Oracle cap 7,Oracle cap 15,Pre-check needs}{39 pre-check. Red: below the 2 \% the pre-check needs (cyan).\label{fig:o39-c1}}
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}]{oracle stop policy gain on training views, \%}{Oracle cap 7,Oracle cap 15,Pre-check needs}{39 pre-check. Red: below the 2 \% the pre-check needs (cyan).\label{fig:o39-c1}}
   \addplot[nosp worse] coordinates {(0.38,Oracle cap 7) (0.566,Oracle cap 15)};
   \addplot[nosp neutral] coordinates {(2,Pre-check needs)};
 \end{nospchart}

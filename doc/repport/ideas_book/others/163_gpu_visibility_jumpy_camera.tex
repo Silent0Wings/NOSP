@@ -42,9 +42,9 @@ The same two caches are timed under six camera settings: turns of 0.125, 0.5 and
 \Cref{fig:o163-2} is a schematic.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (s0) {one view};
-  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {same walk, counters off};
-  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {time set beside counted work};
+  \node[nosp/data, text width=2.9cm] (s0) {camera path at one of six settings};
+  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {cache hit, or the network on a miss};
+  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {frame time against the whole mesh};
   \draw[nosp/arrow] (s0) -- (s1);
   \draw[nosp/arrow] (s1) -- (s2);
 \end{tikzpicture}

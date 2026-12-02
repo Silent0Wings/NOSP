@@ -23,8 +23,8 @@ The network of idea \idearef{19}, trained on eight seeds, predicts one root axis
 
 \subsection*{Visual}
 \Cref{fig:o21-2} shows the repository picture.
-\begin{figure}[!htbp]\centering
-\includegraphics[width=.42\linewidth]{doc/repport/diagrams/21_axis_split_model1_hdc_3bands_8seeds.png}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.8\textheight,keepaspectratio]{doc/repport/diagrams/21_axis_split_model1_hdc_3bands_8seeds.png}
 \caption{Picture from the repository: idea \idearef{21} (3 bands, 8 seeds).}\label{fig:o21-2}
 \end{figure}
 
@@ -81,7 +81,7 @@ Seeds & Meshes & Training & Inference & Result \\\midrule
 \end{tabularx}
 \end{table}
 \Cref{fig:o21-c} charts the eta of the failing seed against the range of the others.
-\begin{nospchart}[nosp base, height=4cm, nodes near coords={\pgfmathprintnumber[fixed,precision=3]{\pgfplotspointmeta}}]{eta (the gate needs interleaved at least 0.85 and cap-holdout above 0.514)}{Seed 1337 interleaved,Seed 1337 cap-holdout,Other 7 seeds cap-holdout}{21 by seed: seed 1337 against the range of the seven seeds that pass.\label{fig:o21-c}}
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=4cm, nodes near coords={\pgfmathprintnumber[fixed,precision=3]{\pgfplotspointmeta}}]{eta (the gate needs interleaved at least 0.85 and cap-holdout above 0.514)}{Seed 1337 interleaved,Seed 1337 cap-holdout,Other 7 seeds cap-holdout}{21 by seed: seed 1337 against the range of the seven seeds that pass.\label{fig:o21-c}}
   \addplot[nosp worse, point meta=x] coordinates {(0.846,Seed 1337 interleaved) (0.389,Seed 1337 cap-holdout)};
   \nosprange{Other 7 seeds cap-holdout}{0.637}{0.848}{nospPurple}
 \end{nospchart}

@@ -34,8 +34,8 @@ For a fixed set of camera poses (one trajectory), a small network memorizes the 
 
 \subsection*{Visual}
 \Cref{fig:o15-2} shows the picture from the repository.
-\begin{figure}[!htbp]\centering
-\includegraphics[width=.42\linewidth]{doc/repport/diagrams/15_model2_learned_lut.png}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.8\textheight,keepaspectratio]{doc/repport/diagrams/15_model2_learned_lut.png}
 \caption{Picture from the repository: idea \idearef{15} (Model 2, learned lookup table).}\label{fig:o15-2}
 \end{figure}
 
@@ -94,7 +94,7 @@ Off-trajectory probe & same & none & none & not passed (probe anchor efficiency 
 \end{table}
 
 \Cref{fig:o15-c1} charts the latency runs against the limit.
-\begin{nospchart}[nosp base, scaled x ticks=false, xmin=0, xmax=0.025, xtick={0,0.005,0.01,0.015,0.02}, xticklabel={\pgfmathprintnumber[fixed,precision=3]{\tick}}]{latency per view, ms (limit: below 0.02)}{Best of 5 runs,Mean of 5 runs,Limit}{15 latency. The gate keeps the best run; the mean is above the limit (cyan: the limit).\label{fig:o15-c1}}
+\begin{nospchart}[nosp base, scaled x ticks=false, xmin=0, xmax=0.025, xtick={0,0.005,0.01,0.015,0.02}, xticklabel={\pgfmathprintnumber[fixed,precision=3]{\tick}}, enlarge x limits={upper, value=0.14}]{latency per view, ms (limit: below 0.02)}{Best of 5 runs,Mean of 5 runs,Limit}{15 latency. The gate keeps the best run; the mean is above the limit (cyan: the limit).\label{fig:o15-c1}}
   \addplot[nosp better] coordinates {(0.0152,Best of 5 runs)};
   \addplot[nosp worse] coordinates {(0.0205,Mean of 5 runs)};
   \addplot[nosp neutral] coordinates {(0.02,Limit)};

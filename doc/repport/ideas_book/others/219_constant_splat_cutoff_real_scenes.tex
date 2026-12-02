@@ -23,20 +23,20 @@ Idea 215 passed on one small object. Here I ask whether a plain constant depth c
 No model is trained. There is no network, no inference, and no learned cut. The constants are read from views: five candidates per scene are tuned on separate tuning views (32 per scene) and frozen before any judged or timed view is rendered. The candidates, from deep to cautious, are \texttt{const\_p25}, \texttt{const\_p50}, \texttt{const\_p75}, \texttt{const\_p90} and \texttt{const\_floor}.
 
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (d) {tuning views (32 per scene)\\not judged};
   \node[nosp/cpu, right=of d] (t) {sweep the cut depth\\on each tuning view};
   \node[nosp/model, right=of t] (f) {freeze five constants\\per scene};
   \node[nosp/cpu, right=of f] (q) {judged views: 96 per scene\\(32 timed, 64 quality-only)};
   \node[nosp/cpu, right=of q] (r) {render, count the quality\\and time the frame};
   \draw[nosp/arrow] (d) -- (t); \draw[nosp/arrow] (t) -- (f); \draw[nosp/arrow] (f) -- (q); \draw[nosp/arrow] (q) -- (r);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{219 tuning and freezing: the constant is fixed on tuning views before any judged or timed view is read.}
 \end{figure}
 
 \subsection*{Test gate}
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (a) {full sort, control twin,\\constant candidates, stop\_t03};
   \node[nosp/data, right=of a] (b) {4 scenes, 32 timed views\\and 96 judged views each};
   \node[nosp/cpu, right=of b] (c) {frame time ratio to the full sort\\(4 repeats, first dropped)};
@@ -45,7 +45,7 @@ No model is trained. There is no network, no inference, and no learned cut. The 
   \node[nosp/fail, below right=4mm and 6mm of g] (q) {FAIL: 0 of 4 scenes};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
   \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{219 gate: all four scenes must pass. A scene with no constant that holds on the tuning views fails.}
 \end{figure}
 

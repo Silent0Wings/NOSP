@@ -26,9 +26,9 @@ The check copies the winners' code into a new folder. It compares the parts that
 \Cref{fig:o172-2} is a schematic, because no picture of this idea exists in the repository.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (s0) {one view};
-  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {same walk, counters off};
-  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {time set beside counted work};
+  \node[nosp/data, text width=2.9cm] (s0) {one arm's real draw call};
+  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {parts that reach the screen};
+  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {compared with the arm's list and an exact reference};
   \draw[nosp/arrow] (s0) -- (s1);
   \draw[nosp/arrow] (s1) -- (s2);
 \end{tikzpicture}

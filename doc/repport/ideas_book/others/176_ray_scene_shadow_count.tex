@@ -31,12 +31,12 @@ Winners \idearef{75} and \idearef{81} were never measured in a scene. Here shado
 \end{figure}
 
 \subsection*{Visual}
-\Cref{fig:o176-2} shows the repository picture.
+\Cref{fig:o176-2} is a schematic of how the answer is chosen.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/data, text width=2.9cm] (s0) {one view};
-  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {same walk, counters off};
-  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {time set beside counted work};
+  \node[nosp/data, text width=2.9cm] (s0) {sun rays from surfaces and ground};
+  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {two-level tree, root-split rule per object};
+  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {box tests counted, nothing timed};
   \draw[nosp/arrow] (s0) -- (s1);
   \draw[nosp/arrow] (s1) -- (s2);
 \end{tikzpicture}

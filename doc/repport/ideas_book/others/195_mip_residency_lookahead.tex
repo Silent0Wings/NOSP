@@ -5,7 +5,7 @@ Idea 192 has fewer stalls than previous-frame feedback, but it uploads 4 to 5 ti
 The network scores ran on CUDA when it was available, and the look-ahead votes used a numpy copy on the CPU. The batch of predicted views that the owner suggested (CPU for the current view, GPU for a batch of later views) is one arm. Its batch was timed only as inference, not in the count.
 
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (in) {192's stored network\\and texture seeds};
   \node[nosp/cpu, right=of in] (sc) {network scores\\per view};
   \node[nosp/model, right=of sc] (rule) {one rule per arm\\(prefetch, hold, hysteresis)};
@@ -13,7 +13,7 @@ The network scores ran on CUDA when it was available, and the look-ahead votes u
   \node[nosp/data, right=of plan] (acc) {bytes, stalls,\\quality loss (counted)};
   \draw[nosp/arrow] (in) -- (sc); \draw[nosp/arrow] (sc) -- (rule);
   \draw[nosp/arrow] (rule) -- (plan); \draw[nosp/arrow] (plan) -- (acc);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{195 at run time, as counted: every arm runs the network on each view and counts bytes. No frame time is measured.}
 \end{figure}
 
@@ -38,7 +38,7 @@ No model is trained here. Every arm uses idea 192's stored network: a small MLP 
 
 \subsection*{Test gate}
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (a) {eight arms, each beside\\feedback and 192 (parity)};
   \node[nosp/cpu, right=of a] (b) {27 coarse runs\\9 meshes, 3 texture seeds, 3 model seeds};
   \node[nosp/gate, right=of b] (g) {valid?\\every pinned file matches};
@@ -46,7 +46,7 @@ No model is trained here. Every arm uses idea 192's stored network: a small MLP 
   \node[nosp/fail, below right=4mm and 6mm of g] (q) {not PASS if a pin differs};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (g);
   \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{195 gate: the only criterion is that every run's pinned files match their pins. Bytes and stalls are reported, not gated.}
 \end{figure}
 

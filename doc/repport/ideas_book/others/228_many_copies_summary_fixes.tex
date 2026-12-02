@@ -3,13 +3,13 @@
 \subsection*{Mechanism}
 Idea 209's summary printed 0 of 27 paths against live culling, because its table looked up an arm named live while the recorded rows name it live\_frustum. I re-score the recorded timing rows of idea 209, read by path, and print the counts again. Before anything is printed, the re-score must reproduce idea 209's recorded per-seed medians. Nothing is timed.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 10mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 10mm]
   \node[nosp/data] (in) {recorded rows of idea 209\\(timing csv, holes csv)};
   \node[nosp/cpu, right=of in] (re) {re-score by path\\(median over 3 seeds)};
   \node[nosp/gate, right=of re] (ck) {reproduces the\\recorded medians?};
-  \node[nosp/cpu, right=of ck] (out) {corrected counts\\(printed only if ck passes)};
+  \node[nosp/cpu, right=of ck] (out) {corrected counts\\(printed only if the check passes)};
   \draw[nosp/arrow] (in) -- (re); \draw[nosp/arrow] (re) -- (ck); \draw[nosp/arrow] (ck) -- (out);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{228 at run time: a re-score on the CPU. No frame is drawn and nothing is timed.}
 \end{figure}
 

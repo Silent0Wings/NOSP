@@ -5,7 +5,7 @@ Winner \idearef{205} showed that the growth rule is about 60 \% faster than the 
 Each frame, every box of the tree is refitted to the moving group. The growth rule then rebuilds only the top-five-level subtrees whose box area has grown past tau times its area at the last rebuild. Everything runs on the CPU. No rays are cast.
 
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data, text width=2.4cm] (in) {moving groups, one frame};
   \node[nosp/cpu, text width=2.4cm, right=of in] (ref) {refit every box};
   \node[nosp/gate, text width=2.6cm, right=of ref] (chk) {top subtree box grew past tau times its last area?};
@@ -15,7 +15,7 @@ Each frame, every box of the tree is refitted to the moving group. The growth ru
   \draw[nosp/arrow] (chk) -- node[above, font=\scriptsize]{yes} (reb);
   \draw[nosp/arrow] (reb) -- (out);
   \draw[nosp/arrow] (chk.south) -- ++(0,-8mm) -| node[pos=.75, below, font=\scriptsize]{no} (out.south);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{214 at run time, for the growth arm. Every step is on the CPU; there is no network.}
 \end{figure}
 
@@ -40,7 +40,7 @@ Meshes: the 12 test meshes of 205 (F1 to F4, three T100k meshes each). Their tre
 
 \subsection*{Test gate}
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data, text width=3.0cm] (a) {arms: engine rule, growth rule, never rebuilding, rebuild every 8 frames};
   \node[nosp/cpu, text width=3.0cm, right=of a] (r) {12 meshes, 8 paths per kind, 400 frames, timed};
   \node[nosp/cpu, text width=2.8cm, right=of r] (v) {A/A control: engine rule timed twice};
@@ -49,7 +49,7 @@ Meshes: the 12 test meshes of 205 (F1 to F4, three T100k meshes each). Their tre
   \node[nosp/fail, below right=4mm and 6mm of g] (q) {INCOMPLETE if the control is outside 1.5 \%};
   \draw[nosp/arrow] (a) -- (r); \draw[nosp/arrow] (r) -- (v); \draw[nosp/arrow] (v) -- (g);
   \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{214 gate: validity only. The numbers are reported and never decide.}
 \end{figure}
 

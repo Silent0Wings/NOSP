@@ -87,7 +87,7 @@ Gate (proposed, I still have to confirm): per tier, the worst-seed frame time (G
   \nospreply{4}{3}{rows (run-time levels checked)}
   \nospguard{3}{A/A control within its band}{INCOMPLETE}
   \nospmsg{3}{6}{per tier: below the distance rule and the whole mesh, 40 dB floor}
-  \nospnote{3}{quick run only: AT REST (2026-11-18); the quick gate result is FAIL (a wiring check, not a verdict)}
+  \nospnote{3}{AT REST (2026-11-18): quick run only; its FAIL is a wiring check}
 \end{nospseq}
 
 \subsection*{Results against the baselines}
@@ -110,7 +110,7 @@ Best-case labels (reported) & T100k\_1 & margin labels & none & 27 \% faster tha
   \item Room per frame left for inference was 8, 28 and 40 us at T100k, T250k and T500k (catalog).
 \end{itemize}
 \Cref{fig:o154-c1} sets the quick run's cost of one decision against that room.
-\begin{nospchart}[nosp base, height=3.6cm, xmin=0, xmax=200]{microseconds per frame}{Room left T100k,Room left T250k,Room left T500k,One decision quick run}{154, the room left for inference per frame (cyan) against the cost of one decision in the quick run on T100k\_1 (red).\label{fig:o154-c1}}
+\begin{nospchart}[nosp base, height=3.6cm, xmin=0, xmax=200, enlarge x limits={upper, value=0.14}]{microseconds per frame}{Room left T100k,Room left T250k,Room left T500k,One decision quick run}{154, the room left for inference per frame (cyan) against the cost of one decision in the quick run on T100k\_1 (red).\label{fig:o154-c1}}
   \addplot[nosp neutral] coordinates {(8,Room left T100k) (28,Room left T250k) (40,Room left T500k)};
   \addplot[nosp worse] coordinates {(170,One decision quick run)};
 \end{nospchart}

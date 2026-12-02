@@ -36,8 +36,8 @@ No picture of this idea exists in \texttt{doc/repport/diagrams/} or in \texttt{.
   \draw[gray] (0,1.4) -- (-1.2,0.5) -- (-1.8,-0.4);  \draw[gray] (-1.2,0.5) -- (-0.6,-0.4);
   \draw[gray] (0,1.4) -- (1.2,0.5) -- (0.6,-0.4);    \draw[gray] (1.2,0.5) -- (1.8,-0.4);
   \foreach \x/\y in {0/1.4,-1.2/0.5} \node[circle, draw=nospCyan, fill=nospCyan!40, inner sep=1pt, font=\tiny] at (\x,\y) {Q};
-  \foreach \x/\y in {-1.8/-0.4,1.8/-0.4} \node[circle, draw=nospWin, fill=nospWin!40, minimum size=4mm, inner sep=0pt] at (\x,\y) {};
-  \foreach \x/\y in {1.2/0.5,-0.6/-0.4,0.6/-0.4} \node[circle, draw=nospSkip, dashed, fill=nospSkip!15, minimum size=4mm, inner sep=0pt] at (\x,\y) {};
+  \foreach \x/\y in {-1.8/-0.4} \node[circle, draw=nospWin, fill=nospWin!40, minimum size=4mm, inner sep=0pt] at (\x,\y) {};
+  \foreach \x/\y in {1.2/0.5,-0.6/-0.4,0.6/-0.4,1.8/-0.4} \node[circle, draw=nospSkip, dashed, fill=nospSkip!15, minimum size=4mm, inner sep=0pt] at (\x,\y) {};
   \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.1) {cyan Q: queried; green: surely visible; magenta: surely hidden};}%
   {Illustration of the design intent, not a measured view (in the recorded run the learned arm issued 0 queries, see Limits).\label{fig:o101-sbs}}
 

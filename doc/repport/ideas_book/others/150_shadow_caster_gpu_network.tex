@@ -104,7 +104,7 @@ Gate (proposed, I still have to confirm): per tier, the network's worst-seed fra
   \nospmsg{3}{4}{draw: timed, held-out light poses}
   \nospguard{3}{A/A control in its band}{INCOMPLETE}
   \nospmsg{3}{6}{per tier: network / frustum frame cost $<$ 1, CI upper $<$ 1}
-  \nospnote{2}{AT REST: quick run only, no full verdict; the quick gate result is FAIL (a wiring check, not a verdict)}
+  \nospnote{2}{AT REST: quick run only; its FAIL is a wiring check, not a verdict}
 \end{nospseq}
 
 \subsection*{Results against the baselines}
@@ -125,7 +125,7 @@ Oracle keep list (reported) & T100k\allowbreak\_1 & none & none & keeps 8 \% to 
   \nospratio{vs GPU frustum}{3.7}{nospFail}
   \nospratio{vs CPU frustum}{7.1}{nospFail}
 \end{nospchart}
-\begin{nospchart}[nosp base=3.2cm, xmin=0, xmax=100, xtick={0,25,50,75,100}]{groups kept (\%)}{Oracle keep list,Light frustum}{Share of groups kept on T100k\_1 (reported only). Purple: ranges over the held-out poses.\label{fig:o150-c2}}
+\begin{nospchart}[nosp base=3.2cm, xmin=0, xmax=100, xtick={0,25,50,75,100}, enlarge x limits={upper, value=0.14}]{groups kept (\%)}{Oracle keep list,Light frustum}{Share of groups kept on T100k\_1 (reported only). Purple: ranges over the held-out poses.\label{fig:o150-c2}}
   \nosprange{Oracle keep list}{8}{27}{nospPurple}
   \nosprange{Light frustum}{45}{78}{nospPurple}
 \end{nospchart}

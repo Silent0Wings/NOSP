@@ -4,14 +4,14 @@
 Idea 185's grid head predicted each screen tile's cutoff on its own and used one safety margin for all views. This variant shares structure across the 8 by 8 tile grid with a small transposed-convolution decoder. Its two output channels are the cutoff and a non-negative margin per tile. The final cutoff for a multiplier k is clip(cutoff + k times margin, 0, 1). The network is trained on the GPU. At run time its ONNX file runs on the CPU, and the counted sort keys are what the test reads.
 
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (in) {30 pose features};
   \node[nosp/model, right=of in] (net) {dense 64, dense 16x2x2,\\two transposed convolutions};
   \node[nosp/model, right=of net] (ch) {per tile:\\cutoff and margin};
   \node[nosp/cpu, right=of ch] (fin) {clip(cutoff + k margin)\\8 by 8 tiles};
   \node[nosp/cpu, right=of fin] (keys) {tile keys removed\\(counted)};
   \draw[nosp/arrow] (in) -- (net); \draw[nosp/arrow] (net) -- (ch); \draw[nosp/arrow] (ch) -- (fin); \draw[nosp/arrow] (fin) -- (keys);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{202 at run time: the head gives a cutoff and a margin per tile. The final cutoff is set by the multiplier k. The sort keys are counted, not timed.}
 \end{figure}
 
@@ -24,14 +24,14 @@ Convolutional network in the small encoder-decoder form, on the 30 pose features
 Training uses the training views of idea 185, with seeds 1337, 2024 and 7. Each seed trains full batch with Adam and keeps the weights of its lowest selection loss. The seed with the lowest selection loss is chosen. The cutoff channel uses a pinball loss at tau 0.9. The cutoff plus margin uses a pinball loss at tau 0.995, which is idea 185's calibration level. Training runs on CUDA only. The per-view multiplier k is set on the calibration views (its own k is 6.0 in the record). The test views are read only by the evaluator.
 
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (d) {idea 185 training views\\(30 features, 64 tile targets)};
   \node[nosp/model, right=of d] (l) {pinball losses\\tau 0.9 and 0.995};
   \node[nosp/gpu, right=of l] (f) {fit on CUDA, 3 seeds\\choose lowest selection loss};
   \node[nosp/model, right=of f] (e) {export to ONNX\\parity check};
   \node[nosp/cpu, right=of e] (r) {runtime on the CPU};
   \draw[nosp/arrow] (d) -- (l); \draw[nosp/arrow] (l) -- (f); \draw[nosp/arrow] (f) -- (e); \draw[nosp/arrow] (e) -- (r);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{202 training: the head is fitted on the GPU, exported, and then run on the CPU.}
 \end{figure}
 

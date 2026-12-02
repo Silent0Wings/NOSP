@@ -7,10 +7,10 @@ Cold regions are split down to the leaf size. Every step runs on the CPU. Nothin
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
-  \node[nosp/data] (sel) {select poses\\(P\_S)};
-  \node[nosp/data, left=of sel] (pb) {build poses\\(P\_B)};
+  \node[nosp/data] (pb) {build poses\\(P\_B)};
   \node[nosp/cpu, right=of pb] (build) {build candidate\\trees};
   \node[nosp/cpu, right=of build] (choose) {choose on P\_S};
+  \node[nosp/data, above=of choose] (sel) {select poses\\(P\_S)};
   \node[nosp/cpu, right=of choose] (score) {score on P\_E};
   \node[nosp/gate, right=of score] (gain) {gain $\ge$ 5 \%?};
   \draw[nosp/arrow] (pb) -- (build);

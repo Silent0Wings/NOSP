@@ -40,8 +40,8 @@ The learned test keeps some lights per tile, and an exact frustum test checks th
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.9cm] (s0) {camera pose};
-  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {list of parts or instances};
-  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {parts kept for the view};
+  \node[nosp/cpu, text width=2.9cm, right=of s0] (s1) {keep decision per light and tile};
+  \node[nosp/gpu, text width=2.9cm, right=of s1] (s2) {exact test of the kept lights};
   \draw[nosp/arrow] (s0) -- (s1);
   \draw[nosp/arrow] (s1) -- (s2);
 \end{tikzpicture}

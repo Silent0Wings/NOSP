@@ -28,7 +28,7 @@ Inference runs on the CPU inside the frame. On draw A, in the profile pass of th
 
 \subsection*{Test gate}
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (a) {picker with the net,\\growth rule, engine rule};
   \node[nosp/data, right=of a] (b) {3 draws of 12 fresh meshes\\(held paths 16 each)};
   \node[nosp/cpu, right=of b] (c) {timed, A/A control\\on each draw};
@@ -37,7 +37,7 @@ Inference runs on the CPU inside the frame. On draw A, in the profile pass of th
   \node[nosp/fail, below right=4mm and 6mm of g] (q) {FAIL: 2 of 3 draws};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
   \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{225 gate: every draw must hold all four legs for the picker with the net, worst of the three seed models.}
 \end{figure}
 

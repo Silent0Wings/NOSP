@@ -8,10 +8,12 @@ Idea \idearef{46}'s per-view selector proposes a structure. When its confidence 
   \node[nosp/data, text width=2.7cm] (n0) {camera pose};
   \node[nosp/model, text width=2.7cm, right=of n0] (n1) {selector (idea \idearef{46})};
   \node[nosp/gate, text width=2.7cm, right=of n1] (n2) {confidence high?};
-  \node[nosp/cpu, text width=2.7cm, right=of n2] (n3) {kNN vote, else global best};
+  \node[nosp/cpu, text width=2.7cm, above right=1mm and 9mm of n2] (n4) {keep the selector's pick};
+  \node[nosp/cpu, text width=2.7cm, below right=1mm and 9mm of n2] (n3) {kNN vote, else global best};
   \draw[nosp/arrow] (n0) -- (n1);
   \draw[nosp/arrow] (n1) -- (n2);
-  \draw[nosp/arrow] (n2) -- (n3);
+  \draw[nosp/arrow] (n2) -- node[above, font=\scriptsize] {yes} (n4.west);
+  \draw[nosp/arrow] (n2) -- node[below, font=\scriptsize] {no} (n3.west);
 \end{tikzpicture}
 \caption{Mechanism of \texttt{40\_per\_view\_selection\_with\_knn\_fallback} at run time (schematic).}\label{fig:o40-1}
 \end{figure}
@@ -56,7 +58,7 @@ Idea \idearef{46}'s per-view selector proposes a structure. When its confidence 
 \end{figure}
 \subsection*{Visual}
 \Cref{fig:o40-2} shows the picture from the repository.
-\begin{figure}[!htbp]\centering
+\begin{figure}[H]\centering
 \includegraphics[width=.6\linewidth,height=5cm,keepaspectratio]{doc/repport/diagrams/40_per_view_selection_with_knn_fallback.png}
 \caption{Existing picture from the repository (doc/repport/diagrams).}\label{fig:o40-2}
 \end{figure}

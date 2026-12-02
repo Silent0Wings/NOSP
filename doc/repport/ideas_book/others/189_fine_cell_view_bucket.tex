@@ -21,20 +21,20 @@ Idea 37 keeps twelve cached trees, one for each view direction, and each tree is
 No model is trained. The trees are idea 37's structure: twelve per-direction trees, each chosen from 72 candidates, with the static SAH tree as the fallback. Three meshes from idea 37 are used: bunny, high\_depth\_complexity and curved\_torus. Ray sets are jitter seeds of the same view workload: seed 0 for idea 37's build set, seed 1 for building, seed 2 for choosing, and seeds 3 to 10 for scoring. The tool checks that no ray is shared between these sets. The tool is a C++ program. The Python flow only runs it and does the arithmetic.
 
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (d) {idea 37's three meshes\\and its bucket records};
   \node[nosp/cpu, right=of d] (s) {seed plan: build, choose,\\score ray sets};
   \node[nosp/cpu, right=of s] (f) {fidelity rebuild\\(must equal record)};
   \node[nosp/cpu, right=of f] (h) {honest rebuild and\\offset scoring};
   \node[nosp/model, right=of h] (o) {report: gains, half-gain\\angle, cells on SAH};
   \draw[nosp/arrow] (d) -- (s); \draw[nosp/arrow] (s) -- (f); \draw[nosp/arrow] (f) -- (h); \draw[nosp/arrow] (h) -- (o);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{189 measurement: rebuilds and scores on the CPU. Nothing is trained.}
 \end{figure}
 
 \subsection*{Test gate}
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (a) {three meshes, 12 normals\\each};
   \node[nosp/cpu, right=of a] (b) {measure 1: idea 37's trees\\on fresh rays};
   \node[nosp/cpu, right=of b] (c) {measure 2 and 3: honest\\rebuild, offsets 2 to 20 degrees};
@@ -43,7 +43,7 @@ No model is trained. The trees are idea 37's structure: twelve per-direction tre
   \node[nosp/fail, below right=4mm and 6mm of g] (q) {FAIL if a check breaks};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
   \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{189 gate: the validity checks decide the verdict. The stop rule is reported only.}
 \end{figure}
 
@@ -52,15 +52,15 @@ The gate, as recorded: for every mesh, the fidelity rebuild equals idea 37's rec
 \subsection*{Results against the baselines}
 \begin{table}[H]\centering\small
 \caption{189 against idea 37's recorded gains. Ray cost against static SAH; a positive gain means the tree is cheaper.}
-\begin{tabularx}{\linewidth}{@{}lXXXX@{}}\toprule
+\begin{nospfit}\begin{tabularx}{\linewidth}{@{}p{5.2cm}p{2.2cm}XXX@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 Idea 37's trees as built, fresh rays (measure 1) & bunny & none (trees built on CPU) & none & 7.5 \% worse (idea 37 recorded 13.7 \% better, overfit) \\
 Honest rebuild, all 12 directions (measure 2) & bunny & CPU, separate rays & none & 0 \%: every direction picks SAH \\
 Idea 37's trees as built, fresh rays (measure 1) & curved\_torus & none (trees built on CPU) & none & 2.3 \% better (idea 37 recorded 8.1 \%) \\
 Honest rebuild (measure 2) & curved\_torus & CPU, separate rays & none & 3.1 \% better; half gone by 11 degrees off; negative at 20 degrees \\
-Idea 37's trees as built, fresh rays (measure 1) & high\_depth\_complexity & none (trees built on CPU) & none & 5.9 \% better (idea 37 recorded 7.7 \%) \\
-Honest rebuild (measure 2) & high\_depth\_complexity & CPU, separate rays & none & 6.6 \% better; still 6.0 \% at 20 degrees \\
-\bottomrule\end{tabularx}
+Idea 37's trees as built, fresh rays (measure 1) & high depth complexity & none (trees built on CPU) & none & 5.9 \% better (idea 37 recorded 7.7 \%) \\
+Honest rebuild (measure 2) & high depth complexity & CPU, separate rays & none & 6.6 \% better; still 6.0 \% at 20 degrees \\
+\bottomrule\end{tabularx}\end{nospfit}
 \end{table}
 
 Count of meshes that pass the stop rule: 1 of 3 (high\_depth\_complexity). The idea needed 2 of 3, so it stops. The redesign with finer cells was not built.

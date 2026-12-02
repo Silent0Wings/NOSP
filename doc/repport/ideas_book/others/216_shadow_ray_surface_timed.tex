@@ -54,7 +54,7 @@ The gate, as recorded: faster than plain any-hit shadow rays on at least 4 of 5 
 \subsection*{Results against the baselines}
 \begin{table}[H]\centering\small
 \caption{216 against plain any-hit shadow rays. Ratios are time per frame of 3 lights against the any-hit walk (lower is better). Result for the surface arm: worst seed, median (95 \% upper end).}
-\begin{tabularx}{\linewidth}{@{}lXXXX@{}}\toprule
+\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Statues & Training & Inference & Result \\\midrule
 any\_hit (baseline) & 5 & none & none & reference, ratio 1 \\
 surface (gated, one scoring pass per frame) & 5 & none & GPU, scoring pass inside the frame & FAIL, 3 of 5 statues (see below) \\

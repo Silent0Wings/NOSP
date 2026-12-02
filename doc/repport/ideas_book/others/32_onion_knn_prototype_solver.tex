@@ -56,7 +56,7 @@ The labelled training poses are condensed into a small set of prototypes. A new 
 \end{figure}
 \subsection*{Visual}
 \Cref{fig:o32-2} shows the picture from the repository.
-\begin{figure}[!htbp]\centering
+\begin{figure}[H]\centering
 \includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{doc/repport/diagrams/32_onion_knn_prototype_solver.png}
 \caption{Picture from the repository: idea \protect\idearef{32} (onion kNN prototype solver).}\label{fig:o32-2}
 \end{figure}
@@ -114,7 +114,7 @@ Reduction ratio at gate k & bunny & none & none & 0.55 (mean of units); parity m
 \end{tabularx}
 \end{table}
 \Cref{fig:o32-c1} charts the hit rate of the table against its limit.
-\begin{nospchart}[nosp base=2.6cm, xmin=0, xmax=0.5, xtick={0,0.1,0.2,0.3,0.4,0.5}]{hit rate on non-flat views}{Cache hit rate,Needed}{32 on its worst unit (gate k = 5). Red: the measured hit rate, 0.0. Blue: the rate the gate needs.\label{fig:o32-c1}}
+\begin{nospchart}[nosp base=2.6cm, xmin=0, xmax=0.5, xtick={0,0.1,0.2,0.3,0.4,0.5}, enlarge x limits={upper, value=0.14}]{hit rate on non-flat views}{Cache hit rate,Needed}{32 on its worst unit (gate k = 5). Red: the measured hit rate, 0.0. Blue: the rate the gate needs.\label{fig:o32-c1}}
   \addplot[nosp worse] coordinates {(0.0,Cache hit rate)};
   \addplot[nosp neutral] coordinates {(0.35,Needed)};
 \end{nospchart}

@@ -96,7 +96,7 @@ Real bins arm, index ranges per frame & 10 / 40 / 160 objects & none & host & 1,
   \nospratio{160 objects}{0.9009}{nospWin}
 \end{nospchart}
 \Cref{fig:o173-c2} charts the real bins arm beside the table arm.
-\begin{nospchart}[nosp base, height=4.4cm, scaled x ticks=false, legend style={at={(0.5,-0.4)}, anchor=north, legend columns=-1, font=\scriptsize, draw=none}]{values as listed in the table}{10 objects,40 objects,160 objects}{173 real bins arm (yellow, reported) and the table arm (cyan) at each scene size.\label{fig:o173-c2}}
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=4.4cm, scaled x ticks=false, xtick={0,5000,10000,15000,20000,25000,30000}, legend style={at={(0.5,-0.4)}, anchor=north, legend columns=-1, font=\scriptsize, draw=none}]{values as listed in the table}{10 objects,40 objects,160 objects}{173 real bins arm (yellow, reported) and the table arm (cyan) at each scene size.\label{fig:o173-c2}}
   \addplot[nosp reported, bar shift=-3.5pt] coordinates {(1973,10 objects) (6429,40 objects) (27794,160 objects)};
   \addplot[nosp neutral, bar shift=3.5pt] coordinates {(1236,10 objects) (3885,40 objects) (17228,160 objects)};
   \legend{real bins arm, table arm}

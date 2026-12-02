@@ -21,20 +21,20 @@ Winner 183 hides the hidden parts of a statue with an atlas: one weight set per 
 One sine-activated network per mesh, trained on the GPU only. The network reads seven inputs: the normalised cell centre, the camera direction and the log distance of the camera. It has two sine layers of 64 units in the chosen size. Two trainable scalars, the planar pair, start at 1 and 0, so the field starts as idea 179's planar term. The nine candidates per mesh differ in layer size, first-layer frequency (10 or 30) and learning rate. They are chosen on inner validation views only, and the winner is then trained on seeds 1337, 2024 and 7. The chosen settings were 2 by 64 with frequency 10 on four statues and frequency 30 on thai\_statue\_2m5, all at learning rate 0.0003. Each fit ran up to 400 epochs.
 
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (d) {winner 183's record\\(views, labels, atlases)};
   \node[nosp/model, right=of d] (l) {nine candidates per mesh\\chosen on validation views};
   \node[nosp/gpu, right=of l] (f) {train on the GPU\\seeds 1337, 2024, 7};
   \node[nosp/model, right=of f] (e) {export per mesh};
   \node[nosp/cpu, right=of e] (r) {scoring and inference\\(counted, not frame times)};
   \draw[nosp/arrow] (d) -- (l); \draw[nosp/arrow] (l) -- (f); \draw[nosp/arrow] (f) -- (e); \draw[nosp/arrow] (e) -- (r);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{204 training: the networks are trained on the GPU from winner 183's record, then scored and timed.}
 \end{figure}
 
 \subsection*{Test gate}
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (a) {atlas of 183 and\\sine field, five statues};
   \node[nosp/data, right=of a] (b) {three seeds each\\read on held views};
   \node[nosp/cpu, right=of b] (c) {threshold matched on\\validation views};
@@ -43,7 +43,7 @@ One sine-activated network per mesh, trained on the GPU only. The network reads 
   \node[nosp/fail, below right=4mm and 6mm of g] (q) {happy\_buddha fails on cost};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
   \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{204 gate: at least 4 of the 5 statues must pass both criteria on the worst of the three seeds.}
 \end{figure}
 

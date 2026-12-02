@@ -41,20 +41,20 @@ The gated arm is a random forest, rf\_ratio\_t2\_d4, with threshold 0.6405. It w
 Data: drift paths with ids 104 to 139. Training paths 104 to 115 and validation paths 116 to 123 are on 8 calibration meshes. The held paths 124 to 139 are on 12 newly drawn meshes, over three seeds. Training sample counts: \notrecorded.
 
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (d) {drift paths\\104 to 139};
   \node[nosp/model, right=of d] (l) {labels: oracle rebuild\\decision per node};
   \node[nosp/cpu, right=of l] (f) {fit on the CPU (trees)\\and on CUDA (networks)};
   \node[nosp/model, right=of f] (e) {flat forest file,\\checked against the library};
   \node[nosp/cpu, right=of e] (r) {runtime pick\\(native CPU)};
   \draw[nosp/arrow] (d) -- (l); \draw[nosp/arrow] (l) -- (f); \draw[nosp/arrow] (f) -- (e); \draw[nosp/arrow] (e) -- (r);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{217 training: the labels come from the oracle, the models are fitted, exported as flat arrays and timed in native code.}
 \end{figure}
 
 \subsection*{Test gate}
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
+\begin{nospfit}\begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (a) {growth rule, engine rule,\\drift-tuned threshold, arms};
   \node[nosp/data, right=of a] (b) {12 new held meshes,\\3 seeds, timed together};
   \node[nosp/cpu, right=of b] (c) {time with features and\\inference inside the number};
@@ -63,7 +63,7 @@ Data: drift paths with ids 104 to 139. Training paths 104 to 115 and validation 
   \node[nosp/fail, below right=4mm and 6mm of g] (q) {FAIL: tree leg\\and worst mesh};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (g);
   \draw[nosp/arrow] (g) -- (p); \draw[nosp/arrow] (g) -- (q);
-\end{tikzpicture}
+\end{tikzpicture}\end{nospfit}
 \caption{217 gate C: every leg must hold for the run. A failed A/A control would end the run INCOMPLETE.}
 \end{figure}
 
@@ -76,11 +76,11 @@ The gate, as recorded (gate C, owner's pick, decision 345): on the held paths of
 Arm & Training & Inference & Time against the growth rule & Tree cost against the growth rule \\\midrule
 growth rule, tau 2.5 (baseline; 22.47 \textmu s per frame) & none & none & reference & reference \\
 rf\_ratio\_t2\_d4, random forest (gated) & CPU, tabular environment & CPU, 1.17 \textmu s per frame with inputs; GPU 267 to 1052 \textmu s per call & 0.8889 median; 11.1 \% faster; upper end 0.9022 & +2.75 \% median; +8.04 \% worst mesh (per seed +2.75 / +7.93, -0.31 / +3.48, +2.60 / +8.04) \\
-boosted trees (reported) & CPU & \notrecorded here & 10.6 \% faster & -0.70 \% median; +3.49 \% worst mesh \\
-small network (reported) & CUDA & \notrecorded here & 14.2 \% faster & +1.97 \% median; +5.38 \% worst mesh \\
-graph network (reported) & CUDA & \notrecorded here & 3.4 \% slower & \notrecorded here \\
-perfect picker (reported ceiling) & none & none & 27.3 \% faster; 43 \% of the gap to it closed & \notrecorded here \\
-engine rule timed twice (A/A control) & none & none & 1.0019; half-width 0.63 \% & \notrecorded here \\
+boosted trees (reported) & CPU & \notrecorded{} here & 10.6 \% faster & -0.70 \% median; +3.49 \% worst mesh \\
+small network (reported) & CUDA & \notrecorded{} here & 14.2 \% faster & +1.97 \% median; +5.38 \% worst mesh \\
+graph network (reported) & CUDA & \notrecorded{} here & 3.4 \% slower & \notrecorded{} here \\
+perfect picker (reported ceiling) & none & none & 27.3 \% faster; 43 \% of the gap to it closed & \notrecorded{} here \\
+engine rule timed twice (A/A control) & none & none & 1.0019; half-width 0.63 \% & \notrecorded{} here \\
 \bottomrule\end{tabularx}
 \end{table}
 

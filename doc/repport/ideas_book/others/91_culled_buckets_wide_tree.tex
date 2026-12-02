@@ -89,7 +89,7 @@ Exact back-face kept mesh (reported only) & 35 & none & none & \notrecorded \\
 \end{table}
 
 \Cref{fig:o91-c1} counts the meshes whose A/A control failed in each full run.
-\begin{nospchart}[nosp base=2.6cm, point meta=x, xmin=0, xmax=5, xtick={0,1,2,3,4,5}, nodes near coords={\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}}]{A/A controls failed (meshes of 35)}{Run 1,Run 2,Run 3}{91: meshes whose A/A control failed in each full run. Red: failed. Run 3 is the full run of \Cref{tab:o91-4}.\label{fig:o91-c1}}
+\begin{nospchart}[nosp base=2.6cm, point meta=x, xmin=0, xmax=5, xtick={0,1,2,3,4,5}, nodes near coords={\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}}, enlarge x limits={upper, value=0.14}]{A/A controls failed (meshes of 35)}{Run 1,Run 2,Run 3}{91: meshes whose A/A control failed in each full run. Red: failed. Run 3 is the full run of \Cref{tab:o91-4}.\label{fig:o91-c1}}
   \addplot[nosp worse] coordinates {(4,Run 1) (2,Run 2) (2,Run 3)};
 \end{nospchart}
 

@@ -40,8 +40,8 @@ Each node of a depth-3 tree may use any of the five plane families (axis, view-d
 \end{figure}
 \subsection*{Visual}
 \Cref{fig:o06-2} shows the picture from the repository.
-\begin{figure}[!htbp]\centering
-\includegraphics[width=.42\linewidth]{doc/repport/diagrams/06_multi_level_mixed_family_labels.png}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.8\textheight,keepaspectratio]{doc/repport/diagrams/06_multi_level_mixed_family_labels.png}
 \caption{Picture from the repository: idea \protect\idearef{06} (multi-level mixed family labels).}\label{fig:o06-2}
 \end{figure}
 
@@ -108,7 +108,7 @@ One-shot model, cap-holdout & bunny, 1000 views & 3 seeds & ONNX, CPU & cost 1.0
   \nosprange{Model cap}{1.041}{1.060}{nospPurple}
 \end{nospchart}
 \Cref{fig:o06-c2} charts the family wins counted per node at depth 2.
-\begin{nospchart}[nosp base=3.2cm, xmin=0, xmax=3000, xtick={0,1000,2000,3000}]{nodes won at depth 2}{axis,free-oriented,pca,camera-frame}{Family wins at depth 2, counted per node.\label{fig:o06-c2}}
+\begin{nospchart}[nosp base=3.2cm, xmin=0, xmax=3000, xtick={0,1000,2000,3000}, enlarge x limits={upper, value=0.14}]{nodes won at depth 2}{axis,free-oriented,pca,camera-frame}{Family wins at depth 2, counted per node.\label{fig:o06-c2}}
   \addplot[nosp neutral] coordinates {(2563,axis) (996,free-oriented) (286,pca) (145,camera-frame)};
 \end{nospchart}
 
