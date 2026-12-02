@@ -1,0 +1,108 @@
+\documentclass[11pt]{article}
+% Single column, 1-inch margins (arXiv accepts either layout).
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage[font=small, labelfont=bf]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=[rgb]{0.60,0.20,0.07},
+  pdftitle={Predicting an Oriented Root Split per View with a Small Classifier},
+  pdfauthor={Yahya Belgharbi}}
+\newcommand{\fig}[3][\linewidth]{\begin{figure}[H]\centering\includegraphics[width=#1]{#2}\caption{#3}\label{fig:#2}\end{figure}}
+\raggedbottom
+
+\title{Predicting an Oriented Root Split per View\\with a Small Classifier}
+\author{Yahya Belgharbi\\[2pt]\small Independent researcher\\\small\url{https://github.com/Silent0Wings/NOSP}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The first split of a bounding volume hierarchy sets much of a ray's cost, and the best first split depends on where the
+rays come from. A small network predicts, per view, an oriented root plane: one of 21 fixed normals and, for that normal,
+one of 25 offsets, both as classes. On 600 held-out views of the Stanford bunny, with three training seeds and the worst
+kept, the resulting tree's counted ray cost was 0.9 percent below the axis-aligned SAH split (ratio 0.991, upper end
+0.993) and 3.9 percent below a plane from principal component analysis, within 0.24 percent of the exhaustive search
+that produced the labels. The decision takes 1.5 microseconds on the CPU. The limits come first. The gain is a counted
+cost on one mesh, not a measured frame time, and it is small: 278 of the 600 views cost more than the SAH split. And the
+offset-bin head that this experiment added did not help: the plain 21 by 25 grid it was meant to improve was 0.05
+percentage points cheaper on every seed, although the graduation record states the opposite.
+% source: winning_ideas\_output\157_grid_classifier_offset_bins\full\12_eval\*.md; winning_ideas\_output\157_grid_classifier_offset_bins\full\breakdown.json; winning_ideas\157_grid_classifier_offset_bins\GRADUATION.md
+\end{abstract}
+
+\section{Introduction}
+
+A bounding volume hierarchy built with the surface area heuristic (SAH) \cite{goldsmith1987,macdonald1990sah} usually
+splits along the axes. An oriented first split can serve rays from a given side better, but searching all candidate
+planes for every view is too slow. This paper asks whether a classifier can pick the plane per view
+(Fig.~\ref{fig:grid_overview}).
+
+\fig{grid_overview}{Overview. Left (schematic): the axis-aligned SAH root plane and a chosen oriented plane. Middle
+(schematic): the network picks one of 21 normals and one of 25 offsets, and the CPU tree builder splits there. Right
+(measured): the gains and the limits.}
+% source: winning_ideas\157_grid_classifier_offset_bins\README.md (Idea; Where and when a network runs)
+
+\section{Method and Setup}
+
+\paragraph{Labels} For each training view, all 21 by 25 candidate root planes (21 icosphere normals, 25 offsets each)
+were built and their ray cost counted; the cheapest is the label.
+
+\paragraph{The network} From view and mesh features it outputs 21 normal logits and 21 by 25 offset-bin logits; the
+plane is the best normal with its best offset bin. An earlier variant regressed the offset and lost 1.24 percent against
+the best bin; this one treats the offset as a class. Training runs on the GPU. At run time the decision is a hand-written
+AVX2 network on the CPU, because the CPU tree builder reads the plane once per view rebuild.
+
+\paragraph{Evaluation} The bunny, 600 held-out views, three seeds with the worst kept. Each predicted plane is rebuilt
+and its rays traced; the cost is counted (box and triangle tests), not timed. Gate, fixed before the run: pooled cost
+at most that of AA-SAH and of a PCA plane, upper ends of 95 percent bootstrap intervals \cite{efron1979} below 1, and a
+decision time under 100 microseconds with a 99th percentile under 20. Reported beside it: the plain 21 by 25 grid
+classifier (the ablation), one constant plane, and the exhaustive search.
+
+\section{Results}
+
+The gated arm passed on every seed (Fig.~\ref{fig:grid_results}, panel a): 0.9910 of the AA-SAH cost at the worst seed
+(upper end 0.9934) and 0.9612 of the PCA plane's (upper end 0.9632). The decision took 1.5 microseconds on average and
+2.0 at the 99th percentile. The exhaustive search reaches 0.9886, so the network loses 0.24 percent of the cost to it:
+0.07 to wrong normals and 0.17 to wrong offsets. It picks the right normal on 67 percent of views and the right offset on
+44 percent. On 278 of the 600 views its plane cost more than the SAH split.
+
+\fig{grid_results}{(a) Counted ray cost of every arm against the AA-SAH split (measured, worst seed, 600 views). (b) The
+gated offset-bin arm against the plain 21 by 25 grid it was meant to improve, per seed: the plain grid is cheaper on
+every seed.}
+% source: winning_ideas\_output\157_grid_classifier_offset_bins\full\12_eval\{offset_bins,grid_21x25,pca,constant_most_common}.md and *_s{1337,2024,7}.md; breakdown.json
+
+\paragraph{The ablation} The plain 21 by 25 grid classifier, without the separate offset-bin head, cost 0.9904, 0.9905
+and 0.9905 of AA-SAH on the three seeds, against 0.9910, 0.9909 and 0.9910 for the gated arm
+(Fig.~\ref{fig:grid_results}, panel b). The new part did not help. The graduation record says the gated arm beats its
+ablation on every seed; the evaluation files of the same run show the reverse. The difference is 0.05 percentage points
+and does not change the verdict, whose gate is against AA-SAH and PCA.
+
+\section{Discussion and Limitations}
+
+A classifier can choose an oriented root plane per view cheaply and beat the axis-aligned SAH split on average, but on
+this test the gain is under 1 percent of counted cost, on one mesh, and nearly half of the views get worse. The offset-bin
+head that this experiment introduced is not responsible for the gain: a plain grid classifier does as well or slightly
+better. A frame-time measurement, more meshes, and the cost of rebuilding the tree per view were not part of this test.
+
+\section{Conclusion}
+
+A small network that picks one of 21 times 25 oriented root planes per view gave trees 0.9 percent cheaper in counted ray
+cost than the axis-aligned SAH split on the bunny, at 1.5 microseconds per decision. The plain grid classifier it was
+meant to improve is slightly better, and the result has not been timed.
+
+\paragraph{Reproducibility} Every number above is copied from the public record of the NOSP project
+(\url{https://github.com/Silent0Wings/NOSP}): the experiment's folder, its gate and its evaluation files. The figures are
+drawn by one script that names its source file for each number.
+
+\bibliographystyle{plainnat}
+\bibliography{grid_classifier}
+
+\end{document}
