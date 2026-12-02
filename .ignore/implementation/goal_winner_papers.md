@@ -17,7 +17,7 @@ from start to push, then moves to the next. Do not ask the owner which winner, w
 - [x] 146 + 162: shadow-caster table, and the tuned baseline -> done (decision 446)
 - [x] 168 + 169 + 174: scene stored tables, sun shadow tables, GPU bins pass -> done (decision 447)
 - [x] 157: grid classifier with offset bins -> done (decision 448)
-- [ ] 56 + 62: split classifier against SAH, and its re-jittered confirmation
+- [x] 56 + 62: split classifier against SAH, and its re-jittered confirmation -> done (decision 449)
 - [ ] 47 + 61: hybrid global and local split, and its confirmation
 - [ ] 09 + 59: recursive node-wise predictor, and its confirmation
 - [ ] 14: per-view structure selection (a measurement)
