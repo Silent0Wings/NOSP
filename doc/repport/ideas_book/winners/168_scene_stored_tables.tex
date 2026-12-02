@@ -45,13 +45,15 @@ The scene holds 10, 40 or 160 objects of nine meshes. For each object that survi
   \node[nosp/gpu, right=of c, text width=2.6cm] (d) {draw kept groups};
   \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
 \end{tikzpicture}
-\caption{168 at run time, for each object of the scene.}\label{fig:w168-1}
+\caption{168 at run time, for each object of the scene (schematic). An object that survives the frustum test has the camera moved into its own frame, which gives a key and a row of the stored table; the kept runs are merged and only the kept groups are drawn.}\label{fig:w168-1}
 \end{figure}
+% source: winning_ideas\168_scene_stored_tables\README.md; winning_ideas\168_scene_stored_tables\configs\scene\_stored\_tables.json
 \Cref{fig:w168-v2} draws the same idea on a scene. Each copy keeps its own groups, read from its own table row.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w168_mechanism.png}
 \caption{Schematic, not to scale. Left: copies outside the view cone are culled (grey dashed), and each kept copy has its own pattern of drawn groups (orange) and skipped groups (grey). Right: one copy's table, with direction cells in three distance bands, and the row picked for the camera's cell. Source: \texttt{winning\_ideas/168\_scene\_stored\_tables/README.md} (96 cells, 3 bands).}\label{fig:w168-v2}
 \end{figure}
+% source: winning_ideas\168_scene_stored_tables\README.md; playground\_output\168_scene_stored_tables\; winning_ideas\_output\168_scene_stored_tables\; doc\repport\figures\winners\scripts\w168_mechanism.py
 
 \subsection*{How it works}
 \Cref{fig:w168-pipe} follows one frame through 168, from the scene to the screen, for each object.
@@ -82,6 +84,7 @@ The scene holds 10, 40 or 160 objects of nine meshes. For each object that survi
     \nospscreen{3.0}{2.3}
     \nospcube[nospWin]{-1.3}{-0.3}{0}{0.7}\nospcube[nospWin]{0.3}{-0.1}{0}{0.7}}
 \end{nosppipeline}
+% source: winning_ideas\168_scene_stored_tables\README.md; winning_ideas\168_scene_stored_tables\configs\scene\_stored\_tables.json
 
 \subsection*{Architecture}
 \Cref{fig:w168-arch} shows which part runs where and what passes between them: the frustum test, key, lookup and range merge run on the host per object; the GPU only draws the kept groups.
@@ -103,6 +106,7 @@ The scene holds 10, 40 or 160 objects of nine meshes. For each object that survi
 \end{tikzpicture}
 \caption{168 architecture: the stored tables (built earlier) feed a per-object lookup on the host; the GPU draws only the kept groups.}\label{fig:w168-arch}
 \end{figure}
+% source: winning_ideas\168_scene_stored_tables\README.md; winning_ideas\168_scene_stored_tables\configs\scene\_stored\_tables.json
 \Cref{fig:w168-sbs} compares, on three objects, what drawing everything sends and what the table rows keep.
 \nospsidebyside{draw everything (baseline)}{%
   \foreach \o in {0,1,2}{\foreach \g in {0,...,5}{\pgfmathtruncatemacro{\c}{mod(\g,3)}\pgfmathtruncatemacro{\r}{int(\g/3)}
@@ -127,11 +131,13 @@ The scene holds 10, 40 or 160 objects of nine meshes. For each object that survi
 \end{tikzpicture}
 \caption{Schematic: several objects of one scene, each with a different part kept by its own table row.}\label{fig:w168-2}
 \end{figure}
+% source: winning_ideas\168_scene_stored_tables\README.md; winning_ideas\168_scene_stored_tables\configs\scene\_stored\_tables.json
 
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w168_app_clean.png}
 \caption{App screenshot of a test run, frame 60: the scene as drawn (left) and the debug view, what the method keeps or skips (right). Not a measurement.}\label{fig:w168-v4}
 \end{figure}
+% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_168_plain.png; doc\repport\figures\snapshots\app_scene\scene_168_debug.png; doc\repport\figures\winners\scripts\w168_app_clean.py
 \Cref{fig:w168-v4} shows the scene itself, as drawn, and beside it the debug view of what the method keeps or skips.
 
 \subsection*{Model}
@@ -153,6 +159,7 @@ No model is trained. The stored table is idea \idearef{145}'s table, one table p
 \end{tikzpicture}
 \caption{168 gate. Recorded: an arm passes when, at S10, S40 and S160, its whole frame time is below obj\_frustum and below draw\_all (median below 1 and CI upper below 1 against each). Overall PASS needs at least one table arm to pass. Wrongly hidden groups and pixels are reported only.}\label{fig:w168-3}
 \end{figure}
+% source: winning_ideas\168_scene_stored_tables\README.md; winning_ideas\168_scene_stored_tables\configs\scene\_stored\_tables.json
 
 \subsection*{Guards of a run}
 \Cref{fig:w168-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
@@ -171,6 +178,7 @@ No model is trained. The stored table is idea \idearef{145}'s table, one table p
   \nospmsg{2}{5}{per arm and size: against frustum culling and draw everything}
   \nospnote{5}{PASS 1 of 2 (2026-11-19)}
 \end{nospseq}
+% source: winning_ideas\168_scene_stored_tables\README.md; winning_ideas\168_scene_stored_tables\configs\scene\_stored\_tables.json
 
 
 \subsection*{Results against the baselines}
@@ -180,6 +188,7 @@ Gate result: PASS 1 of 2 table arms (full run, 2026-11-19, hardware record VALID
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w168_result_plot.png}
 \caption{Frame time ratio of t145 (orange dots) and t147 (red open squares) against drawing everything (a) and against per-object frustum culling (b), at 10, 40 and 160 objects. Dots are medians and bars reach the 95 \% upper end; both are the worst of three seeds. Ratio 1.0 is the baseline. Source: \texttt{winning\_ideas/\_output/168\_scene\_stored\_tables/full/05\_score/scores.json}.}\label{fig:w168-v1}
 \end{figure}
+% source: winning_ideas\_output\168_scene_stored_tables\full\05_score\scores.json; winning_ideas\_output\168_scene_stored_tables\full\06_summary\gate_summary.md; winning_ideas\_output\168_scene_stored_tables\full\verdict.json; doc\repport\figures\winners\scripts\w168_result_plot.py
 Frame time per object-set (microseconds, walk-through mix):
 \Cref{fig:w168-4} shows the setup.
 \begin{figure}[H]\centering
@@ -193,13 +202,15 @@ Frame time per object-set (microseconds, walk-through mix):
 \end{axis}\end{tikzpicture}
 \caption{168 frame time per walk-through frame at 10, 40 and 160 objects. The winner t145 is the shortest bar at every size; t147 is close to draw everything.}\label{fig:w168-4}
 \end{figure}
+% source: winning_ideas\168_scene_stored_tables\GRADUATION.md
 \Cref{fig:w168-c1} plots one result.
 \begin{nospchart}[nosp gain, height=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{\% faster than the baseline (right) or slower (left)}{vs frustum culling,vs draw everything}{t145 against each baseline (frustum culling: the worst size).\label{fig:w168-c1}}
   \addplot[nosp better] coordinates {(18,vs frustum culling) (47,vs draw everything)};
 \end{nospchart}
+% source: winning_ideas\168_scene_stored_tables\GRADUATION.md
 \Cref{tab:w168-5} lists the arms and the results.
 \begin{table}[H]\centering\small
-\caption{168 frame times. Training: none. Inference: none (no network).}\label{tab:w168-5}
+\caption{168 frame times per arm at 10, 40 and 160 objects (measured). Training: none. Inference: none, since no network runs.}\label{tab:w168-5}
 \begin{tabular}{@{}lccc@{}}\toprule
 Arm & 10 objects & 40 objects & 160 objects \\\midrule
 Draw everything (baseline) & 229 & 886 & 3,461 \\
@@ -208,9 +219,10 @@ t145, stored table (winner) & 120 & 364 & 1,216 \\
 t147, table with normal bins (failed) & 241 & 848 & 3,228 \\
 \bottomrule\end{tabular}
 \end{table}
+% source: winning_ideas\168_scene_stored_tables\GRADUATION.md
 \Cref{tab:w168-6} lists the arms and the results.
 \begin{table}[H]\centering\small
-\caption{168 gate figures, as recorded.}\label{tab:w168-6}
+\caption{168 gate figures, as recorded: each measure of the gate with the result the run wrote for it.}\label{tab:w168-6}
 \begin{tabular}{@{}lp{6.8cm}@{}}\toprule
 Measure & Result \\\midrule
 t145 vs per-object frustum culling & 18\,\% faster in the worst size (median ratio 0.8242; upper end of the range 16\,\%) \\
@@ -220,24 +232,29 @@ t147 vs draw everything & median ratio 1.0660 (above 1: not faster) \\
 A/A control (frustum twin) & aa\_abs\_error\_max 0.000245; half-width 0.0018 \\
 \bottomrule\end{tabular}
 \end{table}
+% source: winning_ideas\168_scene_stored_tables\GRADUATION.md
 \Cref{fig:w168-c2} plots one result.
 \begin{nospchart}[nosp base=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{\% of screen pixels wrongly hidden (all of them the tables' own hides)}{10 objects,40 objects,160 objects}{Wrongly hidden pixels on screen, reported, not a criterion.\label{fig:w168-c2}}
   \addplot[nosp reported] coordinates {(5.2,10 objects) (4.1,40 objects) (1.7,160 objects)};
 \end{nospchart}
+% source: winning_ideas\168_scene_stored_tables\GRADUATION.md
 Reported, not criteria: wrongly hidden groups, lookups beyond the last distance band, and idea \idearef{171}'s caches against t145 at 160 objects (idea \idearef{171}'s own run, not this one).
 \Cref{fig:w168-c3} plots one result.
 \begin{nospchart}[nosp base=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{lookups beyond the last distance band per frame}{10 objects,40 objects,160 objects}{Lookups beyond the last distance band, reported, not a criterion.\label{fig:w168-c3}}
   \addplot[nosp reported] coordinates {(0.1,10 objects) (7.9,40 objects) (52,160 objects)};
 \end{nospchart}
+% source: winning_ideas\168_scene_stored_tables\GRADUATION.md
 \Cref{fig:w168-c4} plots one result.
 \begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}=2.4cm]{\% of groups wrongly hidden, range over the sizes}{Wrongly hidden groups}{Wrongly hidden groups, reported, not a criterion.\label{fig:w168-c4}}
   \nosprange{Wrongly hidden groups}{2.1}{3.1}{nospPurple}
 \end{nospchart}
+% source: winning_ideas\168_scene_stored_tables\GRADUATION.md
 \Cref{fig:w168-c5} plots one result.
 \begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}=2.8cm]{microseconds per frame at 160 objects}{Idea 171 caches,t145 this run}{Idea 171's caches against t145 at 160 objects (idea 171's own run, not this one).\label{fig:w168-c5}}
   \nosprange{Idea 171 caches}{945}{960}{nospPurple}
   \addplot[nosp better] coordinates {(1216,t145 this run)};
 \end{nospchart}
+% source: winning_ideas\168_scene_stored_tables\GRADUATION.md
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}
@@ -248,6 +265,7 @@ Reported, not criteria: wrongly hidden groups, lookups beyond the last distance 
   \nosprange{Item 185 as written}{62}{99}{nospFail}
   \nosprange{Frame times in the same entry}{62}{114}{nospFail}
 \end{nospchart}
+% source: winning_ideas\168_scene_stored_tables\GRADUATION.md
   \item The tables were filled for other views. So the on-screen hides (chart in the results) are the tables' own, and they are larger than the caches of idea \idearef{171}, whose hides are 0.1 to 0.4\,\% of pixels.
   \item The result holds for the walk-through mix. Slow, fast and in-place paths are reported in the summary.
   \item Frame time includes the host's lookup and decision. Shading is not in the scene tool.

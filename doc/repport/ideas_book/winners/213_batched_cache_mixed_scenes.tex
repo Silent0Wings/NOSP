@@ -40,10 +40,12 @@ The batch works as in idea \idearef{212}, on mixed scenes. Each object looks up 
 \end{tikzpicture}
 \caption{213 at run time. The table and the entries belong to one mesh. The timed frame includes the batched call.}\label{fig:w213-1}
 \end{figure}
+% source: winning_ideas\213_batched_cache_mixed_scenes\README.md
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w213_mechanism.png}
 \caption{Schematic, not to scale: one frame of a scene with three of the nine meshes (A, B, C). Hits are drawn from their mesh's cache entry; misses are collected and sent as one batched GPU call per mesh, and the new entries are used in the same frame. Source: \texttt{winning\_ideas/213\_batched\_cache\_mixed\_scenes/README.md}.}\label{fig:w213-v2}
 \end{figure}
+% source: winning_ideas\213_batched_cache_mixed_scenes\README.md; winning_ideas\213_batched_cache_mixed_scenes\GRADUATION.md; doc\repport\figures\winners\scripts\w213_mechanism.py
 
 \subsection*{How it works}
 Fix A: a freed GPU buffer keeps the capacity it was sized for, and an answer reuses only a buffer of the same capacity. Fix B: in the replay, the shared arm's table belongs to the copy's own mesh, as in the tool. Single-mesh behaviour is unchanged (\texttt{x213\_shared.hpp}, \texttt{timed\_core.py}).
@@ -55,6 +57,7 @@ The figure above shows the steps, not measured values, and the tool has no pictu
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w213_app_clean.png}
 \caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w213-v4}
 \end{figure}
+% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_213_plain.png; doc\repport\figures\winners\scripts\w213_app_clean.py
 \Cref{fig:w213-v4} shows the scene itself, without the app's text panel.
 
 \subsection*{Model}
@@ -74,6 +77,7 @@ Nothing is trained in this idea. T100k\_1 uses idea \idearef{209}'s retrained ne
 \end{tikzpicture}
 \caption{213 gate. The A/A control (the whole-mesh draw twice) must be within 1.5 \%, and the batch must match the shared cache's hashes exactly.}\label{fig:w213-2}
 \end{figure}
+% source: winning_ideas\213_batched_cache_mixed_scenes\README.md
 The gate, as recorded: at 160 and 640 objects, the mean frame time of the batch, against the fixed shared cache below 1.015 (faster or equal), against live culling and winner \idearef{168}'s tables below 1, the median over paths and the 95 \% upper end, worst of the 3 seeds; and the worst path below 1 against live culling. The gate was fixed before the run (owner's choice ``Your variant rule''). The verdict file still carries the word PROPOSED in its notes; decision 330 and the graduation record say PASS.
 
 \subsection*{Results against the baselines}
@@ -82,6 +86,7 @@ The gate, as recorded: at 160 and 640 objects, the mean frame time of the batch,
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w213_result_plot.png}
 \caption{Left: the batch's mean frame time against each baseline, as a ratio (median over 27 paths); the dark tick is the 95 \% upper end, and the red line is ratio 1.0. Right: pooled mean frame time per arm, at 160 and 640 objects. Source: \texttt{playground/\_output/213\_batched\_cache\_mixed\_scenes/full/07\_summary/summary.md}.}\label{fig:w213-v1}
 \end{figure}
+% source: playground\_output\213_batched_cache_mixed_scenes\full\07_summary\summary.md; playground\_output\213_batched_cache_mixed_scenes\full\verdict.json; winning_ideas\213_batched_cache_mixed_scenes\GRADUATION.md; doc\repport\figures\winners\scripts\w213_result_plot.py
 \begin{table}[H]\centering\small
 \caption{213 on mixed scenes, Turbo, full run, 27 paths, worst of 3 seeds. A/A control 0.998 to 1.000 on mean and median at both sizes. Batch parity: 0 hash differences on both scenes.}\label{tab:w213-1}
 \begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
@@ -107,6 +112,7 @@ Wrongly hidden pixels (reported), batch & 0.80 \% & 0.81 \% \\
 Wrongly hidden pixels (reported), tables of 168 & 4.4 \% & 2.2 \% \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: winning_ideas\213_batched_cache_mixed_scenes\GRADUATION.md; playground\_output\213_batched_cache_mixed_scenes\full\verdict.json
 Sources of the table: decision 330 (all rows), and \texttt{GRADUATION.md}. The 99th percentile and hole rows are reported, not gated.
 
 \Cref{tab:w213-2} shows where the batch's time goes and how often the cache answers.
@@ -123,6 +129,7 @@ Hit rate & 78 \% & 66 \% \\
 Objects drawn whole & 8 \% & 17 \% \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: winning_ideas\213_batched_cache_mixed_scenes\GRADUATION.md; playground\_output\213_batched_cache_mixed_scenes\full\verdict.json
 Sources: decision 330.
 
 \subsection*{Limits and disclaimer}

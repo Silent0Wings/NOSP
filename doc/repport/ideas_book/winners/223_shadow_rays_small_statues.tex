@@ -34,12 +34,14 @@ Plain any-hit shadow rays walk the tree for every light and every point. This id
 \end{tikzpicture}
 \caption{223 at run time: the scoring pass and the shadow rays both run on the GPU, and the timed frame includes both.}\label{fig:w223-1}
 \end{figure}
+% source: winning_ideas\223_shadow_rays_small_statues\README.md
 
 \Cref{fig:w223-v2} draws the same rule as geometry, as a schematic.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w223_mechanism_geometry.png}
 \caption{Mechanism (schematic, not to scale). A point light, a statue as simple shapes, and sample points on the floor. The learned surface boundary (dashed) separates the points it marks as lit (grey rays, no tree walk) from the points it does not clear (orange rays, tree walk). No measured number is drawn. Source: README.md and GRADUATION.md of the 223 idea folder.}\label{fig:w223-v2}
 \end{figure}
+% source: winning_ideas\223_shadow_rays_small_statues\README.md; winning_ideas\223_shadow_rays_small_statues\GRADUATION.md; tools\\training\\.venv\\Scripts\\python.exe; doc\\repport\\figures\\winners\\scripts\\w223_mechanism_geometry.py; doc\repport\figures\winners\scripts\w223_mechanism_geometry.py
 
 \subsection*{How it works}
 The surfaces are winner \idearef{183}'s for armadillo, dragon and Happy Buddha. For Lucy and the Thai statue, the 1-million-triangle copies, the surfaces are new and trained inside the run. The scoring pass costs 3.1 to 5.4 \% of the frame, and the record says it pays for itself on every statue. On the two 2.5-million statues of idea \idearef{216}, the scoring pass cost 10.7 and 15.8 \%.
@@ -60,12 +62,14 @@ The scoring pass and the shadow dispatch both run on the GPU. The scoring part, 
 \end{minipage}
 \caption{Lucy (1 million copy), one fresh view (run picture, first view). Left: plain any-hit shadow rays. Right: the surface arm.}\label{fig:w223-2}
 \end{figure}
+% source: winning_ideas\223_shadow_rays_small_statues\README.md
 
 \Cref{fig:w223-v3} shows two more statues, armadillo and the Thai statue, in the same two arms.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w223_real_shots.png}
 \caption{Run pictures of the full run, view 0 of the on\_range lights. Left column: plain any-hit shadow rays. Right column: the surface arm. Surface / any-hit median over 3 seeds: 0.948 for armadillo and 0.970 for the Thai statue (1 million copy). Source: 09\_shots and 11\_summary/summary.md of the full run.}\label{fig:w223-v3}
 \end{figure}
+% source: winning_ideas\_output\223_shadow_rays_small_statues\full\09_shots\armadillo\v0_on_range_any_hit.png; winning_ideas\_output\223_shadow_rays_small_statues\full\09_shots\armadillo\v0_on_range_surface.png; winning_ideas\_output\223_shadow_rays_small_statues\full\09_shots\thai_statue_1m\v0_on_range_any_hit.png; winning_ideas\_output\223_shadow_rays_small_statues\full\09_shots\thai_statue_1m\v0_on_range_surface.png; winning_ideas\_output\223_shadow_rays_small_statues\full\09_shots\screenshots.json; winning_ideas\223_shadow_rays_small_statues\GRADUATION.md; doc\repport\figures\winners\scripts\w223_real_shots.py
 
 \subsection*{Model}
 The model is a learned surface per statue, as winner \idearef{183} trains it, with three seeds each. For the two new statues, the run trained the surfaces on the GPU: labels took 6 to 7 s, and one fit took 6.0 to 6.5 s, for each of three seeds. The nearest training eye to a gated light is 0.27 to 0.47 degrees away. Only the held views are kept away from the test, as in idea \idearef{216}.
@@ -82,8 +86,9 @@ The model is a learned surface per statue, as winner \idearef{183} trains it, wi
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
   \draw[nosp/arrow] (crit) -- (pass); \draw[nosp/arrow] (crit) -- (fail);
 \end{tikzpicture}
-\caption{223 gate. Wrongly shadowed lit points are reported and never decide.}\label{fig:w223-3}
+\caption{223 gate (schematic). Three arms (the surface arm, plain any-hit shadow rays as the baseline, and any-hit twice as the control) run on 5 statues of up to 1.1 million triangles with 3 seeds and moving lights. A PASS needs the median and the upper end of surface over any-hit below 1 on at least 4 of the 5 statues. Wrongly shadowed lit points are reported and never decide.}\label{fig:w223-3}
 \end{figure}
+% source: winning_ideas\223_shadow_rays_small_statues\README.md
 The gate, as recorded: on at least 4 of the 5 statues, up to 1.1 million triangles, the surface arm is faster than plain any-hit shadow rays per frame of 3 moving lights. The largest median over the seeds and the largest 95 \% upper end over the seeds must both be below 1. The owner chose this gate (decision 363, as recorded in the catalog). Wrongly shadowed lit points are reported only.
 
 \subsection*{Results against the baselines}
@@ -99,12 +104,14 @@ Lucy (1 million copy) & 0.9339 & 0.9548 & pass \\
 Thai Statue (1 million copy) & 0.9695 & 0.9873 & pass \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: winning_ideas\223_shadow_rays_small_statues\GRADUATION.md; winning_ideas\_output\223_shadow_rays_small_statues\full\verdict.json
 The surface arm is 3.1 to 13.0 \% faster than plain any-hit shadow rays at the median. The any-hit control, timed twice, is within 0.9989 to 1.0011 on every statue, and all 15 control runs were clean.
 \Cref{fig:w223-v1} puts the deciding ratios next to the time split of the surface arm.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w223_result_plot.png}
 \caption{Result plot. Left: surface / any-hit per frame of 3 moving lights, worst of 3 seeds. The dot is the median, the bar ends at the 95 \% upper end, and the dashed line is the baseline at 1.0. Right: time per frame for seed 1337, plain any-hit against the surface arm, split into its parts. The scoring pass is 3.1 to 5.4 \% of the frame. Source: 11\_summary/summary.md of the full run (gate table and time-by-part table).}\label{fig:w223-v1}
 \end{figure}
+% source: winning_ideas\_output\223_shadow_rays_small_statues\full\11_summary\summary.md; winning_ideas\223_shadow_rays_small_statues\GRADUATION.md; tools\\training\\.venv\\Scripts\\python.exe; doc\\repport\\figures\\winners\\scripts\\w223_result_plot.py; doc\repport\figures\winners\scripts\w223_result_plot.py
 
 \Cref{tab:w223-2} gives the time per frame, for seed 1337, in microseconds.
 \begin{table}[H]\centering\small
@@ -118,6 +125,7 @@ Lucy (1 million copy) & 3129 & 2615 & 110 & 2495 \\
 Thai Statue (1 million copy) & 2214 & 2103 & 113 & 1980 \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: winning_ideas\223_shadow_rays_small_statues\GRADUATION.md; winning_ideas\_output\223_shadow_rays_small_statues\full\verdict.json
 The scoring part is the host step and the scoring pass together. It is 3.1 to 5.4 \% of the frame. Plain any-hit is all shadow dispatch.
 
 \paragraph{Reported, not gated.} Shadow maps at 4096 are 49 to 63 \% faster than plain shadow rays in the same test, with 0.25 to 0.49 \% of lit points wrongly shadowed and 0.27 to 1.19 \% of shadowed points wrongly lit. The surface arm scored once, with static lights, is 8.7 to 18.8 \% faster. Wrongly shadowed lit points are 0.08 to 0.49 \% of lit points on every statue and seed.

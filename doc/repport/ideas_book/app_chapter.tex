@@ -68,6 +68,7 @@ The last two lines start winner 180, which is a mode of feature 149. Its title r
 \caption{Schematic: from the build to the live panel.}
 \label{fig:app_run}
 \end{figure}
+% source: src\features\FeatureRegistry.cpp; include\nosp\features\SceneFeature.hpp; src\ui\GuiRunning.cpp; .ignore\implementation\plan_app_runnable_winners.md
 
 \Cref{fig:app_run} is the whole flow. The keys and flags below come from the code; where the documents and the code disagree, the code wins. The live numbers on the panel are an example, not a measurement: the app never records them.
 
@@ -109,6 +110,7 @@ The Interactive tab lets me train a winner on my own mesh and use that model in 
 \caption{Schematic: the two ways into a session.}
 \label{fig:app_inter}
 \end{figure}
+% source: src\features\FeatureRegistry.cpp; include\nosp\features\SceneFeature.hpp; src\ui\GuiRunning.cpp; .ignore\implementation\plan_app_runnable_winners.md
 
 \begin{nospcards}[3]{Interactive mode}{nospData}{\path{src/ui/GuiInteractive.cpp}; \path{src/ui/FileDialogWin.cpp}; \path{src/features/DataRoot.cpp}; \path{tools/sessions_sandbox/train_session.py}; \path{tests/test_sessions.py}}
 \nospcard{Ideas offered}{The list holds 39 ideas, one for every winner, and none is greyed. 30 train in a session, and 232 prepares its stop levels in one on the CPU. Six need no training of their own and were added on 2026-11-29 so that every winner can be used on the user's own data: 190 (the session of 183), 191 (the session of 81, on a finished 75 session), 209 and 211 (the session of 212, run with 212's batched call), 213 (a mixed scene built from two or more finished 212 sessions) and 220 (the user's own splat scene file). The list keeps the app's order: 09, 59, 47, 61, 56, 62, 75, 81; 149, 160, 165, 180; 14; 145, 147, 168, 171, 174, 125, 169; 146, 162, 175, 164; 157; 183, 212, 205. Some reuse a finished session on the same mesh, or train their base first: 160, 165, 171 and 180 reuse 149; 62 reuses 56; 81 reuses 75; 147, 125, 168 and 174 reuse 145 (168 and 174 use its table); 162 reuses 146; 175 combines 169 and 171, so it reuses 149, and copies the sun table of a finished 169 session on the same mesh instead of filling it again. The scene winners (164, 168, 169, 171, 174, 175) run on a scene of 10, 40 or 160 copies of my mesh.}
@@ -138,6 +140,7 @@ Sessions exist for three of the newest winners: 220, 222 and 223 (\path{tools/se
 \caption{I go to the Interactive tab and press Enter.}\label{fig:inter-02}
 \end{minipage}
 \end{figure}
+% source: the NOSP app, screen capture (shown, not recorded): doc\repport\ideas_book\assets\interactive\01_menu.png; doc\repport\ideas_book\assets\interactive\02_interactive_tab.png
 
 \begin{figure}[H]
 \centering
@@ -150,6 +153,7 @@ Sessions exist for three of the newest winners: 220, 222 and 223 (\path{tools/se
 \caption{A shipped mesh, or Choose OBJ file for my own.}\label{fig:inter-04}
 \end{minipage}
 \end{figure}
+% source: the NOSP app, screen capture (shown, not recorded): doc\repport\ideas_book\assets\interactive\03_new_or_load.png; doc\repport\ideas_book\assets\interactive\04_pick_mesh.png
 
 \begin{figure}[H]
 \centering
@@ -162,6 +166,7 @@ Sessions exist for three of the newest winners: 220, 222 and 223 (\path{tools/se
 \caption{The app reads the mesh: 5,382,144 triangles.}\label{fig:inter-06}
 \end{minipage}
 \end{figure}
+% source: the NOSP app, screen capture (shown, not recorded): doc\repport\ideas_book\assets\interactive\05_file_dialog.png; doc\repport\ideas_book\assets\interactive\06_mesh_chosen.png
 
 \begin{figure}[H]
 \centering
@@ -174,6 +179,7 @@ Sessions exist for three of the newest winners: 220, 222 and 223 (\path{tools/se
 \caption{Training starts; the window stays responsive and Cancel stops it.}\label{fig:inter-08}
 \end{minipage}
 \end{figure}
+% source: the NOSP app, screen capture (shown, not recorded): doc\repport\ideas_book\assets\interactive\07_pick_winner.png; doc\repport\ideas_book\assets\interactive\08_training_start.png
 
 \begin{figure}[H]
 \centering
@@ -186,6 +192,7 @@ Sessions exist for three of the newest winners: 220, 222 and 223 (\path{tools/se
 \caption{The session runs on my mesh. Its numbers (65\,\% faster) are one example run on my own mesh, not recorded results.}\label{fig:inter-10}
 \end{minipage}
 \end{figure}
+% source: the NOSP app, screen capture (shown, not recorded): doc\repport\ideas_book\assets\interactive\09_training_progress.png; doc\repport\ideas_book\assets\interactive\10_running.png
 
 \subsection*{How the app is built}
 
@@ -205,6 +212,7 @@ The app has four layers. Each layer calls the one below it (\cref{fig:app_layers
 \caption{Schematic: the four layers of the app. The GUI picks a feature through one interface; the feature reads the scene and draws through the render layer.}
 \label{fig:app_layers}
 \end{figure}
+% source: src\features\FeatureRegistry.cpp; include\nosp\features\SceneFeature.hpp; src\ui\GuiRunning.cpp; .ignore\implementation\plan_app_runnable_winners.md
 
 Each feature has the same three steps (\texttt{SceneFeature.hpp}); \cref{fig:app_arch} shows where each runs and what passes between them. A feature that is not compared with the plain pipeline names its own baseline, measured in the same frame.
 
@@ -244,6 +252,7 @@ Each feature has the same three steps (\texttt{SceneFeature.hpp}); \cref{fig:app
 \end{tikzpicture}}
 \caption{The app at run time. Both methods decide the same camera and draw into their own texture, each with its own GPU timer. The panel reads each feature's \texttt{Stats()}. A feature with its own baseline replaces the plain branch.\label{fig:app_arch}}
 \end{figure}
+% source: src\features\FeatureRegistry.cpp; include\nosp\features\SceneFeature.hpp; src\ui\GuiRunning.cpp; .ignore\implementation\plan_app_runnable_winners.md
 
 \subsection*{The flow of the app}
 
@@ -270,6 +279,7 @@ The user moves through four screens (\cref{fig:app_flow}). The menu has one tab 
 \caption{Schematic: the GUI flow from the category tab to the running scene. The dashed lines are the two shortcuts: own-scene winners skip the scene options, and Esc goes back.}
 \label{fig:app_flow}
 \end{figure}
+% source: src\features\FeatureRegistry.cpp; include\nosp\features\SceneFeature.hpp; src\ui\GuiRunning.cpp; .ignore\implementation\plan_app_runnable_winners.md
 
 The running scene has three views (\cref{fig:app_views}). The panel gives, in plain sentences: what the winner wins on, the recorded result (for comparison only), the limit, the baseline's live cost, the winner's live cost, the extra memory, and the counts of parts kept and drawn. The live average skips the first 120 frames, because driver, cache and shader setup slow them down (\texttt{GuiRunning.cpp}, item 239).
 
@@ -286,6 +296,7 @@ The running scene has three views (\cref{fig:app_views}). The panel gives, in pl
 \end{tikzpicture}
 \caption{The three views of the running scene and the key that switches between them. V again leaves the split view for the last single view; Esc leaves the scene.\label{fig:app_views}}
 \end{figure}
+% source: src\features\FeatureRegistry.cpp; include\nosp\features\SceneFeature.hpp; src\ui\GuiRunning.cpp; .ignore\implementation\plan_app_runnable_winners.md
 
 \subsection*{The entries in menu order}
 
@@ -357,48 +368,56 @@ The eight pictures below (\cref{fig:appchapter-1,fig:appchapter-2,fig:appchapter
 \includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{.ignore/benchmark_results/app_feature_171/S160/w01.png}
 \caption{171 visibility caches at 160 objects, path mix\_1. The panel keeps 85 of 160 objects. The GPU timing reads ``pending'' in this first frame.}\label{fig:appchapter-1}
 \end{figure}
+% source: the NOSP app, screen capture (shown, not recorded): .ignore\benchmark_results\app_feature_171\S160\w01.png
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{.ignore/benchmark_results/app_feature_175/S160/w01.png}
 \caption{175 combined at 160 objects, shaded with the shadow map. The baseline is the plain shaded frame, drawing all casters.}\label{fig:appchapter-2}
 \end{figure}
+% source: the NOSP app, screen capture (shown, not recorded): .ignore\benchmark_results\app_feature_175\S160\w01.png
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{.ignore/benchmark_results/app_feature_169/S40/w01.png}
 \caption{169 sun shadow table at 40 objects, path mix\_1. The panel keeps 39 of 40 objects; the decide and GPU times are shown and not recorded.}\label{fig:appchapter-3}
 \end{figure}
+% source: the NOSP app, screen capture (shown, not recorded): .ignore\benchmark_results\app_feature_169\S40\w01.png
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{.ignore/benchmark_results/app_feature_149/book_v2/b02.png}
 \caption{149 GPU visibility, V3 cell table on T100k\_1, path frame 306. The network keeps 611 of 1464 groups; the live line, averaged over about 2\,s, reads 13\,\% faster than the whole mesh (shown, not recorded; the record is 36.5\,\%).}\label{fig:appchapter-4}
 \end{figure}
+% source: the NOSP app, screen capture (shown, not recorded): .ignore\benchmark_results\app_feature_149\book_v2\b02.png
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{.ignore/benchmark_results/app_feature_145/book_v2/b04.png}
 \caption{145 one-mesh stored table on T100k\_1, path frame 48. The path frames sit two to eight mesh radii away, so the mesh is small. The live line reads 43\,\% faster than the whole mesh (shown, not recorded; the record is 15.5 to 28.6\,\%).}\label{fig:appchapter-5}
 \end{figure}
+% source: the NOSP app, screen capture (shown, not recorded): .ignore\benchmark_results\app_feature_145\book_v2\b04.png
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{.ignore/benchmark_results/app_feature_14/book_v2/b02.png}
 \caption{14 per-view structure choice, view 16 of 600. The bars give each structure's counted traversal cost against tinybvh alone; the pick here is the uniform grid, 22.2\,\% below. Counted work, not time, and in-sample, as recorded.}\label{fig:appchapter-6}
 \end{figure}
+% source: the NOSP app, screen capture (shown, not recorded): .ignore\benchmark_results\app_feature_14\book_v2\b02.png
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{.ignore/benchmark_results/app_feature_164/book_v2/b02.png}
 \caption{164 tiled lights on its own scene, path frame 91. The tile grid shows which lights touch each tile. Its gain is the list build on the CPU, so the panel gives a counted line (light-tile pairs) and no time verdict.}\label{fig:appchapter-7}
 \end{figure}
+% source: the NOSP app, screen capture (shown, not recorded): .ignore\benchmark_results\app_feature_164\book_v2\b02.png
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{.ignore/benchmark_results/app_feature_75/S10/w01.png}
 \caption{75 root split over the BVH on the bunny's own scene. The counted line compares it with the default SAH tree on the same rays.}\label{fig:appchapter-8}
 \end{figure}
+% source: the NOSP app, screen capture (shown, not recorded): .ignore\benchmark_results\app_feature_75\S10\w01.png
 
 \subsection*{Winners added on 2026-11-27}
 \phantomsection\label{sec:app-new-winners}

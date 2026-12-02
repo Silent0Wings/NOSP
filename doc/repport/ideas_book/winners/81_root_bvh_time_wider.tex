@@ -47,8 +47,9 @@ A BVH is a tree of boxes that a ray walks to find what it hits. Idea \idearef{75
   \draw[nosp/arrow] (in) -- (knn); \draw[nosp/arrow] (knn) -- (tree);
   \draw[nosp/arrow] (tree) -- (walk); \draw[nosp/arrow] (walk) -- (out);
 \end{tikzpicture}
-\caption{81 at run time: every step runs on the CPU.}\label{fig:w81-1}
+\caption{81 at run time (schematic): every step runs on the CPU. For a view (camera pose and rays) a nearest-neighbour lookup picks the root plane, the two subtrees are joined under it, and the ray walk through the joined tree is timed; the closest hit is the same as with the default tree.}\label{fig:w81-1}
 \end{figure}
+% source: winning_ideas\81_root_bvh_time_wider\README.md; winning_ideas\81_root_bvh_time_wider\configs\sweep.json; winning_ideas\75_root_split_bvh_index\README.md
 
 \subsection*{How it works}
 \Cref{fig:w81-pipe} follows one view through 81, from the camera to the timed ray walk against the default tree.
@@ -97,6 +98,7 @@ A BVH is a tree of boxes that a ray walks to find what it hits. Idea \idearef{75
     \draw[dashed, black!60] (-1.0,0.55) -- (1.0,0.55);
     \node[font=\scriptsize, below] at (-0.6,-0.75) {chosen}; \node[font=\scriptsize, below] at (0.6,-0.75) {default};}
 \end{nosppipeline}
+% source: winning_ideas\81_root_bvh_time_wider\README.md; winning_ideas\81_root_bvh_time_wider\configs\sweep.json; winning_ideas\75_root_split_bvh_index\README.md
 
 \subsection*{Architecture}
 \Cref{fig:w81-arch} shows which part runs where: the joined trees and the lookup come from idea \idearef{75} and are built once, and at run time the CPU picks a plane and walks the tree, which is the timed part.
@@ -120,6 +122,7 @@ A BVH is a tree of boxes that a ray walks to find what it hits. Idea \idearef{75
 \end{tikzpicture}
 \caption{81 architecture: nothing runs on the GPU; the timed region is the ray walk on the chosen tree.}\label{fig:w81-arch}
 \end{figure}
+% source: winning_ideas\81_root_bvh_time_wider\README.md; winning_ideas\81_root_bvh_time_wider\configs\sweep.json; winning_ideas\75_root_split_bvh_index\README.md
 
 \subsection*{Visual}
 No real picture of this run exists in the repository, so the sketch below shows the tree shape only. The new figures are the timed result (\Cref{fig:w81-v1}), a schematic of the picked root plane on six meshes (\Cref{fig:w81-v2}) and the A/A control (\Cref{fig:w81-v3}).
@@ -134,6 +137,7 @@ No real picture of this run exists in the repository, so the sketch below shows 
 \end{tikzpicture}
 \caption{Schematic: the joined tree of idea \idearef{81}. The root plane is one of 153 axis planes; the subtrees are standard BVH trees.}\label{fig:w81-2}
 \end{figure}
+% source: winning_ideas\191_root_bvh_time_wider_turbo_confirm\GRADUATION.md; winning_ideas\_output\191_root_bvh_time_wider_turbo_confirm\full\gate_summary.md; playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\81_root_bvh_time_wider\GRADUATION.md
 
 \Cref{fig:w81-v2} shows what 81 adds: the same picker on six meshes of different shapes, each with its picked root plane against the SAH plane, and the lookup as a small extra cost before the traversal.
 
@@ -141,6 +145,7 @@ No real picture of this run exists in the repository, so the sketch below shows 
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w081_root_bvh_time_wider_v2_shapes.png}
 \caption{Schematic, not to scale: six meshes with illustrative outlines, the default SAH plane (grey, dashed) and the picked root plane (orange). Under each, the per-view lookup time from the record (Performance), drawn before the traversal of the picked tree. Source: \texttt{winning\_ideas/\_output/191\_root\_bvh\_time\_wider\_turbo\_confirm/full/gate\_summary.md} (kNN column).}\label{fig:w81-v2}
 \end{figure}
+% source: winning_ideas\_output\191_root_bvh_time_wider_turbo_confirm\full\gate_summary.md; doc\repport\figures\winners\scripts\w081_root_bvh_time_wider_v2_shapes.py
 
 \subsection*{Model}
 No neural network. The root choice is a \textbf{k-nearest-neighbour lookup} (idea \idearef{76}'s code, read by path) over the counted costs of the joined trees: one row per view, one column per root plane, rejected planes set to infinity. Idea \idearef{75} searched the grid in the card below.
@@ -157,6 +162,7 @@ No neural network. The root choice is a \textbf{k-nearest-neighbour lookup} (ide
 \end{tikzpicture}
 \caption{81 model path: the lookup is fitted offline from counted costs; at run time it only picks a plane.}\label{fig:w81-3}
 \end{figure}
+% source: winning_ideas\81_root_bvh_time_wider\README.md; winning_ideas\81_root_bvh_time_wider\configs\sweep.json; winning_ideas\75_root_split_bvh_index\README.md
 
 \subsection*{Test gate}
 \Cref{fig:w81-4} shows the gate.
@@ -172,6 +178,7 @@ No neural network. The root choice is a \textbf{k-nearest-neighbour lookup} (ide
 \end{tikzpicture}
 \caption{81 gate. An A/A control (two copies of the default tree) must agree within 0.25 \% and have a CI half-width of at most 0.5 \%.}\label{fig:w81-4}
 \end{figure}
+% source: winning_ideas\81_root_bvh_time_wider\README.md; winning_ideas\81_root_bvh_time_wider\configs\sweep.json; winning_ideas\75_root_split_bvh_index\README.md
 Gate, as recorded: for every mesh in the pre-listed set of 26 meshes, on the held-out directions, pooled median time of the pick divided by pooled median time of the default SAH tree is below 1, and the upper end of its 95 \% bootstrap interval is below 1.
 
 \subsection*{Guards of a run}
@@ -193,6 +200,7 @@ Gate, as recorded: for every mesh in the pre-listed set of 26 meshes, on the hel
   \nospmsg{3}{5}{26 meshes: ratio and CI upper $<$ 1}
   \nospnote{5}{PASS 26/26\\graduated 2026-11-10}
 \end{nospseq}
+% source: winning_ideas\81_root_bvh_time_wider\README.md; winning_ideas\81_root_bvh_time_wider\configs\sweep.json; winning_ideas\75_root_split_bvh_index\README.md
 
 \subsection*{Results against the baselines}
 \Cref{fig:w81-v1} gives the timed result per mesh for all 26 meshes.
@@ -201,11 +209,13 @@ Gate, as recorded: for every mesh in the pre-listed set of 26 meshes, on the hel
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w081_root_bvh_time_wider_v1_result.png}
 \caption{Timed traversal of the picked tree against the default SAH tree on 26 meshes, Performance power plan. Points: the median ratio; the bar: the upper end of its 95\,\% CI. Every mesh is below 1. Source: \texttt{winning\_ideas/\_output/81\_root\_bvh\_time\_wider/full/verdict.json}; triangle counts from the 191 gate summary.}\label{fig:w81-v1}
 \end{figure}
+% source: winning_ideas\_output\81_root_bvh_time_wider\full\verdict.json; winning_ideas\_output\191_root_bvh_time_wider_turbo_confirm\full\gate_summary.md; doc\repport\figures\winners\scripts\w081_root_bvh_time_wider_v1_result.py
 
 \Cref{fig:w81-c1} charts the recorded results.
 \begin{nospchart}[nosp gain, height=5.9cm]{\% faster than the default SAH tree (median over meshes of the scene type)}{Architecture,Clutter,Interior,Organic,Thin,Low-poly}{Idea 81 pick against the default SAH tree, timed, by scene type (3 or 4 meshes each, weak evidence). Every one of the 26 meshes passed the gate.\label{fig:w81-c1}}
   \addplot[nosp better] coordinates {(16,Architecture) (14,Clutter) (7,Interior) (5,Organic) (3,Thin) (2,Low-poly)};
 \end{nospchart}
+% source: winning_ideas\191_root_bvh_time_wider_turbo_confirm\GRADUATION.md; winning_ideas\_output\191_root_bvh_time_wider_turbo_confirm\full\gate_summary.md; playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\81_root_bvh_time_wider\GRADUATION.md
 \Cref{tab:w81-5} lists the arms and their numbers.
 \begin{table}[H]\centering\small
 \caption{81 against its baselines. Rows by scene type are medians. Percent faster = 100 minus the recorded ratio of pick to default SAH tree.}\label{tab:w81-5}
@@ -222,11 +232,13 @@ Pick, low-poly (median) & 3 or 4 & as above & as above & 2 \% faster \\
 Plain bvh-index (reported, not gated) & 26 & none & none & pick is 11.5 \% faster to 0.15 \% slower; faster on 25 of 26 meshes \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: winning_ideas\191_root_bvh_time_wider_turbo_confirm\GRADUATION.md; winning_ideas\_output\191_root_bvh_time_wider_turbo_confirm\full\gate_summary.md; playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\81_root_bvh_time_wider\GRADUATION.md
 A/A control on every mesh: the ratio stays at 1 (chart below), half-width at most 0.32 \%.
 \Cref{fig:w81-c2} charts the recorded results.
 \begin{nospchart}[nosp ratio, height=2.6cm, xmin=0.99, xmax=1.01, xtick={0.99,1.0,1.01}]{A/A ratio (two copies of the default tree)}{A/A ratio}{A/A control ratio over the meshes.\label{fig:w81-c2}}
   \nosprange{A/A ratio}{0.999}{1.002}{nospPurple}
 \end{nospchart}
+% source: winning_ideas\191_root_bvh_time_wider_turbo_confirm\GRADUATION.md; winning_ideas\_output\191_root_bvh_time_wider_turbo_confirm\full\gate_summary.md; playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\81_root_bvh_time_wider\GRADUATION.md
 
 \Cref{fig:w81-v3} checks the timer: a copy of the SAH tree timed against itself stays inside the limits on all 26 meshes.
 
@@ -234,6 +246,7 @@ A/A control on every mesh: the ratio stays at 1 (chart below), half-width at mos
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w081_root_bvh_time_wider_v3_aa.png}
 \caption{A/A control: the default SAH tree timed against a second copy of itself, one point per mesh. Every point is inside the limits (ratio within 0.25\,\% of 1, CI half-width at most 0.5\,\%) on all 26 meshes. Source: \texttt{winning\_ideas/\_output/81\_root\_bvh\_time\_wider/full/verdict.json} (aa keys).}\label{fig:w81-v3}
 \end{figure}
+% source: winning_ideas\_output\81_root_bvh_time_wider\full\verdict.json; winning_ideas\81_root_bvh_time_wider\GRADUATION.md; doc\repport\figures\winners\scripts\w081_root_bvh_time_wider_v3_aa.py
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

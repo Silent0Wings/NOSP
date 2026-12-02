@@ -47,6 +47,7 @@ root. $E_v$ alone is a forest: the idea trees.
 \end{tikzpicture}
 \caption{Schematic: the lineage graph. Solid arrows are the variant edges $E_v$ (each idea has one main parent); the dotted arrow is a ``builds on'' edge $E_b$ (the idea reuses another idea's network or code). Every arrow points from an earlier idea to a later one.\label{fig:lineage_edges}}
 \end{figure}
+% source: doc\ideas\lineage.json; doc\ideas\catalog.json; doc\repport\ideas_book\make_idea_graph.py
 
 \emph{Evaluation.} An idea that runs gets a verdict
 \[ v(i) = g_i\!\left(M_{P_i}(A_i, B_i)\right) \in \{\textsc{pass}, \textsc{fail}\}, \]
@@ -74,6 +75,7 @@ idea $j$ is proposed. \Cref{fig:iteration} shows its path, and branches that kee
 \end{tikzpicture}
 \caption{One new branch: from its parent to a judged verdict. A pass that is clean graduates; a fail is kept in the record.\label{fig:iteration}}
 \end{figure}
+% source: doc\ideas\lineage.json; doc\ideas\catalog.json; doc\repport\ideas_book\make_idea_graph.py
 
 \paragraph{The rules that make it a test, not a search for a good-looking number.}
 (1) The gate is written before the measured run and is not changed after it. (2) Every arm is compared
@@ -97,4 +99,5 @@ by \texttt{make\_idea\_graph.py} from those two files.
   \texttt{doc/ideas/lineage.json} and \texttt{doc/ideas/catalog.json}.}
   \label{fig:idea-graph}
 \end{figure}
+% source: figures\idea_graph.pdf; doc\ideas\lineage.json; doc\ideas\catalog.json; doc\repport\ideas_book\make_idea_graph.py
 \end{landscape}

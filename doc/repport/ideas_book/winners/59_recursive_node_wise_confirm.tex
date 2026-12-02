@@ -50,14 +50,16 @@ This is idea \idearef{09}'s flow, unchanged except for the number of views. The 
   \draw[nosp/arrow] (step) -- (split);
   \draw[nosp/arrow] (split) -- (tree);
 \end{tikzpicture}
-\caption{Idea 59 at run time, the same as idea \idearef{09}.}\label{fig:w59-1}
+\caption{Idea 59 at run time, the same as idea \idearef{09} (schematic). The camera features (12 values) and the node features (24 values) enter one shared step that runs once per tree level and gives an axis, a position and a leaf flag per node; the depth-2 tree's cost is counted.}\label{fig:w59-1}
 \end{figure}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\59_recursive_node_wise_confirm\GRADUATION.md; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
 
 \Cref{fig:w59-v2} draws the same scene both ways: the heuristic's splits and the splits the model predicts.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w59_mechanism.png}
 \caption{Schematic, not to scale: one camera, one mesh drawn as simple shapes, the heuristic's depth-2 splits (left) and the model's splits (right, positions illustrative). The picture shows the method, not a measured result. Source: the method description in the idea's README and configs/flow.yaml.}\label{fig:w59-v2}
 \end{figure}
+% source: winning_ideas\59_recursive_node_wise_confirm\GRADUATION.md; winning_ideas\59_recursive_node_wise_confirm\configs\flow.yaml; winning_ideas\59_recursive_node_wise_confirm\README.md; doc\repport\figures\winners\scripts\w59_mechanism.py
 
 \subsection*{How it works}
 \Cref{fig:w59-pipe} follows idea \idearef{59}, the repeat of idea \idearef{09} on more views, from the mesh to the counted cost of its tree.
@@ -121,6 +123,7 @@ This is idea \idearef{09}'s flow, unchanged except for the number of views. The 
     \node[font=\tiny] at (0.85,0.8) {heuristic};
     \node[font=\tiny] at (0,-1.1) {cost counted for both};}
 \end{nosppipeline}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\59_recursive_node_wise_confirm\GRADUATION.md; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
 
 \subsection*{Architecture}
 \Cref{fig:w59-arch} shows which part runs where: the network is trained and exported once, and at run time only the CPU builds the tree and counts its cost.
@@ -147,13 +150,15 @@ This is idea \idearef{09}'s flow, unchanged except for the number of views. The 
 \end{tikzpicture}
 \caption{59 architecture: the exported node network (built once) answers on the CPU, once per tree level; the tree's counted cost is the gated number.}\label{fig:w59-arch}
 \end{figure}
+% source: winning_ideas\59_recursive_node_wise_confirm\configs\flow.yaml; winning_ideas\47_hybrid_global_local_split\README.md
 
 \subsection*{Visual}
 \Cref{fig:w59-2} is the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{doc/repport/diagrams/mechanism_59_recursive_node_wise_confirm.png}
-\caption{Repository picture: the mechanism of idea \idearef{59}.}\label{fig:w59-2}
+\caption{The mechanism of idea \idearef{59}, as drawn in the repository (diagram, not a measurement).}\label{fig:w59-2}
 \end{figure}
+% source: doc\repport\diagrams\mechanism_59_recursive_node_wise_confirm.puml
 
 \subsection*{Model}
 The same network as idea \idearef{09}, trained on the cpu (as written in the run record).
@@ -174,8 +179,9 @@ Training data: 1024 generated views of the bunny, with 256 held out for testing 
   \draw[nosp/arrow] (train) -- (onnx);
   \draw[nosp/arrow] (onnx) -- (run);
 \end{tikzpicture}
-\caption{Idea 59 training and export.}\label{fig:w59-3}
+\caption{Idea 59 training and export (schematic). 1024 bunny views with 64 rays each give the labeler's split per node; the model trains for 120 epochs on 3 seeds and is exported to ONNX (4 levels, opset 17); the run uses a depth-2 tree.}\label{fig:w59-3}
 \end{figure}
+% source: winning_ideas\59_recursive_node_wise_confirm\configs\flow.yaml; winning_ideas\47_hybrid_global_local_split\README.md
 
 \subsection*{Test gate}
 \Cref{fig:w59-4} shows the gate.
@@ -196,8 +202,9 @@ Training data: 1024 generated views of the bunny, with 256 held out for testing 
   \draw[nosp/arrow] (gate) -- node[above, font=\scriptsize] {yes} (pass);
   \draw[nosp/arrow] (gate) -- node[below, font=\scriptsize] {no} (fail);
 \end{tikzpicture}
-\caption{Idea 59 gate, the same criteria as idea \idearef{09}.}\label{fig:w59-4}
+\caption{Idea 59 gate, the same criteria as idea \idearef{09} (schematic). On 256 held-out views per seed the model's depth-2 tree is compared with the heuristic depth-2 tree (longest axis, $t=0.5$) by the pooled cost ratio; a PASS needs the ratio below 1 for every seed.}\label{fig:w59-4}
 \end{figure}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\59_recursive_node_wise_confirm\GRADUATION.md; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
 
 Gate, as recorded (declared before any run, my round 7 of decisions, item 1): for every seed: pooled depth-2 model cost / pooled depth-2 heuristic cost (longest axis, $t = 0.5$) on the held-out views $< 1.0$.
 
@@ -215,6 +222,7 @@ Gate, as recorded (declared before any run, my round 7 of decisions, item 1): fo
   \nospmsg{3}{5}{per seed: model / heuristic $<$ 1}
   \nospnote{5}{PASS 3/3 seeds, 256 held out}
 \end{nospseq}
+% source: winning_ideas\59_recursive_node_wise_confirm\configs\flow.yaml; winning_ideas\47_hybrid_global_local_split\README.md
 
 \subsection*{Results against the baselines}
 \Cref{fig:w59-c1} charts the recorded results.
@@ -223,6 +231,7 @@ Gate, as recorded (declared before any run, my round 7 of decisions, item 1): fo
   \nospratio{Seed 42}{0.93856}{nospWin}
   \nospratio{Seed 7}{0.93248}{nospWin}
 \end{nospchart}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\59_recursive_node_wise_confirm\GRADUATION.md; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
 \Cref{fig:w59-c2} charts the recorded results.
 \begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=4.4cm]{reported only (not gated)}{Model vs labeler 1337,Model vs labeler 42,Model vs labeler 7,Depth 2 vs depth 1}{Idea 59 against the labeler's own depth-2 trees, and depth 2 against depth 1. Yellow: reported only (not gated).\label{fig:w59-c2}}
   \nospratio{Model vs labeler 1337}{0.94644}{nospYellow}
@@ -230,6 +239,7 @@ Gate, as recorded (declared before any run, my round 7 of decisions, item 1): fo
   \nospratio{Model vs labeler 7}{0.93948}{nospYellow}
   \nospratio{Depth 2 vs depth 1}{0.5829}{nospYellow}
 \end{nospchart}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\59_recursive_node_wise_confirm\GRADUATION.md; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
 \Cref{tab:w59-5} lists the arms and their numbers.
 \begin{table}[H]\centering\small
 \caption{Idea 59 against its baselines. Seeds 1337, 42 and 7. Cost is counted, not timed.}\label{tab:w59-5}
@@ -243,6 +253,7 @@ Labeler's own trees, depth 2 (reported) & bunny, 256 held out & none & none & mo
 Depth 2 against depth 1 (reported) & bunny & -- & -- & 0.5829 (not gated) \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\59_recursive_node_wise_confirm\GRADUATION.md; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
 
 In plain terms: on the 256 held-out views the model's trees are cheaper than the heuristic's, as in the 240-view run of idea \idearef{09}.
 
@@ -251,12 +262,14 @@ In plain terms: on the 256 held-out views the model's trees are cheaper than the
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w59_result.png}
 \caption{Left: the gated pooled ratio per seed for idea \idearef{09} (60 held out per seed) and idea 59 (256 held out per seed), against the heuristic at 1.0; the axis starts at 0.90. Right: the same against the labeler's own trees, reported and not gated. The record gives no 95\% range. Source: the verdict.json of ideas 59 and 09 (full runs).}\label{fig:w59-v1}
 \end{figure}
+% source: winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json; winning_ideas\_output\09_recursive_node_wise_predictor\full\verdict.json; doc\repport\figures\winners\scripts\w59_result.py
 
 \Cref{fig:w59-v3} shows every held-out view, not only the pooled ratio.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w59_per_view.png}
 \caption{Each dot is one held-out view. Left: model over heuristic, with the pooled ratio per seed as a dark bar; the count under each seed is the views below 1.0. Right: depth 2 over depth 1, reported only. No real picture of this winner exists in the record, so this second data plot stands in. Source: 05\_eval/rows.json and verdict.json of ideas 59 and 09 (full runs).}\label{fig:w59-v3}
 \end{figure}
+% source: winning_ideas\_output\59_*; playground\_output\59_*; doc\repport\figures\snapshots\; .ignore\package\smoke_stage\feature_59*; winning_ideas\_output\59_recursive_node_wise_confirm\full\05_eval\rows.json; winning_ideas\_output\09_recursive_node_wise_predictor\full\05_eval\rows.json; doc\repport\figures\winners\scripts\w59_per_view.py
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
@@ -270,6 +283,7 @@ In plain terms: on the 256 held-out views the model's trees are cheaper than the
 \addplot[nosp neutral] coordinates {(200,Budget)};
 \addplot[nosp neutral] coordinates {(382.5,Confirmation)};
 \end{nospchart}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\59_recursive_node_wise_confirm\GRADUATION.md; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
 
 \subsection*{Cost}
 \Cref{fig:w59-p1} shows where the run time went.
@@ -280,6 +294,7 @@ In plain terms: on the 256 held-out views the model's trees are cheaper than the
   \addplot[nosp neutral] coordinates {(680.9,training 3 seeds)};
   \addplot[nosp neutral] coordinates {(11.0,evaluation)};
 \end{nospchart}
+% source: winning_ideas\_output\59_recursive_node_wise_confirm\full\state.json; winning_ideas\_output\59_recursive_node_wise_confirm\full\04_train\seed1337\run.json
 \begin{itemize}[nosep]
   \item Recorded stage times: split as in the chart (training of three seeds is the longest bar), on the recorded machine (AMD Ryzen 9 5900HS laptop).
   \item No estimate against real time is recorded.

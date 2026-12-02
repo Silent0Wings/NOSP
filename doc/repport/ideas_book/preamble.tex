@@ -46,25 +46,28 @@
 \graphicspath{{../}{../diagrams/}{../../../}}
 
 % Colours used by every diagram
-\definecolor{nospWin}{HTML}{2E7D32}
-\definecolor{nospFail}{HTML}{C62828}
-\definecolor{nospRest}{HTML}{757575}
-\definecolor{nospData}{HTML}{1565C0}
+\definecolor{nospWin}{HTML}{15803D}
+\definecolor{nospFail}{HTML}{DC2626}
+\definecolor{nospRest}{HTML}{64748B}
+\definecolor{nospData}{HTML}{2563EB}
 \definecolor{nospModel}{HTML}{6A1B9A}
-\definecolor{nospGpu}{HTML}{EF6C00}
-\definecolor{nospCpu}{HTML}{00838F}
+\definecolor{nospGpu}{HTML}{E8701A}
+\definecolor{nospCpu}{HTML}{0E7490}
 
+% Ink and line colours of the paper figures (owner, 2026-12-02: the book follows the onion paper's figure style)
+\definecolor{nospInk}{HTML}{1F2937}
+\definecolor{nospSlate}{HTML}{475569}
 % TikZ styles used by every diagram (use these names, do not invent new colours)
 \tikzset{
-  nosp/box/.style={draw, rounded corners=2pt, align=center, minimum height=8mm, inner sep=4pt, font=\small},
-  nosp/data/.style={nosp/box, fill=nospData!12, draw=nospData},
-  nosp/model/.style={nosp/box, fill=nospModel!12, draw=nospModel},
-  nosp/cpu/.style={nosp/box, fill=nospCpu!12, draw=nospCpu},
-  nosp/gpu/.style={nosp/box, fill=nospGpu!12, draw=nospGpu},
-  nosp/gate/.style={draw, diamond, aspect=2, align=center, font=\small, inner sep=1pt, fill=yellow!10},
-  nosp/pass/.style={nosp/box, fill=nospWin!15, draw=nospWin},
-  nosp/fail/.style={nosp/box, fill=nospFail!12, draw=nospFail},
-  nosp/arrow/.style={-{Stealth[length=2.5mm]}, thick},
+  nosp/box/.style={draw, line width=0.7pt, rounded corners=3pt, align=center, minimum height=8mm, inner sep=4pt, font=\sffamily\small, text=nospInk},
+  nosp/data/.style={nosp/box, fill=nospData!7, draw=nospData!75},
+  nosp/model/.style={nosp/box, fill=nospModel!7, draw=nospModel!75},
+  nosp/cpu/.style={nosp/box, fill=nospCpu!7, draw=nospCpu!75},
+  nosp/gpu/.style={nosp/box, fill=nospGpu!9, draw=nospGpu!85},
+  nosp/gate/.style={draw=nospSlate, line width=0.7pt, diamond, aspect=2, align=center, font=\sffamily\small, text=nospInk, inner sep=1pt, fill=nospGpu!6},
+  nosp/pass/.style={nosp/box, fill=nospWin!10, draw=nospWin!85},
+  nosp/fail/.style={nosp/box, fill=nospFail!8, draw=nospFail!85},
+  nosp/arrow/.style={-{Stealth[length=2.3mm]}, line width=0.8pt, draw=nospSlate, text=nospSlate, font=\sffamily\scriptsize},
 }
 
 % Verdict tags
@@ -144,12 +147,13 @@
   nosp base/.style={
     xbar, bar width=7pt, bar shift=0pt, width=0.82\linewidth, height=#1,
     y dir=reverse, enlarge y limits=0.12, enlarge x limits=0.14,
-    tick label style={font=\footnotesize}, label style={font=\footnotesize},
+    tick label style={font=\sffamily\footnotesize, text=nospSlate}, label style={font=\sffamily\footnotesize, text=nospInk},
+    axis x line*=bottom, axis y line*=left, tick style={draw=nospSlate!70},
     scaled x ticks=false, xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=3},
-    xmajorgrids, grid style={gray!20}, axis line style={gray!60},
-    nodes near coords, nodes near coords style={font=\scriptsize, /pgf/number format/fixed, /pgf/number format/precision=4},
+    xmajorgrids, grid style={nospSlate!14}, axis line style={nospSlate!70},
+    nodes near coords, nodes near coords style={font=\sffamily\scriptsize, text=nospInk, /pgf/number format/fixed, /pgf/number format/precision=4},
     nodes near coords align={horizontal},
-    legend style={font=\scriptsize, draw=none, at={(0.5,-0.22)}, anchor=north, legend columns=-1},
+    legend style={font=\sffamily\scriptsize, draw=none, at={(0.5,-0.22)}, anchor=north, legend columns=-1},
   },
   nosp base/.default=4.6cm,
   nosp gain/.style={nosp base, extra x ticks={0}, extra x tick labels={}, extra x tick style={grid style={black, thick}},
@@ -255,3 +259,11 @@
 \newsavebox{\nospfitbox}
 \newenvironment{nospfit}{\begin{lrbox}{\nospfitbox}}{\end{lrbox}%
   \ifdim\wd\nospfitbox>\linewidth \resizebox{\linewidth}{!}{\usebox{\nospfitbox}}\else \usebox{\nospfitbox}\fi}
+
+% Paper-standard figure (owner, 2026-12-02): a designed figure of doc/repport/figures/onion, cited from the text
+% before it appears; the caption says schematic or measured; a '% source:' comment line follows each use.
+\newcommand{\paperfig}[3][\linewidth]{\begin{figure}[H]\centering
+  \includegraphics[width=#1,height=.72\textheight,keepaspectratio]{figures/onion/#2}
+  \caption{#3}\label{fig:#2}\end{figure}}
+% captions as in the paper: small type, bold label
+\captionsetup{font=small, labelfont=bf}

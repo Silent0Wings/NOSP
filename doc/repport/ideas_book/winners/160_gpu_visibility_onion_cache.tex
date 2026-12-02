@@ -36,6 +36,14 @@
 \end{winnercard}
 
 \subsection*{Mechanism}
+\Cref{fig:onion_problem_solution} gives the problem and the cache's answer to it in one picture.
+\paperfig[\linewidth]{onion_problem_solution}{Overview (schematic). Left: views all around the mesh at three distances; for every view, in every frame, the network answers again. Right: the onion cache stores each answer with its view and a zone; inside a zone the answer is reused (1), outside every zone the network runs once and the answer is stored with a zone of its own (2), and a return to an earlier view finds its entry again (3). In the figure, a ``case'' number is an idea number.}
+% source: winning_ideas\160_gpu_visibility_onion_cache\README.md (the mechanism: 2-degree zone, stored list reused, network on zone exit)
+\Cref{fig:onion_strategies_timeline} compares the cache with the two common shortcuts along one camera path.
+\paperfig[\linewidth]{onion_strategies_timeline}{Four ways to answer a per-frame question along one camera path (schematic path, not a run). Running the network every frame is always right and always pays. Holding an answer for a fixed number of frames is wrong during the turn and on the return. A camera-cell table never runs the network but is wrong far from its cell centres and flips at borders. The onion cache runs the network while the camera leaves its zones and finds its stored answers again on the way back. In the figure, a ``case'' number is an idea number.}
+% source: schematic; the four strategies are idea 149's variants and idea 160's cache (winning_ideas\149_gpu_resident_visibility\README.md, winning_ideas\160_gpu_visibility_onion_cache\README.md)
+
+
 This is the second variant of idea \idearef{149} judged on its own. The host checks whether the camera is still inside the stored zone (2 degrees). Inside the zone the stored list is drawn again; when the camera leaves it, the network runs on the GPU and stores a new list. The host's zone test and decision are inside the timed frame.
 \Cref{fig:w160-1} shows how it runs.
 \begin{figure}[H]\centering
@@ -53,11 +61,7 @@ This is the second variant of idea \idearef{149} judged on its own. The host che
 \end{tikzpicture}
 \caption{160 at run time. The network runs only when the camera leaves the zone.}\label{fig:w160-1}
 \end{figure}
-\Cref{fig:w160-v2} shows the zone and the camera path as a picture.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w160_mechanism.png}
-\caption{Schematic, not to scale: a camera path through two stored zones. Inside a zone the stored list is reused; the network runs where the camera leaves it. Source: the mechanism of this idea.}\label{fig:w160-v2}
-\end{figure}
+% source: winning_ideas\160_gpu_visibility_onion_cache\README.md; winning_ideas\160_gpu_visibility_onion_cache\configs\gpu_visibility_onion_cache.json; winning_ideas\149_gpu_resident_visibility\README.md
 
 \providecommand{\nospsphereps}[4][nospData]{\draw[#1, thick] (#2,#3) circle (#4);
   \draw[#1, thin] (#2-#4,#3) arc (180:360:#4 and #4*0.35); \draw[#1, thin, dashed] (#2-#4,#3) arc (180:0:#4 and #4*0.35);}
@@ -99,6 +103,7 @@ This is the second variant of idea \idearef{149} judged on its own. The host che
     \begin{scope}[shift={(-0.5,-0.55)}]
       \nospcube[nospWin]{0}{0}{0}{0.7}\nospcube[nospWin]{0}{0.7}{0}{0.7}\nospcube[nospWin]{0.7}{0.7}{0}{0.7}\end{scope}}
 \end{nosppipeline}
+% source: winning_ideas\160_gpu_visibility_onion_cache\README.md; winning_ideas\160_gpu_visibility_onion_cache\configs\gpu_visibility_onion_cache.json; winning_ideas\149_gpu_resident_visibility\README.md
 
 \subsection*{Architecture}
 \Cref{fig:w160-arch} shows which part runs where and what passes between them: the host only tests the zone; the stored list and the network stay on the GPU.
@@ -125,6 +130,7 @@ This is the second variant of idea \idearef{149} judged on its own. The host che
 \end{tikzpicture}
 \caption{160 architecture: the host zone test picks between reusing the stored list and running the network.}\label{fig:w160-arch}
 \end{figure}
+% source: winning_ideas\160_gpu_visibility_onion_cache\README.md; winning_ideas\160_gpu_visibility_onion_cache\configs\gpu_visibility_onion_cache.json; winning_ideas\149_gpu_resident_visibility\README.md
 
 \Cref{fig:w160-state} shows the two states of the zone cache.
 \begin{figure}[H]\centering
@@ -137,6 +143,7 @@ This is the second variant of idea \idearef{149} judged on its own. The host che
 \end{tikzpicture}
 \caption{160 states of the zone cache. The cache hit rate was about 90 \%.}\label{fig:w160-state}
 \end{figure}
+% source: winning_ideas\160_gpu_visibility_onion_cache\README.md; winning_ideas\160_gpu_visibility_onion_cache\configs\gpu_visibility_onion_cache.json; winning_ideas\149_gpu_resident_visibility\README.md
 
 \subsection*{Visual}
 \Cref{fig:w160-2} sketches the idea.
@@ -151,6 +158,7 @@ This is the second variant of idea \idearef{149} judged on its own. The host che
 \end{tikzpicture}
 \caption{Schematic: a camera path (grey) through the stored zone (blue). The red point marks where the network runs again.}\label{fig:w160-2}
 \end{figure}
+% source: winning_ideas\160_gpu_visibility_onion_cache\README.md; winning_ideas\160_gpu_visibility_onion_cache\configs\gpu_visibility_onion_cache.json; winning_ideas\149_gpu_resident_visibility\README.md
 
 \subsection*{Model}
 The network is the one of idea \idearef{149}, with the same settings (card below). Training is on the GPU; the run-time network is an FP32 compute shader.
@@ -165,8 +173,9 @@ The network is the one of idea \idearef{149}, with the same settings (card below
   \node[nosp/gpu, text width=2.4cm, right=of c] (r) {compute shader at run time};
   \draw[nosp/arrow] (p) -- (t); \draw[nosp/arrow] (t) -- (c); \draw[nosp/arrow] (c) -- (r);
 \end{tikzpicture}
-\caption{160 training path (same as idea \idearef{149}).}\label{fig:w160-3}
+\caption{160 training path, the same as idea \idearef{149} (schematic). 1024 training poses per seed train the 24-16 network on the GPU for 12 epochs; the hide cut is set so that at most 1 \% of visible parts are wrongly hidden; at run time the network is a compute shader.}\label{fig:w160-3}
 \end{figure}
+% source: winning_ideas\160_gpu_visibility_onion_cache\README.md; winning_ideas\160_gpu_visibility_onion_cache\configs\gpu_visibility_onion_cache.json; winning_ideas\149_gpu_resident_visibility\README.md
 
 \subsection*{Test gate}
 \Cref{fig:w160-4} shows the test gate.
@@ -182,6 +191,7 @@ The network is the one of idea \idearef{149}, with the same settings (card below
 \end{tikzpicture}
 \caption{160 gate. Host zone test and decision are counted inside the frame. Holes are reported, not gated.}\label{fig:w160-4}
 \end{figure}
+% source: winning_ideas\160_gpu_visibility_onion_cache\README.md; winning_ideas\160_gpu_visibility_onion_cache\configs\gpu_visibility_onion_cache.json; winning_ideas\149_gpu_resident_visibility\README.md
 Gate, as declared on 2026-11-18: per size tier, V2's whole frame time (GPU timer plus host work) must be below the three live culls and below the whole mesh, with the CI upper end below 1 against each, worst of 3 seeds. A reported variant that is faster than V2 makes the pass not clean.
 
 \subsection*{Guards of a run}
@@ -202,22 +212,30 @@ Gate, as declared on 2026-11-18: per size tier, V2's whole frame time (GPU timer
   \nospmsg{2}{5}{per tier: V2 against both baselines}
   \nospnote{5}{PASS 3/3 (2026-11-18)}
 \end{nospseq}
+% source: winning_ideas\160_gpu_visibility_onion_cache\README.md; winning_ideas\160_gpu_visibility_onion_cache\configs\gpu_visibility_onion_cache.json; winning_ideas\149_gpu_resident_visibility\README.md
 
 
 \subsection*{Results against the baselines}
+\Cref{fig:onion_holes} shows how a wrongly hidden part arises, how large the shares were, and how they are handled.
+\paperfig[\linewidth]{onion_holes}{Wrongly hidden parts (holes). Left, schematic and exaggerated: the stored answer is the list of parts visible from the stored view; from a nearby view inside the zone a few newly visible parts are not in that list and are not drawn. Middle, measured: the rates per mesh size (hatched where the record gives one approximate figure). Right: holes are measured on every held-out view and reported, never used to decide a speed-up. In the figure, a ``case'' number is an idea number.}
+% source: winning_ideas\149_gpu_resident_visibility\GRADUATION.md (about 1 %); winning_ideas\160_gpu_visibility_onion_cache\GRADUATION.md (about 0.9 %); winning_ideas\165_configurable_onion_cache\GRADUATION.md (0.43 / 0.59 / 0.41 %); winning_ideas\180_two_layer_prefetch_onion\GRADUATION.md (0.02 % of covered pixels)
+
 \Cref{fig:w160-v1} shows the gated variant against both baselines, with the reported V3 hatched beside it.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w160_results.png}
 \caption{Winner 160 (V2, gated) against the live GPU culls (a) and the whole-mesh draw (b). Bars are medians; the black dash is the least gain the 95\% interval allows. The hatched bars are the reported V3, not gated. Source: winning\_ideas/\_output/160\_gpu\_visibility\_onion\_cache/full/10\_summary/gate\_summary.md.}\label{fig:w160-v1}
 \end{figure}
+% source: winning_ideas\_output\160_gpu_visibility_onion_cache\full\10_summary\gate_summary.md; winning_ideas\160_gpu_visibility_onion_cache\GRADUATION.md; doc\repport\figures\winners\scripts\w160_results.py
 \Cref{fig:w160-c1} plots one result.
 \begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than the live GPU culls}{T100k,T250k,T500k}{V2 against the live culls, 9 meshes, 108 views, worst of 3 seeds, host decision included.\label{fig:w160-c1}}
   \addplot[nosp better] coordinates {(77.3,T100k) (64.1,T250k) (62.3,T500k)};
 \end{nospchart}
+% source: winning_ideas\160_gpu_visibility_onion_cache\GRADUATION.md
 \Cref{fig:w160-c2} plots one result.
 \begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than the whole mesh}{T100k,T250k,T500k}{V2 against the whole mesh; the gain grows with mesh size.\label{fig:w160-c2}}
   \addplot[nosp better] coordinates {(15.4,T100k) (28.9,T250k) (44.5,T500k)};
 \end{nospchart}
+% source: winning_ideas\160_gpu_visibility_onion_cache\GRADUATION.md
 \Cref{tab:w160-5} lists the arms and the results.
 \begin{table}[H]\centering\small
 \caption{160 against its baselines. Percentages are of frame time, host decision included. Cache hit rate about 90 \%.}\label{tab:w160-5}
@@ -232,6 +250,7 @@ V3 table (reported, faster than V2 at every size) & 9 & as above & as above & no
 A/A control (live culls, twice) & 9 & none & none & pooled ratio 0.9995 to 1.0002 \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: winning_ideas\160_gpu_visibility_onion_cache\GRADUATION.md
 Holes: about 0.9 \% of visible parts (reported only).
 
 \Cref{fig:w160-v3} sets the holes of this winner next to its neighbours.
@@ -239,6 +258,7 @@ Holes: about 0.9 \% of visible parts (reported only).
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w160_holes_speed.png}
 \caption{Speed gained against wrongly hidden parts for 149, 160 and 165. Holes are reported, not gated; 149 and 160 give one value each (about 1\% and about 0.9\%). Source: the GRADUATION.md of ideas 149, 160 and 165.}\label{fig:w160-v3}
 \end{figure}
+% source: winning_ideas\160_gpu_visibility_onion_cache\GRADUATION.md; winning_ideas\149_gpu_resident_visibility\GRADUATION.md; winning_ideas\165_configurable_onion_cache\GRADUATION.md; doc\repport\figures\winners\scripts\w160_holes_speed.py
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
@@ -259,6 +279,7 @@ Holes: about 0.9 \% of visible parts (reported only).
   \nosprange{Each network}{1.0}{2.8}{nospPurple}
   \addplot[nosp neutral] coordinates {(77.5,All 54 networks) (81.0,Training stage)};
 \end{nospchart}
+% source: winning_ideas\160_gpu_visibility_onion_cache\GRADUATION.md
 
 \subsection*{Sources}
 \begin{itemize}[nosep]

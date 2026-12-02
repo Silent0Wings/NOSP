@@ -20,6 +20,10 @@
 \end{winnercard}
 
 \subsection*{Mechanism}
+\Cref{fig:onion_one_camera_many_copies} shows why one camera gives a whole swarm of different lookups.
+\paperfig[.9\linewidth]{onion_one_camera_many_copies}{One camera, many copies, one cache (schematic: positions and orientations are random, but each curve's end is computed from the camera in that copy's frame). Each copy sees the camera from its own frame, so its lookup lands in a different region and layer of the shared cache: the direction of the camera in the copy's frame picks the region, its distance picks the layer. In the figure, a ``case'' number is an idea number.}
+% source: playground\209_many_copies_shared_cache_timed\README.md (held entry, then the table entry for the copy's key; distance-aware zone)
+
 Each copy of the mesh is kept or dropped by a test on the camera. A kept copy first tries its own held entry, then the table entry for its key. If one of them covers the eye, the copy uses that entry's list of hidden parts. A copy with no entry is a miss. At most 16 misses per frame are answered by the network, and each answer becomes a new entry in the shared cache. A copy still waiting for its answer is drawn whole. \Cref{fig:w209-1} shows the steps.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
@@ -38,12 +42,14 @@ Each copy of the mesh is kept or dropped by a test on the camera. A kept copy fi
 \end{tikzpicture}
 \caption{209 at run time. The lookup and the draw list are built on the CPU. The network and the draw run on the GPU. The timed frame includes all of them.}\label{fig:w209-1}
 \end{figure}
+% source: playground\209_many_copies_shared_cache_timed\README.md; playground\209_many_copies_shared_cache_timed\configs\many_copies_timed.json; playground\149_gpu_resident_visibility\configs\gpu_resident_visibility.json
 
 \Cref{fig:w209-v2} places the copies on the camera's view. Each wedge is one stored entry, and it widens with the copy's distance.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w209_mechanism_cache_zones.png}
 \caption{Schematic, not to scale: copies of one mesh in a camera's view. Copies that fall in one wedge share one entry (hit). A copy with no entry is a miss and is drawn whole while its answer is pending. Copy positions are drawn, not measured. Source: \texttt{full/09\_summary/summary.md} for the distance bands.}\label{fig:w209-v2}
 \end{figure}
+% source: playground\_output\209_many_copies_shared_cache_timed\full\09_summary\summary.md; playground\209_many_copies_shared_cache_timed\README.md; doc\repport\figures\winners\scripts\w209_mechanism_cache_zones.py
 
 \subsection*{Visual}
 A stand-alone diagram of this idea is in the repository's diagram folder. The record has no real picture of this run, so the schematic above shows the steps, not measured values, and the plots show the numbers: the ratio (\Cref{fig:w209-v1}) and the hits and time parts (\Cref{fig:w209-v3}). The measured frame times are in \Cref{tab:w209-2}.
@@ -65,6 +71,7 @@ The model is idea \idearef{149}'s visibility network, retrained for each seed on
 \end{tikzpicture}
 \caption{209 gate. The A/A control must be within 1.5 \% of 1. Holes are reported only.}\label{fig:w209-2}
 \end{figure}
+% source: playground\209_many_copies_shared_cache_timed\README.md; playground\209_many_copies_shared_cache_timed\configs\many_copies_timed.json; playground\149_gpu_resident_visibility\configs\gpu_resident_visibility.json
 The gate, as recorded: for every scene size (single-mesh 160 and 640 copies of \texttt{T100k\_1}), the whole frame time of the shared cache must be below each gated baseline, separately: drawing every copy whole, and live culling (the faster of its two live arms at that size), over the camera paths, with the 95 \% bootstrap upper end below 1, for the worst of the 3 model seeds (declared by the owner, plan 209 section 8, 2026-11-26). Wrongly hidden parts are reported only.
 
 \subsection*{Results against the baselines}
@@ -82,6 +89,7 @@ Fixed 2 degree zone (reported) & same & none & GPU & 17 \% less at 160 (ratio 0.
 Idea \idearef{149}'s original network (reported) & same & original network & GPU & 8.6 \% slower at 160 (ratio 1.086, upper end 1.101); 3.1 \% slower at 640 (ratio 1.031, upper end 1.055): shared slower at both sizes \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: playground\_output\209_many_copies_shared_cache_timed\full\verdict.json; playground\_output\209_many_copies_shared_cache_timed\full\09\_summary\summary.md; playground\_output\209_many_copies_shared_cache_timed\full_run1\verdict.json; winning_ideas\209_many_copies_shared_cache_timed\GRADUATION.md
 Sources of this table: the ratios and upper ends are from \texttt{full/09\_summary/summary.md}. The gate counts the first two arm rows (whole, and the faster live arm); the other rows are reported, as the graduation record says (\texttt{GRADUATION.md} in the winner folder of 209).
 
 \Cref{fig:w209-v1} shows the same ratios as one picture, with the baseline at 1.0.
@@ -89,6 +97,7 @@ Sources of this table: the ratios and upper ends are from \texttt{full/09\_summa
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w209_result_ratio.png}
 \caption{Shared cache frame time divided by each baseline's frame time, at 160 and 640 copies. Below the dashed line at 1.0 the shared cache is faster. Only the upper end of the 95 \% range is in the record, so the picture shows that end. Source: \texttt{full/09\_summary/summary.md}.}\label{fig:w209-v1}
 \end{figure}
+% source: playground\_output\209_many_copies_shared_cache_timed\full\09_summary\summary.md; doc\repport\figures\winners\scripts\w209_result_ratio.py
 
 \Cref{tab:w209-2} gives the median frame time in microseconds, run 2, at each size.
 \begin{table}[H]\centering\small
@@ -104,6 +113,7 @@ Shared cache (this idea) & 255 & 582 \\
 Shared cache, cold pass (no priming, \texttt{full/09\_summary/summary.md}) & 340 & 1092 \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: playground\_output\209_many_copies_shared_cache_timed\full\verdict.json; playground\_output\209_many_copies_shared_cache_timed\full\09\_summary\summary.md; playground\_output\209_many_copies_shared_cache_timed\full_run1\verdict.json; winning_ideas\209_many_copies_shared_cache_timed\GRADUATION.md
 
 \paragraph{Time by part (which part decides).} The draw decides the frame. At 160 copies the GPU draw takes 205 microseconds, about 91 \% of the frame. The host decision takes 15 microseconds and the submit 5 microseconds. At 640 copies the GPU draw takes 490 microseconds, about 89 \%, the host decision 48 and the submit 12 (item 313). Measured on the host, the decision is the larger part of the host time: 76 \% at 160 and 79 \% at 640 (\texttt{summary.md}). The network is on the GPU only. The answers per frame are 3.6 at 160 copies and 8.6 at 640, with a warm hit rate of 87 \% and 82 \%. The share of copies drawn whole while they wait is 4.3 \% and 11.7 \%.
 
@@ -114,6 +124,7 @@ Shared cache, cold pass (no priming, \texttt{full/09\_summary/summary.md}) & 340
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w209_hits_and_time_parts.png}
 \caption{Left: warm hit rate and network answers per frame, shared cache against one cache per copy. Right: shares of the shared cache's host parts (decision, draw, network answers); the three do not add to 100 \%, the rest is other host parts that are not drawn. Source: \texttt{full/09\_summary/summary.md}, sections ``Stats per frame'' and ``Time by part per frame''.}\label{fig:w209-v3}
 \end{figure}
+% source: playground\_output\209_many_copies_shared_cache_timed\full\09_summary\summary.md; doc\repport\figures\winners\scripts\w209_hits_and_time_parts.py
 
 \paragraph{Run 1 (failed, kept).} Run 1 used 4 camera paths. At 160 copies the shared cache against live culling was 0.59 (1.19). The range crossed 1, so the gate failed at 160 copies, while 640 copies passed (item 312). The cause was the number of paths, and the statistics pass was not primed like the timed pass. Run 2 fixed both and kept the gate.
 

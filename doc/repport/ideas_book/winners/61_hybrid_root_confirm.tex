@@ -50,12 +50,14 @@ This is idea \idearef{47}'s flow, copied and changed only in the number of views
 \end{tikzpicture}
 \caption{Idea 61 at run time. The root is the same for all views.}\label{fig:w61-1}
 \end{figure}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\61_hybrid_root_confirm\GRADUATION.md; winning_ideas\_output\61_hybrid_root_confirm\full\verdict.json
 
 \Cref{fig:w61-v2} draws the same flow as a schematic: one view, the fixed root, and the tree that comes out of it.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w61_mechanism.png}
 \caption{Schematic, not to scale. Left: one view of the scene cut by the fixed root plane (axis 1, $t = 0.44$), with the splits below it predicted by the network. Right: the depth-2 tree with the fixed root on top. Source: \texttt{winning\_ideas/61\_hybrid\_root\_confirm/configs/hybrid.json} and \texttt{winning\_ideas/\_output/61\_hybrid\_root\_confirm/full/state.json}.}\label{fig:w61-v2}
 \end{figure}
+% source: winning_ideas\61_hybrid_root_confirm\configs\hybrid.json; winning_ideas\_output\61_hybrid_root_confirm\full\10_summary\gate_summary.md; winning_ideas\_output\61_hybrid_root_confirm\full\state.json; doc\repport\figures\winners\scripts\w61_mechanism.py
 
 \subsection*{How it works}
 \Cref{fig:w61-pipe} follows idea \idearef{61}, the repeat of idea \idearef{47} on more views, from the fixed root plane to the counted cost of its tree.
@@ -120,6 +122,7 @@ This is idea \idearef{47}'s flow, copied and changed only in the number of views
     \node[font=\tiny] at (1.0,0.5) {heuristic};
     \node[font=\tiny] at (0,-1.1) {cost counted for all three};}
 \end{nosppipeline}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\61_hybrid_root_confirm\GRADUATION.md; winning_ideas\_output\61_hybrid_root_confirm\full\verdict.json
 
 \subsection*{Architecture}
 \Cref{fig:w61-arch} shows which part runs where: the root and the network are built once, and at run time the CPU puts the same root on every view and lets the network split below it.
@@ -146,19 +149,22 @@ This is idea \idearef{47}'s flow, copied and changed only in the number of views
 \end{tikzpicture}
 \caption{61 architecture: the fixed root and the network below it (built once) feed the CPU, which builds each view's tree and counts its cost.}\label{fig:w61-arch}
 \end{figure}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\61_hybrid_root_confirm\GRADUATION.md; winning_ideas\_output\61_hybrid_root_confirm\full\verdict.json
 
 \subsection*{Visual}
 \Cref{fig:w61-2} is the picture from the repository.
 \begin{figure}[H]\centering
 \includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{doc/repport/diagrams/mechanism_61_hybrid_root_confirm.png}
-\caption{Repository picture: the mechanism of idea \idearef{61}.}\label{fig:w61-2}
+\caption{The mechanism of idea \idearef{61}, as drawn in the repository (diagram, not a measurement).}\label{fig:w61-2}
 \end{figure}
+% source: doc\repport\diagrams\mechanism_61_hybrid_root_confirm.puml
 
 \Cref{fig:w61-v3} shows real renders. The record has no picture of idea \idearef{61} itself, so I cropped four frames of the bunny from the GPU re-measurement of idea \idearef{182}, one per tree.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w61_bunny_real.png}
 \caption{GPU renders of the bunny, view 348, for the default SAH tree, the depth-2 heuristic, H0 and H1. The four frames are the same picture. Source: \texttt{playground/\_output/182\_gpu\_tracer\_remeasure/full/08\_shots/hybrid61/bunny/} (the \texttt{shot\_v348} frames and \texttt{shot\_shot.csv}).}\label{fig:w61-v3}
 \end{figure}
+% source: winning_ideas\_output\61_*; playground\_output\61_*; playground\_output\182_gpu_tracer_remeasure\full\08_shots\hybrid61\bunny\shot_v348_{sah,heuristic,h0,h1}_n32_960x540.png; playground\_output\182_gpu_tracer_remeasure\full\08_shots\hybrid61\bunny\shot_shot.csv; doc\repport\figures\winners\scripts\w61_bunny_real.py
 
 \subsection*{Model}
 Two networks, both with idea \idearef{09}'s recipe: H0, the fully node-wise control trained on all labels for 120 epochs, and H1, the gate arm trained only on the labels below the fixed root. Both networks share the settings below. Device: cpu, as written in each run record. Inference runs on the ONNX Runtime CPU provider.
@@ -182,8 +188,9 @@ Training data: 1024 generated views of the bunny, 256 held out per seed (seeds 1
   \draw[nosp/arrow] (train) -- (onnx);
   \draw[nosp/arrow] (onnx) -- (run);
 \end{tikzpicture}
-\caption{Idea 61 training and export.}\label{fig:w61-3}
+\caption{Idea 61 training and export (schematic). 1024 bunny views, 256 of them held out, give the labels for the fixed root and for the levels below it; H0 and H1 train for 120 epochs on 3 seeds and are exported to ONNX (4 levels); a rollout gives the counted cost.}\label{fig:w61-3}
 \end{figure}
+% source: winning_ideas\61_hybrid_root_confirm\configs\hybrid.json; winning_ideas\61_hybrid_root_confirm\README.md
 
 \subsection*{Test gate}
 \Cref{fig:w61-4} shows the gate.
@@ -207,8 +214,9 @@ Training data: 1024 generated views of the bunny, 256 held out per seed (seeds 1
   \draw[nosp/arrow] (gate) -- node[above, font=\scriptsize] {yes} (pass);
   \draw[nosp/arrow] (gate) -- node[below, font=\scriptsize] {no} (fail);
 \end{tikzpicture}
-\caption{Idea 61 gate, the same criteria as idea \idearef{47}.}\label{fig:w61-4}
+\caption{Idea 61 gate, the same criteria as idea \idearef{47} (schematic). On 256 held-out views per seed the gate arm H1 is compared with H0 (fully node-wise) and with the heuristic depth-2 tree, as two pooled ratios per seed. A PASS needs H1/H0 at or below 1 and H1/heuristic below 1.}\label{fig:w61-4}
 \end{figure}
+% source: winning_ideas\61_hybrid_root_confirm\configs\hybrid.json; winning_ideas\61_hybrid_root_confirm\README.md
 
 Gate, as recorded (declared before any run, my round 7 of decisions, item 3): for every seed: pooled H1 (fixed root + node-wise below) cost / pooled H0 (fully node-wise) cost on the held-out views $\le 1.0$, and pooled H1 cost / pooled depth-2 heuristic cost $< 1.0$.
 
@@ -227,6 +235,7 @@ Gate, as recorded (declared before any run, my round 7 of decisions, item 3): fo
   \nospmsg{3}{5}{per seed: H1 / H0 $\le$ 1, H1 / heuristic $<$ 1}
   \nospnote{5}{PASS 3/3 seeds, 256 held out}
 \end{nospseq}
+% source: winning_ideas\61_hybrid_root_confirm\configs\hybrid.json; winning_ideas\61_hybrid_root_confirm\README.md
 
 \subsection*{Results against the baselines}
 \Cref{fig:w61-c1} charts the recorded results.
@@ -238,6 +247,7 @@ Gate, as recorded (declared before any run, my round 7 of decisions, item 3): fo
   \nospratio{vs heuristic 7}{0.98193}{nospWin}
   \nospratio{vs heuristic 42}{0.98197}{nospWin}
 \end{nospchart}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\61_hybrid_root_confirm\GRADUATION.md; winning_ideas\_output\61_hybrid_root_confirm\full\verdict.json
 \Cref{fig:w61-c2} charts the recorded results.
 \begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=5.9cm]{cost ratio (SAH: right of 1 is dearer; H2: left of 1 is cheaper)}{H1 vs SAH 1337,H1 vs SAH 7,H1 vs SAH 42,H2 vs H0 1337,H2 vs H0 7,H2 vs H0 42}{Red: the hybrid H1 against a plain SAH tree (dearer). Yellow: the oracle-root arm H2 against H0. Both are reported only, not gated.\label{fig:w61-c2}}
   \nospratio{H1 vs SAH 1337}{1.0102}{nospFail}
@@ -247,6 +257,7 @@ Gate, as recorded (declared before any run, my round 7 of decisions, item 3): fo
   \nospratio{H2 vs H0 7}{0.98632}{nospYellow}
   \nospratio{H2 vs H0 42}{0.98357}{nospYellow}
 \end{nospchart}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\61_hybrid_root_confirm\GRADUATION.md; winning_ideas\_output\61_hybrid_root_confirm\full\verdict.json
 \Cref{tab:w61-5} lists the arms and their numbers.
 \begin{table}[H]\centering\small
 \caption{Idea 61 against its baselines. Each cell lists seeds 1337, 7 and 42 in that order. Cost is counted, not timed.}\label{tab:w61-5}
@@ -259,6 +270,7 @@ H1 against SAH (reported) & bunny, 256 held out & 120 epochs, cpu & \notrecorded
 H2, oracle root with H0 model, against H0 (reported) & bunny, 256 held out & 120 epochs, cpu & \notrecorded{} & 0.98311, 0.98632, 0.98357 \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\61_hybrid_root_confirm\GRADUATION.md; winning_ideas\_output\61_hybrid_root_confirm\full\verdict.json
 
 In plain terms: the fixed-root hybrid is slightly cheaper than the control and the heuristic, and slightly dearer than SAH.
 
@@ -267,6 +279,7 @@ In plain terms: the fixed-root hybrid is slightly cheaper than the control and t
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w61_results.png}
 \caption{Left: counted cost of idea 61 (1024 views, 256 held out per seed) and idea 47 (60 held out), against the baseline line at 1.0. Every dot is below it. Right: GPU frame time from idea 182 with 95\% ranges. The range of 61 against the heuristic stays below 1; the other three ranges reach 1. Sources: \texttt{winning\_ideas/\_output/61\_hybrid\_root\_confirm/full/10\_summary/gate\_summary.md}, \texttt{winning\_ideas/\_output/47\_hybrid\_global\_local\_split/full/10\_summary/gate\_summary.md}, \texttt{playground/\_output/182\_gpu\_tracer\_remeasure/full/10\_summary/gate\_summary.md}.}\label{fig:w61-v1}
 \end{figure}
+% source: winning_ideas\_output\61_hybrid_root_confirm\full\10_summary\gate_summary.md; winning_ideas\_output\47_hybrid_global_local_split\full\10_summary\gate_summary.md; playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; doc\repport\figures\winners\scripts\w61_results.py
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
@@ -289,6 +302,7 @@ In plain terms: the fixed-root hybrid is slightly cheaper than the control and t
   \addplot[nosp neutral] coordinates {(24.0,scoring)};
   \addplot[nosp neutral] coordinates {(9.8,parity)};
 \end{nospchart}
+% source: winning_ideas\_output\61_hybrid_root_confirm\full\state.json; winning_ideas\_output\61_hybrid_root_confirm\full\06_train_below_root\seed1337\run.json
 \begin{itemize}[nosep]
   \item Recorded stage times: about 1712 seconds in total, split as in the chart (the rollouts, root choice and summary stages take under 3 s together and are not drawn).
   \item No estimate against real time is recorded.

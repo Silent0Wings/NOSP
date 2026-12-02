@@ -34,6 +34,7 @@ Winner \idearef{81} times winner \idearef{75}'s root split pick against the defa
 \end{tikzpicture}
 \caption{191 at run time: the traversal is timed on one CPU thread.}\label{fig:w191-1}
 \end{figure}
+% source: winning_ideas\191_root_bvh_time_wider_turbo_confirm\README.md; winning_ideas\81_root_bvh_time_wider\README.md
 
 \subsection*{How it works}
 The pick is idea \idearef{75}'s rule: a k-nearest-neighbour choice of the root split for each view. The commands of the 26 timing runs are rebuilt by a script from winner 81's sweep record, because winner 81 kept no command log. Each rebuilt command is checked against the frozen timing header of its mesh. The counted columns of the rebuilt runs equal the record exactly.
@@ -50,6 +51,7 @@ There is no real picture of this run in the record. The three new figures are pl
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w191_root_bvh_time_wider_turbo_v2_paired.png}
 \caption{Paired timing of the same picker against the default SAH tree, one line per mesh: hollow, Performance; filled, Turbo. The two differ by less than one point on every mesh. Source: \texttt{winning\_ideas/\_output/191\_root\_bvh\_time\_wider\_turbo\_confirm/full/gate\_summary.md} (table of Turbo against the record).}\label{fig:w191-v2}
 \end{figure}
+% source: winning_ideas\_output\191_root_bvh_time_wider_turbo_confirm\full\gate_summary.md; winning_ideas\191_root_bvh_time_wider_turbo_confirm\GRADUATION.md; doc\repport\figures\winners\scripts\w191_root_bvh_time_wider_turbo_v2_paired.py
 
 \subsection*{Model}
 No model is trained. The pick's per-view cost is reported in winner 81's record only.
@@ -68,6 +70,7 @@ No model is trained. The pick's per-view cost is reported in winner 81's record 
 \end{tikzpicture}
 \caption{191 gate, winner 81's, unchanged. The A/A control must be clean (half-width at most 0.5 \%, ratio within 0.25 \% of 1) before the gate is read.}\label{fig:w191-2}
 \end{figure}
+% source: winning_ideas\191_root_bvh_time_wider_turbo_confirm\README.md; winning_ideas\81_root_bvh_time_wider\README.md
 The gate, as recorded: for every mesh in the pre-listed set of 26 meshes, on the held-out unseen directions, the pooled median time of the pick divided by the pooled median time of the default SAH tree is below 1, and the upper end of its 95 \% bootstrap interval is below 1. The A/A control must have a half-width of at most 0.5 \% and a ratio within 0.25 \% of 1 on every mesh. Owner decision (2026-11-25): re-time approved, and the three checks on the poses files accepted.
 
 \subsection*{Results against the baselines}
@@ -104,6 +107,7 @@ architecture\_db92d3 & 82,574 & 0.1255 & 87.4 \% & 0.1308 & 0.1328 \\
 organic\_cefd12 & 86,328 & 0.9598 & 4.0 \% & 0.9620 & 0.9604 \\
 \bottomrule\end{tabularx}
 \end{table}
+% source: winning_ideas\191_root_bvh_time_wider_turbo_confirm\GRADUATION.md; winning_ideas\_output\191_root_bvh_time_wider_turbo_confirm\full\verdict.json; winning_ideas\_output\191_root_bvh_time_wider_turbo_confirm\full\gate_summary.md
 Sources of the table: the Turbo columns are from this idea's gate summary; the record column is from winner 81's record as this idea's verdict and gate summary state it.
 
 The A/A control is clean on all 26 meshes. The largest error from 1 is 0.23 \% (high\_depth\_complexity), and the largest half-width is 0.28 \% (lowpoly\_08f98aacb6dd4fe2944db7d93624d12b). Both are within the limits of 0.25 \% and 0.5 \%.
@@ -114,6 +118,7 @@ The A/A control is clean on all 26 meshes. The largest error from 1 is 0.23 \% (
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w191_root_bvh_time_wider_turbo_v1_result.png}
 \caption{Timed traversal of the picked tree against the default SAH tree in Turbo, 26 meshes. Filled: the Turbo ratio, with the upper end of its 95\,\% CI as a bar. Hollow: the Performance record of idea 81. Every mesh is below 1. Source: \texttt{gate\_summary.md} of the 191 full run.}\label{fig:w191-v1}
 \end{figure}
+% source: winning_ideas\_output\191_root_bvh_time_wider_turbo_confirm\full\gate_summary.md; doc\repport\figures\winners\scripts\w191_root_bvh_time_wider_turbo_v1_result.py
 
 \Cref{fig:w191-v3} is the trust check for the Turbo timer: the A/A control stays inside the limits on all 26 meshes.
 
@@ -121,6 +126,7 @@ The A/A control is clean on all 26 meshes. The largest error from 1 is 0.23 \% (
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w191_root_bvh_time_wider_turbo_v3_aa.png}
 \caption{A/A control in Turbo: the default SAH tree timed against a second copy of itself, one point per mesh, inside the limits (ratio within 0.25\,\% of 1, half-width at most 0.5\,\%). Source: \texttt{gate\_summary.md} of the 191 full run (A/A table).}\label{fig:w191-v3}
 \end{figure}
+% source: winning_ideas\_output\191_root_bvh_time_wider_turbo_confirm\full\gate_summary.md; winning_ideas\191_root_bvh_time_wider_turbo_confirm\GRADUATION.md; doc\repport\figures\winners\scripts\w191_root_bvh_time_wider_turbo_v3_aa.py
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
