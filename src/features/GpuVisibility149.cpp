@@ -1302,7 +1302,15 @@ struct GpuVisibility149::Impl {
 
     // ---- GL helpers ---------------------------------------------------------------------------------------------
 
-    static void ToRlMatrix(const M4& m, Matrix& out) { std::memcpy(&out, m.data(), sizeof(Matrix)); }
+    /// M4 is column-major (m[col * 4 + row]). raylib's Matrix stores its fields row by row (m0, m4, m8, m12, ...), so a
+    /// raw memcpy transposed the matrix and the free camera warped the scene (owner, 2026-12-02). Assign by name:
+    /// raylib's mN is element N of the column-major order that rlSetUniformMatrix uploads.
+    static void ToRlMatrix(const M4& m, Matrix& out) {
+        out.m0 = m[0]; out.m1 = m[1]; out.m2 = m[2]; out.m3 = m[3];
+        out.m4 = m[4]; out.m5 = m[5]; out.m6 = m[6]; out.m7 = m[7];
+        out.m8 = m[8]; out.m9 = m[9]; out.m10 = m[10]; out.m11 = m[11];
+        out.m12 = m[12]; out.m13 = m[13]; out.m14 = m[14]; out.m15 = m[15];
+    }
 
     [[nodiscard]] float Margin(const CamState& c) const {
         const float focal = std::min(c.proj[0] * static_cast<float>(kWidth), c.proj[5] * static_cast<float>(kHeight)) * 0.5f;
