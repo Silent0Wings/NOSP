@@ -55,8 +55,8 @@ a.text(cam[0] - 0.3, cam[1] - 0.75, "camera", ha="center", va="top", fontsize=7,
 a.text(9.0, -0.2, "view cone", ha="center", va="top", fontsize=7, color=SKY)
 
 # stored zones (dashed) around the hits: a copy inside one is answered from the cache
-hits = [(3.4, 5.7), (4.0, 2.5), (6.2, 4.6), (7.8, 6.3)]
-misses = [(5.2, 6.8), (6.4, 1.9), (8.6, 3.2)]
+hits = [(3.6, 4.9), (4.4, 3.0), (6.2, 4.6), (7.8, 6.3)]
+misses = [(5.2, 5.4), (6.4, 2.3), (8.6, 3.2)]
 hidden = [(1.9, 0.8), (2.6, 7.4)]  # outside the view cone: not drawn
 
 for (x, y) in hits:
@@ -67,8 +67,7 @@ for (x, y) in misses:
 for (x, y) in hidden:
     a.add_patch(Circle((x, y), 0.26, fc="#E2E8F0", ec=GREY, lw=0.8, zorder=3))
 
-a.text(2.8, 2.6, "stored zone:\nanswer held", ha="right", va="center", fontsize=6.4, color=ORANGE, linespacing=1.05)
-a.text(4.9, 8.1, "miss: outside every zone", ha="left", va="center", fontsize=6.4, color=RED)
+a.text(4.4, 1.3, "stored zone:\nanswer held", ha="center", va="center", fontsize=6.4, color=ORANGE, linespacing=1.05)
 a.text(1.9, 0.0, "not in view", ha="center", va="top", fontsize=6.2, color=SLATE)
 
 legend_a = [
@@ -83,7 +82,7 @@ a.legend(handles=legend_a + [plt.Line2D([], [], color=ORANGE, ls=(0, (3, 2)), lw
          handlelength=1.1, columnspacing=0.8)
 
 # ---------------------------------------------------------------- panel b: calls on a timeline
-b.set_xlim(-0.2, 10.4)
+b.set_xlim(-0.2, 11.0)
 b.set_ylim(-0.1, 3.4)
 b.axis("off")
 b.set_title("(b) the calls in one frame", loc="left", fontsize=8, color=DARK)
@@ -95,9 +94,9 @@ for i in range(4):
     b.add_patch(Rectangle((x, row1 - 0.33), 1.25, 0.66, fc=GREY, ec=SLATE, lw=0.6, zorder=2))
     b.text(x + 0.62, row1, "call", ha="center", va="center", fontsize=6.5, color="white")
     x += 1.25
-    b.add_patch(Rectangle((x, row1 - 0.33), 0.75, 0.66, fc="white", ec=RED, lw=0.8, ls=(0, (3, 2)), zorder=2))
-    b.text(x + 0.375, row1, "host\nwaits", ha="center", va="center", fontsize=5.6, color=RED, linespacing=1.0)
-    x += 0.75
+    b.add_patch(Rectangle((x, row1 - 0.33), 0.95, 0.66, fc="white", ec=RED, lw=0.8, ls=(0, (3, 2)), zorder=2))
+    b.text(x + 0.475, row1, "host\nwaits", ha="center", va="center", fontsize=5.2, color=RED, linespacing=1.0)
+    x += 0.95
 b.add_patch(Rectangle((x + 0.1, row1 - 0.33), 1.6, 0.66, fc="white", ec=SLATE, lw=0.7, zorder=2))
 b.text(x + 0.9, row1, "draw", ha="center", va="center", fontsize=6.5, color=DARK)
 b.text(-0.15, row1 + 0.62, "Idea 209: one separate call per miss", ha="left", va="bottom", fontsize=6.8, color=DARK)

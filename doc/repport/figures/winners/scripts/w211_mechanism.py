@@ -102,8 +102,7 @@ b.annotate("", xy=(3.85, 4.45), xytext=(3.45, 4.45), arrowprops=dict(arrowstyle=
 box(b, 0.3, 1.9, 3.7, 1.3, "new cache entries", LIGHT_OR, ORANGE)
 box(b, 5.6, 1.9, 4.1, 1.3, "same frame: masks used", LIGHT_OR, ORANGE)
 b.annotate("", xy=(5.55, 2.55), xytext=(4.05, 2.55), arrowprops=dict(arrowstyle="-|>", color=DARK, lw=0.9))
-b.annotate("", xy=(1.5, 3.25), xytext=(1.5, 4.0), arrowprops=dict(arrowstyle="-|>", color=DARK, lw=0.9))
-b.annotate("", xy=(7.6, 3.25), xytext=(5.7, 3.9), arrowprops=dict(arrowstyle="-|>", color=DARK, lw=0.9))
+b.annotate("", xy=(2.6, 3.25), xytext=(4.6, 3.85), arrowprops=dict(arrowstyle="-|>", color=DARK, lw=0.9))
 b.text(0.2, 0.5, "schematic, not to scale", fontsize=6.6, color=DARK, style="italic", va="center")
 
 fig.tight_layout(w_pad=1.5)

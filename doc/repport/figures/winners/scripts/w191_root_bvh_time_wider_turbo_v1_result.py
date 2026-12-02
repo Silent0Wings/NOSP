@@ -50,10 +50,12 @@ for k, r in enumerate(rows):
     ax.plot(r["perf"], k, "D", mfc="white", mec=GREY, mew=1.0, ms=3.8, zorder=3)
     ax.plot(r["turbo"], k, "o", color=ORANGE, ms=4.4, zorder=4)
     ax.text(max(r["turbo_up"], r["perf_up"]) + 0.012, k, f"{r['turbo']:.3f}", va="center",
-            ha="left", fontsize=5.8, color=DARK)
+            ha="left", fontsize=5.8, color=DARK,
+            bbox=dict(facecolor="white", edgecolor="none", pad=0.6), zorder=5)
 
 ax.axvline(1.0, color=SLATE, lw=0.9, ls="--", zorder=1)
-ax.text(1.0, len(rows) - 0.3, "default SAH tree = 1.0", ha="center", va="bottom", fontsize=6.6, color=SLATE)
+ax.text(1.0, len(rows) - 0.3, "default SAH tree = 1.0", ha="center", va="bottom", fontsize=6.6, color=SLATE,
+            bbox=dict(facecolor="white", edgecolor="none", pad=1.2), zorder=6)
 ax.set_yticks(range(len(rows)), [label(r["name"], r["tri"]) for r in rows], fontsize=6.2)
 ax.set_xlim(0.05, 1.12)
 ax.set_ylim(-0.6, len(rows) + 0.3)

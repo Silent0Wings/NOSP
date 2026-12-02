@@ -145,6 +145,7 @@
     xbar, bar width=7pt, bar shift=0pt, width=0.82\linewidth, height=#1,
     y dir=reverse, enlarge y limits=0.12, enlarge x limits=0.14,
     tick label style={font=\footnotesize}, label style={font=\footnotesize},
+    scaled x ticks=false, xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=3},
     xmajorgrids, grid style={gray!20}, axis line style={gray!60},
     nodes near coords, nodes near coords style={font=\scriptsize, /pgf/number format/fixed, /pgf/number format/precision=4},
     nodes near coords align={horizontal},
@@ -209,12 +210,23 @@
     \begin{tabular}{@{}l@{\quad}l@{}}\multicolumn{2}{@{}l}{\textbf{#1}}\\[2pt]\the\nospspectoks\end{tabular}}\par\medskip}
 \makeatother
 % A pie of how a run's time was spent: \nosppie{caption}{value/label, value/label, ...} (values in seconds or %).
+% The value of each slice is written in the legend (label, then the value), not inside the slice: small slices
+% used to print their numbers on top of each other.
+\makeatletter
 \newcommand{\nosppie}[2]{%
+  \gdef\nsp@pielist{}%
+  \foreach \nsp@v/\nsp@l [count=\nsp@i] in {#2} {%
+    \ifnum\nsp@i=1 \xdef\nsp@pielist{\nsp@v/\nsp@l: \nsp@v\noexpand\,s}%
+    \else \xdef\nsp@pielist{\nsp@pielist, \nsp@v/\nsp@l: \nsp@v\noexpand\,s}\fi}%
   \begin{figure}[H]\centering
-  \begin{tikzpicture}\pie[radius=1.6, text=legend, sum=auto, after number=\,s,
-    color={nospData!60, nospModel!50, nospGpu!55, nospCpu!55, nospWin!55, nospRest!45, nospFail!45}]{#2}\end{tikzpicture}
+  \begin{tikzpicture}
+  \edef\nsp@piecmd{\noexpand\pie[radius=1.6, text=legend, sum=auto, hide number,
+    color={nospData!60, nospModel!50, nospGpu!55, nospCpu!55, nospWin!55, nospRest!45, nospFail!45}]{\nsp@pielist}}%
+  \nsp@piecmd
+  \end{tikzpicture}
   \caption{#1}\end{figure}%
 }
+\makeatother
 
 % RESULTS TABLES (owner, 2026-11-23): one fitted layout for every "Arm & Meshes & Training & Inference & Result"
 % table, so no column is squeezed to one word per line and nothing runs off the page:

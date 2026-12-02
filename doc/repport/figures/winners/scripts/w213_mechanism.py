@@ -72,9 +72,9 @@ def mesh_shape(kind, x, y, s, fc, ec, ls="-", lw=1.0, alpha=1.0, z=3):
 # miss (red, collected for the batch), skip (grey, outside the view, not drawn)
 copies = [
     ("A", 3.6, 4.6, "hit"), ("B", 6.5, 4.2, "hit"), ("C", 5.0, 6.8, "hit"),
-    ("A", 2.3, 2.1, "hit"), ("B", 7.8, 2.0, "miss"), ("C", 4.1, 1.6, "hit"),
-    ("B", 3.1, 7.4, "miss"), ("A", 7.1, 6.9, "miss"), ("C", 6.4, 0.7, "miss"),
-    ("A", -0.2, 5.8, "skip"), ("C", 10.0, 4.4, "skip"), ("B", 9.4, 8.0, "skip"),
+    ("A", 4.3, 3.2, "hit"), ("B", 6.1, 3.0, "miss"), ("C", 5.0, 1.7, "hit"),
+    ("B", 3.1, 7.4, "miss"), ("A", 7.1, 6.9, "miss"), ("C", 7.2, 5.4, "miss"),
+    ("A", -0.2, 5.8, "skip"), ("C", 10.0, 4.4, "skip"), ("B", 10.2, 6.8, "skip"),
 ]
 for kind, x, y, state in copies:
     if state == "hit":
@@ -123,10 +123,10 @@ def arrow(x0, y0, x1, y1):
 box(0.0, 3.9, 2.0, 2.4, "misses of\nthis frame\n(red in a)", RED_LIGHT, RED, fs=6.4)
 rows = [("A", 7.4), ("B", 4.5), ("C", 1.6)]
 for kind, y in rows:
-    arrow(2.05, 5.1, 2.95, y + 0.8)
-    box(3.0, y, 3.4, 1.6, f"one batched GPU call\nfor mesh {kind}", LIGHT, ORANGE, fs=6.0)
-    arrow(6.45, y + 0.8, 7.0, y + 0.8)
-    box(7.05, y, 3.4, 1.6, f"new entries in\nthe table of {kind}", PANEL, GREY, fs=6.0)
+    arrow(2.05, 5.1, 2.85, y + 0.8)
+    box(2.9, y, 3.7, 1.6, f"one batched GPU call\nfor mesh {kind}", LIGHT, ORANGE, fs=5.6)
+    arrow(6.65, y + 0.8, 7.15, y + 0.8)
+    box(7.2, y, 3.3, 1.6, f"new entries in\nthe table of {kind}", PANEL, GREY, fs=5.6)
 
 bx.text(5.0, 0.2, "the answers are used in the same frame", fontsize=6.6, color=SLATE, ha="center",
         style="italic")

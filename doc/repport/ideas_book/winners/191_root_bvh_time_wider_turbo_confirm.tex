@@ -1,4 +1,4 @@
-\ideaheader{\detokenize{191_root_bvh_time_wider_turbo_confirm}}{Idea 191: Winner 81 timed again in Turbo}{\verdictWin}{Splits}{inference}{CPU}{speed}{Winner \idearef{81}'s per-view root split pick is timed again with the laptop in Turbo. It is faster than the default SAH tree on all 26 meshes.}
+\ideaheader{\detokenize{191_root_bvh_time_wider_turbo_confirm}}{Idea 191: Winner 81 timed again in Turbo}{\verdictWin}{gradient}{build rule}{CPU}{speed}{Winner \idearef{81}'s per-view root split pick is timed again with the laptop in Turbo. It is faster than the default SAH tree on all 26 meshes.}
 
 \paragraph{Limits first.} This is a confirmation of winner \idearef{81}, not a new method, and nothing is trained here. The gain is uneven: 1.4 to 87.4 \% per mesh. The run used 216 held-out views per mesh, while the gate spec asks for 256; the integrity check at graduation flagged this as REVIEW. Only traversal is timed, on one thread, on one laptop.
 
@@ -47,7 +47,7 @@ There is no real picture of this run in the record. The three new figures are pl
 \Cref{fig:w191-v2} shows the same 26 meshes timed twice: once in Performance (the record of 81) and once in Turbo (this idea).
 
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w191_root_bvh_time_wider_turbo_v2_paired.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w191_root_bvh_time_wider_turbo_v2_paired.png}
 \caption{Paired timing of the same picker against the default SAH tree, one line per mesh: hollow, Performance; filled, Turbo. The two differ by less than one point on every mesh. Source: \texttt{winning\_ideas/\_output/191\_root\_bvh\_time\_wider\_turbo\_confirm/full/gate\_summary.md} (table of Turbo against the record).}\label{fig:w191-v2}
 \end{figure}
 
@@ -73,35 +73,35 @@ The gate, as recorded: for every mesh in the pre-listed set of 26 meshes, on the
 \subsection*{Results against the baselines}
 \Cref{tab:w191-1} gives the result per mesh in Turbo, beside the Performance record of winner 81. Ratios are pick divided by the default SAH tree; ``faster by'' is 100 minus the ratio. All 26 meshes pass.
 \begin{table}[H]\centering\small
-\caption{191 per mesh, Turbo against winner 81's Performance record. The Turbo upper end is the 95 \% upper end of the ratio. All 26 meshes pass in Turbo.}\label{tab:w191-1}
+\caption{191 per mesh, Turbo against winner 81's Performance record. The Turbo upper end is the 95 \% upper end of the ratio. All 26 meshes pass in Turbo. Mesh names are shortened to the first six characters of their id.}\label{tab:w191-1}
 \begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}\toprule
 Mesh & Triangles & Turbo ratio & Turbo: faster by & Turbo: upper end & Record ratio (Performance) \\\midrule
 high\_depth\_complexity & 192 & 0.9552 & 4.5 \% & 0.9625 & 0.9574 \\
-lowpoly\_9750bf6006a340988972e718f2c262f7 & 576 & 0.9782 & 2.2 \% & 0.9843 & 0.9774 \\
+lowpoly\_9750bf & 576 & 0.9782 & 2.2 \% & 0.9843 & 0.9774 \\
 curved\_torus & 768 & 0.9531 & 4.7 \% & 0.9550 & 0.9523 \\
-lowpoly\_08f98aacb6dd4fe2944db7d93624d12b & 1,864 & 0.9856 & 1.4 \% & 0.9905 & 0.9855 \\
+lowpoly\_08f98a & 1,864 & 0.9856 & 1.4 \% & 0.9905 & 0.9855 \\
 suzane\_lvl\_1 & 1,968 & 0.9641 & 3.6 \% & 0.9688 & 0.9640 \\
-thin\_de99909c8ede482dbd0e081936c97247 & 2,000 & 0.9272 & 7.3 \% & 0.9333 & 0.9272 \\
-lowpoly\_c789ae2785584256873929f3fd2621a2 & 2,276 & 0.9788 & 2.1 \% & 0.9807 & 0.9787 \\
-clutter\_1060361948a049489e30ecfd98d0fcb0 & 3,008 & 0.9119 & 8.8 \% & 0.9184 & 0.9123 \\
+thin\_de9990 & 2,000 & 0.9272 & 7.3 \% & 0.9333 & 0.9272 \\
+lowpoly\_c789ae & 2,276 & 0.9788 & 2.1 \% & 0.9807 & 0.9787 \\
+clutter\_106036 & 3,008 & 0.9119 & 8.8 \% & 0.9184 & 0.9123 \\
 uneven\_detail\_scene & 5,776 & 0.9452 & 5.5 \% & 0.9478 & 0.9541 \\
-thin\_718f759b61924936997ef0dc0ba0d7a2 & 6,208 & 0.9703 & 3.0 \% & 0.9724 & 0.9710 \\
-architecture\_d541383370f147bfbbd4930152b15c14 & 10,816 & 0.7722 & 22.8 \% & 0.7755 & 0.7722 \\
-interior\_64566aa3646e4b5e87ec45e7e2775def & 11,757 & 0.9593 & 4.1 \% & 0.9668 & 0.9606 \\
-organic\_ce566539ee7c4e2dabe5767154a1cbfc & 13,332 & 0.9520 & 4.8 \% & 0.9549 & 0.9518 \\
-interior\_e6113364a9ce4495876a15af3e021606 & 13,518 & 0.9498 & 5.0 \% & 0.9524 & 0.9494 \\
-clutter\_cbc1a5745e7b4c2a959eae202d4e08a3 & 16,062 & 0.9609 & 3.9 \% & 0.9626 & 0.9609 \\
-clutter\_ddc4513b011945ca996952bd1ff3204a & 20,408 & 0.7342 & 26.6 \% & 0.7394 & 0.7340 \\
-organic\_fa01dd548d3e4164bce483005d5c1f49 & 24,148 & 0.9360 & 6.4 \% & 0.9407 & 0.9351 \\
-interior\_8160094ef724462d80ad46660461f5d1 & 25,292 & 0.8247 & 17.5 \% & 0.8345 & 0.8253 \\
-architecture\_c0fb4f8dfd284602971dce611ebf04ec & 29,561 & 0.9604 & 4.0 \% & 0.9625 & 0.9616 \\
-architecture\_870f1367c3bd4f5fb2256513cd40402f & 32,462 & 0.9057 & 9.4 \% & 0.9106 & 0.9069 \\
-thin\_5c833c5c09034a46b928f6fbef3f9999 & 43,420 & 0.9707 & 2.9 \% & 0.9734 & 0.9706 \\
-interior\_3791a3b9092f42de8fd2cd197fa8d34c & 45,114 & 0.9128 & 8.7 \% & 0.9236 & 0.9136 \\
-clutter\_17364d5099134979b6e54df14195d851 & 51,120 & 0.8058 & 19.4 \% & 0.8198 & 0.8046 \\
-thin\_84d49dc0a9214b17ad48eda985f80dea & 73,598 & 0.9800 & 2.0 \% & 0.9837 & 0.9771 \\
-architecture\_db92d31d66a24188a6ce2edf806f36a8 & 82,574 & 0.1255 & 87.4 \% & 0.1308 & 0.1328 \\
-organic\_cefd12d475764ecd9b21c6abdb77d7eb & 86,328 & 0.9598 & 4.0 \% & 0.9620 & 0.9604 \\
+thin\_718f75 & 6,208 & 0.9703 & 3.0 \% & 0.9724 & 0.9710 \\
+architecture\_d54138 & 10,816 & 0.7722 & 22.8 \% & 0.7755 & 0.7722 \\
+interior\_64566a & 11,757 & 0.9593 & 4.1 \% & 0.9668 & 0.9606 \\
+organic\_ce5665 & 13,332 & 0.9520 & 4.8 \% & 0.9549 & 0.9518 \\
+interior\_e61133 & 13,518 & 0.9498 & 5.0 \% & 0.9524 & 0.9494 \\
+clutter\_cbc1a5 & 16,062 & 0.9609 & 3.9 \% & 0.9626 & 0.9609 \\
+clutter\_ddc451 & 20,408 & 0.7342 & 26.6 \% & 0.7394 & 0.7340 \\
+organic\_fa01dd & 24,148 & 0.9360 & 6.4 \% & 0.9407 & 0.9351 \\
+interior\_816009 & 25,292 & 0.8247 & 17.5 \% & 0.8345 & 0.8253 \\
+architecture\_c0fb4f & 29,561 & 0.9604 & 4.0 \% & 0.9625 & 0.9616 \\
+architecture\_870f13 & 32,462 & 0.9057 & 9.4 \% & 0.9106 & 0.9069 \\
+thin\_5c833c & 43,420 & 0.9707 & 2.9 \% & 0.9734 & 0.9706 \\
+interior\_3791a3 & 45,114 & 0.9128 & 8.7 \% & 0.9236 & 0.9136 \\
+clutter\_17364d & 51,120 & 0.8058 & 19.4 \% & 0.8198 & 0.8046 \\
+thin\_84d49d & 73,598 & 0.9800 & 2.0 \% & 0.9837 & 0.9771 \\
+architecture\_db92d3 & 82,574 & 0.1255 & 87.4 \% & 0.1308 & 0.1328 \\
+organic\_cefd12 & 86,328 & 0.9598 & 4.0 \% & 0.9620 & 0.9604 \\
 \bottomrule\end{tabularx}
 \end{table}
 Sources of the table: the Turbo columns are from this idea's gate summary; the record column is from winner 81's record as this idea's verdict and gate summary state it.
@@ -111,14 +111,14 @@ The A/A control is clean on all 26 meshes. The largest error from 1 is 0.23 \% (
 \Cref{fig:w191-v1} shows the Turbo result per mesh, with the Performance record beside it.
 
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w191_root_bvh_time_wider_turbo_v1_result.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w191_root_bvh_time_wider_turbo_v1_result.png}
 \caption{Timed traversal of the picked tree against the default SAH tree in Turbo, 26 meshes. Filled: the Turbo ratio, with the upper end of its 95\,\% CI as a bar. Hollow: the Performance record of idea 81. Every mesh is below 1. Source: \texttt{gate\_summary.md} of the 191 full run.}\label{fig:w191-v1}
 \end{figure}
 
 \Cref{fig:w191-v3} is the trust check for the Turbo timer: the A/A control stays inside the limits on all 26 meshes.
 
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w191_root_bvh_time_wider_turbo_v3_aa.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w191_root_bvh_time_wider_turbo_v3_aa.png}
 \caption{A/A control in Turbo: the default SAH tree timed against a second copy of itself, one point per mesh, inside the limits (ratio within 0.25\,\% of 1, half-width at most 0.5\,\%). Source: \texttt{gate\_summary.md} of the 191 full run (A/A table).}\label{fig:w191-v3}
 \end{figure}
 

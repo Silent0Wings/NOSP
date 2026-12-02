@@ -112,7 +112,7 @@ ax1.axis("off")
 CAM2_DIST = 3.2
 CAM2_ANG = 40.0
 cam2 = (CAM2_DIST * unit(CAM2_ANG)[0], CAM2_DIST * unit(CAM2_ANG)[1])
-cone(ax2, cam2, CAM2_ANG + 180.0, 14, 3.4)
+cone(ax2, cam2, CAM2_ANG + 180.0, 25, 4.0)
 bin_edges = [20, 50, 80, 110, 140, 170, 200]
 for i in range(6):
     a0, a1 = bin_edges[i], bin_edges[i + 1]
@@ -122,13 +122,18 @@ for i in range(6):
     p = base
     dir_to_cam = math.degrees(math.atan2(cam2[1] - p[1], cam2[0] - p[0]))
     skip = (angle_between(mid, dir_to_cam) - 15.0) >= 90.0
+    # kept only because of the spread: the middle normal faces away, one end of the spread does not
+    edge_only = (not skip) and angle_between(mid, dir_to_cam) >= 90.0
     ax2.add_patch(Wedge((0, 0), 1.0, a0, a1, width=0.24, zorder=3,
-                        fc=GREY if skip else ORANGE, ec="white", lw=0.8, alpha=0.55 if skip else 0.9))
+                        fc=GREY if skip else (ORANGE_LIGHT if edge_only else ORANGE), ec="white", lw=0.8,
+                        alpha=0.55 if skip else 0.9))
+    # the bin's spread of normals (middle +- 15 degrees), drawn as a fan at the arrow's foot
+    ax2.add_patch(Wedge(base, 0.5, mid - 15.0, mid + 15.0, zorder=6, fc=SLATE, ec="none", alpha=0.16))
     if skip:
         ax2.add_patch(Wedge((0, 0), 1.0, a0, a1, width=0.24, zorder=4, fc="none", ec=DARK, ls="--", lw=0.6))
     draw_normal(ax2, (1.0 * base[0], 1.0 * base[1]), mid, 0.5, color=DARK if not skip else SLATE)
 draw_camera(ax2, cam2, CAM2_ANG + 180.0)
-ax2.text(-0.2, 0.0, "one group,\n6 bins", ha="center", va="center", fontsize=7, color=DARK, zorder=9)
+ax2.text(0.15, 0.0, "one group,\n6 bins", ha="center", va="center", fontsize=7, color=DARK, zorder=9)
 ax2.set_title("b) inside one mixed group: 6 normal bins", fontsize=8, color=DARK, loc="left")
 ax2.set_aspect("equal")
 ax2.set_xlim(-1.6, 3.0)
@@ -137,13 +142,15 @@ ax2.axis("off")
 
 legend_items = [
     Patch(facecolor=ORANGE, alpha=0.9, edgecolor="white", label="kept (drawn)"),
+    Patch(facecolor=ORANGE_LIGHT, alpha=0.9, edgecolor="white", label="kept: part of its spread faces the camera"),
+    Patch(facecolor=SLATE, alpha=0.16, edgecolor="none", label="spread of normals in a bin"),
     Patch(facecolor=GREY, alpha=0.55, edgecolor=DARK, ls="--", label="skipped: wholly facing away"),
     Patch(facecolor=SKY, alpha=0.22, edgecolor=SKY, label="camera view cone"),
     Line2D([], [], color=SLATE, marker=r"$\rightarrow$", ls="", ms=7, label="surface normal"),
 ]
-fig.legend(handles=legend_items, loc="lower center", ncol=4, frameon=False, fontsize=7,
+fig.legend(handles=legend_items, loc="lower center", ncol=3, frameon=False, fontsize=7,
            bbox_to_anchor=(0.5, -0.01), handletextpad=0.4, columnspacing=1.2)
-fig.text(0.5, 0.11, "schematic, not to scale", ha="center", va="bottom", fontsize=7, color=SLATE, style="italic")
-fig.subplots_adjust(left=0.01, right=0.99, top=0.9, bottom=0.24, wspace=0.05)
+fig.text(0.5, 0.15, "schematic, not to scale", ha="center", va="bottom", fontsize=7, color=SLATE, style="italic")
+fig.subplots_adjust(left=0.01, right=0.99, top=0.9, bottom=0.28, wspace=0.05)
 fig.savefig(OUT, dpi=300, facecolor="white", bbox_inches="tight")
 print("wrote", OUT, "kept facets:", kept_count)

@@ -49,7 +49,7 @@ for key, size_label in SIZES:
 fig, ax = plt.subplots(figsize=(7.0, 3.9))
 
 ax.axvline(1.0, color=GREY, lw=1.4, zorder=1)
-ax.text(1.0, -0.6, "baseline = 1.0 (no change)", ha="center", va="bottom", color=DARK, fontsize=7.5)
+ax.text(1.01, 2.5, "baseline = 1.0\n(no change)", ha="left", va="center", color=DARK, fontsize=7.5)
 
 for ypos, label, seeds, worst in rows:
     for seed, v in seeds.items():

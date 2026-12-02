@@ -56,7 +56,7 @@ Two bvh-index subtrees are built on either side of each of the 153 axis planes a
 \Cref{fig:w75-v2} shows the picture the method uses: stored views around the mesh, the query view with its nearest stored views, and the root plane picked among the 153 candidates.
 
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w075_root_split_v2_geometry.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w075_root_split_v2_geometry.png}
 \caption{Schematic, not to scale. Panel A: stored views on a sphere around the mesh, the query view and its nearest stored views. Panel B: the picked root plane among the candidates. The positions and the picked plane are illustrative, not measured. Source: \texttt{winning\_ideas/75\_root\_split\_bvh\_index/configs/root.json} (153 planes).}\label{fig:w75-v2}
 \end{figure}
 
@@ -143,20 +143,15 @@ Two bvh-index subtrees are built on either side of each of the 153 axis planes a
 
 \subsection*{Visual}
 \Cref{fig:w75-2} is the picture from the repository.
-\begin{figure}[!htbp]\centering
-\includegraphics[width=.7\linewidth]{doc/repport/diagrams/75_root_split_bvh_index.png}
+\begin{figure}[H]\centering
+\includegraphics[width=.7\linewidth,height=.72\textheight,keepaspectratio]{doc/repport/diagrams/75_root_split_bvh_index.png}
 \caption{Repository picture: idea \idearef{75}.}\label{fig:w75-2}
 \end{figure}
 
-\Cref{fig:w75-v3} is a real frame from the app, with the root split chosen over the BVH.
+
 
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w075_root_split_v3_app.png}
-\caption{Real picture: the app at frame 60 of 216 with 75 and 81 chosen as the root split over the BVH. The overlay numbers are the app's own live text, not the record. Source: \texttt{.ignore/package/smoke\_stage/feature\_75.png}.}\label{fig:w75-v3}
-\end{figure}
-
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w75_app_clean.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w75_app_clean.png}
 \caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w75-v4}
 \end{figure}
 \Cref{fig:w75-v4} shows the scene itself, without the app's text panel.
@@ -247,7 +242,7 @@ Per mesh, on the cap directions. The gated arm is compared with the default SAH 
 \Cref{fig:w75-v1} puts the same per-mesh counted ratios on one plot, with plain bvh-index for comparison.
 
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w075_root_split_v1_result.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w075_root_split_v1_result.png}
 \caption{Counted cost of the gated tree against the default SAH tree on the nine meshes, cap directions. Filled points: the gated tree, with the upper end of its 95\,\% CI as a bar. Hollow diamonds: plain bvh-index. All nine gated ratios are below 1. Source: \texttt{winning\_ideas/\_output/75\_root\_split\_bvh\_index/full/verdict.json} and \texttt{03\_score/scores.json}.}\label{fig:w75-v1}
 \end{figure}
 

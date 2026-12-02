@@ -38,7 +38,7 @@ def dots(ax, vals, ups, col, label_fmt="{:.4f}"):
     for y, v, u in zip(ys, vals, ups):
         ax.plot([v, u], [y, y], color=col, lw=2.2, alpha=0.35, solid_capstyle="butt")
         ax.scatter([v], [y], s=30, color=col, zorder=3)
-        ax.text(v - 0.00025, y + 0.2, label_fmt.format(v), ha="right", va="bottom", fontsize=6.2, color=DARK)
+        ax.text(v, y + 0.2, label_fmt.format(v), ha="center", va="bottom", fontsize=6.2, color=DARK)
 
 
 # panel (a): against AA-SAH
@@ -47,14 +47,14 @@ a.axvline(1.0, color=DARK, lw=0.9, ls="--")
 a.text(1.0005, 2.55, "AA-SAH = 1.0", fontsize=6.4, color=DARK, va="bottom")
 a.set_yticks(ys, [f"seed {s}" for s in seeds])
 a.set_ylim(-0.6, 2.9)
-a.set_xlim(0.9865, 1.0125)
+a.set_xlim(0.9835, 1.0125)
 a.set_xticks([0.99, 1.0, 1.01])
 a.set_xlabel("split cost, ratio to AA-SAH")
 a.set_title("(a) against AA-SAH", loc="left", fontsize=7.6, color=DARK)
-for v, lab, yy in ((0.9905, "grid, no offset bins", -0.45), (0.9886, "exhaustive", -0.45), (1.0091, "most common", -0.45)):
+for v, lab, yy in ((0.9905, "grid", -0.45), (0.9886, "exhaustive", -0.45), (1.0091, "most common", -0.45)):
     a.scatter([v], [yy], s=20, facecolor="white", edgecolor=GREY, marker="o", zorder=3)
-a.text(0.9886, -0.45 + 0.2, "exhaustive", ha="center", va="bottom", fontsize=5.8, color=DARK)
-a.text(0.9905, -0.45 - 0.2, "grid", ha="center", va="top", fontsize=5.8, color=DARK)
+a.text(0.9886 - 0.0002, -0.45 + 0.2, "exhaustive", ha="right", va="bottom", fontsize=5.8, color=DARK)
+a.text(0.9905 + 0.0003, -0.45 + 0.2, "grid, no bins", ha="left", va="bottom", fontsize=5.8, color=DARK)
 a.text(1.0091, -0.45 + 0.2, "most common", ha="center", va="bottom", fontsize=5.8, color=DARK)
 
 # panel (b): against PCA
@@ -63,7 +63,7 @@ b.axvline(1.0, color=DARK, lw=0.9, ls="--")
 b.text(1.0005, 2.55, "PCA = 1.0", fontsize=6.4, color=DARK, va="bottom")
 b.set_yticks(ys, [])
 b.set_ylim(-0.6, 2.9)
-b.set_xlim(0.9575, 1.0125)
+b.set_xlim(0.9505, 1.0125)
 b.set_xticks([0.96, 0.98, 1.0])
 b.set_xlabel("split cost, ratio to PCA")
 b.set_title("(b) against PCA", loc="left", fontsize=7.6, color=DARK)

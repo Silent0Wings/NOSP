@@ -41,7 +41,7 @@ Each copy of the mesh is kept or dropped by a test on the camera. A kept copy fi
 
 \Cref{fig:w209-v2} places the copies on the camera's view. Each wedge is one stored entry, and it widens with the copy's distance.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w209_mechanism_cache_zones.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w209_mechanism_cache_zones.png}
 \caption{Schematic, not to scale: copies of one mesh in a camera's view. Copies that fall in one wedge share one entry (hit). A copy with no entry is a miss and is drawn whole while its answer is pending. Copy positions are drawn, not measured. Source: \texttt{full/09\_summary/summary.md} for the distance bands.}\label{fig:w209-v2}
 \end{figure}
 
@@ -82,11 +82,11 @@ Fixed 2 degree zone (reported) & same & none & GPU & 17 \% less at 160 (ratio 0.
 Idea \idearef{149}'s original network (reported) & same & original network & GPU & 8.6 \% slower at 160 (ratio 1.086, upper end 1.101); 3.1 \% slower at 640 (ratio 1.031, upper end 1.055): shared slower at both sizes \\
 \bottomrule\end{tabularx}
 \end{table}
-Sources of this table: the ratios and upper ends are from \texttt{full/09\_summary/summary.md}. The gate counts the first two arm rows (whole, and the faster live arm); the other rows are reported, as \texttt{winning\_ideas/209\_many\_copies\_shared\_cache\_timed/GRADUATION.md} says.
+Sources of this table: the ratios and upper ends are from \texttt{full/09\_summary/summary.md}. The gate counts the first two arm rows (whole, and the faster live arm); the other rows are reported, as the graduation record says (\texttt{GRADUATION.md} in the winner folder of 209).
 
 \Cref{fig:w209-v1} shows the same ratios as one picture, with the baseline at 1.0.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w209_result_ratio.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w209_result_ratio.png}
 \caption{Shared cache frame time divided by each baseline's frame time, at 160 and 640 copies. Below the dashed line at 1.0 the shared cache is faster. Only the upper end of the 95 \% range is in the record, so the picture shows that end. Source: \texttt{full/09\_summary/summary.md}.}\label{fig:w209-v1}
 \end{figure}
 
@@ -111,8 +111,8 @@ Shared cache, cold pass (no priming, \texttt{full/09\_summary/summary.md}) & 340
 
 \Cref{fig:w209-v3} gives the hit rates, the network answers per frame, and the time by part for the shared cache. No real picture of 209 is in the record, so this second data plot stands in for one.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w209_hits_and_time_parts.png}
-\caption{Left: warm hit rate and network answers per frame, shared cache against one cache per copy. Right: shares of the shared cache's host parts (decision, draw, network answers). Source: \texttt{full/09\_summary/summary.md}, sections ``Stats per frame'' and ``Time by part per frame''.}\label{fig:w209-v3}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w209_hits_and_time_parts.png}
+\caption{Left: warm hit rate and network answers per frame, shared cache against one cache per copy. Right: shares of the shared cache's host parts (decision, draw, network answers); the three do not add to 100 \%, the rest is other host parts that are not drawn. Source: \texttt{full/09\_summary/summary.md}, sections ``Stats per frame'' and ``Time by part per frame''.}\label{fig:w209-v3}
 \end{figure}
 
 \paragraph{Run 1 (failed, kept).} Run 1 used 4 camera paths. At 160 copies the shared cache against live culling was 0.59 (1.19). The range crossed 1, so the gate failed at 160 copies, while 640 copies passed (item 312). The cause was the number of paths, and the statistics pass was not primed like the timed pass. Run 2 fixed both and kept the gate.

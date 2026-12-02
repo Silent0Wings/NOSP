@@ -97,9 +97,9 @@ handles = [
     Line2D([], [], color=ORANGE, marker="o", linestyle="-", ms=5, label="frustum_level, the idea (95 % range)"),
     Line2D([], [], color=GREY, marker="s", mfc="white", mec=SLATE, linestyle="-", ms=4.2,
            label="level alone (95 % range)"),
-    Line2D([], [], color=SLATE, linestyle=(0, (4, 2)), label="baseline: best constant of the same floor"),
+    Line2D([], [], color=SLATE, linestyle=(0, (4, 2)), label="baseline: best constant (panel b: of the 30 dB floor)"),
 ]
-b.legend(handles=handles, loc="upper left", ncol=1, frameon=False, fontsize=6.4,
+a.legend(handles=handles, loc="upper left", ncol=1, frameon=False, fontsize=6.4,
          handlelength=2.0, borderaxespad=0.2)
 fig.text(0.5, 0.99, "Percent faster is in the label of each point. Panel (b) has no 95 % range in the record.",
          ha="center", va="top", fontsize=6.3, color=SLATE)

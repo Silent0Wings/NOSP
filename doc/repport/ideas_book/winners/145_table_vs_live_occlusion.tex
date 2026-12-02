@@ -51,7 +51,7 @@ Each frame the lookup finds the camera's bucket in about 55 ns. The kept groups 
 \end{figure}
 \Cref{fig:w145-v2} shows the same mechanism with its geometry: the groups of the mesh, the camera's direction cell and distance band, and the table row that its bucket selects.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w145_geometry.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w145_geometry.png}
 \caption{Schematic, not to scale: the mesh cut into groups (9 of many), the camera in its direction cell at the far band, and the table row of its bucket. Orange groups are drawn; grey groups are not sent. Source: the 145 README and the 132 bucket table README (288 buckets, lookup about 55 ns).}\label{fig:w145-v2}
 \end{figure}
 
@@ -145,14 +145,9 @@ Each frame the lookup finds the camera's bucket in about 55 ns. The kept groups 
 \end{tikzpicture}
 \caption{Schematic: groups of a mesh in one buffer. Green groups are kept by the table for the camera's bucket; grey groups are not drawn.}\label{fig:w145-2}
 \end{figure}
-\Cref{fig:w145-v3} is the one real picture I have of the app for this idea. It is one frame, not a measurement.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w145_real.png}
-\caption{App screenshot from a smoke run: one mesh (T100k\_1) in the debug view, with the recorded numbers on screen (15.5 to 28.6 \% faster than drawing the whole mesh). The timings on screen are from that one frame. Source: the app smoke-stage screenshot feature\_145.png; the recorded numbers are in the gate summary (06\_summary).}\label{fig:w145-v3}
-\end{figure}
 
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w145_app_clean.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w145_app_clean.png}
 \caption{App screenshot of a test run, frame 60: the scene as drawn (left) and the debug view, what the method keeps or skips (right). Not a measurement.}\label{fig:w145-v4}
 \end{figure}
 \Cref{fig:w145-v4} shows the scene itself, as drawn, and beside it the debug view of what the method keeps or skips.
@@ -218,7 +213,7 @@ Gate, as recorded: for every size tier (T100k, T250k, T500k), the median over me
 \end{nospchart}
 \Cref{fig:w145-v1} puts the two comparisons in one picture: the table against the whole mesh (honest) and against live culling (weak baseline), per size tier.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w145_result.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w145_result.png}
 \caption{Recorded results per size tier. Left: the table against the whole mesh, both with back-face culling; the black tick is the 95 \% bound (the gain is at least this). Right: the table and the whole mesh with back faces culled only, both against live culling. Source: the 145 gate summary (06\_summary/gate\_summary.md) and GRADUATION.md.}\label{fig:w145-v1}
 \end{figure}
 \Cref{tab:w145-5} lists the arms and their numbers.

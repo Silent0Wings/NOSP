@@ -63,7 +63,7 @@ def draw_statue(ax):
     ax.add_patch(Circle((5.0, 4.85), 0.62, color=SLATE, zorder=4))
     ax.add_patch(Polygon([(5.5, 3.5), (6.1, 2.4), (6.45, 2.7), (5.8, 3.8)],
                          closed=True, color=SLATE, zorder=4))
-    ax.text(6.3, -0.55, "statue (simple shapes)", ha="left", va="top", fontsize=7, color=DARK)
+    ax.text(5.0, -0.2, "statue (simple shapes)", ha="center", va="top", fontsize=7, color=DARK)
 
 
 def main():
@@ -73,7 +73,7 @@ def main():
     ax.plot([-0.4, 12.4], [0, 0], color=DARK, lw=1.2, zorder=2)
 
     # Learned surface boundary on the floor, and the zone the surface cannot clear.
-    zone_lo, zone_hi = 3.3, 11.3
+    zone_lo, zone_hi = 3.3, 12.2
     ax.add_patch(Rectangle((zone_lo, 0.0), zone_hi - zone_lo, 0.35, color=ORANGE_PALE, zorder=1))
     for x in (zone_lo, zone_hi):
         ax.plot([x, x], [0.0, 7.0], color=ORANGE, lw=1.3, ls=(0, (4, 3)), zorder=2)
@@ -99,13 +99,11 @@ def main():
                     alpha=0.9, zorder=2)
             ax.plot([p[0]], [p[1]], marker="o", ms=3.8, color=GREY, mec=DARK, mew=0.4, zorder=5)
 
-    # Hidden floor behind the statue is greyed (shadow zone, shaded).
-    ax.add_patch(Rectangle((3.9, 0.0), 2.2, 0.35, color=GREY_PALE, zorder=1))
 
-    ax.text(-0.3, -0.55, "skipped: the learned surface says lit", fontsize=7,
+    ax.text(0.2, -0.2, "skipped:\nthe learned surface\nsays lit", fontsize=7,
             color=SLATE, ha="left", va="top")
-    ax.text(12.3, 7.4, "tested: tree walk\nfor this point", fontsize=7, color=ORANGE,
-            ha="right", va="center")
+    ax.text(9.0, -0.2, "tested: tree walk\n(not cleared by the surface)", fontsize=7, color=ORANGE,
+            ha="center", va="top")
     ax.text(12.4, 9.2, "schematic, not to scale", ha="right", va="top", fontsize=7.5,
             color=DARK, style="italic")
 
@@ -113,13 +111,13 @@ def main():
         Line2D([0], [0], color=ORANGE, lw=1.2, label="ray tested: tree walk"),
         Line2D([0], [0], color=GREY, lw=1.0, ls=(0, (2, 2)), label="ray skipped: no tree walk"),
         Line2D([0], [0], color=ORANGE, lw=1.3, ls=(0, (4, 3)), label="learned surface boundary"),
-        Patch(color=GREY_PALE, label="hidden floor under the statue"),
+        Patch(color=ORANGE_PALE, label="floor zone not cleared by the surface"),
     ]
-    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.06), ncol=2,
+    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=2,
               frameon=False, fontsize=7, handlelength=2.2, columnspacing=1.6)
 
     ax.set_xlim(-0.4, 12.4)
-    ax.set_ylim(-1.0, 9.3)
+    ax.set_ylim(-1.6, 9.3)
     ax.set_aspect("equal")
     ax.axis("off")
 

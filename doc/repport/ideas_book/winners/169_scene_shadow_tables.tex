@@ -50,8 +50,8 @@ The scene holds 10, 40 or 160 objects. Each object looks up its row for the sun'
 
 \Cref{fig:w169-v2} draws the same idea on the scene itself.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w169_mechanism.png}
-\caption{Schematic, not to scale. Left: the sun's stored row keeps only the groups that can cast into the view (orange); the rest are greyed out. Right: one object's row, and only its kept groups go into the sun shadow map. No measured number is drawn. Counts for the record: \texttt{winning\_ideas/\_output/169\_scene\_shadow\_tables/full/07\_summary/gate\_summary.md}.}\label{fig:w169-v2}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w169_mechanism.png}
+\caption{Schematic, not to scale. Left: the sun's stored row keeps only the groups that can cast into the view (orange); the rest are greyed out; a group is kept when its shadow, along the sun direction, reaches the view cone (dotted line: one such shadow from a group outside the cone). Right: one object's row, and only its kept groups go into the sun shadow map. No measured number is drawn. Counts for the record: \texttt{winning\_ideas/\_output/169\_scene\_shadow\_tables/full/07\_summary/gate\_summary.md}.}\label{fig:w169-v2}
 \end{figure}
 
 \subsection*{How it works}
@@ -129,23 +129,18 @@ The scene holds 10, 40 or 160 objects. Each object looks up its row for the sun'
 \begin{figure}[H]\centering
 \begin{tikzpicture}[scale=.8]
   \draw[nospRest, thick] (0,0) rectangle (3,1.2);
-  \fill[nospData!25] (0.3,0.3) rectangle (1.2,0.9);
-  \fill[nospData!25] (1.5,0.3) rectangle (2.7,0.9);
+  \fill[nospWin!60] (0.3,0.3) rectangle (1.2,0.9);
+  \draw[nospSkip, dashed, thick] (1.5,0.3) rectangle (2.7,0.9);
   \draw[nosp/arrow, nospGpu] (-1.5,2.4) -- (0.6,1.4);
   \node[anchor=west] at (-1.4,2.7) {\small sun};
-  \node[nosp/box, anchor=west, text width=3.4cm] at (3.6,0.6) {the object's shadow on the ground (dark area), cast only by the kept parts};
+  \node[nosp/box, anchor=west, text width=3.4cm] at (3.6,0.6) {green: the part in the row, drawn into the shadow map; magenta: a part that casts no shadow for this sun, skipped};
 \end{tikzpicture}
-\caption{Schematic: one object under a far sun. Its row keeps only the parts that can cast shadow in that direction.}\label{fig:w169-2}
+\caption{Schematic: one object under a far sun. Its row keeps only the parts that can cast shadow in that direction (green); the other parts (magenta, dashed) are not drawn into the shadow map.}\label{fig:w169-2}
 \end{figure}
 
-\Cref{fig:w169-v3} is one real frame from the app, with the chosen sun table.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w169_real_frame.png}
-\caption{A real frame of the scene of 10 objects under the chosen sun, plain view, cropped to the scene. The live numbers in the app's top box are not shown. Source: \texttt{.ignore/package/smoke\_stage/feature\_169.png}.}\label{fig:w169-v3}
-\end{figure}
 
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w169_app_clean.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w169_app_clean.png}
 \caption{App screenshot of a test run, frame 60: the scene as drawn (left) and the debug view, what the method keeps or skips (right). Not a measurement.}\label{fig:w169-v4}
 \end{figure}
 \Cref{fig:w169-v4} shows the scene itself, as drawn, and beside it the debug view of what the method keeps or skips.
@@ -194,7 +189,7 @@ No model is trained. Each mesh has one stored shadow table (\texttt{X169SUN1}) o
 Gate result: PASS 3 of 3 sizes (repeat full run, 2026-11-19, hardware record VALID). Shadow pass per frame, microseconds, at the worst sun:
 \Cref{fig:w169-v1} puts the ratios against both baselines in one picture.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w169_result_ratio.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w169_result_ratio.png}
 \caption{Median shadow-pass time of t\_sun divided by each baseline, at 10, 40 and 160 objects. Below 1 is faster; the line at 1.0 is the baseline. Orange diamonds: the worst of three suns, which the gate uses; grey circles: the other two suns; the orange bar: the 95\,\% range of that sun. Source: \texttt{winning\_ideas/\_output/169\_scene\_shadow\_tables/full/06\_score/scores.json}.}\label{fig:w169-v1}
 \end{figure}
 \Cref{fig:w169-4} shows the setup.

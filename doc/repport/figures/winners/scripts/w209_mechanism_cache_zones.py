@@ -44,7 +44,7 @@ plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7.5})
 fig, ax = plt.subplots(figsize=(7.0, 4.2))
 ax.set_aspect("equal")
 ax.set_xlim(-8.2, 8.2)
-ax.set_ylim(-3.4, 11.2)
+ax.set_ylim(-3.4, 11.6)
 ax.axis("off")
 
 CAM = (0.0, 0.0)
@@ -52,13 +52,13 @@ HALF = 36.0  # half view angle in degrees (schematic)
 
 # view cone (sky), drawn first
 r_far = 11.0
-ax.add_patch(Polygon([CAM,
-                      (r_far * math.cos(math.radians(90 - HALF)), r_far * math.sin(math.radians(90 - HALF))),
-                      (r_far * math.cos(math.radians(90 + HALF)), r_far * math.sin(math.radians(90 + HALF)))],
+Y_TOP = 11.1
+X_TOP = Y_TOP * math.tan(math.radians(HALF))
+ax.add_patch(Polygon([CAM, (X_TOP, Y_TOP), (-X_TOP, Y_TOP)],
                      closed=True, fc=SKY, ec=SKY, alpha=0.10, lw=0.8, zorder=0))
 for ang in (90 - HALF, 90 + HALF):
     a = math.radians(ang)
-    ax.plot([0, r_far * math.cos(a)], [0, r_far * math.sin(a)], color=SKY, lw=0.8, alpha=0.6, zorder=1)
+    ax.plot([0, (1 if ang < 90 else -1) * X_TOP], [0, Y_TOP], color=SKY, lw=0.8, alpha=0.6, zorder=1)
 
 # distance bands (record bands, in schematic units)
 for d, lab in ((4.0, "near | 4"), (9.5, "middle | 9.5")):
@@ -98,11 +98,11 @@ copies = [
     (81.0, 9.5, "hit", 3),
     (79.5, 10.0, "hit", 3),
     (100.5, 9.9, "hit", 4),
-    (127.0, 7.0, "miss", None),
-    (45.0, 3.0, "miss", None),
+    (117.0, 7.0, "miss", None),
+    (62.0, 3.0, "miss", None),
     (150.0, 9.0, "out", None),
     (20.0, 8.0, "out", None),
-    (58.0, 6.2, "out", None),
+    (40.0, 6.2, "out", None),
 ]
 
 for ang, dist, kind, eid in copies:
@@ -119,7 +119,7 @@ for ang, dist, kind, eid in copies:
 ax.add_patch(Polygon([(-0.45, -0.5), (0.45, -0.5), (0.0, 0.25)], closed=True, fc=DARK, ec=DARK, zorder=5))
 ax.text(0.0, -0.95, "camera", ha="center", va="top", fontsize=7.2, color=DARK)
 
-ax.text(0.0, 10.95, "view cone", ha="center", va="bottom", fontsize=6.8, color="#0369A1")
+ax.text(0.0, 11.25, "view cone", ha="center", va="bottom", fontsize=6.8, color="#0369A1")
 ax.text(6.9, 9.2, "one wedge = one\nshared cache entry", ha="center", va="center", fontsize=6.6,
         color=DARK)
 ax.text(-5.2, 0.4, "outside the cone:\ndropped by the test", ha="center", va="center", fontsize=6.4,

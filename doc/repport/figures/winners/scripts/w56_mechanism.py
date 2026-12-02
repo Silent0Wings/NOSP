@@ -35,13 +35,13 @@ def scene(ax, title):
     blob = [(0.5, 0.4), (1.3, 0.2), (2.2, 0.5), (2.4, 1.4), (2.1, 2.2), (1.2, 2.4), (0.4, 1.9), (0.3, 1.0)]
     ax.add_patch(Polygon(blob, closed=True, fc="#E2E8F0", ec=GREY, lw=0.8, zorder=2))
     # camera at the bottom left with its view cone (sky)
-    cam = (-0.9, -0.2)
-    cone = [cam, (2.9, -0.2 + 3.0), (2.9, -0.2 - 0.3)]
-    ax.add_patch(Polygon(cone, closed=True, fc=SKY, ec="none", alpha=0.18, zorder=0))
-    for ang in (-0.5, 0.0, 0.5):
-        ax.plot([cam[0], cam[0] + 3.6], [cam[1], cam[1] + 3.6 * ang + 0.4], color=SKY, lw=0.6, alpha=0.7, zorder=0)
+    cam = (-1.0, 1.3)
+    cone = [cam, (2.6, 2.6), (2.6, 0.0)]  # the cone ends on the box's far edge and covers the whole box
+    ax.add_patch(Polygon(cone, closed=True, fc=SKY, ec="none", alpha=0.16, zorder=2.5))
+    for y_end in (0.0, 1.3, 2.6):
+        ax.plot([cam[0], 2.6], [cam[1], y_end], color=SKY, lw=0.6, alpha=0.7, zorder=2.5)
     ax.plot(*cam, marker="^", ms=7, color=DARK, zorder=5)
-    ax.text(cam[0], cam[1] - 0.35, "camera", ha="center", va="top", fontsize=6.5, color=DARK)
+    ax.text(cam[0], cam[1] - 0.3, "camera", ha="center", va="top", fontsize=6.5, color=DARK)
     ax.set_title(title, loc="left", fontsize=8, color=DARK)
 
 
@@ -59,12 +59,11 @@ b.plot([1.0, 1.0], [-0.05, 2.65], color=DARK, lw=1.1, ls="--", zorder=4)
 b.plot([1.4, 1.4], [-0.05, 2.65], color=ORANGE, lw=2.2, zorder=4)
 b.text(1.0, 2.8, "SAH root\n(fixed rule)", ha="right", va="bottom", fontsize=6.6, color=DARK)
 b.text(1.4, 2.8, "classifier\nroot", ha="left", va="bottom", fontsize=6.6, color=ORANGE)
-arr = FancyArrowPatch((2.5, 1.3), (2.0, 1.3), arrowstyle="-|>", mutation_scale=9, color=DARK, lw=0.8)
-b.add_patch(arr)
-b.text(2.55, 1.3, "same rays,\ncounted cost", fontsize=6.2, color=DARK, va="center", ha="left")
+b.text(1.3, -0.7, "both roots are scored on the same rays by counted cost", fontsize=6.2, color=DARK,
+       va="center", ha="center")
 
 fig.text(0.5, 0.01,
-         "Schematic, not to scale. The classifier scores each candidate plane (73 in the record); the largest score sets the root.",
+         "Schematic, not to scale. The classifier scores each candidate plane (73 in the record, a few drawn); the largest score sets the root.",
          ha="center", fontsize=6.6, color=DARK)
 fig.tight_layout(rect=(0, 0.04, 1, 1))
 fig.savefig(OUT, dpi=300, facecolor="white", bbox_inches="tight")

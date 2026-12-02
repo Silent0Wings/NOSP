@@ -52,7 +52,7 @@ For each view, the code builds 30 features from the camera pose natively, runs a
 
 \Cref{fig:w157-v2} shows the direction fan and the offset bins, and the table the network scores.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w157_mechanism.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w157_mechanism.png}
 \caption{Schematic, not to scale: left, 21 normals in a fan and 25 offset bins along one normal; right, the 21 by 25 table, with the chosen cell in orange. The outline is a simple shape. Source: \texttt{winning\_ideas/157\_grid\_classifier\_offset\_bins/configs/offset\_bins.json}.}\label{fig:w157-v2}
 \end{figure}
 
@@ -133,14 +133,9 @@ For each view, the code builds 30 features from the camera pose natively, runs a
 \caption{Schematic: the 21 by 25 table of normal and offset bins. The network scores every cell; the decision picks one.}\label{fig:w157-2}
 \end{figure}
 
-\Cref{fig:w157-v3} is a real render from the app's smoke run.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w157_app.png}
-\caption{Real render: the app's smoke run of idea 157 at frame 60 of 600. It shows the counted split cost for one view, not a timing. Source: the app smoke-run screenshot \texttt{feature\_157.png}.}\label{fig:w157-v3}
-\end{figure}
 
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w157_app_clean.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w157_app_clean.png}
 \caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w157-v4}
 \end{figure}
 \Cref{fig:w157-v4} shows the scene itself, without the app's text panel.
@@ -201,7 +196,7 @@ Gate: on each seed the network's split cost must be at most that of AA-SAH and o
 \subsection*{Results against the baselines}
 \Cref{fig:w157-v1} plots the per-seed ratios and the decision time against their limits.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w157_result.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w157_result.png}
 \caption{Idea 157 per seed: split cost against AA-SAH and PCA, with the 95\,\% CI upper end (bars), and the decision time on the CPU against its 20 microsecond limit. Grey: reference values from the record. Source: \texttt{winning\_ideas/157\_grid\_classifier\_offset\_bins/GRADUATION.md} and \texttt{full/verdict.json}.}\label{fig:w157-v1}
 \end{figure}
 \Cref{fig:w157-c1} plots one result.

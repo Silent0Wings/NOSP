@@ -48,6 +48,29 @@ objects = [
     (1.2, 6.4, True), (3.0, 6.9, False), (5.2, 6.1, True), (7.6, 6.7, True), (9.0, 5.4, False),
     (1.6, 4.1, False), (3.7, 4.4, True), (6.1, 3.9, True), (8.2, 3.2, False), (4.6, 1.6, True),
 ]
+# rule: a group is kept when its shadow (ray along the sun direction, down to the floor of the plan)
+# reaches the camera view cone. Computed here, not chosen by hand.
+SUN_D = (1.0, -1.4)
+
+
+def _in_cone(px, py):
+    if py < cam[1] or py > 9.6:
+        return False
+    half = 4.4 * (py - cam[1]) / (9.6 - cam[1])
+    return abs(px - cam[0]) <= half
+
+
+def _casts_into_view(x, y):
+    t = 0.0
+    while y + t * SUN_D[1] >= 0.0:
+        if _in_cone(x + t * SUN_D[0], y + t * SUN_D[1]):
+            return True
+        t += 0.02
+    return False
+
+
+objects = [(x, yy, _casts_into_view(x, yy)) for x, yy, _ in objects]
+print("kept:", [(x, yy) for x, yy, k in objects if k])
 for x, yy, kept in objects:
     if kept:
         ax.add_patch(Rectangle((x - 0.45, yy - 0.45), 0.9, 0.9, facecolor=ORANGE, edgecolor=DARK, lw=0.6,
@@ -58,12 +81,17 @@ for x, yy, kept in objects:
 
 # sun: direction arrow from the upper left, with light rays across the plan
 sun_from = (-0.8, 9.2)
-ax.add_patch(FancyArrowPatch(sun_from, (1.2, 7.4), arrowstyle="-|>", mutation_scale=12,
+ax.add_patch(FancyArrowPatch(sun_from, (sun_from[0] + 1.6 * SUN_D[0], sun_from[1] + 1.6 * SUN_D[1]), arrowstyle="-|>", mutation_scale=12,
                              color=AMBER, lw=1.6, zorder=4))
 ax.text(-0.9, 9.5, "sun (one fixed direction)", fontsize=7.5, color=AMBER, va="bottom")
-for k in range(4):
-    ax.plot([-0.4 + k * 0.9, 1.4 + k * 0.9], [8.6 - k * 0.5, 5.8 - k * 0.5], color=AMBER,
-            lw=0.5, alpha=0.5, zorder=2)
+for x, yy, kept in objects:
+    if kept:
+        # shadow ray of a kept group, from the group to where it enters the view cone
+        t = 0.0
+        while not _in_cone(x + t * SUN_D[0], y_ := yy + t * SUN_D[1]):
+            t += 0.02
+        ax.plot([x, x + t * SUN_D[0]], [yy, yy + t * SUN_D[1]], color=AMBER, lw=0.6, alpha=0.6,
+                zorder=2, linestyle=":")
 
 ax.text(-0.9, -0.45, "schematic, not to scale", fontsize=7.2, color=SLATE, style="italic", va="top")
 ax.set_title("A: the scene, seen from the sun's table (10 objects)", loc="left", fontsize=8,

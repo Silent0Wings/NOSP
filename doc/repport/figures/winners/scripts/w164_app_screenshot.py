@@ -32,8 +32,8 @@ text_panel = img.crop((20, 20, 1075, 375))
 tiles = img.crop((270, 378, 1010, 720))
 
 fig = plt.figure(figsize=(7.0, 4.9))
-ax_a = fig.add_axes([0.0, 0.50, 1.0, 0.44])
-ax_b = fig.add_axes([0.0, 0.0, 1.0, 0.44])
+ax_a = fig.add_axes([0.0, 0.53, 1.0, 0.42])
+ax_b = fig.add_axes([0.0, 0.0, 1.0, 0.43])
 ax_a.imshow(text_panel)
 ax_b.imshow(tiles)
 for ax in (ax_a, ax_b):
@@ -43,7 +43,7 @@ for ax in (ax_a, ax_b):
         s.set_color(GREY)
 ax_a.set_title("(a) the app's text panel, one view of the smoke scene (app numbers, illustrative)",
                fontsize=8.2, loc="left", color=DARK)
-ax_b.set_title("(b) the screen tiles in the app, same view (tinted tiles are the ones the lights reach)",
+ax_b.set_title("(b) the screen tiles below the panel, same view (tinted tiles: reached by lights;\nthe panel hides the top of the view, the whole view is in the next figure)",
                fontsize=8.2, loc="left", color=DARK)
 
 OUT.parent.mkdir(parents=True, exist_ok=True)

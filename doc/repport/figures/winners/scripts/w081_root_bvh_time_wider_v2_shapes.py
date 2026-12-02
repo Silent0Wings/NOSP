@@ -54,14 +54,17 @@ SHAPES = {
     "faceted": [(0.2, 0.1), (0.85, 0.2), (0.95, 0.7), (0.5, 0.95), (0.1, 0.6)],
 }
 
+PICK_X = {"blocky": 0.62, "dense": 0.36, "scattered": 0.28, "ring": 0.68, "plate": 0.72, "faceted": 0.34}
+
 fig, axes = plt.subplots(2, 3, figsize=(7.0, 4.6))
 for ax, (key, title, shape) in zip(axes.ravel(), PICK):
     tri, knn = rec[key]
     ax.add_patch(Polygon(SHAPES[shape], closed=True, fc="#F1F5F9", ec=DARK, lw=0.8, zorder=2))
     ax.plot([0.5, 0.5], [0.02, 0.98], color=GREY, lw=0.9, ls="--", zorder=3)
-    ax.plot([0.22, 0.22], [0.02, 0.98], color=ORANGE, lw=1.6, zorder=4)
+    px = PICK_X[shape]  # illustrative: a different picked plane for each shape, inside the mesh
+    ax.plot([px, px], [0.02, 0.98], color=ORANGE, lw=1.6, zorder=4)
     ax.text(0.5, 1.03, "SAH plane", fontsize=5.6, color=SLATE, ha="center")
-    ax.text(0.22, -0.06, "picked", fontsize=5.6, color=ORANGE, ha="center")
+    ax.text(px, -0.06, "picked", fontsize=5.6, color=ORANGE, ha="center")
     ax.set_xlim(-0.05, 1.05)
     ax.set_ylim(-0.12, 1.12)
     ax.set_aspect("equal")

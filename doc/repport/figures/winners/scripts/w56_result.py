@@ -67,8 +67,9 @@ a.set_xlabel("counted cost, ratio to SAH tree (left of 1.0 is cheaper)")
 a.set_title("(a) 972 unseen directions, counted cost", loc="left", fontsize=7.8, color=DARK)
 handles = [Line2D([], [], color=ORANGE, marker="o", ls="", ms=4, label="gated classifier"),
            Line2D([], [], color=GREY, marker="s", ls="", ms=4, label="fixed root cell / oracle"),
-           Line2D([], [], color=SKY, marker="^", ls="", ms=4, label="interleaved split, 648 views")]
-a.legend(handles=handles, fontsize=6, frameon=False, loc="upper left", bbox_to_anchor=(0.0, -0.2), ncol=3)
+           Line2D([], [], color=SKY, marker="^", ls="", ms=4, label="interleaved split, 648 views"),
+           Line2D([], [], color=GREY, lw=2.2, alpha=0.5, label="faint bar: to the 95 % CI upper end")]
+a.legend(handles=handles, fontsize=6, frameon=False, loc="upper left", bbox_to_anchor=(-0.1, -0.2), ncol=2)
 
 # panel (b): timed, from the section's idea 58 range
 b.axvspan(0.99427, 1.00458, color=RED, alpha=0.12)

@@ -32,8 +32,8 @@ def scene(ax, title):
     ax.add_patch(Rectangle((0, 0), 2.6, 2.6, fc="#F8FAFC", ec=DARK, lw=0.8, zorder=1))
     blob = [(0.5, 0.4), (1.3, 0.2), (2.2, 0.5), (2.4, 1.4), (2.1, 2.2), (1.2, 2.4), (0.4, 1.9), (0.3, 1.0)]
     ax.add_patch(Polygon(blob, closed=True, fc="#E2E8F0", ec=GREY, lw=0.8, zorder=2))
-    cam = (-0.9, -0.2)
-    ax.add_patch(Polygon([cam, (2.9, 2.8), (2.9, -0.5)], closed=True, fc=SKY, ec="none", alpha=0.16, zorder=0))
+    cam = (-1.3, 1.3)
+    ax.add_patch(Polygon([cam, (2.9, 3.6), (2.9, -1.0)], closed=True, fc=SKY, ec="none", alpha=0.16, zorder=3))
     ax.plot(*cam, marker="^", ms=7, color=DARK, zorder=5)
     ax.text(cam[0], cam[1] - 0.35, "camera", ha="center", va="top", fontsize=6.5, color=DARK)
     ax.set_title(title, loc="left", fontsize=8, color=DARK)
@@ -45,7 +45,7 @@ scene(a, "(a) the rays move, the pick does not")
 a.plot([1.4, 1.4], [-0.05, 2.65], color=ORANGE, lw=2.2, zorder=4)
 a.text(1.5, 2.75, "pick of idea 56\n(read, not retrained)", ha="left", va="bottom", fontsize=6.6, color=ORANGE)
 # idea 56's label grid: grey ring dots
-gx = np.linspace(0.1, 2.5, 6)
+gx = np.linspace(0.25, 2.3, 6)
 gy = np.linspace(0.3, 2.3, 5)
 for x in gx:
     for y in gy:

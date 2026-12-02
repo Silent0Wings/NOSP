@@ -25,8 +25,8 @@ Plain any-hit shadow rays walk the tree for every light and every point. This id
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data, text width=2.2cm] (in) {3 moving lights and a camera view};
-  \node[nosp/model, text width=2.7cm, right=of in] (sf) {learned surface per statue};
-  \node[nosp/gpu, text width=2.7cm, right=of sf] (sc) {scoring pass on the GPU: points that cannot be in shadow};
+  \node[nosp/gpu, text width=2.7cm, right=of in] (sc) {scoring pass on the GPU: points that cannot be in shadow};
+  \node[nosp/model, text width=2.7cm, above=of sc] (sf) {learned surface per statue};
   \node[nosp/gpu, text width=2.7cm, right=of sc] (r) {any-hit shadow rays for the other points};
   \node[nosp/data, text width=2.2cm, right=of r] (out) {shadowed picture};
   \draw[nosp/arrow] (in) -- (sc); \draw[nosp/arrow] (sf) -- (sc);
@@ -37,7 +37,7 @@ Plain any-hit shadow rays walk the tree for every light and every point. This id
 
 \Cref{fig:w223-v2} draws the same rule as geometry, as a schematic.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w223_mechanism_geometry.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w223_mechanism_geometry.png}
 \caption{Mechanism (schematic, not to scale). A point light, a statue as simple shapes, and sample points on the floor. The learned surface boundary (dashed) separates the points it marks as lit (grey rays, no tree walk) from the points it does not clear (orange rays, tree walk). No measured number is drawn. Source: README.md and GRADUATION.md of the 223 idea folder.}\label{fig:w223-v2}
 \end{figure}
 
@@ -51,11 +51,11 @@ The scoring pass and the shadow dispatch both run on the GPU. The scoring part, 
 \Cref{fig:w223-2} shows one fresh view of Lucy (1 million copy), drawn with plain any-hit shadow rays (left) and with the surface arm (right). The run picture shows the shadows in place. The record reads a few wrong pixels in the difference picture, and they are reported, not judged.
 \begin{figure}[H]\centering
 \begin{minipage}[t]{.48\linewidth}\centering
-  \includegraphics[width=\linewidth]{winning_ideas/_output/223_shadow_rays_small_statues/full/09_shots/lucy_1m/v0_on_range_any_hit.png}\\
+  \includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{winning_ideas/_output/223_shadow_rays_small_statues/full/09_shots/lucy_1m/v0_on_range_any_hit.png}\\
   {\small plain any-hit shadow rays}
 \end{minipage}\hfill
 \begin{minipage}[t]{.48\linewidth}\centering
-  \includegraphics[width=\linewidth]{winning_ideas/_output/223_shadow_rays_small_statues/full/09_shots/lucy_1m/v0_on_range_surface.png}\\
+  \includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{winning_ideas/_output/223_shadow_rays_small_statues/full/09_shots/lucy_1m/v0_on_range_surface.png}\\
   {\small surface arm (idea \idearef{223})}
 \end{minipage}
 \caption{Lucy (1 million copy), one fresh view (run picture, first view). Left: plain any-hit shadow rays. Right: the surface arm.}\label{fig:w223-2}
@@ -63,7 +63,7 @@ The scoring pass and the shadow dispatch both run on the GPU. The scoring part, 
 
 \Cref{fig:w223-v3} shows two more statues, armadillo and the Thai statue, in the same two arms.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w223_real_shots.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w223_real_shots.png}
 \caption{Run pictures of the full run, view 0 of the on\_range lights. Left column: plain any-hit shadow rays. Right column: the surface arm. Surface / any-hit median over 3 seeds: 0.948 for armadillo and 0.970 for the Thai statue (1 million copy). Source: 09\_shots and 11\_summary/summary.md of the full run.}\label{fig:w223-v3}
 \end{figure}
 
@@ -102,7 +102,7 @@ Thai Statue (1 million copy) & 0.9695 & 0.9873 & pass \\
 The surface arm is 3.1 to 13.0 \% faster than plain any-hit shadow rays at the median. The any-hit control, timed twice, is within 0.9989 to 1.0011 on every statue, and all 15 control runs were clean.
 \Cref{fig:w223-v1} puts the deciding ratios next to the time split of the surface arm.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w223_result_plot.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w223_result_plot.png}
 \caption{Result plot. Left: surface / any-hit per frame of 3 moving lights, worst of 3 seeds. The dot is the median, the bar ends at the 95 \% upper end, and the dashed line is the baseline at 1.0. Right: time per frame for seed 1337, plain any-hit against the surface arm, split into its parts. The scoring pass is 3.1 to 5.4 \% of the frame. Source: 11\_summary/summary.md of the full run (gate table and time-by-part table).}\label{fig:w223-v1}
 \end{figure}
 

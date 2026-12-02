@@ -25,8 +25,8 @@ Idea \idearef{179} splits a mesh into units. For each view, a small learned fiel
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data, text width=2.2cm] (in) {camera view};
-  \node[nosp/model, text width=2.7cm, right=of in] (tab) {field file (1.9 MB) and its per-unit table};
-  \node[nosp/gpu, text width=2.7cm, right=of tab] (f) {field pass: which units to skip};
+  \node[nosp/gpu, text width=2.7cm, right=of in] (f) {field pass: which units to skip};
+  \node[nosp/model, text width=2.7cm, above=of f] (tab) {field file (1.9 MB) and its per-unit table};
   \node[nosp/gpu, text width=2.3cm, right=of f] (d) {draw the kept triangles};
   \node[nosp/data, text width=2.2cm, right=of d] (out) {picture};
   \draw[nosp/arrow] (in) -- (f); \draw[nosp/arrow] (tab) -- (f);
@@ -35,8 +35,8 @@ Idea \idearef{179} splits a mesh into units. For each view, a small learned fiel
 \caption{183 at run time: the field and the draw both run on the GPU, and the timed frame includes both.}\label{fig:w183-1}
 \end{figure}
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w183_mechanism.png}
-\caption{Schematic, not to scale: a made-up two-dimensional statue seen by a camera. Units the camera sees are kept (orange); units behind the front arm are greyed and skipped. It shows the idea, not a measured mesh. Source: winning\_ideas/183\_curved\_occlusion\_statues/README.md (run-time description).}\label{fig:w183-v2}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w183_mechanism.png}
+\caption{Schematic, not to scale: a made-up two-dimensional statue seen by a camera. Units the camera sees are kept (orange); units facing away or behind the front arm are greyed and skipped. The view cone is drawn wide enough to contain the whole statue. It shows the idea, not a measured mesh. Source: winning\_ideas/183\_curved\_occlusion\_statues/README.md (run-time description).}\label{fig:w183-v2}
 \end{figure}
 
 \subsection*{How it works}
@@ -49,11 +49,11 @@ The field's compute pass and the draw both run on the GPU (profile stages, full 
 \Cref{fig:w183-2} shows one held-out view of the armadillo, drawn whole (left) and with the field (right). To the eye the two match at this view. Wrongly hidden pixels are reported, not judged.
 \begin{figure}[H]\centering
 \begin{minipage}[t]{.48\linewidth}\centering
-  \includegraphics[width=\linewidth]{winning_ideas/_output/183_curved_occlusion_statues/full/pictures/armadillo_seed1337_timed_whole_v0.png}\\
+  \includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{winning_ideas/_output/183_curved_occlusion_statues/full/pictures/armadillo_seed1337_timed_whole_v0.png}\\
   {\small whole-mesh draw}
 \end{minipage}\hfill
 \begin{minipage}[t]{.48\linewidth}\centering
-  \includegraphics[width=\linewidth]{winning_ideas/_output/183_curved_occlusion_statues/full/pictures/armadillo_seed1337_timed_field_v0.png}\\
+  \includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{winning_ideas/_output/183_curved_occlusion_statues/full/pictures/armadillo_seed1337_timed_field_v0.png}\\
   {\small field (idea \idearef{183})}
 \end{minipage}
 \caption{Armadillo, one held-out view, seed 1337 (run picture). Left: whole-mesh draw. Right: the field.}\label{fig:w183-2}
@@ -81,7 +81,7 @@ The gate, as recorded: field faster than the whole-mesh draw on at least 4 of th
 \subsection*{Results against the baselines}
 \Cref{fig:w183-v1} puts the Silent ratios into one picture: the field against the whole-mesh draw, with the stored masks beside it.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w183_result.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w183_result.png}
 \caption{Per mesh, Silent: the field (orange), the widened stored mask and the stored mask, each as frame time divided by the whole-mesh draw (dashed line at 1.0, lower is faster). Black ticks mark the 95 \% bootstrap upper end of the field's ratio; the record gives no lower end. Source: winning\_ideas/\_output/183\_curved\_occlusion\_statues/full/gate\_summary.md (per-mesh and reported-arms tables).}\label{fig:w183-v1}
 \end{figure}
 \Cref{tab:w183-1} gives the result per mesh in both power modes. The record was taken in Silent. Idea \idearef{190} timed the same fields again in Turbo, with the same tool, meshes, views and seeds.
@@ -103,8 +103,9 @@ Sources of the table: the Silent column is from \texttt{winning\_ideas/\_output/
 \Cref{tab:w183-2} sets the field beside the stored masks. The stored mask skips more triangles, but it hides more visible pixels. The widened mask skips about twice as much as the field, and its wrong pixels are of the same order.
 \begin{table}[H]\centering\small
 \caption{183, Silent, first seed: triangles not drawn (skipped) and wrongly hidden pixels, for the field and both stored masks. Wrong pixels are reported only.}\label{tab:w183-2}
-\begin{tabularx}{\linewidth}{@{}Xrrrrrrr@{}}\toprule
-Mesh & Field skipped & Field wrong px & Stored mask skipped & Stored mask wrong px & Widened $k$ & Widened skipped & Widened wrong px \\\midrule
+\setlength{\tabcolsep}{4pt}\begin{tabularx}{\linewidth}{@{}Xrrrrrrr@{}}\toprule
+ & \multicolumn{2}{c}{Field} & \multicolumn{2}{c}{Stored mask} & \multicolumn{3}{c}{Widened stored mask} \\
+Mesh & skipped & wrong px & skipped & wrong px & $k$ & skipped & wrong px \\\midrule
 Armadillo & 31.3 \% & 0.090 \% & 55.8 \% & 0.595 \% & 2 & 52.4 \% & 0.330 \% \\
 Happy Buddha & 35.5 \% & 0.097 \% & 68.0 \% & 1.217 \% & 4 & 60.1 \% & 0.171 \% \\
 Lucy (2.5 million) & 26.5 \% & 0.091 \% & 74.4 \% & 5.110 \% & 12 & 56.9 \% & 0.065 \% \\
@@ -115,7 +116,7 @@ Dragon (dragon\_res1) & 31.1 \% & 0.087 \% & 65.7 \% & 0.966 \% & 3 & 59.8 \% & 
 The widened stored mask draws a unit when any of the $k$ nearest stored views saw it. The value $k$ was chosen on the validation views, as the smallest whose wrong pixels are at or below the field's (step 1 rule). In the timed stats pass the widened mask's wrong pixels are 0.065 to 0.330 \%, against the field's 0.087 to 0.138 \%: higher on four of the five meshes. The timed comparison therefore uses a widened mask that is close to the field's error, not equal to it.
 \Cref{fig:w183-v3} plots the same numbers as bars, with the wrongly hidden pixels on a log scale.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w183_wrong_hidden.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w183_wrong_hidden.png}
 \caption{Triangles not drawn (left) and wrongly hidden pixels (right, log scale), first seed, Silent. Wrongly hidden pixels are reported only, never gated. Source: winning\_ideas/\_output/183\_curved\_occlusion\_statues/full/gate\_summary.md (Masks beside the field).}\label{fig:w183-v3}
 \end{figure}
 

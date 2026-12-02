@@ -42,7 +42,8 @@ for k, (name, tri, perf, turbo) in enumerate(rows):
     ax.plot(perf, k, "D", mfc="white", mec=SLATE, mew=1.0, ms=3.8, zorder=3)
     ax.plot(turbo, k, "o", color=ORANGE, ms=4.2, zorder=4)
 ax.axvline(1.0, color=SLATE, lw=0.9, ls="--", zorder=1)
-ax.text(1.0, len(rows) - 0.3, "default SAH tree = 1.0", ha="center", va="bottom", fontsize=6.6, color=SLATE)
+ax.text(1.0, len(rows) - 0.3, "default SAH tree = 1.0", ha="center", va="bottom", fontsize=6.6, color=SLATE,
+            bbox=dict(facecolor="white", edgecolor="none", pad=1.2), zorder=6)
 labels = [re.sub(r"_[0-9a-f]{32}$", "", n).replace("_", " ") + f" ({t:,})" for n, t, _, _ in rows]
 ax.set_yticks(range(len(rows)), labels, fontsize=6.2)
 ax.set_xlim(0.05, 1.12)

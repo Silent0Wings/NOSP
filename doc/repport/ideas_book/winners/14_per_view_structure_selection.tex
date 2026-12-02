@@ -55,7 +55,7 @@ For every view, the same ray grid is traced through every partitioning structure
 
 \Cref{fig:w14-v2} shows the same objects under three structures, and the cheapest one for each view.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w14_mechanism.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w14_mechanism.png}
 \caption{Schematic, not to scale: the same simple objects under three structures. Each camera view keeps the cheapest one. Record shares are given in the picture. Source: the report named above.}\label{fig:w14-v2}
 \end{figure}
 
@@ -133,20 +133,15 @@ For every view, the same ray grid is traced through every partitioning structure
 
 \subsection*{Visual}
 \Cref{fig:w14-2} is the picture from the repository.
-\begin{figure}[!htbp]\centering
-\includegraphics[width=.8\linewidth]{doc/repport/diagrams/mechanism_14_per_view_structure_selection.png}
+\begin{figure}[H]\centering
+\includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{doc/repport/diagrams/mechanism_14_per_view_structure_selection.png}
 \caption{Repository picture: the mechanism of idea \idearef{14}.}\label{fig:w14-2}
 \end{figure}
 
-\Cref{fig:w14-v3} is a real render from the app's smoke run.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w14_app.png}
-\caption{Real render: the app's smoke run of idea 14 at frame 60 of 600. It shows the counted cost per structure for one view, not a timing. Source: the app smoke-run screenshot \texttt{feature\_14.png}.}\label{fig:w14-v3}
-\end{figure}
 
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w14_app_clean.png}
-\caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w14-v4}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w14_app_clean.png}
+\caption{App screenshot of a test run, view 4 of 600, without the app's text panel. Left: the whole frame; the orange box marks the app's cost box. Right: that box enlarged, the counted cost of each structure on this view, with the cheapest one in yellow. Not a measurement.}\label{fig:w14-v4}
 \end{figure}
 \Cref{fig:w14-v4} shows the scene itself, without the app's text panel.
 
@@ -211,7 +206,7 @@ Gate: G1, at least 7 of the 10 applicable structures (all except quadtree) are c
 \subsection*{Results against the baselines}
 \Cref{fig:w14-v1} shows how often each structure wins and its mean cost against the best single one.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w14_result.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w14_result.png}
 \caption{Idea 14 on 6000 views of the bunny. Left: the share of views each structure wins. Right: mean counted cost against tinybvh alone (dashed, 1.0), log scale. Counted, not timed, and in-sample. Source: \texttt{winning\_ideas/\_output/14\_per\_view\_structure\_selection/full/03\_report/structure\_selection\_bunny.md}.}\label{fig:w14-v1}
 \end{figure}
 The baseline is the entrant \texttt{flatbvh-sah} (a surface-area-heuristic tree). Mean cost is the counted cost per view, in the tool's own units. The percentages are read from the paired ratio over the views where both entrants are Ok.

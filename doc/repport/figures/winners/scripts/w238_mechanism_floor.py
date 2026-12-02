@@ -132,8 +132,8 @@ b.text(len(trans) - 1.0, T_LEVEL_28 + 0.015, "stop level allowed by\nthe 28 dB f
        color=ORANGE, ha="right", va="bottom", linespacing=1.1)
 b.text(len(trans) - 1.0, T_LEVEL_30 + 0.015, "stop level allowed by\nthe 30 dB floor", fontsize=6.3,
        color=SLATE, ha="right", va="bottom", linespacing=1.1)
-b.text((K28 + K30) / 2, 0.93, "blended at 30 dB,\nskipped at 28 dB", fontsize=6.3, color=RUST,
-       ha="center", va="top")
+b.text((K28 + K30) / 2 + 0.3, 0.93, "blended at 30 dB,\nskipped at 28 dB", fontsize=6.3, color=RUST,
+       ha="center", va="top", bbox=dict(fc="white", ec="none", alpha=0.85, pad=1.2), zorder=6)
 b.set_xlim(-0.4, len(trans) - 0.6)
 b.set_ylim(-0.02, 1.05)
 b.set_xticks([0, K28, K30, len(trans) - 1], ["0", "", "", "last"])

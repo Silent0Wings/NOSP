@@ -1,4 +1,4 @@
-\ideaheader{220\string_opacity\string_stop\string_real\string_scenes}{Idea 220: The opacity stop on real captured scenes, timed}{\verdictWin}{Splat rendering}{none}{CPU}{speed}{On four real captured scenes, a pixel stops blending at 97 \% opaque. The frame then draws 25.46 to 32.25 \% faster than the full sort, with every fresh judged view at 35 dB or more.}
+\ideaheader{220\string_opacity\string_stop\string_real\string_scenes}{Idea 220: The opacity stop on real captured scenes, timed}{\verdictWin}{Culling (splat rendering)}{none}{CPU}{speed}{On four real captured scenes, a pixel stops blending at 97 \% opaque. The frame then draws 25.46 to 32.25 \% faster than the full sort, with every fresh judged view at 35 dB or more.}
 
 \paragraph{Limits first.} This win is for the CPU reference renderer, one thread, on four real scenes at 512 $\times$ 512. It is not a GPU result. The stop level 0.03 is a known knob of splat renderers, not a new method. What this idea adds is a measured, gated setting for these scenes. At this level most views of one scene fall below 40 dB (only 22 of 96 hold on truck), so the 35 dB floor is the number that decides.
 
@@ -34,7 +34,7 @@ A splat renderer blends the splats that cover a pixel, from the front to the bac
 \end{figure}
 \Cref{fig:w220-v2} shows one pixel's ray through the sorted splats, and the point where the blend stops.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w220_mechanism.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w220_mechanism.png}
 \caption{One pixel's ray through splats sorted front to back (schematic, not to scale). The splat opacities are illustrative. The blend stops at splat 8, when 97 \% of the light is blocked, so the grey splats behind it are never blended. Source for the stop level: winning\_ideas/220\_opacity\_stop\_real\_scenes/GRADUATION.md.}\label{fig:w220-v2}
 \end{figure}
 
@@ -48,8 +48,8 @@ The renderer is idea \idearef{219}'s tool, called by its path. Its sha256 is pin
 Real screenshots of the stop 0.03 run are in the winner copy: \Cref{fig:w220-v3} shows them, and the mechanism is a schematic in \Cref{fig:w220-v2}. The review sheets and screenshots stay in \texttt{playground/\_output}. I read the review sheets of bonsai and truck on the record: no visible change at 0.03. At 0.10 there are swirl marks on the white walls.
 \Cref{fig:w220-v3} shows the median-quality view of each real scene at 0.03.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w220_real_scenes.png}
-\caption{Real scenes at stop 0.03: the median-quality view of each scene. Left: the full sort; middle: the stop at 0.03; right: the difference as the run wrote it, which is very dark, so the two pictures look the same. Source: the stop 0.03 screenshot sheets in playground/\_output/220\_opacity\_stop\_real\_scenes/full/, quality folders 03 to 06.}\label{fig:w220-v3}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w220_real_scenes.png}
+\caption{Real scenes at stop 0.03: the median-quality view of each scene. Left: the full sort; middle: the stop at 0.03; right: the difference between the two, multiplied by 8 for display only, because the plain difference is too dark to see. The left and middle pictures look the same at a glance. Source: the stop 0.03 screenshot sheets in playground/\_output/220\_opacity\_stop\_real\_scenes/full/, quality folders 03 to 06.}\label{fig:w220-v3}
 \end{figure}
 
 \subsection*{Model}
@@ -74,7 +74,7 @@ The gate, as recorded: in every one of the four scenes, the stop at 0.03 is fast
 \subsection*{Results against the baselines}
 \Cref{fig:w220-v1} plots the same numbers. \Cref{tab:w220-1} gives the gated arm per scene. \Cref{tab:w220-2} gives the saving of all five stop levels per scene. Both are from the full run of 2026-11-28.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w220_result_plot.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w220_result_plot.png}
 \caption{Left: time saved against the full sort, per scene, for each stop level; the orange point is the gated 0.03 level with its 95 \% range. Right: the worst judged view per level against the 35 dB floor. Grey crosses mark the control, the full sort run twice. Source: playground/\_output/220\_opacity\_stop\_real\_scenes/full/reports/summary.md. The range bars are 100 minus the median time ratio range.}\label{fig:w220-v1}
 \end{figure}
 \begin{table}[H]\centering\small
@@ -99,7 +99,7 @@ Arm & Bonsai & Truck & Garden & Stump \\\midrule
 \texttt{stop\_t10} (level 0.10) & 35.56 \% & 41.06 \% & 38.89 \% & 37.90 \% \\
 \bottomrule\end{tabularx}
 \end{table}
-Sources of the tables: the full run summary (\texttt{playground/\_output/220\string_opacity\string_stop\string_real\string_scenes/full/reports/summary.md}) and the graduation record. The quality of the gated arm is also on record: 91, 22, 89 and 96 of 96 views at 40 dB, and 96 of 96 at 35 dB in each scene.
+Sources of the tables: the full run summary (\texttt{summary.md} in the run's \texttt{full/reports} folder, listed under Sources) and the graduation record. The quality of the gated arm is also on record: 91, 22, 89 and 96 of 96 views at 40 dB, and 96 of 96 at 35 dB in each scene.
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

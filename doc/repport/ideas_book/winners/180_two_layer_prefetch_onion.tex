@@ -42,7 +42,7 @@ Winner 160 keeps a list of visible parts and reuses it inside a small zone. When
 \end{figure}
 \Cref{fig:w180-v2} shows the second layer computing the next zone ahead of the camera.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w180_mechanism.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w180_mechanism.png}
 \caption{Schematic, not to scale: layer 1 holds the zone the camera is in; layer 2 computes the next zone from the predicted motion. Source: the mechanism of this idea.}\label{fig:w180-v2}
 \end{figure}
 
@@ -61,9 +61,9 @@ Layer 1 is winner 160's rule, unchanged in its logic. The network is idea \idear
   \node[font=\scriptsize] at (5.35,-0.3) {zone 3};
   \node[font=\scriptsize] at (7.55,-0.3) {zone 4};
   \fill[nospCpu] (1.5,0.45) circle (0.09);
-  \node[font=\scriptsize, above] at (1.5,0.6) {camera};
-  \draw[nosp/arrow, nospGpu] (1.5,1.5) -- (5.0,1.5);
-  \node[font=\scriptsize, nospGpu, above] at (3.2,1.55) {layer 2 runs the network for zone 3 early};
+  \node[font=\scriptsize, above] at (1.5,0.75) {camera};
+  \draw[nosp/arrow, nospGpu] (1.5,1.5) -- (3.15,1.5);
+  \node[font=\scriptsize, nospGpu, above] at (3.2,1.55) {layer 2 runs the network for zone 2 early};
 \end{tikzpicture}
 \caption{Schematic: the camera moves through a row of zones. Layer 2 runs the network for the next zone while the camera is still in the current one.}\label{fig:w180-2}
 \end{figure}
@@ -90,7 +90,7 @@ The gate, as recorded (option A, confirmed by the owner on 2026-11-24): for ever
 \subsection*{Results against the baselines}
 \Cref{fig:w180-v1} shows the gains on the own path and on the 0.5 degrees per frame path.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w180_results.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w180_results.png}
 \caption{Winner 180 against the whole-mesh draw (a) and against winner 160's V2 setting (b), on two camera paths. Bars are medians; the black dash is the least gain the 95\% interval allows. Source: winning\_ideas/\_output/180\_two\_layer\_prefetch\_onion/full/13\_summary/gate\_summary.md.}\label{fig:w180-v1}
 \end{figure}
 \Cref{tab:w180-1} gives the gate result per tier. Each cell shows how much faster two160 is, with the 95 \% upper end in brackets.
@@ -146,7 +146,7 @@ Network runs: on the own path, two160 cuts the network runs per frame by about 7
 
 \Cref{fig:w180-v3} shows four real frames of one view.
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w180_screenshots.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w180_screenshots.png}
 \caption{Real frames of view 924 on mesh T100k\_1 (own path), from the record. Each caption gives the groups kept, the visible parts and the wrongly hidden parts in that frame. Source: winning\_ideas/\_output/180\_two\_layer\_prefetch\_onion/full/11\_shots/screenshots.json.}\label{fig:w180-v3}
 \end{figure}
 

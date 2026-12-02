@@ -42,8 +42,6 @@ CAM = (0.0, 2.4)
 L = 10.0
 ax.add_patch(Polygon([CAM, (L, CAM[1] + L * math.tan(HALF)), (L, CAM[1] - L * math.tan(HALF))],
                      closed=True, fc=SKY, ec=SKY, alpha=0.16, lw=0.8, zorder=1))
-ax.plot([CAM[0], L], [CAM[1] + L * math.tan(HALF)] * 2, color=SKY, lw=0.6, alpha=0.8, zorder=1)
-ax.plot([CAM[0], L], [CAM[1] - L * math.tan(HALF)] * 2, color=SKY, lw=0.6, alpha=0.8, zorder=1)
 ax.add_patch(Polygon([(-0.35, CAM[1] - 0.25), (0.35, CAM[1]), (-0.35, CAM[1] + 0.25)],
                      closed=True, fc=DARK, ec=DARK, zorder=5))
 ax.text(-0.5, CAM[1] - 0.6, "camera", ha="left", va="top", fontsize=7.2, color=DARK)
@@ -73,7 +71,7 @@ def copy_shape(cx, cy, pattern, culled=False):
 
 
 KEPT = [
-    ((3.2, 3.3), [1, 1, 0, 0, 1, 0]),
+    ((3.2, 3.0), [1, 1, 0, 0, 1, 0]),
     ((6.0, 1.6), [0, 1, 1, 1, 0, 0]),
     ((8.2, 4.6), [1, 0, 1, 0, 1, 1]),
     ((8.6, 0.2), [0, 0, 1, 1, 1, 0]),
@@ -86,7 +84,7 @@ for (x, y) in CULLED:
     ax.text(x, y - 0.75, "culled", ha="center", va="center", fontsize=6.8, color="#64748B")
 
 # direction and distance of one copy (dashed line to the camera)
-ax.plot([3.2, CAM[0]], [3.3, CAM[1]], color=DARK, lw=0.6, ls=(0, (2, 2)), zorder=4)
+ax.plot([3.2, CAM[0]], [3.0, CAM[1]], color=DARK, lw=0.6, ls=(0, (2, 2)), zorder=4)
 ax.text(1.35, 4.6, "its own direction\nand distance", ha="center", va="center", fontsize=6.8, color=DARK,
         linespacing=1.1)
 ax.text(5.7, 4.5, "its own table row", ha="center", va="bottom", fontsize=6.8, color="#9A3412")
@@ -113,7 +111,7 @@ for r, name in enumerate(BANDS):
         hit = (r == 1 and c == 4)
         bx.add_patch(Rectangle((xx, yy), CW, CH, fc=LIGHT_OR if hit else "#F8FAFC",
                                ec=ORANGE if hit else GREY, lw=1.4 if hit else 0.5, zorder=2))
-bx.text(3.6, 3.0 + CH + 0.45, "direction cells (8 of 96 drawn)", ha="center", va="bottom",
+bx.text(3.6, 3.0 + CH + 0.45, "direction cells (8 of 96 drawn per band)", ha="center", va="bottom",
         fontsize=6.8, color=DARK)
 
 # the camera's cell (middle band, column 4) and its arrow to the row

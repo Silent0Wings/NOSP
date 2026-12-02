@@ -45,14 +45,15 @@ px = 0.2 + 11.6 * t
 py = 3.2 - 1.8 * t + 0.5 * np.sin(2.4 * t)
 ax.plot(px, py, color=SLATE, lw=1.0, ls="--", zorder=3)
 ax.plot(px[-1], py[-1], marker="^", ms=6, color=DARK, zorder=7)
-ax.text(px[-1] + 0.25, py[-1] + 0.1, "camera now", fontsize=6.4, color=DARK, va="center")
+ax.text(px[-1] + 0.25, py[-1] + 0.1, "camera later", fontsize=6.4, color=DARK, va="center")
 
-cam_now = (3.6, 2.2)
+cam_now = (px[24], py[24])
+ax.text(cam_now[0] + 0.25, cam_now[1] - 0.45, "camera now", fontsize=6.4, color=DARK, va="center")
 ax.plot(cam_now[0], cam_now[1], marker="^", ms=6, color=DARK, zorder=7)
-arrow = FancyArrowPatch((cam_now[0], cam_now[1] + 0.4), (cam_now[0] + 2.8, cam_now[1] + 1.3),
+arrow = FancyArrowPatch((cam_now[0] + 0.3, cam_now[1] + 0.25), (cam_now[0] + 2.8, cam_now[1] + 0.05),
                         arrowstyle="-|>", mutation_scale=9, color=GREEN, lw=1.2, zorder=8)
 ax.add_patch(arrow)
-ax.text(cam_now[0] + 0.1, cam_now[1] + 1.9, "predicted motion", fontsize=6.2, color=GREEN)
+ax.text(cam_now[0] + 0.1, cam_now[1] + 0.7, "predicted motion", fontsize=6.2, color=GREEN)
 
 ax.set_title("Schematic, not to scale. Winner 180: layer 2 computes the next zone while the camera is still in this one.",
              fontsize=6.8, loc="left", color=DARK)

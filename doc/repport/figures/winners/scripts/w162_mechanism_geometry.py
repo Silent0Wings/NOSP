@@ -57,9 +57,9 @@ def cone_polygon(origin, direction_deg, half_deg, length):
 
 
 def box_in_light_cone(box):
-    """True when any corner or the centre of the box lies inside the light's cone."""
+    """True when the box overlaps the light cone (tested on a fine grid of points over the box)."""
     x0, y0, x1, y1 = box
-    pts = [(x0, y0), (x1, y0), (x0, y1), (x1, y1), ((x0 + x1) / 2, (y0 + y1) / 2)]
+    pts = [(x0 + (x1 - x0) * i / 12, y0 + (y1 - y0) * j / 12) for i in range(13) for j in range(13)]
     half = math.radians(FOV_DEG / 2)
     for px, py in pts:
         dx, dy = px - LIGHT[0], py - LIGHT[1]
@@ -114,8 +114,8 @@ legend = [
     Line2D([0], [0], marker="*", ls="", ms=9, mfc=AMBER, mec=DARK, mew=0.5, label="light pose"),
     Patch(fc=SKY, alpha=0.3, ec=SKY, label="light cone (field of view 30 degrees)"),
     Line2D([0], [0], color=SKY, ls="--", lw=1.1, label="camera view cone"),
-    Patch(fc=ORANGE, ec="#9A3412", label="kept: can cast into the view"),
-    Patch(fc="#E2E8F0", ec=GREY, label="greyed: not in the light cone, dropped"),
+    Patch(fc=ORANGE, ec="#9A3412", label="kept: overlaps the light cone"),
+    Patch(fc="#E2E8F0", ec=GREY, label="greyed: outside the light cone, dropped"),
 ]
 ax.legend(handles=legend, loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=3,
           frameon=False, fontsize=7.2, handlelength=2.0, columnspacing=1.2)

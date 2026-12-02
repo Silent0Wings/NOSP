@@ -143,16 +143,16 @@ for r, (lab, row) in enumerate(zip(labels, bins)):
 ax.annotate("", xy=(11.4, 2.65), xytext=(10.4, 2.65),
             arrowprops=dict(arrowstyle="-|>", color=SLATE, lw=1.0, mutation_scale=9))
 ax.text(11.7, 3.5, "one GPU pass", fontsize=6.6, color=DARK, ha="left", va="bottom")
-# draw command strip: green written, grey dashed skipped
-cmd = [1, 0, 1, 1, 0, 1, 0, 1, 1, 0]
+# draw command strip: one written command per green bin; skipped bins write nothing
+cmd = [1] * sum(sum(r) for r in bins)  # one command per kept (green) bin, in order: 10 here
 for k, v in enumerate(cmd):
     xx = 11.7 + k * 0.56
     if v:
         ax.add_patch(Rectangle((xx, 2.4), 0.46, 0.8, fc=GREEN, ec=DARK, lw=0.5, zorder=3))
     else:
         ax.add_patch(Rectangle((xx, 2.4), 0.46, 0.8, fc="white", ec=GREY, lw=0.5, ls="--", zorder=3))
-ax.text(11.7, 1.85, "green = written and drawn; grey dashed = skipped",
-        fontsize=6.4, color=DARK, ha="left")
+ax.text(11.7, 2.25, "one command per green bin, in order;\ngrey bins write nothing",
+        fontsize=6.4, color=DARK, ha="left", va="top")
 ax.text(0.3, 0.0, "schematic, not to scale; green = bin faces the camera, grey = facing away",
         fontsize=6.4, color=SLATE, style="italic", ha="left")
 

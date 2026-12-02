@@ -138,7 +138,7 @@ No real picture of this run exists in the repository, so the sketch below shows 
 \Cref{fig:w81-v2} shows what 81 adds: the same picker on six meshes of different shapes, each with its picked root plane against the SAH plane, and the lookup as a small extra cost before the traversal.
 
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w081_root_bvh_time_wider_v2_shapes.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w081_root_bvh_time_wider_v2_shapes.png}
 \caption{Schematic, not to scale: six meshes with illustrative outlines, the default SAH plane (grey, dashed) and the picked root plane (orange). Under each, the per-view lookup time from the record (Performance), drawn before the traversal of the picked tree. Source: \texttt{winning\_ideas/\_output/191\_root\_bvh\_time\_wider\_turbo\_confirm/full/gate\_summary.md} (kNN column).}\label{fig:w81-v2}
 \end{figure}
 
@@ -198,7 +198,7 @@ Gate, as recorded: for every mesh in the pre-listed set of 26 meshes, on the hel
 \Cref{fig:w81-v1} gives the timed result per mesh for all 26 meshes.
 
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w081_root_bvh_time_wider_v1_result.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w081_root_bvh_time_wider_v1_result.png}
 \caption{Timed traversal of the picked tree against the default SAH tree on 26 meshes, Performance power plan. Points: the median ratio; the bar: the upper end of its 95\,\% CI. Every mesh is below 1. Source: \texttt{winning\_ideas/\_output/81\_root\_bvh\_time\_wider/full/verdict.json}; triangle counts from the 191 gate summary.}\label{fig:w81-v1}
 \end{figure}
 
@@ -231,7 +231,7 @@ A/A control on every mesh: the ratio stays at 1 (chart below), half-width at mos
 \Cref{fig:w81-v3} checks the timer: a copy of the SAH tree timed against itself stays inside the limits on all 26 meshes.
 
 \begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth]{figures/winners/w081_root_bvh_time_wider_v3_aa.png}
+\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w081_root_bvh_time_wider_v3_aa.png}
 \caption{A/A control: the default SAH tree timed against a second copy of itself, one point per mesh. Every point is inside the limits (ratio within 0.25\,\% of 1, CI half-width at most 0.5\,\%) on all 26 meshes. Source: \texttt{winning\_ideas/\_output/81\_root\_bvh\_time\_wider/full/verdict.json} (aa keys).}\label{fig:w81-v3}
 \end{figure}
 

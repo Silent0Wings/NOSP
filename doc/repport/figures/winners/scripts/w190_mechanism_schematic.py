@@ -47,8 +47,8 @@ def main():
     fig, ax = plt.subplots(figsize=(7.0, 3.9))
 
     # View cone from the camera, sky blue, drawn first.
-    cone_len = 4.6
-    half = math.radians(22)
+    cone_len = 5.6
+    half = math.radians(28)
     cone = [CAM,
             (CAM[0] + cone_len * math.cos(half), CAM[1] + cone_len * math.sin(half)),
             (CAM[0] + cone_len * math.cos(-half), CAM[1] + cone_len * math.sin(-half))]
@@ -82,14 +82,14 @@ def main():
     ax.plot(CAM[0], CAM[1], marker="s", ms=9, color=DARK, zorder=5)
     ax.text(CAM[0], CAM[1] - 0.42, "camera", ha="center", va="top", fontsize=7.5)
 
-    ax.text(CAM[0] + 0.55, 1.62, "view cone", color="#0369A1", fontsize=7.5, ha="left")
+    ax.text(CAM[0] + 0.55, 2.2, "view cone", color="#0369A1", fontsize=7.5, ha="left")
 
     # Annotations on the right of the statue.
     ax.annotate("kept: the field says visible,\nthe triangles are drawn",
-                xy=(1.45, 0.95), xytext=(2.25, 1.55), fontsize=7.4, ha="left", va="center",
+                xy=(-1.12, 0.0), xytext=(-2.4, -1.6), fontsize=7.4, ha="left", va="center",
                 arrowprops=dict(arrowstyle="-", color=DARK, lw=0.6))
     ax.annotate("skipped: the field says hidden\nfrom this view (grey, not drawn)",
-                xy=(1.45, -0.55), xytext=(2.25, -1.45), fontsize=7.4, ha="left", va="center",
+                xy=(1.35, 0.0), xytext=(2.25, -1.45), fontsize=7.4, ha="left", va="center",
                 arrowprops=dict(arrowstyle="-", color=DARK, lw=0.6))
 
     # Legend.
@@ -98,17 +98,17 @@ def main():
         Line2D([0], [0], color=GREY, lw=5, label="hidden unit (skipped by the draw)"),
         Line2D([0], [0], color=SKY, lw=6, alpha=0.35, label="camera view cone"),
     ]
-    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=3,
+    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.07), ncol=3,
               frameon=False, fontsize=7.2, handlelength=2.0)
 
-    ax.text(-4.6, -2.0,
+    ax.text(-4.6, -2.8,
             "Schematic, not to scale. The statue and the split into units are drawn for illustration.\n"
             "No measured number is shown. Winner 183 field: one 1.9 MB file, a per-unit table at run time.",
             fontsize=6.6, color="#4B5563", ha="left", va="top")
 
     ax.set_aspect("equal")
     ax.set_xlim(-4.8, 4.6)
-    ax.set_ylim(-2.2, 2.4)
+    ax.set_ylim(-2.9, 3.0)
     ax.axis("off")
     ax.set_title("Idea 190: the curved field decides which units the draw skips",
                  fontsize=8.5, loc="left", color=DARK)
