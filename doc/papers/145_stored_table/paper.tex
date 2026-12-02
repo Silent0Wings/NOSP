@@ -1,0 +1,136 @@
+\documentclass[11pt]{article}
+% Single column, 1-inch margins (arXiv accepts either layout).
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage[font=small, labelfont=bf]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=[rgb]{0.60,0.20,0.07},
+  pdftitle={A Stored Visibility Table per View Bucket, Against Live Occlusion Culling and the Whole-Mesh Draw},
+  pdfauthor={Yahya Belgharbi}}
+\newcommand{\fig}[3][\linewidth]{\begin{figure}[H]\centering\includegraphics[width=#1]{#2}\caption{#3}\label{fig:#2}\end{figure}}
+\raggedbottom
+
+\title{A Stored Visibility Table per View Bucket:\\Against Live Occlusion Culling and the Whole-Mesh Draw}
+\author{Yahya Belgharbi\\[2pt]\small Independent researcher\\\small\url{https://github.com/Silent0Wings/NOSP}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Instead of asking the GPU every frame which parts of a mesh are hidden, a renderer can look the answer up. We store,
+for each bucket of view directions and distances, a mask of the 64-triangle groups that any training view in the bucket
+saw, and draw the kept groups as merged ranges of one buffer with a single multi-draw call (winner 145). A variant adds
+normal bins inside each group and skips those whose normals all face away (winner 147). On nine meshes with 108 held-out
+views each, the table's frame was 15.5 to 28.6 percent faster than drawing the whole mesh with hardware back-face
+culling, and the variant 18.2 to 33.4 percent. The limits come first. The table's own gate was against live occlusion
+culling with box queries, which it beat by 99 percent, but the whole mesh also beats that culler by 98.7 percent, so
+that baseline is weak and the meaningful comparison is the whole-mesh draw. The frame cost is the larger of GPU and
+host time; with the two added instead, the variant is 29 to 52 percent slower than the whole mesh. The normal bins help
+on the two larger tiers (4 to 7 percent over the plain table) and not on the smallest. Holes from unseen directions are
+reported, not judged.
+% source: winning_ideas\_output\145_table_vs_live_occlusion\full\06_summary\gate_summary.md; winning_ideas\_output\147_one_mesh_table_normal_bins\full\06_summary\gate_summary.md; winning_ideas\147_one_mesh_table_normal_bins\GRADUATION.md
+\end{abstract}
+
+\section{Introduction}
+
+Occlusion culling removes what other geometry hides; precomputed visibility stores the answer per cell
+\cite{teller1991}, while live methods test bounds against the frame's depth \cite{greene1993,bittner2004chc}. For one
+static mesh seen from far views, the set of visible parts depends mostly on the view direction and distance, so it can
+be stored per bucket of views and looked up (Fig.~\ref{fig:table_overview}).
+
+\fig{table_overview}{Overview. Left (schematic): groups of 64 triangles, kept or hidden; the live culler queries them
+every frame. Middle (schematic): the view's bucket gives a stored group mask, drawn as merged ranges in one multi-draw;
+winner 147 also skips normal bins that face away. Right (measured): the gains and the limits.}
+% source: winning_ideas\145_table_vs_live_occlusion\README.md (Abstract); winning_ideas\147_one_mesh_table_normal_bins\README.md (Abstract)
+
+\section{Method}
+
+\paragraph{The table (145)} Each mesh is cut into groups of up to 64 triangles, the clusters of GPU-driven pipelines
+\cite{haar2015gpudriven}. View directions and distances are divided into buckets; each bucket stores a mask that keeps a
+group if any training view in the bucket saw it. At run time the view's bucket is found, and the kept groups are drawn
+as merged index ranges of one resident buffer with one multi-draw call. The lookup time is the one recorded when the
+table was built and is added to every frame. No network runs.
+
+\paragraph{Normal bins (147)} At build time each group's triangles are sorted into bins by normal direction. Each frame,
+a bin is skipped when its whole cone of normals faces away from the camera, a conservative test counted in the frame.
+Hardware back-face culling stays on in every arm, so the bins change what is sent, not the picture.
+
+\section{Experimental Setup}
+
+Nine merged meshes in three size tiers (about 100, 250 and 500 thousand triangles), 108 held-out far views per mesh,
+three seeds with the worst kept per mesh, an RTX 3080 laptop GPU. Frame cost per view is the larger of GPU time and host
+submit time, plus the lookup, with a depth clear per draw. Arms for 145: the table, live occlusion culling (a depth
+pre-pass of the previous view's visible groups, then one box query per group or per 16 groups, each drawn under
+conditional rendering), the whole mesh with hardware back-face culling, and an every-frame network. For 147: the table
+with normal bins, the plain table and the whole mesh. Gates, fixed before each run: per tier, the median over meshes
+of the pooled cost ratio and the upper end of its 95 percent bootstrap interval \cite{efron1979} below 1, against the
+faster live culler for 145 and against the whole mesh for 147.
+
+\section{Results}
+
+\subsection{Against the whole mesh and against live culling}
+
+Both passed at every tier (Fig.~\ref{fig:table_results}). Against the whole mesh, the table was 17.9, 15.5 and 28.6
+percent faster and the variant with normal bins 18.2, 22.4 and 33.4 percent (upper ends 0.832, 0.788 and 0.671).
+Against live culling the table was 98.9 to 99.0 percent faster, but the whole mesh alone was 98.7 to 98.8 percent faster
+than that culler too: box queries per group, each waiting before its draw, cost 0.56 to 5.3 milliseconds per view on
+these meshes, against 11 to 65 microseconds for the whole mesh. The controls stayed within 0.07 percent.
+
+\fig{table_results}{(a) Percent faster than the whole mesh per tier (measured, worst seed): the table, the table with
+normal bins (dash: least gain allowed), and the same variant with GPU and host time added instead of the larger of the
+two (reported). (b) Percent faster than live occlusion culling: the table and the whole mesh alone.}
+% source: winning_ideas\_output\145_table_vs_live_occlusion\full\06_summary\gate_summary.md; winning_ideas\_output\147_one_mesh_table_normal_bins\full\06_summary\gate_summary.md; winning_ideas\147_one_mesh_table_normal_bins\GRADUATION.md
+
+\subsection{Per view}
+
+Fig.~\ref{fig:table_permesh} gives the cost per view of each mesh. The savings are a few to about 25 microseconds per
+view. The normal bins help on seven of the nine meshes; on two (one small, one middle-sized) they cost
+more than they save.
+
+\fig[0.9\linewidth]{table_permesh}{Microseconds per view per mesh (measured, worst seed): the whole mesh, the table and
+the table with normal bins.}
+% source: winning_ideas\_output\145_table_vs_live_occlusion\full\06_summary\gate_summary.md (Per mesh); winning_ideas\_output\147_one_mesh_table_normal_bins\full\06_summary\gate_summary.md (Per mesh)
+
+\subsection{How the frame is counted}
+
+The gate counts a frame as the larger of GPU time and host submit time. With normal bins the host does more work, and
+on most views the host bounds the frame (46 to 100 percent of views per mesh). When the GPU and host times are added
+instead, as if they could not overlap, the variant is 51.8, 47.9 and 29.3 percent slower than the whole mesh. Which
+reading applies depends on whether a renderer overlaps the two; the record decided by the larger of the two, as the
+earlier table did.
+
+\section{Discussion and Limitations}
+
+A stored per-bucket mask draws fewer groups than the whole mesh and pays only a lookup, and on these meshes that saved
+15 to 29 percent of the frame; normal bins add a few percent on larger meshes. The comparison with live occlusion
+culling is lopsided because that culler, one box query per group with a wait per draw, is much slower than simply
+drawing the mesh here; a modern GPU-driven culling pass or a hierarchical depth test may be faster than both. The
+table's answers come from training views, and held-out views from directions it never saw are served by the nearest
+bucket, so some visible groups can be missing: those holes are reported from the table's record and never decided the
+gate. Each view is timed in isolation with hot caches and one mesh resident, on one GPU.
+
+\section{Conclusion}
+
+A stored visibility mask per view bucket, drawn as merged ranges, beat drawing the whole mesh by 15 to 29 percent on nine
+meshes, and by 18 to 33 percent with normal bins, under the rule that a frame costs the larger of GPU and host time.
+Its win over live box-query culling is real but says more about that culler than about the table.
+
+\paragraph{Reproducibility} Every number above is copied from the public record of the NOSP project
+(\url{https://github.com/Silent0Wings/NOSP}): the two experiments' folders, their gates fixed before each run, and their
+summaries. The figures are drawn by one script that names its source file for each number.
+
+\bibliographystyle{plainnat}
+\bibliography{stored_table}
+
+\end{document}
