@@ -50,6 +50,12 @@ One frame of my scene runs in two passes that share one GL context. Pass 1, the 
 % source: playground\_output\175_scene_combined\full\06_summary\gate_summary.md; winning_ideas\175_scene_combined\README.md; doc\repport\figures\winners\scripts\w175_mechanism_passes.py
 
 \subsection*{How it works}
+\Cref{fig:w175-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w175_steps.png}
+\caption{175 step by step on scene S10: the sun pass from the stored casters, the camera pass from the cached lists, both lists per object, and the whole lit frame (about 30 \% shorter than the plain pipeline at the worst size). Sources in the figure.}\label{fig:w175-steps}
+\end{sidewaysfigure}
+
 \Cref{fig:w175-pipe} follows one shaded frame through 175, from the scene to the screen, in two passes.
 \begin{nosppipeline}{How 175 works, one shaded frame in two passes. Yellow: the sun; green: kept; magenta (dashed): skipped. The sun's list and the camera's list are independent. Illustration, not a measured view.\label{fig:w175-pipe}}
   \nosppanel{one scene, one sun, one camera}{%

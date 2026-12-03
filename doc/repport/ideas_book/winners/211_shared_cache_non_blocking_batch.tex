@@ -47,6 +47,13 @@ Idea \idearef{209} looks up each copy's hide mask in a shared cache. A miss used
 \end{figure}
 % source: winning_ideas\211_shared_cache_non_blocking_batch\GRADUATION.md; winning_ideas\211_shared_cache_non_blocking_batch\configs\many_copies_timed.json; doc\repport\figures\winners\scripts\w211_mechanism.py
 
+\subsection*{How it works}
+\Cref{fig:w211-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w211_steps.png}
+\caption{211 step by step: the same lookups as 209, the frame's 16 answers sent as one GPU call, the network wait per frame, and the slow frames gone (mean frame about 65 \% shorter; the median frame tied). Sources in the figure.}\label{fig:w211-steps}
+\end{sidewaysfigure}
+
 \subsection*{Test gate}
 \Cref{fig:w211-2} shows the test gate, as it was fixed before the run.
 \begin{figure}[H]\centering

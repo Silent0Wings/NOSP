@@ -14,3 +14,7 @@
 ## This is a frozen record
 
 `winning_ideas/164_tiled_lights_wide_pose_table/` and `winning_ideas/_output/164_tiled_lights_wide_pose_table/full/` are byte copies of `playground/164_tiled_lights_wide_pose_table/` and `playground/_output/164_tiled_lights_wide_pose_table/full/` at graduation. Paths inside `state.json` and `verdict.json` still point at `playground/`, where the run happened. Nothing here is built or run: re-run the idea from `playground/164_tiled_lights_wide_pose_table/run_all.bat`. `MANIFEST.sha256` lists the sha256 of every copied file, and `tests/lint/test_winning_ideas.py` fails if one changes.
+
+## Correction (2026-12-03)
+
+The Evidence line says the table's lists hold "3.6 to 3.8 times" the exact pairs. The run's own summary (`winning_ideas/_output/164_tiled_lights_wide_pose_table/full/08_summary/gate_summary.md`, Decision line) gives 359.4 to 378.5 % MORE pairs than the exact lists, which is 4.6 to 4.8 times as many. The verdict (PASS 3/3, unearned) and every timed number are unchanged; only that ratio's wording was wrong.

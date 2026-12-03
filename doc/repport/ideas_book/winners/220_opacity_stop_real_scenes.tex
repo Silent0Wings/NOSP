@@ -33,6 +33,12 @@ A splat renderer blends the splats that cover a pixel, from the front to the bac
 % source: winning_ideas\220_opacity_stop_real_scenes\GRADUATION.md; winning_ideas\220_opacity_stop_real_scenes\configs\opacity_stop.json; doc\repport\figures\winners\scripts\w220_mechanism.py
 
 \subsection*{How it works}
+\Cref{fig:w220-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w220_steps.png}
+\caption{220 step by step on the Bonsai scene, view 3006: the full sort, the stops the run tried, the picture at stop 0.03 against the full sort (43.7 dB), and where the time goes (only blending shrinks). Sources in the figure.}\label{fig:w220-steps}
+\end{sidewaysfigure}
+
 The timed frame has four parts: frustum, projection and emit, sort, and blend. The stop changes only the blend. In the record, the frustum, projection and sort take the same time in both arms. The blend is 87.8 to 91.2 \% of the full frame and is the only part that shrinks.
 
 \subsection*{Test gate}

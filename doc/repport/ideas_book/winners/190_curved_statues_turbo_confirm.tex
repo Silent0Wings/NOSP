@@ -36,6 +36,12 @@ This idea does not change the field. It re-runs winner \idearef{183}'s timing in
 % source: winning_ideas\183_*\README.md; winning_ideas\190_curved_statues_turbo_confirm\README.md; doc\repport\figures\winners\scripts\w190_mechanism_schematic.py
 
 \subsection*{How it works}
+\Cref{fig:w190-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w190_steps.png}
+\caption{190 step by step on the Happy Buddha, view 36: 183's method on this statue, then what the repeat changed (Turbo instead of Silent) and the per-statue gain in both modes (17 to 24 \% Silent, 14 to 22 \% Turbo). Sources in the figure.}\label{fig:w190-steps}
+\end{sidewaysfigure}
+
 Each timed run times the whole-mesh draw (the baseline), the field, the stored mask and the widened stored mask, in the same rounds. Two whole-mesh draw arms (the baseline and its twin) give the A/A control. The gate compares the field with the whole-mesh draw only. The other two masks are timed and reported beside it.
 
 \subsection*{Test gate}

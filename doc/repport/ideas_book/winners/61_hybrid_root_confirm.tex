@@ -49,6 +49,12 @@ This is idea \idearef{47}'s flow, copied and changed only in the number of views
 % source: winning_ideas\61_hybrid_root_confirm\configs\hybrid.json; winning_ideas\_output\61_hybrid_root_confirm\full\10_summary\gate_summary.md; winning_ideas\_output\61_hybrid_root_confirm\full\state.json; doc\repport\figures\winners\scripts\w61_mechanism.py
 
 \subsection*{How it works}
+\Cref{fig:w61-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w61_steps.png}
+\caption{61 step by step: the same steps as 47 on 61's view 804 and 768 training views, then what the repeat changed (60 to 256 held-out views) and that both ratios held on every seed. Sources in the figure.}\label{fig:w61-steps}
+\end{sidewaysfigure}
+
 \Cref{fig:w61-pipe} follows idea \idearef{61}, the repeat of idea \idearef{47} on more views, from the fixed root plane to the counted cost of its tree.
 \begin{nosppipeline}{How 61 works, from the views to the counted cost of a view. Green eyes: the held-out views. Blue: data; purple: the network; green: kept. The root plane is the same for every view. Illustration, not a measured view.\label{fig:w61-pipe}}
   \nosppanel{root plane chosen once on training views (built once)}{%

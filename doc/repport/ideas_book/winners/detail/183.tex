@@ -18,21 +18,6 @@
 \subsection*{Architecture}
 The field's compute pass and the draw both run on the GPU (profile stages, full run). The per-unit table grows with the mesh: from 5.5 MB for the armadillo to 39.7 MB for the Thai Statue at 2.5 million triangles (idea \idearef{183}'s step 1 table). The field file is 1.9 MB for every mesh.
 
-\subsection*{Visual}
-\Cref{fig:w183-2} shows one held-out view of the armadillo, drawn by the whole-mesh draw (left) and with the field (right). To the eye the two match at this view. Wrongly hidden pixels are reported, not judged.
-\begin{figure}[H]\centering
-\begin{minipage}[t]{.48\linewidth}\centering
-  \includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{winning_ideas/_output/183_curved_occlusion_statues/full/pictures/armadillo_seed1337_timed_whole_v0.png}\\
-  {\small whole-mesh draw}
-\end{minipage}\hfill
-\begin{minipage}[t]{.48\linewidth}\centering
-  \includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{winning_ideas/_output/183_curved_occlusion_statues/full/pictures/armadillo_seed1337_timed_field_v0.png}\\
-  {\small field (idea \idearef{183})}
-\end{minipage}
-\caption{Armadillo, one held-out view, seed 1337 (run picture). Left: whole-mesh draw. Right: the field.}\label{fig:w183-2}
-\end{figure}
-% source: winning_ideas\183_curved_occlusion_statues\README.md
-
 \subsection*{Model}
 The model is idea \idearef{179}'s field, kind 0, the atlas (the gated arm \texttt{field}, \texttt{model: atlas}). It is not a layered network. Each unit of 64 triangles is described by 256 random Fourier features of its position (fixed, seeded, not learned). The model stores 1792 anchor views, each with its own weight set of 258 numbers (one slope, one offset and 256 feature weights), fitted for that view alone. For a camera, the 3 nearest anchors are blended by inverse distance into one weight set; a unit is drawn when its score is at or above the threshold $\tau$ (about $-1.07$ to $-1.46$ per mesh and seed). That is 1792 $\times$ 258 = 462,336 learned numbers. The file is 1,879,140 bytes on every mesh: a 96-byte header, the 256 features (8 kB), the anchor positions (21.5 kB), the weights (1.85 MB) and a checksum. The input is the camera position and the unit centres (5,406 units on the armadillo to 38,750 on the Thai Statue copy); the output is one draw or skip bit per unit. Each anchor's fit is a squared hinge loss with L2 weight $10^{-3}$, 300 Adam steps at learning rate 0.05, on the GPU (CUDA only). Fitting took 3.0 s (armadillo) to 20.5 s (Lucy copy) per mesh and seed. The counts were read from the headers of the 15 field files of the run (\texttt{X179FLD1}, kind 0, D 256, K 1792); the format is in \texttt{playground/179\_curved\_occlusion\_large\_meshes/scripts/field\_core.py}, the settings in its \texttt{configs/field.yaml}, the fit times in \texttt{06\_train/models.json}. It was trained on the GPU with 2048 training views and 1792 anchors (step 1 check, seed 1337). The full run trains the field again for each mesh (training stage, 245 s in verdict.json).
 

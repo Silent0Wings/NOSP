@@ -51,6 +51,12 @@ This is idea \idearef{09}'s flow, unchanged except for the number of views. The 
 % source: winning_ideas\59_recursive_node_wise_confirm\GRADUATION.md; winning_ideas\59_recursive_node_wise_confirm\configs\flow.yaml; winning_ideas\59_recursive_node_wise_confirm\README.md; doc\repport\figures\winners\scripts\w59_mechanism.py
 
 \subsection*{How it works}
+\Cref{fig:w59-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w59_steps.png}
+\caption{59 step by step: the same four steps as 09 on 59's own held-out view 251, then what the repeat changed (240 to 1024 views) and that the gain held on every seed (0.939 / 0.939 / 0.933). Sources in the figure.}\label{fig:w59-steps}
+\end{sidewaysfigure}
+
 \Cref{fig:w59-pipe} follows idea \idearef{59}, the repeat of idea \idearef{09} on more views, from the mesh to the counted cost of its tree.
 \begin{nosppipeline}{How 59 works, from the views to the counted cost of a view. Green eyes: the held-out views. Blue: data; purple: the network; green: kept splits. The same shared step runs once per tree level. Illustration, not a measured view.\label{fig:w59-pipe}}
   \nosppanel{many views of the mesh, some held out}{%

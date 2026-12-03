@@ -29,6 +29,12 @@ Winner \idearef{81} times winner \idearef{75}'s root split pick against the defa
 % source: winning_ideas\191_root_bvh_time_wider_turbo_confirm\README.md; winning_ideas\81_root_bvh_time_wider\README.md
 
 \subsection*{How it works}
+\Cref{fig:w191-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w191_steps.png}
+\caption{191 step by step: winner 81's same picks timed again in Turbo, and each mesh's ratio in Turbo against the record (within 0.9 points; below the plain bvh-index tree on all 26). Sources in the figure.}\label{fig:w191-steps}
+\end{sidewaysfigure}
+
 The pick is idea \idearef{75}'s rule: a k-nearest-neighbour choice of the root split for each view. The commands of the 26 timing runs are rebuilt by a script from winner 81's sweep record, because winner 81 kept no command log. Each rebuilt command is checked against the frozen timing header of its mesh. The counted columns of the rebuilt runs equal the record exactly.
 
 \subsection*{Test gate}

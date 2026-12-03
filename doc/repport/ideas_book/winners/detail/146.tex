@@ -56,24 +56,6 @@
 \end{figure}
 % source: winning_ideas\146_shadow_caster_table_frustum\README.md
 
-\subsection*{Visual}
-\Cref{fig:w146-2} is a schematic.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[scale=.36]
-  \foreach \x in {0,...,15}{\foreach \y in {0,...,15}{
-    \pgfmathtruncatemacro{\k}{mod(\x*5+\y*3,9)}
-    \ifnum\k<2 \fill[nospData!25] (\x,\y) rectangle ++(1,1); \fi
-    \draw[gray!40] (\x,\y) rectangle ++(1,1);}}
-  \fill[nospWin!60] (7,9) rectangle ++(1,1);
-  \draw[nosp/arrow] (7.5,10.5) -- (7.5,18.5);
-  \node[font=\scriptsize] at (8,-1.2) {16 by 16 direction grid of one distance shell};
-  \node[font=\scriptsize, nospWin] at (12.2,9.5) {one cell};
-\end{tikzpicture}
-\caption{Schematic: direction grid of one distance shell. The highlighted cell is looked up for a light; blue cells mark cells that list extra groups.}\label{fig:w146-2}
-\end{figure}
-% source: winning_ideas\146_shadow_caster_table_frustum\README.md
-
-
 \subsection*{Model}
 No neural network. Each seed draws its training light poses, listed in the card. A cell with too few poses stays empty and takes the plain test. Shell bins are set by the light's distance from the rig centre over the mesh's bounding radius, and the direction grid is octahedral.
 \nospspec{Table settings}{training light poses per seed/8192, directions per shell/4096 (512 in idea 109), poses per cell/about 16, fewest poses for a filled cell/4, direction grid/16 by 16}

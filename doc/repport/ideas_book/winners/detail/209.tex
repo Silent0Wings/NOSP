@@ -15,9 +15,6 @@
   \cardrow{Ablation evidence}{A fixed 2 degree zone, and the old network of idea \idearef{149}, timed beside the shared cache (reported, not gated). The distance-aware zone is 17 \% faster than the fixed zone at 160 copies.}
   \cardrow{Reproduce}{\texttt{playground\textbackslash 209\_many\_copies\_shared\_cache\_timed\textbackslash run\_all.bat} (full run, about 46 minutes for the timing stage in run 2).}
 \end{winnercard}
-\subsection*{Visual}
-A stand-alone diagram of this idea is in the repository's diagram folder. The record has no real picture of this run, so the schematic above shows the steps, not measured values, and the plots show the numbers: the ratio (\Cref{fig:w209-v1}) and the hits and time parts (\Cref{fig:w209-v3}). The measured frame times are in \Cref{tab:w209-2}.
-
 \subsection*{Model}
 The model is idea \idearef{149}'s visibility network, retrained for each seed on the GPU. Its configuration is a small network with hidden layers of 24 and 16 units and an embedding of 8, trained for 12 epochs with a learning rate of 0.003 and 32 poses per step (idea \idearef{149}'s configuration). This idea trains it on 1024 poses, for distances from 1.6 to 16 units. Idea \idearef{149} trained for 1.6 to 9.5 units, so the range was extended. Three model seeds are used: 1337, 2024 and 7. No model is trained at run time. The network is trained once per seed, before the timed run.
 

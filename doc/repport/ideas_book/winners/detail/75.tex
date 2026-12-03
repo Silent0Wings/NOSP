@@ -39,17 +39,6 @@
 \end{figure}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\75_root_split_bvh_index\GRADUATION.md; winning_ideas\_output\75_root_split_bvh_index\full\verdict.json
 
-\subsection*{Visual}
-\Cref{fig:w75-2} is the picture from the repository.
-\begin{figure}[H]\centering
-\includegraphics[width=.7\linewidth,height=.72\textheight,keepaspectratio]{doc/repport/diagrams/75_root_split_bvh_index.png}
-\caption{Idea \idearef{75}, as drawn in the repository (diagram, not a measurement).}\label{fig:w75-2}
-\end{figure}
-% source: doc\repport\diagrams\75_root_split_bvh_index.puml
-
-
-
-
 \subsection*{Model}
 No neural network is trained. The model is a nearest-neighbour lookup (kNN) on the matrix of joined-tree costs. Its settings are tuned per mesh on the training views, from the choices in the card below.
 

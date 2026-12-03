@@ -40,6 +40,12 @@ The batch works as in idea \idearef{212}, on mixed scenes. Each object looks up 
 % source: winning_ideas\213_batched_cache_mixed_scenes\README.md; winning_ideas\213_batched_cache_mixed_scenes\GRADUATION.md; doc\repport\figures\winners\scripts\w213_mechanism.py
 
 \subsection*{How it works}
+\Cref{fig:w213-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w213_steps.png}
+\caption{213 step by step on the mixed scene of nine meshes: the objects in view, one store per mesh, the frame's answers sized per mesh, and every path's mean frame against live frustum culling and the fixed shared store. Sources in the figure.}\label{fig:w213-steps}
+\end{sidewaysfigure}
+
 Fix A: a freed GPU buffer keeps the capacity it was sized for, and an answer reuses only a buffer of the same capacity. Fix B: in the replay, the shared arm's table belongs to the copy's own mesh, as in the tool. Single-mesh behaviour is unchanged (\texttt{x213\_shared.hpp}, \texttt{timed\_core.py}).
 
 \subsection*{Test gate}

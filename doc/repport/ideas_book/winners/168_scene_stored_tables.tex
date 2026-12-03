@@ -45,6 +45,12 @@ The scene holds 10, 40 or 160 objects of nine meshes. For each object that survi
 % source: winning_ideas\168_scene_stored_tables\README.md; playground\_output\168_scene_stored_tables\; winning_ideas\_output\168_scene_stored_tables\; doc\repport\figures\winners\scripts\w168_mechanism.py
 
 \subsection*{How it works}
+\Cref{fig:w168-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w168_steps.png}
+\caption{168 step by step on scene S10, frame 21: per-object frustum culling, each kept object's stored row, the frame drawn from the listed groups (70 \% of the triangles), and the frame time against per-object frustum culling. Sources in the figure.}\label{fig:w168-steps}
+\end{sidewaysfigure}
+
 \Cref{fig:w168-pipe} follows one frame through 168, from the scene to the screen, for each object.
 \begin{nosppipeline}{How 168 works, from the scene to the screen. Magenta: skipped (dashed); green: kept. The tables are built once; the rest runs every frame for each object. Illustration, not a measured view.\label{fig:w168-pipe}}
   \nosppanel{a scene of many objects, one camera}{%

@@ -39,20 +39,6 @@
 \end{figure}
 % source: winning_ideas\174_scene_table_gpu_bins_pass\README.md; winning_ideas\174\_scene\_table\_gpu\_bins\_pass\configs\scene\_stored\_tables.json
 
-\subsection*{Visual}
-\Cref{fig:w174-2} sketches the idea.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[scale=.8]
-  \foreach \i in {0,...,5}{\fill[nospGpu!40] (\i*0.7,0) rectangle (\i*0.7+0.55,0.9);}
-  \draw[nosp/arrow] (4.4,0.45) -- (5.6,0.45);
-  \node[nosp/gpu, anchor=west, text width=2.9cm] at (5.6,0.45) {one pass writes the draw commands};
-\end{tikzpicture}
-\caption{Schematic: many bin entries (left) are decided in one pass; the commands it writes are drawn (right).}\label{fig:w174-2}
-\end{figure}
-% source: winning_ideas\174_scene_table_gpu_bins_pass\README.md; winning_ideas\174\_scene\_table\_gpu\_bins\_pass\configs\scene\_stored\_tables.json
-
-
-
 \subsection*{Model}
 No model is trained, and no network is used. The pass is a GPU compute shader with one invocation per row entry of every kept object. In the full run the pass covers about 21,800 entries per frame and writes about 17,100 draw commands. The visibility rule is winner \idearef{147}'s bin order: a group's bins in order, then its tail.
 

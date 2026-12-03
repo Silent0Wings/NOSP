@@ -34,6 +34,12 @@ Winner \idearef{183} draws a statue with a learned field that says which units a
 % source: winning_ideas\_output\222_sine_field_small_file\full\07_gate\summary.md; winning_ideas\222_sine_field_small_file\README.md; playground\218_sine_field_timed\configs\timed.json; playground\218_sine_field_timed\scripts\export_sine.py; doc\repport\figures\winners\scripts\w222_mechanism_geometry.py
 
 \subsection*{How it works}
+\Cref{fig:w222-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w222_steps.png}
+\caption{222 step by step on Lucy, view 18: all cells drawn, the 5,448-byte network file (345 times smaller than 183's atlas), every cell scored against the atlas, and the kept cells drawn (77 \% of the triangles). Sources in the figure.}\label{fig:w222-steps}
+\end{sidewaysfigure}
+
 The sine network is much smaller than the atlas, so its file is 345 times smaller. The mesh and the cell data are shared with the atlas, so only the model file differs. Idea \idearef{218} found that the sine field skips a few triangles fewer than the atlas. This idea does not gate that. It asks only whether the sine field is as fast as the atlas, faster than the whole-mesh draw, and smaller.
 
 \subsection*{Test gate}

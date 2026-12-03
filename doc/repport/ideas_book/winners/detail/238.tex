@@ -15,15 +15,6 @@
   \cardrow{Ablation evidence}{The level alone (arm \texttt{level}, \Cref{tab:w238-2}), and the same arms with no cache (arm \texttt{frustum\_level\_model}, reported in the text below).}
   \cardrow{Reproduce}{\texttt{playground\textbackslash 238\string_splat\string_view\string_stop\string_floor\string_28\textbackslash run\_all.bat} (the full run recorded in the summary).}
 \end{winnercard}
-\subsection*{Visual}
-\textbf{Schematic:} the figure above shows the steps, not measured pictures; the real pictures are the review screenshots in \Cref{fig:w238-v3}. The summary points to one review sheet per scene, with 12 screenshots each, in the run folder (\texttt{playground\textbackslash\_output}). I read the four sheets after the run: each shows the full sort, the arm and their difference side by side for the worst and the median judged view. The arm shows the same scene with no missing part, and the difference panel holds fine texture detail only.
-\Cref{fig:w238-v3} shows the median judged view of each scene from those screenshots.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w238_real_sheets.png}
-\caption{Screenshots from the full run, not re-rendered. Each sheet shows the median judged view of arm \texttt{frustum\_level}, with three panels: full sort, method, and difference. The PSNR is the median judged view. Source: \texttt{playground/\_output/238\_splat\_view\_stop\_floor\_28/full/reports/summary.md} and the four \texttt{screenshots} folders of the run.}\label{fig:w238-v3}
-\end{figure}
-% source: playground\_output\238_splat_view_stop_floor_28\full\11_quality_bonsai\bonsai\screenshots\; playground\_output\238_splat_view_stop_floor_28\full\12_quality_truck\truck\screenshots\; playground\_output\238_splat_view_stop_floor_28\full\13_quality_garden\garden\screenshots\; playground\_output\238_splat_view_stop_floor_28\full\14_quality_stump\stump\screenshots\; playground\_output\238_splat_view_stop_floor_28\full\reports\summary.md; doc\repport\figures\winners\scripts\w238_real_sheets.py
-
 \subsection*{Model}
 No network is trained. The models are small tree models, the fall-back of the stop level. The cache holds 142 to 163 entries per scene (1.14 KB to 1.30 KB). The cache-off arm \texttt{frustum\_level\_model} answers every view with the model. Memory is in \Cref{tab:w238-5}.
 

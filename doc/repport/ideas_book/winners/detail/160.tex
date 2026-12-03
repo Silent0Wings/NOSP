@@ -55,21 +55,6 @@
 \end{figure}
 % source: winning_ideas\160_gpu_visibility_onion_cache\README.md; winning_ideas\160_gpu_visibility_onion_cache\configs\gpu_visibility_onion_cache.json; winning_ideas\149_gpu_resident_visibility\README.md
 
-\subsection*{Visual}
-\Cref{fig:w160-2} sketches the idea.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[scale=.8]
-  \draw[nospData, thick, dashed, fill=nospData!8] (0,0) circle (1.4);
-  \fill[nospData] (0,0) circle (.08);
-  \draw[nosp/arrow, gray] (-2.6,-1.6) -- (-1.2,-0.4) -- (-0.4,0.3) -- (0.3,0.6) -- (1.6,1.3) -- (2.8,1.0);
-  \draw[nospFail, thick] (1.6,1.3) circle (.12);
-  \node[font=\scriptsize, anchor=west] at (3.1,0.6) {camera leaves zone: network runs};
-  \node[font=\scriptsize, anchor=west] at (1.8,-1.4) {inside zone: stored list};
-\end{tikzpicture}
-\caption{Schematic: a camera path (grey) through the stored zone (blue). The red point marks where the network runs again.}\label{fig:w160-2}
-\end{figure}
-% source: winning_ideas\160_gpu_visibility_onion_cache\README.md; winning_ideas\160_gpu_visibility_onion_cache\configs\gpu_visibility_onion_cache.json; winning_ideas\149_gpu_resident_visibility\README.md
-
 \subsection*{Model}
 The network is the one of idea \idearef{149}, with the same settings (card below). Training is on the GPU; the run-time network is an FP32 compute shader.
 

@@ -18,9 +18,6 @@
 \subsection*{Architecture}
 Layer 1 is winner 160's rule, unchanged in its logic. The network is idea \idearef{149}'s. The timed arm uses a lean network run, a vertex-stage pass, which is the same arithmetic as winner 160's pass but cheaper (the table in Results). The GPU network run costs are in the cost table below.
 
-\subsection*{Visual}
-The picture of this idea is \cref{fig:onion_prefetch_momentum}: steady motion on the left, where the prefetch pays, and jumpy motion on the right, where it is wasted and layer 2 switches off. \Cref{fig:w180-v3} shows real frames of one view.
-
 \subsection*{Model}
 No model is trained here. The settings were fixed before timing: lead 1, share 0.5, margin 0.1; the new zone is widened to hold one step, up to 4.0 degrees; 2 spare lists; the lean network run (gate summary).
 

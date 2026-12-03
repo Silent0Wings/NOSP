@@ -18,27 +18,6 @@
 \subsection*{Architecture}
 The sine network is a 2 $\times$ 32 network, as named in idea \idearef{218}. Its file is 5448 bytes. The mesh and the cell data are shared with winner \idearef{183}'s atlas. The sine pass runs on the GPU, in FP32. On a test table of up to 310000 cells, the GPU result matched numpy in every cell (0 cells differed).
 
-\subsection*{Visual}
-\Cref{fig:w222-2} shows one fresh view of the armadillo, drawn with the atlas field (left) and with the sine field (right). The run picture shows the two match at this view. Wrong pixels are reported, not judged.
-\begin{figure}[H]\centering
-\begin{minipage}[t]{.48\linewidth}\centering
-  \includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{winning_ideas/_output/222_sine_field_small_file/full/06_shots/shots/armadillo_seed1337_field_v0.png}\\
-  {\small atlas field (winner 183)}
-\end{minipage}\hfill
-\begin{minipage}[t]{.48\linewidth}\centering
-  \includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{winning_ideas/_output/222_sine_field_small_file/full/06_shots/shots/armadillo_seed1337_sine_v0.png}\\
-  {\small sine field (idea \idearef{222})}
-\end{minipage}
-\caption{Armadillo, one fresh view, seed 1337 (run picture). Left: the atlas field. Right: the sine field. The record counts 4 to 236 differing pixels across the screenshots (the armadillo and the Thai statue were read).}\label{fig:w222-2}
-\end{figure}
-% source: winning_ideas\222_sine_field_small_file\README.md
-\Cref{fig:w222-v3} shows four more statues the same way, the atlas field above and the sine field below.
-\begin{figure}[H]\centering
-  \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w222_real_pictures.png}
-  \caption{Real pictures: the atlas field (top) and the sine field (bottom) on four statues, seed 1337, fresh view v0, from the run's screenshots. Source: winning\_ideas/\_output/222\_sine\_field\_small\_file/full/06\_shots/shots/ (png files named by statue, arm and view).}\label{fig:w222-v3}
-\end{figure}
-% source: winning_ideas\_output\222_sine_field_small_file\full\06_shots\shots\<statue>_seed1337_field_v0.png; winning_ideas\_output\222_sine_field_small_file\full\06_shots\shots\<statue>_seed1337_sine_v0.png; winning_ideas\_output\222_sine_field_small_file\full\06_shots\logs\shots_<statue>_seed1337.log; winning_ideas\222_sine_field_small_file\GRADUATION.md; doc\ideas\catalog.json; doc\repport\figures\winners\scripts\w222_real_pictures.py
-
 \subsection*{Model}
 No model is trained in this idea. The model is idea \idearef{218}'s 2 $\times$ 32 sine network, exported once as one file per statue and seed (15 files, threshold inside). Its match files and its small networks were reused for the reported tables only. Each network has 1,347 parameters: 7 inputs (the cell centre, 3; the camera direction, 3; the log camera distance, 1), two sine layers of 32, one output, and two trained scalars for a planar term, as in idea \idearef{204}'s \texttt{sine\_core.py}; trained with Adam, $\omega_0$ 10 or 30 picked per statue on seed 1337, learning rate $3 \times 10^{-4}$ with cosine decay, 400 epochs on 1792 training and 256 validation views. Each exported file is 5,448 bytes. Idea \idearef{218} trained them on the GPU (CUDA): 92 to 95 s per network on the armadillo up to 482 s on the Thai Statue copy; the whole training stage, with the two extra candidates per statue on seed 1337, took 5,930 s (\texttt{playground/\_output/218\_sine\_field\_timed/small\_networks/<statue>/seed<n>/meta.json}; \texttt{full/state.json}; \texttt{playground/218\_sine\_field\_timed/configs/timed.json}).
 

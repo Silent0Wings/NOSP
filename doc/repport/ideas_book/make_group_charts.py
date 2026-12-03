@@ -18,7 +18,7 @@ GROUPS = {
     1: [("09", 6, 7, C, "the simple split rule"), ("59", 6, 7, C, "the simple split rule (repeat of 09)"),
         ("14", 5.7, 5.7, C, "tinybvh alone (an upper bound)"), ("47", 1.6, 1.8, C, "the simple split rule"),
         ("61", 1.8, 1.9, C, "the simple split rule (repeat of 47)"), ("56", 0.2, 0.5, C, "the default SAH tree"),
-        ("62", 0.2, 0.5, C, "the default SAH tree (repeat of 56)"), ("75", 0, 11.5, C, "the plain bvh-index tree"),
+        ("62", 0.2, 0.5, C, "the default SAH tree (repeat of 56)"), ("75", 0.2, 7.2, C, "the plain bvh-index tree"),
         ("81", 0, 11.5, T, "the same library's single tree"),
         ("191", 0, 11.5, T, "the same library's tree (repeat of 81)"),
         ("157", 0.9, 0.9, C, "AA-SAH")],

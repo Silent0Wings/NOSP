@@ -34,6 +34,12 @@ Idea \idearef{179} splits a mesh into units. For each view, a small learned fiel
 % source: winning_ideas\183_curved_occlusion_statues\README.md; doc\repport\figures\winners\scripts\w183_mechanism.py
 
 \subsection*{How it works}
+\Cref{fig:w183-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w183_steps.png}
+\caption{183 step by step on the Armadillo, held-out view 70: all units drawn, the 3 nearest anchors blended, every unit scored and cut at tau, and only the kept units drawn (68 \% of the triangles; 81 us against 103 us). Sources in the figure.}\label{fig:w183-steps}
+\end{sidewaysfigure}
+
 The field is trained for each mesh, from views of that mesh. At run time it reads the camera view and gives the units to skip. A stored mask, by contrast, keeps the units seen from the nearest stored view. The stored mask skips more triangles, but more of them are wrongly hidden. Widening the mask lowers its wrong pixels, and the widened mask is still faster than the field (\Cref{tab:w183-2,tab:w183-3}).
 
 \subsection*{Test gate}

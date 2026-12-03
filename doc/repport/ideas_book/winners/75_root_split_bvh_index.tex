@@ -1,5 +1,5 @@
-\nextheadline{up to 11.5\,\% cheaper than the plain bvh-index tree; 1.5 to 15.5\,\% vs the default SAH tree (counted)}
-\ideaheader{\detokenize{75_root_split_bvh_index}}{Idea 75: Root split over bvh-index subtrees}{\verdictWin}{gradient}{mix}{CPU}{speed (counted cost only)}{For each view a root plane is chosen from 153 candidates, with bvh-index subtrees below it, and the tree costs 1.5 to 15.5 \% less than the default SAH tree on all nine test meshes, but against the plain bvh-index tree only $-$0.2 to 11.5 \% (counted).}
+\nextheadline{0.2 to 7.2\,\% cheaper than the plain bvh-index tree; 1.5 to 15.5\,\% vs the default SAH tree (counted)}
+\ideaheader{\detokenize{75_root_split_bvh_index}}{Idea 75: Root split over bvh-index subtrees}{\verdictWin}{gradient}{mix}{CPU}{speed (counted cost only)}{For each view a root plane is chosen from 153 candidates, with bvh-index subtrees below it, and the tree costs 1.5 to 15.5 \% less than the default SAH tree on all nine test meshes, and 0.2 to 7.2 \% less than the plain bvh-index tree (counted, held-out views).}
 \input{plain/75.tex}
 
 
@@ -52,6 +52,12 @@ Two bvh-index subtrees are built on either side of each of the 153 axis planes a
 % source: winning_ideas\75_root_split_bvh_index\configs\root.json; doc\repport\figures\winners\scripts\w075_root_split_v2_geometry.py
 
 \subsection*{How it works}
+\Cref{fig:w75-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w075_steps.png}
+\caption{75 step by step on the real bunny: the 153 root planes, the cost of every prebuilt tree on every view, the per-view pick on three held-out views, and what the pick saved: 0.2 to 7.2 \% against the plain bvh-index tree and 1.5 to 15.5 \% against the default SAH tree over 9 meshes (counted). Sources in the figure.}\label{fig:w75-steps}
+\end{sidewaysfigure}
+
 \Cref{fig:w75-pipe} follows one view through 75, from the axis planes to the counted cost of the chosen tree.
 \begin{nosppipeline}{How 75 works, from the axis planes to the counted cost of a view. Magenta, dashed: a rejected pick; green: kept. The first three steps are built once; the lookup and the count run per view. Illustration, not a measured view.\label{fig:w75-pipe}}
   \nosppanel{axis planes through the mesh's box (built once)}{%

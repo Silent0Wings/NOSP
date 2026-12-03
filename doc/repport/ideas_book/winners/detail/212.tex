@@ -15,16 +15,6 @@
   \cardrow{Ablation evidence}{Fence arm (answers adopted a frame later), and a budget of 4 answers per frame: reported, not gated. The batched arm is the gated one.}
   \cardrow{Reproduce}{\texttt{playground\textbackslash 212\_batched\_cache\_mean\_frame\textbackslash run\_all.bat} (full run: the timing stage took about 15.6 minutes).}
 \end{winnercard}
-\subsection*{Visual}
-The figure above shows the two frames side by side, as steps, not measured values. The record has no picture of this run, but \Cref{fig:w212-v4} is an app screenshot of this mode, the only real picture I have, and \Cref{fig:w212-v1} plots the measured frame times.
-
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w212_app_clean.png}
-\caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w212-v4}
-\end{figure}
-% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_212_plain.png; doc\repport\figures\winners\scripts\w212_app_clean.py
-\Cref{fig:w212-v4} shows the scene itself, without the app's text panel.
-
 \subsection*{Model}
 No model is trained. The network is idea \idearef{209}'s visibility network, retrained there for three model seeds (1337, 2024 and 7). The run loads these networks (\texttt{full/state.json}).
 

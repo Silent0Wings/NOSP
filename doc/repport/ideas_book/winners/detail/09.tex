@@ -54,16 +54,6 @@
   \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {axis and position predicted per node};}%
   {One node of the scene, as an example: the simple split rule's split and a predicted split. Illustration, not a measured view.\label{fig:w09-sbs}}
 
-\subsection*{Visual}
-\Cref{fig:w09-2} is the picture from the repository.
-\begin{figure}[H]\centering
-\includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{doc/repport/diagrams/mechanism_09_recursive_node_wise_predictor.png}
-\caption{The mechanism of idea \idearef{09}, as drawn in the repository (diagram, not a measurement).}\label{fig:w09-2}
-\end{figure}
-% source: doc\repport\diagrams\mechanism_09_recursive_node_wise_predictor.puml
-
-
-
 \subsection*{Model}
 One shared node network (hidden size 64, 11013 parameters), used in both the full run and the confirmation and exported to ONNX (opset 17). Inputs: 24 node features and 12 camera features. Outputs: split axis, split position and leaf flag per node. The graph covers four levels, a batch of 15 nodes.
 

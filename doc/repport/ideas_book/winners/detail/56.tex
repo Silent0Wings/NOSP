@@ -39,16 +39,6 @@
 \end{figure}
 % source: winning_ideas\56_classifier_vs_sah\configs\classifier.json; winning_ideas\56_classifier_vs_sah\README.md
 
-\subsection*{Visual}
-\Cref{fig:w56-2} is the picture from the repository.
-\begin{figure}[H]\centering
-\includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{doc/repport/diagrams/mechanism_56_classifier_vs_sah.png}
-\caption{The mechanism of idea \idearef{56}, as drawn in the repository (diagram, not a measurement).}\label{fig:w56-2}
-\end{figure}
-% source: doc\repport\diagrams\mechanism_56_classifier_vs_sah.puml
-
-
-
 \subsection*{Model}
 Model family: one hidden layer of 40 units (\texttt{configs/classifier.json}). The training settings are in the card below. The device is the CPU: idea \idearef{51}'s trainer builds its tensors with \texttt{torch.from\_numpy} and never moves them or the model to a GPU (\texttt{playground/51\_cost\_model\_distillation/scripts/train\_surrogate.py}). Epochs are fixed, and no validation view is read.
 

@@ -58,22 +58,6 @@
 \end{figure}
 % source: winning_ideas\147_one_mesh_table_normal_bins\README.md; winning_ideas\147_one_mesh_table_normal_bins\GRADUATION.md; doc\repport\figures\winners\scripts\w147_mechanism_geometry.py
 
-\subsection*{Visual}
-\Cref{fig:w147-2} is a schematic.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[scale=.5]
-  \foreach \i in {0,...,5}{
-    \pgfmathtruncatemacro{\k}{\i<2 ? 0 : 1}
-    \ifnum\k=0 \fill[gray!20] (\i*1.4,0) rectangle ++(1.4,2.5); \else \fill[nospWin!40] (\i*1.4,0) rectangle ++(1.4,2.5); \fi
-    \draw[gray!60] (\i*1.4,0) rectangle ++(1.4,2.5);}
-  \draw[nosp/arrow] (4.2,4.2) -- (4.2,2.8);
-  \node[font=\scriptsize] at (4.2,4.6) {camera side};
-  \node[font=\scriptsize] at (4.2,-0.6) {6 normal bins of one group (grey: wholly facing away, skipped)};
-\end{tikzpicture}
-\caption{Schematic: six normal bins of one group. Grey bins are skipped each frame when their whole normal cone faces away from the camera.}\label{fig:w147-2}
-\end{figure}
-% source: winning_ideas\147_one_mesh_table_normal_bins\README.md; winning_ideas\145_table_vs_live_occlusion\README.md
-
 \subsection*{Model}
 No model is trained. The table is idea \idearef{145}'s (288 buckets, any-view-keeps masks from idea \idearef{100}'s network, read from its earlier run). Each group's triangles are sorted into 6 normal bins at build time. A bin is skipped only when all of its triangles face away from the camera. On the recorded camera positions this gives the same answer as testing each triangle.
 \Cref{fig:w147-3} shows the build path.

@@ -36,29 +36,6 @@
 \end{figure}
 % source: winning_ideas\157_grid_classifier_offset_bins\README.md
 
-\subsection*{Visual}
-\Cref{fig:w157-2} sketches the idea.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[scale=.36]
-  \foreach \r in {0,...,20}{\foreach \c in {0,...,24}{
-    \draw[gray!35] (\c,\r) rectangle ++(1,1);}}
-  \fill[nospModel!60] (11,7) rectangle ++(1,1);
-  \node[font=\scriptsize, anchor=west] at (25.5,7.5) {chosen: one normal row, one bin};
-  \node[font=\scriptsize] at (12.5,-1.2) {25 offset bins};
-  \node[font=\scriptsize, rotate=90] at (-1.2,10.5) {21 normals};
-\end{tikzpicture}
-\caption{Schematic: the 21 by 25 table of normal and offset bins. The network scores every cell; the decision picks one.}\label{fig:w157-2}
-\end{figure}
-% source: winning_ideas\157_grid_classifier_offset_bins\README.md
-
-
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w157_app_clean.png}
-\caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w157-v4}
-\end{figure}
-% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_157_plain.png; doc\repport\figures\winners\scripts\w157_app_clean.py
-\Cref{fig:w157-v4} shows the scene itself, without the app's text panel.
-
 \subsection*{Model}
 A two-layer network, 128 units each, with SiLU activations. Two heads: a normal head and a bin head (sizes below). About 91 thousand weights; one decision reads about 26 thousand of them.
 

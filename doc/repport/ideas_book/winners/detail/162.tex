@@ -51,19 +51,6 @@
   \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {only the groups listed for the cell are tested; the rest (magenta) are skipped};}%
   {The groups of one mesh, as an example: what the tuned check tests against what the table leaves to check. Illustration, not a measured view.\label{fig:w162-sbs}}
 
-\subsection*{Visual}
-\Cref{fig:w162-2} sketches the idea.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[scale=.9]
-  \foreach \i in {0,...,3}{\foreach \j in {0,...,3}{\draw[gray!60] (\i,\j) rectangle (\i+1,\j+1);}}
-  \fill[nospWin!35] (2,1) rectangle (3,2);
-  \draw[nosp/arrow] (3.5,1.5) -- (5,1.5);
-  \node[nosp/box, anchor=west, text width=3.6cm] at (5,1.5) {groups listed for this cell only};
-\end{tikzpicture}
-\caption{Schematic: the light's cell (shaded) selects a short list of groups; only those are tested.}\label{fig:w162-2}
-\end{figure}
-% source: winning_ideas\162_shadow_caster_table_tuned_baseline\README.md; winning_ideas\162_shadow_caster_table_tuned_baseline\configs\shadow\_table.json
-
 \subsection*{Model}
 No model is trained. The table is filled from the training light poses and labels that idea \idearef{146} produced (read and pinned by hash). The settings are in the card below (\texttt{configs/shadow\_table.json}); the miss path is the tuned test over every group. Device: RTX 3080. Table size: 377,268 to 3,579,084 bytes per table (smallest on a T100k mesh, largest on a T500k mesh), 27 tables (9 meshes, 3 seeds) in all (\texttt{winning\_ideas/\_output/162\_shadow\_caster\_table\_tuned\_baseline/full/state.json}, stages.table, bytes).
 \nospspec{Configuration of 162}{training directions per light shell/4096, training poses per seed/8192, distance bins (times the mesh radius)/1.0 to 1.5 and 1.5 to 2.0, octahedral direction grid per bin/16 x 16, poses per filled cell (at least)/4, held-out light directions per shell/64, held-out seed/20261114, field of view (degrees)/30, seeds/4242 and 9001 and 31337}

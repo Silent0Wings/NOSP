@@ -40,6 +40,13 @@ The cache gives two answers from one lookup: which of the 4096 splat cells to dr
 % source: playground\231_splat_single_onion_cache\README.md; doc\repport\figures\winners\scripts\w231_mechanism.py
 The owner proposed this idea (decision 394): an opacity model, a culling model over the cells with no exact view test, and one onion cache in front of both. The trees were tried first, with one small network as a second arm.
 
+\subsection*{How it works}
+\Cref{fig:w231-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w231_steps.png}
+\caption{231 step by step on the Bonsai scene, view 7025: the scene's 4,096 cells, the camera's zone in the real cache file, that entry's cells and stop, and the picture and frame time against the best fixed setting and the full sort. Sources in the figure.}\label{fig:w231-steps}
+\end{sidewaysfigure}
+
 \subsection*{Test gate}
 \Cref{fig:w231-4} gives the gate.
 \begin{figure}[H]\centering

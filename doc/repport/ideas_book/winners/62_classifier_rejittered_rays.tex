@@ -51,6 +51,12 @@ Idea \idearef{56}'s recorded models are read and run again, and they must reprod
 % source: winning_ideas\_output\62_classifier_rejittered_rays\full\verdict.json; winning_ideas\62_classifier_rejittered_rays\configs\rejitter.json; doc\repport\figures\winners\scripts\w62_mechanism.py
 
 \subsection*{How it works}
+\Cref{fig:w62-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w62_steps.png}
+\caption{62 step by step: 56's pick on view 4305, then the counted cost on four fresh ray grids and the pooled ratio per seed, 56 against 62 (0.9946 against 0.9947 on seed 1337): it held. Sources in the figure.}\label{fig:w62-steps}
+\end{sidewaysfigure}
+
 \Cref{fig:w62-pipe} follows 62 from idea \idearef{56}'s classifier to the pooled cost on new rays.
 \begin{nosppipeline}{How 62 works, from idea \idearef{56}'s classifier to the pooled cost on moved rays. Green: the classifier's pick and tree; black: the other trees. Illustration, not a measured view.\label{fig:w62-pipe}}
   \nosppanel{idea 56's classifier, read, not retrained}{%

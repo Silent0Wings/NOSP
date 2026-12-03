@@ -43,6 +43,13 @@ Each copy of the mesh is kept or dropped by a test on the camera. A kept copy fi
 \end{figure}
 % source: playground\_output\209_many_copies_shared_cache_timed\full\09_summary\summary.md; playground\209_many_copies_shared_cache_timed\README.md; doc\repport\figures\winners\scripts\w209_mechanism_cache_zones.py
 
+\subsection*{How it works}
+\Cref{fig:w209-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w209_steps.png}
+\caption{209 step by step on scene S160\_single, frame 2: the copies in view, every copy's lookup in the one shared store, the 16 biggest misses answered, and the store filling over 60 frames (254 us against 1240 us for draw-everything). Sources in the figure.}\label{fig:w209-steps}
+\end{sidewaysfigure}
+
 \subsection*{Test gate}
 \Cref{fig:w209-2} shows the test gate.
 \begin{figure}[H]\centering

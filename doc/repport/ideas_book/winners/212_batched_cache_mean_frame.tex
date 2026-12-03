@@ -36,6 +36,13 @@ Idea 209 sends each miss to the network as its own call, and the host waits for 
 \end{figure}
 % source: .ignore\package\smoke_stage\feature_212.png; doc\repport\figures\winners\scripts\w212_mechanism.py
 
+\subsection*{How it works}
+\Cref{fig:w212-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w212_steps.png}
+\caption{212 step by step: 27 new camera paths over the real scene, one frame's lookups and one call, every timed sample three ways, and every path below live frustum culling (gate 0.40 and 0.33). Sources in the figure.}\label{fig:w212-steps}
+\end{sidewaysfigure}
+
 \subsection*{Test gate}
 \Cref{fig:w212-2} gives the gate.
 \begin{figure}[H]\centering

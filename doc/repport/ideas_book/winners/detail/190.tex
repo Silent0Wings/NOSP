@@ -18,27 +18,6 @@
 \subsection*{Architecture}
 The field's compute pass and the draw both run on the GPU, as in winner 183. The field file is 1.9 MB for every mesh. The per-unit table grows with the mesh, as recorded in winner 183.
 
-\subsection*{Visual}
-\Cref{fig:w190-2} shows one held-out view of the armadillo in Turbo, drawn by the whole-mesh draw (left) and with the field (right), from the run pictures. Wrongly hidden pixels are reported, not judged.
-\begin{figure}[H]\centering
-\begin{minipage}[t]{.48\linewidth}\centering
-  \includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{winning_ideas/_output/190_curved_statues_turbo_confirm/full/pictures/armadillo_seed1337_timed_whole_v0.png}\\
-  {\small whole-mesh draw}
-\end{minipage}\hfill
-\begin{minipage}[t]{.48\linewidth}\centering
-  \includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{winning_ideas/_output/190_curved_statues_turbo_confirm/full/pictures/armadillo_seed1337_timed_field_v0.png}\\
-  {\small field (idea \idearef{190})}
-\end{minipage}
-\caption{Armadillo, one held-out view, seed 1337, Turbo (run picture). Left: whole-mesh draw. Right: the field.}\label{fig:w190-2}
-\end{figure}
-% source: winning_ideas\190_curved_statues_turbo_confirm\README.md; winning_ideas\190_curved_statues_turbo_confirm\configs\gate.yaml; winning_ideas\190_curved_statues_turbo_confirm\configs\commands_from_183.json
-\Cref{fig:w190-v3} shows two other meshes from the same run, in the same two arms, so the picture is not the armadillo alone.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w190_real_renders.png}
-\caption{Real renders of idea 190, one held-out view per mesh, seed 1337, Turbo. Top row: whole-mesh draw (baseline). Bottom row: the field. Left: Happy Buddha, 21.8 \% faster. Right: Thai Statue, 2.5 million copy, 16.8 \% faster. Source: the run pictures and the gate summary of idea 190 (full run).}\label{fig:w190-v3}
-\end{figure}
-% source: winning_ideas\_output\190_curved_statues_turbo_confirm\full\pictures\happy_buddha_seed1337_timed_whole_v0.png; winning_ideas\_output\190_curved_statues_turbo_confirm\full\pictures\happy_buddha_seed1337_timed_field_v0.png; winning_ideas\_output\190_curved_statues_turbo_confirm\full\pictures\thai_statue_2m5_seed1337_timed_whole_v0.png; winning_ideas\_output\190_curved_statues_turbo_confirm\full\pictures\thai_statue_2m5_seed1337_timed_field_v0.png; doc\repport\figures\winners\scripts\w190_real_renders.py
-
 \subsection*{Model}
 No model is trained. The field is idea \idearef{183}'s field (idea \idearef{179}'s method), a small learned model in a 1.9 MB file, read unchanged (the 15 files \texttt{06\_train/<mesh>/seed<n>/atlas.x179f.bin} of winner \idearef{183}'s output, named in \texttt{configs/commands\_from\_183.json}). It is kind 0, the atlas: 1792 anchor views, each with its own weight set of 258 numbers (one slope, one offset and 256 weights over 256 fixed, seeded random Fourier features of a unit's position). For a camera, the 3 nearest anchors are blended by inverse distance; a unit of 64 triangles is drawn when its score is at or above the threshold $\tau$. That is 462,336 learned numbers in a 1,879,140-byte file (header, features, anchor positions, weights, checksum), the same size on every mesh. Read from the file headers (\texttt{X179FLD1}, kind 0, D 256, K 1792) and the format in \texttt{playground/179\_curved\_occlusion\_large\_meshes/scripts/field\_core.py}; full detail in winner \idearef{183}'s appendix.
 

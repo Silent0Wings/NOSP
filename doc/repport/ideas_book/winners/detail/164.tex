@@ -52,35 +52,6 @@
   \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {only the listed lights are tested; the rest (magenta) are left out};}%
   {One tile and five lights, as an example. Illustration, not a measured view.\label{fig:w164-sbs}}
 
-\subsection*{Visual}
-\Cref{fig:w164-2} sketches the idea.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[scale=.8]
-  \foreach \i in {0,...,3}{\foreach \j in {0,...,3}{\draw[gray!60] (\i,\j) rectangle (\i+1,\j+1);}}
-  \fill[nospWin!35] (1,2) rectangle (2,3);
-  \draw[nospData!70, dashed] (1.5,2.5) circle (.7); \fill[nospData!70] (1.5,2.5) circle (.12); \draw[nospData!70, dashed] (2.5,1.6) circle (.8); \fill[nospData!70] (2.5,1.6) circle (.12);
-  \draw[nospSkip, dashed] (3.4,0.5) circle (.45); \draw[nospSkip, thick] (3.4,0.5) circle (.1);
-  \draw[nosp/arrow] (4.6,1.5) -- (6,1.5);
-  \node[nosp/box, anchor=west, text width=3.6cm] at (6,1.5) {the tile's list: only the lights that touch it};
-\end{tikzpicture}
-\caption{Schematic: one tile (shaded) and three point lights with their reach (dashed circles). The two blue lights reach the tile and are in its list; the magenta light does not reach it and is left out.}\label{fig:w164-2}
-\end{figure}
-% source: winning_ideas\164_tiled_lights_wide_pose_table\README.md; winning_ideas\164_tiled_lights_wide_pose_table\configs\tiled\_wide\_pose\_table.json
-
-\Cref{fig:w164-v2} draws the same idea on a whole scene and on one screen, as a schematic.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w164_mechanism_geometry.png}
-\caption{Schematic, not to scale. Left: 128 point lights around a mesh, and one camera with its view cone. Right: the screen cut into tiles, and the lights that reach one tile (filled); the others are left out. The light count is from the record; the positions are drawn for the picture.}\label{fig:w164-v2}
-\end{figure}
-% source: winning_ideas\164_tiled_lights_wide_pose_table\README.md; playground\_output\164_tiled_lights_wide_pose_table\full\08_summary\gate_summary.md; playground\164_tiled_lights_wide_pose_table\README.md; playground\164_tiled_lights_wide_pose_table\configs\tiled_wide_pose_table.json; doc\repport\figures\winners\scripts\w164_mechanism_geometry.py
-
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w164_app_clean.png}
-\caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w164-v4}
-\end{figure}
-% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_164_plain.png; doc\repport\figures\winners\scripts\w164_app_clean.py
-\Cref{fig:w164-v4} shows the scene itself, without the app's text panel.
-
 \subsection*{Model}
 No model is trained. The table is a stored set of conservative per-tile lists, keyed by the camera pose. The settings are in the cards below (\texttt{configs/tiled\_wide\_pose\_table.json}); the point lights are idea \idearef{106}'s light set. Fill time: 31.7 to 32.0 s per mesh for the gated wide layout, by the C++ tool, once per mesh (\texttt{winning\_ideas/\_output/164\_tiled\_lights\_wide\_pose\_table/full/04\_time/<mesh>/fill\_wide.log}).
 \nospspec{Configuration of 164 (layout \texttt{table})}{tile size (pixels)/64, point lights/128, cells per cube face side/12, distance bands/6, angle cells per band/6 x 6, cells by the config's formula/186{,}624, cap at y/1.0}

@@ -51,6 +51,12 @@ The step runs once per tree level, on all nodes of that level together. It is un
 % source: winning_ideas\09_recursive_node_wise_predictor\GRADUATION.md; winning_ideas\09_recursive_node_wise_predictor\CONTRACT.md; winning_ideas\09_recursive_node_wise_predictor\configs\flow.yaml; doc\repport\figures\winners\scripts\w09_mechanism_schematic.py
 
 \subsection*{How it works}
+\Cref{fig:w09-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w09_steps.png}
+\caption{09 step by step on the real bunny, held-out view 115 (seed 1337): the root box, the model's split against the simple split rule's, both sides split again, and the counted cost of each tree (model 2.73 M against 2.83 M, 3.5 \% cheaper on this view). Sources in the figure.}\label{fig:w09-steps}
+\end{sidewaysfigure}
+
 \Cref{fig:w09-pipe} follows one view through 09, from the mesh to the counted cost of its tree.
 \begin{nosppipeline}{How 09 works, from the mesh to the counted cost of a view. Blue: data; purple: the network; green: kept splits. The same shared step runs once per tree level. Illustration, not a measured view.\label{fig:w09-pipe}}
   \nosppanel{a camera view of the mesh in its box}{%

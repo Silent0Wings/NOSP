@@ -58,6 +58,12 @@ The camera's view direction is compared with the stored anchors (host work). A v
   \foreach \a in {-0.6,0,0.6}{\foreach \b in {-0.4,0,0.4}{\filldraw[fill=white, draw=black] (\a,\b) circle (0.07);}}
   \end{scope}}
 \subsection*{How it works}
+\Cref{fig:w165-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w165_steps.png}
+\caption{165 step by step: the tuning on practice views (4 lists, 4-degree zones), the frozen setting walked on held-out view 1168, a miss and a hit (3.5 us against 6.7 us for winner 160's setting). Sources in the figure.}\label{fig:w165-steps}
+\end{sidewaysfigure}
+
 \Cref{fig:w165-pipe} follows a view through 165: it is compared with K stored anchors, and the network runs only when no anchor's zone holds it.
 \begin{nosppipeline}{How 165 works, from the anchors to the screen. Magenta: outside every zone or skipped (dashed); green: kept; blue: stored anchors. Illustration, not a measured view.\label{fig:w165-pipe}}
   \nosppanel{a ring of K stored anchors, each with a zone}{%

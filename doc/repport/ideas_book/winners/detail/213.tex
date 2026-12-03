@@ -15,16 +15,6 @@
   \cardrow{Ablation evidence}{The fixed shared cache is the reported baseline. The batch's median frame is 0.980 and 1.000 of it (a tie at 640), so the gain at 640 comes from the removed slow frames.}
   \cardrow{Reproduce}{\texttt{playground/213\_batched\_cache\_mixed\_scenes/run\_all.bat} (full run; the winner folder is a frozen copy).}
 \end{winnercard}
-\subsection*{Visual}
-The figure above shows the steps, not measured values, and the tool has no picture mode. Correctness rests on the parity hashes and on the hole counts. The measured frame times are in \Cref{tab:w213-1}. \Cref{fig:w213-v4} is a real picture: a screenshot of the app running this idea.
-
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w213_app_clean.png}
-\caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w213-v4}
-\end{figure}
-% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_213_plain.png; doc\repport\figures\winners\scripts\w213_app_clean.py
-\Cref{fig:w213-v4} shows the scene itself, without the app's text panel.
-
 \subsection*{Model}
 Nothing is trained in this idea. T100k\_1 uses idea \idearef{209}'s retrained network, and the other eight meshes use idea \idearef{149}'s original networks, one per mesh and model seed. All 27 networks (9 meshes, 3 seeds) share one layout: a small fully connected network on 23 inputs per part (15 geometric features of the part for the camera, plus the part's learned embedding of 8 values), hidden layers of 24 and 16 units with ReLU, and 1 output (the hide score), 993 network weights. Only the embedding table differs, 1,372 to 6,889 parts by 8, so the files are 47,908 to 224,452 bytes (headers of the \texttt{.x149net} files in \texttt{playground/\_output/149\_gpu\_resident\_visibility/full/05\_export} and idea \idearef{209}'s \texttt{04\_export}; \texttt{visibility\_core.py}, \texttt{pack\_weights}).
 

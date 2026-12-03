@@ -31,6 +31,12 @@ The renderer draws splats in depth order and stops each pixel once it is almost 
 % source: playground\_output\238_splat_view_stop_floor_28\full\reports\summary.md; doc\ideas\catalog.json
 
 \subsection*{How it works}
+\Cref{fig:w238-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w238_steps.png}
+\caption{238 step by step on the Bonsai scene, view 11010: as winner 232 with the floor moved to 28 dB; this view's stop against both fixed settings, and the picture and frame time. Sources in the figure.}\label{fig:w238-steps}
+\end{sidewaysfigure}
+
 The cell test is exact: a cell is skipped only when its box lies outside the view. The stop level is chosen per view. A cache keeps one stop level for each zone of views. When a zone has no entry, a small tree model gives the level. The arm \texttt{frustum\_level} uses both parts. Its time is counted against the best fixed setting of the same scene at the same 28 dB floor, on the same views.
 \Cref{fig:w238-v2} shows what the floor changes along one pixel ray.
 \begin{figure}[H]\centering

@@ -40,29 +40,6 @@
 \end{figure}
 % source: winning_ideas\175_scene_combined\README.md; winning_ideas\175\_scene\_combined\configs\scene\_combined.json
 
-\subsection*{Visual}
-\Cref{fig:w175-2} sketches the idea.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[scale=.8]
-  \draw[nospRest, thick] (0,0) rectangle (2.6,0.9);
-  \fill[nospData!25] (0.3,0.2) rectangle (1.0,0.7);
-  \draw[nosp/arrow, nospGpu] (-1.2,1.9) -- (0.5,0.95);
-  \node[anchor=west] at (-1.1,2.2) {\small sun};
-  \draw[nosp/arrow] (3.1,0.45) -- (4.3,0.45);
-  \node[nosp/box, anchor=west, text width=3.4cm] at (4.3,0.45) {shaded object: lit, with a shadow from the kept casters};
-\end{tikzpicture}
-\caption{Schematic: one object, lit by the sun, with a shadow cast from only the parts its sun row keeps.}\label{fig:w175-2}
-\end{figure}
-% source: winning_ideas\175_scene_combined\README.md; winning_ideas\175\_scene\_combined\configs\scene\_combined.json
-
-
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w175_app_clean.png}
-\caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w175-v4}
-\end{figure}
-% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_175_plain.png; doc\repport\figures\winners\scripts\w175_app_clean.py
-\Cref{fig:w175-v4} shows the scene itself, without the app's text panel.
-
 \subsection*{Model}
 No model is trained here. The sun tables are idea \idearef{169}'s nine files (pinned). The camera caches are idea \idearef{171}'s, which read idea \idearef{149}'s networks as they are. The shading is simple: diffuse light plus one shadow-map lookup, the same for every arm. The shadow bias is a constant and was not tuned (see Limits).
 \nospspec{Shading settings of 175}{shadow map (texels)/4096, camera pass (pixels)/1024 x 1024, shadow bias (constant)/0.0010}

@@ -46,6 +46,12 @@ Each kept object reads its stored row, as in winner \idearef{168} (host work). T
 % source: winning_ideas\174_scene_table_gpu_bins_pass\README.md; winning_ideas\174_scene_table_gpu_bins_pass\GRADUATION.md; doc\repport\figures\winners\scripts\w174_mechanism.py
 
 \subsection*{How it works}
+\Cref{fig:w174-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w174_steps.png}
+\caption{174 step by step on scene S10, frame 64: the objects in view, each object's stored row, the bins facing away skipped in one GPU pass, and the frame time at 10, 40 and 160 objects. Sources in the figure.}\label{fig:w174-steps}
+\end{sidewaysfigure}
+
 \Cref{fig:w174-pipe} follows one frame through 174, from the scene to the screen.
 \begin{nosppipeline}{How 174 works, from the scene to the screen. Magenta: skipped (dashed); green: kept or written. The host reads the rows and uploads the records; one GPU pass tests the bins. Illustration, not a measured view.\label{fig:w174-pipe}}
   \nosppanel{the objects that stay after the frustum test}{%

@@ -41,6 +41,12 @@ As in idea \idearef{145}, the table gives the groups for the camera's bucket. Tr
 % source: winning_ideas\147_one_mesh_table_normal_bins\README.md; winning_ideas\145_table_vs_live_occlusion\README.md
 
 \subsection*{How it works}
+\Cref{fig:w147-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w147_steps.png}
+\caption{147 step by step on mesh T250k\_3, view 1169: the table row's kept groups, their normal bins, the bins facing away skipped, and the merged ranges drawn (135 k of 202 k triangles; 20.7 us against 27.2 us for the whole-mesh draw). Sources in the figure.}\label{fig:w147-steps}
+\end{sidewaysfigure}
+
 \Cref{fig:w147-pipe} follows one frame through 147, from the mesh to the screen.
 \begin{nosppipeline}{How 147 works, from the mesh to the screen. Magenta: skipped (dashed); green: kept. The first two steps are built once; the rest run every frame. Illustration, not a measured view.\label{fig:w147-pipe}}
   \nosppanel{one mesh, cut into groups (built once)}{%

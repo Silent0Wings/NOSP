@@ -55,25 +55,6 @@
 \end{figure}
 % source: winning_ideas\165_configurable_onion_cache\configs\configurable\_onion\_cache.json; winning_ideas\149\_gpu\_resident\_visibility\configs\gpu\_resident\_visibility.json; winning_ideas\165\_configurable\_onion\_cache\README.md
 
-\subsection*{Visual}
-\Cref{fig:w165-2} sketches the idea.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[scale=.9]
-  \draw[gray!60] (0,0) circle (1.6);
-  \fill[nospWin!35] (0.3,0.4) circle (.55);
-  \fill[nospWin!35] (-0.9,-0.6) circle (.55);
-  \fill[nospWin!35] (0.9,-1.0) circle (.55);
-  \fill[nospWin!35] (-0.6,1.0) circle (.55);
-  \fill[black] (0.3,0.4) circle (.05); \fill[black] (-0.9,-0.6) circle (.05);
-  \fill[black] (0.9,-1.0) circle (.05); \fill[black] (-0.6,1.0) circle (.05);
-  \fill[nospData] (2.5,0.4) circle (.07);
-  \draw[nosp/arrow] (2.5,0.4) -- (0.4,0.4);
-  \node[anchor=west] at (2.7,0.1) {\small a new view: inside a zone, reuse};
-\end{tikzpicture}
-\caption{Schematic: a sphere of view directions with four stored anchors (dots) and their zones (shaded).}\label{fig:w165-2}
-\end{figure}
-% source: winning_ideas\165_configurable_onion_cache\configs\configurable\_onion\_cache.json; winning_ideas\149\_gpu\_resident\_visibility\configs\gpu\_resident\_visibility.json; winning_ideas\165\_configurable\_onion\_cache\README.md
-
 \subsection*{Model}
 No model is trained here. The networks are idea \idearef{149}'s trained networks, read as pinned files (54 network files in this idea's config). Their configuration is taken from idea \idearef{149}'s config, and the tuning and the grid are in the cards below. The setting was frozen before the test timing.
 

@@ -15,31 +15,6 @@
   \cardrow{Ablation evidence}{Never rebuilding (reported) and a fixed interval of 8 frames (reported). See the results table.}
   \cardrow{Reproduce}{\texttt{playground\textbackslash 205\_growth\_rule\_five\_percent\textbackslash run\_all.bat} (full run; the quick run is a wiring check only).}
 \end{winnercard}
-\subsection*{Visual}
-Schematic: a tree of boxes. Only the top five levels are considered. A subtree whose box has grown past tau times its last rebuild is rebuilt (orange). The others keep their structure and are only refitted (grey). No picture from the repository was used for this idea.
-\Cref{fig:w205-2} shows one frame: which subtree is rebuilt and which is only refitted.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm and 5mm]
-  \node[nosp/box, minimum width=2.2cm] (r) {top box};
-  \node[nosp/model, minimum width=2.2cm, below left=of r] (a) {subtree A: grown, rebuilt};
-  \node[nosp/box, minimum width=2.2cm, below right=of r] (b) {subtree B: kept};
-  \node[nosp/model, minimum width=1.8cm, below=of a] (a1) {leaves};
-  \node[nosp/box, minimum width=1.8cm, below=of b] (b1) {leaves};
-  \draw[nosp/arrow] (r) -- (a); \draw[nosp/arrow] (r) -- (b);
-  \draw[nosp/arrow] (a) -- (a1); \draw[nosp/arrow] (b) -- (b1);
-\end{tikzpicture}
-\caption{Schematic: one frame. Subtree A is rebuilt; subtree B is refitted only.}\label{fig:w205-2}
-\end{figure}
-% source: playground\205_growth_rule_five_percent\README.md
-
-\Cref{fig:w205-v2} shows the rule over time: boxes move, one box grows, and its subtree is rebuilt only when its area passes tau times the area at its last rebuild.
-
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w205_growth_rule_five_percent_v2_mechanism.png}
-\caption{Schematic, not to scale. Left: moving boxes. Right: the area of the grown box over frames. The dashed line is tau times the area at the last rebuild; a triangle marks a subtree rebuild, grey dots a refit only. Motion and curve are illustrative. Source: \texttt{winning\_ideas/205\_growth\_rule\_five\_percent/GRADUATION.md} (tau 2.5).}\label{fig:w205-v2}
-\end{figure}
-% source: winning_ideas\205_growth_rule_five_percent\GRADUATION.md; doc\repport\figures\winners\scripts\w205_growth_rule_five_percent_v2_mechanism.py
-
 \subsection*{Model}
 No model is trained. The rule has one fixed setting, the threshold tau, which is 2.5. It was chosen before the test. The calibration used 8 fresh meshes and path ids 0 to 31. The choice was the lowest median time among the values whose median tree quality was at most 4 \% worse. That cap is the 5 \% limit less a margin of 1 point, added by me (verdict.json; gate summary).
 

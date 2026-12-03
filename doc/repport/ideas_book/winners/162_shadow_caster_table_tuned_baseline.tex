@@ -45,6 +45,12 @@ A light is placed at one pose. The table is keyed by the light's position in the
 % source: winning_ideas\162_shadow_caster_table_tuned_baseline\README.md; winning_ideas\_output\162_shadow_caster_table_tuned_baseline\full\10_summary\gate_summary.md; doc\repport\figures\winners\scripts\w162_mechanism_geometry.py
 
 \subsection*{How it works}
+\Cref{fig:w162-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w162_steps.png}
+\caption{162 step by step on mesh T100k\_1, light pose 13: the tuned check, the cell, the row and the shadow pass, then the gain held against the stronger baseline (7.9 us against 11.8 us for the tuned check). Sources in the figure.}\label{fig:w162-steps}
+\end{sidewaysfigure}
+
 \Cref{fig:w162-pipe} follows one light pose through 162, from the light to the shadow pass.
 \begin{nosppipeline}{How 162 works, from the light pose to the shadow pass. Magenta: dropped (dashed); green: kept; yellow: the light. The table is built once. Illustration, not a measured view.\label{fig:w162-pipe}}
   \nosppanel{light placed at one pose, in the mesh's frame}{%

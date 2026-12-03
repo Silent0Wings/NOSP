@@ -51,6 +51,12 @@ For every view, the same ray grid is traced through every partitioning structure
 % source: winning_ideas\_output\14_per_view_structure_selection\full\03_report\structure_selection_bunny.md; doc\repport\figures\winners\scripts\w14_mechanism.py
 
 \subsection*{How it works}
+\Cref{fig:w14-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w14_steps.png}
+\caption{14 step by step on the real bunny, view 3088: the view's 4,096 rays, the counted cost of every structure, the winner on each of 6,000 views (tinybvh 60.5 \%, uniform grid 35.5 \%), and the after-the-fact gain of a per-view pick (5.7 \%, never timed). Sources in the figure.}\label{fig:w14-steps}
+\end{sidewaysfigure}
+
 \Cref{fig:w14-pipe} follows 14 from many views to the share of views whose winner changes.
 \begin{nosppipeline}{How 14 works, from the views to the view-dependence index. Green: the cheapest structure of a view; magenta (dashed): a view whose winner is not the best single structure. Illustration, not a measured view.\label{fig:w14-pipe}}
   \nosppanel{many views around the mesh}{%

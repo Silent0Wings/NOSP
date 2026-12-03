@@ -16,7 +16,7 @@ HEAD = {
     "61": "repeat of 47 on more views; it held",
     "56": f"0.2 to 0.5{P} cheaper than SAH (counted)",
     "62": "repeat of 56 on new rays; it held",
-    "75": f"up to 11.5{P} cheaper than the plain bvh-index tree; 1.5 to 15.5{P} vs the default SAH tree (counted)",
+    "75": f"0.2 to 7.2{P} cheaper than the plain bvh-index tree; 1.5 to 15.5{P} vs the default SAH tree (counted)",
     "81": f"up to 11.5{P} faster than its own library's single tree; 1.4 to 86.7{P} vs the default SAH tree",
     "191": f"repeat of 81 in Turbo: up to 11.5{P} faster than its library's tree; it held",
     "157": f"0.9{P} cheaper than AA-SAH, an axis-aligned SAH split search (counted)",

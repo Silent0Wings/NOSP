@@ -51,23 +51,6 @@
   \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {only the casters of the row are drawn; the rest (magenta) are skipped};}%
   {One object with six casters, as an example. Illustration, not a measured view.\label{fig:w169-sbs}}
 
-\subsection*{Visual}
-\Cref{fig:w169-2} sketches the idea.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[scale=.8]
-  \draw[nospRest, thick] (0,0) rectangle (3,1.2);
-  \fill[nospWin!60] (0.3,0.3) rectangle (1.2,0.9);
-  \draw[nospSkip, dashed, thick] (1.5,0.3) rectangle (2.7,0.9);
-  \draw[nosp/arrow, nospGpu] (-1.5,2.4) -- (0.6,1.4);
-  \node[anchor=west] at (-1.4,2.7) {\small sun};
-  \node[nosp/box, anchor=west, text width=3.4cm] at (3.6,0.6) {green: the part in the row, drawn into the shadow map; magenta: a part that casts no shadow for this sun, skipped};
-\end{tikzpicture}
-\caption{Schematic: one object under a far sun. Its row keeps only the parts that can cast shadow in that direction (green); the other parts (magenta, dashed) are not drawn into the shadow map.}\label{fig:w169-2}
-\end{figure}
-% source: winning_ideas\169_scene_shadow_tables\README.md; winning_ideas\169\_scene\_shadow\_tables\configs\scene\_shadow\_tables.json
-
-
-
 \subsection*{Model}
 No model is trained. Each mesh has one stored shadow table (\texttt{X169SUN1}) of octahedral cells of the sun direction in the mesh frame (card below). The nine tables were filled on the GPU, untimed, and are pinned by hash. The tables come from idea \idearef{146}/\idearef{162}'s approach, refilled for a far sun. The tables are valid for a far sun over the scene, not for a near light.
 \nospspec{Stored shadow table of 169 (\texttt{X169SUN1})}{octahedral cells of the sun direction/16 x 16, sub-samples per cell/6 x 6, margin (cells)/1, shadow map (texels)/4096, seeded suns (seeds)/1337 and 2024 and 7}

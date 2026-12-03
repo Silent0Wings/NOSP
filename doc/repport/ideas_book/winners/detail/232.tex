@@ -15,14 +15,6 @@
   \cardrow{Ablation evidence}{The level alone (arm \texttt{level}, \Cref{tab:w232-1b}), and the cell test alone at stop 0.03 (arm \texttt{frustum\_t03}, reported): 2.05 \% to 8.07 \% slower than the best fixed setting on the four scenes.}
   \cardrow{Reproduce}{\texttt{playground\textbackslash 232\string_splat\string_frustum\string_cells\string_view\string_stop\textbackslash run\_all.bat --full} (full run; the quick run is a wiring check only).}
 \end{winnercard}
-\subsection*{Visual}
-\textbf{Schematic:} the review sheets stay in the run folder (\texttt{playground\textbackslash\_output}); the figure above shows the steps, not measured pictures, and the real pictures are the scene views in \Cref{fig:w232-v3}. The record says the four review sheets were checked by eye, with zero holes and an exact match of \texttt{frustum\_level} and \texttt{level} in PSNR. \Cref{fig:w232-v3} shows the median view of each scene from these sheets.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w232_real.png}
-\caption{Median judged view of each scene. Left: the full sort (reference). Middle: \texttt{frustum\_level}. Right: the difference. The labels give the saving against the best fixed setting and the worst judged view. Source: playground/\_output/232\_splat\_frustum\_cells\_view\_stop/full/11 to 14 quality folders, screenshots (median view sheets), and full/reports/summary.md for the numbers.}\label{fig:w232-v3}
-\end{figure}
-% source: playground\_output\232_splat_frustum_cells_view_stop\full\11_quality_bonsai\bonsai\screenshots\; playground\_output\232_splat_frustum_cells_view_stop\full\12_quality_truck\truck\screenshots\; playground\_output\232_splat_frustum_cells_view_stop\full\13_quality_garden\garden\screenshots\; playground\_output\232_splat_frustum_cells_view_stop\full\14_quality_stump\stump\screenshots\; playground\_output\232_splat_frustum_cells_view_stop\full\reports\summary.md; doc\repport\figures\winners\scripts\w232_real.py
-
 \subsection*{Model}
 No network is trained. The model is a small tree model, the fall-back of the stop level, fitted on the CPU. The file sizes are in \Cref{tab:w232-2}. The cache holds 142 to 163 entries per scene (1.14 KB to 1.30 KB). The cache-off arm \texttt{frustum\_level\_model} answers every view with the model.
 

@@ -46,6 +46,12 @@ The scene holds 10, 40 or 160 objects. Each object looks up its row for the sun'
 % source: winning_ideas\_output\169_scene_shadow_tables\full\07_summary\gate_summary.md; doc\repport\figures\winners\scripts\w169_mechanism.py
 
 \subsection*{How it works}
+\Cref{fig:w169-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w169_steps.png}
+\caption{169 step by step on scene S10 under the worst sun: the sun in each object's frame, each object's stored row, the shadow map drawn from the listed groups (67 \% of the triangles), and the pass cost against draw-everything and the tuned check. Sources in the figure.}\label{fig:w169-steps}
+\end{sidewaysfigure}
+
 \Cref{fig:w169-pipe} follows one frame through 169, from the scene and the sun to the shadow map.
 \begin{nosppipeline}{How 169 works, from the scene to the shadow map. Magenta: skipped (dashed); green: kept; yellow: the sun. The tables are built once. Illustration, not a measured view.\label{fig:w169-pipe}}
   \nosppanel{a scene of many objects and the sun}{%

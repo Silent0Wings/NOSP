@@ -58,6 +58,12 @@ The camera's position is checked on the host (zone test and cell lookup, counted
   \foreach \a in {-0.6,0,0.6}{\foreach \b in {-0.4,0,0.4}{\filldraw[fill=white, draw=black] (\a,\b) circle (0.07);}}
   \end{scope}}
 \subsection*{How it works}
+\Cref{fig:w149-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w149_steps.png}
+\caption{149 step by step on mesh T100k\_3, view 1176: the whole-mesh draw, the camera's cell key along the path, a table miss where the network runs on the GPU, and a hit drawing the stored list (19 \% of the triangles; 4.4 us against 10.6 us). Sources in the figure.}\label{fig:w149-steps}
+\end{sidewaysfigure}
+
 \Cref{fig:w149-pipe} follows one frame through 149 (variant V3): the host only finds the camera's cell, and the GPU reads or makes the visible list and draws it.
 \begin{nosppipeline}{How 149 works (V3), from the camera to the screen. Magenta: skipped (dashed); green: kept; blue: stored data. Illustration, not a measured view.\label{fig:w149-pipe}}
   \nosppanel{host: the camera's cell and zone test}{%

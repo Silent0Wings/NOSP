@@ -55,6 +55,12 @@ Each frame the camera position is tested against the stored balls: a hit reuses 
   \foreach \a in {-0.6,0,0.6}{\foreach \b in {-0.4,0,0.4}{\filldraw[fill=white, draw=black] (\a,\b) circle (0.07);}}
   \end{scope}}
 \subsection*{How it works}
+\Cref{fig:w125-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w125_steps.png}
+\caption{125 step by step on mesh T100k\_3, camera path 0: the stored balls along the path, hits inside a ball, the one network run on leaving it (frame 121), and the kept groups drawn (41 \% of the triangles). The fixed list with no network was faster still. Sources in the figure.}\label{fig:w125-steps}
+\end{sidewaysfigure}
+
 \Cref{fig:w125-pipe} follows the camera through 125: a ball test first, and the network only when the camera is outside every ball.
 \begin{nosppipeline}{How 125 works, from the ball test to the screen. Magenta: skipped or outside (dashed); green: kept; blue: stored data. The first two steps are built once. Illustration, not a measured view.\label{fig:w125-pipe}}
   \nosppanel{one shared mesh, cut into cells (built once)}{%

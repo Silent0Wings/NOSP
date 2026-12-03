@@ -39,29 +39,6 @@
 \end{figure}
 % source: winning_ideas\81_root_bvh_time_wider\README.md; winning_ideas\81_root_bvh_time_wider\configs\sweep.json; winning_ideas\75_root_split_bvh_index\README.md
 
-\subsection*{Visual}
-No real picture of this run exists in the repository, so the sketch below shows the tree shape only. The new figures are the timed result (\Cref{fig:w81-v1}), a schematic of the picked root plane on six meshes (\Cref{fig:w81-v2}) and the A/A control (\Cref{fig:w81-v3}).
-\Cref{fig:w81-2} is a schematic.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[level distance=10mm, level 1/.style={sibling distance=26mm}, level 2/.style={sibling distance=13mm}]
-  \node[nosp/model, inner sep=2pt] {root}
-    child { node[nosp/cpu, inner sep=2pt] {left subtree}
-      child { node[inner sep=1pt] {leaf} } child { node[inner sep=1pt] {leaf} } }
-    child { node[nosp/cpu, inner sep=2pt] {right subtree}
-      child { node[inner sep=1pt] {leaf} } child { node[inner sep=1pt] {leaf} } };
-\end{tikzpicture}
-\caption{Schematic: the joined tree of idea \idearef{81}. The root plane is one of 153 axis planes; the subtrees are standard BVH trees.}\label{fig:w81-2}
-\end{figure}
-% source: winning_ideas\191_root_bvh_time_wider_turbo_confirm\GRADUATION.md; winning_ideas\_output\191_root_bvh_time_wider_turbo_confirm\full\gate_summary.md; playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\81_root_bvh_time_wider\GRADUATION.md
-
-\Cref{fig:w81-v2} shows what 81 adds: the same picker on six meshes of different shapes, each with its picked root plane against the SAH plane, and the lookup as a small extra cost before the traversal.
-
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w081_root_bvh_time_wider_v2_shapes.png}
-\caption{Schematic, not to scale: six meshes with illustrative outlines, the default SAH tree's root plane (grey, dashed) and the picked root plane (orange). Under each, the per-view lookup time from the record (Performance), drawn before the traversal of the picked tree. Source: \texttt{winning\_ideas/\_output/191\_root\_bvh\_time\_wider\_turbo\_confirm/full/gate\_summary.md} (kNN column).}\label{fig:w81-v2}
-\end{figure}
-% source: winning_ideas\_output\191_root_bvh_time_wider_turbo_confirm\full\gate_summary.md; doc\repport\figures\winners\scripts\w081_root_bvh_time_wider_v2_shapes.py
-
 \subsection*{Model}
 No neural network. The root choice is a \textbf{k-nearest-neighbour lookup} (idea \idearef{76}'s code, read by path) over the counted costs of the joined trees: one row per view, one column per root plane, rejected planes set to infinity. Idea \idearef{75} searched the grid in the card below.
 

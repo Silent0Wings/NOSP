@@ -59,6 +59,12 @@ This is the second variant of idea \idearef{149} judged on its own. The host che
   \foreach \a in {-0.6,0,0.6}{\foreach \b in {-0.4,0,0.4}{\filldraw[fill=white, draw=black] (\a,\b) circle (0.07);}}
   \end{scope}}
 \subsection*{How it works}
+\Cref{fig:w160-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w160_steps.png}
+\caption{160 step by step on mesh T100k\_3, view 1173: the whole-mesh draw, the 2-degree zones along the path, the network run on leaving a zone, and the reused list (6.7 us against 10.5 us; winner 149's table 4.3 us in the same run). Sources in the figure.}\label{fig:w160-steps}
+\end{sidewaysfigure}
+
 \Cref{fig:w160-pipe} follows the camera through 160: one stored list and its zone, reused until the camera leaves the zone.
 \begin{nosppipeline}{How 160 works, from the zone test to the screen. Magenta: outside the zone or skipped (dashed); green: kept; blue: the stored zone. Illustration, not a measured view.\label{fig:w160-pipe}}
   \nosppanel{the stored zone of the view}{%

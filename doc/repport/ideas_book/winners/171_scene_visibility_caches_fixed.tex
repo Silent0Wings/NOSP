@@ -51,6 +51,12 @@ Each object of the scene decides its visible parts with the camera moved into it
 % source: doc\repport\figures\winners\scripts\w171_mechanism.py
 
 \subsection*{How it works}
+\Cref{fig:w171-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w171_steps.png}
+\caption{171 step by step on scene S10, frame 124: the objects in view, each object's camera in its own frame, reuse or ask over 128 frames (30 asks), and each object's list drawn (35 \% of the triangles). Sources in the figure.}\label{fig:w171-steps}
+\end{sidewaysfigure}
+
 \Cref{fig:w171-pipe} follows one frame through 171, from the scene to the screen, for each object.
 \begin{nosppipeline}{How 171 works, from the scene to the screen. Green: kept or reused; magenta (dashed): skipped or not near. The network runs only on a miss; the rest runs every frame for each object. Illustration, not a measured view.\label{fig:w171-pipe}}
   \nosppanel{a scene of many objects, one camera}{%

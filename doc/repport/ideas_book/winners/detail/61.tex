@@ -42,21 +42,6 @@
 \end{figure}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\61_hybrid_root_confirm\GRADUATION.md; winning_ideas\_output\61_hybrid_root_confirm\full\verdict.json
 
-\subsection*{Visual}
-\Cref{fig:w61-2} is the picture from the repository.
-\begin{figure}[H]\centering
-\includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{doc/repport/diagrams/mechanism_61_hybrid_root_confirm.png}
-\caption{The mechanism of idea \idearef{61}, as drawn in the repository (diagram, not a measurement).}\label{fig:w61-2}
-\end{figure}
-% source: doc\repport\diagrams\mechanism_61_hybrid_root_confirm.puml
-
-\Cref{fig:w61-v3} shows real renders. The record has no picture of idea \idearef{61} itself, so I cropped four frames of the bunny from the GPU re-measurement of idea \idearef{182}, one per tree.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w61_bunny_real.png}
-\caption{GPU renders of the bunny, view 348, for the default SAH tree, the depth-2 simple split rule, H0 and H1. The four frames are the same picture. Source: \texttt{playground/\_output/182\_gpu\_tracer\_remeasure/full/08\_shots/hybrid61/bunny/} (the \texttt{shot\_v348} frames and \texttt{shot\_shot.csv}).}\label{fig:w61-v3}
-\end{figure}
-% source: winning_ideas\_output\61_*; playground\_output\61_*; playground\_output\182_gpu_tracer_remeasure\full\08_shots\hybrid61\bunny\shot_v348_{sah,heuristic,h0,h1}_n32_960x540.png; playground\_output\182_gpu_tracer_remeasure\full\08_shots\hybrid61\bunny\shot_shot.csv; doc\repport\figures\winners\scripts\w61_bunny_real.py
-
 \subsection*{Model}
 Two networks, both with idea \idearef{09}'s recipe: H0, the fully node-wise control trained on all labels for 120 epochs, and H1, the gate arm trained only on the labels below the fixed root. Both networks share the settings below. Device: cpu, as written in each run record. Inference runs on the ONNX Runtime CPU provider.
 

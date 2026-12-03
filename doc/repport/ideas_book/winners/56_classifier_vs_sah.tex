@@ -49,6 +49,12 @@ For each view, the classifier gives one score to each candidate root cell. The t
 % source: winning_ideas\_output\56_classifier_vs_sah\full\verdict.json; winning_ideas\56_classifier_vs_sah\configs\classifier.json; doc\repport\figures\winners\scripts\w56_mechanism.py
 
 \subsection*{How it works}
+\Cref{fig:w56-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w56_steps.png}
+\caption{56 step by step on the real bunny, held-out view 4239: the camera as the input, the classifier's scores over 153 root planes with the measured cost of each, the root split, and the counted cost against the default SAH tree (0.994 on this view). Sources in the figure.}\label{fig:w56-steps}
+\end{sidewaysfigure}
+
 \Cref{fig:w56-pipe} follows one held-out view through 56, from the view to the counted cost against the default SAH tree.
 \begin{nosppipeline}{How 56 works, from a held-out view to the counted cost. Green: kept; the default SAH tree is drawn in black. Illustration, not a measured view.\label{fig:w56-pipe}}
   \nosppanel{a held-out view of the mesh}{%

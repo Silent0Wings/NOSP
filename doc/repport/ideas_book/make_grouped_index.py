@@ -53,7 +53,7 @@ def main() -> None:
     # Appendix (owner, 2026-12-03): each winner's deep detail, in the same group order.
     out += ["\\clearpage", "\\section*{Appendix: the details of each winner}",
             "\\addcontentsline{toc}{section}{Appendix: the details of each winner}",
-            "Each winner's card, architecture, model, visual, run guards, cost and sources, moved here from its "
+            "Each winner's card, architecture, model, run guards, cost and sources, moved here from its "
             "chapter so the chapters stay short.", "\\stepcounter{nospchap}"]
     for _, _, ids in GROUPS:
         for i in ids:

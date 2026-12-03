@@ -16,15 +16,6 @@
   \cardrow{Ablation evidence}{The fence arm (answers adopted in a later frame) is 27 \% and 24 \% slower than the plain batch. A budget of 4 answers per frame does not help (decision 319).}
   \cardrow{Reproduce}{\texttt{playground/211\_shared\_cache\_non\_blocking\_batch/run\_all.bat} (full run, after the pins are set; the winner folder is a frozen copy).}
 \end{winnercard}
-\subsection*{Visual}
-The record has no real picture of this idea, so the figure above shows the steps, not measured values. The plots are there: the gate result (\Cref{fig:w211-v1}) and the frame times path by path and the slow frames (\Cref{fig:w211-v3}). The measured frame times are in \Cref{tab:w211-1}.
-
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w211_slow_frames.png}
-\caption{Left: the median frame time of each of the 27 camera paths, shared cache against the batch, at 160 and 640 copies (microseconds). Points below the dashed line are paths where the batch is faster. Right: the 99th percentile of the host time per frame (ms). Source: the summary of the full run (06\_summary, per-path tables and the 99th percentile section).}\label{fig:w211-v3}
-\end{figure}
-% source: winning_ideas\_output\211_shared_cache_non_blocking_batch\full\06_summary\summary.md; winning_ideas\211_shared_cache_non_blocking_batch\GRADUATION.md; doc\repport\figures\winners\scripts\w211_slow_frames.py
-
 \subsection*{Model}
 The model is idea \idearef{209}'s retrained network for T100k\_1, one per model seed (1337, 2024 and 7). Nothing is trained in this idea. Its architecture: a small fully connected network on 23 inputs per part (15 geometric features of the part for the camera, plus the part's learned embedding of 8 values), hidden layers of 24 and 16 units with ReLU, and 1 output (the hide score); 993 network weights plus the embedding table of 1,464 parts by 8, so 12,705 float32 values and a 50,852-byte file per seed (header of \texttt{playground/\_output/209\_many\_copies\_shared\_cache\_timed/full/04\_export/T100k\_1/seed1337\_all.x149net}; \texttt{playground/149\_gpu\_resident\_visibility/scripts/visibility\_core.py}, \texttt{pack\_weights}). The network is run on the GPU and answers the cache misses. The record for the full run lists the same three networks as idea \idearef{209}'s run 2 export.
 

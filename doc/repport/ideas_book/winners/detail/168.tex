@@ -48,21 +48,6 @@
   \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {each object draws only the groups of its own row; the rest (magenta) are skipped};}%
   {Three objects of a scene, six groups each, as an example. Illustration, not a measured view.\label{fig:w168-sbs}}
 
-\subsection*{Visual}
-\Cref{fig:w168-2} sketches the idea.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[scale=.8]
-  \foreach \x/\y/\a/\b/\w/\h in {0/0/0.1/0.1/0.5/1.0, 1.6/0/0.1/0.6/1.0/0.5, 3.2/0/0.6/0.1/0.5/0.6, 0/1.6/0.1/0.1/1.0/0.5, 1.6/1.6/0.6/0.5/0.5/0.6, 3.2/1.6/0.1/0.1/0.6/0.6}{
-    \draw[fill=nospData!12, draw=nospData] (\x,\y) rectangle ++(1.2,1.2);
-    \fill[nospWin!60] (\x+\a,\y+\b) rectangle ++(\w,\h);}
-  \draw[nosp/arrow] (4.8,1.2) -- (6.1,1.2);
-  \node[nosp/box, anchor=west, text width=3.6cm] at (6.1,1.2) {each object draws only its kept groups (shaded)};
-\end{tikzpicture}
-\caption{Schematic: several objects of one scene, each with a different part kept by its own table row.}\label{fig:w168-2}
-\end{figure}
-% source: winning_ideas\168_scene_stored_tables\README.md; winning_ideas\168_scene_stored_tables\configs\scene\_stored\_tables.json
-
-
 \subsection*{Model}
 No model is trained. The stored table is idea \idearef{145}'s table, one table per mesh and seed (card below). The t147 arm adds idea \idearef{147}'s normal bins inside each kept group (open parts always drawn). Fill time: the 27 tables are built from idea \idearef{132}'s filled answers and checked row by row against idea \idearef{145}'s stored mask; idea \idearef{132}'s fill stage took 150.8 s for 57 tables, 27 of them these (the record gives no time per table), and this run writes them as the tool's table files in 0.7 s (source stage of the full run) (\texttt{playground/\_output/132\_bucket\_answer\_table/full/state.json}; \texttt{playground/\_output/168\_scene\_stored\_tables/full/state.json}; \texttt{scripts/table\_export.py}).
 \nospspec{Stored tables of 168}{keys per table/288, cube cells of the view direction in the object's frame/96, distance bands/3, tables in all/27, meshes/9, seeds/3, normal bins of the t147 arm/6}

@@ -49,6 +49,12 @@ One axis plane is chosen once, on the training views, and used as the root for e
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\47_hybrid_global_local_split\GRADUATION.md; winning_ideas\_output\47_hybrid_global_local_split\full\verdict.json; winning_ideas\61_hybrid_root_confirm\GRADUATION.md
 
 \subsection*{How it works}
+\Cref{fig:w47-steps} shows the method step by step on real data from its run.
+\begin{sidewaysfigure}\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w47_steps.png}
+\caption{47 step by step on the real bunny, held-out view 40: the root chosen once from 153 planes (y at 0.44), the same root on every view, the model's splits below it, and the counted cost against the fully learned tree, the simple split rule and the default SAH tree. Sources in the figure.}\label{fig:w47-steps}
+\end{sidewaysfigure}
+
 \Cref{fig:w47-pipe} follows one view through 47, from the fixed root plane to the counted cost of its tree.
 \begin{nosppipeline}{How 47 works, from the fixed root plane to the counted cost of a view. Blue: data; purple: the network; green: kept. The root plane is the same for every view. Illustration, not a measured view.\label{fig:w47-pipe}}
   \nosppanel{root plane chosen once on training views (built once)}{%

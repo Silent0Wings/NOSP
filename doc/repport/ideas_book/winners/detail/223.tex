@@ -18,28 +18,6 @@
 \subsection*{Architecture}
 The scoring pass and the shadow dispatch both run on the GPU. The scoring part, the host step and the scoring pass together, takes 55 to 127 microseconds per frame, depending on the statue (seed 1337). The same scoring pass on the CPU, with AVX2, costs 155 microseconds per light, or 464 for the 3 lights of a frame. On the GPU it costs 52 to 127 microseconds. So the GPU is the right place for it. Before timing, the GPU answers equalled the CPU walk on every statue.
 
-\subsection*{Visual}
-\Cref{fig:w223-2} shows one fresh view of Lucy (1 million copy), drawn with plain any-hit shadow rays (left) and with the surface arm (right). The run picture shows the shadows in place. The record reads a few wrong pixels in the difference picture, and they are reported, not judged.
-\begin{figure}[H]\centering
-\begin{minipage}[t]{.48\linewidth}\centering
-  \includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{winning_ideas/_output/223_shadow_rays_small_statues/full/09_shots/lucy_1m/v0_on_range_any_hit.png}\\
-  {\small plain any-hit shadow rays}
-\end{minipage}\hfill
-\begin{minipage}[t]{.48\linewidth}\centering
-  \includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{winning_ideas/_output/223_shadow_rays_small_statues/full/09_shots/lucy_1m/v0_on_range_surface.png}\\
-  {\small surface arm (idea \idearef{223})}
-\end{minipage}
-\caption{Lucy (1 million copy), one fresh view (run picture, first view). Left: plain any-hit shadow rays. Right: the surface arm.}\label{fig:w223-2}
-\end{figure}
-% source: winning_ideas\223_shadow_rays_small_statues\README.md
-
-\Cref{fig:w223-v3} shows two more statues, armadillo and the Thai statue, in the same two arms.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w223_real_shots.png}
-\caption{Run pictures of the full run, view 0 of the on\_range lights. Left column: plain any-hit shadow rays. Right column: the surface arm. Surface / any-hit median over 3 seeds: 0.948 for armadillo and 0.970 for the Thai statue (1 million copy). Source: 09\_shots and 11\_summary/summary.md of the full run.}\label{fig:w223-v3}
-\end{figure}
-% source: winning_ideas\_output\223_shadow_rays_small_statues\full\09_shots\armadillo\v0_on_range_any_hit.png; winning_ideas\_output\223_shadow_rays_small_statues\full\09_shots\armadillo\v0_on_range_surface.png; winning_ideas\_output\223_shadow_rays_small_statues\full\09_shots\thai_statue_1m\v0_on_range_any_hit.png; winning_ideas\_output\223_shadow_rays_small_statues\full\09_shots\thai_statue_1m\v0_on_range_surface.png; winning_ideas\_output\223_shadow_rays_small_statues\full\09_shots\screenshots.json; winning_ideas\223_shadow_rays_small_statues\GRADUATION.md; doc\repport\figures\winners\scripts\w223_real_shots.py
-
 \subsection*{Model}
 The model is a learned surface per statue, as winner \idearef{183} trains it, with three seeds each. For the two new statues, the run trained the surfaces on the GPU: labels took 6 to 7 s, and one fit took 6.0 to 6.5 s, for each of three seeds. The nearest training eye to a gated light is 0.27 to 0.47 degrees away. Only the held views are kept away from the test, as in idea \idearef{216}.
 
