@@ -85,6 +85,10 @@ def read_gate(idea_id: str) -> Optional[Dict[str, Any]]:
 
 def read_verdict(idea_id: str, mode: str) -> Optional[Dict[str, Any]]:
     path = PLAYGROUND / "_output" / idea_id / mode / "verdict.json"
+    if not path.is_file():
+        # A graduated idea's verdict may live only in the frozen record (winner 180's card said "No full run"
+        # because its verdict.json is under winning_ideas/_output; fixed 2026-12-03).
+        path = PLAYGROUND.parent / "winning_ideas" / "_output" / idea_id / mode / "verdict.json"
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
 
 

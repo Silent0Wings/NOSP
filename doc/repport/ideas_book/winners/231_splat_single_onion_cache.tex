@@ -1,4 +1,6 @@
 \ideaheader{231\string_splat\string_single\string_onion\string_cache}{Idea 231: Splats behind one onion cache, timed}{\verdictWin}{Culling}{caching}{CPU}{speed}{Idea \idearef{230}'s cell mask and per-view stop level sit behind one shared onion cache, with no exact cell frustum test. On four real scenes it is at least as fast as the best fixed stop level of each scene, within a 1.5 \% stopwatch tolerance.}
+\input{plain/231.tex}
+
 
 \paragraph{Limits first.} Against the best constant of each scene, the gain is 1.97 \% to 3.31 \% on bonsai, truck and stump. On garden it is -0.27 \%. Garden passes only because the gate allows 1.5 \% of stopwatch noise. Against winner \idearef{220}'s arm the gain is 6.84 \% to 15.58 \%. That number is reported, not gated. Every timed view of the deciding arm was a cache hit (100.00 \% on all four scenes), so no model ran inside those frames.
 

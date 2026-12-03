@@ -1,4 +1,6 @@
 \ideaheader{220\string_opacity\string_stop\string_real\string_scenes}{Idea 220: The opacity stop on real captured scenes, timed}{\verdictWin}{Culling (splat rendering)}{none}{CPU}{speed}{On four real captured scenes, a pixel stops blending at 97 \% opaque. The frame then draws 25.46 to 32.25 \% faster than the full sort, with every fresh judged view at 35 dB or more.}
+\input{plain/220.tex}
+
 
 \paragraph{Limits first.} This win is for the CPU reference renderer, one thread, on four real scenes at 512 $\times$ 512. It is not a GPU result. The stop level 0.03 is a known knob of splat renderers, not a new method. What this idea adds is a measured, gated setting for these scenes. At this level most views of one scene fall below 40 dB (only 22 of 96 hold on truck), so the 35 dB floor is the number that decides.
 

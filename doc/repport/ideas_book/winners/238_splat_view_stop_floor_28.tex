@@ -1,4 +1,6 @@
 \ideaheader{238\string_splat\string_view\string_stop\string_floor\string_28}{Idea 238: Winner 232's rule with a 28 dB quality floor}{\verdictWin}{Culling}{mix}{CPU}{speed}{Winner \idearef{232}'s exact cell frustum test and per-view stop level, with the quality floor lowered from 30 dB to 28 dB. On four real scenes it draws 4.99 \% (bonsai), 3.80 \% (truck), 4.94 \% (garden) and 7.08 \% (stump) faster than each scene's best fixed stop level at 28 dB, with every judged view at 28 dB or more.}
+\input{plain/238.tex}
+
 
 \paragraph{Limits first.} The win is measured on one CPU thread, with the reference renderer at 512 by 512, and on orbit views only. The speed is bought with quality: the worst views now sit at 28.19 to 29.17 dB, against 30.36 to 30.64 dB for winner 232. The stop level alone gives little. Most of the gain comes from the cell frustum culling (\Cref{tab:w238-3}). The project topic is neural spatial partitioning, and this idea is outside it (decision 408); the owner graduated it anyway (decision 411).
 

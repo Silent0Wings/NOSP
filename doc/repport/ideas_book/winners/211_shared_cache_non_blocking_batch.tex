@@ -1,4 +1,6 @@
 \ideaheader{\detokenize{211_shared_cache_non_blocking_batch}}{Idea 211: Shared cache with one batched network call per frame}{\verdictWin}{Culling}{caching}{GPU}{speed}{Winner \idearef{209}'s shared cache, with a frame's cache misses sent as one batched GPU call instead of up to 16 separate calls. It removes the slow frames. On the median frame it ties \idearef{209}.}
+\input{plain/211.tex}
+
 
 \paragraph{Verdict history first.} The gate was fixed before the run. Under that gate this idea FAILED: 0 of 2 scene sizes passed (owner's decision 319). The owner then changed one leg of the gate after the run, from ``below idea 209's shared cache'' to ``faster or equal to idea 209's shared cache'', where equal means within the 1.5 \% stopwatch tolerance (decision 321). The same recorded numbers then pass 2 of 2, and the owner graduated the idea on that changed gate. The graduation record also says the integrity check is REVIEW: the source, tool, parity and timing stages were resumed across a code change under the cosmetic override, and the owner decides whether the run may pass. The README card in the winner folder still shows the FAIL, because it was written before the owner's change.
 

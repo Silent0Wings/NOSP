@@ -1,4 +1,6 @@
 \ideaheader{\detokenize{212_batched_cache_mean_frame}}{Idea 212: Batched shared cache, judged on mean frame time}{\verdictWin}{Culling}{caching}{CPU+GPU}{speed}{Idea \idearef{211}'s batched cache, timed on 27 new camera paths against idea \idearef{209}'s arm, live culling and winner \idearef{168}'s tables. It is judged on mean frame time and on the worst path.}
+\input{plain/212.tex}
+
 
 \starsummary{Idea \idearef{209} won on the median frame. On mean frame time its arm loses to live culling on 13 of 27 paths at each size. Its slow frames come from the host waiting on separate network calls.}{Re-time the batched cache on new camera paths, with a gate fixed before the run on mean frame time and the worst path. Measure the wrongly hidden pixels too.}{One batched GPU network call per frame for the cache misses, with the masks used in the same frame. Idea 209's networks, nothing trained. The gate was fixed before the run, as the owner chose.}{PASS, 2 of 2 scene sizes. Against idea 209's arm the mean frame is 69 \% less at 160 copies and 67 \% less at 640. Against live culling it is 61 \% and 67 \% less. Against winner \idearef{168}'s tables 46 \% and 56 \% less. No path is slower than live culling.}
 

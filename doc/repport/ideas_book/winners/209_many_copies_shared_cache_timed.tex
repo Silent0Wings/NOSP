@@ -1,4 +1,6 @@
 \ideaheader{\detokenize{209_many_copies_shared_cache_timed}}{Idea 209: Many copies of one mesh, one shared cache, timed}{\verdictWin}{Culling}{caching}{CPU+GPU}{speed}{Idea \idearef{200}'s shared cache of hide masks, timed in scenes of 160 and 640 copies of one mesh. It draws faster than drawing every copy whole, than live culling and than winner \idearef{168}'s tables. It is not faster than one cache per copy.}
+\input{plain/209.tex}
+
 
 \paragraph{Limits first.} The win is in the median frame. It is not on every camera path: on the worst paths the shared cache is slower, by up to 140 \% more frame time at 160 copies and up to 400 \% more at 640 copies. Sharing one cache between the copies adds nothing over a cache per copy. The gain comes from the cache itself. The first run failed its gate at 160 copies, so I ran it again with 27 camera paths, and the re-run passed (\Cref{tab:w209-1}).
 

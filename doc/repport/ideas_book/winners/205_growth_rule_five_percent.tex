@@ -1,4 +1,6 @@
 \ideaheader{\detokenize{205_growth_rule_five_percent}}{Idea 205: Growth rule on small moving meshes, 5 \% quality limit}{\verdictWin}{Culling}{build rule}{CPU}{speed}{Idea \idearef{194}'s rule updates the tree of a small moving mesh without a network. It rebuilds only the parts that have grown. On fresh meshes and fresh motion it updates faster than the engine rule, with a tree 2.6 \% worse at the median (limit 5 \%).}
+\input{plain/205.tex}
+
 
 \paragraph{Limits first.} The speed comes with a quality loss of 2.6 \% at the median. Four of the twelve test meshes are above 5 \% on their own. Most of the gain is speed, but never rebuilding at all is faster still, with a tree 4.1 \% worse. The claim holds for small meshes only. On larger meshes the same threshold is faster, but its trees are 5.0 \% and 9.5 \% worse.
 

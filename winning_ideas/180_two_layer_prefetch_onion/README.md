@@ -393,3 +393,7 @@ minutes. What would bring it down touches how the gate is measured, so it is the
   of a pass, not tuned on timed frames.
 - Wrongly hidden parts of the widened zone: only the quick run's 12 views so far (reported only, never a criterion).
 - `doc/ideas/catalog.json` is a shared file; its entry is left to the main session.
+
+## Correction (2026-12-03)
+
+The "Current status" line above says "No full run. Quick smoke run only". That is wrong: the full run finished on 2026-11-25 with **PASS 3/3** (`winning_ideas/_output/180_two_layer_prefetch_onion/full/verdict.json`, and `GRADUATION.md`). The card generator read verdicts only from `playground/_output`, where this run's verdict file is absent; the generator now also reads `winning_ideas/_output`. The verdict and every result are unchanged.

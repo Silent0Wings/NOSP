@@ -116,6 +116,16 @@
   \noindent\textit{#8}\par\medskip
 }
 
+% In plain words (owner, 2026-12-03): three short sentences under each winner's header, no jargon.
+% \plainwords{the problem}{the idea}{what it gave, with its main limit}
+\newcommand{\plainwords}[3]{%
+  \par\noindent\fcolorbox{nospGpu}{nospGpu!6}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+    \textbf{In plain words}\par\smallskip
+    \textbf{The problem.} #1\par\smallskip
+    \textbf{The idea.} #2\par\smallskip
+    \textbf{What it gave.} #3}}\par\medskip
+}
+
 % STAR summary (owner, 2026-11-21, item 248): one short paragraph per winner, measured result in R.
 % \starsummary{Situation}{Task}{Action}{Result}
 \newcommand{\starsummary}[4]{%

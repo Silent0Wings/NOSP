@@ -1,4 +1,6 @@
 \ideaheader{\detokenize{213_batched_cache_mixed_scenes}}{Idea 213: Batched shared cache on mixed scenes}{\verdictWin}{Culling}{caching}{GPU}{speed}{Idea \idearef{212}'s batched shared cache, timed again on scenes of nine different meshes. On mean frame time it is faster than live culling and winner \idearef{168}'s tables, and slightly faster than the fixed shared cache.}
+\input{plain/213.tex}
+
 
 \paragraph{Why this idea exists.} Idea \idearef{209}'s shared cache gave wrong plans and wrong holes on mixed scenes. The cause was a buffer of the wrong size, reused across meshes of different sizes, and a replay that used one table for all meshes. Ideas \idearef{209}, \idearef{211} and \idearef{212} were gated on scenes of copies of one mesh, so their mixed-scene figures for that arm are not valid. This idea fixes both faults in its own copy and times the batch on mixed scenes.
 
