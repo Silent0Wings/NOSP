@@ -1,0 +1,31 @@
+% How to read a winner chapter (owner, 2026-12-03): the words the chapters use, in plain English.
+\section*{How to read a winner chapter}
+\addcontentsline{toc}{section}{How to read a winner chapter}
+
+\noindent\textbf{The order of a chapter.} Each chapter opens with a small table (its last row, \emph{Main result},
+gives the headline number), then a box \emph{In plain words}: the problem, the idea, and what it gave with its main
+limit. Everything after the box is detail for a reader who wants to check: the picture of the idea, its mechanism,
+its gate, the full results and the limits.
+
+\medskip\noindent\textbf{Words the chapters use.}
+\begin{description}\setlength{\itemsep}{2pt}
+\item[Baseline] the plain method the idea must beat, timed in the same run.
+\item[Gate] the pass rule, written down before the run and never changed after it, unless the chapter says so.
+\item[Clean pass / not a clean pass] a clean pass beats its gate and nothing measured beside it does better; ``not a
+  clean pass'' means something in the same run (often a simpler version) was faster, and the chapter says what.
+\item[Gated / reported] a gated number decides the verdict; a reported number is shown for honesty but does not.
+\item[Timed / counted] timed means measured on the clock; counted means work was counted (box tests, triangles), not timed.
+\item[Held-out views] camera views kept out of training, so the result is on views the idea never saw.
+\item[Seed, worst seed] a seed is one random start of training; most ideas are trained with 3 seeds, and ``worst seed'' means the slowest one is the one that counts.
+\item[Whole-mesh draw] drawing every triangle of the model, with no skipping.
+\item[Frustum culling] skipping the parts outside the camera's view.
+\item[Occlusion culling] skipping the parts hidden behind other parts.
+\item[Wrongly hidden parts (holes)] visible parts an idea skipped by mistake; reported, never part of a gate.
+\item[V1 to V4] the four versions of winner 149: V1 runs the network every frame; V2 reuses one answer while the
+  camera stays in a small zone (winner 160); V3 keeps a table of answers per camera cell and runs the network on a
+  miss; V4 keeps the exact tests and lets the network replace only the hidden-part test.
+\item[dB] picture quality against the exact picture (PSNR); higher is closer, and the splat winners hold every view at 28 or 30\,dB or more.
+\item[Repeat / confirmation] the same method run again, harder or on another setting, to check that it holds.
+\item[Turbo] the laptop's fastest power mode; the records are timed in it unless a chapter says otherwise.
+\end{description}
+\clearpage

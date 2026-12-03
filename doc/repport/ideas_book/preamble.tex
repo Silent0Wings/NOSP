@@ -111,9 +111,26 @@
     Method & #5 \\
     Level & #6 \\
     Gain & #7 \\
+    \ifx\nospHeadline\relax\else \midrule \textbf{Main result} & \textbf{\nospHeadline} \\ \fi
     \bottomrule
   \end{tabularx}\par\medskip
+  \global\let\nospHeadline\relax
   \noindent\textit{#8}\par\medskip
+}
+% Main result row (owner, 2026-12-03): \nextheadline{...} just before \ideaheader fills the table's last row.
+\let\nospHeadline\relax
+\newcommand{\nextheadline}[1]{\gdef\nospHeadline{#1}}
+
+% Topic group opener (owner, 2026-12-03): \nospgroup{n}{title}{intro}{ids}
+\newcommand{\nospgroup}[4]{%
+  \vspace*{0.25\textheight}
+  \begin{center}
+    {\large\color{nospGpu}\textbf{Group #1 of 7}}\par\medskip
+    {\LARGE\textbf{#2}}\par\bigskip
+    \begin{minipage}{0.75\linewidth}\centering #3\par\medskip
+      \small Winners in this group: #4.\end{minipage}
+  \end{center}
+  \clearpage
 }
 
 % In plain words (owner, 2026-12-03): three short sentences under each winner's header, no jargon.
@@ -128,7 +145,10 @@
 
 % STAR summary (owner, 2026-11-21, item 248): one short paragraph per winner, measured result in R.
 % \starsummary{Situation}{Task}{Action}{Result}
-\newcommand{\starsummary}[4]{%
+% Owner, 2026-12-03: hidden; the "In plain words" box replaces it. Set \nospstartrue to show it again.
+\newif\ifnospstar \nospstarfalse
+\newcommand{\starsummary}[4]{\ifnospstar\nospstarshow{#1}{#2}{#3}{#4}\fi}
+\newcommand{\nospstarshow}[4]{%
   \subsection*{In short (STAR)}
   \noindent\textbf{Situation.} #1\par\smallskip
   \noindent\textbf{Task.} #2\par\smallskip
