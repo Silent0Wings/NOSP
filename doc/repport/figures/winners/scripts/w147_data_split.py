@@ -78,7 +78,7 @@ legend_a = [Patch(facecolor=GREY, label="idea 145 plain table"), Patch(facecolor
 ax.legend(handles=legend_a, loc="upper right", frameon=False, fontsize=6.5, ncol=1, bbox_to_anchor=(1.0, 0.98))
 legend_b = [Patch(facecolor=ORANGE, label="147 CPU time (bin tests, lookup)"),
             Patch(facecolor=SLATE, label="147 GPU time"),
-            Line2D([], [], color=DARK, lw=1.6, label="whole mesh frame")]
+            Line2D([], [], color=DARK, lw=1.6, label="whole-mesh draw (frame)")]
 bx.legend(handles=legend_b, loc="upper right", frameon=False, fontsize=6.5, ncol=1, bbox_to_anchor=(1.0, 1.0))
 
 fig.subplots_adjust(left=0.08, right=0.99, top=0.9, bottom=0.22, wspace=0.28)

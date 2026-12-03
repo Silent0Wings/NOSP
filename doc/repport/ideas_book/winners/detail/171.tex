@@ -4,10 +4,10 @@
 \begin{winnercard}
   \cardrow{Objective}{Whole frame time of the scene, every cache decision inside; lower is better.}
   \cardrow{Task}{Input: the camera pose and, per object, its mesh's stored answers and network. Output: the parts each object draws this frame.}
-  \cardrow{Success criterion}{Per cache arm and size: median and 95 \% CI upper of the frame against per-object frustum culling and against draw everything both $<1$; A/A twin within 0.25 \% of 1, else INCOMPLETE.}
+  \cardrow{Success criterion}{Per cache arm and size: median and 95 \% CI upper of the frame against per-object frustum culling and against draw-everything both $<1$; A/A twin within 0.25 \% of 1, else INCOMPLETE.}
   \cardrow{Intended use}{A scene of many instanced objects seen on a walk-through camera path, on the RTX 3080 tested.}
   \cardrow{Out of scope}{Moving or deforming objects; other GPUs; scene types other than my scene (idea \idearef{166}); retraining the networks.}
-  \cardrow{Baseline}{Per-object frustum culling (the strongest baseline) and draw everything; an A/A twin of the frustum arm.}
+  \cardrow{Baseline}{Per-object frustum culling (the strongest baseline) and draw-everything; an A/A twin of the frustum arm.}
   \cardrow{Comparison protocol}{10, 40 and 160 objects of 9 merged meshes; walk-through mix; seeds 1337, 2024, 7, worst seed; 95 \% bootstrap CI\citep{efron1993bootstrap}; one laptop, RTX 3080; hardware record VALID.}
   \cardrow{Trained where}{Nothing is trained in 171. The networks are idea \idearef{149}'s (27 files: 9 meshes, 3 seeds), and idea \idearef{149}'s record says its training runs on the GPU (\texttt{gpu\_train.py}).}
   \cardrow{Inferred where}{Idea 149's network runs on the GPU, in the per-object cull compute pass, on a cache miss only. No CPU inference, no ONNX Runtime. The zone test and cell lookup run on the host every frame; all of it is inside the gated frame time.}
@@ -88,7 +88,7 @@ No model is trained here. The networks are idea \idearef{149}'s, 27 files in all
   \nospmsg{3}{4}{draw every arm, GPU timer queries}
   \nospreply{3}{2}{rows}
   \nospguard{2}{A/A (frustum twin) within 0.25 \% of 1}{INCOMPLETE}
-  \nospmsg{2}{5}{per cache arm and size: against frustum culling and draw everything}
+  \nospmsg{2}{5}{per cache arm and size: against per-object frustum culling and draw-everything}
   \nospnote{5}{PASS 3 of 3 (2026-11-19)}
 \end{nospseq}
 % source: winning_ideas\171_scene_visibility_caches_fixed\README.md; winning_ideas\171\_scene\_visibility\_caches\_fixed\configs\scene\_visibility\_caches\_fixed.json; winning_ideas\149\_gpu\_resident\_visibility\configs\gpu\_resident\_visibility.json

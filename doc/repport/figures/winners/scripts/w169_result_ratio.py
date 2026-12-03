@@ -31,7 +31,7 @@ with RECORD.open(encoding="utf-8") as fh:
     rec = json.load(fh)
 
 SIZES = [("S10", "10 objects"), ("S40", "40 objects"), ("S160", "160 objects")]
-ARMS = [("shadow_all", "vs draw all casters"), ("grp_frustum_tuned", "vs tuned per-group test")]
+ARMS = [("shadow_all", "vs draw-everything (shadow pass)"), ("grp_frustum_tuned", "vs tuned check")]
 
 rows = []  # (y, label, seeds, worst_seed_data)
 y = 0.0

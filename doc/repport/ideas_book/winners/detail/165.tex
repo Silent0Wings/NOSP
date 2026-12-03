@@ -4,7 +4,7 @@
 \begin{winnercard}
   \cardrow{Objective}{Whole frame time per view, host zone test included. Lower is better.}
   \cardrow{Task}{Input: the camera's view direction. Output: the list of visible parts to draw.}
-  \cardrow{Success criterion}{Every tier: median ratio and CI upper end below 1 against winner \idearef{160}'s V2 and against the whole mesh (3 of 3 tiers); controls within 0.15 \% of 1.}
+  \cardrow{Success criterion}{Every tier: median ratio and CI upper end below 1 against winner \idearef{160}'s V2 and against the whole-mesh draw (3 of 3 tiers); controls within 0.15 \% of 1.}
   \cardrow{Intended use}{One large static mesh seen from far views by a slow camera.}
   \cardrow{Out of scope}{A fast camera (idea \idearef{163} found cache gains fall with speed); this idea's own break-even speed is \notrecorded{}. The two-layer arm is reported only, not scored.}
   \cardrow{Baseline}{Winner 160's V2 setting (K = 1, 2 degrees, linear) and the whole-mesh draw; A/A twin of the baseline.}
@@ -93,11 +93,11 @@ No model is trained here. The networks are idea \idearef{149}'s trained networks
   \nospnote{2}{split: held-out views of 149; 24 tuning views apart}
   \nospnote{2}{tune: one setting per protocol, frozen before timing}
   \nospguard{2}{full-run estimate over 3 hours}{STOP}
-  \nospmsg{2}{3}{timing: V2 setting with A/A twin, tuned onion, whole mesh}
+  \nospmsg{2}{3}{timing: V2 setting with A/A twin, tuned onion, whole-mesh draw}
   \nospmsg{3}{4}{draw every arm, GPU timer queries}
   \nospreply{3}{2}{rows}
   \nospguard{2}{A/A within 0.15 \% of 1}{INCOMPLETE}
-  \nospmsg{2}{5}{per tier: against V2 and the whole mesh, worst of 3 seeds}
+  \nospmsg{2}{5}{per tier: against V2 and the whole-mesh draw, worst of 3 seeds}
   \nospnote{5}{PASS 3/3 (2026-11-19)}
 \end{nospseq}
 % source: winning_ideas\165_configurable_onion_cache\configs\configurable\_onion\_cache.json; winning_ideas\149\_gpu\_resident\_visibility\configs\gpu\_resident\_visibility.json; winning_ideas\165\_configurable\_onion\_cache\README.md

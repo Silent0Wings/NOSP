@@ -1,5 +1,5 @@
-\nextheadline{up to 11.5\,\% faster than its own library's single tree; 1.4 to 86.7\,\% vs SAH}
-\ideaheader{\detokenize{81_root_bvh_time_wider}}{Idea 81: Root split in the BVH, timed on 26 more meshes}{\verdictWin}{gradient}{build rule}{CPU}{speed}{Idea 75 picks a root split for each view; this idea checks in real time, on 26 meshes, that the pick is faster than the default tree.}
+\nextheadline{up to 11.5\,\% faster than its own library's single tree; 1.4 to 86.7\,\% vs the default SAH tree}
+\ideaheader{\detokenize{81_root_bvh_time_wider}}{Idea 81: Root split in the BVH, timed on 26 more meshes}{\verdictWin}{gradient}{build rule}{CPU}{speed}{Idea 75 picks a root split for each view; this idea checks in real time, on 26 meshes, that the pick is faster than the default SAH tree.}
 \input{plain/81.tex}
 
 
@@ -20,11 +20,11 @@
   goal={pick the root plane that makes the walk faster in real time},
   render=none}
 
-\starsummary{Idea 75 showed in counted cost that a per-view root split beats the default tree, but counted cost is not time, and it had been checked on few meshes.}{On every one of 26 pre-listed meshes, on held-out directions: pooled median time of the pick / default SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics} $<1$, with its 95 \% CI upper end $<1$, and an A/A control that agrees within 0.25 \%.}{Idea 75's lookup picks a root plane for each view, and the ray walk runs on the joined tree. This idea times that walk against the default tree on the same views and rays.}{On all 26 meshes the pick is faster than the default SAH tree in real time, with the A/A control in agreement, and by scene type it helps most on architecture and least on low-poly meshes; against plain bvh-index the gain is small (chart in the results).}
+\starsummary{Idea 75 showed in counted cost that a per-view root split beats the default SAH tree, but counted cost is not time, and it had been checked on few meshes.}{On every one of 26 pre-listed meshes, on held-out directions: pooled median time of the pick / default SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics} $<1$, with its 95 \% CI upper end $<1$, and an A/A control that agrees within 0.25 \%.}{Idea 75's lookup picks a root plane for each view, and the ray walk runs on the joined tree. This idea times that walk against the default SAH tree on the same views and rays.}{On all 26 meshes the pick is faster than the default SAH tree in real time, with the A/A control in agreement, and by scene type it helps most on architecture and least on low-poly meshes; against the plain bvh-index tree the gain is small (chart in the results).}
 
 
 \subsection*{Mechanism}
-A BVH is a tree of boxes that a ray walks to find what it hits. Idea \idearef{75} builds two smaller trees on either side of a split plane and joins them under a new root. For each view, a nearest-neighbour lookup chooses the root plane, and the ray walk then runs on that tree. This idea times that walk against the default tree on the same views.
+A BVH is a tree of boxes that a ray walks to find what it hits. Idea \idearef{75} builds two smaller trees on either side of a split plane and joins them under a new root. For each view, a nearest-neighbour lookup chooses the root plane, and the ray walk then runs on that tree. This idea times that walk against the default SAH tree on the same views.
 \Cref{fig:w81-1} shows the run-time steps.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
@@ -32,16 +32,16 @@ A BVH is a tree of boxes that a ray walks to find what it hits. Idea \idearef{75
   \node[nosp/cpu, text width=2.6cm, right=of in] (knn) {nearest-neighbour lookup picks the root plane};
   \node[nosp/cpu, text width=2.6cm, right=of knn] (tree) {joined tree (two subtrees under the chosen plane)};
   \node[nosp/cpu, text width=2.4cm, right=of tree] (walk) {ray walk, timed};
-  \node[nosp/data, text width=2.4cm, right=of walk] (out) {closest hit, same as default tree};
+  \node[nosp/data, text width=2.4cm, right=of walk] (out) {closest hit, same as default SAH tree};
   \draw[nosp/arrow] (in) -- (knn); \draw[nosp/arrow] (knn) -- (tree);
   \draw[nosp/arrow] (tree) -- (walk); \draw[nosp/arrow] (walk) -- (out);
 \end{tikzpicture}
-\caption{81 at run time (schematic): every step runs on the CPU. For a view (camera pose and rays) a nearest-neighbour lookup picks the root plane, the two subtrees are joined under it, and the ray walk through the joined tree is timed; the closest hit is the same as with the default tree.}\label{fig:w81-1}
+\caption{81 at run time (schematic): every step runs on the CPU. For a view (camera pose and rays) a nearest-neighbour lookup picks the root plane, the two subtrees are joined under it, and the ray walk through the joined tree is timed; the closest hit is the same as with the default SAH tree.}\label{fig:w81-1}
 \end{figure}
 % source: winning_ideas\81_root_bvh_time_wider\README.md; winning_ideas\81_root_bvh_time_wider\configs\sweep.json; winning_ideas\75_root_split_bvh_index\README.md
 
 \subsection*{How it works}
-\Cref{fig:w81-pipe} follows one view through 81, from the camera to the timed ray walk against the default tree.
+\Cref{fig:w81-pipe} follows one view through 81, from the camera to the timed ray walk against the default SAH tree.
 \begin{nosppipeline}{How 81 works, from a view to the timed ray walk. Green: the chosen root plane and the tree below it; the default SAH tree is gray. The table is built once. Illustration, not a measured view.\label{fig:w81-pipe}}
   \nosppanel{a view: camera pose and rays}{%
     \nospeye{-1.38}{0.1}\nospfrustum{-1.18}{0.1}{1.55}{0.1}{2.0}{2.3}
@@ -80,7 +80,7 @@ A BVH is a tree of boxes that a ray walks to find what it hits. Idea \idearef{75
     \begin{scope}[shift={(0.0,-0.55)}]
     \nospbox{0}{0}{0}{0.5}{1.1}{1.1}\nospbox{0.5}{0}{0}{0.5}{1.1}{1.1}
     \begin{scope}[nosp/3d]\draw[nosp/wire, nospWin] (0.5,0,0) -- (0.5,1.1,0) -- (0.5,1.1,1.1) -- (0.5,0,1.1) -- cycle;\end{scope}\end{scope}}
-  \nosppanel{timed against the default tree, same views}{%
+  \nosppanel{timed against the default SAH tree, same views}{%
     \draw[thick] (-1.4,-0.75) -- (1.4,-0.75);
     \filldraw[draw=nospWin, thick, fill=nospWin!40] (-1.0,-0.75) rectangle ++(0.8,1.2);
     \fill[black!30] (0.2,-0.75) rectangle ++(0.8,1.3);
@@ -101,7 +101,7 @@ A BVH is a tree of boxes that a ray walks to find what it hits. Idea \idearef{75
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
   \draw[nosp/arrow] (crit) -- (pass); \draw[nosp/arrow] (crit) -- (fail);
 \end{tikzpicture}
-\caption{81 gate. An A/A control (two copies of the default tree) must agree within 0.25 \% and have a CI half-width of at most 0.5 \%.}\label{fig:w81-4}
+\caption{81 gate. An A/A control (two copies of the default SAH tree) must agree within 0.25 \% and have a CI half-width of at most 0.5 \%.}\label{fig:w81-4}
 \end{figure}
 % source: winning_ideas\81_root_bvh_time_wider\README.md; winning_ideas\81_root_bvh_time_wider\configs\sweep.json; winning_ideas\75_root_split_bvh_index\README.md
 Gate, as recorded: for every mesh in the pre-listed set of 26 meshes, on the held-out directions, pooled median time of the pick divided by pooled median time of the default SAH tree is below 1, and the upper end of its 95 \% bootstrap interval is below 1.
@@ -126,25 +126,25 @@ Gate, as recorded: for every mesh in the pre-listed set of 26 meshes, on the hel
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 Default SAH tree (baseline) & 26 & none & none & 1.000 by definition \\
-Idea \idearef{75} pick, all meshes (gated) & 26 & kNN fitted on counted costs (153 prebuilt trees per mesh, not charged) & not charged in the timed number & time 1.4 to 87 \% faster than SAH; CI upper below 1 on all 26; 26/26 pass \\
+Idea \idearef{75} pick, all meshes (gated) & 26 & kNN fitted on counted costs (153 prebuilt trees per mesh, not charged) & not charged in the timed number & time 1.4 to 87 \% faster than the default SAH tree; CI upper below 1 on all 26; 26/26 pass \\
 Pick, architecture (median) & 3 or 4 & as above & as above & 16 \% faster \\
 Pick, clutter (median) & 3 or 4 & as above & as above & 14 \% faster \\
 Pick, interior (median) & 3 or 4 & as above & as above & 7 \% faster \\
 Pick, organic (median) & 3 or 4 & as above & as above & 5 \% faster \\
 Pick, thin (median) & 3 or 4 & as above & as above & 3 \% faster \\
 Pick, low-poly (median) & 3 or 4 & as above & as above & 2 \% faster \\
-Plain bvh-index (reported, not gated) & 26 & none & none & pick is 11.5 \% faster to 0.15 \% slower; faster on 25 of 26 meshes \\
+Plain bvh-index tree (reported, not gated) & 26 & none & none & pick is 11.5 \% faster to 0.15 \% slower; faster on 25 of 26 meshes \\
 \bottomrule\end{tabularx}
 \end{table}
 % source: winning_ideas\191_root_bvh_time_wider_turbo_confirm\GRADUATION.md; winning_ideas\_output\191_root_bvh_time_wider_turbo_confirm\full\gate_summary.md; playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\81_root_bvh_time_wider\GRADUATION.md
 A/A control on every mesh: the ratio stays at 1 (chart below), half-width at most 0.32 \%.
 \Cref{fig:w81-c2} charts the recorded results.
-\begin{nospchart}[nosp ratio, height=2.6cm, xmin=0.99, xmax=1.01, xtick={0.99,1.0,1.01}]{A/A ratio (two copies of the default tree)}{A/A ratio}{A/A control ratio over the meshes.\label{fig:w81-c2}}
+\begin{nospchart}[nosp ratio, height=2.6cm, xmin=0.99, xmax=1.01, xtick={0.99,1.0,1.01}]{A/A ratio (two copies of the default SAH tree)}{A/A ratio}{A/A control ratio over the meshes.\label{fig:w81-c2}}
   \nosprange{A/A ratio}{0.999}{1.002}{nospPurple}
 \end{nospchart}
 % source: winning_ideas\191_root_bvh_time_wider_turbo_confirm\GRADUATION.md; winning_ideas\_output\191_root_bvh_time_wider_turbo_confirm\full\gate_summary.md; playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\81_root_bvh_time_wider\GRADUATION.md
 
-\Cref{fig:w81-v3} checks the timer: a copy of the SAH tree timed against itself stays inside the limits on all 26 meshes.
+\Cref{fig:w81-v3} checks the timer: a copy of the default SAH tree timed against itself stays inside the limits on all 26 meshes.
 
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w081_root_bvh_time_wider_v3_aa.png}
@@ -156,8 +156,8 @@ A/A control on every mesh: the ratio stays at 1 (chart below), half-width at mos
 \begin{itemize}[nosep]
   \item Wins on these 26 meshes, timed on one CPU. Each scene type has only 3 or 4 meshes, so the scene-type medians are weak evidence.
   \item The time of the lookup and the cost of building 153 trees per mesh are not in the timed number (idea \idearef{75} record: "not charged").
-  \item The mesh whose counted cost shows 88 \% faster reads 87 \% faster in time. Plain bvh-index is almost as fast there (4 \% faster than the pick), so the default tree is the weak one.
-  \item Against plain bvh-index the gain is small: by scene type the median is 1 to 6 \% faster.
+  \item The mesh whose counted cost shows 88 \% faster reads 87 \% faster in time. The plain bvh-index tree is almost as fast there (4 \% faster than the pick), so the default SAH tree is the weak one.
+  \item Against the plain bvh-index tree the gain is small: by scene type the median is 1 to 6 \% faster.
   \item Not shown: idea \idearef{82}'s 32-ray seeds, and a scene-type advantage (idea \idearef{88} failed 0 of 3; idea \idearef{75} record).
   \item Integrity check: OK at graduation.
 \end{itemize}

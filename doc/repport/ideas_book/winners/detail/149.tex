@@ -4,15 +4,15 @@
 \begin{winnercard}
   \cardrow{Objective}{Whole frame time per view: the longer of GPU time and host submit time, plus the host decision time (rule of idea \idearef{145}). Lower is better.}
   \cardrow{Task}{Input: the camera pose and one mesh split into parts. Output: the list of parts to draw, kept on the GPU for one indirect draw.}
-  \cardrow{Success criterion}{Per tier, the best variant's median ratio and the upper end of its 95 \% bootstrap CI\citep{efron1993bootstrap} are below 1 against the live culls and against the whole mesh; A/A control within 0.25 \% of 1 (CI half-width at most 0.5 \%), else INCOMPLETE.}
+  \cardrow{Success criterion}{Per tier, the best variant's median ratio and the upper end of its 95 \% bootstrap CI\citep{efron1993bootstrap} are below 1 against live GPU culling and against the whole-mesh draw; A/A control within 0.25 \% of 1 (CI half-width at most 0.5 \%), else INCOMPLETE.}
   \cardrow{Intended use}{One large static mesh seen from far views by a slow camera.}
   \cardrow{Out of scope}{A fast camera (idea \idearef{163}: V3 loses above about 0.3, 0.7 and 1.8 degrees per frame); moving or deforming meshes; V1, V2 and V4 as winners (they are reported, not the verdict).}
-  \cardrow{Baseline}{Two baselines: the three live GPU culls (frustum, back-face, depth pyramid, one indirect multi-draw) and the whole mesh in one draw. A/A control: the live culls run twice.}
+  \cardrow{Baseline}{Two baselines: live GPU culling (frustum, back-face, depth pyramid, one indirect multi-draw) and the whole-mesh draw (the whole mesh in one draw). A/A control: live GPU culling run twice.}
   \cardrow{Comparison protocol}{9 merged meshes (idea \idearef{96}), 108 far views per mesh walked as camera paths, 3 seeds, worst seed, 10000 bootstrap resamples, middle timing setting (256 frames per sample); one laptop, RTX 3080 Laptop GPU; the graduation run of 2026-11-19 was on a quiet machine.}
   \cardrow{Trained where}{One small network per mesh and seed, on 1024 random training poses per seed, 12 epochs. Device: the GPU, as the README says (training and labels on the GPU).}
   \cardrow{Inferred where}{V3: the host zone test and cell lookup run on the CPU every frame. The network runs only on a table miss, as an FP32 compute shader on the GPU with weights in a GPU buffer; no ONNX Runtime\citep{onnxruntime}. All of it is inside the gated frame time.}
   \cardrow{Train--run mismatch}{The hide cut is set on training poses (at most 1 \% of visible part-views wrongly hidden there); the gate uses held-out far views, where about 1 \% of visible parts are wrongly hidden (reported only).}
-  \cardrow{Ablation evidence}{Four variants compared in the same run: V3 is best at every size. V2 is 15.8 / 29.9 / 44.8 \% faster than the whole mesh in the confirmation run of 2026-11-18 (decisions item 142, whose hardware record is invalid); in the graduation run of 2026-11-19 it is 15.5 / 29.9 / 45.0 \%; V1 and V4 beat the live culls but are slower than the whole mesh. No other ablation recorded.}
+  \cardrow{Ablation evidence}{Four variants compared in the same run: V3 is best at every size. V2 is 15.8 / 29.9 / 44.8 \% faster than the whole-mesh draw in the confirmation run of 2026-11-18 (decisions item 142, whose hardware record is invalid); in the graduation run of 2026-11-19 it is 15.5 / 29.9 / 45.0 \%; V1 and V4 beat live GPU culling but are slower than the whole-mesh draw. No other ablation recorded.}
   \cardrow{Reproduce}{\texttt{playground\textbackslash 149\_gpu\_resident\_visibility\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash run\_measured.bat playground\textbackslash 149\_gpu\_resident\_visibility} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
 \end{winnercard}
 \subsection*{Architecture}
@@ -110,7 +110,7 @@ One small network per mesh and seed, trained on the GPU and run as an FP32 compu
   \nospmsg{2}{3}{labels, train, export (FP32 weights)}
   \nospguard{3}{training on the CPU}{BLOCKED}
   \nospguard{2}{shader logits match torch; network hides something}{BLOCKED}
-  \nospmsg{2}{4}{timing: whole mesh, live culls twice, V1 to V4}
+  \nospmsg{2}{4}{timing: whole-mesh draw, live GPU culling twice, V1 to V4}
   \nospreply{4}{2}{rows (GPU timer queries)}
   \nospguard{2}{A/A within 0.25 \% of 1}{INCOMPLETE}
   \nospmsg{2}{5}{per tier: best of V1 to V4 against both baselines}

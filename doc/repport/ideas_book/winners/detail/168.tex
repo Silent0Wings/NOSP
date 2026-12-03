@@ -4,15 +4,15 @@
 \begin{winnercard}
   \cardrow{Objective}{Whole frame time per walk-through frame, host lookup and decision included. Lower is better.}
   \cardrow{Task}{Input: a scene of 10, 40 or 160 objects and the camera path. Output: the groups to draw for each object.}
-  \cardrow{Success criterion}{An arm passes when at S10, S40 and S160 its frame time is below frustum culling and below draw everything (median below 1 and CI upper below 1). Overall PASS needs one table arm to pass.}
+  \cardrow{Success criterion}{An arm passes when at S10, S40 and S160 its frame time is below per-object frustum culling and below draw-everything (median below 1 and CI upper below 1). Overall PASS needs one table arm to pass.}
   \cardrow{Intended use}{Scenes of many objects of the nine tested meshes, on the walk-through mix of paths.}
   \cardrow{Out of scope}{Shading (not in the scene tool); the t147 bins arm; other path sets (reported only); wrongly hidden groups and pixels (reported only).}
-  \cardrow{Baseline}{Per-object frustum culling (the stronger baseline) and draw everything, same tool and device path, every cost of the table arm inside the frame.}
+  \cardrow{Baseline}{Per-object frustum culling (the stronger baseline) and draw-everything, same tool and device path, every cost of the table arm inside the frame.}
   \cardrow{Comparison protocol}{Walk-through mix (paths mix\_1 to mix\_4), 10, 40 and 160 objects, seeds 1337, 2024 and 7, worst seed, 20 rounds with 5 warm-up, A/A twin of the frustum arm; RTX 3080, hardware record VALID.}
   \cardrow{Trained where}{Nothing is trained. The 27 tables (9 meshes, 3 seeds) are idea \idearef{145}'s, filled on the CPU. Idea \idearef{100}'s network ran through ONNX Runtime\citep{onnxruntime}, then NumPy merged the masks per bucket (idea \idearef{132}'s export\_masks.py).}
   \cardrow{Inferred where}{No network. Per object per frame: the table lookup and range merge run on the host; the draws run on the GPU; nothing is read back in the timed path. These costs are inside the gated number.}
   \cardrow{Train--run mismatch}{The tables were filled for other views than the scene's walk-through, so their own hides show on screen (5.2, 4.1 and 1.7 \% of pixels at 10, 40 and 160 objects).}
-  \cardrow{Ablation evidence}{Sibling arm: t147 (table with normal bins) is 62 to 99 \% slower than frustum culling and fails, against t145 passing. No other ablation recorded.}
+  \cardrow{Ablation evidence}{Sibling arm: t147 (table with normal bins) is 62 to 99 \% slower than per-object frustum culling and fails, against t145 passing. No other ablation recorded.}
   \cardrow{Reproduce}{\texttt{playground\textbackslash 168\_scene\_stored\_tables\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash run\_measured.bat playground\textbackslash 168\_scene\_stored\_tables} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
 \end{winnercard}
 \subsection*{Architecture}
@@ -36,8 +36,8 @@
 \caption{168 architecture: the stored tables (built earlier) feed a per-object lookup on the host; the GPU draws only the kept groups.}\label{fig:w168-arch}
 \end{figure}
 % source: winning_ideas\168_scene_stored_tables\README.md; winning_ideas\168_scene_stored_tables\configs\scene\_stored\_tables.json
-\Cref{fig:w168-sbs} compares, on three objects, what drawing everything sends and what the table rows keep.
-\nospsidebyside{draw everything (baseline)}{%
+\Cref{fig:w168-sbs} compares, on three objects, what draw-everything sends and what the table rows keep.
+\nospsidebyside{draw-everything (baseline)}{%
   \foreach \o in {0,1,2}{\foreach \g in {0,...,5}{\pgfmathtruncatemacro{\c}{mod(\g,3)}\pgfmathtruncatemacro{\r}{int(\g/3)}
     \fill[nospData!55] (-2.0+\o*1.45+\c*0.4,-0.5+\r*0.4) rectangle ++(0.35,0.35);}}
   \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {all groups of all objects are drawn};}{%
@@ -81,7 +81,7 @@ No model is trained. The stored table is idea \idearef{145}'s table, one table p
   \nospreply{3}{2}{rows}
   \nospguard{2}{A/A (frustum twin) inside its band}{INCOMPLETE}
   \nospnote{2}{drawn-pixel check: reported}
-  \nospmsg{2}{5}{per arm and size: against frustum culling and draw everything}
+  \nospmsg{2}{5}{per arm and size: against per-object frustum culling and draw-everything}
   \nospnote{5}{PASS 1 of 2 (2026-11-19)}
 \end{nospseq}
 % source: winning_ideas\168_scene_stored_tables\README.md; winning_ideas\168_scene_stored_tables\configs\scene\_stored\_tables.json

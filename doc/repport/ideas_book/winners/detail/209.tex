@@ -4,10 +4,10 @@
 \begin{winnercard}
   \cardrow{Objective}{Whole frame time of the shared cache, against each baseline. Lower is better.}
   \cardrow{Task}{Input: a camera view of many copies of one mesh (160 or 640 copies, moved and rotated). Output: the picture, with hidden copies and hidden parts not drawn.}
-  \cardrow{Success criterion}{For each scene size, the shared cache's frame time is below each gated baseline (whole, and live culling): the median over the camera paths is below 1, and the 95 \% bootstrap upper end is below 1, for the worst of 3 model seeds. The A/A control must be within 1.5 \%.}
+  \cardrow{Success criterion}{For each scene size, the shared cache's frame time is below each gated baseline (draw-everything, and live frustum culling): the median over the camera paths is below 1, and the 95 \% bootstrap upper end is below 1, for the worst of 3 model seeds. The A/A control must be within 1.5 \%.}
   \cardrow{Intended use}{One mesh drawn many times in one scene, on one GPU (NVIDIA GeForce RTX 3080 Laptop GPU), with copies that move and rotate.}
   \cardrow{Out of scope}{Stretched (non-uniform) copies and deformed meshes; a copy hidden behind another object is left to the scene's depth test; many different meshes (only the mixed scene was run, and it was not gated).}
-  \cardrow{Baseline}{Drawing every copy whole, live culling (the faster of the per-object frustum test and the frustum test with the depth pyramid, per size), winner \idearef{168}'s stored tables, and one cache per copy. All are timed in the same run, on the same camera paths.}
+  \cardrow{Baseline}{Draw-everything, live frustum culling (the faster of the per-object frustum test and live frustum + occlusion culling, per size), winner \idearef{168}'s stored tables, and one cache per copy. All are timed in the same run, on the same camera paths.}
   \cardrow{Comparison protocol}{Scenes of 160 and 640 copies of \texttt{T100k\_1}, 27 camera paths (run 2), 3 model seeds, 5 warm-up rounds and 20 timed rounds, primed caches (64 frames replayed untimed). Hardware: AMD Ryzen 9 5900HS, NVIDIA GeForce RTX 3080 Laptop GPU, power plan Turbo, run alone (verdict.json).}
   \cardrow{Trained where}{The network is trained on the GPU only (the configuration refuses any other device). The retrain stage is recorded as 10.5 s in \texttt{state.json}.}
   \cardrow{Inferred where}{The network answers on the GPU, one dispatch per answer, inside the timed frame. No CPU inference was timed (\notrecorded{} on the CPU).}

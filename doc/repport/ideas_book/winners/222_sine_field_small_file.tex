@@ -8,7 +8,7 @@
 
 \paragraph{Limits first.} The win is about frame time and file size only. The sine field skips a few triangles fewer than the atlas on some statues, and that is reported, not gated. The gate was run once, on five statues, at one resolution. The armadillo missed the gate by a small margin.
 
-\starsummary{Idea \idearef{218}'s small sine network (2 $\times$ 32) skips hidden triangles inside winner 183's frame. Its file is 5448 bytes against the atlas's 1879140 bytes. It failed the older gate on skipped triangles, but it was faster or equal on four of five statues.}{On fresh views, the sine field must be faster or equal to the atlas within 1.5 \% on at least 4 of 5 statues, and faster than the whole draw. The smaller file is the added benefit.}{I timed the sine field and the atlas field in winner 183's frame, with idea \idearef{218}'s tool and its trained networks, reused by path. Nothing was trained again. The worst of three seeds decided each statue.}{PASS 4 of 5. Four statues were faster or equal to the atlas within the tolerance. The armadillo's upper end was over the limit (1.0220 against 1.015). The sine field was 13.8 to 22.9 \% faster than the whole draw on every statue.}
+\starsummary{Idea \idearef{218}'s small sine network (2 $\times$ 32) skips hidden triangles inside winner 183's frame. Its file is 5448 bytes against the atlas's 1879140 bytes. It failed the older gate on skipped triangles, but it was faster or equal on four of five statues.}{On fresh views, the sine field must be faster or equal to the atlas within 1.5 \% on at least 4 of 5 statues, and faster than the whole-mesh draw. The smaller file is the added benefit.}{I timed the sine field and the atlas field in winner 183's frame, with idea \idearef{218}'s tool and its trained networks, reused by path. Nothing was trained again. The worst of three seeds decided each statue.}{PASS 4 of 5. Four statues were faster or equal to the atlas within the tolerance. The armadillo's upper end was over the limit (1.0220 against 1.015). The sine field was 13.8 to 22.9 \% faster than the whole-mesh draw on every statue.}
 
 
 \subsection*{Mechanism}
@@ -34,15 +34,15 @@ Winner \idearef{183} draws a statue with a learned field that says which units a
 % source: winning_ideas\_output\222_sine_field_small_file\full\07_gate\summary.md; winning_ideas\222_sine_field_small_file\README.md; playground\218_sine_field_timed\configs\timed.json; playground\218_sine_field_timed\scripts\export_sine.py; doc\repport\figures\winners\scripts\w222_mechanism_geometry.py
 
 \subsection*{How it works}
-The sine network is much smaller than the atlas, so its file is 345 times smaller. The mesh and the cell data are shared with the atlas, so only the model file differs. Idea \idearef{218} found that the sine field skips a few triangles fewer than the atlas. This idea does not gate that. It asks only whether the sine field is as fast as the atlas, faster than the whole draw, and smaller.
+The sine network is much smaller than the atlas, so its file is 345 times smaller. The mesh and the cell data are shared with the atlas, so only the model file differs. Idea \idearef{218} found that the sine field skips a few triangles fewer than the atlas. This idea does not gate that. It asks only whether the sine field is as fast as the atlas, faster than the whole-mesh draw, and smaller.
 
 \subsection*{Test gate}
 \Cref{fig:w222-3} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
-  \node[nosp/data, text width=3.0cm] (arms) {arms: sine field, atlas field (baseline), whole statue draw (baseline)};
+  \node[nosp/data, text width=3.0cm] (arms) {arms: sine field, atlas field (baseline), whole-mesh draw (baseline)};
   \node[nosp/gpu, text width=3.0cm, right=of arms] (runs) {5 statues, fresh views, 3 seeds, shuffled timed rounds};
-  \node[nosp/gate, text width=3.0cm, right=of runs] (crit) {sine / field at most 1.015 and sine / whole below 1 (upper ends too), file smaller, on at least 4 of 5};
+  \node[nosp/gate, text width=3.0cm, right=of runs] (crit) {sine / field at most 1.015 and sine / whole-mesh draw below 1 (upper ends too), file smaller, on at least 4 of 5};
   \node[nosp/pass, text width=1.8cm, above right=3mm and 6mm of crit] (pass) {PASS};
   \node[nosp/fail, text width=1.8cm, below right=3mm and 6mm of crit] (fail) {FAIL};
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
@@ -51,13 +51,13 @@ The sine network is much smaller than the atlas, so its file is 345 times smalle
 \caption{222 gate. Skipped triangles, the wrong-pixel match and wrongly hidden cells are reported and never decide.}\label{fig:w222-3}
 \end{figure}
 % source: winning_ideas\222_sine_field_small_file\README.md
-The gate, as recorded: on at least 4 of the 5 statues, on the fresh views, worst seed, the small sine field is faster or equal to winner 183's atlas field (sine / field ratio at most 1.015, with its 95 \% upper end too), faster than the whole statue's draw (sine / whole below 1, with its upper end too), and its model file is smaller in bytes than the atlas file. The owner chose this gate (decision 360, as recorded in the catalog). Skipped triangles, wrong pixels and wrongly hidden cells are reported only.
+The gate, as recorded: on at least 4 of the 5 statues, on the fresh views, worst seed, the small sine field is faster or equal to winner 183's atlas field (sine / field ratio at most 1.015, with its 95 \% upper end too), faster than the whole-mesh draw (sine / whole-mesh draw below 1, with its upper end too), and its model file is smaller in bytes than the atlas file. The owner chose this gate (decision 360, as recorded in the catalog). Skipped triangles, wrong pixels and wrongly hidden cells are reported only.
 
 \subsection*{Results against the baselines}
 \Cref{fig:w222-v1} plots the ratios per statue. Bars run to the 95 \% upper end. Green passes the gate and red misses it.
 \begin{figure}[H]\centering
   \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w222_result_plot.png}
-  \caption{Result, per statue: the sine field's frame time against winner 183's atlas field (a) and against the whole-statue draw (b), worst of three seeds on fresh views. Dots are medians and bars run to the 95 \% upper end, since the record gives no lower end. Armadillo's upper end is over the gate limit of 1.015. Source: winning\_ideas/\_output/222\_sine\_field\_small\_file/full/07\_gate/summary.md, section 1.}\label{fig:w222-v1}
+  \caption{Result, per statue: the sine field's frame time against winner 183's atlas field (a) and against the whole-mesh draw (b), worst of three seeds on fresh views. Dots are medians and bars run to the 95 \% upper end, since the record gives no lower end. Armadillo's upper end is over the gate limit of 1.015. Source: winning\_ideas/\_output/222\_sine\_field\_small\_file/full/07\_gate/summary.md, section 1.}\label{fig:w222-v1}
 \end{figure}
 % source: winning_ideas\_output\222_sine_field_small_file\full\07_gate\summary.md; winning_ideas\222_sine_field_small_file\GRADUATION.md; doc\ideas\catalog.json; winning_ideas\_output\222_sine_field_small_file\full\verdict.json; doc\repport\figures\winners\scripts\w222_result_plot.py
 \Cref{tab:w222-1} gives the frame-time ratio per statue. Below 1 means the sine field is faster than the atlas.
@@ -73,7 +73,7 @@ Armadillo & 1.0091 & 1.0220 & fail (upper end over 1.015) \\
 \bottomrule\end{tabularx}
 \end{table}
 % source: winning_ideas\222_sine_field_small_file\GRADUATION.md; winning_ideas\_output\222_sine_field_small_file\full\verdict.json
-On every statue, the sine field is 13.8 to 22.9 \% faster than the whole draw (upper ends 0.7862 to 0.8772). The A/A control (the same arm twice) is within 0.03 \% on every statue.
+On every statue, the sine field is 13.8 to 22.9 \% faster than the whole-mesh draw (upper ends 0.7862 to 0.8772). The A/A control (the same arm twice) is within 0.03 \% on every statue.
 
 \Cref{tab:w222-2} gives the time per frame in microseconds, for seed 1337.
 \begin{table}[H]\centering\small

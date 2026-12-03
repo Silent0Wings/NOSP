@@ -11,7 +11,7 @@
 
 \Cref{fig:poster-169} summarises the idea at a glance.
 \winnerposter{id=169, title={scene shadow tables for one fixed sun},
-  baseline={draw all casters,tuned group test},
+  baseline={draw-everything (shadow pass),tuned check},
   solution={sun direction,object frame row lookup,hand off draw commands,depth-only pass},
   compare={shadow pass time per frame},
   views=sun, viewnote={3 seeded suns, 10 / 40 / 160 objects, 9 meshes},
@@ -20,7 +20,7 @@
   goal={draw only the casters that can shadow the scene under the sun},
   render=169, renderlabel={the app, scene of 40 objects, debug view: yellow-orange: the groups the sun table keeps, magenta ghosts: the groups it skips; inset: the shadow map}}
 
-\starsummary{Winners 146 and 162 used a shadow-caster table for one object and a nearby light. Their stored tables were not valid for a far sun (item 187), and a scene has many objects.}{With a fixed sun, the shadow pass must be faster than the tuned per-group test and faster than drawing all casters at 10, 40 and 160 objects, worst of 3 suns, CI upper below 1.}{Each mesh has a stored table of 16 x 16 cells of the sun direction in the mesh frame, refilled for a far sun. Each object looks up its row and draws only the casters it lists into the 4096-texel sun shadow map\citep{williams1978casting}.}{At the worst sun it is faster than both drawing all casters and the tuned test at 10, 40 and 160 objects (charts in the results); with a fixed sun the row never changes, so the gain is a stored caster list per object.}
+\starsummary{Winners 146 and 162 used a shadow-caster table for one object and a nearby light. Their stored tables were not valid for a far sun (item 187), and a scene has many objects.}{With a fixed sun, the shadow pass must be faster than the tuned check and faster than draw-everything (shadow pass) at 10, 40 and 160 objects, worst of 3 suns, CI upper below 1.}{Each mesh has a stored table of 16 x 16 cells of the sun direction in the mesh frame, refilled for a far sun. Each object looks up its row and draws only the casters it lists into the 4096-texel sun shadow map\citep{williams1978casting}.}{At the worst sun it is faster than both draw-everything (shadow pass) and the tuned check at 10, 40 and 160 objects (charts in the results); with a fixed sun the row never changes, so the gain is a stored caster list per object.}
 
 
 \subsection*{Mechanism}
@@ -85,7 +85,7 @@ The scene holds 10, 40 or 160 objects. Each object looks up its row for the sun'
 \Cref{fig:w169-3} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 6mm]
-  \node[nosp/data, text width=9cm] (arms) {Arms: t\_sun (table, gated); tuned per-group light-frustum test (baseline); draw all casters (baseline); A/A twin of the tuned test};
+  \node[nosp/data, text width=9cm] (arms) {Arms: t\_sun (table, gated); tuned check (idea 162's per-group light-frustum test, baseline); draw-everything (shadow pass, baseline); A/A twin of the tuned check};
   \node[nosp/gpu, below=of arms, text width=9cm] (runs) {Measured runs: one fixed sun per seed (3 suns), 10, 40 and 160 objects, timed rounds, walk-through mix};
   \node[nosp/model, below=of runs, text width=9cm] (crit) {Criteria per size: median and 95 \% CI upper of the shadow pass against each baseline, worst of the 3 suns};
   \node[nosp/gate, below=of crit, text width=3.2cm] (gate) {Gate};
@@ -113,17 +113,17 @@ Gate result: PASS 3 of 3 sizes (repeat full run, 2026-11-19, hardware record VAL
   \addplot[nosp reported, bar shift=-6pt] coordinates {(309,10 objects) (1256,40 objects) (5225,160 objects)};
   \addplot[nosp reported, fill=nospRest!20, bar shift=0pt] coordinates {(390,10 objects) (1587,40 objects) (6608,160 objects)};
   \addplot[nosp better, bar shift=6pt] coordinates {(218,10 objects) (911,40 objects) (3798,160 objects)};
-  \legend{Draw all casters,Tuned per-group test,t\_sun (winner)}
+  \legend{Draw-everything (shadow pass),Tuned check,t\_sun (winner)}
 \end{axis}\end{tikzpicture}
 \caption{169 shadow pass per frame at the worst sun. The winner t\_sun is the shortest bar at every size.}\label{fig:w169-4}
 \end{figure}
 % source: winning_ideas\169_scene_shadow_tables\GRADUATION.md
 \Cref{fig:w169-c1} plots one result.
-\begin{nospchart}[nosp ratio, height=4.4cm, xmin=0.5, xmax=1.0, enlarge x limits={upper, value=0.25}, xtick={0.5,0.6,0.7,0.8,0.9}]{median ratio to the baseline (below 1 is faster)}{vs draw all S10,vs draw all S40,vs tuned S10,vs tuned S40}{Median ratios of the earlier full PASS run (item 197) at 10 and 40 objects.\label{fig:w169-c1}}
-  \nospratio{vs draw all S10}{0.7148}{nospWin}
-  \nospratio{vs draw all S40}{0.7330}{nospWin}
-  \nospratio{vs tuned S10}{0.5667}{nospWin}
-  \nospratio{vs tuned S40}{0.5802}{nospWin}
+\begin{nospchart}[nosp ratio, height=4.4cm, xmin=0.5, xmax=1.0, enlarge x limits={upper, value=0.25}, xtick={0.5,0.6,0.7,0.8,0.9}]{median ratio to the baseline (below 1 is faster)}{vs draw-everything S10,vs draw-everything S40,vs tuned check S10,vs tuned check S40}{Median ratios of the earlier full PASS run (item 197) at 10 and 40 objects.\label{fig:w169-c1}}
+  \nospratio{vs draw-everything S10}{0.7148}{nospWin}
+  \nospratio{vs draw-everything S40}{0.7330}{nospWin}
+  \nospratio{vs tuned check S10}{0.5667}{nospWin}
+  \nospratio{vs tuned check S40}{0.5802}{nospWin}
 \end{nospchart}
 % source: winning_ideas\169_scene_shadow_tables\GRADUATION.md
 \Cref{tab:w169-5} lists the arms and the results.
@@ -131,8 +131,8 @@ Gate result: PASS 3 of 3 sizes (repeat full run, 2026-11-19, hardware record VAL
 \caption{169 frame times of the shadow pass per arm at 10, 40 and 160 objects (measured). Training: none. Inference: none, since no network runs.}\label{tab:w169-5}
 \begin{tabular}{@{}lccc@{}}\toprule
 Arm & 10 objects & 40 objects & 160 objects \\\midrule
-Draw all casters (baseline) & 309 & 1,256 & 5,225 \\
-Tuned per-group test (baseline) & 390 & 1,587 & 6,608 \\
+Draw-everything (shadow pass, baseline) & 309 & 1,256 & 5,225 \\
+Tuned check (baseline) & 390 & 1,587 & 6,608 \\
 t\_sun, stored table (winner) & 218 & 911 & 3,798 \\
 \bottomrule\end{tabular}
 \end{table}
@@ -142,9 +142,9 @@ t\_sun, stored table (winner) & 218 & 911 & 3,798 \\
 \caption{169 figures, as recorded: each measure with the result the run wrote for it.}\label{tab:w169-6}
 \begin{tabular}{@{}lp{7cm}@{}}\toprule
 Measure & Result \\\midrule
-t\_sun vs draw all casters & 27 to 29\,\% faster at 10, 40 and 160 objects \\
-t\_sun vs tuned per-group test & 42 to 43\,\% faster at 10, 40 and 160 objects \\
-Median ratios, earlier full PASS run (item 197; S10 / S40) &0.7148 / 0.7330 vs draw all; 0.5667 / 0.5802 vs tuned \\
+t\_sun vs draw-everything (shadow pass) & 27 to 29\,\% faster at 10, 40 and 160 objects \\
+t\_sun vs tuned check & 42 to 43\,\% faster at 10, 40 and 160 objects \\
+Median ratios, earlier full PASS run (item 197; S10 / S40) &0.7148 / 0.7330 vs draw-everything; 0.5667 / 0.5802 vs tuned check \\
 Dropped casters that were needed & 0 (0.0011\,\% at 160 objects, reported) \\
 Triangles drawn by the table arm & 65 to 66\,\% of all \\
 Moving sun (0.1 and 1.0 degrees per frame, reported) & beats both baselines in all six cells, by about 27 to 29\,\% and 42 to 44\,\% \\
@@ -156,8 +156,8 @@ A/A control & within 0.18\,\% of 1 at every size; half-width at most 0.34\,\% \\
 \subsection*{Limits and disclaimer}
 \begin{itemize}
   \item With a fixed sun an object's row never changes between frames. So the gated arm is one stored list of casters per object. The lookup only does work in the moving-sun rows, which are reported only.
-  \item The tuned per-group test is the weaker baseline: it is 26\,\% slower than drawing every caster, because a sun that covers the scene keeps every group. The binding comparison is against draw all casters (27 to 29\,\%).
-  \item Checked again on 2026-11-29 (idea \idearef{229}): with the tuned per-group baseline drawn as one multi-draw per object, the table is still 43 to 44\,\% faster (ratios 0.5641, 0.5717 and 0.5620 at 10, 40 and 160 objects). The multi-draw changes the baseline by 0.2,% or less, so the recorded lead was not draw-call overhead.
+  \item The tuned check is the weaker baseline: it is 26\,\% slower than draw-everything (shadow pass), because a sun that covers the scene keeps every group. The binding comparison is against draw-everything (shadow pass), where the table is 27 to 29\,\% faster.
+  \item Checked again on 2026-11-29 (idea \idearef{229}): with the tuned check drawn as one multi-draw per object, the table is still 43 to 44\,\% faster (ratios 0.5641, 0.5717 and 0.5620 at 10, 40 and 160 objects). The multi-draw changes the baseline by 0.2\,\% or less, so the recorded lead was not draw-call overhead.
   \item The gain is what a per-object list saves in the shadow pass. A renderer that already culls shadow casters by another exact method is not measured.
   \item Only one scene and one sun direction set (three seeded suns). Near lights are not covered by these tables.
   \item The first full run (22:52, INCOMPLETE: a sample of 8 frames at 160 objects) was replaced by the repeat run. Its reading is item 196.

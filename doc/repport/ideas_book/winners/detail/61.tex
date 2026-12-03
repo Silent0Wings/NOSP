@@ -4,10 +4,10 @@
 \begin{winnercard}
   \cardrow{Objective}{Counted traversal cost of the depth-2 tree for each held-out view, pooled per seed. Lower is better.}
   \cardrow{Task}{Input: a view of the bunny \citep{turk1994zippered} and a fixed root plane (axis 1, $t = 0.44$). Output: the splits below the root, from the node-wise model.}
-  \cardrow{Success criterion}{Declared before any run: for every seed, pooled H1 / pooled H0 $\le 1.0$ and pooled H1 / pooled depth-2 heuristic $<1.0$.}
+  \cardrow{Success criterion}{Declared before any run: for every seed, pooled H1 / pooled H0 $\le 1.0$ and pooled H1 / pooled depth-2 simple split rule (longest axis, middle) $<1.0$.}
   \cardrow{Intended use}{A larger-data check of idea \idearef{47} on the same mesh (the bunny); not a new method.}
-  \cardrow{Out of scope}{Other meshes; a comparison with a plain SAH tree (not gated, and the hybrid loses to it); timed speed.}
-  \cardrow{Baseline}{H0, the fully node-wise control trained 120 epochs, and the depth-2 heuristic. Reported beside them: a plain SAH tree.}
+  \cardrow{Out of scope}{Other meshes; a comparison with the default SAH tree (not gated, and the hybrid loses to it); timed speed.}
+  \cardrow{Baseline}{H0, the fully node-wise control trained 120 epochs, and the depth-2 simple split rule. Reported beside them: the default SAH tree.}
   \cardrow{Comparison protocol}{Stanford bunny, 1024 generated views, 256 held out per seed; seeds 1337, 42 and 7; two pooled cost ratios per seed from the tree-mode evaluator (\texttt{nosp\_pred\_eval}); cost is counted, not timed; one laptop (AMD Ryzen 9 5900HS, RTX 3080 Laptop GPU).}
   \cardrow{Trained where}{1024 bunny views, 120 epochs, 3 seeds; H0 on all labels, H1 on the labels below the fixed root. Device: cpu, as written in each run record.}
   \cardrow{Inferred where}{The networks run on the ONNX Runtime \citep{onnxruntime} CPU provider to pick the splits below the root; the root is a stored plane. The gated number is counted traversal cost, so inference time is not inside it; no inference time is recorded for this idea.}
@@ -53,7 +53,7 @@
 \Cref{fig:w61-v3} shows real renders. The record has no picture of idea \idearef{61} itself, so I cropped four frames of the bunny from the GPU re-measurement of idea \idearef{182}, one per tree.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w61_bunny_real.png}
-\caption{GPU renders of the bunny, view 348, for the default SAH tree, the depth-2 heuristic, H0 and H1. The four frames are the same picture. Source: \texttt{playground/\_output/182\_gpu\_tracer\_remeasure/full/08\_shots/hybrid61/bunny/} (the \texttt{shot\_v348} frames and \texttt{shot\_shot.csv}).}\label{fig:w61-v3}
+\caption{GPU renders of the bunny, view 348, for the default SAH tree, the depth-2 simple split rule, H0 and H1. The four frames are the same picture. Source: \texttt{playground/\_output/182\_gpu\_tracer\_remeasure/full/08\_shots/hybrid61/bunny/} (the \texttt{shot\_v348} frames and \texttt{shot\_shot.csv}).}\label{fig:w61-v3}
 \end{figure}
 % source: winning_ideas\_output\61_*; playground\_output\61_*; playground\_output\182_gpu_tracer_remeasure\full\08_shots\hybrid61\bunny\shot_v348_{sah,heuristic,h0,h1}_n32_960x540.png; playground\_output\182_gpu_tracer_remeasure\full\08_shots\hybrid61\bunny\shot_shot.csv; doc\repport\figures\winners\scripts\w61_bunny_real.py
 
@@ -95,7 +95,7 @@ Training data: 1024 generated views of the bunny, 256 held out per seed (seeds 1
   \nospmsg{3}{4}{rollouts, then score every arm}
   \nospreply{4}{3}{counted costs}
   \nospguard{3}{parity: trees vs all-triangles loop, root fixed}{stop}
-  \nospmsg{3}{5}{per seed: H1 / H0 $\le$ 1, H1 / heuristic $<$ 1}
+  \nospmsg{3}{5}{per seed: H1 / H0 $\le$ 1, H1 / simple split rule $<$ 1}
   \nospnote{5}{PASS 3/3 seeds, 256 held out}
 \end{nospseq}
 % source: winning_ideas\61_hybrid_root_confirm\configs\hybrid.json; winning_ideas\61_hybrid_root_confirm\README.md
@@ -117,7 +117,7 @@ Training data: 1024 generated views of the bunny, 256 held out per seed (seeds 1
   \item No estimate against real time is recorded.
 \end{itemize}
 
-On 2026-11-25 idea \idearef{182} timed this winner's H1 tree on the GPU. Against the heuristic the gain shrinks: 0.9 \% faster (range 0.9873 to 0.9946), against 1.9 \% in the counted cost. Against H0 the gain is gone: 0.4 \% faster (range 0.9918 to 1.0002), against 1.0 \%. The verdict stays as recorded.
+On 2026-11-25 idea \idearef{182} timed this winner's H1 tree on the GPU. Against the simple split rule the gain shrinks: 0.9 \% faster (range 0.9873 to 0.9946), against 1.9 \% in the counted cost. Against H0 the gain is gone: 0.4 \% faster (range 0.9918 to 1.0002), against 1.0 \%. The verdict stays as recorded.
 
 \subsection*{Sources}
 \begin{itemize}[nosep]

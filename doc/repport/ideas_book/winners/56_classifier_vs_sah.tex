@@ -11,7 +11,7 @@
 
 \Cref{fig:poster-56} gives the idea at a glance.
 \winnerposter{id=56, title={classifier against SAH},
-  baseline={SAH tree,fixed root,counted cost},
+  baseline={default SAH tree,fixed root,counted cost},
   solution={held-out view,classifier scores,best root cell,tree built below},
   compare={counted ray cost per view},
   views=fibonaccicap, viewnote={972 held-out cap directions of the bunny},
@@ -20,11 +20,11 @@
   goal={generalize the best root to unseen directions},
   render=none}
 
-\starsummary{Idea 51's gate tested a surrogate, so nothing decided the plain classifier it reported as a control. A tree built with the usual surface-area-heuristic (SAH \citep{goldsmith1987automatic,macdonald1990heuristics}) rule costs a fixed amount to search, whatever the view.}{Beat the SAH tree on directions the classifier never saw: pooled cost ratio below 1 with its 95 \% CI upper end below 1, and also below the best fixed root cell, for every seed.}{A small classifier scores each candidate root cell for the view, and the best score becomes the root. The tool builds the tree below it and counts its cost on the same rays as the SAH tree.}{On unseen directions of the bunny \citep{turk1994zippered} the classifier's trees cost slightly less than SAH for all three seeds, a little better than the best fixed cell and far from the oracle; cost is counted, not timed, and idea \idearef{58} found no speed-up on the clock (chart in the results).}
+\starsummary{Idea 51's gate tested a surrogate, so nothing decided the plain classifier it reported as a control. A tree built with the usual surface-area-heuristic (SAH \citep{goldsmith1987automatic,macdonald1990heuristics}) rule costs a fixed amount to search, whatever the view.}{Beat the default SAH tree on directions the classifier never saw: pooled cost ratio below 1 with its 95 \% CI upper end below 1, and also below the best fixed root cell, for every seed.}{A small classifier scores each candidate root cell for the view, and the best score becomes the root. The tool builds the tree below it and counts its cost on the same rays as the default SAH tree.}{On unseen directions of the bunny \citep{turk1994zippered} the classifier's trees cost slightly less than the default SAH tree for all three seeds, a little better than the best fixed cell and far from the oracle; cost is counted, not timed, and idea \idearef{58} found no speed-up on the clock (chart in the results).}
 
 
 \subsection*{Mechanism}
-For each view, the classifier gives one score to each candidate root cell. The tree uses the cell with the largest score as its root. The tool then builds the tree below it and counts its traversal cost. The baseline is an SAH tree on the same views and rays. A fixed root plane (the best constant cell) and a per-view oracle are reported beside it.
+For each view, the classifier gives one score to each candidate root cell. The tree uses the cell with the largest score as its root. The tool then builds the tree below it and counts its traversal cost. The baseline is the default SAH tree on the same views and rays. A fixed root plane (the best constant cell) and a per-view oracle are reported beside it.
 
 \Cref{fig:w56-1} shows the run-time steps.
 \begin{figure}[H]\centering
@@ -37,7 +37,7 @@ For each view, the classifier gives one score to each candidate root cell. The t
   \draw[nosp/arrow] (clf) -- (root);
   \draw[nosp/arrow] (root) -- (cost);
 \end{tikzpicture}
-\caption{Idea 56 at run time (schematic). For a held-out view (direction and distance) the classifier's largest score picks the root cell; the cost of the tree with that root is counted against the SAH tree.}\label{fig:w56-1}
+\caption{Idea 56 at run time (schematic). For a held-out view (direction and distance) the classifier's largest score picks the root cell; the cost of the tree with that root is counted against the default SAH tree.}\label{fig:w56-1}
 \end{figure}
 % source: winning_ideas\56_classifier_vs_sah\configs\classifier.json; winning_ideas\56_classifier_vs_sah\README.md
 
@@ -49,8 +49,8 @@ For each view, the classifier gives one score to each candidate root cell. The t
 % source: winning_ideas\_output\56_classifier_vs_sah\full\verdict.json; winning_ideas\56_classifier_vs_sah\configs\classifier.json; doc\repport\figures\winners\scripts\w56_mechanism.py
 
 \subsection*{How it works}
-\Cref{fig:w56-pipe} follows one held-out view through 56, from the view to the counted cost against the SAH tree.
-\begin{nosppipeline}{How 56 works, from a held-out view to the counted cost. Green: kept; the SAH tree is drawn in black. Illustration, not a measured view.\label{fig:w56-pipe}}
+\Cref{fig:w56-pipe} follows one held-out view through 56, from the view to the counted cost against the default SAH tree.
+\begin{nosppipeline}{How 56 works, from a held-out view to the counted cost. Green: kept; the default SAH tree is drawn in black. Illustration, not a measured view.\label{fig:w56-pipe}}
   \nosppanel{a held-out view of the mesh}{%
     \nospeye{-1.38}{0.1}\nospfrustum{-1.18}{0.1}{1.55}{0.1}{2.0}{2.3}
     \begin{scope}[shift={(-0.15,-0.45)}]\nospcube{-0.1}{0}{0}{1.0}\end{scope}}
@@ -89,7 +89,7 @@ For each view, the classifier gives one score to each candidate root cell. The t
     \begin{scope}[shift={(0.0,-0.55)}]
     \nospbox{0}{0}{0}{0.5}{1.1}{1.1}\nospbox{0.5}{0}{0}{0.5}{1.1}{1.1}
     \begin{scope}[nosp/3d]\draw[nosp/wire, nospWin] (0.5,0,0) -- (0.5,1.1,0) -- (0.5,1.1,1.1) -- (0.5,0,1.1) -- cycle;\end{scope}\end{scope}}
-  \nosppanel{the SAH tree, same rays}{%
+  \nosppanel{the default SAH tree, same rays}{%
     \nospeye{-1.38}{0.1}
     \foreach \y in {-0.45,0.1,0.65}{\draw[-{Stealth[length=1.4mm]}, nospData] (-1.18,0.1) -- (-0.25,\y);}
     \begin{scope}[shift={(0.0,-0.55)}]
@@ -110,7 +110,7 @@ For each view, the classifier gives one score to each candidate root cell. The t
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (dirs) {unseen directions\\(cap, 972 views)};
   \node[nosp/model, right=of dirs] (clf) {classifier, per seed};
-  \node[nosp/box, below=of clf] (sah) {SAH tree (baseline)};
+  \node[nosp/box, below=of clf] (sah) {default SAH tree (baseline)};
   \node[nosp/box, above=of clf] (con) {best constant cell\\(reported)};
   \node[nosp/box, right=of clf] (ci) {pooled costs, 95 \%\\bootstrap over directions};
   \node[nosp/gate, right=of ci] (gate) {three criteria\\below 1?};
@@ -126,21 +126,21 @@ For each view, the classifier gives one score to each candidate root cell. The t
   \draw[nosp/arrow] (gate) -- node[above, font=\scriptsize] {yes} (pass);
   \draw[nosp/arrow] (gate) -- node[below, font=\scriptsize] {no} (fail);
 \end{tikzpicture}
-\caption{Idea 56 gate (schematic). On unseen directions (the cap, 972 views) the classifier of each seed is compared with the SAH tree (the baseline) and the best constant cell (reported), by pooled costs with a 95 \% bootstrap over directions. A PASS needs all three criteria below 1.}\label{fig:w56-4}
+\caption{Idea 56 gate (schematic). On unseen directions (the cap, 972 views) the classifier of each seed is compared with the default SAH tree (the baseline) and the best constant cell (reported), by pooled costs with a 95 \% bootstrap over directions. A PASS needs all three criteria below 1.}\label{fig:w56-4}
 \end{figure}
 % source: winning_ideas\56_classifier_vs_sah\configs\classifier.json; winning_ideas\56_classifier_vs_sah\README.md
 
 Gate, as recorded (confirmed by me on 2026-11-06, before any full run): for every seed: on the held-out unseen directions, pooled classifier cost / pooled SAH cost $< 1$, and the upper bound of its 95 \% bootstrap CI, resampling whole directions, $< 1$, and the upper bound of the same CI on pooled classifier cost / pooled best-constant cost $< 1$.
 
 \subsection*{Results against the baselines}
-\Cref{fig:w56-v1} plots the gated ratios against the SAH tree, with the baselines beside them.
+\Cref{fig:w56-v1} plots the gated ratios against the default SAH tree, with the baselines beside them.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w56_result.png}
-\caption{Idea 56 against the SAH tree on 972 unseen directions (counted cost, left) and on the clock (right). Each point is a pooled ratio; the bar runs to its 95\,\% CI upper end. Source: \texttt{winning\_ideas/\_output/56\_classifier\_vs\_sah/full/verdict.json}, and the idea 58 range cited above.}\label{fig:w56-v1}
+\caption{Idea 56 against the default SAH tree on 972 unseen directions (counted cost, left) and on the clock (right). Each point is a pooled ratio; the bar runs to its 95\,\% CI upper end. Source: \texttt{winning\_ideas/\_output/56\_classifier\_vs\_sah/full/verdict.json}, and the idea 58 range cited above.}\label{fig:w56-v1}
 \end{figure}
 % source: winning_ideas\_output\56_classifier_vs_sah\full\verdict.json; winning_ideas\56_classifier_vs_sah\GRADUATION.md; doc\repport\figures\winners\scripts\w56_result.py
 \Cref{fig:w56-c1} charts the recorded results.
-\begin{nospchart}[nosp ratio, height=7.4cm, xmin=0.97, xmax=1.005, xtick={0.97,0.98,0.99}]{cost ratio to the SAH tree (left of 1 is cheaper)}{Seed 1337,Seed 7,Seed 42,Best constant cell,Per-view oracle,Interleaved 1337,Interleaved 7,Interleaved 42}{Idea 56 against the SAH tree on unseen directions, counted cost. Green: the gated classifier per seed (972 views). Yellow: reported only (best fixed cell, oracle, and the interleaved split with 648 views).\label{fig:w56-c1}}
+\begin{nospchart}[nosp ratio, height=7.4cm, xmin=0.97, xmax=1.005, xtick={0.97,0.98,0.99}]{cost ratio to the default SAH tree (left of 1 is cheaper)}{Seed 1337,Seed 7,Seed 42,Best constant cell,Per-view oracle,Interleaved 1337,Interleaved 7,Interleaved 42}{Idea 56 against the default SAH tree on unseen directions, counted cost. Green: the gated classifier per seed (972 views). Yellow: reported only (best fixed cell, oracle, and the interleaved split with 648 views).\label{fig:w56-c1}}
   \nospratio{Seed 1337}{0.99459}{nospWin}
   \nospratio{Seed 7}{0.99641}{nospWin}
   \nospratio{Seed 42}{0.99773}{nospWin}
@@ -153,10 +153,10 @@ Gate, as recorded (confirmed by me on 2026-11-06, before any full run): for ever
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\56_classifier_vs_sah\GRADUATION.md; winning_ideas\_output\56_classifier_vs_sah\full\verdict.json
 \Cref{tab:w56-5} lists the arms and their numbers.
 \begin{table}[H]\centering\small
-\caption{Idea 56 against its baselines. Each cell lists the pooled cost ratio against SAH. Cost is counted, not timed.}\label{tab:w56-5}
+\caption{Idea 56 against its baselines. Each cell lists the pooled cost ratio against the default SAH tree. Cost is counted, not timed.}\label{tab:w56-5}
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
-SAH tree (baseline) & bunny, 972 unseen views & none & \notrecorded{} & cost 1.000 \\
+Default SAH tree (baseline) & bunny, 972 unseen views & none & \notrecorded{} & cost 1.000 \\
 Classifier, seed 1337 & bunny, 972 unseen views & 60 epochs, cap split & \notrecorded{} & 0.99459; CI upper 0.99543; vs constant CI upper 0.99598: PASS \\
 Classifier, seed 7 & same & same & \notrecorded{} & 0.99641; 0.99730; 0.99782: PASS \\
 Classifier, seed 42 & same & same & \notrecorded{} & 0.99773; 0.99890; 0.99937: PASS \\
@@ -167,14 +167,14 @@ Interleaved split, classifier (reported, not gated) & bunny, 648 views & 60 epoc
 \end{table}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\56_classifier_vs_sah\GRADUATION.md; winning_ideas\_output\56_classifier_vs_sah\full\verdict.json
 
-In plain terms: the classifier beats SAH by a small margin, and the best fixed plane almost matches it.
+In plain terms: the classifier beats the default SAH tree by a small margin, and the best fixed plane almost matches it.
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
   \item It wins on counted cost only. Idea \idearef{58} timed the same trees on the clock (settings and ratios below) and found FAIL 0 of 3 seeds. My record says even a perfect picker would gain only about 1.4 \% (\texttt{owner\_decisions.md}). So no measured speed-up was found.
 \nospspec{Idea 58 timing settings}{warm-up repeats per view/20, timed repeats per view/50, seeds passed/0 of 3}
 \Cref{fig:w56-c2} charts the recorded results.
-\begin{nospchart}[nosp ratio, height=2.6cm, xmin=0.99, xmax=1.01, xtick={0.99,1.0,1.01}]{wall-clock ratio to the SAH tree (above 1 is slower)}{Idea 58 wall-clock ratio}{Idea 58 wall-clock ratios of the three seeds against the SAH tree (FAIL).\label{fig:w56-c2}}
+\begin{nospchart}[nosp ratio, height=2.6cm, xmin=0.99, xmax=1.01, xtick={0.99,1.0,1.01}]{wall-clock ratio to the default SAH tree (above 1 is slower)}{Idea 58 wall-clock ratio}{Idea 58 wall-clock ratios of the three seeds against the default SAH tree (FAIL).\label{fig:w56-c2}}
   \nosprange{Idea 58 wall-clock ratio}{0.99427}{1.00458}{nospPurple}
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\56_classifier_vs_sah\GRADUATION.md; winning_ideas\_output\56_classifier_vs_sah\full\verdict.json

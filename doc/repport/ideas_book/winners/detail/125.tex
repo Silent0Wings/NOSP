@@ -2,17 +2,17 @@
 \subsection*{Idea 125: Occlusion cache with a cheap miss: details}\label{detail:125}
 \noindent\textit{Back to the chapter: page~\pageref{idea:125}.}\par\medskip
 \begin{winnercard}
-  \cardrow{Objective}{Cost per camera path: cache work, inference, mask walk, upload and GPU draw, as a ratio of the whole mesh's GPU draw. Lower is better.}
+  \cardrow{Objective}{Cost per camera path: cache work, inference, mask walk, upload and GPU draw, as a ratio of the whole-mesh draw. Lower is better.}
   \cardrow{Task}{Input: the camera pose each frame. Output: the draw list of kept cell ranges for one shared mesh.}
-  \cardrow{Success criterion}{Per tier: median over meshes of cost / full draw $<1$ and its CI upper end $<1$ (worst of 3 seeds). Unearned if the constant mask is at least as fast.}
+  \cardrow{Success criterion}{Per tier: median over meshes of cost / whole-mesh draw $<1$ and its CI upper end $<1$ (worst of 3 seeds). Unearned if the constant mask is at least as fast.}
   \cardrow{Intended use}{One shared mesh seen along a camera path that stays mostly inside stored balls.}
   \cardrow{Out of scope}{Fast cameras (more misses); camera speeds 0.015 and 0.0075 rad per frame (not run); holes (reported only).}
-  \cardrow{Baseline}{The whole mesh drawn on the GPU.}
+  \cardrow{Baseline}{The whole-mesh draw: the whole mesh in one GPU draw.}
   \cardrow{Comparison protocol}{9 meshes, 8 camera paths each, 3 seeds, tiers T100k / T250k / T500k, camera step 0.03 rad per frame; statistic: median over meshes with CI, worst seed; one laptop, RTX 3080.}
   \cardrow{Trained where}{Idea 100's per-node classifier retrained with idea \idearef{134}'s rule, on idea \idearef{79}'s training split; up to 4 trainings per seed when retries happen. Device: the CPU, a CPU-only PyTorch \citep{paszke2019pytorch} build (torch 2.8.0+cpu, idea \idearef{136}'s state.json); training stage 1386.6 s.}
   \cardrow{Inferred where}{Only on a cache miss. A 5-input network (256, 256, 256) runs in native AVX2 code on one CPU thread, then a tree walk follows. The median is 102 to 466 microseconds per call over the 9 meshes for the engine the run picked (native i8 or f16). ONNX Runtime \citep{onnxruntime} takes 240 to 709 microseconds (08\_infer bench; features, network and walk timed). A hit costs one ball test, and the draw is one GPU multi-draw. All of this is inside the gated number.}
   \cardrow{Train--run mismatch}{The cut $\tau$ is set on far held-out poses; no other mismatch is recorded.}
-  \cardrow{Ablation evidence}{Constant mask (no network, no cache): 75 / 90 / 80 \% faster than the whole mesh, faster than the live arm at every tier (unearned).}
+  \cardrow{Ablation evidence}{Constant mask (no network, no cache): 75 / 90 / 80 \% faster than the whole-mesh draw, faster than the live arm at every tier (unearned).}
   \cardrow{Reproduce}{\texttt{playground\textbackslash 125\_occlusion\_live\_cache\_rebuilt\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash run\_measured.bat playground\textbackslash 125\_occlusion\_live\_cache\_rebuilt} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
 \end{winnercard}
 \subsection*{Architecture}
@@ -108,7 +108,7 @@ The network is idea \idearef{100}'s per-node classifier, retrained with idea \id
   \nospmsg{1}{3}{full run (measured)}
   \nospguard{3}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
   \nospguard{3}{pins: inputs match their hashes}{stop}
-  \nospguard{3}{idea 121's multi-draw beats full draw}{INCOMPLETE}
+  \nospguard{3}{idea 121's multi-draw beats the whole-mesh draw}{INCOMPLETE}
   \nospmsg{3}{5}{build at its pin, \texttt{-{}-self-check}}
   \nospguard{5}{self-check}{ERROR}
   \nospguard{3}{cost estimate over 6 h}{INCOMPLETE}
@@ -119,7 +119,7 @@ The network is idea \idearef{100}'s per-node classifier, retrained with idea \id
   \nospreply{6}{5}{GPU timer queries}
   \nospreply{5}{3}{rows (header, guards checked)}
   \nospguard{3}{pooled A/A within 0.25 \%}{INCOMPLETE}
-  \nospmsg{3}{4}{per tier: median and CI upper of cost / full draw}
+  \nospmsg{3}{4}{per tier: median and CI upper of cost / whole-mesh draw}
   \nospnote{4}{PASS 3/3 (2026-11-17); integrity BROKEN, my override}
 \end{nospseq}
 % source: winning_ideas\125_occlusion_live_cache_rebuilt\README.md; winning_ideas\125_occlusion_live_cache_rebuilt\configs\live_cache_rebuilt.json; playground\134_occlusion_node_pruning_usable\README.md

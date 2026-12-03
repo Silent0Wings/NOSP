@@ -1,4 +1,4 @@
-\nextheadline{13 to 25\,\% faster than drawing the whole model}
+\nextheadline{13 to 25\,\% faster than the whole-mesh draw}
 \ideaheader{\detokenize{125_occlusion_live_cache_rebuilt}}{Idea 125: Occlusion cache with a cheap miss}{\verdictWin}{culling}{caching}{CPU+GPU}{speed}{A camera network runs only when the camera moves out of a stored zone, and it writes a draw list for one shared mesh, so the whole mesh is not rebuilt.}
 \input{plain/125.tex}
 
@@ -11,16 +11,16 @@
 
 \Cref{fig:poster-125} gives the idea at a glance.
 \winnerposter{id=125, title={occlusion cache with a cheap miss},
-  baseline={whole mesh,one GPU draw},
+  baseline={whole-mesh draw,one GPU draw},
   solution={camera pose,ball test,hit: saved list,miss: network once,keep mask,one multi-draw},
   compare={cost per camera path},
   views=path, viewnote={8 camera paths per mesh, 9 meshes},
   input={camera pose (5 values)}, model={MLP 5-256-256-256}, modelkind=nn,
   output={keep mask over mesh cells, then the draw list},
-  goal={rebuild the draw list only on a cache miss, cheaper than the whole mesh},
+  goal={rebuild the draw list only on a cache miss, cheaper than the whole-mesh draw},
   render=none}
 
-\starsummary{Idea 99's live cache saved work while the camera stayed in a stored zone, but a cache miss rebuilt the mesh, which was expensive.}{Beat drawing the whole mesh on the GPU at every size tier, with cache work, inference, mask walk, upload and draw all counted.}{The camera is tested against stored balls. A hit reuses the saved draw list. A miss runs a small network once, turns its answer into a keep mask over mesh cells and writes the kept ranges into one multi-draw list on a mesh that stays on the GPU.}{On 9 meshes, worst of 3 seeds, it is faster than the whole mesh on every size tier, but a constant mask with no network is faster still, so the verdict is unearned (chart in the results).}
+\starsummary{Idea 99's live cache saved work while the camera stayed in a stored zone, but a cache miss rebuilt the mesh, which was expensive.}{Beat the whole-mesh draw at every size tier, with cache work, inference, mask walk, upload and draw all counted.}{The camera is tested against stored balls. A hit reuses the saved draw list. A miss runs a small network once, turns its answer into a keep mask over mesh cells and writes the kept ranges into one multi-draw list on a mesh that stays on the GPU.}{On 9 meshes, worst of 3 seeds, it is faster than the whole-mesh draw on every size tier, but a constant mask with no network is faster still, so the verdict is unearned (chart in the results).}
 
 
 \subsection*{Mechanism}
@@ -87,9 +87,9 @@ Each frame the camera position is tested against the stored balls: a hit reuses 
 \Cref{fig:w125-4} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
-  \node[nosp/data, text width=2.8cm] (arms) {arms: live cached arm (3 seeds), constant mask, all cells; full mesh; A/A control};
+  \node[nosp/data, text width=2.8cm] (arms) {arms: live cached arm (3 seeds), constant mask, all cells; whole-mesh draw; A/A control};
   \node[nosp/cpu, text width=2.8cm, right=of arms] (runs) {9 meshes, 8 camera paths each, 3 seeds, 3 size tiers};
-  \node[nosp/gate, text width=3cm, right=of runs] (crit) {per tier: median of cost / full draw $<1$ and CI upper $<1$};
+  \node[nosp/gate, text width=3cm, right=of runs] (crit) {per tier: median of cost / whole-mesh draw $<1$ and CI upper $<1$};
   \node[nosp/pass, text width=1.8cm, above right=3mm and 6mm of crit] (pass) {PASS};
   \node[nosp/fail, text width=1.8cm, below right=3mm and 6mm of crit] (fail) {FAIL};
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
@@ -98,38 +98,38 @@ Each frame the camera position is tested against the stored balls: a hit reuses 
 \caption{125 gate. A PASS is kept but recorded as unearned when the constant mask is at least as fast as the live arm.}\label{fig:w125-4}
 \end{figure}
 % source: winning_ideas\125_occlusion_live_cache_rebuilt\README.md; winning_ideas\125_occlusion_live_cache_rebuilt\configs\live_cache_rebuilt.json; playground\134_occlusion_node_pruning_usable\README.md
-Gate: at every size tier (T100k, T250k, T500k), on 9 meshes with 8 camera paths each, the frame cost (cache work, inference, mask walk, upload, GPU draw) must beat the full mesh's GPU draw. The median and the CI upper end must both be below 1. The verdict uses the worst of 3 seeds.
+Gate: at every size tier (T100k, T250k, T500k), on 9 meshes with 8 camera paths each, the frame cost (cache work, inference, mask walk, upload, GPU draw) must beat the whole-mesh draw. The median and the CI upper end must both be below 1. The verdict uses the worst of 3 seeds.
 
 \subsection*{Results against the baselines}
 \Cref{fig:onion_ablations} separates the cache's own share of the gain from the rest of the method.
-\paperfig[\linewidth]{onion_ablations}{How much of the gain is the cache's (measured). (a) This idea: frame cost of the live mask cache and of one constant mask, relative to drawing the whole mesh; the constant mask is faster, so the cheap miss made the cache viable but did not beat a fixed answer. (b) Idea \idearef{232}: its stop-level arm with the cache on and switched off, percent faster than the best constant stop level. In the figure, a ``case'' number is an idea number.}
+\paperfig[\linewidth]{onion_ablations}{How much of the gain is the cache's (measured). (a) This idea: frame cost of the live mask cache and of one constant mask, relative to the whole-mesh draw; the constant mask is faster, so the cheap miss made the cache viable but did not beat a fixed answer. (b) Idea \idearef{232}: its stop-level arm with the cache on and switched off, percent faster than the best constant stop level. In the figure, a ``case'' number is an idea number.}
 % source: winning_ideas\125_occlusion_live_cache_rebuilt\GRADUATION.md (Detail: constant 0.2473 / 0.1005 / 0.1959; live 0.8431 / 0.8708 / 0.7471); winning_ideas\_output\232_splat_frustum_cells_view_stop\full\reports\summary.md (frustum_level, frustum_level_model)
 
 \Cref{fig:w125-c1} charts the recorded results.
-\begin{nospchart}[nosp gain, height=6.2cm, xmin=0]{\% faster than the whole mesh (right) or slower (left)}{T100k live,T250k live,T500k live,T100k constant,T250k constant,T500k constant}{125 against the whole mesh, 9 meshes, worst of 3 seeds. Green: the live cached arm (gated). Yellow: the constant mask with no network, an ablation that is faster at every tier (unearned).\label{fig:w125-c1}}
+\begin{nospchart}[nosp gain, height=6.2cm, xmin=0]{\% faster than the whole-mesh draw (right) or slower (left)}{T100k live,T250k live,T500k live,T100k constant,T250k constant,T500k constant}{125 against the whole-mesh draw, 9 meshes, worst of 3 seeds. Green: the live cached arm (gated). Yellow: the constant mask with no network, an ablation that is faster at every tier (unearned).\label{fig:w125-c1}}
   \addplot[nosp better] coordinates {(15.7,T100k live) (12.9,T250k live) (25.3,T500k live)};
   \addplot[nosp reported] coordinates {(75,T100k constant) (90,T250k constant) (80,T500k constant)};
 \end{nospchart}
 % source: winning_ideas\125_occlusion_live_cache_rebuilt\GRADUATION.md
 \Cref{tab:w125-5} lists the arms and their numbers.
 \begin{table}[H]\centering\small
-\caption{125 against its baselines, tiers T100k, T250k, T500k in turn. Ratios are of the full mesh's GPU draw.}\label{tab:w125-5}
+\caption{125 against its baselines, tiers T100k, T250k, T500k in turn. Ratios are of the whole-mesh draw.}\label{tab:w125-5}
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
-Whole mesh, GPU draw (baseline) & 9 & none & none & 1.000 \\
-Live cached arm, T100k & 9 & 1 network per seed & native CPU, on a miss & 0.8431 of full (CI upper 0.8588); 15.7 \% faster \\
-Live cached arm, T250k & 9 & as above & as above & 0.8708 of full (CI upper 0.8843); 12.9 \% faster \\
-Live cached arm, T500k & 9 & as above & as above & 0.7471 of full (CI upper 0.7580); 25.3 \% faster \\
-Constant mask (ablation, no network, no cache) & 9 & one mask from labels & none & 75 / 90 / 80 \% faster than full: faster than the live arm (unearned) \\
-A/A control (full, twice) & 9 & none & none & pooled ratio 1.0000 to 1.0002 \\
+Whole-mesh draw (baseline) & 9 & none & none & 1.000 \\
+Live cached arm, T100k & 9 & 1 network per seed & native CPU, on a miss & 0.8431 of the whole-mesh draw (CI upper 0.8588); 15.7 \% faster \\
+Live cached arm, T250k & 9 & as above & as above & 0.8708 of the whole-mesh draw (CI upper 0.8843); 12.9 \% faster \\
+Live cached arm, T500k & 9 & as above & as above & 0.7471 of the whole-mesh draw (CI upper 0.7580); 25.3 \% faster \\
+Constant mask (ablation, no network, no cache) & 9 & one mask from labels & none & 75 / 90 / 80 \% faster than the whole-mesh draw: faster than the live arm (unearned) \\
+A/A control (whole-mesh draw, twice) & 9 & none & none & pooled ratio 1.0000 to 1.0002 \\
 \bottomrule\end{tabularx}
 \end{table}
 % source: winning_ideas\125_occlusion_live_cache_rebuilt\GRADUATION.md
-Cache hit rate: 99.4 \%. Cache work (lookup, features, mask, upload) is 4.7 to 7.3 \% of the full draw.
+Cache hit rate: 99.4 \%. Cache work (lookup, features, mask, upload) is 4.7 to 7.3 \% of the whole-mesh draw.
 \Cref{fig:w125-v1} plots the same gated medians with their 95\% ranges, one dot per mesh (worst of 3 seeds), and the constant-mask ablation.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w125_result.png}
-\caption{Frame cost of the live cache against the whole mesh's GPU draw (1.0), per tier. Diamonds: median of 3 meshes with its 95\% range; circles: each mesh at its worst seed; squares: the constant mask. One mesh (T100k) is slower than the whole mesh on its worst seed. Source: 10\_score/scores.json and 11\_summary/gate\_summary.md.}\label{fig:w125-v1}
+\caption{Frame cost of the live cache against the whole-mesh draw (1.0), per tier. Diamonds: median of 3 meshes with its 95\% range; circles: each mesh at its worst seed; squares: the constant mask. One mesh (T100k) is slower than the whole-mesh draw on its worst seed. Source: 10\_score/scores.json and 11\_summary/gate\_summary.md.}\label{fig:w125-v1}
 \end{figure}
 % source: winning_ideas\_output\125_occlusion_live_cache_rebuilt\full\10_score\scores.json; winning_ideas\_output\125_occlusion_live_cache_rebuilt\full\11_summary\gate_summary.md; doc\repport\figures\winners\scripts\w125_result.py
 

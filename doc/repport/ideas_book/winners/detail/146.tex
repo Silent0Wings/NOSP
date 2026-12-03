@@ -4,10 +4,10 @@
 \begin{winnercard}
   \cardrow{Objective}{Frame cost of the shadow pass per light pose: GPU time of the depth-only pass plus the CPU decision and hand-off time. Lower is better.}
   \cardrow{Task}{Input: the light's position (field of view 30 degrees). Output: the mesh groups to draw in the shadow pass, as merged ranges.}
-  \cardrow{Success criterion}{Per tier, the table's ratio and the upper end of its 95 \% bootstrap CI \citep{efron1993bootstrap} are below 1 against both the flat and the box-tree frustum test; A/A control within 0.25 \% of 1 (CI half-width at most 0.5 \%), else INCOMPLETE.}
+  \cardrow{Success criterion}{Per tier, the table's ratio and the upper end of its 95 \% bootstrap CI \citep{efron1993bootstrap} are below 1 against both checking every part (the flat frustum test) and the box-tree frustum test; A/A control within 0.25 \% of 1 (CI half-width at most 0.5 \%), else INCOMPLETE.}
   \cardrow{Intended use}{Shadow-map pass of a static mesh lit from a point near the training light positions.}
-  \cardrow{Out of scope}{A light outside the table or in a sparse cell (it takes the plain frustum test); a tuned baseline (idea \idearef{162}); lights other than the two tested distance shells.}
-  \cardrow{Baseline}{Two baselines: a flat loop over every group's box tested against the light frustum, and the same test walked over a box tree built once per mesh. Reported beside them: the whole mesh and a one-cell table. A/A control: the whole mesh twice.}
+  \cardrow{Out of scope}{A light outside the table or in a sparse cell (it takes the plain frustum test); the tuned check (idea \idearef{162}); lights other than the two tested distance shells.}
+  \cardrow{Baseline}{Two baselines: checking every part (a flat loop over every group's box tested against the light frustum), and the same test walked over a box tree built once per mesh. Reported beside them: the whole-mesh draw and a one-cell table. A/A control: the whole-mesh draw twice.}
   \cardrow{Comparison protocol}{9 merged meshes, 3 size tiers, 64 held-out light directions at two distance shells, 3 seeds, worst seed, 10000 bootstrap resamples, same rounds; one laptop, RTX 3080 Laptop GPU; hardware record VALID.}
   \cardrow{Trained where}{Nothing is trained. The table is the union of shadow-casting groups over 8192 training light poses per seed. The labels come from the GPU, one pose per pass. A Python step (6.7 s, device not named) turns them into the table.}
   \cardrow{Inferred where}{No network. The cell lookup, box tests against the light frustum and range merging run on the CPU for each light pose; the depth-only multi-draw runs on the GPU. All of it is inside the gated frame cost.}

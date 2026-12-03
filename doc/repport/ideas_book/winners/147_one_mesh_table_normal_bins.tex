@@ -1,4 +1,4 @@
-\nextheadline{18 to 33\,\% faster than drawing the whole model}
+\nextheadline{18 to 33\,\% faster than the whole-mesh draw}
 \ideaheader{\detokenize{147_one_mesh_table_normal_bins}}{Idea 147: One mesh, a stored table, and normal bins}{\verdictWin}{culling}{table}{CPU+GPU}{speed}{The stored table of idea 145 is combined with a per-frame skip of triangle bins that face away from the camera, and the whole frame is faster than drawing the whole mesh.}
 \input{plain/147.tex}
 
@@ -11,7 +11,7 @@
 
 \Cref{fig:poster-147} gives the idea at a glance.
 \winnerposter{id=147, title={one mesh, a stored table and normal bins},
-  baseline={whole mesh,one draw call,GPU culls back faces},
+  baseline={whole-mesh draw,one draw call,GPU culls back faces},
   solution={camera pose,table lookup (idea 145),bin test per group,one multi-draw},
   compare={frame time per view},
   views=fibonaccicap, viewnote={108 held-out far views per mesh, 9 meshes},
@@ -20,7 +20,7 @@
   goal={skip the triangles the camera cannot see, with every cost counted},
   render=none}
 
-\starsummary{Drawing a large mesh sends every triangle to the GPU, including the ones that face away from the camera. Idea \idearef{121}'s exact CPU back-face mask was too slow once its build and upload were counted.}{Make the frame faster than drawing the whole mesh with the GPU's own back-face culling, on every size tier, with every per-frame cost counted.}{Idea 145's stored table picks the groups for the camera's region. Inside each kept group, triangles are pre-sorted into 6 normal bins, and bins that wholly face away are skipped each frame. The kept ranges go to the GPU in one multi-draw.}{Faster than the whole mesh on all three size tiers under the frame rule, more so on bigger meshes; slower once GPU and host time are added, and no better than the plain 145 table on the smallest tier (charts in the results).}
+\starsummary{Drawing a large mesh sends every triangle to the GPU, including the ones that face away from the camera. Idea \idearef{121}'s exact CPU back-face mask was too slow once its build and upload were counted.}{Make the frame faster than the whole-mesh draw (which uses the GPU's own back-face culling), on every size tier, with every per-frame cost counted.}{Idea 145's stored table picks the groups for the camera's region. Inside each kept group, triangles are pre-sorted into 6 normal bins, and bins that wholly face away are skipped each frame. The kept ranges go to the GPU in one multi-draw.}{Faster than the whole-mesh draw on all three size tiers under the frame rule, more so on bigger meshes; slower once GPU and host time are added, and no better than the plain 145 table on the smallest tier (charts in the results).}
 
 
 \subsection*{Mechanism}
@@ -87,9 +87,9 @@ As in idea \idearef{145}, the table gives the groups for the camera's bucket. Tr
 \Cref{fig:w147-4} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
-  \node[nosp/data, text width=2.8cm] (arms) {arms: table with normal bins (3 seeds); whole mesh with hardware back-face culling; A/A control};
+  \node[nosp/data, text width=2.8cm] (arms) {arms: table with normal bins (3 seeds); whole-mesh draw; A/A control};
   \node[nosp/cpu, text width=2.8cm, right=of arms] (runs) {9 meshes, 108 far cap views, 3 seeds, worst seed, depth clear per draw};
-  \node[nosp/gate, text width=3cm, right=of runs] (crit) {per tier: median and CI upper of bins / whole mesh $<1$};
+  \node[nosp/gate, text width=3cm, right=of runs] (crit) {per tier: median and CI upper of bins / whole-mesh draw $<1$};
   \node[nosp/pass, text width=1.8cm, above right=3mm and 6mm of crit] (pass) {PASS};
   \node[nosp/fail, text width=1.8cm, below right=3mm and 6mm of crit] (fail) {FAIL};
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
@@ -100,7 +100,7 @@ As in idea \idearef{145}, the table gives the groups for the camera's bucket. Tr
 % source: winning_ideas\147_one_mesh_table_normal_bins\README.md; winning_ideas\145_table_vs_live_occlusion\README.md
 \subsection*{Results against the baselines}
 \Cref{fig:w147-c1} charts the recorded results.
-\begin{nospchart}[nosp gain]{\% faster than the whole mesh (right) or slower (left)}{T100k gated,T250k gated,T500k gated,T100k summed,T250k summed,T500k summed}{147 against the whole mesh. Green: the gated frame rule (the longer of GPU and host time). Red: GPU and host time added (slower), reported only. 9 meshes, 108 views, worst of 3 seeds.\label{fig:w147-c1}}
+\begin{nospchart}[nosp gain]{\% faster than the whole-mesh draw (right) or slower (left)}{T100k gated,T250k gated,T500k gated,T100k summed,T250k summed,T500k summed}{147 against the whole-mesh draw. Green: the gated frame rule (the longer of GPU and host time). Red: GPU and host time added (slower), reported only. 9 meshes, 108 views, worst of 3 seeds.\label{fig:w147-c1}}
   \addplot[nosp better] coordinates {(18.2,T100k gated) (22.4,T250k gated) (33.4,T500k gated)};
   \addplot[nosp worse] coordinates {(-51.8,T100k summed) (-47.9,T250k summed) (-29.3,T500k summed)};
 \end{nospchart}
@@ -114,7 +114,7 @@ As in idea \idearef{145}, the table gives the groups for the camera's bucket. Tr
 \Cref{fig:w147-v1} puts the gated ratios and the bins against the plain table side by side.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w147_result_plot.png}
-\caption{Left: 147's frame cost against the whole mesh, per tier (the dashed line is the whole mesh, 1.00). Bars are medians over 3 meshes, whiskers the 95\% bootstrap CI, dots single meshes, diamonds idea 145's plain table. Right: 147 against idea 145's plain table, reported and not gated. Source: 05\_score/scores.json and 06\_summary/gate\_summary.md of 147.}\label{fig:w147-v1}
+\caption{Left: 147's frame cost against the whole-mesh draw, per tier (the dashed line is the whole-mesh draw, 1.00). Bars are medians over 3 meshes, whiskers the 95\% bootstrap CI, dots single meshes, diamonds idea 145's plain table. Right: 147 against idea 145's plain table, reported and not gated. Source: 05\_score/scores.json and 06\_summary/gate\_summary.md of 147.}\label{fig:w147-v1}
 \end{figure}
 % source: winning_ideas\_output\147_one_mesh_table_normal_bins\full\05_score\scores.json; winning_ideas\147_one_mesh_table_normal_bins\GRADUATION.md; doc\repport\figures\winners\scripts\w147_result_plot.py
 \Cref{tab:w147-5} lists the arms and their numbers.
@@ -122,13 +122,13 @@ As in idea \idearef{145}, the table gives the groups for the camera's bucket. Tr
 \caption{147 against its baselines, tiers T100k, T250k, T500k in turn. Percentages from the graduation record.}\label{tab:w147-5}
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
-Whole mesh, hardware back-face culling (baseline) & 9 & none & none & reference \\
-Table with normal bins, T100k (gated) & 9 & none & none & 18.2 \% faster; CI upper 0.8318 of whole \\
-Table with normal bins, T250k (gated) & 9 & as above & none & 22.4 \% faster; CI upper 0.7877 of whole \\
-Table with normal bins, T500k (gated) & 9 & as above & none & 33.4 \% faster; CI upper 0.6710 of whole \\
-Summed-time reading (GPU and host added, reported) & 9 & none & none & 51.8 / 47.9 / 29.3 \% slower than whole mesh \\
+Whole-mesh draw (baseline) & 9 & none & none & reference \\
+Table with normal bins, T100k (gated) & 9 & none & none & 18.2 \% faster; CI upper 0.8318 of the whole-mesh draw \\
+Table with normal bins, T250k (gated) & 9 & as above & none & 22.4 \% faster; CI upper 0.7877 of the whole-mesh draw \\
+Table with normal bins, T500k (gated) & 9 & as above & none & 33.4 \% faster; CI upper 0.6710 of the whole-mesh draw \\
+Summed-time reading (GPU and host added, reported) & 9 & none & none & 51.8 / 47.9 / 29.3 \% slower than the whole-mesh draw \\
 Idea \idearef{145} plain table (sibling) & 9 & none & none & 0.5 \% faster than this at T100k; 7.4 \% and 4.3 \% slower at T250k and T500k \\
-A/A control (whole mesh, twice) & 9 & none & none & within 0.25 \% of 1; half-width 0.02 to 0.03 \% \\
+A/A control (whole-mesh draw, twice) & 9 & none & none & within 0.25 \% of 1; half-width 0.02 to 0.03 \% \\
 \bottomrule\end{tabularx}
 \end{table}
 % source: winning_ideas\147_one_mesh_table_normal_bins\GRADUATION.md
@@ -136,15 +136,15 @@ A/A control (whole mesh, twice) & 9 & none & none & within 0.25 \% of 1; half-wi
 \Cref{fig:w147-v3} shows, mesh by mesh, how many triangles the bins leave out and where the time goes.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w147_data_split.png}
-\caption{Left: triangles sent per mesh, as a share of the whole mesh (100\%), for idea 145's plain table and for 147. Right: 147's CPU and GPU time per view, against the whole mesh frame (dash). Mesh 1 to 3 within each tier. Source: 06\_summary/gate\_summary.md of 147 (per-mesh table).}\label{fig:w147-v3}
+\caption{Left: triangles sent per mesh, as a share of the whole mesh (100\%), for idea 145's plain table and for 147. Right: 147's CPU and GPU time per view, against the whole-mesh draw (dash). Mesh 1 to 3 within each tier. Source: 06\_summary/gate\_summary.md of 147 (per-mesh table).}\label{fig:w147-v3}
 \end{figure}
 % source: winning_ideas\_output\147_one_mesh_table_normal_bins\full\06_summary\gate_summary.md; doc\repport\figures\winners\scripts\w147_data_split.py
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item The gate uses the frame rule of idea \idearef{145} (longer of GPU and render-thread time). With GPU and host time added, this variant is slower than the whole mesh at all three tiers. I ruled that the frame rule decides, and the summed number is reported.
+  \item The gate uses the frame rule of idea \idearef{145} (longer of GPU and render-thread time). With GPU and host time added, this variant is slower than the whole-mesh draw at all three tiers. I ruled that the frame rule decides, and the summed number is reported.
   \item The plain table of idea \idearef{145} is as fast or faster than this variant at T100k. The bins pay off only on the larger tiers.
-  \item The whole mesh costs 11 to 65 microseconds per frame, so the per-frame bin test could become the limit on fast hardware (open risk at build time).
+  \item The whole-mesh draw costs 11 to 65 microseconds per frame, so the per-frame bin test could become the limit on fast hardware (open risk at build time).
   \item Integrity was marked REVIEW: the flow wrote 108 views per mesh, the default check asks for 256. A read-only audit recomputed the gated numbers from the stored rows and found no fake data.
   \item Holes are reported, not gated.
   \item One laptop, RTX 3080.

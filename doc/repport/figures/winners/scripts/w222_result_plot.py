@@ -81,8 +81,8 @@ a.set_xlabel("frame-time ratio, lower is faster", fontsize=7.2, color=SLATE)
 draw(b, 3, 4, (0.72, 1.045), 0.003)
 b.set_yticklabels([])
 b.axvline(1.0, color=GREY, linewidth=1.2, zorder=1)
-b.text(1.0, N - 0.25, "whole draw = 1.0", ha="right", va="bottom", fontsize=6.2, color=SLATE)
-b.set_title("(b) sine field / whole draw (frame time)", fontsize=7.8, loc="left", color=DARK)
+b.text(1.0, N - 0.25, "whole-mesh draw = 1.0", ha="right", va="bottom", fontsize=6.2, color=SLATE)
+b.set_title("(b) sine field / whole-mesh draw (frame time)", fontsize=7.8, loc="left", color=DARK)
 b.set_xlabel("frame-time ratio, lower is faster", fontsize=7.2, color=SLATE)
 
 key = [

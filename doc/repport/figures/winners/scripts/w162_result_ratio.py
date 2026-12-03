@@ -89,7 +89,7 @@ def panel(ax, key, title, show_labels):
 
 fig, axes = plt.subplots(1, 2, figsize=(7.0, 3.5), sharey=True)
 fig.patch.set_facecolor("white")
-panel(axes[0], "gate", "vs tuned flat light-frustum test", True)
+panel(axes[0], "gate", "vs tuned check", True)
 panel(axes[1], "gate_full", "vs whole-mesh draw", False)
 
 handles = [

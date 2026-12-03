@@ -50,7 +50,7 @@ X = np.arange(3)
 
 FRAME_US = {
     "plain pipeline (baseline)": [482.4, 1763.2, 6531.4],
-    "draw everything, both passes": [567.1, 2162.9, 8673.5],
+    "draw-everything (both passes)": [567.1, 2162.9, 8673.5],
     "comb_a (caches + sun table)": [337.1, 1210.9, 4524.1],
     "comb_b (stored table + sun table)": [365.8, 1325.4, 4883.5],
 }
@@ -86,7 +86,7 @@ ax1.spines[["top", "right"]].set_visible(False)
 xs = np.array([0.0, 1.0, 2.0, 3.25])
 bw = 0.34
 ax2.axhline(1.0, color=TEXT, lw=0.9, ls="--", zorder=1)
-ax2.text(3.95, 1.015, "plain = 1.0", ha="right", va="bottom", fontsize=6.5)
+ax2.text(3.95, 1.015, "plain pipeline = 1.0", ha="right", va="bottom", fontsize=6.5)
 
 vals_a = RATIO_A + [GATE_A[0]]
 vals_b = RATIO_B + [GATE_B[0]]
@@ -113,7 +113,7 @@ ax2.set_xticks(xs)
 ax2.set_xticklabels(["10 objects", "40 objects", "160 objects", "gate, worst\nsize (upper)"],
                     fontsize=7.2)
 ax2.set_ylim(0, 1.32)
-ax2.set_ylabel("frame time against plain (ratio)")
+ax2.set_ylabel("frame time against the plain pipeline (ratio)")
 ax2.set_title("B. Against the plain pipeline\n(below 1.0 = faster)", loc="left",
               fontsize=8.5, fontweight="bold")
 ax2.legend(fontsize=6.3, frameon=False, loc="upper center", ncol=1, bbox_to_anchor=(0.45, 1.0))

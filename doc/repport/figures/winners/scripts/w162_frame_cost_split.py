@@ -92,9 +92,9 @@ ax.grid(axis="x", color="#E2E8F0", lw=0.6, zorder=0)
 
 # arm labels on the right of the first mesh row, as a key
 handles = [
-    Patch(color=GPU_C, label="GPU pass: tuned flat test (top bar), whole mesh (bottom bar)"),
-    Patch(color=PURPLE, label="tuned flat test: CPU decision"),
-    Patch(color=DARK, label="CPU hand-off: tuned test and whole mesh"),
+    Patch(color=GPU_C, label="GPU pass: tuned check (top bar), whole-mesh draw (bottom bar)"),
+    Patch(color=PURPLE, label="tuned check: CPU decision"),
+    Patch(color=DARK, label="CPU hand-off: tuned check and whole-mesh draw"),
     Patch(color=TABLE_HAND, label="CPU hand-off: table"),
     Patch(color=TABLE_GPU, label="table (middle bar): GPU pass"),
     Patch(color=ORANGE, label="table: CPU decision (cell lookup + tuned test)"),

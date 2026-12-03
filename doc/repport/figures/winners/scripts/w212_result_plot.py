@@ -40,7 +40,7 @@ R160 = [(0.312, 0.487, 68.8), (0.395, 0.423, 60.5), (0.536, 0.559, 46.4)]
 R640 = [(0.326, 0.488, 67.4), (0.333, 0.350, 66.7), (0.445, 0.479, 55.5)]
 
 # pooled mean frame time, microseconds (summary.md, "pooled mean and median frame time per arm")
-ARMS = ["Drawing every\ncopy whole", "Live frustum\nculling", "Winner 168's\ntables",
+ARMS = ["Draw-\neverything", "Live frustum\nculling", "Winner 168's\ntables",
         "One cache\nper copy", "Idea 209's\nshared arm", "Batched shared\ncache (this idea)"]
 M160 = [1207.1, 394.5, 298.7, 553.1, 513.3, 149.4]
 M640 = [4770.8, 1640.6, 1258.9, 2516.7, 1600.5, 503.9]
@@ -64,7 +64,7 @@ for k, (rows, col, lab) in enumerate(((R160, ORANGE, "160 copies"), (R640, LIGHT
 
 a.axhline(1.0, color=SLATE, lw=0.9, ls=(0, (4, 2)), zorder=1)
 a.text(2.6, 1.02, "baseline = 1.0", ha="right", va="bottom", fontsize=6.5, color=SLATE)
-a.set_xticks(x, ["Idea 209's\narm", "Live\nculling", "Winner 168's\ntables"], fontsize=7)
+a.set_xticks(x, ["Idea 209's\narm", "Live frustum\nculling", "Winner 168's\ntables"], fontsize=7)
 a.set_ylim(0, 1.32)
 a.set_ylabel("batched cache / baseline\n(mean frame time, lower is faster)", fontsize=7.5)
 a.set_title("(a) gate ratio, median over 27 paths", loc="left", fontsize=8, color=DARK)

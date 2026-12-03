@@ -65,7 +65,7 @@ a.text(2.2, 2.0, "greyed\npart", ha="center", va="center", fontsize=5.6, color=S
 
 # heuristic split: longest axis at its middle (grey, dashed)
 a.plot([5.0, 5.0], [0.6, 7.8], color=GREY, linewidth=1.4, linestyle=(0, (4, 2)))
-a.text(5.1, 8.05, "heuristic: middle", ha="left", va="bottom", fontsize=6.6, color=SLATE)
+a.text(5.1, 8.05, "simple split rule: middle", ha="left", va="bottom", fontsize=6.6, color=SLATE)
 
 # predicted split: the shared network places it (orange)
 a.plot([3.5, 3.5], [0.6, 7.8], color=ORANGE, linewidth=1.6)

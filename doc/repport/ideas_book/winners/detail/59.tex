@@ -4,10 +4,10 @@
 \begin{winnercard}
   \cardrow{Objective}{Counted traversal cost of the depth-2 tree for each held-out view, pooled per seed. Lower is better.}
   \cardrow{Task}{Input: the camera features (12 values) and the features of one node (24 values). Output: the split axis, the split position and a leaf flag for each node.}
-  \cardrow{Success criterion}{Declared before any run: for every seed, pooled depth-2 model cost / pooled depth-2 heuristic cost (longest axis, $t = 0.5$) $<1.0$.}
+  \cardrow{Success criterion}{Declared before any run: for every seed, pooled depth-2 model cost / pooled depth-2 cost of the simple split rule (longest axis, $t = 0.5$) $<1.0$.}
   \cardrow{Intended use}{A larger-data check of idea \idearef{09} on the same mesh (the bunny \citep{turk1994zippered}); not a new method.}
-  \cardrow{Out of scope}{As idea \idearef{09}: other meshes; build cost and memory; a comparison with a plain SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics}; the depth-4 latency budget (report only).}
-  \cardrow{Baseline}{Heuristic tree, depth 2: split the longest axis at $t = 0.5$. Reported beside it: the labeler's own depth-2 trees.}
+  \cardrow{Out of scope}{As idea \idearef{09}: other meshes; build cost and memory; a comparison with the default SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics}; the depth-4 latency budget (report only).}
+  \cardrow{Baseline}{The simple split rule (longest axis, middle), depth 2: split the longest axis at $t = 0.5$. Reported beside it: the labeler's own depth-2 trees.}
   \cardrow{Comparison protocol}{Stanford bunny, 1024 generated views, 256 held out per seed; seeds 1337, 42 and 7; pooled cost ratio per seed; cost is counted, not timed; one laptop (AMD Ryzen 9 5900HS, RTX 3080 Laptop GPU).}
   \cardrow{Trained where}{1024 bunny views, labels from the repository's recursive labeler, 120 epochs, 3 seeds. Device: cpu, as written in each run record.}
   \cardrow{Inferred where}{The network runs on ONNX Runtime \citep{onnxruntime}, once per tree level, to build each view's tree; on the CPU, 1 thread, one view per call (inference audit, 2026-11-16). The gated number is counted traversal cost, so inference time is not inside it; the depth-4 latency (p99 382.5 microseconds) is reported, not gated.}
@@ -84,7 +84,7 @@ Training data: 1024 generated views of the bunny, with 256 held out for testing 
   \nospmsg{3}{4}{train per seed, export ONNX}
   \nospmsg{3}{4}{eval: per-view cost, depth 2}
   \nospreply{4}{3}{cost per view}
-  \nospmsg{3}{5}{per seed: model / heuristic $<$ 1}
+  \nospmsg{3}{5}{per seed: model / simple split rule $<$ 1}
   \nospnote{5}{PASS 3/3 seeds, 256 held out}
 \end{nospseq}
 % source: winning_ideas\59_recursive_node_wise_confirm\configs\flow.yaml; winning_ideas\47_hybrid_global_local_split\README.md

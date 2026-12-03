@@ -21,7 +21,7 @@ DARK = "#1F2937"
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7.5})
 
 frames = [  # file, label, kept, visible, hidden
-    ("a_v924_whole_hit_f1.png", "whole mesh, frame 1 (hit)", 1464, 407, 0),
+    ("a_v924_whole_hit_f1.png", "whole-mesh draw, frame 1 (hit)", 1464, 407, 0),
     ("a_v924_v2_hit_f1.png", "winner 160, V2, frame 1 (hit)", 742, 407, 5),
     ("a_v924_two160_hit_f1.png", "180 two-layer, frame 1 (hit)", 742, 407, 5),
     ("a_v924_two160_change_f9.png", "180 two-layer, frame 9 (zone change)", 735, 400, 3),

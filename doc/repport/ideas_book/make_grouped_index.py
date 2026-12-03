@@ -28,7 +28,7 @@ GROUPS = [
      "cache of answers between copies and batch the network calls.",
      ["209", "211", "212", "213"]),
     ("Learned shapes and occlusion fields",
-     "Small networks learn where large statues hide themselves, or store a shape in a small file. These winners use "
+     "Small networks learn where large statues hide themselves, one of them from a very small file. These winners use "
      "them to skip hidden triangles, cheapen shadow rays, or decide when a moving mesh needs its tree rebuilt.",
      ["183", "190", "205", "222", "223"]),
     ("Gaussian splats (scanned scenes)",

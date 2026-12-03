@@ -2,12 +2,12 @@
 \subsection*{Idea 56: Classifier against SAH on unseen directions: details}\label{detail:56}
 \noindent\textit{Back to the chapter: page~\pageref{idea:56}.}\par\medskip
 \begin{winnercard}
-  \cardrow{Objective}{Counted search cost of the tree built from the classifier's root pick, compared with a SAH tree on the same views and rays. Lower is better.}
+  \cardrow{Objective}{Counted search cost of the tree built from the classifier's root pick, compared with the default SAH tree on the same views and rays. Lower is better.}
   \cardrow{Task}{Input: a held-out view (direction and distance) of the bunny. Output: the root cell with the largest score, from which the tree is built.}
   \cardrow{Success criterion}{For every seed: classifier / SAH pooled cost $<1$ with its 95 \% bootstrap CI \citep{efron1993bootstrap} upper end $<1$, and classifier / best constant cell CI upper end $<1$.}
   \cardrow{Intended use}{Picking the root of a tree for new directions near the region of the mesh the classifier was trained on.}
   \cardrow{Out of scope}{Real-time speed (not shown by idea \idearef{58}); meshes other than the bunny; interleaved-split views (reported only, not gated).}
-  \cardrow{Baseline}{A SAH tree on the same views and rays. Reported beside it: the best constant root cell and the per-view oracle.}
+  \cardrow{Baseline}{the default SAH tree on the same views and rays. Reported beside it: the best constant root cell and the per-view oracle.}
   \cardrow{Comparison protocol}{Bunny, cap split: 972 held-out views (directions above $y = 0.7$); 3 seeds (1337, 7, 42); statistic: pooled counted cost ratio, 95 \% bootstrap CI resampling whole directions. Cost is counted, not timed; hardware for the stage times: AMD Ryzen 9 5900HS laptop.}
   \cardrow{Trained where}{1080 directions per distance shell, six shells, on the bunny; 60 epochs, 6 models took 44.8 s. Device: \notrecorded{}.}
   \cardrow{Inferred where}{The classifier scores the candidate cells once per view. ONNX Runtime \citep{onnxruntime} from Python on the CPU, 1 thread, about 16 microseconds per pick, 2.5 to 2.9 \% of the traversal (inference audit, 2026-11-16). Its own run time is not in the gated number, which counts tree cost only.}

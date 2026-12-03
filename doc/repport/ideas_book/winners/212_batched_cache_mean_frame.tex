@@ -1,12 +1,12 @@
-\nextheadline{average frame 61 to 67\,\% shorter than live culling}
-\ideaheader{\detokenize{212_batched_cache_mean_frame}}{Idea 212: Batched shared cache, judged on mean frame time}{\verdictWin}{Culling}{caching}{CPU+GPU}{speed}{Idea \idearef{211}'s batched cache, timed on 27 new camera paths against idea \idearef{209}'s arm, live culling and winner \idearef{168}'s tables. It is judged on mean frame time and on the worst path.}
+\nextheadline{average frame 61 to 67\,\% shorter than live frustum culling}
+\ideaheader{\detokenize{212_batched_cache_mean_frame}}{Idea 212: Batched shared cache, judged on mean frame time}{\verdictWin}{Culling}{caching}{CPU+GPU}{speed}{Idea \idearef{211}'s batched cache, timed on 27 new camera paths against idea \idearef{209}'s arm, live frustum culling and winner \idearef{168}'s tables. It is judged on mean frame time and on the worst path.}
 \input{plain/212.tex}
 
 \paragraph{Builds on.} idea 211 (shared cache non blocking batch), idea 209 (many copies shared cache timed), idea 168 (scene stored tables).
 
 
 
-\starsummary{Idea \idearef{209} won on the median frame. On mean frame time its arm loses to live culling on 13 of 27 paths at each size. Its slow frames come from the host waiting on separate network calls.}{Re-time the batched cache on new camera paths, with a gate fixed before the run on mean frame time and the worst path. Measure the wrongly hidden pixels too.}{One batched GPU network call per frame for the cache misses, with the masks used in the same frame. Idea 209's networks, nothing trained. The gate was fixed before the run, as the owner chose.}{PASS, 2 of 2 scene sizes. Against idea 209's arm the mean frame is 69 \% less at 160 copies and 67 \% less at 640. Against live culling it is 61 \% and 67 \% less. Against winner \idearef{168}'s tables 46 \% and 56 \% less. No path is slower than live culling.}
+\starsummary{Idea \idearef{209} won on the median frame. On mean frame time its arm loses to live frustum culling on 13 of 27 paths at each size. Its slow frames come from the host waiting on separate network calls.}{Re-time the batched cache on new camera paths, with a gate fixed before the run on mean frame time and the worst path. Measure the wrongly hidden pixels too.}{One batched GPU network call per frame for the cache misses, with the masks used in the same frame. Idea 209's networks, nothing trained. The gate was fixed before the run, as the owner chose.}{PASS, 2 of 2 scene sizes. Against idea 209's arm the mean frame is 69 \% less at 160 copies and 67 \% less at 640. Against live frustum culling it is 61 \% and 67 \% less. Against winner \idearef{168}'s tables 46 \% and 56 \% less. No path is slower than live frustum culling.}
 
 
 \subsection*{Mechanism}
@@ -40,19 +40,19 @@ Idea 209 sends each miss to the network as its own call, and the host waits for 
 \Cref{fig:w212-2} gives the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
-  \node[nosp/data, text width=3.0cm] (arms) {batch, idea 209's arm, live culling, tables of idea 168, drawing whole};
+  \node[nosp/data, text width=3.0cm] (arms) {batch, idea 209's arm, live frustum culling, tables of idea 168, draw-everything};
   \node[nosp/gpu, text width=3.0cm, right=of arms] (runs) {scenes of 160 and 640 copies, 27 new paths, 3 seeds, primed};
   \node[nosp/cpu, text width=2.8cm, right=of runs] (ctl) {A/A control within 1.5 \%};
-  \node[nosp/gate, text width=3.0cm, right=of ctl] (crit) {mean frame: below each baseline (median, upper end); worst path below live};
+  \node[nosp/gate, text width=3.0cm, right=of ctl] (crit) {mean frame: below each baseline (median, upper end); worst path below live frustum culling};
   \node[nosp/pass, text width=1.8cm, above right=3mm and 6mm of crit] (pass) {PASS};
   \node[nosp/fail, text width=1.8cm, below right=3mm and 6mm of crit] (fail) {FAIL};
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (ctl); \draw[nosp/arrow] (ctl) -- (crit);
   \draw[nosp/arrow] (crit) -- (pass); \draw[nosp/arrow] (crit) -- (fail);
 \end{tikzpicture}
-\caption{212 gate, fixed before the run (schematic). Five arms (the batch, idea 209's arm, live culling, the tables of idea 168 and drawing whole) run on scenes of 160 and 640 copies, 27 new paths and 3 seeds, primed, with an A/A control within 1.5 \%. A PASS needs the mean frame below each baseline (median and upper end) and the worst path below live culling. Holes are reported only.}\label{fig:w212-2}
+\caption{212 gate, fixed before the run (schematic). Five arms (the batch, idea 209's arm, live frustum culling, the tables of idea 168 and draw-everything) run on scenes of 160 and 640 copies, 27 new paths and 3 seeds, primed, with an A/A control within 1.5 \%. A PASS needs the mean frame below each baseline (median and upper end) and the worst path below live frustum culling. Holes are reported only.}\label{fig:w212-2}
 \end{figure}
 % source: playground\212\_batched\_cache\_mean\_frame\README.md
-The gate, as recorded: at 160 and 640 copies, the mean frame time of the batched shared cache must be below each of idea 209's arm, live culling and winner 168's tables. Each is the median over the 27 new paths, with the 95 \% bootstrap upper end below 1, for the worst of the 3 model seeds. For every path and seed, the ratio against live culling must also stay below 1 (decision 323).
+The gate, as recorded: at 160 and 640 copies, the mean frame time of the batched shared cache must be below each of idea 209's arm, live frustum culling and winner 168's tables. Each is the median over the 27 new paths, with the 95 \% bootstrap upper end below 1, for the worst of the 3 model seeds. For every path and seed, the ratio against live frustum culling must also stay below 1 (decision 323).
 
 \subsection*{Results against the baselines}
 \Cref{fig:onion_warmup_curve} shows what the warm-up buys: the cost curve of the cache from empty.
@@ -61,13 +61,13 @@ The gate, as recorded: at 160 and 640 copies, the mean frame time of the batched
 
 \Cref{tab:w212-1} gives the four gate lines.
 \begin{table}[H]\centering\small
-\caption{212, the four gate lines: frame time saved by the batched cache, in percent, median over paths, with the ratio and the 95 \% upper end. The last line is the slowest path against live culling.}\label{tab:w212-1}
+\caption{212, the four gate lines: frame time saved by the batched cache, in percent, median over paths, with the ratio and the 95 \% upper end. The last line is the slowest path against live frustum culling.}\label{tab:w212-1}
 \begin{tabularx}{\linewidth}{@{}XXX@{}}\toprule
 Gate line (mean frame time) & 160 copies & 640 copies \\\midrule
 Against idea 209's arm & 69 \% less (ratio 0.31; upper end 0.49) & 67 \% less (ratio 0.33; upper end 0.49) \\
-Against live culling & 60 \% less (ratio 0.40; upper end 0.42) & 67 \% less (ratio 0.33; upper end 0.35) \\
+Against live frustum culling & 60 \% less (ratio 0.40; upper end 0.42) & 67 \% less (ratio 0.33; upper end 0.35) \\
 Against winner 168's tables & 46 \% less (ratio 0.54; upper end 0.56) & 56 \% less (ratio 0.45; upper end 0.48) \\
-Slowest path against live culling & 48.5 \% less on that path (ratio 0.52) & 56.5 \% less on that path (ratio 0.43) \\
+Slowest path against live frustum culling & 48.5 \% less on that path (ratio 0.52) & 56.5 \% less on that path (ratio 0.43) \\
 \bottomrule\end{tabularx}
 \end{table}
 % source: playground\_output\212\_batched\_cache\_mean\_frame\full\07\_summary\summary.md; playground\_output\212\_batched\_cache\_mean\_frame\full\verdict.json
@@ -84,7 +84,7 @@ All four lines hold at both sizes. The percentages come from \texttt{summary.md}
 \begin{tabularx}{\linewidth}{@{}Xll@{}}\toprule
 Comparison, median frame time & 160 copies & 640 copies \\\midrule
 Against idea 209's arm & 0.937 (0.999): a small gain & 0.995 (1.002): a tie \\
-Against live culling & 0.382 (0.399) & 0.311 (0.341) \\
+Against live frustum culling & 0.382 (0.399) & 0.311 (0.341) \\
 Against winner 168's tables & 0.491 (0.544) & 0.428 (0.450) \\
 \bottomrule\end{tabularx}
 \end{table}
@@ -94,7 +94,7 @@ Against winner 168's tables & 0.491 (0.544) & 0.428 (0.450) \\
 \caption{212, pooled mean and median frame time per arm, in microseconds (every timed sample of each size, all paths and seeds). Lower is better.}\label{tab:w212-3}
 \begin{tabularx}{\linewidth}{@{}Xll@{}}\toprule
 Arm & 160 copies (mean / median) & 640 copies (mean / median) \\\midrule
-Drawing every copy whole & 1207.1 / 1191.1 & 4770.8 / 4694.9 \\
+Draw-everything & 1207.1 / 1191.1 & 4770.8 / 4694.9 \\
 Live frustum culling & 394.5 / 349.6 & 1640.6 / 1322.5 \\
 Winner 168's tables & 298.7 / 254.6 & 1258.9 / 1040.3 \\
 One cache per copy & 553.1 / 185.6 & 2516.7 / 539.9 \\
@@ -104,7 +104,7 @@ Idea 209's shared arm & 513.3 / 188.3 & 1600.5 / 549.0 \\
 \end{table}
 % source: playground\_output\212\_batched\_cache\_mean\_frame\full\07\_summary\summary.md; playground\_output\212\_batched\_cache\_mean\_frame\full\verdict.json
 
-\paragraph{Per path.} On mean frames, the batch is faster than live culling and than the tables on 27 of 27 paths at both sizes. It is faster than idea 209's arm on 26 of 27 paths at 160 copies (the worst is 1.01 times) and on 27 of 27 at 640 copies (the worst is 0.93 times). Counted from the raw rows, on path means over the seeds.
+\paragraph{Per path.} On mean frames, the batch is faster than live frustum culling and than the tables on 27 of 27 paths at both sizes. It is faster than idea 209's arm on 26 of 27 paths at 160 copies (the worst is 1.01 times) and on 27 of 27 at 640 copies (the worst is 0.93 times). Counted from the raw rows, on path means over the seeds.
 
 \paragraph{Slow frames.} The 99th percentile of host time per frame is 11143 microseconds (11.1 ms) for idea 209's arm and 542 microseconds (0.54 ms) for the batch at 160 copies. At 640 copies it is 35215 microseconds (35.2 ms) and 2679 microseconds (2.68 ms).
 

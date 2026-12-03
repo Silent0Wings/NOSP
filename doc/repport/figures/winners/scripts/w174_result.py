@@ -67,10 +67,10 @@ def panel(ax, series, title, ylim=(0, 1.3)):
 fig, (a, b) = plt.subplots(1, 2, figsize=(7.0, 3.5), gridspec_kw={"width_ratios": [1.0, 1.0]})
 
 panel(a, [("vs per-object frustum culling", FRUSTUM, SLATE),
-          ("vs draw everything", DRAW_ALL, ORANGE)],
+          ("vs draw-everything", DRAW_ALL, ORANGE)],
       "(a) gate: against both baselines")
 a.legend(handles=[Patch(color=SLATE, label="vs per-object frustum culling"),
-                  Patch(color=ORANGE, label="vs draw everything")],
+                  Patch(color=ORANGE, label="vs draw-everything")],
          fontsize=6.6, frameon=False, loc="upper right", bbox_to_anchor=(1.0, 1.02),
          handlelength=1.1)
 

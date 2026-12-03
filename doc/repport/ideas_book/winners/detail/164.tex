@@ -4,10 +4,10 @@
 \begin{winnercard}
   \cardrow{Objective}{Whole frame cost per view: key, copy or build of the lists, the per-tile light loop, and the upload to the GPU. Lower is better.}
   \cardrow{Task}{Input: the camera pose and 128 point lights. Output: the per-tile light lists, with no light-tile pair missed.}
-  \cardrow{Success criterion}{Per tier: median and CI upper of the ratio below 1 against the binned build and the plain arm; missed light-tile pairs $\le$ 0; table serves at least half the views.}
+  \cardrow{Success criterion}{Per tier: median and CI upper of the ratio below 1 against the binned build and the plain no-tiling arm; missed light-tile pairs $\le$ 0; table serves at least half the views.}
   \cardrow{Intended use}{Many point lights over a mesh, seen from the far cap views it was tested on.}
   \cardrow{Out of scope}{The renderer's real shading (the per-tile loop is a stand-in); views the table does not fill (pole cells and about 1.5 to 2.2 \% of views go to the binned build); a proof for every pose.}
-  \cardrow{Baseline}{The binned tile light-list build (single thread, AVX2) with the same loop and upload; and the plain arm in which every tile tests every light.}
+  \cardrow{Baseline}{The binned tile light-list build (single thread, AVX2) with the same loop and upload; and the plain no-tiling arm, in which every tile tests every light.}
   \cardrow{Comparison protocol}{9 merged meshes, 108 held-out views each, 3 seeds, worst seed per mesh, 3 size tiers, same rounds, binned A/A twin; RTX 3080, hardware record VALID.}
   \cardrow{Trained where}{Nothing is trained. A C++ tool with SIMD on fills the table in 31.9 s for the wide layout on T100k\_1. The fill code makes no GPU call, so it runs on the CPU.}
   \cardrow{Inferred where}{No network. Per view: the key and the list copy (or the binned build) run on the CPU, with an AVX2 build path; the grid and light list are uploaded to the GPU. Every cost is inside the timed number.}
@@ -40,8 +40,8 @@
 \caption{164 architecture: a table hit copies stored lists, a miss builds them; both end in the same loop and upload.}\label{fig:w164-arch}
 \end{figure}
 % source: winning_ideas\164_tiled_lights_wide_pose_table\README.md; winning_ideas\164_tiled_lights_wide_pose_table\configs\tiled\_wide\_pose\_table.json
-\Cref{fig:w164-sbs} compares, on one tile, the lights the plain arm tests and the lights the table lists.
-\nospsidebyside{plain arm (baseline)}{%
+\Cref{fig:w164-sbs} compares, on one tile, the lights the plain no-tiling arm tests and the lights the table lists.
+\nospsidebyside{plain no-tiling arm (baseline)}{%
   \draw[thick, nospData, fill=nospData!12] (-0.4,-0.4) rectangle (0.4,0.4);
   \foreach \x/\y in {-1.8/0.9, 1.9/0.9, -1.6/-0.9, 1.7/-0.8, 0.2/1.3}{\fill[nospYellow] (\x,\y) circle (0.1); \draw[gray!70] (0,0) -- (\x,\y);}
   \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {the tile tests every light};}{%

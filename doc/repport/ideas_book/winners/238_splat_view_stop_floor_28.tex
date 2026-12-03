@@ -31,7 +31,7 @@ The renderer draws splats in depth order and stops each pixel once it is almost 
 % source: playground\_output\238_splat_view_stop_floor_28\full\reports\summary.md; doc\ideas\catalog.json
 
 \subsection*{How it works}
-The cell test is exact: a cell is skipped only when its box lies outside the view. The stop level is chosen per view. A cache keeps one stop level for each zone of views. When a zone has no entry, a small tree model gives the level. The arm \texttt{frustum\_level} uses both parts. Its time is counted against the best fixed constant of the same scene at the same 28 dB floor, on the same views.
+The cell test is exact: a cell is skipped only when its box lies outside the view. The stop level is chosen per view. A cache keeps one stop level for each zone of views. When a zone has no entry, a small tree model gives the level. The arm \texttt{frustum\_level} uses both parts. Its time is counted against the best fixed setting of the same scene at the same 28 dB floor, on the same views.
 \Cref{fig:w238-v2} shows what the floor changes along one pixel ray.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w238_mechanism_floor.png}
@@ -57,17 +57,17 @@ The cell test is exact: a cell is skipped only when its box lies outside the vie
 The gate, as fixed before the full run (decision 407):
 
 \begin{quote}\small
-Idea 238 gate: winner 232's gate at a 28 dB floor. PASS when, on all four real scenes, the deciding arm's (frustum\_level) median per-view frame time ratio against the best constant stop level of that scene at 28 dB, and the upper end of its 95 \% range, are at or below 1.015 (faster or equal, within the 1.5 \% stopwatch tolerance), and every judged view is at 28 dB or more against the full sort, with the cache lookup and the model's inference time counted inside the frame time.
+Idea 238 gate: winner 232's gate at a 28 dB floor. PASS when, on all four real scenes, the deciding arm's (frustum\_level) median per-view frame time ratio against the best fixed setting of that scene at 28 dB, and the upper end of its 95 \% range, are at or below 1.015 (faster or equal, within the 1.5 \% stopwatch tolerance), and every judged view is at 28 dB or more against the full sort, with the cache lookup and the model's inference time counted inside the frame time.
 \end{quote}
 
 The full result is PASS 4 of 4 (summary.md and the catalog entry). Every scene passed the gate, and every judged view was at 28 dB or more.
 
 \subsection*{Results against the baselines}
-\Cref{tab:w238-1} gives the result per scene. The time ratio is the median per-view ratio against the best constant of the same scene at 28 dB. Savings are 100 minus the ratio, in percent.
+\Cref{tab:w238-1} gives the result per scene. The time ratio is the median per-view ratio against the best fixed setting of the same scene at 28 dB. Savings are 100 minus the ratio, in percent.
 \begin{table}[H]\centering\small
-\caption{238 per scene, arm \texttt{frustum\_level} against the best constant at the 28 dB floor (\texttt{const\_best}). The worst view is the lowest PSNR of the judged views.}\label{tab:w238-1}
+\caption{238 per scene, arm \texttt{frustum\_level} against the best fixed setting at the 28 dB floor (\texttt{const\_best}). The worst view is the lowest PSNR of the judged views.}\label{tab:w238-1}
 \begin{tabularx}{\linewidth}{@{}Xrrrr@{}}\toprule
-Scene & Best constant (rung) & Ratio (95 \% range) & Faster than best constant & Worst view \\\midrule
+Scene & Best fixed setting (rung) & Ratio (95 \% range) & Faster than the best fixed setting & Worst view \\\midrule
 bonsai & 0.08 (4) & 0.9501 (0.9427 to 0.9556) & 4.99 \% & 28.44 dB \\
 truck & 0.065 (3) & 0.9620 (0.9536 to 0.9678) & 3.80 \% & 29.17 dB \\
 garden & 0.1 (5) & 0.9506 (0.9413 to 0.9604) & 4.94 \% & 28.41 dB \\
@@ -79,7 +79,7 @@ Judged views at 28 dB or more: 96 of 96 on every scene.
 \Cref{fig:w238-v1} plots these numbers beside the 30 dB result.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w238_result_floors.png}
-\caption{Frame time of arm \texttt{frustum\_level} against its baseline (1.0 is the baseline's own time, lower is faster). Left: the 28 dB gate, with the 95 \% range and the stop level alone (\texttt{level}); the worst judged view is under each scene. Right: the 30 dB floor against winner 232's best constant, reported only, with medians and no range. Sources: \texttt{playground/\_output/238\_splat\_view\_stop\_floor\_28/full/reports/summary.md} (deciding numbers, arm tables, 30 dB section) and \texttt{winning\_ideas/238\_splat\_view\_stop\_floor\_28/GRADUATION.md} (gate 1.015).}\label{fig:w238-v1}
+\caption{Frame time of arm \texttt{frustum\_level} against its baseline (1.0 is the baseline's own time, lower is faster). Left: the 28 dB gate, with the 95 \% range and the stop level alone (\texttt{level}); the worst judged view is under each scene. Right: the 30 dB floor against winner 232's best fixed setting, reported only, with medians and no range. Sources: \texttt{playground/\_output/238\_splat\_view\_stop\_floor\_28/full/reports/summary.md} (deciding numbers, arm tables, 30 dB section) and \texttt{winning\_ideas/238\_splat\_view\_stop\_floor\_28/GRADUATION.md} (gate 1.015).}\label{fig:w238-v1}
 \end{figure}
 % source: playground\_output\238_splat_view_stop_floor_28\full\reports\summary.md; playground\_output\238_splat_view_stop_floor_28\full\reported_arms.json; winning_ideas\238_splat_view_stop_floor_28\GRADUATION.md; doc\ideas\catalog.json; doc\repport\figures\winners\scripts\w238_result_floors.py
 
@@ -97,9 +97,9 @@ stump & 0.01 \% & 7.08 \% & 7.07 & PASS \\
 % source: playground\_output\238_splat_view_stop_floor_28\full\reports\summary.md
 The level alone passes on all four scenes, but on truck, garden and stump it is barely faster than the constant (0.18 \%, 0.17 \% and 0.01 \%). The cell test gives most of the gain there.
 
-\Cref{tab:w238-3} sets the result against the best constant of the 30 dB floor. This comparison is reported, not a criterion. It shows what the lower floor buys.
+\Cref{tab:w238-3} sets the result against the best fixed setting of the 30 dB floor. This comparison is reported, not a criterion. It shows what the lower floor buys.
 \begin{table}[H]\centering\small
-\caption{238, arm \texttt{frustum\_level} at the 28 dB floor against winner 232's best constant at the 30 dB floor (reported, not a criterion). The worst view of each arm is listed.}\label{tab:w238-3}
+\caption{238, arm \texttt{frustum\_level} at the 28 dB floor against winner 232's best fixed setting at the 30 dB floor (reported, not a criterion). The worst view of each arm is listed.}\label{tab:w238-3}
 \begin{tabularx}{\linewidth}{@{}Xrrrr@{}}\toprule
 Scene & 30 dB constant (stop) & Faster than it & Worst view, 28 dB arm & Worst view, 30 dB constant \\\midrule
 bonsai & fixed, stop 0.065 & 7.70 \% & 28.44 dB & 32.55 dB \\
@@ -109,7 +109,7 @@ stump & fixed, stop 0.10 & 12.43 \% & 28.19 dB & 32.03 dB \\
 \bottomrule\end{tabularx}
 \end{table}
 % source: playground\_output\238_splat_view_stop_floor_28\full\reports\summary.md
-The reported arms are these. With no cache (\texttt{frustum\_level\_model}, the model answers every view) the arm is faster than the best constant at 28 dB by 5.22 \%, 5.88 \%, 4.95 \% and 7.18 \% (bonsai, truck, garden, stump). The oracle arm (the loosest passing rung for each view) is faster by 4.62 \%, 3.50 \%, 0.76 \% and 0.90 \%.
+The reported arms are these. With no cache (\texttt{frustum\_level\_model}, the model answers every view) the arm is faster than the best fixed setting at 28 dB by 5.22 \%, 5.88 \%, 4.95 \% and 7.18 \% (bonsai, truck, garden, stump). The oracle arm (the loosest passing rung for each view) is faster by 4.62 \%, 3.50 \%, 0.76 \% and 0.90 \%.
 
 \paragraph{Time by part (bonsai).} \Cref{tab:w238-4} gives the frame time of one scene in the arms that matter. The shares are of the frame.
 \begin{table}[H]\centering\small
@@ -127,9 +127,9 @@ The blend is most of the frame in every arm. Across the four scenes the blend ta
 
 \paragraph{Adaptivity.} The stop levels used per view show whether the arm adapts. \Cref{tab:w238-5b} counts the views of the 96 per scene. ``Looser'' means the arm's rung is above the constant's rung.
 \begin{table}[H]\centering\small
-\caption{238, the adaptivity counts of \texttt{frustum\_level} against the best constant at 28 dB.}\label{tab:w238-5b}
+\caption{238, the adaptivity counts of \texttt{frustum\_level} against the best fixed setting at 28 dB.}\label{tab:w238-5b}
 \begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}\toprule
-Scene & Best constant (rung) & Distinct rungs used & Looser than constant & Equal & Tighter \\\midrule
+Scene & Best fixed setting (rung) & Distinct rungs used & Looser than constant & Equal & Tighter \\\midrule
 bonsai & 0.08 (4) & 3 & 94 of 96 & 2 & 0 \\
 truck & 0.065 (3) & 4 & 19 of 96 & 60 & 17 \\
 garden & 0.1 (5) & 1 & 0 of 96 & 96 & 0 \\

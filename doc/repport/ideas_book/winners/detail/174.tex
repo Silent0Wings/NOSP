@@ -4,10 +4,10 @@
 \begin{winnercard}
   \cardrow{Objective}{Whole frame time of the scene, with the host decision and the record upload inside; lower is better.}
   \cardrow{Task}{Input: the camera pose and, per kept object, its stored row. Output: one indirect draw command per row entry.}
-  \cardrow{Success criterion}{At each size: median and 95 \% CI upper of the frame against per-object frustum culling and against draw everything both $<1$; A/A twin within 0.25 \% of 1, else INCOMPLETE.}
+  \cardrow{Success criterion}{At each size: median and 95 \% CI upper of the frame against per-object frustum culling and against draw-everything both $<1$; A/A twin within 0.25 \% of 1, else INCOMPLETE.}
   \cardrow{Intended use}{Large scenes of many static objects; it pays at 160 objects.}
   \cardrow{Out of scope}{Small scenes (12 \% slower than winner \idearef{168}'s table at 10 objects); scene types other than my scene (idea \idearef{166}); shading.}
-  \cardrow{Baseline}{Per-object frustum culling and draw everything. Reported beside the gate: winner \idearef{168}'s table alone, host bins (idea \idearef{147}), and idea \idearef{173}'s upper limit.}
+  \cardrow{Baseline}{Per-object frustum culling and draw-everything. Reported beside the gate: winner \idearef{168}'s table alone, host bins (idea \idearef{147}), and idea \idearef{173}'s upper limit.}
   \cardrow{Comparison protocol}{10, 40 and 160 objects of 9 merged meshes; walk-through mix; seeds 1337, 2024, 7, worst seed; 95 \% bootstrap CI\citep{efron1993bootstrap}; one laptop, RTX 3080; hardware record VALID.}
   \cardrow{Trained where}{Nothing is trained in 174; no network is used. The stored tables are winner \idearef{168}'s (idea \idearef{145}'s table); they were filled on the CPU. Idea \idearef{100}'s network ran through ONNX Runtime\citep{onnxruntime}, then NumPy merged the masks (idea \idearef{132}'s export\_masks.py).}
   \cardrow{Inferred where}{No network at run time. Host work (frustum test, keys, record upload) runs on the CPU every frame. The bin test is one GPU compute shader pass per frame; its cost is inside the gated frame time.}
@@ -70,7 +70,7 @@ No model is trained, and no network is used. The pass is a GPU compute shader wi
   \nospmsg{3}{4}{bin pass and draw, GPU timer queries}
   \nospreply{3}{2}{rows}
   \nospguard{2}{A/A (frustum twin) within 0.25 \% of 1}{INCOMPLETE}
-  \nospmsg{2}{5}{per size: against frustum culling and draw everything}
+  \nospmsg{2}{5}{per size: against per-object frustum culling and draw-everything}
   \nospnote{5}{PASS 3 of 3 (2026-11-20)}
 \end{nospseq}
 % source: winning_ideas\174_scene_table_gpu_bins_pass\README.md; winning_ideas\174\_scene\_table\_gpu\_bins\_pass\configs\scene\_stored\_tables.json

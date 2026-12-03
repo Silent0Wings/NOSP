@@ -21,8 +21,8 @@ plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7.5})
 SIZES = ["10 objects", "40 objects", "160 objects"]
 
 frame_us = {  # arm: [S10, S40, S160]
-    "draw all": [228.9, 872.9, 3475.6],
-    "per-object frustum": [149.0, 453.1, 1512.3],
+    "draw-everything": [228.9, 872.9, 3475.6],
+    "per-object frustum culling": [149.0, 453.1, 1512.3],
     "v3": [101.3, 285.8, 945.1],
     "v2": [105.3, 270.0, 957.2],
     "onion4": [97.0, 260.6, 959.5],
@@ -35,7 +35,7 @@ vs_frustum = {  # arm: [S10, S40, S160]
 
 fig, (a, b) = plt.subplots(1, 2, figsize=(7.0, 3.1), gridspec_kw={"width_ratios": [1.25, 1]})
 x = np.arange(len(SIZES))
-arms = [("draw all", GREY), ("per-object frustum", "#CBD5E1"), ("v3", LIGHT), ("v2", RUST), ("onion4", ORANGE)]
+arms = [("draw-everything", GREY), ("per-object frustum culling", "#CBD5E1"), ("v3", LIGHT), ("v2", RUST), ("onion4", ORANGE)]
 w = 0.16
 for i, (arm, c) in enumerate(arms):
     xs = x + (i - 2) * w
@@ -59,7 +59,7 @@ for i, arm in enumerate(["v3", "v2", "onion4"]):
 b.axhline(1.0, color=GREY, lw=1.2, zorder=1)
 b.set_xticks(x, SIZES, fontsize=6.6)
 b.set_ylim(0, 1.2)
-b.set_ylabel("ratio to per-object frustum (1.0)")
+b.set_ylabel("ratio to per-object frustum culling (1.0)")
 b.set_title("(b) against per-object frustum culling", fontsize=8, loc="left", color=DARK)
 b.legend(fontsize=6, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=3)
 for s in ("top", "right"):

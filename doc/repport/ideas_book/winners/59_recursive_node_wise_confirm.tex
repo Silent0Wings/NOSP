@@ -11,20 +11,20 @@
 
 \Cref{fig:poster-59} gives the idea at a glance.
 \winnerposter{id=59, title={recursive node-wise confirm},
-  baseline={heuristic tree,longest axis,split at middle},
+  baseline={simple split rule,longest axis,middle},
   solution={camera features,node network,split per node,tree per level},
   compare={counted tree cost per view},
   views=fibonacci, viewnote={256 held-out bunny views per seed, 3 seeds},
   input={camera and node features (12 + 24 values)}, model={node MLP, hidden 64}, modelkind=nn,
   output={split axis, position, leaf flag},
-  goal={predict a tree that is cheaper to search than the heuristic one, on unseen views},
+  goal={predict a tree that is cheaper to search than the simple split rule's tree, on unseen views},
   render=none}
 
-\starsummary{Idea 09 passed its gate on only 240 generated views with 60 held out, and the integrity check flagged that as fewer than 256.}{Repeat idea \idearef{09}'s gate unchanged on 1024 views with 256 held out per seed: pooled depth-2 model cost / heuristic cost $<1.0$ for every seed.}{The flow is idea \idearef{09}'s, with only the number of views changed. The shared node network predicts each node's split one tree level at a time, and the tree is unrolled to a fixed depth.}{With 256 held-out views per seed the model's trees are cheaper than the heuristic's on all three seeds (chart in the results), so idea \idearef{09}'s result holds; the limits are idea \idearef{09}'s, including a depth-4 latency above the budget (reported only).}
+\starsummary{Idea 09 passed its gate on only 240 generated views with 60 held out, and the integrity check flagged that as fewer than 256.}{Repeat idea \idearef{09}'s gate unchanged on 1024 views with 256 held out per seed: pooled depth-2 model cost / cost of the simple split rule (longest axis, middle) $<1.0$ for every seed.}{The flow is idea \idearef{09}'s, with only the number of views changed. The shared node network predicts each node's split one tree level at a time, and the tree is unrolled to a fixed depth.}{With 256 held-out views per seed the model's trees are cheaper than the simple split rule's on all three seeds (chart in the results), so idea \idearef{09}'s result holds; the limits are idea \idearef{09}'s, including a depth-4 latency above the budget (reported only).}
 
 
 \subsection*{Mechanism}
-This is idea \idearef{09}'s flow, unchanged except for the number of views. The shared node model predicts the split of each node, one tree level at a time, and the tree is unrolled to a fixed depth. The counted traversal cost is compared with the depth-2 heuristic on the held-out views.
+This is idea \idearef{09}'s flow, unchanged except for the number of views. The shared node model predicts the split of each node, one tree level at a time, and the tree is unrolled to a fixed depth. The counted traversal cost is compared with the depth-2 tree of the simple split rule on the held-out views.
 
 \Cref{fig:w59-1} shows the run-time steps.
 \begin{figure}[H]\centering
@@ -43,10 +43,10 @@ This is idea \idearef{09}'s flow, unchanged except for the number of views. The 
 \end{figure}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\59_recursive_node_wise_confirm\GRADUATION.md; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
 
-\Cref{fig:w59-v2} draws the same scene both ways: the heuristic's splits and the splits the model predicts.
+\Cref{fig:w59-v2} draws the same scene both ways: the simple split rule's splits and the splits the model predicts.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w59_mechanism.png}
-\caption{Schematic, not to scale: one camera, one mesh drawn as simple shapes, the heuristic's depth-2 splits (left) and the model's splits (right, positions illustrative). The picture shows the method, not a measured result. Source: the method description in the idea's README and configs/flow.yaml.}\label{fig:w59-v2}
+\caption{Schematic, not to scale: one camera, one mesh drawn as simple shapes, the simple split rule's depth-2 splits (left) and the model's splits (right, positions illustrative). The picture shows the method, not a measured result. Source: the method description in the idea's README and configs/flow.yaml.}\label{fig:w59-v2}
 \end{figure}
 % source: winning_ideas\59_recursive_node_wise_confirm\GRADUATION.md; winning_ideas\59_recursive_node_wise_confirm\configs\flow.yaml; winning_ideas\59_recursive_node_wise_confirm\README.md; doc\repport\figures\winners\scripts\w59_mechanism.py
 
@@ -101,7 +101,7 @@ This is idea \idearef{09}'s flow, unchanged except for the number of views. The 
     \draw (r) -- (a) (r) -- (b);
     \foreach \x/\p in {-1.1/a,-0.3/a,0.3/b,1.1/b}{\filldraw[draw=nospWin, fill=nospWin!35] (\x-0.14,-0.8) rectangle ++(0.28,0.28); \draw (\p) -- (\x,-0.52);}
     \node[font=\tiny] at (0.75,0.85) {root};}
-  \nosppanel{counted cost against the heuristic tree}{%
+  \nosppanel{counted cost against the simple split rule's tree}{%
     \begin{scope}[shift={(-1.15,-0.4)}]
       \nospcube{0}{0}{0}{0.85}
       \begin{scope}[nosp/3d]\filldraw[draw=nospWin, thick, fill=nospWin!25, fill opacity=0.7] (0.3,0,0) -- (0.3,0.85,0) -- (0.3,0.85,0.85) -- (0.3,0,0.85) -- cycle;\end{scope}\end{scope}
@@ -109,7 +109,7 @@ This is idea \idearef{09}'s flow, unchanged except for the number of views. The 
       \nospcube{0}{0}{0}{0.85}
       \begin{scope}[nosp/3d]\filldraw[draw=black!60, dashed, thick, fill=black!8, fill opacity=0.7] (0.425,0,0) -- (0.425,0.85,0) -- (0.425,0.85,0.85) -- (0.425,0,0.85) -- cycle;\end{scope}\end{scope}
     \node[font=\tiny, nospWin] at (-0.6,0.8) {model};
-    \node[font=\tiny] at (0.85,0.8) {heuristic};
+    \node[font=\tiny] at (0.85,0.8) {simple split rule};
     \node[font=\tiny] at (0,-1.1) {cost counted for both};}
 \end{nosppipeline}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\59_recursive_node_wise_confirm\GRADUATION.md; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
@@ -120,7 +120,7 @@ This is idea \idearef{09}'s flow, unchanged except for the number of views. The 
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (views) {held-out views\\(256 per seed)};
   \node[nosp/model, right=of views] (arm) {model, depth 2\\(3 seeds)};
-  \node[nosp/box, below=of arm] (base) {heuristic, depth 2\\(longest axis, $t=0.5$)};
+  \node[nosp/box, below=of arm] (base) {simple split rule, depth 2\\(longest axis, $t=0.5$)};
   \node[nosp/box, right=of arm] (ratio) {pooled cost ratio\\per seed};
   \node[nosp/gate, right=of ratio] (gate) {ratio $<$ 1 for\\every seed?};
   \node[nosp/pass, above right=5mm and 10mm of gate] (pass) {PASS};
@@ -133,15 +133,15 @@ This is idea \idearef{09}'s flow, unchanged except for the number of views. The 
   \draw[nosp/arrow] (gate) -- node[above, font=\scriptsize] {yes} (pass);
   \draw[nosp/arrow] (gate) -- node[below, font=\scriptsize] {no} (fail);
 \end{tikzpicture}
-\caption{Idea 59 gate, the same criteria as idea \idearef{09} (schematic). On 256 held-out views per seed the model's depth-2 tree is compared with the heuristic depth-2 tree (longest axis, $t=0.5$) by the pooled cost ratio; a PASS needs the ratio below 1 for every seed.}\label{fig:w59-4}
+\caption{Idea 59 gate, the same criteria as idea \idearef{09} (schematic). On 256 held-out views per seed the model's depth-2 tree is compared with the depth-2 tree of the simple split rule (longest axis, $t=0.5$) by the pooled cost ratio; a PASS needs the ratio below 1 for every seed.}\label{fig:w59-4}
 \end{figure}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\59_recursive_node_wise_confirm\GRADUATION.md; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
 
-Gate, as recorded (declared before any run, my round 7 of decisions, item 1): for every seed: pooled depth-2 model cost / pooled depth-2 heuristic cost (longest axis, $t = 0.5$) on the held-out views $< 1.0$.
+Gate, as recorded (declared before any run, my round 7 of decisions, item 1): for every seed: pooled depth-2 model cost / pooled depth-2 cost of the simple split rule (longest axis, $t = 0.5$) on the held-out views $< 1.0$.
 
 \subsection*{Results against the baselines}
 \Cref{fig:w59-c1} charts the recorded results.
-\begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=3.2cm]{model cost / heuristic cost (left of 1 is cheaper)}{Seed 1337,Seed 42,Seed 7}{Idea 59 against the heuristic tree, 256 held-out views per seed. Green: gated, all PASS.\label{fig:w59-c1}}
+\begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=3.2cm]{model cost / simple split rule cost (left of 1 is cheaper)}{Seed 1337,Seed 42,Seed 7}{Idea 59 against the simple split rule's tree, 256 held-out views per seed. Green: gated, all PASS.\label{fig:w59-c1}}
   \nospratio{Seed 1337}{0.93939}{nospWin}
   \nospratio{Seed 42}{0.93856}{nospWin}
   \nospratio{Seed 7}{0.93248}{nospWin}
@@ -160,7 +160,7 @@ Gate, as recorded (declared before any run, my round 7 of decisions, item 1): fo
 \caption{Idea 59 against its baselines. Seeds 1337, 42 and 7. Cost is counted, not timed.}\label{tab:w59-5}
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
-Heuristic, depth 2 (baseline) & bunny, 1024 views, 256 held out & none & none & cost 1.000 \\
+Simple split rule, depth 2 (baseline) & bunny, 1024 views, 256 held out & none & none & cost 1.000 \\
 Model, seed 1337 & bunny, 256 held out & 120 epochs, cpu & p99 382.5 microseconds at depth 4 (not gated) & 0.93939: PASS \\
 Model, seed 42 & bunny, 256 held out & 120 epochs, cpu & & 0.93856: PASS \\
 Model, seed 7 & bunny, 256 held out & 120 epochs, cpu & & 0.93248: PASS \\
@@ -170,26 +170,26 @@ Depth 2 against depth 1 (reported) & bunny & -- & -- & 0.5829 (not gated) \\
 \end{table}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\59_recursive_node_wise_confirm\GRADUATION.md; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
 
-In plain terms: on the 256 held-out views the model's trees are cheaper than the heuristic's, as in the 240-view run of idea \idearef{09}.
+In plain terms: on the 256 held-out views the model's trees are cheaper than the simple split rule's, as in the 240-view run of idea \idearef{09}.
 
 \Cref{fig:w59-v1} puts the confirmation next to idea \idearef{09}'s first result.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w59_result.png}
-\caption{Left: the gated pooled ratio per seed for idea \idearef{09} (60 held out per seed) and idea 59 (256 held out per seed), against the heuristic at 1.0; the axis starts at 0.90. Right: the same against the labeler's own trees, reported and not gated. The record gives no 95\% range. Source: the verdict.json of ideas 59 and 09 (full runs).}\label{fig:w59-v1}
+\caption{Left: the gated pooled ratio per seed for idea \idearef{09} (60 held out per seed) and idea 59 (256 held out per seed), against the simple split rule at 1.0; the axis starts at 0.90. Right: the same against the labeler's own trees, reported and not gated. The record gives no 95\% range. Source: the verdict.json of ideas 59 and 09 (full runs).}\label{fig:w59-v1}
 \end{figure}
 % source: winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json; winning_ideas\_output\09_recursive_node_wise_predictor\full\verdict.json; doc\repport\figures\winners\scripts\w59_result.py
 
 \Cref{fig:w59-v3} shows every held-out view, not only the pooled ratio.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w59_per_view.png}
-\caption{Each dot is one held-out view. Left: model over heuristic, with the pooled ratio per seed as a dark bar; the count under each seed is the views below 1.0. Right: depth 2 over depth 1, reported only. No real picture of this winner exists in the record, so this second data plot stands in. Source: 05\_eval/rows.json and verdict.json of ideas 59 and 09 (full runs).}\label{fig:w59-v3}
+\caption{Each dot is one held-out view. Left: model over the simple split rule, with the pooled ratio per seed as a dark bar; the count under each seed is the views below 1.0. Right: depth 2 over depth 1, reported only. No real picture of this winner exists in the record, so this second data plot stands in. Source: 05\_eval/rows.json and verdict.json of ideas 59 and 09 (full runs).}\label{fig:w59-v3}
 \end{figure}
 % source: winning_ideas\_output\59_*; playground\_output\59_*; doc\repport\figures\snapshots\; .ignore\package\smoke_stage\feature_59*; winning_ideas\_output\59_recursive_node_wise_confirm\full\05_eval\rows.json; winning_ideas\_output\09_recursive_node_wise_predictor\full\05_eval\rows.json; doc\repport\figures\winners\scripts\w59_per_view.py
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item The same limits as idea \idearef{09} apply: counted traversal cost only, one mesh (the bunny), one orbit of views, and a weak heuristic baseline.
-  \item Against a plain SAH tree the model is not better. My cross-idea note records that idea \idearef{09}'s model alone scores about 3 \% more than SAH through the same tree-mode evaluator (\nolinkurl{winning_ideas/47_hybrid_global_local_split/README.md}).
+  \item The same limits as idea \idearef{09} apply: counted traversal cost only, one mesh (the bunny), one orbit of views, and a weak baseline (the simple split rule).
+  \item Against the default SAH tree the model is not better. My cross-idea note records that idea \idearef{09}'s model alone scores about 3 \% more than SAH through the same tree-mode evaluator (\nolinkurl{winning_ideas/47_hybrid_global_local_split/README.md}).
   \item The latency at depth 4 (p99) is above the budget (chart below). I made the budget a report only (\texttt{owner\_\allowbreak{}decisions.md}, item 121).
   \item Device for training: cpu, as written in the run record.
 \end{itemize}

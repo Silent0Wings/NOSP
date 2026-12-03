@@ -43,7 +43,7 @@ dx = 0.14
 
 ax.axhline(1.0, color=SLATE, linewidth=0.9, linestyle=(0, (4, 2)), zorder=1)
 ax.axhline(GATE, color=RED, linewidth=0.7, linestyle=":", zorder=1)
-ax.text(-0.45, 1.035, "baseline = 1.0 (const_best for orange, winner 220's arm for grey)", ha="left", va="top", fontsize=6.8, color=SLATE)
+ax.text(-0.45, 1.035, "baseline = 1.0 (best fixed setting for orange, winner 220's arm for grey)", ha="left", va="top", fontsize=6.8, color=SLATE)
 ax.text(3.62, GATE + 0.003, "gate limit 1.015", ha="right", va="bottom", fontsize=6.8, color=RED)
 
 ax.errorbar(x - dx, r_ratio, yerr=[np.array(r_ratio) - np.array(r_lo), np.array(r_hi) - np.array(r_ratio)],

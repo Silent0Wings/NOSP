@@ -1,4 +1,4 @@
-\nextheadline{17.6\,\% faster than skipping only off-view objects}
+\nextheadline{17.6\,\% faster than per-object frustum culling}
 \ideaheader{\detokenize{168_scene_stored_tables}}{Idea 168: Scene stored tables}{\verdictWin}{Culling (scene of many objects)}{table}{CPU+GPU}{speed}{Each object of the scene reads its mesh's stored table and draws only the groups the table keeps for the camera's direction. The winning arm is t145; the t147 arm of the same tool failed.}
 \input{plain/168.tex}
 
@@ -20,7 +20,7 @@
   goal={draw only the groups each object shows to the camera},
   render=none}
 
-\starsummary{Idea 145 and idea \idearef{147} stored tables were gated on one mesh. A real scene holds many objects, each seen from its own direction, and the host lookup is paid once per object.}{Per table arm, whole frame time below per-object frustum culling and below draw everything at 10, 40 and 160 objects, worst of 3 seeds, CI upper below 1.}{For each object that survives frustum culling, the camera is moved into the object's frame and its direction and distance pick a row of its mesh's table. Only the groups the row lists are drawn. The t147 arm adds idea \idearef{147}'s normal bins inside each kept group.}{On the walk-through mix, t145 is faster than both baselines at 10, 40 and 160 objects, while the t147 arm is slower and fails; the tables' own hides show on screen (charts in the results).}
+\starsummary{Idea 145 and idea \idearef{147} stored tables were gated on one mesh. A real scene holds many objects, each seen from its own direction, and the host lookup is paid once per object.}{Per table arm, whole frame time below per-object frustum culling and below draw-everything at 10, 40 and 160 objects, worst of 3 seeds, CI upper below 1.}{For each object that survives frustum culling, the camera is moved into the object's frame and its direction and distance pick a row of its mesh's table. Only the groups the row lists are drawn. The t147 arm adds idea \idearef{147}'s normal bins inside each kept group.}{On the walk-through mix, t145 is faster than both baselines at 10, 40 and 160 objects, while the t147 arm is slower and fails; the tables' own hides show on screen (charts in the results).}
 
 
 \subsection*{Mechanism}
@@ -79,9 +79,9 @@ The scene holds 10, 40 or 160 objects of nine meshes. For each object that survi
 \Cref{fig:w168-3} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 6mm]
-  \node[nosp/data, text width=9cm] (arms) {Arms: t145 and t147 (table arms, each a verdict unit); per-object frustum culling; draw everything; A/A twin of the frustum arm};
+  \node[nosp/data, text width=9cm] (arms) {Arms: t145 and t147 (table arms, each a verdict unit); per-object frustum culling; draw-everything; A/A twin of the frustum arm};
   \node[nosp/gpu, below=of arms, text width=9cm] (runs) {Measured runs: the walk-through mix (paths mix\_1 to mix\_4), 10, 40 and 160 objects, seeds 1337, 2024 and 7};
-  \node[nosp/model, below=of runs, text width=9cm] (crit) {Criteria per arm and size: median and 95 \% CI upper of the whole frame, against per-object frustum culling and against draw everything};
+  \node[nosp/model, below=of runs, text width=9cm] (crit) {Criteria per arm and size: median and 95 \% CI upper of the whole frame, against per-object frustum culling and against draw-everything};
   \node[nosp/gate, below=of crit, text width=3.2cm] (gate) {Gate};
   \node[nosp/pass, below left=6mm and 12mm of gate, text width=2.4cm] (pass) {PASS};
   \node[nosp/fail, below right=6mm and 12mm of gate, text width=2.4cm] (fail) {FAIL};
@@ -97,7 +97,7 @@ Gate result: PASS 1 of 2 table arms (full run, 2026-11-19, hardware record VALID
 \Cref{fig:w168-v1} shows the deciding ratios at each size, against both baselines. Below the dashed line t145 is faster.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w168_result_plot.png}
-\caption{Frame time ratio of t145 (orange dots) and t147 (red open squares) against drawing everything (a) and against per-object frustum culling (b), at 10, 40 and 160 objects. Dots are medians and bars reach the 95 \% upper end; both are the worst of three seeds. Ratio 1.0 is the baseline. Source: \texttt{winning\_ideas/\_output/168\_scene\_stored\_tables/full/05\_score/scores.json}.}\label{fig:w168-v1}
+\caption{Frame time ratio of t145 (orange dots) and t147 (red open squares) against draw-everything (a) and against per-object frustum culling (b), at 10, 40 and 160 objects. Dots are medians and bars reach the 95 \% upper end; both are the worst of three seeds. Ratio 1.0 is the baseline. Source: \texttt{winning\_ideas/\_output/168\_scene\_stored\_tables/full/05\_score/scores.json}.}\label{fig:w168-v1}
 \end{figure}
 % source: winning_ideas\_output\168_scene_stored_tables\full\05_score\scores.json; winning_ideas\_output\168_scene_stored_tables\full\06_summary\gate_summary.md; winning_ideas\_output\168_scene_stored_tables\full\verdict.json; doc\repport\figures\winners\scripts\w168_result_plot.py
 Frame time per object-set (microseconds, walk-through mix):
@@ -109,14 +109,14 @@ Frame time per object-set (microseconds, walk-through mix):
   \addplot[nosp reported, fill=nospRest!20, bar shift=-3pt] coordinates {(149,10 objects) (459,40 objects) (1507,160 objects)};
   \addplot[nosp better, bar shift=3pt] coordinates {(120,10 objects) (364,40 objects) (1216,160 objects)};
   \addplot[nosp worse, bar shift=9pt] coordinates {(241,10 objects) (848,40 objects) (3228,160 objects)};
-  \legend{Draw everything,Frustum culling,t145 (winner),t147 (failed)}
+  \legend{Draw-everything,Per-object frustum culling,t145 (winner),t147 (failed)}
 \end{axis}\end{tikzpicture}
-\caption{168 frame time per walk-through frame at 10, 40 and 160 objects. The winner t145 is the shortest bar at every size; t147 is close to draw everything.}\label{fig:w168-4}
+\caption{168 frame time per walk-through frame at 10, 40 and 160 objects. The winner t145 is the shortest bar at every size; t147 is close to draw-everything.}\label{fig:w168-4}
 \end{figure}
 % source: winning_ideas\168_scene_stored_tables\GRADUATION.md
 \Cref{fig:w168-c1} plots one result.
-\begin{nospchart}[nosp gain, height=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{\% faster than the baseline (right) or slower (left)}{vs frustum culling,vs draw everything}{t145 against each baseline (frustum culling: the worst size).\label{fig:w168-c1}}
-  \addplot[nosp better] coordinates {(18,vs frustum culling) (47,vs draw everything)};
+\begin{nospchart}[nosp gain, height=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{\% faster than the baseline (right) or slower (left)}{vs per-object frustum culling,vs draw-everything}{t145 against each baseline (per-object frustum culling: the worst size).\label{fig:w168-c1}}
+  \addplot[nosp better] coordinates {(18,vs per-object frustum culling) (47,vs draw-everything)};
 \end{nospchart}
 % source: winning_ideas\168_scene_stored_tables\GRADUATION.md
 \Cref{tab:w168-5} lists the arms and the results.
@@ -124,7 +124,7 @@ Frame time per object-set (microseconds, walk-through mix):
 \caption{168 frame times per arm at 10, 40 and 160 objects (measured). Training: none. Inference: none, since no network runs.}\label{tab:w168-5}
 \begin{tabular}{@{}lccc@{}}\toprule
 Arm & 10 objects & 40 objects & 160 objects \\\midrule
-Draw everything (baseline) & 229 & 886 & 3,461 \\
+Draw-everything (baseline) & 229 & 886 & 3,461 \\
 Per-object frustum culling (baseline) & 149 & 459 & 1,507 \\
 t145, stored table (winner) & 120 & 364 & 1,216 \\
 t147, table with normal bins (failed) & 241 & 848 & 3,228 \\
@@ -137,9 +137,9 @@ t147, table with normal bins (failed) & 241 & 848 & 3,228 \\
 \begin{tabular}{@{}lp{6.8cm}@{}}\toprule
 Measure & Result \\\midrule
 t145 vs per-object frustum culling & 18\,\% faster in the worst size (median ratio 0.8242; upper end of the range 16\,\%) \\
-t145 vs draw everything & 47\,\% faster (median ratio 0.5307) \\
+t145 vs draw-everything & 47\,\% faster (median ratio 0.5307) \\
 t147 vs per-object frustum culling & slower: 62\,\% to 99\,\% (item 185; see Limits) \\
-t147 vs draw everything & median ratio 1.0660 (above 1: not faster) \\
+t147 vs draw-everything & median ratio 1.0660 (above 1: not faster) \\
 A/A control (frustum twin) & aa\_abs\_error\_max 0.000245; half-width 0.0018 \\
 \bottomrule\end{tabular}
 \end{table}

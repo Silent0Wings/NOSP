@@ -41,13 +41,13 @@ SEEDS = ["1337", "7", "42"]
 MARKERS = ["o", "s", "^"]
 CPU = {  # counted cost ratios, full run, per seed
     "vs H0": [0.99001, 0.99198, 0.98935],
-    "vs heuristic": [0.98431, 0.98224, 0.98170],
+    "vs simple split rule": [0.98431, 0.98224, 0.98170],
 }
 GPU = {  # timed on the GPU, pooled: point, range low, range high
     "vs H0": (0.9937, 0.9866, 1.0007),
-    "vs heuristic": (0.9969, 0.9908, 1.0029),
+    "vs simple split rule": (0.9969, 0.9908, 1.0029),
 }
-ROWS = ["vs H0", "vs heuristic"]
+ROWS = ["vs H0", "vs simple split rule"]
 XLIM = (0.975, 1.012)
 
 fig, (axl, axr) = plt.subplots(1, 2, figsize=(7.0, 3.3), gridspec_kw={"wspace": 0.12})

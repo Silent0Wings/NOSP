@@ -4,10 +4,10 @@
 \begin{winnercard}
   \cardrow{Objective}{Mean frame time of the batched shared cache, against each baseline. Lower is better.}
   \cardrow{Task}{Input: a camera view of many copies of one mesh (160 or 640 copies, moved and rotated). Output: the picture, with hidden copies and hidden parts not drawn.}
-  \cardrow{Success criterion}{At each scene size: the batch's mean frame time is below each of idea 209's arm, live culling and winner 168's tables. Each is the median over 27 new paths, with the 95 \% bootstrap upper end below 1, for the worst of 3 model seeds. The slowest path must be below live culling. The A/A control must be within 1.5 \%.}
+  \cardrow{Success criterion}{At each scene size: the batch's mean frame time is below each of idea 209's arm, live frustum culling and winner 168's tables. Each is the median over 27 new paths, with the 95 \% bootstrap upper end below 1, for the worst of 3 model seeds. The slowest path must be below live frustum culling. The A/A control must be within 1.5 \%.}
   \cardrow{Intended use}{One mesh drawn many times in one scene, on one GPU (NVIDIA GeForce RTX 3080 Laptop GPU), with copies that move and rotate.}
   \cardrow{Out of scope}{Stretched (non-uniform) copies; deformed meshes; many different meshes (the mixed scene is not in this idea).}
-  \cardrow{Baseline}{Idea 209's shared cache (the ``shared'' arm), live culling (the faster of the per-object frustum test and the frustum test with the depth pyramid), winner \idearef{168}'s stored tables, and drawing every copy whole. All are timed in the same run, on the same paths.}
+  \cardrow{Baseline}{Idea 209's shared cache (the ``shared'' arm), live frustum culling (the faster of the per-object frustum test and live frustum + occlusion culling), winner \idearef{168}'s stored tables, and draw-everything. All are timed in the same run, on the same paths.}
   \cardrow{Comparison protocol}{Scenes of 160 and 640 copies of \texttt{T100k\_1}, 27 new camera paths, 3 model seeds, primed caches (64 frames replayed untimed), Turbo power plan, run alone. Hardware: AMD Ryzen 9 5900HS, NVIDIA GeForce RTX 3080 Laptop GPU (\texttt{full/verdict.json}).}
   \cardrow{Trained where}{Nothing is trained. The networks are idea \idearef{209}'s, on the GPU.}
   \cardrow{Inferred where}{The network answers on the GPU, one batched call per frame with misses, inside the timed frame. No CPU inference was timed (\notrecorded{} on the CPU).}

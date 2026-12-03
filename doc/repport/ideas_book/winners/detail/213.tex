@@ -4,10 +4,10 @@
 \begin{winnercard}
   \cardrow{Objective}{Mean frame time of the batched shared cache (\texttt{shared\_batch}). Lower is better.}
   \cardrow{Task}{Input: a camera view of a scene of many objects, nine different meshes. Output: the picture, with the copies whose masks are cached not recomputed.}
-  \cardrow{Success criterion (as graduated)}{For each size (160 and 640 objects): the median over 27 paths of the batch's ratio is below 1.015 against the fixed shared cache, and below 1 against live culling and against winner \idearef{168}'s tables, each with a 95 \% upper end below the same limit; and the worst path is below 1 against live culling. Worst of the 3 model seeds.}
+  \cardrow{Success criterion (as graduated)}{For each size (160 and 640 objects): the median over 27 paths of the batch's ratio is below 1.015 against the fixed shared cache, and below 1 against live frustum culling and against winner \idearef{168}'s tables, each with a 95 \% upper end below the same limit; and the worst path is below 1 against live frustum culling. Worst of the 3 model seeds.}
   \cardrow{Intended use}{Mixed scenes of several meshes of different sizes, on one GPU (NVIDIA GeForce RTX 3080 Laptop GPU).}
   \cardrow{Out of scope}{Single-mesh scenes (see idea \idearef{211}); non-uniform scale (the record covers moved and rotated objects with uniform scale only); other GPUs; picture checks (the tool has no picture mode).}
-  \cardrow{Baseline}{The fixed shared cache (idea \idearef{209}'s cache with one GPU call per answer), live culling (the faster live arm per size on pooled mean frame time) and winner \idearef{168}'s stored tables. The same run and the same camera paths.}
+  \cardrow{Baseline}{The fixed shared cache (idea \idearef{209}'s cache with one GPU call per answer), live frustum culling (the faster live arm per size on pooled mean frame time) and winner \idearef{168}'s stored tables. The same run and the same camera paths.}
   \cardrow{Comparison protocol}{Scenes S160\_mixed and S640\_mixed (nine meshes); 27 new camera paths per scene; seeds 1337, 2024 and 7; caches primed with 64 frames; Turbo power plan; AMD Ryzen 9 5900HS, NVIDIA GeForce RTX 3080 Laptop GPU (verdict.json).}
   \cardrow{Trained where}{Nothing is trained here. T100k\_1 uses idea \idearef{209}'s retrained network; the other eight meshes use idea \idearef{149}'s original networks.}
   \cardrow{Inferred where}{GPU only. One batched call per mesh among a frame's misses: 2.1 batched calls per frame at 160 objects and 4.4 at 640 (decision 330). No CPU inference arm.}

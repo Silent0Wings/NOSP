@@ -6,9 +6,9 @@
 
 
 
-\paragraph{Limits first.} It is faster than winner 160's setting on all three size tiers. But on fast camera motion the small tier (T100k) is slower than the plain whole-mesh draw: 18 \% slower at 2 degrees per frame, and 121 \% slower on a walk without momentum. Frame spikes remain. Winners 160 and 165 are not changed.
+\paragraph{Limits first.} It is faster than winner 160's setting on all three size tiers. But on fast camera motion the small tier (T100k) is slower than the whole-mesh draw: 18 \% slower at 2 degrees per frame, and 121 \% slower on a walk without momentum. Frame spikes remain. Winners 160 and 165 are not changed.
 
-\starsummary{Winner 160 keeps the visible parts for one camera position and reuses them while the camera stays in a small zone. The frame that leaves the zone pays for a network run, which makes a frame spike.}{Make the cache faster in whole frame time, with all prefetch work counted, against winner 160's setting on its own path and on a path of 0.5 degrees per frame.}{Layer 2 watches the camera's motion. When the camera nears the edge of its zone, it runs the network once, early, for a zone ahead, and keeps the result in a spare list. At most one such run per frame, and at most 3 network runs in a frame. I timed it on 9 meshes in three size tiers, with 3 seeds, worst seed per mesh, in Turbo.}{PASS 3 of 3 tiers. Against winner 160's setting on its own path it is 29.8 \%, 14.2 \% and 11.5 \% faster (T100k, T250k, T500k). Against the plain whole-mesh draw on that path it is 40.5 \%, 39.9 \% and 52.0 \% faster.}
+\starsummary{Winner 160 keeps the visible parts for one camera position and reuses them while the camera stays in a small zone. The frame that leaves the zone pays for a network run, which makes a frame spike.}{Make the cache faster in whole frame time, with all prefetch work counted, against winner 160's setting on its own path and on a path of 0.5 degrees per frame.}{Layer 2 watches the camera's motion. When the camera nears the edge of its zone, it runs the network once, early, for a zone ahead, and keeps the result in a spare list. At most one such run per frame, and at most 3 network runs in a frame. I timed it on 9 meshes in three size tiers, with 3 seeds, worst seed per mesh, in Turbo.}{PASS 3 of 3 tiers. Against winner 160's setting on its own path it is 29.8 \%, 14.2 \% and 11.5 \% faster (T100k, T250k, T500k). Against the whole-mesh draw on that path it is 40.5 \%, 39.9 \% and 52.0 \% faster.}
 
 
 \subsection*{Mechanism}
@@ -60,7 +60,7 @@ The gate, as recorded (option A, confirmed by the owner on 2026-11-24): for ever
 
 \subsection*{Results against the baselines}
 \Cref{fig:onion_frame_timeline} gives the GPU time of the three kinds of frame, which is why the hit rate decides the result.
-\paperfig[.55\linewidth]{onion_frame_timeline}{GPU time of a frame (measured): the whole-mesh draw, a hit frame (stored list draw), and a miss frame (the list draw plus one network run). A hit is cheaper than the whole mesh; a miss, which adds one network run of 1.8 to 4.6 times a hit frame's draw, is dearer. In the figure, a ``case'' number is an idea number.}
+\paperfig[.55\linewidth]{onion_frame_timeline}{GPU time of a frame (measured): the whole-mesh draw, a hit frame (stored list draw), and a miss frame (the list draw plus one network run). A hit is cheaper than the whole-mesh draw; a miss, which adds one network run of 1.8 to 4.6 times a hit frame's draw, is dearer. In the figure, a ``case'' number is an idea number.}
 % source: winning_ideas\_output\180_two_layer_prefetch_onion\full\13_summary\gate_summary.md (What one network run costs)
 \Cref{fig:onion_camera_speed} shows how far the result holds as the camera speeds up.
 \paperfig[\linewidth]{onion_camera_speed}{Camera speed (measured): frame cost relative to the whole-mesh draw (below 1 is faster) for the onion with one layer and with two, at 0.125, 0.5 and 2 degrees per frame and on a walk without momentum, with the speed above which the camera-cell table of idea \idearef{149} loses (dotted). The 0.5-degree path is 3 meshes and 3 seeds; the other paths are the first mesh and seed of each tier. In the figure, a ``case'' number is an idea number.}
@@ -90,7 +90,7 @@ Winner 160's own path is a walk of 4 degrees out and back. The 0.5 degrees per f
 \begin{table}[H]\centering\small
 \caption{180, reported only (not gated), against V2 and the whole-mesh draw. Negative cells mean slower. Each path is timed on the first mesh of each tier only, except the gate paths.}\label{tab:w180-2}
 \begin{tabularx}{\linewidth}{@{}Xrrrrrr@{}}\toprule
-Path & T100k vs V2 & T100k vs whole & T250k vs V2 & T250k vs whole & T500k vs V2 & T500k vs whole \\\midrule
+Path & T100k vs V2 & T100k vs whole-mesh draw & T250k vs V2 & T250k vs whole-mesh draw & T500k vs V2 & T500k vs whole-mesh draw \\\midrule
 2 degrees per frame & 64.0 \% faster & 18 \% slower & 49.8 \% faster & 1.1 \% faster & 45.2 \% faster & 28.7 \% faster \\
 Walk without momentum & 35.1 \% faster & 121 \% slower & 25.9 \% faster & 51 \% slower & 22.6 \% faster & 14 \% slower \\
 \bottomrule\end{tabularx}
@@ -115,7 +115,7 @@ A second, third and fourth run in the same pass cost only a few microseconds eac
 \begin{table}[H]\centering\small
 \caption{180 frame times, own path, microseconds, median over the views. Spikes are reported only. p99 is the frame that is slower than 99 \% of frames.}\label{tab:w180-4}
 \begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}\toprule
-Tier & Whole p50 & Whole p99 & V2 p99 & two160 p50 & two160 p99 \\\midrule
+Tier & Whole-mesh draw p50 & Whole-mesh draw p99 & V2 p99 & two160 p50 & two160 p99 \\\midrule
 T100k & 10.2 & 11.3 & 41.0 & 6.1 & 28.7 \\
 T250k & 25.6 & 28.7 & 55.3 & 16.4 & 43.0 \\
 T500k & 57.3 & 63.0 & 87.6 & 30.2 & 71.2 \\

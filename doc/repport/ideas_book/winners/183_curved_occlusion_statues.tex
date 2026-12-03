@@ -1,5 +1,5 @@
-\nextheadline{17 to 24\,\% faster than drawing the whole statue}
-\ideaheader{\detokenize{183_curved_occlusion_statues}}{Idea 183: Curved occlusion field on large statues, timed}{\verdictWin}{Culling}{inference}{GPU}{speed}{Idea \idearef{179}'s learned field skips hidden triangles of large statues. On five large meshes that hide much of themselves, it draws faster than the whole mesh.}
+\nextheadline{17 to 24\,\% faster than the whole-mesh draw}
+\ideaheader{\detokenize{183_curved_occlusion_statues}}{Idea 183: Curved occlusion field on large statues, timed}{\verdictWin}{Culling}{inference}{GPU}{speed}{Idea \idearef{179}'s learned field skips hidden triangles of large statues. On five large meshes that hide much of themselves, it draws faster than the whole-mesh draw.}
 \input{plain/183.tex}
 
 \paragraph{Builds on.} idea 179 (curved occlusion large meshes).
@@ -42,7 +42,7 @@ The field is trained for each mesh, from views of that mesh. At run time it read
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=3.0cm] (arms) {arms: the field, the whole-mesh draw (baseline), the stored mask and the widened mask (reported)};
   \node[nosp/gpu, text width=3.0cm, right=of arms] (runs) {5 meshes, 108 held-out views, 3 seeds, timed rounds};
-  \node[nosp/gate, text width=3.0cm, right=of runs] (crit) {field / whole below 1 and CI upper below 1 on at least 4 of 5};
+  \node[nosp/gate, text width=3.0cm, right=of runs] (crit) {field / whole-mesh draw below 1 and CI upper below 1 on at least 4 of 5};
   \node[nosp/pass, text width=1.8cm, above right=3mm and 6mm of crit] (pass) {PASS};
   \node[nosp/fail, text width=1.8cm, below right=3mm and 6mm of crit] (fail) {FAIL};
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
@@ -51,7 +51,7 @@ The field is trained for each mesh, from views of that mesh. At run time it read
 \caption{183 gate, option A. The A/A control (the whole-mesh draw twice) must be within 0.25 \% of 1.}\label{fig:w183-3}
 \end{figure}
 % source: winning_ideas\183_curved_occlusion_statues\README.md
-The gate, as recorded: field faster than the whole-mesh draw on at least 4 of the 5 large self-hiding meshes (option A, confirmed by the owner on 2026-11-25). A mesh passes when the worst of the 3 seeds has a median of field / whole below 1 and an upper end below 1. Holes (wrongly hidden parts) are reported only.
+The gate, as recorded: field faster than the whole-mesh draw on at least 4 of the 5 large self-hiding meshes (option A, confirmed by the owner on 2026-11-25). A mesh passes when the worst of the 3 seeds has a median of field / whole-mesh draw below 1 and an upper end below 1. Holes (wrongly hidden parts) are reported only.
 
 \subsection*{Results against the baselines}
 \Cref{fig:w183-v1} puts the Silent ratios into one picture: the field against the whole-mesh draw, with the stored masks beside it.
@@ -71,7 +71,7 @@ Lucy (2.5 million copy) & 2,449,662 & 16.6 \% & 0.852 & 14.0 \% & 0.883 \\
 Thai Statue (2.5 million copy) & 2,479,962 & 19.3 \% & 0.822 & 16.8 \% & 0.849 \\
 Stanford dragon (dragon\_res1) & 871,414 & 20.1 \% & 0.819 & 17.8 \% & 0.846 \\
 \midrule
-A/A control (whole against whole) & & within 0.1 \% & & within 0.014 \% & \\
+A/A control (whole-mesh draw against itself) & & within 0.1 \% & & within 0.014 \% & \\
 \bottomrule\end{tabularx}
 \end{table}
 % source: winning_ideas\183_curved_occlusion_statues\GRADUATION.md; winning_ideas\_output\183_curved_occlusion_statues\full\verdict.json; winning_ideas\_output\183_curved_occlusion_statues\full\gate_summary.md; winning_ideas\190_curved_statues_turbo_confirm\GRADUATION.md

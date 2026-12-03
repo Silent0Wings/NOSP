@@ -37,9 +37,9 @@ plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8})
 # label, gated?, (ratio 160, upper 160), (ratio 640, upper 640)
 # numbers: summary.md, "The four baselines"
 ROWS = [
-    ("Draw every copy whole", True, (0.193, 0.241), (0.126, 0.161)),
-    ("Live culling (gated, CPU frustum test)", True, (0.483, 0.624), (0.348, 0.462)),
-    ("Live culling + depth pyramid (GPU)", False, (0.334, 0.546), (0.322, 0.447)),
+    ("Draw-everything", True, (0.193, 0.241), (0.126, 0.161)),
+    ("Live frustum culling (CPU)", True, (0.483, 0.624), (0.348, 0.462)),
+    ("Live frustum + occlusion culling (GPU)", False, (0.334, 0.546), (0.322, 0.447)),
     ("Winner 168's stored tables", False, (0.620, 0.844), (0.449, 0.598)),
     ("One cache per copy", False, (1.003, 1.014), (1.010, 1.013)),
 ]

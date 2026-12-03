@@ -1,5 +1,5 @@
-\nextheadline{average frame 50 to 59\,\% shorter than live culling (mixed scenes)}
-\ideaheader{\detokenize{213_batched_cache_mixed_scenes}}{Idea 213: Batched shared cache on mixed scenes}{\verdictWin}{Culling}{caching}{GPU}{speed}{Idea \idearef{212}'s batched shared cache, timed again on scenes of nine different meshes. On mean frame time it is faster than live culling and winner \idearef{168}'s tables, and slightly faster than the fixed shared cache.}
+\nextheadline{average frame 50 to 59\,\% shorter than live frustum culling (mixed scenes)}
+\ideaheader{\detokenize{213_batched_cache_mixed_scenes}}{Idea 213: Batched shared cache on mixed scenes}{\verdictWin}{Culling}{caching}{GPU}{speed}{Idea \idearef{212}'s batched shared cache, timed again on scenes of nine different meshes. On mean frame time it is faster than live frustum culling and winner \idearef{168}'s tables, and slightly faster than the fixed shared cache.}
 \input{plain/213.tex}
 
 \paragraph{Builds on.} idea 212 (batched cache mean frame), idea 209 (many copies shared cache timed), idea 211 (shared cache non blocking batch), idea 168 (scene stored tables).
@@ -8,7 +8,7 @@
 
 \paragraph{Why this idea exists.} Idea \idearef{209}'s shared cache gave wrong plans and wrong holes on mixed scenes. The cause was a buffer of the wrong size, reused across meshes of different sizes, and a replay that used one table for all meshes. Ideas \idearef{209}, \idearef{211} and \idearef{212} were gated on scenes of copies of one mesh, so their mixed-scene figures for that arm are not valid. This idea fixes both faults in its own copy and times the batch on mixed scenes.
 
-\starsummary{Ideas \idearef{209}, \idearef{211} and \idearef{212} were gated on one mesh. Their shared arm was faulty on mixed scenes (a buffer of the wrong size, one table for all meshes).}{Gate fixed before the run, at 160 and 640 objects of nine meshes: the batch's mean frame time must be below live culling and winner \idearef{168}'s tables, faster or equal to the fixed shared cache (limit 1.015), and no path may be slower than live culling.}{Full timed run in Turbo, alone, with 27 new camera paths per scene and three model seeds. The batch was checked for parity with the replay, frame by frame.}{PASS 2 of 2. Against live culling 50 \% and 59 \% less mean frame time, against the tables 33 \% and 44 \% less, against the fixed shared cache 3.7 \% and 7.4 \% less.}
+\starsummary{Ideas \idearef{209}, \idearef{211} and \idearef{212} were gated on one mesh. Their shared arm was faulty on mixed scenes (a buffer of the wrong size, one table for all meshes).}{Gate fixed before the run, at 160 and 640 objects of nine meshes: the batch's mean frame time must be below live frustum culling and winner \idearef{168}'s tables, faster or equal to the fixed shared cache (limit 1.015), and no path may be slower than live frustum culling.}{Full timed run in Turbo, alone, with 27 new camera paths per scene and three model seeds. The batch was checked for parity with the replay, frame by frame.}{PASS 2 of 2. Against live frustum culling 50 \% and 59 \% less mean frame time, against the tables 33 \% and 44 \% less, against the fixed shared cache 3.7 \% and 7.4 \% less.}
 
 
 \subsection*{Mechanism}
@@ -46,18 +46,18 @@ Fix A: a freed GPU buffer keeps the capacity it was sized for, and an answer reu
 \Cref{fig:w213-2} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
-  \node[nosp/data, text width=3.0cm] (arms) {arms: batch, fixed shared cache, live culling, tables of 168 (baselines)};
+  \node[nosp/data, text width=3.0cm] (arms) {arms: batch, fixed shared cache, live frustum culling, tables of 168 (baselines)};
   \node[nosp/gpu, text width=3.0cm, right=of arms] (runs) {160 and 640 objects, 27 new paths, 3 seeds, timed rounds in Turbo};
-  \node[nosp/gate, text width=3.0cm, right=of runs] (crit) {mean-frame median and 95 \% upper end below the limits, worst path below live};
+  \node[nosp/gate, text width=3.0cm, right=of runs] (crit) {mean-frame median and 95 \% upper end below the limits, worst path below live frustum culling};
   \node[nosp/pass, text width=1.8cm, above right=3mm and 6mm of crit] (pass) {PASS};
   \node[nosp/fail, text width=1.8cm, below right=3mm and 6mm of crit] (fail) {FAIL};
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
   \draw[nosp/arrow] (crit) -- (pass); \draw[nosp/arrow] (crit) -- (fail);
 \end{tikzpicture}
-\caption{213 gate. The A/A control (the whole-mesh draw twice) must be within 1.5 \%, and the batch must match the shared cache's hashes exactly.}\label{fig:w213-2}
+\caption{213 gate. The A/A control (draw-everything twice) must be within 1.5 \%, and the batch must match the shared cache's hashes exactly.}\label{fig:w213-2}
 \end{figure}
 % source: winning_ideas\213_batched_cache_mixed_scenes\README.md
-The gate, as recorded: at 160 and 640 objects, the mean frame time of the batch, against the fixed shared cache below 1.015 (faster or equal), against live culling and winner \idearef{168}'s tables below 1, the median over paths and the 95 \% upper end, worst of the 3 seeds; and the worst path below 1 against live culling. The gate was fixed before the run (owner's choice ``Your variant rule''). The verdict file still carries the word PROPOSED in its notes; decision 330 and the graduation record say PASS.
+The gate, as recorded: at 160 and 640 objects, the mean frame time of the batch, against the fixed shared cache below 1.015 (faster or equal), against live frustum culling and winner \idearef{168}'s tables below 1, the median over paths and the 95 \% upper end, worst of the 3 seeds; and the worst path below 1 against live frustum culling. The gate was fixed before the run (owner's choice ``Your variant rule''). The verdict file still carries the word PROPOSED in its notes; decision 330 and the graduation record say PASS.
 
 \subsection*{Results against the baselines}
 \Cref{tab:w213-1} gives the recorded numbers. Ratios below 1 mean the batch is faster. Each ratio gives the median over paths and, in brackets, the 95 \% upper end. \Cref{fig:w213-v1} plots the main ratios beside the pooled frame times.
@@ -71,16 +71,16 @@ The gate, as recorded: at 160 and 640 objects, the mean frame time of the batch,
 \begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
 Comparison (batch, mean frame time) & 160 objects & 640 objects \\\midrule
 Against the fixed shared cache (limit 1.015) & 0.963 (0.989) & 0.926 (0.990) \\
-Against live culling & 0.50 (0.52) & 0.41 (0.47) \\
+Against live frustum culling & 0.50 (0.52) & 0.41 (0.47) \\
 Against winner 168's tables & 0.67 (0.70) & 0.56 (0.66) \\
-Worst path against live culling & 0.91 & 0.59 \\
+Worst path against live frustum culling & 0.91 & 0.59 \\
 Median frame, batch against the fixed shared cache & 0.980 & 1.000 \\
-Paths faster than live culling, mean frame & 27 of 27 & 27 of 27 \\
+Paths faster than live frustum culling, mean frame & 27 of 27 & 27 of 27 \\
 Paths faster than winner 168's tables, mean frame & 27 of 27 & 27 of 27 \\
 Paths faster than the fixed shared cache, mean frame & 23 of 27 & 23 of 27 \\
 \midrule
-Pooled mean frame (\textmu s): drawing whole & 3447 & 13839 \\
-Pooled mean frame (\textmu s): live frustum & 1483 & 5588 \\
+Pooled mean frame (\textmu s): draw-everything & 3447 & 13839 \\
+Pooled mean frame (\textmu s): live frustum culling & 1483 & 5588 \\
 Pooled mean frame (\textmu s): tables of 168 & 1098 & 4166 \\
 Pooled mean frame (\textmu s): a cache per copy & 684 & 4680 \\
 Pooled mean frame (\textmu s): fixed shared cache & 675 & 3320 \\

@@ -59,11 +59,11 @@ for j, (lab, r, up) in enumerate(inter):
     ylabels.append((y, lab + " (reported)"))
 
 a.axvline(1.0, color=DARK, lw=0.9, ls="--")
-a.text(1.0005, ys[0] + 0.75, "SAH tree = 1.0", fontsize=6.6, color=DARK, va="bottom")
+a.text(1.0005, ys[0] + 0.75, "default SAH tree = 1.0", fontsize=6.6, color=DARK, va="bottom")
 a.set_yticks([y for y, _ in ylabels], [l for _, l in ylabels])
 a.set_xlim(0.977, 1.004)
 a.set_ylim(-0.6, ys[0] + 1.3)
-a.set_xlabel("counted cost, ratio to SAH tree (left of 1.0 is cheaper)")
+a.set_xlabel("counted cost, ratio to the default SAH tree (left of 1.0 is cheaper)")
 a.set_title("(a) 972 unseen directions, counted cost", loc="left", fontsize=7.8, color=DARK)
 handles = [Line2D([], [], color=ORANGE, marker="o", ls="", ms=4, label="gated classifier"),
            Line2D([], [], color=GREY, marker="s", ls="", ms=4, label="fixed root cell / oracle"),
@@ -82,7 +82,7 @@ b.set_ylim(-0.8, 0.8)
 b.set_yticks([])
 b.set_xlim(0.985, 1.012)
 b.set_xticks([0.99, 1.0, 1.01])
-b.set_xlabel("wall-clock ratio to SAH tree")
+b.set_xlabel("wall-clock ratio to the default SAH tree")
 b.set_title("(b) timed on the clock (idea 58)", loc="left", fontsize=7.8, color=DARK)
 for s in ("top", "right", "left"):
     b.spines[s].set_visible(False)

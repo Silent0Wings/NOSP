@@ -1,5 +1,5 @@
-\nextheadline{1.5 to 15.5\,\% cheaper than the standard tree on 9 meshes (counted)}
-\ideaheader{\detokenize{75_root_split_bvh_index}}{Idea 75: Root split over bvh-index subtrees}{\verdictWin}{gradient}{mix}{CPU}{speed (counted cost only)}{For each view a root plane is chosen from 153 candidates, with bvh-index subtrees below it, and the tree costs less than a plain bvh-index or SAH tree on all nine test meshes.}
+\nextheadline{up to 11.5\,\% cheaper than the plain bvh-index tree; 1.5 to 15.5\,\% vs the default SAH tree (counted)}
+\ideaheader{\detokenize{75_root_split_bvh_index}}{Idea 75: Root split over bvh-index subtrees}{\verdictWin}{gradient}{mix}{CPU}{speed (counted cost only)}{For each view a root plane is chosen from 153 candidates, with bvh-index subtrees below it, and the tree costs 1.5 to 15.5 \% less than the default SAH tree on all nine test meshes, but against the plain bvh-index tree only $-$0.2 to 11.5 \% (counted).}
 \input{plain/75.tex}
 
 
@@ -11,7 +11,7 @@
 
 \Cref{fig:poster-75} gives the idea at a glance.
 \winnerposter{id=75, title={root split over bvh-index subtrees},
-  baseline={default SAH tree,plain bvh-index,counted cost},
+  baseline={default SAH tree,plain bvh-index tree,counted cost},
   solution={view,kNN lookup,root plane of 153,two subtrees joined},
   compare={counted ray cost per view},
   views=fibonaccicap, viewnote={9 meshes, 1440 views each, cap rows held out},
@@ -20,7 +20,7 @@
   goal={choose the cheapest root plane for unseen views},
   render=none}
 
-\starsummary{The default SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics} is the usual choice, and plain bvh-index already beats it on most meshes, but one tree is used for every view.}{On every mesh measured (at least 8), on unseen cap directions: pooled cost / default SAH $<1$ with the CI upper end $<1$, and cost below more than half of the panel members.}{Two bvh-index subtrees are built on either side of each of 153 axis planes and joined under a root. A nearest-neighbour lookup, tuned on training views, picks one root per view; a rejected pick falls back to the plain bvh-index tree.}{On all nine meshes the gated tree costs less than both the default SAH tree and plain bvh-index on unseen directions, with the biggest gain on the Sponza mesh \citep{mcguire2017archive} and the smallest on the elongated diagonal; cost is counted, not timed, and the lookup and the 153 prebuilt trees are not charged (charts in the results).}
+\starsummary{The default SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics} is the usual choice, and the plain bvh-index tree already beats it on most meshes, but one tree is used for every view.}{On every mesh measured (at least 8), on unseen cap directions: pooled cost / default SAH tree $<1$ with the CI upper end $<1$, and cost below more than half of the panel members.}{Two bvh-index subtrees are built on either side of each of 153 axis planes and joined under a root. A nearest-neighbour lookup, tuned on training views, picks one root per view; a rejected pick falls back to the plain bvh-index tree.}{On all nine meshes the gated tree costs less than both the default SAH tree and the plain bvh-index tree on unseen directions, with the biggest gain on the Sponza mesh \citep{mcguire2017archive} and the smallest on the elongated diagonal; cost is counted, not timed, and the lookup and the 153 prebuilt trees are not charged (charts in the results).}
 
 
 \subsection*{Mechanism}
@@ -115,7 +115,7 @@ Two bvh-index subtrees are built on either side of each of the 153 axis planes a
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=6mm and 5mm]
   \node[nosp/data] (meshes) {nine meshes\\cap directions};
-  \node[nosp/box, right=of meshes] (sah) {pooled cost vs\\default SAH, CI upper};
+  \node[nosp/box, right=of meshes] (sah) {pooled cost vs\\default SAH tree, CI upper};
   \node[nosp/box, right=of sah] (panel) {beats more than half\\of the panel members};
   \node[nosp/gate, right=of panel] (gate) {every mesh passes\\all three?};
   \node[nosp/pass, above right=5mm and 10mm of gate] (pass) {PASS};
@@ -130,15 +130,15 @@ Two bvh-index subtrees are built on either side of each of the 153 axis planes a
 \end{figure}
 % source: winning_ideas\75_root_split_bvh_index\configs\root.json; winning_ideas\75_root_split_bvh_index\README.md
 
-Gate, as recorded (declared by me on 2026-11-09, round 15, before any code or run): for every mesh measured, at least 8 meshes, on the held-out unseen directions (cap split): pooled cost / pooled default SAH cost $< 1$, the upper end of its 95 \% bootstrap CI over whole directions $< 1$, and the pooled cost is below that of more than half of the measured panel members on that mesh.
+Gate, as recorded (declared by me on 2026-11-09, round 15, before any code or run): for every mesh measured, at least 8 meshes, on the held-out unseen directions (cap split): pooled cost / pooled default SAH tree cost $< 1$, the upper end of its 95 \% bootstrap CI over whole directions $< 1$, and the pooled cost is below that of more than half of the measured panel members on that mesh.
 
 \subsection*{Results against the baselines}
-Per mesh, on the cap directions. The gated arm is compared with the default SAH tree and with plain bvh-index on the same views. Cost is counted, not timed.
-\Cref{fig:w75-v1} puts the same per-mesh counted ratios on one plot, with plain bvh-index for comparison.
+Per mesh, on the cap directions. The gated arm is compared with the default SAH tree and with the plain bvh-index tree on the same views. Cost is counted, not timed.
+\Cref{fig:w75-v1} puts the same per-mesh counted ratios on one plot, with the plain bvh-index tree for comparison.
 
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w075_root_split_v1_result.png}
-\caption{Counted cost of the gated tree against the default SAH tree on the nine meshes, cap directions. Filled points: the gated tree, with the upper end of its 95\,\% CI as a bar. Hollow diamonds: plain bvh-index. All nine gated ratios are below 1. Source: \texttt{winning\_ideas/\_output/75\_root\_split\_bvh\_index/full/verdict.json} and \texttt{03\_score/scores.json}.}\label{fig:w75-v1}
+\caption{Counted cost of the gated tree against the default SAH tree on the nine meshes, cap directions. Filled points: the gated tree, with the upper end of its 95\,\% CI as a bar. Hollow diamonds: plain bvh-index tree. All nine gated ratios are below 1. Source: \texttt{winning\_ideas/\_output/75\_root\_split\_bvh\_index/full/verdict.json} and \texttt{03\_score/scores.json}.}\label{fig:w75-v1}
 \end{figure}
 % source: winning_ideas\_output\75_root_split_bvh_index\full\verdict.json; winning_ideas\_output\75_root_split_bvh_index\full\03_score\scores.json; doc\repport\figures\winners\scripts\w075_root_split_v1_result.py
 
@@ -156,7 +156,7 @@ Per mesh, on the cap directions. The gated arm is compared with the default SAH 
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\75_root_split_bvh_index\GRADUATION.md; winning_ideas\_output\75_root_split_bvh_index\full\verdict.json
 \Cref{fig:w75-c2} charts the recorded results.
-\begin{nospchart}[nosp ratio, height=8.2cm, xmin=0.9, xmax=1.03, xtick={0.9,0.95}]{cost ratio to plain bvh-index (left of 1 is cheaper)}{high depth,elongated diag,ellipsoid,torus,suzane 1,bunny,dragon res4,dragon res3,sponza}{Idea 75 gated tree against plain bvh-index on the same views: the idea's own gain, smaller than the gain over SAH.\label{fig:w75-c2}}
+\begin{nospchart}[nosp ratio, height=8.2cm, xmin=0.9, xmax=1.03, xtick={0.9,0.95}]{cost ratio to the plain bvh-index tree (left of 1 is cheaper)}{high depth,elongated diag,ellipsoid,torus,suzane 1,bunny,dragon res4,dragon res3,sponza}{Idea 75 gated tree against the plain bvh-index tree on the same views: the idea's own gain, smaller than the gain over the default SAH tree.\label{fig:w75-c2}}
   \nospratio{high depth}{0.928}{nospWin}
   \nospratio{elongated diag}{0.997}{nospWin}
   \nospratio{ellipsoid}{0.984}{nospWin}
@@ -172,7 +172,7 @@ Per mesh, on the cap directions. The gated arm is compared with the default SAH 
 \begin{table}[H]\centering\small
 \caption{Idea 75 against its baselines, nine meshes. Verdict: PASS 9 of 9.}\label{tab:w75-5}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
-Mesh (triangles) & Gated vs SAH & CI upper & Plain bvh-index vs SAH & Gated vs plain bvh-index & Panel beaten, result \\\midrule
+Mesh (triangles) & Gated vs SAH & CI upper & Plain bvh-index tree vs SAH & Gated vs plain bvh-index tree & Panel beaten, result \\\midrule
 high depth complexity (192) & 0.944 & 0.951 & 1.017 & 0.928 & 8 of 8: PASS \\
 elongated diagonal (260) & 0.985 & 0.989 & 0.988 & 0.997 & 7 of 8: PASS \\
 ellipsoid cluster (720) & 0.981 & 0.983 & 0.997 & 0.984 & 8 of 8: PASS \\
@@ -186,22 +186,22 @@ crytek sponza (262000) & 0.845 & 0.849 & 0.883 & 0.957 & 7 of 8: PASS \\
 \end{table}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\75_root_split_bvh_index\GRADUATION.md; winning_ideas\_output\75_root_split_bvh_index\full\verdict.json
 
-In plain terms: the gated tree costs less than SAH and than plain bvh-index on every mesh, and the gain over SAH is larger than the gain over plain bvh-index.
+In plain terms: the gated tree costs less than the default SAH tree and than the plain bvh-index tree on every mesh, and the gain over the default SAH tree is larger than the gain over the plain bvh-index tree.
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
   \item Counted cost only. Nothing is timed. The lookup's inference, the rebuild of the 153 trees (done once, offline) and their memory (up to 153 trees per mesh) are not charged.
-  \item Much of the gain comes from bvh-index itself. The plain bvh-index tree already beats SAH on most meshes. The idea's own gain over plain bvh-index is 0.2 to 7.2 \%.
+  \item Much of the gain comes from bvh-index itself. The plain bvh-index tree already beats the default SAH tree on most meshes. The idea's own gain over the plain bvh-index tree is 0.2 to 7.2 \%.
   \item The gain is small beside the view-independent 8-wide BVH of idea \idearef{86} (chart below, as recorded in the GRADUATION record).
-  \item On high depth complexity the plain bvh-index tree costs more than SAH; the joined tree still beats SAH there.
-  \item Scene types do not gain more than single objects on new meshes: idea \idearef{88} was FAIL 0 of 3, though the pick beat the default SAH on every type at the median.
-  \item The lookup rejected a plane for up to about 48 \% of the test picks (curved torus); the rejected picks cost plain bvh-index.
+  \item On high depth complexity the plain bvh-index tree costs more than the default SAH tree; the joined tree still beats the default SAH tree there.
+  \item Scene types do not gain more than single objects on new meshes: idea \idearef{88} was FAIL 0 of 3, though the pick beat the default SAH tree on every type at the median.
+  \item The lookup rejected a plane for up to about 48 \% of the test picks (curved torus); the rejected picks cost the plain bvh-index tree.
   \item Sponza views are exterior only. Panel comparison is on jitter 0.
   \item The idea's claim is limited: the GRADUATION record says the gain was held in time by idea \idearef{80} and idea \idearef{81}, and that idea \idearef{82} failed at other seeds with 32 rays.
-  \item The README's summary of plain bvh-index differs slightly from the scores file (chart below). The scores file is used here.
+  \item The README's summary of plain bvh-index tree differs slightly from the scores file (chart below). The scores file is used here.
 \end{itemize}
 \Cref{fig:w75-c3} charts the recorded results.
-\begin{nospchart}[nosp ratio, height=4.2cm, xmax=1.1, xtick={0,0.25,0.5,0.75}]{cost ratio to the default SAH tree (left of 1 is cheaper)}{Idea 86 8-wide BVH,Plain bvh-index README,Plain bvh-index scores file}{Ranges of cost ratio to the default SAH tree: idea 86's 8-wide BVH, and plain bvh-index in the README (eight meshes) against the scores file (nine meshes).\label{fig:w75-c3}}
+\begin{nospchart}[nosp ratio, height=4.2cm, xmax=1.1, xtick={0,0.25,0.5,0.75}]{cost ratio to the default SAH tree (left of 1 is cheaper)}{Idea 86 8-wide BVH,Plain bvh-index README,Plain bvh-index scores file}{Ranges of cost ratio to the default SAH tree: idea 86's 8-wide BVH, and the plain bvh-index tree in the README (eight meshes) against the scores file (nine meshes).\label{fig:w75-c3}}
   \nosprange{Idea 86 8-wide BVH}{0.23}{0.40}{nospWin}
   \nosprange{Plain bvh-index README}{0.883}{0.996}{nospPurple}
   \nosprange{Plain bvh-index scores file}{0.883}{1.017}{nospCyan}

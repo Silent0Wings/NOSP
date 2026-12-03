@@ -11,7 +11,7 @@
 
 \Cref{fig:poster-61} gives the idea at a glance.
 \winnerposter{id=61, title={hybrid root confirm},
-  baseline={node-wise model,heuristic tree,depth 2},
+  baseline={node-wise model,simple split rule,depth 2},
   solution={fixed root plane,camera features,node network below root,tree per level},
   compare={counted tree cost per view},
   views=fibonacci, viewnote={256 held-out bunny views per seed, 3 seeds},
@@ -20,7 +20,7 @@
   goal={keep one root for all views and predict only the lower splits, for a cheaper tree},
   render=none}
 
-\starsummary{Idea 47 passed on 240 views with 60 held out, and its first full run had the control at 60 epochs while idea \idearef{09} uses 120.}{Repeat idea \idearef{47}'s gate with 1024 views, 256 held out per seed, and the control trained for 120 epochs: H1 / H0 $\le 1.0$ and H1 / heuristic $<1.0$ for every seed.}{The flow is idea \idearef{47}'s, changed only in the number of views and the control's epochs. One axis plane is chosen once on the training views as the root; the node-wise model of idea \idearef{09}, trained below that root, picks the splits.}{With 256 held-out views per seed the hybrid is again a little cheaper than the control and the heuristic on every seed, but still a little dearer than a plain SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics} (charts in the results), so the idea is recorded as not adopted.}
+\starsummary{Idea 47 passed on 240 views with 60 held out, and its first full run had the control at 60 epochs while idea \idearef{09} uses 120.}{Repeat idea \idearef{47}'s gate with 1024 views, 256 held out per seed, and the control trained for 120 epochs: H1 / H0 $\le 1.0$ and H1 / simple split rule (longest axis, middle) $<1.0$ for every seed.}{The flow is idea \idearef{47}'s, changed only in the number of views and the control's epochs. One axis plane is chosen once on the training views as the root; the node-wise model of idea \idearef{09}, trained below that root, picks the splits.}{With 256 held-out views per seed the hybrid is again a little cheaper than the control and the simple split rule on every seed, but still a little dearer than the default SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics} (charts in the results), so the idea is recorded as not adopted.}
 
 
 \subsection*{Mechanism}
@@ -96,7 +96,7 @@ This is idea \idearef{47}'s flow, copied and changed only in the number of views
     \draw (r) -- (a) (r) -- (b);
     \foreach \x/\p in {-1.1/a,-0.3/a,0.3/b,1.1/b}{\filldraw[draw=nospWin, fill=nospWin!35] (\x-0.14,-0.8) rectangle ++(0.28,0.28); \draw (\p) -- (\x,-0.52);}
     \node[font=\tiny, anchor=west] at (0.15,0.85) {fixed root};}
-  \nosppanel{counted cost against the control and the heuristic}{%
+  \nosppanel{counted cost against the control and the simple split rule}{%
     \begin{scope}[shift={(-1.2,-0.45)}]
       \nospcube{0}{0}{0}{0.6}
       \begin{scope}[nosp/3d]\filldraw[draw=nospWin, fill=nospWin!25, thick, fill opacity=0.7] (0.26,0,0) -- (0.26,0.6,0) -- (0.26,0.6,0.6) -- (0.26,0,0.6) -- cycle;\end{scope}\end{scope}
@@ -108,7 +108,7 @@ This is idea \idearef{47}'s flow, copied and changed only in the number of views
     \begin{scope}[shift={(0.8,-0.45)}]
       \nospcube{0}{0}{0}{0.6}
       \begin{scope}[nosp/3d]\filldraw[draw=black!60, dashed, fill=black!8, thick, fill opacity=0.7] (0.3,0,0) -- (0.3,0.6,0) -- (0.3,0.6,0.6) -- (0.3,0,0.6) -- cycle;\end{scope}\end{scope}
-    \node[font=\tiny] at (1.0,0.5) {heuristic};
+    \node[font=\tiny] at (1.0,0.5) {simple split rule};
     \node[font=\tiny] at (0,-1.1) {cost counted for all three};}
 \end{nosppipeline}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\61_hybrid_root_confirm\GRADUATION.md; winning_ideas\_output\61_hybrid_root_confirm\full\verdict.json
@@ -120,9 +120,9 @@ This is idea \idearef{47}'s flow, copied and changed only in the number of views
   \node[nosp/data] (views) {held-out views\\(256 per seed)};
   \node[nosp/model, right=of views] (h1) {H1 (gate arm)};
   \node[nosp/box, below=of h1] (h0) {H0, fully node-wise};
-  \node[nosp/box, above=of h1] (heur) {heuristic, depth 2};
+  \node[nosp/box, above=of h1] (heur) {simple split rule, depth 2};
   \node[nosp/box, right=of h1] (ratio) {two pooled ratios\\per seed};
-  \node[nosp/gate, right=of ratio] (gate) {H1/H0 $\le$ 1 and\\H1/heuristic $<$ 1?};
+  \node[nosp/gate, right=of ratio] (gate) {H1/H0 $\le$ 1 and\\H1/simple split rule $<$ 1?};
   \node[nosp/pass, above right=5mm and 10mm of gate] (pass) {PASS};
   \node[nosp/fail, below right=5mm and 10mm of gate] (fail) {FAIL};
   \draw[nosp/arrow] (views) -- (h1);
@@ -135,25 +135,25 @@ This is idea \idearef{47}'s flow, copied and changed only in the number of views
   \draw[nosp/arrow] (gate) -- node[above, font=\scriptsize] {yes} (pass);
   \draw[nosp/arrow] (gate) -- node[below, font=\scriptsize] {no} (fail);
 \end{tikzpicture}
-\caption{Idea 61 gate, the same criteria as idea \idearef{47} (schematic). On 256 held-out views per seed the gate arm H1 is compared with H0 (fully node-wise) and with the heuristic depth-2 tree, as two pooled ratios per seed. A PASS needs H1/H0 at or below 1 and H1/heuristic below 1.}\label{fig:w61-4}
+\caption{Idea 61 gate, the same criteria as idea \idearef{47} (schematic). On 256 held-out views per seed the gate arm H1 is compared with H0 (fully node-wise) and with the depth-2 tree of the simple split rule, as two pooled ratios per seed. A PASS needs H1/H0 at or below 1 and H1/simple split rule below 1.}\label{fig:w61-4}
 \end{figure}
 % source: winning_ideas\61_hybrid_root_confirm\configs\hybrid.json; winning_ideas\61_hybrid_root_confirm\README.md
 
-Gate, as recorded (declared before any run, my round 7 of decisions, item 3): for every seed: pooled H1 (fixed root + node-wise below) cost / pooled H0 (fully node-wise) cost on the held-out views $\le 1.0$, and pooled H1 cost / pooled depth-2 heuristic cost $< 1.0$.
+Gate, as recorded (declared before any run, my round 7 of decisions, item 3): for every seed: pooled H1 (fixed root + node-wise below) cost / pooled H0 (fully node-wise) cost on the held-out views $\le 1.0$, and pooled H1 cost / pooled depth-2 cost of the simple split rule $< 1.0$.
 
 \subsection*{Results against the baselines}
 \Cref{fig:w61-c1} charts the recorded results.
-\begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=5.9cm]{hybrid cost / baseline cost (left of 1 is cheaper)}{vs H0 1337,vs H0 7,vs H0 42,vs heuristic 1337,vs heuristic 7,vs heuristic 42}{Idea 61 against the control H0 and the depth-2 heuristic, 256 held-out views per seed. Green: gated, all PASS. Seeds in the table's order.\label{fig:w61-c1}}
+\begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=5.9cm]{hybrid cost / baseline cost (left of 1 is cheaper)}{vs H0 1337,vs H0 7,vs H0 42,vs simple split rule 1337,vs simple split rule 7,vs simple split rule 42}{Idea 61 against the control H0 and the depth-2 simple split rule, 256 held-out views per seed. Green: gated, all PASS. Seeds in the table's order.\label{fig:w61-c1}}
   \nospratio{vs H0 1337}{0.98987}{nospWin}
   \nospratio{vs H0 7}{0.99177}{nospWin}
   \nospratio{vs H0 42}{0.99081}{nospWin}
-  \nospratio{vs heuristic 1337}{0.98103}{nospWin}
-  \nospratio{vs heuristic 7}{0.98193}{nospWin}
-  \nospratio{vs heuristic 42}{0.98197}{nospWin}
+  \nospratio{vs simple split rule 1337}{0.98103}{nospWin}
+  \nospratio{vs simple split rule 7}{0.98193}{nospWin}
+  \nospratio{vs simple split rule 42}{0.98197}{nospWin}
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\61_hybrid_root_confirm\GRADUATION.md; winning_ideas\_output\61_hybrid_root_confirm\full\verdict.json
 \Cref{fig:w61-c2} charts the recorded results.
-\begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=5.9cm]{cost ratio (SAH: right of 1 is dearer; H2: left of 1 is cheaper)}{H1 vs SAH 1337,H1 vs SAH 7,H1 vs SAH 42,H2 vs H0 1337,H2 vs H0 7,H2 vs H0 42}{Red: the hybrid H1 against a plain SAH tree (dearer). Yellow: the oracle-root arm H2 against H0. Both are reported only, not gated.\label{fig:w61-c2}}
+\begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=5.9cm]{cost ratio (SAH: right of 1 is dearer; H2: left of 1 is cheaper)}{H1 vs SAH 1337,H1 vs SAH 7,H1 vs SAH 42,H2 vs H0 1337,H2 vs H0 7,H2 vs H0 42}{Red: the hybrid H1 against the default SAH tree (dearer). Yellow: the oracle-root arm H2 against H0. Both are reported only, not gated.\label{fig:w61-c2}}
   \nospratio{H1 vs SAH 1337}{1.0102}{nospFail}
   \nospratio{H1 vs SAH 7}{1.0111}{nospFail}
   \nospratio{H1 vs SAH 42}{1.0112}{nospFail}
@@ -169,25 +169,25 @@ Gate, as recorded (declared before any run, my round 7 of decisions, item 3): fo
 Arm & Meshes & Training & Inference & Result \\\midrule
 H0, fully node-wise (control, 120 epochs) & bunny, 256 held out & 120 epochs, cpu & \notrecorded{} & baseline \\
 H1, gate arm: H1 / H0 & bunny, 256 held out & 120 epochs, cpu & \notrecorded{} & 0.98987, 0.99177, 0.99081: PASS \\
-H1 / heuristic & bunny, 256 held out & 120 epochs, cpu & \notrecorded{} & 0.98103, 0.98193, 0.98197: PASS \\
+H1 / simple split rule & bunny, 256 held out & 120 epochs, cpu & \notrecorded{} & 0.98103, 0.98193, 0.98197: PASS \\
 H1 against SAH (reported) & bunny, 256 held out & 120 epochs, cpu & \notrecorded{} & 1.0102, 1.0111, 1.0112 \\
 H2, oracle root with H0 model, against H0 (reported) & bunny, 256 held out & 120 epochs, cpu & \notrecorded{} & 0.98311, 0.98632, 0.98357 \\
 \bottomrule\end{tabularx}
 \end{table}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\61_hybrid_root_confirm\GRADUATION.md; winning_ideas\_output\61_hybrid_root_confirm\full\verdict.json
 
-In plain terms: the fixed-root hybrid is slightly cheaper than the control and the heuristic, and slightly dearer than SAH.
+In plain terms: the fixed-root hybrid is slightly cheaper than the control and the simple split rule, and slightly dearer than the default SAH tree.
 
 \Cref{fig:w61-v1} puts the counted gate of idea \idearef{61} next to idea \idearef{47}, its first result, and next to the GPU timing of idea \idearef{182}.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w61_results.png}
-\caption{Left: counted cost of idea 61 (1024 views, 256 held out per seed) and idea 47 (60 held out), against the baseline line at 1.0. Every dot is below it. Right: GPU frame time from idea 182 with 95\% ranges. The range of 61 against the heuristic stays below 1; the other three ranges reach 1. Sources: \texttt{winning\_ideas/\_output/61\_hybrid\_root\_confirm/full/10\_summary/gate\_summary.md}, \texttt{winning\_ideas/\_output/47\_hybrid\_global\_local\_split/full/10\_summary/gate\_summary.md}, \texttt{playground/\_output/182\_gpu\_tracer\_remeasure/full/10\_summary/gate\_summary.md}.}\label{fig:w61-v1}
+\caption{Left: counted cost of idea 61 (1024 views, 256 held out per seed) and idea 47 (60 held out), against the baseline line at 1.0. Every dot is below it. Right: GPU frame time from idea 182 with 95\% ranges. The range of 61 against the simple split rule stays below 1; the other three ranges reach 1. Sources: \texttt{winning\_ideas/\_output/61\_hybrid\_root\_confirm/full/10\_summary/gate\_summary.md}, \texttt{winning\_ideas/\_output/47\_hybrid\_global\_local\_split/full/10\_summary/gate\_summary.md}, \texttt{playground/\_output/182\_gpu\_tracer\_remeasure/full/10\_summary/gate\_summary.md}.}\label{fig:w61-v1}
 \end{figure}
 % source: winning_ideas\_output\61_hybrid_root_confirm\full\10_summary\gate_summary.md; winning_ideas\_output\47_hybrid_global_local_split\full\10_summary\gate_summary.md; playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; doc\repport\figures\winners\scripts\w61_results.py
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item The hybrid still loses to a plain SAH tree, by about 1 \%. The idea is recorded as not adopted.
+  \item The hybrid still loses to the default SAH tree, by about 1 \%. The idea is recorded as not adopted.
   \item The gain over the control is small, under 1 \%.
   \item One fixed root for one mesh (the bunny). Other meshes were not tested.
   \item The costs come from the tree-mode evaluator (\texttt{nosp\_pred\_eval}), not the evaluator that idea \idearef{09} uses.

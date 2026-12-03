@@ -2,17 +2,17 @@
 \subsection*{Idea 222: the small sine file as a variant of winner 183: details}\label{detail:222}
 \noindent\textit{Back to the chapter: page~\pageref{idea:222}.}\par\medskip
 \begin{winnercard}
-  \cardrow{Objective}{Frame time of the 2 $\times$ 32 sine field, against winner 183's atlas field and against the whole-statue draw. Lower is better. The model file size is a second benefit.}
+  \cardrow{Objective}{Frame time of the 2 $\times$ 32 sine field, against winner 183's atlas field and against the whole-mesh draw. Lower is better. The model file size is a second benefit.}
   \cardrow{Task}{Input: a camera view. Output: the picture of the statue, with the triangles the field skips not drawn.}
-  \cardrow{Success criterion}{On at least 4 of 5 statues, worst seed, fresh views: sine / field frame-time ratio at most 1.015 (median and 95 \% upper end); sine / whole ratio below 1 (median and upper end); model file smaller than the atlas file. Skipped triangles, wrong pixels and wrongly hidden cells are reported only.}
+  \cardrow{Success criterion}{On at least 4 of 5 statues, worst seed, fresh views: sine / field frame-time ratio at most 1.015 (median and 95 \% upper end); sine / whole-mesh draw ratio below 1 (median and upper end); model file smaller than the atlas file. Skipped triangles, wrong pixels and wrongly hidden cells are reported only.}
   \cardrow{Intended use}{Single statues up to about 2.5 million triangles, seen from new directions, in winner 183's frame, on one GPU (NVIDIA GeForce RTX 3080 Laptop GPU).}
   \cardrow{Out of scope}{One resolution only (1024 $\times$ 1024). Statues with little self-hiding. The 2 $\times$ 64 network. Scenes of many objects.}
-  \cardrow{Baseline}{Winner 183's atlas field, timed in the same frame, and the whole-statue draw, in the same tool and rounds.}
+  \cardrow{Baseline}{Winner 183's atlas field, timed in the same frame, and the whole-mesh draw, in the same tool and rounds.}
   \cardrow{Comparison protocol}{Five statues; seeds 1337, 2024 and 7; fresh views; shuffled timed rounds; GPU timer. Statistic: median over the views, 95 \% bootstrap upper end. Hardware: AMD Ryzen 9 5900HS, NVIDIA GeForce RTX 3080 Laptop GPU, power plan Turbo (verdict.json).}
   \cardrow{Trained where}{No training. Idea \idearef{218}'s 15 exported model files are reused by path and pinned (their training is not recorded here).}
   \cardrow{Inferred where}{The sine network is scored on the GPU inside the timed frame, so its cost is inside the timed number.}
   \cardrow{Train--run mismatch}{\notrecorded{}}
-  \cardrow{Ablation evidence}{Atlas field and sine field are timed side by side, and the whole draw is the reference. Skipped triangles and wrong pixels are reported beside them.}
+  \cardrow{Ablation evidence}{Atlas field and sine field are timed side by side, and the whole-mesh draw is the reference. Skipped triangles and wrong pixels are reported beside them.}
   \cardrow{Reproduce}{\texttt{playground\textbackslash 222\_sine\_field\_small\_file\textbackslash run\_all.bat} (full run; the quick run is a wiring check only).}
 \end{winnercard}
 \subsection*{Architecture}

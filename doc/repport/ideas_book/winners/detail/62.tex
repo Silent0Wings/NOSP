@@ -2,12 +2,12 @@
 \subsection*{Idea 62: Classifier picks on re-jittered rays: details}\label{detail:62}
 \noindent\textit{Back to the chapter: page~\pageref{idea:62}.}\par\medskip
 \begin{winnercard}
-  \cardrow{Objective}{Counted search cost of idea \idearef{56}'s picked trees on new rays, compared with SAH. Lower is better.}
+  \cardrow{Objective}{Counted search cost of idea \idearef{56}'s picked trees on new rays, compared with the default SAH tree. Lower is better.}
   \cardrow{Task}{Input: idea \idearef{56}'s recorded classifier picks and four new ray grids (jitter seeds 1 to 4). Output: pooled counted cost ratios with a bootstrap CI \citep{efron1993bootstrap}.}
   \cardrow{Success criterion}{For every seed: classifier / SAH pooled cost $<1$, its CI upper end $<1$, and classifier / best constant CI upper end $<1$.}
   \cardrow{Intended use}{Checking that idea \idearef{56}'s gain is not a leak of the labels' ray grid.}
   \cardrow{Out of scope}{Real-time speed (idea \idearef{58}); meshes other than the bunny \citep{turk1994zippered}; any new training.}
-  \cardrow{Baseline}{A SAH tree and the best constant cell tree, counted on the same new rays. Jitter 0 (idea \idearef{56}'s grid) is counted only as a reference.}
+  \cardrow{Baseline}{the default SAH tree and the best constant cell tree, counted on the same new rays. Jitter 0 (idea \idearef{56}'s grid) is counted only as a reference.}
   \cardrow{Comparison protocol}{Bunny, 972 gate views (cap directions of idea \idearef{56}), 3 seeds (1337, 7, 42), jitter seeds 1 to 4 pooled, 95 \% bootstrap CI over directions. Cost is counted, not timed; hardware: one laptop, AMD Ryzen 9 5900HS and RTX 3080 Laptop GPU (run verdict.json).}
   \cardrow{Trained where}{Nothing is trained. The models are idea \idearef{56}'s. Training device: \notrecorded{} (idea \idearef{51}'s trainer has no GPU path, but no record states the device).}
   \cardrow{Inferred where}{Idea 56's graphs run on the gate views (stage time 0.1 s in the recorded run) to reproduce its picks. ONNX Runtime \citep{onnxruntime} from Python on the CPU, 1 thread, about 16 microseconds per pick (inference audit, 2026-11-16). Tree cost is counted offline; the lookup's own time is not in the gated number.}

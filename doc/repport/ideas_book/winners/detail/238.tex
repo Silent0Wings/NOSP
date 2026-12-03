@@ -2,12 +2,12 @@
 \subsection*{Idea 238: Winner 232's rule with a 28 dB quality floor: details}\label{detail:238}
 \noindent\textit{Back to the chapter: page~\pageref{idea:238}.}\par\medskip
 \begin{winnercard}
-  \cardrow{Objective}{Frame time of the arm \texttt{frustum\_level} against the best fixed stop level of each scene at the 28 dB floor (the same floor as the baseline). Lower is better.}
+  \cardrow{Objective}{Frame time of the arm \texttt{frustum\_level} against the best fixed setting of each scene at the 28 dB floor (the same floor as the baseline). Lower is better.}
   \cardrow{Task}{Input: a camera view of a captured scene. Output: the picture, with the cells outside the view skipped and each pixel stopped at a per-view level, held at 28 dB or more.}
-  \cardrow{Success criterion}{On all four real scenes: the median over the judged views of the arm's time against the best constant of the same floor is at or below 1.015, the upper end of its 95 \% range is at or below 1.015, and every judged view is at 28 dB or more against the full sort (decision 407).}
+  \cardrow{Success criterion}{On all four real scenes: the median over the judged views of the arm's time against the best fixed setting of the same floor is at or below 1.015, the upper end of its 95 \% range is at or below 1.015, and every judged view is at 28 dB or more against the full sort (decision 407).}
   \cardrow{Intended use}{Captured scenes rendered on the one-thread CPU reference renderer, seen from the orbit views of this run.}
   \cardrow{Out of scope}{Views from inside a scene, flicker between frames, a GPU or multi-thread renderer, higher-order colour (one colour per splat), and the spatial partition as a place for a model to infer (decision 408).}
-  \cardrow{Baseline}{The best constant stop level of each scene at the 28 dB floor: the loosest rung of the ladder that keeps every calibration view at 28.5 dB or more, chosen on calibration views before any timing. The four best constants of the 30 dB floor (winner 232's baselines) are timed and reported, not gated.}
+  \cardrow{Baseline}{The best fixed setting of each scene at the 28 dB floor: the loosest rung of the ladder that keeps every calibration view at 28.5 dB or more, chosen on calibration views before any timing. The four best fixed settings of the 30 dB floor (winner 232's baselines) are timed and reported, not gated.}
   \cardrow{Comparison protocol}{Four scenes (bonsai, truck, garden, stump); 96 judged views per scene, each a new view at least 2 degrees from every reference view; 512 by 512; one CPU thread; power plan Turbo (catalog entry). Statistic: median per-view ratio, 95 \% range by seeded resampling. The number of seeds and of timed views is \notrecorded{} in the summary.}
   \cardrow{Trained where}{\notrecorded{} in the summary. The models are boosted trees on bonsai and truck and a random forest on garden and stump.}
   \cardrow{Inferred where}{On the CPU, inside the timed frame: the cell test, the cache lookup and, on a miss, the tree fall-back.}

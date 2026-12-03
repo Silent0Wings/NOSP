@@ -95,13 +95,13 @@ def draw_panel(ax, title, splitter):
 
 
 fig, (axl, axr) = plt.subplots(1, 2, figsize=(7.0, 3.5))
-draw_panel(axl, "heuristic (baseline)\nsplit the longest axis at the middle", draw_heuristic)
+draw_panel(axl, "simple split rule (baseline)\nlongest axis, middle", draw_heuristic)
 draw_panel(axr, "model\nsplit predicted per node: axis, position, leaf flag", draw_model)
 
 legend_handles = [
     Patch(facecolor=SKY, alpha=0.3, edgecolor=SKY, label="camera view cone"),
     Patch(facecolor=MESH_FILL, edgecolor=SLATE, label="mesh as simple shapes"),
-    Line2D([0], [0], color=GREY, linestyle="--", linewidth=1.6, label="heuristic split"),
+    Line2D([0], [0], color=GREY, linestyle="--", linewidth=1.6, label="simple split rule"),
     Line2D([0], [0], color=ORANGE, linewidth=1.8, label="model split (illustrative)"),
 ]
 fig.legend(handles=legend_handles, loc="lower center", ncol=4, frameon=False,

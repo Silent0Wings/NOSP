@@ -4,10 +4,10 @@
 \begin{winnercard}
   \cardrow{Objective}{Counted traversal cost of the depth-2 tree for each held-out view, pooled per seed. Lower is better.}
   \cardrow{Task}{Input: a view of the bunny \citep{turk1994zippered} and a fixed root plane (axis 1, $t = 0.44$). Output: the splits below the root, from the node-wise model.}
-  \cardrow{Success criterion}{For every seed: pooled H1 / pooled H0 $\le 1.0$ and pooled H1 / pooled depth-2 heuristic $<1.0$.}
+  \cardrow{Success criterion}{For every seed: pooled H1 / pooled H0 $\le 1.0$ and pooled H1 / pooled depth-2 simple split rule (longest axis, middle) $<1.0$.}
   \cardrow{Intended use}{Predicting a partition tree for the one mesh it was trained on (the bunny), judged on counted traversal cost.}
-  \cardrow{Out of scope}{Other meshes; a comparison with a plain SAH tree (the gate does not use it, and the hybrid loses to it); timed speed.}
-  \cardrow{Baseline}{H0, the fully node-wise model of idea \idearef{09}'s recipe, and the depth-2 heuristic. Reported beside them: a plain SAH tree.}
+  \cardrow{Out of scope}{Other meshes; a comparison with the default SAH tree (the gate does not use it, and the hybrid loses to it); timed speed.}
+  \cardrow{Baseline}{H0, the fully node-wise model of idea \idearef{09}'s recipe, and the depth-2 simple split rule. Reported beside them: the default SAH tree.}
   \cardrow{Comparison protocol}{Stanford bunny, 240 generated views, 60 held out per seed; seeds 1337, 42 and 7; two pooled cost ratios per seed from the tree-mode evaluator (\nolinkurl{nosp_pred_eval}); cost is counted, not timed; one laptop (AMD Ryzen 9 5900HS, RTX 3080 Laptop GPU).}
   \cardrow{Trained where}{240 bunny views, 120 epochs, 3 seeds; H0 on all labels, H1 on the labels below the fixed root. Device: cpu, as written in each run record.}
   \cardrow{Inferred where}{The networks run on the ONNX Runtime \citep{onnxruntime} CPU provider to pick the splits below the root; the root is a stored plane. The gated number is counted traversal cost, so inference time is not inside it; no inference time is recorded for this idea.}
@@ -109,7 +109,7 @@ Full run: 240 generated views of the bunny, 60 held out per seed (seeds 1337, 42
   \nospmsg{3}{4}{rollouts, then score every arm}
   \nospreply{4}{3}{counted costs}
   \nospguard{3}{parity: trees vs all-triangles loop, root fixed}{stop}
-  \nospmsg{3}{5}{per seed: H1 / H0 $\le$ 1, H1 / heuristic $<$ 1}
+  \nospmsg{3}{5}{per seed: H1 / H0 $\le$ 1, H1 / simple split rule $<$ 1}
   \nospnote{5}{PASS 3/3 seeds}
 \end{nospseq}
 % source: winning_ideas\47_hybrid_global_local_split\configs\hybrid.json; winning_ideas\47_hybrid_global_local_split\README.md
@@ -123,7 +123,7 @@ Full run: 240 generated views of the bunny, 60 held out per seed (seeds 1337, 42
   \item No estimate against real time is recorded.
 \end{itemize}
 
-On 2026-11-25 idea \idearef{182} timed this winner's H1 tree on the GPU against two baselines. The gain is gone in both. Against the heuristic: 0.3 \% faster on the GPU (range 0.9908 to 1.0029), against 1.6 \% in the counted cost. Against H0: 0.6 \% faster (range 0.9866 to 1.0007), against 1.0 \%. Both ranges contain 1. The verdict stays as recorded.
+On 2026-11-25 idea \idearef{182} timed this winner's H1 tree on the GPU against two baselines. The gain is gone in both. Against the simple split rule: 0.3 \% faster on the GPU (range 0.9908 to 1.0029), against 1.6 \% in the counted cost. Against H0: 0.6 \% faster (range 0.9866 to 1.0007), against 1.0 \%. Both ranges contain 1. The verdict stays as recorded.
 
 \subsection*{Sources}
 \begin{itemize}[nosep]

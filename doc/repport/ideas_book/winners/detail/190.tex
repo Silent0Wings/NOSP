@@ -4,7 +4,7 @@
 \begin{winnercard}
   \cardrow{Objective}{Frame time of the field, against the whole-mesh draw (one draw call, hardware back-face culling). Lower is better.}
   \cardrow{Task}{Input: a camera view. Output: the picture of the mesh, with the triangles the field skips not drawn.}
-  \cardrow{Success criterion}{On at least 4 of 5 meshes: for the worst of 3 seeds, the median over the 108 held-out views of field / whole is below 1, and the 95 \% bootstrap upper end is below 1. The A/A control must be within 0.25 \% of 1, else INCOMPLETE.}
+  \cardrow{Success criterion}{On at least 4 of 5 meshes: for the worst of 3 seeds, the median over the 108 held-out views of field / whole-mesh draw is below 1, and the 95 \% bootstrap upper end is below 1. The A/A control must be within 0.25 \% of 1, else INCOMPLETE.}
   \cardrow{Intended use}{Single large meshes with complex, self-hiding features, seen from new directions, on one GPU (NVIDIA GeForce RTX 3080 Laptop GPU), in Turbo.}
   \cardrow{Out of scope}{Meshes with little self-hiding; the full-size Lucy (not run); a scene of many objects; any power mode other than Turbo.}
   \cardrow{Baseline}{The whole-mesh draw, timed in the same tool, the same rounds and the same views, with every cost inside. The stored mask and the widened stored mask are timed and reported, not gated.}
@@ -19,7 +19,7 @@
 The field's compute pass and the draw both run on the GPU, as in winner 183. The field file is 1.9 MB for every mesh. The per-unit table grows with the mesh, as recorded in winner 183.
 
 \subsection*{Visual}
-\Cref{fig:w190-2} shows one held-out view of the armadillo in Turbo, drawn whole (left) and with the field (right), from the run pictures. Wrongly hidden pixels are reported, not judged.
+\Cref{fig:w190-2} shows one held-out view of the armadillo in Turbo, drawn by the whole-mesh draw (left) and with the field (right), from the run pictures. Wrongly hidden pixels are reported, not judged.
 \begin{figure}[H]\centering
 \begin{minipage}[t]{.48\linewidth}\centering
   \includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{winning_ideas/_output/190_curved_statues_turbo_confirm/full/pictures/armadillo_seed1337_timed_whole_v0.png}\\

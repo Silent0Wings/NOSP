@@ -4,15 +4,15 @@
 \begin{winnercard}
   \cardrow{Objective}{Frame cost of the shadow pass per light pose: GPU pass plus CPU decision and hand-off. Lower is better.}
   \cardrow{Task}{Input: a light pose and the mesh's groups. Output: the groups to draw into one depth-only shadow pass.}
-  \cardrow{Success criterion}{Per tier: median and 95 \% CI upper of the ratio below 1 against the tuned flat test and against the whole-mesh draw (3 of 3 tiers). Holes reported only.}
+  \cardrow{Success criterion}{Per tier: median and 95 \% CI upper of the ratio below 1 against the tuned check and against the whole-mesh draw (3 of 3 tiers). Holes reported only.}
   \cardrow{Intended use}{One mesh lit by a nearby light, at the two distance shells it was tested on.}
   \cardrow{Out of scope}{Light poses off those shells; shading and the rest of the frame; scenes of many objects (see 169); a far sun.}
-  \cardrow{Baseline}{Two baselines: the tuned flat light-frustum test (structure-of-arrays boxes, AVX2) and the whole-mesh draw. Reported beside them: idea \idearef{146}'s scalar test and box tree.}
-  \cardrow{Comparison protocol}{9 merged meshes, 3 size tiers, held-out light poses (64 directions per shell, seed 20261114, field of view 30 degrees), seeds 4242, 9001 and 31337, worst seed, 95 \% CI, A/A control of the tuned test twice; RTX 3080, hardware record VALID.}
+  \cardrow{Baseline}{Two baselines: the tuned check (a flat light-frustum test with structure-of-arrays boxes, AVX2) and the whole-mesh draw. Reported beside them: idea \idearef{146}'s checking every part (its scalar test) and box tree.}
+  \cardrow{Comparison protocol}{9 merged meshes, 3 size tiers, held-out light poses (64 directions per shell, seed 20261114, field of view 30 degrees), seeds 4242, 9001 and 31337, worst seed, 95 \% CI, A/A control of the tuned check twice; RTX 3080, hardware record VALID.}
   \cardrow{Trained where}{Nothing is trained. The table is filled from the training light poses and labels of idea \idearef{146} (read, pinned by hash). Fill device: RTX 3080 (see the Model section).}
   \cardrow{Inferred where}{No network. Per light pose: the table lookup and the tuned AVX2 test run on the CPU; the depth-only pass runs on the GPU. Decision and hand-off cost is inside the gated number.}
   \cardrow{Train--run mismatch}{Table cells come from training light poses; the gate uses held-out poses. The table covers two distance shells only.}
-  \cardrow{Ablation evidence}{Reported beside the gate: idea \idearef{146}'s scalar test is 37 to 40 \% slower than the tuned test; its box tree is 130 to 226 \% slower. No other ablation recorded.}
+  \cardrow{Ablation evidence}{Reported beside the gate: idea \idearef{146}'s checking every part (its scalar test) is 37 to 40 \% slower than the tuned check; its box tree is 130 to 226 \% slower. No other ablation recorded.}
   \cardrow{Reproduce}{\texttt{playground\textbackslash 162\_shadow\_caster\_table\_tuned\_baseline\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash run\_measured.bat playground\textbackslash 162\_shadow\_caster\_table\_tuned\_baseline} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
 \end{winnercard}
 \subsection*{Architecture}
@@ -41,15 +41,15 @@
 \caption{162 architecture: the stored table narrows the groups; the tuned test checks them on the CPU; the GPU draws one depth-only pass.}\label{fig:w162-arch}
 \end{figure}
 % source: winning_ideas\162_shadow_caster_table_tuned_baseline\README.md; winning_ideas\162_shadow_caster_table_tuned_baseline\configs\shadow\_table.json
-\Cref{fig:w162-sbs} compares, on one mesh's groups, what the tuned test checks and what the table leaves to check.
-\nospsidebyside{tuned flat test (baseline)}{%
+\Cref{fig:w162-sbs} compares, on one mesh's groups, what the tuned check tests and what the table leaves to check.
+\nospsidebyside{tuned check (baseline)}{%
   \foreach \i in {0,...,3}{\foreach \j in {0,...,2}{\fill[nospData!55] (-1.8+\i*0.9,-0.8+\j*0.7) rectangle ++(0.8,0.6);}}
   \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {every group is tested against the light frustum};}{%
   light table}{%
   \foreach \i in {0,...,3}{\foreach \j in {0,...,2}{\draw[nospSkip, dashed, thick] (-1.8+\i*0.9,-0.8+\j*0.7) rectangle ++(0.8,0.6);}}
   \foreach \i/\j in {1/1,2/1,0/2}{\fill[nospData!55] (-1.8+\i*0.9,-0.8+\j*0.7) rectangle ++(0.8,0.6);}
   \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {only the groups listed for the cell are tested; the rest (magenta) are skipped};}%
-  {The groups of one mesh, as an example: what the tuned test checks against what the table leaves to check. Illustration, not a measured view.\label{fig:w162-sbs}}
+  {The groups of one mesh, as an example: what the tuned check tests against what the table leaves to check. Illustration, not a measured view.\label{fig:w162-sbs}}
 
 \subsection*{Visual}
 \Cref{fig:w162-2} sketches the idea.
@@ -83,7 +83,7 @@ No model is trained. The table is filled from the training light poses and label
   \nospmsg{3}{4}{timed depth-only passes, held-out light poses}
   \nospreply{4}{3}{frame costs}
   \nospreply{3}{2}{rows (header, arms, drawn groups checked)}
-  \nospguard{2}{A/A (tuned flat twice) inside its band}{INCOMPLETE}
+  \nospguard{2}{A/A (tuned check twice) inside its band}{INCOMPLETE}
   \nospmsg{2}{5}{per tier: four criteria against both baselines}
   \nospnote{5}{PASS 3/3 (2026-11-19)}
 \end{nospseq}
@@ -95,7 +95,7 @@ Time to run: \notrecorded{} (the full run's duration is not in the decisions fil
 
 \subsection*{Sources}
 \begin{itemize}[nosep]
-  \src{.ignore/owner_decisions.md}{items 138, 140, 143 (gate authorisation); 146 (result, PASS 3 of 3 with the four criteria and the A/A values); 148 (reading: the table is 32.7 to 46.3\% faster than the tuned test, 45.8 to 58.3\% faster than the whole mesh; 146's 49 to 55\% was against a weak loop; graduated)}
+  \src{.ignore/owner_decisions.md}{items 138, 140, 143 (gate authorisation); 146 (result, PASS 3 of 3 with the four criteria and the A/A values); 148 (reading: the table is 32.7 to 46.3\% faster than the tuned test, 45.8 to 58.3\% faster than the whole-mesh draw; 146's 49 to 55\% was against a weak loop; graduated)}
   \src{doc/ideas/catalog.json}{entry 162: family, abstract, gate note}
   \src{winning_ideas/162_shadow_caster_table_tuned_baseline/README.md}{declared gate sentence, arms, stages, limits}
   \src{winning_ideas/162_shadow_caster_table_tuned_baseline/GRADUATION.md}{verdict PASS 3/3, the four ratios, reported arms (37 to 40\%, 130 to 226\%, 48 to 60\%), A/A range}

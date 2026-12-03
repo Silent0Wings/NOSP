@@ -10,7 +10,7 @@
 
 \paragraph{The slow frames.} Idea \idearef{209}'s shared cache is slow on some camera paths. Its gate used the median frame, and the median does not show those frames. On two of its losing paths at 640 copies, the host spent most of the frame waiting on up to 16 separate network calls (decision 318). One batched call per frame removes that wait.
 
-\starsummary{Idea \idearef{209}'s shared cache loses to live culling on some camera paths, where the host waits on up to 16 separate network calls in one frame. This idea sends a frame's misses as one batched GPU call.}{Gate fixed before the run, at 160 and 640 copies of one mesh: the batch must be below the shared cache, live culling and winner \idearef{168}'s stored tables on the median frame, with the 95 \% upper end below 1.}{Full timed run in Turbo, alone, on idea \idearef{209}'s 27 camera paths, with three model seeds and an A/A control. I also report the mean frame time, which the gate did not use.}{FAIL under the gate fixed before the run (0 of 2). The batch tied the shared cache on the median (0.971 and 0.998). Under the owner's changed first leg: PASS 2 of 2.}
+\starsummary{Idea \idearef{209}'s shared cache loses to live frustum culling on some camera paths, where the host waits on up to 16 separate network calls in one frame. This idea sends a frame's misses as one batched GPU call.}{Gate fixed before the run, at 160 and 640 copies of one mesh: the batch must be below the shared cache, live frustum culling and winner \idearef{168}'s stored tables on the median frame, with the 95 \% upper end below 1.}{Full timed run in Turbo, alone, on idea \idearef{209}'s 27 camera paths, with three model seeds and an A/A control. I also report the mean frame time, which the gate did not use.}{FAIL under the gate fixed before the run (0 of 2). The batch tied the shared cache on the median (0.971 and 0.998). Under the owner's changed first leg: PASS 2 of 2.}
 
 
 \subsection*{Mechanism}
@@ -51,7 +51,7 @@ Idea \idearef{209} looks up each copy's hide mask in a shared cache. A miss used
 \Cref{fig:w211-2} shows the test gate, as it was fixed before the run.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
-  \node[nosp/data, text width=3.0cm] (arms) {arms: batch, shared cache (209), live culling, tables of 168 (baselines)};
+  \node[nosp/data, text width=3.0cm] (arms) {arms: batch, shared cache (209), live frustum culling, tables of 168 (baselines)};
   \node[nosp/gpu, text width=3.0cm, right=of arms] (runs) {160 and 640 copies, 27 paths, 3 seeds, timed rounds in Turbo};
   \node[nosp/gate, text width=3.0cm, right=of runs] (crit) {median and 95 \% upper end below the limit, at both sizes};
   \node[nosp/pass, text width=1.8cm, above right=3mm and 6mm of crit] (pass) {PASS};
@@ -62,7 +62,7 @@ Idea \idearef{209} looks up each copy's hide mask in a shared cache. A miss used
 \caption{211 gate. The first leg (against the shared cache) decided the fixed-gate verdict: its upper end was 1.002 at 160 copies.}\label{fig:w211-2}
 \end{figure}
 % source: winning_ideas\211_shared_cache_non_blocking_batch\README.md; winning_ideas\211_shared_cache_non_blocking_batch\configs\many_copies_timed.json
-The gate as fixed before the run: for each size, the median over paths and the 95 \% upper end of the batch's ratio must be below 1 against the shared cache, against live culling and against winner \idearef{168}'s tables (worst of the 3 seeds). The gate as graduated: the first leg has limit 1.015 (faster or equal), and the other two keep limit 1 (decision 321). Holes and wins are reported only.
+The gate as fixed before the run: for each size, the median over paths and the 95 \% upper end of the batch's ratio must be below 1 against the shared cache, against live frustum culling and against winner \idearef{168}'s tables (worst of the 3 seeds). The gate as graduated: the first leg has limit 1.015 (faster or equal), and the other two keep limit 1 (decision 321). Holes and wins are reported only.
 
 \subsection*{Results against the baselines}
 \Cref{tab:w211-1} gives the recorded numbers, and \Cref{fig:w211-v1} plots them.Ratios are below 1 when the batch is faster. Each cell gives the median and the 95 \% upper end in brackets.
@@ -71,7 +71,7 @@ The gate as fixed before the run: for each size, the median over paths and the 9
 \begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
 Comparison & 160 copies & 640 copies \\\midrule
 Batch against shared cache, idea 209 (ratio, upper end) & 0.971 (1.002) & 0.998 (1.001) \\
-Batch against live culling (ratio, upper end) & 0.36 (0.40) & 0.30 (0.34) \\
+Batch against live frustum culling (ratio, upper end) & 0.36 (0.40) & 0.30 (0.34) \\
 Batch against winner 168's tables (ratio, upper end) & 0.46 (0.57) & 0.39 (0.44) \\
 Batch against a cache per copy (reported) & 0.973 (1.000) & 1.004 (upper end \notrecorded{}) \\
 \midrule
@@ -79,11 +79,11 @@ Mean frame, pooled, shared cache (\textmu s) & 636 & 2020 \\
 Mean frame, pooled, batch (\textmu s) & 209 & 551 \\
 99th percentile of host time per frame, shared cache & 14.4 ms & 48.5 ms \\
 99th percentile of host time per frame, batch & 0.83 ms & 2.69 ms \\
-Paths slower than live culling on mean frames, shared cache & 13 of 27 & 13 of 27 \\
-Paths slower than live culling on mean frames, batch & 0 of 27 & 0 of 27 \\
-Paths slower than live culling on median frames, shared cache & 4 of 27 & 6 of 27 \\
-Paths slower than live culling on median frames, batch & 1 of 27 & 0 of 27 \\
-A/A control (whole against whole) & 1.00002 & 1.00005 \\
+Paths slower than live frustum culling on mean frames, shared cache & 13 of 27 & 13 of 27 \\
+Paths slower than live frustum culling on mean frames, batch & 0 of 27 & 0 of 27 \\
+Paths slower than live frustum culling on median frames, shared cache & 4 of 27 & 6 of 27 \\
+Paths slower than live frustum culling on median frames, batch & 1 of 27 & 0 of 27 \\
+A/A control (draw-everything against draw-everything) & 1.00002 & 1.00005 \\
 \bottomrule\end{tabularx}
 \end{table}
 % source: winning_ideas\211_shared_cache_non_blocking_batch\GRADUATION.md; playground\_output\211_shared_cache_non_blocking_batch\full\verdict.json
@@ -102,7 +102,7 @@ Sources of the table: the first four rows and the A/A control are from decision 
   \item Single mesh only (T100k\_1). The mixed scene was reported only, and its masks differ from the shared cache's. Idea \idearef{213} re-times the batch on mixed scenes.
   \item Holes (wrongly hidden parts) for the batch arm are not measured separately. They are reported, not gated.
   \item The read-back variant \texttt{shared\_async} is 27 \% and 24 \% slower than the plain batch, as expected once no read-back exists.
-  \item Idea \idearef{209}'s own gate used the median too. On mean frames its arm loses to live culling on 13 of 27 paths at each size. This is for the owner to put to idea \idearef{209} (decision 320).
+  \item Idea \idearef{209}'s own gate used the median too. On mean frames its arm loses to live frustum culling on 13 of 27 paths at each size. This is for the owner to put to idea \idearef{209} (decision 320).
   \item Turbo power plan, run alone, one GPU. The 99th percentile is over the timed rounds' sample means, not over single frames.
 \end{itemize}
 

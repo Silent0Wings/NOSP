@@ -7,12 +7,12 @@
   \cardrow{Success criterion}{On every one of 26 meshes: pick / SAH time $<1$ and its CI upper end $<1$; A/A control within 0.25 \% with CI half-width at most 0.5 \%, else INCOMPLETE.}
   \cardrow{Intended use}{Single static meshes seen from new directions in the cap region, on one CPU.}
   \cardrow{Out of scope}{The lookup's own time and the build of 153 trees per mesh; idea \idearef{82}'s 32-ray seeds; a scene-type advantage (idea \idearef{88} failed 0 of 3).}
-  \cardrow{Baseline}{The default SAH tree, timed on the same views and rays. Plain bvh-index is reported, not gated.}
+  \cardrow{Baseline}{The default SAH tree, timed on the same views and rays. The plain bvh-index tree is reported, not gated.}
   \cardrow{Comparison protocol}{26 meshes, 216 held-out cap views, 50 timed rounds after 20 warm-up, same rays; statistic: pooled median time ratio, 95 \% bootstrap CI \citep{efron1993bootstrap} over directions; one fixed seed per unit, 20261110 (configs/sweep.json; what it seeds is not stated); hardware: one CPU, AMD Ryzen 9 5900HS (run verdict.json).}
   \cardrow{Trained where}{No neural network. The nearest-neighbour lookup is fitted on counted costs (idea \idearef{75}). It is tuned and fitted in NumPy on the CPU (sweep\_core.py); the whole picks stage took 30.4 s (state.json); a separate fit time is \notrecorded{}.}
   \cardrow{Inferred where}{The lookup picks one root plane per view. It runs in numpy on the CPU, about 90 microseconds per view (3 to 5 in C++, idea \idearef{83}) (inference audit, 2026-11-16). Its cost is not charged in the timed number. The ray walk itself runs on the CPU.}
   \cardrow{Train--run mismatch}{The lookup is fitted on counted costs but judged on time. Each scene type has only 3 or 4 meshes, so the scene-type medians are weak evidence.}
-  \cardrow{Ablation evidence}{Plain bvh-index against the pick: 11.5 \% faster to 0.15 \% slower, faster on 25 of 26 meshes; by scene type the gain over it is 1 to 6 \%. No other ablation recorded.}
+  \cardrow{Ablation evidence}{Plain bvh-index tree against the pick: 11.5 \% faster to 0.15 \% slower, faster on 25 of 26 meshes; by scene type the gain over it is 1 to 6 \%. No other ablation recorded.}
   \cardrow{Reproduce}{\texttt{playground\textbackslash run\_measured.bat playground\textbackslash 81\_root\_bvh\_time\_wider} (full run; no build\_tool line recorded); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
 \end{winnercard}
 \subsection*{Architecture}
@@ -24,7 +24,7 @@
   \node[nosp/data, text width=2.4cm, below=16mm of knn] (view) {view: camera pose and rays};
   \node[nosp/cpu, text width=2.6cm, right=of view] (look) {lookup picks the root plane};
   \node[nosp/cpu, text width=2.4cm, right=of look] (walk) {ray walk, timed};
-  \node[nosp/data, text width=2.4cm, right=of walk] (hit) {closest hit, same as default tree};
+  \node[nosp/data, text width=2.4cm, right=of walk] (hit) {closest hit, same as default SAH tree};
   \draw[nosp/arrow] (knn) -- (look); \draw[nosp/arrow] (view) -- (look);
   \draw[nosp/arrow] (jt) -- node[right, font=\scriptsize] {tree} (walk);
   \draw[nosp/arrow] (look) -- node[above, font=\scriptsize] {plane} (walk); \draw[nosp/arrow] (walk) -- (hit);
@@ -58,7 +58,7 @@ No real picture of this run exists in the repository, so the sketch below shows 
 
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w081_root_bvh_time_wider_v2_shapes.png}
-\caption{Schematic, not to scale: six meshes with illustrative outlines, the default SAH plane (grey, dashed) and the picked root plane (orange). Under each, the per-view lookup time from the record (Performance), drawn before the traversal of the picked tree. Source: \texttt{winning\_ideas/\_output/191\_root\_bvh\_time\_wider\_turbo\_confirm/full/gate\_summary.md} (kNN column).}\label{fig:w81-v2}
+\caption{Schematic, not to scale: six meshes with illustrative outlines, the default SAH tree's root plane (grey, dashed) and the picked root plane (orange). Under each, the per-view lookup time from the record (Performance), drawn before the traversal of the picked tree. Source: \texttt{winning\_ideas/\_output/191\_root\_bvh\_time\_wider\_turbo\_confirm/full/gate\_summary.md} (kNN column).}\label{fig:w81-v2}
 \end{figure}
 % source: winning_ideas\_output\191_root_bvh_time_wider_turbo_confirm\full\gate_summary.md; doc\repport\figures\winners\scripts\w081_root_bvh_time_wider_v2_shapes.py
 

@@ -53,7 +53,7 @@ fig.patch.set_facecolor("white")
 
 # ---- left: frame cost against the whole mesh ----
 ax.axhline(1.0, color=DARK, lw=0.9, ls="--", zorder=1)
-ax.text(-0.46, 1.02, "whole mesh = 1.00 (baseline)", fontsize=7, color=DARK, ha="left", va="bottom")
+ax.text(-0.46, 1.02, "whole-mesh draw = 1.00 (baseline)", fontsize=7, color=DARK, ha="left", va="bottom")
 ax.bar(X, GATE_MED, width=0.5, color=ORANGE, zorder=2)
 ax.errorbar(X, GATE_MED, yerr=[[m - l for m, l in zip(GATE_MED, GATE_LO)],
                                [h - m for m, h in zip(GATE_MED, GATE_HI)]],
@@ -69,8 +69,8 @@ ax.set_xticks(X)
 ax.set_xticklabels(TIERS)
 ax.set_ylim(0, 1.22)
 ax.set_xlim(-0.5, 2.85)
-ax.set_ylabel("frame cost / whole mesh (lower is better)")
-ax.set_title("A. Table with normal bins against the whole mesh", fontsize=8, color=DARK, loc="left")
+ax.set_ylabel("frame cost / whole-mesh draw (lower is better)")
+ax.set_title("A. Table with normal bins against the whole-mesh draw", fontsize=8, color=DARK, loc="left")
 
 # ---- right: the bins against idea 145's plain table ----
 bx.axhline(1.0, color=GREY, lw=1.1, ls="--", zorder=1)

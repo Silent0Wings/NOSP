@@ -1,4 +1,4 @@
-"""Clean app picture for winner 145: table vs whole mesh, T100k_1.
+"""Clean app picture for winner 145: table vs whole-mesh draw, T100k_1.
 
 Source (read only, nothing re-rendered):
   doc/repport/figures/snapshots/app_scene/scene_145_plain.png   (the scene as the winner draws it, no text panel)
@@ -79,7 +79,7 @@ if len(crops) == 1:
     ax.set_yticks([])
     for s in ax.spines.values():
         s.set_color("#94A3B8")
-    ax.set_title("Winner 145: table vs whole mesh, T100k_1", fontsize=7.8, loc="left", color=DARK, pad=3)
+    ax.set_title("Winner 145: table vs whole-mesh draw, T100k_1", fontsize=7.8, loc="left", color=DARK, pad=3)
     fig.subplots_adjust(left=0.02, right=0.98, top=1 - 0.38 / fh, bottom=0.3 / fh)
 else:
     fw = 7.0
@@ -93,7 +93,7 @@ else:
         for s in ax.spines.values():
             s.set_color("#94A3B8")
         ax.set_title(t, fontsize=7.6, loc="left", color=DARK, pad=3)
-    fig.suptitle("Winner 145: table vs whole mesh, T100k_1", fontsize=8.2, x=0.01, ha="left", color=DARK, y=0.995)
+    fig.suptitle("Winner 145: table vs whole-mesh draw, T100k_1", fontsize=8.2, x=0.01, ha="left", color=DARK, y=0.995)
     fig.subplots_adjust(left=0.01, right=0.99, top=1 - 0.6 / fh, bottom=0.3 / fh, wspace=0.08)
 
 fig.text(0.01, 0.01, "App screenshot of a test run, frame 60. Not a measurement.",

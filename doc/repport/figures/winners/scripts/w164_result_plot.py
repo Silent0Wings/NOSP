@@ -66,7 +66,7 @@ def draw_panel(ax, key, title, ymax):
 
 fig, (a, b) = plt.subplots(1, 2, figsize=(7.0, 3.5), gridspec_kw={"wspace": 0.50})
 draw_panel(a, "gate", "(a) against the binned list build", 1.2)
-draw_panel(b, "gate_plain", "(b) against the plain arm (no tiling)", 1.2)
+draw_panel(b, "gate_plain", "(b) against the plain no-tiling arm", 1.2)
 
 handles = [
     Line2D([], [], color=ORANGE, marker="o", linestyle="none", markersize=5, markeredgecolor="white",

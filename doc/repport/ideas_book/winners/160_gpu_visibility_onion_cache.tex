@@ -1,4 +1,4 @@
-\nextheadline{15 to 45\,\% faster than the whole model; slower than 149's table}
+\nextheadline{15 to 45\,\% faster than the whole-mesh draw; slower than 149's table}
 \ideaheader{\detokenize{160_gpu_visibility_onion_cache}}{Idea 160: GPU visibility with an onion cache, variant V2 alone}{\verdictWin}{culling}{caching}{GPU}{speed}{The network with a stored visible list, kept while the camera stays in a small zone, beats the live GPU culls and the whole mesh on the frame time.}
 \input{plain/160.tex}
 
@@ -11,7 +11,7 @@
 
 \Cref{fig:poster-160} summarises the idea at a glance.
 \winnerposter{id=160, title={gpu visibility with an onion cache, V2 alone},
-  baseline={live GPU culls,indirect multi-draw},
+  baseline={live GPU culling,indirect multi-draw},
   solution={camera pose,2-degree zone test,reuse or run network,indirect draw},
   compare={whole frame time per view},
   views=fibonaccicap, viewnote={108 far views per mesh walked as camera paths, 9 meshes},
@@ -21,7 +21,7 @@
   goal={reuse one stored answer while the camera stays in a small zone},
   render=none}
 
-\starsummary{Idea 149 judged its four variants as a best-of-four, and V3 won. I split the decision: V2, the network with a stored list kept while the camera stays in a zone, had to be judged on its own. This is the ``onion'' cache: a stored answer reused while the camera stays inside a zone around where it was computed.}{Per tier, V2's whole frame time (GPU time plus host decision) must be below the three live GPU culls and below the whole mesh, with the upper end of the 95 \% CI below 1 against each. A reported variant that is faster than V2 makes the pass not clean.}{The host tests whether the camera is still inside the stored 2-degree zone. If so, the last visible list is drawn again with no new work. If not, the network runs on the GPU, stores a new list and draws it.}{V2 is faster than both baselines on all three tiers and gains more on larger meshes, but it is not a clean pass: V3 is faster at every size, and the gain over the whole mesh at T100k is small (charts in the results).}
+\starsummary{Idea 149 judged its four variants as a best-of-four, and V3 won. I split the decision: V2, the network with a stored list kept while the camera stays in a zone, had to be judged on its own. This is the ``onion'' cache: a stored answer reused while the camera stays inside a zone around where it was computed.}{Per tier, V2's whole frame time (GPU time plus host decision) must be below live GPU culling and below the whole-mesh draw, with the upper end of the 95 \% CI below 1 against each. A reported variant that is faster than V2 makes the pass not clean.}{The host tests whether the camera is still inside the stored 2-degree zone. If so, the last visible list is drawn again with no new work. If not, the network runs on the GPU, stores a new list and draws it.}{V2 is faster than both baselines on all three tiers and gains more on larger meshes, but it is not a clean pass: V3 is faster at every size, and the gain over the whole-mesh draw at T100k is small (charts in the results).}
 
 
 \subsection*{Mechanism}
@@ -98,9 +98,9 @@ This is the second variant of idea \idearef{149} judged on its own. The host che
 \Cref{fig:w160-4} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
-  \node[nosp/data, text width=2.8cm] (arms) {arms: V2 (gated); V1, V3, V4 (reported); live GPU culls; whole mesh; A/A control};
+  \node[nosp/data, text width=2.8cm] (arms) {arms: V2 (gated); V1, V3, V4 (reported); live GPU culling; whole-mesh draw; A/A control};
   \node[nosp/cpu, text width=2.8cm, right=of arms] (runs) {9 meshes, 108 far views walked as paths, 3 seeds, worst seed};
-  \node[nosp/gate, text width=3cm, right=of runs] (crit) {per tier: V2 below live culls AND whole mesh, CI upper below 1 for both};
+  \node[nosp/gate, text width=3cm, right=of runs] (crit) {per tier: V2 below live GPU culling AND the whole-mesh draw, CI upper below 1 for both};
   \node[nosp/pass, text width=1.8cm, above right=3mm and 6mm of crit] (pass) {PASS};
   \node[nosp/fail, text width=1.8cm, below right=3mm and 6mm of crit] (fail) {FAIL};
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
@@ -109,7 +109,7 @@ This is the second variant of idea \idearef{149} judged on its own. The host che
 \caption{160 gate. Host zone test and decision are counted inside the frame. Holes are reported, not gated.}\label{fig:w160-4}
 \end{figure}
 % source: winning_ideas\160_gpu_visibility_onion_cache\README.md; winning_ideas\160_gpu_visibility_onion_cache\configs\gpu_visibility_onion_cache.json; winning_ideas\149_gpu_resident_visibility\README.md
-Gate, as declared on 2026-11-18: per size tier, V2's whole frame time (GPU timer plus host work) must be below the three live culls and below the whole mesh, with the CI upper end below 1 against each, worst of 3 seeds. A reported variant that is faster than V2 makes the pass not clean.
+Gate, as declared on 2026-11-18: per size tier, V2's whole frame time (GPU timer plus host work) must be below live GPU culling and below the whole-mesh draw, with the CI upper end below 1 against each, worst of 3 seeds. A reported variant that is faster than V2 makes the pass not clean.
 
 \subsection*{Results against the baselines}
 \Cref{fig:onion_holes} shows how a wrongly hidden part arises, how large the shares were, and how they are handled.
@@ -119,16 +119,16 @@ Gate, as declared on 2026-11-18: per size tier, V2's whole frame time (GPU timer
 \Cref{fig:w160-v1} shows the gated variant against both baselines, with the reported V3 hatched beside it.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w160_results.png}
-\caption{Winner 160 (V2, gated) against the live GPU culls (a) and the whole-mesh draw (b). Bars are medians; the black dash is the least gain the 95\% interval allows. The hatched bars are the reported V3, not gated. Source: winning\_ideas/\_output/160\_gpu\_visibility\_onion\_cache/full/10\_summary/gate\_summary.md.}\label{fig:w160-v1}
+\caption{Winner 160 (V2, gated) against live GPU culling (a) and the whole-mesh draw (b). Bars are medians; the black dash is the least gain the 95\% interval allows. The hatched bars are the reported V3, not gated. Source: winning\_ideas/\_output/160\_gpu\_visibility\_onion\_cache/full/10\_summary/gate\_summary.md.}\label{fig:w160-v1}
 \end{figure}
 % source: winning_ideas\_output\160_gpu_visibility_onion_cache\full\10_summary\gate_summary.md; winning_ideas\160_gpu_visibility_onion_cache\GRADUATION.md; doc\repport\figures\winners\scripts\w160_results.py
 \Cref{fig:w160-c1} plots one result.
-\begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than the live GPU culls}{T100k,T250k,T500k}{V2 against the live culls, 9 meshes, 108 views, worst of 3 seeds, host decision included.\label{fig:w160-c1}}
+\begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than live GPU culling}{T100k,T250k,T500k}{V2 against live GPU culling, 9 meshes, 108 views, worst of 3 seeds, host decision included.\label{fig:w160-c1}}
   \addplot[nosp better] coordinates {(77.3,T100k) (64.1,T250k) (62.3,T500k)};
 \end{nospchart}
 % source: winning_ideas\160_gpu_visibility_onion_cache\GRADUATION.md
 \Cref{fig:w160-c2} plots one result.
-\begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than the whole mesh}{T100k,T250k,T500k}{V2 against the whole mesh; the gain grows with mesh size.\label{fig:w160-c2}}
+\begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than the whole-mesh draw}{T100k,T250k,T500k}{V2 against the whole-mesh draw; the gain grows with mesh size.\label{fig:w160-c2}}
   \addplot[nosp better] coordinates {(15.4,T100k) (28.9,T250k) (44.5,T500k)};
 \end{nospchart}
 % source: winning_ideas\160_gpu_visibility_onion_cache\GRADUATION.md
@@ -137,13 +137,13 @@ Gate, as declared on 2026-11-18: per size tier, V2's whole frame time (GPU timer
 \caption{160 against its baselines. Percentages are of frame time, host decision included. Cache hit rate about 90 \%.}\label{tab:w160-5}
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
-Live GPU culls (baseline) & 9 & none & none & reference \\
-Whole mesh (baseline) & 9 & none & none & reference \\
-V2 network with zone cache, T100k (gated) & 9 & one network per seed & GPU, on zone exit & 77.3 \% faster than live culls; 15.4 \% faster than whole mesh (CI upper 0.861 of whole) \\
-V2, T250k (gated) & 9 & as above & as above & 64.1 \% faster than live culls; 28.9 \% faster than whole mesh (CI upper 0.718) \\
-V2, T500k (gated) & 9 & as above & as above & 62.3 \% faster than live culls; 44.5 \% faster than whole mesh (CI upper 0.565) \\
+Live GPU culling (baseline) & 9 & none & none & reference \\
+Whole-mesh draw (baseline) & 9 & none & none & reference \\
+V2 network with zone cache, T100k (gated) & 9 & one network per seed & GPU, on zone exit & 77.3 \% faster than live GPU culling; 15.4 \% faster than the whole-mesh draw (CI upper 0.861 of the whole-mesh draw) \\
+V2, T250k (gated) & 9 & as above & as above & 64.1 \% faster than live GPU culling; 28.9 \% faster than the whole-mesh draw (CI upper 0.718) \\
+V2, T500k (gated) & 9 & as above & as above & 62.3 \% faster than live GPU culling; 44.5 \% faster than the whole-mesh draw (CI upper 0.565) \\
 V3 table (reported, faster than V2 at every size) & 9 & as above & as above & not a clean pass for V2 \\
-A/A control (live culls, twice) & 9 & none & none & pooled ratio 0.9995 to 1.0002 \\
+A/A control (live GPU culling, twice) & 9 & none & none & pooled ratio 0.9995 to 1.0002 \\
 \bottomrule\end{tabularx}
 \end{table}
 % source: winning_ideas\160_gpu_visibility_onion_cache\GRADUATION.md
@@ -159,7 +159,7 @@ Holes: about 0.9 \% of visible parts (reported only).
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
   \item Not a clean pass: idea \idearef{149}'s table variant V3 is faster than V2 at every size. I graduated V2 on its own gate (decisions items 135, 137 and 138).
-  \item The gain over the whole mesh is small at the smallest tier and grows with mesh size (chart in the results).
+  \item The gain over the whole-mesh draw is small at the smallest tier and grows with mesh size (chart in the results).
   \item The zone is 2 degrees. Sensitivity runs at 1 and 4 degrees were recorded by the flow; their results are not read for this page.
   \item Integrity was marked REVIEW: the flow does not write its view count into the verdict (108 views were used).
   \item One laptop, RTX 3080.

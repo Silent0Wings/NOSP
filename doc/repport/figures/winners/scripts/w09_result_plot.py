@@ -79,14 +79,14 @@ for g_index, (title, rows) in enumerate(groups):
         y -= 1.0
 
 ax.axvline(1.0, color=DARK, linewidth=1.0, linestyle=(0, (4, 2)), zorder=2)
-ax.text(0.993, min(y_pos) - 0.62, "baseline: heuristic tree = 1.0", ha="right", va="bottom",
+ax.text(0.993, min(y_pos) - 0.62, "baseline: simple split rule = 1.0", ha="right", va="bottom",
         fontsize=6.8, color=DARK)
 
 ax.set_yticks(y_pos, y_labels)
 ax.set_ylim(min(y_pos) - 1.0, 1.0)
 ax.set_xlim(0.90, 1.03)
 ax.set_xticks([0.90, 0.92, 0.94, 0.96, 0.98, 1.00])
-ax.set_xlabel("pooled depth-2 cost, model / heuristic tree (lower is cheaper; axis starts at 0.90)")
+ax.set_xlabel("pooled depth-2 cost, model / simple split rule (lower is cheaper; axis starts at 0.90)")
 for s in ("top", "right"):
     ax.spines[s].set_visible(False)
 for s in ("left", "bottom"):
@@ -95,7 +95,7 @@ ax.tick_params(colors=SLATE)
 
 keys = [
     Line2D([], [], marker="o", linestyle="none", color=ORANGE, markersize=5,
-           label="model vs heuristic tree (gated, every seed below 1.0)"),
+           label="model vs simple split rule (gated, every seed below 1.0)"),
     Line2D([], [], marker="s", linestyle="none", markerfacecolor="white", markeredgecolor=SLATE,
            markersize=4.5, label="model vs labeler's own depth-2 tree (reported, not gated)"),
 ]

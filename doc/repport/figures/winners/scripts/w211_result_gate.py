@@ -36,7 +36,7 @@ SLATE = "#475569"
 
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8})
 
-BASELINES = ["against idea 209's\nshared cache", "against live\nculling", "against winner 168's\nstored tables"]
+BASELINES = ["against idea 209's\nshared cache", "against live\nfrustum culling", "against winner 168's\nstored tables"]
 # (ratio, 95 % upper end) per scene size, from summary.md "Gate baselines"
 RATIO_160 = [(0.971, 1.002), (0.361, 0.404), (0.459, 0.566)]
 RATIO_640 = [(0.998, 1.001), (0.300, 0.336), (0.389, 0.439)]

@@ -38,14 +38,14 @@ RED = "#DC2626"
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8})
 
 # ---- panel a: ratio of mean frame time, batch / baseline (below 1.0 = batch faster)
-BASES = ["Live\nculling", "Winner 168's\ntables", "Fixed shared\ncache"]
+BASES = ["Live frustum\nculling", "Winner 168's\ntables", "Fixed shared\ncache"]
 RATIO_160 = [0.497, 0.673, 0.963]
 UPPER_160 = [0.519, 0.700, 0.989]
 RATIO_640 = [0.407, 0.563, 0.926]
 UPPER_640 = [0.471, 0.661, 0.990]
 
 # ---- panel b: pooled mean frame time, microseconds (every timed sample of the size)
-ARMS = ["Drawing whole", "Live frustum culling", "Winner 168's tables",
+ARMS = ["Draw-everything", "Live frustum culling", "Winner 168's tables",
         "Fixed shared cache", "Batch (213)"]
 MEAN_160 = [3447.2, 1482.6, 1098.4, 675.4, 637.8]
 MEAN_640 = [13839.2, 5587.6, 4165.7, 3320.2, 1927.8]

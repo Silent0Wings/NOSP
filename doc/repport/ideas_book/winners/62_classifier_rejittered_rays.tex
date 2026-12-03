@@ -11,7 +11,7 @@
 
 \Cref{fig:poster-62} gives the idea at a glance.
 \winnerposter{id=62, title={classifier on re-jittered rays},
-  baseline={SAH tree,best constant cell,counted on new rays},
+  baseline={default SAH tree,best constant cell,counted on new rays},
   solution={idea 56 picks,tree per pick,four new ray sets,pooled counted cost},
   compare={counted ray cost per view on new rays},
   views=fibonaccicap, viewnote={972 gate views, jitter seeds 1 to 4},
@@ -20,11 +20,11 @@
   goal={keep the margin on rays no label saw},
   render=none}
 
-\starsummary{Idea 56's classifier won on the ray grid its labels were computed on, so its small margin could have been a leak of those labels.}{Keep the margin on new rays: for every seed, classifier / SAH \citep{goldsmith1987automatic,macdonald1990heuristics} cost $<1$ with CI upper end $<1$, and classifier / best constant cell CI upper end $<1$, with nothing retrained.}{Idea 56's recorded models are read and must reproduce its picks. Each pick is turned into a tree and counted on four new ray sets (jitter seeds 1 to 4), beside the SAH tree and the best constant tree.}{On four new ray sets the classifier's trees still cost slightly less than SAH for all three seeds, the same margin as on idea \idearef{56}'s own rays; for seed 42 the fixed-cell criterion holds only narrowly, and cost is counted, not timed (chart in the results).}
+\starsummary{Idea 56's classifier won on the ray grid its labels were computed on, so its small margin could have been a leak of those labels.}{Keep the margin on new rays: for every seed, classifier / SAH \citep{goldsmith1987automatic,macdonald1990heuristics} cost $<1$ with CI upper end $<1$, and classifier / best constant cell CI upper end $<1$, with nothing retrained.}{Idea 56's recorded models are read and must reproduce its picks. Each pick is turned into a tree and counted on four new ray sets (jitter seeds 1 to 4), beside the default SAH tree and the best constant tree.}{On four new ray sets the classifier's trees still cost slightly less than the default SAH tree for all three seeds, the same margin as on idea \idearef{56}'s own rays; for seed 42 the fixed-cell criterion holds only narrowly, and cost is counted, not timed (chart in the results).}
 
 
 \subsection*{Mechanism}
-Idea \idearef{56}'s recorded models are read and run again, and they must reproduce idea \idearef{56}'s picks. Then each pick is turned into a tree and counted on four jitter seeds. A jitter moves the rays a little, so the rays are new. The classifier tree, the SAH tree and the best constant tree are all counted on the same rays, and the pooled costs are compared.
+Idea \idearef{56}'s recorded models are read and run again, and they must reproduce idea \idearef{56}'s picks. Then each pick is turned into a tree and counted on four jitter seeds. A jitter moves the rays a little, so the rays are new. The classifier tree, the default SAH tree and the best constant tree are all counted on the same rays, and the pooled costs are compared.
 
 \Cref{fig:w62-1} shows the run-time steps.
 \begin{figure}[H]\centering
@@ -123,14 +123,14 @@ Idea \idearef{56}'s recorded models are read and run again, and they must reprod
 Gate, as recorded (declared before any code or run, my round 7 of decisions, item 4): for every seed of idea \idearef{56}'s cap split, on ray grids with jitter seeds 1 to 4 pooled: pooled classifier cost / pooled SAH cost $< 1$, the upper bound of its 95 \% bootstrap CI $< 1$, and the upper bound of the same CI on pooled classifier cost / pooled best-constant cost $< 1$.
 
 \subsection*{Results against the baselines}
-\Cref{fig:w62-v1} plots the new-ray ratios against the SAH tree.
+\Cref{fig:w62-v1} plots the new-ray ratios against the default SAH tree.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w62_result.png}
-\caption{Idea 62 on re-jittered rays, counted cost against the SAH tree. Orange: the classifier on new rays (jitter seeds 1 to 4 pooled). Hollow: the same trees on idea 56's own rays. Grey square: the classifier against the best fixed cell (not the SAH tree). Bars end at the upper end of the 95\% CI. Source: \texttt{winning\_ideas/\_output/62\_classifier\_rejittered\_rays/full/verdict.json}.}\label{fig:w62-v1}
+\caption{Idea 62 on re-jittered rays, counted cost against the default SAH tree. Orange: the classifier on new rays (jitter seeds 1 to 4 pooled). Hollow: the same trees on idea 56's own rays. Grey square: the classifier against the best fixed cell (not the default SAH tree). Bars end at the upper end of the 95\% CI. Source: \texttt{winning\_ideas/\_output/62\_classifier\_rejittered\_rays/full/verdict.json}.}\label{fig:w62-v1}
 \end{figure}
 % source: winning_ideas\_output\62_classifier_rejittered_rays\full\verdict.json; winning_ideas\62_classifier_rejittered_rays\GRADUATION.md; doc\repport\figures\winners\scripts\w62_result.py
 \Cref{fig:w62-c1} charts the recorded results.
-\begin{nospchart}[nosp ratio, height=5.2cm, xmin=0.97, xmax=1.005, xtick={0.97,0.98,0.99}]{cost ratio to the SAH tree (left of 1 is cheaper)}{Seed 1337 new rays,Seed 7 new rays,Seed 42 new rays,Seed 1337 label grid,Seed 7 label grid,Seed 42 label grid}{Idea 62 against the SAH tree, counted cost, bunny, 972 views. Green: the gated result on new rays (jitter 1 to 4 pooled). Yellow: the same trees on idea 56's label grid (jitter 0), reported only.\label{fig:w62-c1}}
+\begin{nospchart}[nosp ratio, height=5.2cm, xmin=0.97, xmax=1.005, xtick={0.97,0.98,0.99}]{cost ratio to the default SAH tree (left of 1 is cheaper)}{Seed 1337 new rays,Seed 7 new rays,Seed 42 new rays,Seed 1337 label grid,Seed 7 label grid,Seed 42 label grid}{Idea 62 against the default SAH tree, counted cost, bunny, 972 views. Green: the gated result on new rays (jitter 1 to 4 pooled). Yellow: the same trees on idea 56's label grid (jitter 0), reported only.\label{fig:w62-c1}}
   \nospratio{Seed 1337 new rays}{0.99467}{nospWin}
   \nospratio{Seed 7 new rays}{0.99637}{nospWin}
   \nospratio{Seed 42 new rays}{0.99777}{nospWin}

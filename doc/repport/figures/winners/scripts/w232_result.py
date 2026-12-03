@@ -59,7 +59,7 @@ x = list(range(len(SCENES)))
 ax.axhline(1.0, color=GREY, lw=1.2, zorder=1)
 ax.axhline(GATE, color=RED, lw=0.8, ls=(0, (4, 2)), zorder=1)
 ax.text(-0.45, GATE + 0.002, "gate 1.015", ha="left", va="bottom", fontsize=6.5, color=RED)
-ax.text(-0.45, 1.0 + 0.002, "best constant = 1.0", ha="left", va="bottom", fontsize=6.5, color=SLATE)
+ax.text(-0.45, 1.0 + 0.002, "best fixed setting = 1.0", ha="left", va="bottom", fontsize=6.5, color=SLATE)
 
 for i in x:
     ax.errorbar(i - 0.12, LV_RATIO[i],
@@ -76,7 +76,7 @@ for i in x:
 ax.set_xticks(x, SCENES)
 ax.set_xlim(-0.5, 3.5)
 ax.set_ylim(0.87, 1.03)
-ax.set_ylabel("time ratio vs best constant (lower is faster)")
+ax.set_ylabel("time ratio vs best fixed setting (lower is faster)")
 ax.set_title("(a) frame time against the baseline, 95 % range", fontsize=8, loc="left", color=DARK)
 handles = [
     Line2D([], [], color=ORANGE, marker="o", ls="none", ms=5, label="frustum_level (deciding arm)"),

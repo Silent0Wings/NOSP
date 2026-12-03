@@ -1,4 +1,4 @@
-\nextheadline{10 to 24\,\% faster than skipping only off-view objects}
+\nextheadline{10 to 24\,\% faster than per-object frustum culling}
 \ideaheader{\detokenize{174_scene_table_gpu_bins_pass}}{Idea 174: Scene table with the bin test in one GPU pass}{\verdictWin\ \textit{(conditional)}}{Culling (scene of many objects)}{mix}{CPU+GPU}{speed}{The normal-bin test of winner 147 runs in one GPU compute pass per frame for all kept objects, instead of on the processor for each object. It pays only in the largest scene.}
 \input{plain/174.tex}
 
@@ -11,7 +11,7 @@
 
 \Cref{fig:poster-174} summarises the idea at a glance.
 \winnerposter{id=174, title={scene table, bin test in one GPU pass},
-  baseline={frustum cull per object,draw kept objects},
+  baseline={per-object frustum culling,draw kept objects},
   solution={camera pose,stored row per object,record upload,one GPU bin pass,indirect multi-draw},
   compare={whole frame time per view},
   views=walk, viewnote={walk-through mix, 10 / 40 / 160 objects of 9 meshes},
@@ -20,7 +20,7 @@
   goal={test every normal bin in one GPU pass instead of on the CPU},
   render=none}
 
-\starsummary{In a scene of many objects, winner \idearef{147}'s normal-bin test ran on the processor for every kept object and lost. Idea \idearef{173} measured that moving it off the processor could gain about 10 \% over the stored table alone.}{Make the whole frame faster than per-object frustum culling and than drawing everything at 10, 40 and 160 objects, with the record upload and host work counted.}{Each kept object reads its stored row. One GPU compute pass then tests every bin of every listed group and writes one draw command per entry, and each object is drawn with one indirect multi-draw. Nothing is read back.}{It beats per-object frustum culling and drawing everything at every size, and the gain grows with the scene, but against winner \idearef{168}'s table alone it loses at 10 objects and wins only at 160, so the win is conditional (charts in the results).}
+\starsummary{In a scene of many objects, winner \idearef{147}'s normal-bin test ran on the processor for every kept object and lost. Idea \idearef{173} measured that moving it off the processor could gain about 10 \% over the stored table alone.}{Make the whole frame faster than per-object frustum culling and than draw-everything at 10, 40 and 160 objects, with the record upload and host work counted.}{Each kept object reads its stored row. One GPU compute pass then tests every bin of every listed group and writes one draw command per entry, and each object is drawn with one indirect multi-draw. Nothing is read back.}{It beats per-object frustum culling and draw-everything at every size, and the gain grows with the scene, but against winner \idearef{168}'s table alone it loses at 10 objects and wins only at 160, so the win is conditional (charts in the results).}
 
 
 \subsection*{Mechanism}
@@ -88,9 +88,9 @@ Each kept object reads its stored row, as in winner \idearef{168} (host work). T
 \Cref{fig:w174-3} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 6mm]
-  \node[nosp/data, text width=9cm] (arms) {Arms: t147\_gpu (gated); per-object frustum culling; draw everything. Reported beside it: winner \idearef{168}'s table alone (t145), host bins (t147), upper limit (t147 oracle from idea \idearef{173})};
+  \node[nosp/data, text width=9cm] (arms) {Arms: t147\_gpu (gated); per-object frustum culling; draw-everything. Reported beside it: winner \idearef{168}'s table alone (t145), host bins (t147), upper limit (t147 oracle from idea \idearef{173})};
   \node[nosp/gpu, below=of arms, text width=9cm] (runs) {Measured runs: walk-through mix (paths mix\_1 to mix\_4), 10, 40 and 160 objects, seeds 1337, 2024 and 7};
-  \node[nosp/model, below=of runs, text width=9cm] (crit) {Criteria per size: median and 95 \% CI upper of the whole frame, against frustum culling and against draw everything};
+  \node[nosp/model, below=of runs, text width=9cm] (crit) {Criteria per size: median and 95 \% CI upper of the whole frame, against per-object frustum culling and against draw-everything};
   \node[nosp/gate, below=of crit, text width=3.2cm] (gate) {Gate};
   \node[nosp/pass, below left=6mm and 12mm of gate, text width=2.4cm] (pass) {PASS};
   \node[nosp/fail, below right=6mm and 12mm of gate, text width=2.4cm] (fail) {FAIL};
@@ -104,8 +104,8 @@ Each kept object reads its stored row, as in winner \idearef{168} (host work). T
 \subsection*{Results against the baselines}
 Gate result: PASS 3 of 3 (full run, 2026-11-20, hardware record VALID). The control holds at every size (item 203). Against each baseline:
 \Cref{fig:w174-c1} plots one result.
-\begin{nospchart}[nosp gain, xmin=0, height=5.6cm]{\% faster than the baseline (right)}{Frustum 10,Frustum 40,Frustum 160,Draw all 10,Draw all 40,Draw all 160}{174 against per-object frustum culling and against drawing everything at 10, 40 and 160 objects. Worst of 3 seeds.\label{fig:w174-c1}}
-  \addplot[nosp better] coordinates {(10,Frustum 10) (22,Frustum 40) (24,Frustum 160) (41,Draw all 10) (57,Draw all 40) (71,Draw all 160)};
+\begin{nospchart}[nosp gain, xmin=0, height=5.6cm]{\% faster than the baseline (right)}{Per-object frustum culling 10,Per-object frustum culling 40,Per-object frustum culling 160,Draw-everything 10,Draw-everything 40,Draw-everything 160}{174 against per-object frustum culling and against draw-everything at 10, 40 and 160 objects. Worst of 3 seeds.\label{fig:w174-c1}}
+  \addplot[nosp better] coordinates {(10,Per-object frustum culling 10) (22,Per-object frustum culling 40) (24,Per-object frustum culling 160) (41,Draw-everything 10) (57,Draw-everything 40) (71,Draw-everything 160)};
 \end{nospchart}
 % source: winning_ideas\174_scene_table_gpu_bins_pass\GRADUATION.md
 \Cref{fig:w174-c2} plots one result.
@@ -120,7 +120,7 @@ Gate result: PASS 3 of 3 (full run, 2026-11-20, hardware record VALID). The cont
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
 Comparison & 10 objects & 40 objects & 160 objects \\\midrule
 vs per-object frustum culling: faster by & 10\,\% (careful end 6\,\%) & 22\,\% (21\,\%) & 24\,\% (21\,\%) \\
-vs draw everything: faster by & 41\,\% & 57\,\% & 71\,\% \\
+vs draw-everything: faster by & 41\,\% & 57\,\% & 71\,\% \\
 vs winner \idearef{168}'s stored table alone: & 12\,\% slower & 1.4\,\% faster (not certain: careful end 1.4\,\% slower) & 4.8\,\% faster (careful end 4.1\,\%) \\
 \bottomrule\end{tabularx}
 \end{table}
@@ -128,15 +128,15 @@ vs winner \idearef{168}'s stored table alone: & 12\,\% slower & 1.4\,\% faster (
 \Cref{fig:w174-v1} puts the gate ratios and the comparison with winner \idearef{168}'s table in one picture. Below 1 is faster, and each whisker runs to the 95 \% upper end.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w174_result.png}
-\caption{Frame-time ratio of 174 at 10, 40 and 160 objects: against per-object frustum culling and against drawing everything (left), and against winner \idearef{168}'s table alone (right). Bars are medians; whiskers run to the 95 \% upper end. The table alone is beaten only at 40 and 160 objects. Source: 06\_summary/gate\_summary.md (full run).}\label{fig:w174-v1}
+\caption{Frame-time ratio of 174 at 10, 40 and 160 objects: against per-object frustum culling and against draw-everything (left), and against winner \idearef{168}'s table alone (right). Bars are medians; whiskers run to the 95 \% upper end. The table alone is beaten only at 40 and 160 objects. Source: 06\_summary/gate\_summary.md (full run).}\label{fig:w174-v1}
 \end{figure}
 % source: winning_ideas\_output\174_scene_table_gpu_bins_pass\full\06_summary\gate_summary.md; winning_ideas\_output\174_scene_table_gpu_bins_pass\full\verdict.json; doc\repport\figures\winners\scripts\w174_result.py
 Recorded medians, as ratios to the baseline, and the gap to the upper limit of idea \idearef{173} (the same pass with its bin ranges precomputed outside the timed loop):
 \Cref{fig:w174-c3} plots one result.
-\begin{nospchart}[nosp ratio, height=3.4cm]{median ratio (below 1 is faster)}{S10 against frustum culling,S10 against draw everything,S40 against draw everything}{Recorded medians of the gate.\label{fig:w174-c3}}
-  \nospratio{S10 against frustum culling}{0.8995}{nospWin}
-  \nospratio{S10 against draw everything}{0.5857}{nospWin}
-  \nospratio{S40 against draw everything}{0.4252}{nospWin}
+\begin{nospchart}[nosp ratio, height=3.4cm]{median ratio (below 1 is faster)}{S10 against per-object frustum culling,S10 against draw-everything,S40 against draw-everything}{Recorded medians of the gate.\label{fig:w174-c3}}
+  \nospratio{S10 against per-object frustum culling}{0.8995}{nospWin}
+  \nospratio{S10 against draw-everything}{0.5857}{nospWin}
+  \nospratio{S40 against draw-everything}{0.4252}{nospWin}
 \end{nospchart}
 % source: winning_ideas\174_scene_table_gpu_bins_pass\GRADUATION.md
 \Cref{fig:w174-c4} plots one result.

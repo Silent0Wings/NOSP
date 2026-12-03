@@ -92,9 +92,9 @@ SLATE = "#475569"
 
 fig, (axa, axb) = plt.subplots(1, 2, figsize=(7.0, 3.5), sharey=True)
 
-draw_arm(axa, gated09, gated59, "heuristic = 1.0")
+draw_arm(axa, gated09, gated59, "simple split rule = 1.0")
 axa.set_ylabel("model cost / baseline cost\n(below 1.0 = cheaper; axis starts at 0.90)")
-axa.set_title("A. Gated: model / heuristic tree", fontsize=8, color=DARK,
+axa.set_title("A. Gated: model / simple split rule", fontsize=8, color=DARK,
               loc="left")
 
 draw_arm(axb, label09, label59, "labeler's trees = 1.0")

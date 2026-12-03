@@ -111,7 +111,7 @@ axa.set_xticks(range(len(SEEDS)))
 axa.set_xticklabels([f"seed {s}" for s in SEEDS])
 axa.set_xlim(-0.6, len(SEEDS) - 0.4)
 axa.set_ylim(0.66, 1.16)
-axa.set_ylabel("model / heuristic cost, one view\n(below 1.0 = cheaper)")
+axa.set_ylabel("model / simple split rule cost, one view\n(below 1.0 = cheaper)")
 axa.set_title("A. Gated comparison, per held-out view", fontsize=8, color=DARK, loc="left")
 axa.spines["top"].set_visible(False)
 axa.spines["right"].set_visible(False)
@@ -144,7 +144,7 @@ legend_handles = [
            markeredgecolor="none", label="idea 59 (256 views per seed)"),
     Line2D([0], [0], color=DARK, linewidth=1.6, label="pooled ratio per seed (gated, panel A)"),
     Line2D([0], [0], color=GREY, linestyle="--", linewidth=1.2,
-           label="baseline (1.0: heuristic in A, depth 1 in B)"),
+           label="baseline (1.0: simple split rule in A, depth 1 in B)"),
 ]
 fig.legend(handles=legend_handles, loc="lower center", ncol=2, frameon=False, fontsize=6.9,
            bbox_to_anchor=(0.5, -0.02))

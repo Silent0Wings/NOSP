@@ -21,6 +21,12 @@ its gate, the full results and the limits.
 \item[Frustum culling] skipping the parts outside the camera's view.
 \item[Live GPU culling] frustum, back-face and occlusion tests run on the graphics card for every part, every frame. In these runs it was much slower than the whole-mesh draw (for winner 145 the whole-mesh draw itself is 98.7\,\% faster than it), so ``faster than live culling'' is a weak result; read the whole-mesh number instead.
 \item[Occlusion culling] skipping the parts hidden behind other parts.
+\item[Draw-everything] in a scene of many objects (or many copies of one mesh), every object drawn whole.
+\item[Per-object frustum culling] in a scene, skipping the objects outside the camera's view, every frame.
+\item[Live frustum culling / live frustum + occlusion culling] in the many-copies scenes, the per-frame tests the
+  shared caches are timed against; there they are faster than draw-everything, so they are real baselines.
+\item[Default SAH tree / plain bvh-index tree] in ray tracing, one tree built by the usual rule (SAH), or one tree
+  built by the faster bvh-index library with no per-view choice.
 \item[Wrongly hidden parts (holes)] visible parts an idea skipped by mistake; reported, never part of a gate.
 \item[V1 to V4] the four versions of winner 149: V1 runs the network every frame; V2 reuses one answer while the
   camera stays in a small zone (winner 160); V3 keeps a table of answers per camera cell and runs the network on a

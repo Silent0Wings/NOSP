@@ -1,4 +1,4 @@
-\nextheadline{31 to 33\,\% faster than skipping only off-view objects}
+\nextheadline{31 to 33\,\% faster than per-object frustum culling}
 \ideaheader{\detokenize{171_scene_visibility_caches_fixed}}{Idea 171: Scene visibility caches, fixed}{\verdictWin}{Culling (network answers with caches, scene of many objects)}{caching}{CPU+GPU}{speed}{Three per-mesh visibility caches from earlier winners run per object in the scene. This is the rerun of idea 167 with its binding fault fixed, and the result of 167 is withdrawn.}
 \input{plain/171.tex}
 
@@ -11,7 +11,7 @@
 
 \Cref{fig:poster-171} summarises the idea at a glance.
 \winnerposter{id=171, title={scene visibility caches, fixed},
-  baseline={frustum cull per object,draw kept objects},
+  baseline={per-object frustum culling,draw kept objects},
   solution={camera in object frame,zone test and cell lookup,hit: stored list,miss: network on GPU,draw kept parts},
   compare={whole frame time per view},
   views=walk, viewnote={walk-through mix, 10 / 40 / 160 objects of 9 meshes},
@@ -20,7 +20,7 @@
   goal={reuse stored answers so most objects skip the network},
   render=171, renderlabel={the app, scene of 40 objects, debug view: green objects answered from the cache, orange ones worked out fresh by the network; dots and cone: cached anchor eyes}}
 
-\starsummary{Idea 167 tried three per-mesh visibility caches in a scene of many objects, but its cull pass read another mesh's part table for every object, so its PASS is invalid.}{Rerun with the fault fixed: for each cache arm, make the whole frame faster than per-object frustum culling and than drawing everything, with every cache decision counted.}{Each object moves the camera into its own frame, then a host zone test and cell lookup decide if its stored list can be reused. On a miss, idea \idearef{149}'s network runs on the GPU inside the cull pass; the kept parts are drawn.}{All three cache arms beat per-object frustum culling and drawing everything (charts in the results), though the gain varies a lot between paths and some parts are wrongly hidden.}
+\starsummary{Idea 167 tried three per-mesh visibility caches in a scene of many objects, but its cull pass read another mesh's part table for every object, so its PASS is invalid.}{Rerun with the fault fixed: for each cache arm, make the whole frame faster than per-object frustum culling and than draw-everything, with every cache decision counted.}{Each object moves the camera into its own frame, then a host zone test and cell lookup decide if its stored list can be reused. On a miss, idea \idearef{149}'s network runs on the GPU inside the cull pass; the kept parts are drawn.}{All three cache arms beat per-object frustum culling and draw-everything (charts in the results), though the gain varies a lot between paths and some parts are wrongly hidden.}
 
 
 \subsection*{Mechanism}
@@ -93,9 +93,9 @@ Each object of the scene decides its visible parts with the camera moved into it
 \Cref{fig:w171-3} shows the test gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 6mm]
-  \node[nosp/data, text width=9cm] (arms) {Arms: v3, v2, onion4 (cache arms, each its own verdict unit); per-object frustum culling; draw everything; A/A twin of the frustum arm};
+  \node[nosp/data, text width=9cm] (arms) {Arms: v3, v2, onion4 (cache arms, each its own verdict unit); per-object frustum culling; draw-everything; A/A twin of the frustum arm};
   \node[nosp/gpu, below=of arms, text width=9cm] (runs) {Measured runs: walk-through mix, 10, 40 and 160 objects, seeds 1337, 2024 and 7, RTX 3080};
-  \node[nosp/model, below=of runs, text width=9cm] (crit) {Criteria per cache arm and size: median and 95 \% CI upper of the whole frame, against frustum culling and against draw everything};
+  \node[nosp/model, below=of runs, text width=9cm] (crit) {Criteria per cache arm and size: median and 95 \% CI upper of the whole frame, against per-object frustum culling and against draw-everything};
   \node[nosp/gate, below=of crit, text width=3.2cm] (gate) {Gate};
   \node[nosp/pass, below left=6mm and 12mm of gate, text width=2.4cm] (pass) {PASS};
   \node[nosp/fail, below right=6mm and 12mm of gate, text width=2.4cm] (fail) {FAIL};
@@ -121,7 +121,7 @@ Gate result: PASS 3 of 3 (full run, 2026-11-19, hardware record VALID). Each cac
 \end{nospchart}
 % source: winning_ideas\171_scene_visibility_caches_fixed\GRADUATION.md
 \Cref{fig:w171-c2} plots one result.
-\begin{nospchart}[nosp gain, xmin=0, height=2.6cm]{\% faster than drawing everything (right) or slower (left)}{v3,v2}{v3 and v2 against drawing everything (onion4 is 54 to 58 \% across the three arms, item 182).\label{fig:w171-c2}}
+\begin{nospchart}[nosp gain, xmin=0, height=2.6cm]{\% faster than draw-everything (right) or slower (left)}{v3,v2}{v3 and v2 against draw-everything (onion4 is 54 to 58 \% across the three arms, item 182).\label{fig:w171-c2}}
   \addplot[nosp better] coordinates {(55,v3) (54,v2)};
 \end{nospchart}
 % source: winning_ideas\171_scene_visibility_caches_fixed\GRADUATION.md
@@ -129,7 +129,7 @@ Gate result: PASS 3 of 3 (full run, 2026-11-19, hardware record VALID). Each cac
 \begin{table}[H]\centering\small
 \caption{171 against its baselines. Meshes: 9 merged meshes. Worst of 3 seeds. Training: none here. Inference: idea \idearef{149}'s networks on a miss only.}\label{tab:w171-4}
 \begin{tabular}{@{}lcc@{}}\toprule
-Cache arm & Faster than per-object frustum culling & Faster than draw everything \\\midrule
+Cache arm & Faster than per-object frustum culling & Faster than draw-everything \\\midrule
 v3 (idea \idearef{149} table) & 33\,\% (9\,\%) & 55\,\% (median ratio 0.4484) \\
 v2 (idea \idearef{160} onion) & 31\,\% (13\,\%) & 54\,\% (median ratio 0.4569) \\
 onion4 (idea \idearef{165} tuned) & 35\,\% (12\,\%) & 54 to 58\,\% across the three arms (item 182) \\
@@ -137,8 +137,8 @@ onion4 (idea \idearef{165} tuned) & 35\,\% (12\,\%) & 54 to 58\,\% across the th
 \end{table}
 % source: winning_ideas\171_scene_visibility_caches_fixed\GRADUATION.md
 \Cref{fig:w171-c3} plots one result.
-\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=4.4cm]{frame time at 160 objects, microseconds (shorter is better)}{Draw everything,Frustum culling,v3,v2,onion4}{Frame time at 160 objects on the walk-through mix.\label{fig:w171-c3}}
-  \addplot[nosp neutral] coordinates {(3476,Draw everything) (1512,Frustum culling) (945,v3) (957,v2) (960,onion4)};
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=4.4cm]{frame time at 160 objects, microseconds (shorter is better)}{Draw-everything,Per-object frustum culling,v3,v2,onion4}{Frame time at 160 objects on the walk-through mix.\label{fig:w171-c3}}
+  \addplot[nosp neutral] coordinates {(3476,Draw-everything) (1512,Per-object frustum culling) (945,v3) (957,v2) (960,onion4)};
 \end{nospchart}
 % source: winning_ideas\171_scene_visibility_caches_fixed\GRADUATION.md
 \Cref{tab:w171-5} lists the arms and the results.
@@ -146,7 +146,7 @@ onion4 (idea \idearef{165} tuned) & 35\,\% (12\,\%) & 54 to 58\,\% across the th
 \caption{171 frame times in microseconds on the walk-through mix (item 182), per arm at 10, 40 and 160 objects (measured).}\label{tab:w171-5}
 \begin{tabular}{@{}lccc@{}}\toprule
 Frame time, microseconds & 10 objects & 40 objects & 160 objects \\\midrule
-Draw everything & 229 & 873 & 3,476 \\
+Draw-everything & 229 & 873 & 3,476 \\
 Per-object frustum culling & 149 & 453 & 1,512 \\
 v3 & 101 & 286 & 945 \\
 v2 & 105 & 270 & 957 \\
@@ -156,10 +156,10 @@ onion4 & 97 & 261 & 960 \\
 % source: winning_ideas\171_scene_visibility_caches_fixed\GRADUATION.md
 Reported, not criteria: the share of wrongly hidden parts and pixels, and the gain on the other paths. The A/A twin is within 0.25 \% of 1 at every size.
 \Cref{fig:w171-c4} plots one result.
-\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=4.2cm]{percent}{Hidden parts wrongly,Pixels wrongly hidden,Other paths vs frustum}{Reported ranges: parts by path and size, pixels at 10 objects, gain on the slow, fast and in-place paths. The cache arms also beat both baselines on the slow, fast and in-place paths.\label{fig:w171-c4}}
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=4.2cm]{percent}{Hidden parts wrongly,Pixels wrongly hidden,Other paths vs per-object frustum culling}{Reported ranges: parts by path and size, pixels at 10 objects, gain on the slow, fast and in-place paths. The cache arms also beat both baselines on the slow, fast and in-place paths.\label{fig:w171-c4}}
   \nosprange{Hidden parts wrongly}{0.4}{6.7}{nospPurple}
   \nosprange{Pixels wrongly hidden}{0.09}{0.39}{nospPurple}
-  \nosprange{Other paths vs frustum}{22}{50}{nospWin}
+  \nosprange{Other paths vs per-object frustum culling}{22}{50}{nospWin}
 \end{nospchart}
 % source: winning_ideas\171_scene_visibility_caches_fixed\GRADUATION.md
 

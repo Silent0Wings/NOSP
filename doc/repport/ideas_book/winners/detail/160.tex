@@ -4,10 +4,10 @@
 \begin{winnercard}
   \cardrow{Objective}{Whole frame time per view, host zone test and decision included. Lower is better.}
   \cardrow{Task}{Input: the camera pose. Output: the list of parts to draw (reused or newly computed on the GPU).}
-  \cardrow{Success criterion}{Per tier, V2's median ratio and the upper end of its 95 \% bootstrap CI\citep{efron1993bootstrap} are below 1 against the live culls and against the whole mesh, worst of 3 seeds; A/A control within 0.25 \% of 1 (CI half-width at most 0.5 \%), else INCOMPLETE.}
+  \cardrow{Success criterion}{Per tier, V2's median ratio and the upper end of its 95 \% bootstrap CI\citep{efron1993bootstrap} are below 1 against live GPU culling and against the whole-mesh draw, worst of 3 seeds; A/A control within 0.25 \% of 1 (CI half-width at most 0.5 \%), else INCOMPLETE.}
   \cardrow{Intended use}{One large static mesh seen from far views by a slow camera.}
   \cardrow{Out of scope}{Fast camera paths (not tested in this idea; idea \idearef{149}'s chapter records the slow-camera limit); moving meshes; a claim that V2 is the best variant (V3 is faster).}
-  \cardrow{Baseline}{The three live GPU culls and the whole-mesh draw, on the same camera paths and rounds. A/A control: the live culls run twice.}
+  \cardrow{Baseline}{Live GPU culling and the whole-mesh draw, on the same camera paths and rounds. A/A control: live GPU culling run twice.}
   \cardrow{Comparison protocol}{9 merged meshes, 108 far views per mesh walked as camera paths, 3 seeds, worst seed, 10000 bootstrap resamples; one laptop, RTX 3080 Laptop GPU; hardware record VALID.}
   \cardrow{Trained where}{The network of idea \idearef{149}, one per mesh and seed, 1024 training poses per seed, 12 epochs. Device: the GPU, as idea \idearef{149}'s README says.}
   \cardrow{Inferred where}{The zone test and decision run on the host every frame. The network runs as an FP32 compute shader on the GPU only when the camera leaves the zone (cache hit rate about 90 \%). All of it is inside the gated frame time.}
@@ -99,7 +99,7 @@ The network is the one of idea \idearef{149}, with the same settings (card below
   \nospmsg{2}{3}{labels, train, export (FP32 weights)}
   \nospguard{3}{training on the CPU}{BLOCKED}
   \nospguard{2}{shader logits match torch; network hides something}{BLOCKED}
-  \nospmsg{2}{4}{timing: whole mesh, live culls twice, V1 to V4}
+  \nospmsg{2}{4}{timing: whole-mesh draw, live GPU culling twice, V1 to V4}
   \nospreply{4}{2}{rows (GPU timer queries)}
   \nospguard{2}{A/A within 0.25 \% of 1}{INCOMPLETE}
   \nospmsg{2}{5}{per tier: V2 against both baselines}

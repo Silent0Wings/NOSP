@@ -8,11 +8,11 @@
 
 \paragraph{Limits first.} The speed comes with a quality loss of 2.6 \% at the median. Four of the twelve test meshes are above 5 \% on their own. Most of the gain is speed, but never rebuilding at all is faster still, with a tree 4.1 \% worse. The claim holds for small meshes only. On larger meshes the same threshold is faster, but its trees are 5.0 \% and 9.5 \% worse.
 
-\starsummary{Idea \idearef{194}'s rule was 68 \% faster than the engine rule on small meshes, but its tree was 4.9 \% worse. Its limit was 2 \%, so it failed.}{Repeat the test with a 5 \% limit, a threshold calibrated on more paths, and meshes and motion paths that no earlier run had read.}{I chose one threshold (tau 2.5) on 8 separate calibration meshes, before the test. Then I timed the engine rule and the growth rule on 12 new test meshes and 32 new motion paths, 60 timed rounds each, on the CPU, in Turbo.}{PASS. The growth rule's update time was 60 \% lower than the engine rule's at the median. The 95 \% range ends at 43 \% of the engine rule's time. The tree's SAH sum was 2.6 \% worse at the median (limit 5 \%).}
+\starsummary{Idea \idearef{194}'s rule was 68 \% faster than the usual engine rule on small meshes, but its tree was 4.9 \% worse. Its limit was 2 \%, so it failed.}{Repeat the test with a 5 \% limit, a threshold calibrated on more paths, and meshes and motion paths that no earlier run had read.}{I chose one threshold (tau 2.5) on 8 separate calibration meshes, before the test. Then I timed the usual engine rule and the growth rule on 12 new test meshes and 32 new motion paths, 60 timed rounds each, on the CPU, in Turbo.}{PASS. The growth rule's update time was 60 \% lower than the usual engine rule's at the median. The 95 \% range ends at 43 \% of the usual engine rule's time. The tree's SAH sum was 2.6 \% worse at the median (limit 5 \%).}
 
 
 \subsection*{Mechanism}
-Each frame the tree must follow the mesh as it moves. The engine rule refits every box. When the tree's quality score has grown too much, it rebuilds the whole tree. The growth rule also refits every box. It rebuilds only the subtrees of the top five levels whose box area has grown past tau times its area at their last rebuild. Both run on one CPU thread.
+Each frame the tree must follow the mesh as it moves. The usual engine rule refits every box. When the tree's quality score has grown too much, it rebuilds the whole tree. The growth rule also refits every box. It rebuilds only the subtrees of the top five levels whose box area has grown past tau times its area at their last rebuild. Both run on one CPU thread.
 \Cref{fig:w205-1} shows the steps of the growth rule.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
@@ -37,7 +37,7 @@ Each frame the tree must follow the mesh as it moves. The engine rule refits eve
 \Cref{fig:w205-3} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
-  \node[nosp/data, text width=3.0cm] (arms) {arms: the growth rule, the engine rule (baseline); never rebuilding and a fixed interval (reported)};
+  \node[nosp/data, text width=3.0cm] (arms) {arms: the growth rule, the usual engine rule (baseline); never rebuilding and a fixed interval (reported)};
   \node[nosp/cpu, text width=3.0cm, right=of arms] (runs) {12 test meshes, 32 paths, 60 timed rounds, Turbo, one CPU thread};
   \node[nosp/gate, text width=3.0cm, right=of runs] (crit) {time lower on the median and in the 95 \% range, tree at most 5 \% worse};
   \node[nosp/pass, text width=1.8cm, above right=3mm and 6mm of crit] (pass) {PASS};
@@ -45,16 +45,16 @@ Each frame the tree must follow the mesh as it moves. The engine rule refits eve
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
   \draw[nosp/arrow] (crit) -- (pass); \draw[nosp/arrow] (crit) -- (fail);
 \end{tikzpicture}
-\caption{205 gate. The A/A control (the engine rule timed twice) must be within 1.5 \% of 1 on every test mesh.}\label{fig:w205-3}
+\caption{205 gate. The A/A control (the usual engine rule timed twice) must be within 1.5 \% of 1 on every test mesh.}\label{fig:w205-3}
 \end{figure}
 % source: playground\205_growth_rule_five_percent\README.md
-The gate, as recorded: on small meshes (about 80,000 to 130,000 triangles), the median over the test meshes of the growth rule's pooled update time, against the engine rule's, is below 1. The upper end of its 95 \% bootstrap range is below 1. The median of its pooled tree SAH sum, against the engine rule's, is at most 1.05. The owner chose the 5 \% limit (decision 303) and accepted up to 5 \% quality loss (decision 304), both on 2026-11-26.
+The gate, as recorded: on small meshes (about 80,000 to 130,000 triangles), the median over the test meshes of the growth rule's pooled update time, against the usual engine rule's, is below 1. The upper end of its 95 \% bootstrap range is below 1. The median of its pooled tree SAH sum, against the usual engine rule's, is at most 1.05. The owner chose the 5 \% limit (decision 303) and accepted up to 5 \% quality loss (decision 304), both on 2026-11-26.
 
 \Cref{fig:w205-v3} is the trust check for the timer on the test meshes: the A/A control stays inside the 1.5\,\% limits on all 12.
 
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w205_growth_rule_five_percent_v3_aa.png}
-\caption{A/A control on the 12 test meshes, the engine rule timed twice: the ratio is within 1.5\,\% of 1 and the CI half-width is at most 1.5\,\% on every mesh. Source: \texttt{09\_summary/gate\_summary.md}, test-mesh table (A/A columns).}\label{fig:w205-v3}
+\caption{A/A control on the 12 test meshes, the usual engine rule timed twice: the ratio is within 1.5\,\% of 1 and the CI half-width is at most 1.5\,\% on every mesh. Source: \texttt{09\_summary/gate\_summary.md}, test-mesh table (A/A columns).}\label{fig:w205-v3}
 \end{figure}
 % source: winning_ideas\_output\205_growth_rule_five_percent\full\09_summary\gate_summary.md; winning_ideas\205_growth_rule_five_percent\GRADUATION.md; doc\repport\figures\winners\scripts\w205_growth_rule_five_percent_v3_aa.py
 
@@ -71,7 +71,7 @@ The gate, as recorded: on small meshes (about 80,000 to 130,000 triangles), the 
 \caption{205 against its baselines. ``Less time'' is 100 minus the median time of the arm, as recorded. Training and inference are none in every row: the rule uses no network.}\label{tab:w205-1}
 \begin{tabularx}{\linewidth}{Q}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
-Engine rule (baseline) & 12 test meshes & none & none & reference (100 \%) \\
+Usual engine rule (baseline) & 12 test meshes & none & none & reference (100 \%) \\
 Growth rule, tau 2.5 (this idea) & 12 test meshes & none & none & 60 \% less time (95 \% range ends at 43 \% of the baseline's time); tree 2.6 \% worse; PASS \\
 Never rebuilding (reported) & 12 test meshes & none & none & 73 \% less time; tree 4.1 \% worse (reported only) \\
 Fixed interval of 8 frames (reported) & 12 test meshes & none & none & 93 \% more time; tree 0.9 \% better (reported only) \\
@@ -83,9 +83,9 @@ Growth rule on T500k, idea \idearef{184}'s meshes (reported) & \notrecorded & no
 Per mesh, the growth rule's time is 26 to 75 \% lower. Its tree is from 0.9 \% better to 8.6 \% worse. Four of the twelve meshes are above 5 \% on their own (\Cref{tab:w205-2}).
 
 \begin{table}[H]\centering\small
-\caption{205, the time per frame by part, engine rule against growth rule, on the test meshes (microseconds, profile pass). The rebuilds decide the gain.}\label{tab:w205-2}
+\caption{205, the time per frame by part, the usual engine rule against the growth rule, on the test meshes (microseconds, profile pass). The rebuilds decide the gain.}\label{tab:w205-2}
 \begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
-Part of the frame & Engine rule & Growth rule \\\midrule
+Part of the frame & Usual engine rule & Growth rule \\\midrule
 Refit every box & 16.0 & 12.2 \\
 Subtree rebuilds & 21.9 & 2.4 \\
 SAH sum terms & 3.2 & 0.1 \\
@@ -94,13 +94,13 @@ Total per frame & 41.7 & 16.1 \\
 \bottomrule\end{tabularx}
 \end{table}
 % source: playground\_output\205_growth_rule_five_percent\full\verdict.json; playground\_output\205_growth_rule_five_percent\full\09_summary\gate_summary.md; winning_ideas\205_growth_rule_five_percent\GRADUATION.md
-The rebuilds were 52 \% of the engine rule's frame and 15 \% of the growth rule's frame. The growth rule rebuilt 0.15 subtrees per frame at the median; the engine rule rebuilt 0.05.
+The rebuilds were 52 \% of the usual engine rule's frame and 15 \% of the growth rule's frame. The growth rule rebuilt 0.15 subtrees per frame at the median; the usual engine rule rebuilt 0.05.
 
 \Cref{fig:w205-v1} gives the result per test mesh: left, the update time; right, the tree quality against the 5\,\% limit.
 
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w205_growth_rule_five_percent_v1_result.png}
-\caption{Growth rule against the engine rule on the 12 fresh test meshes (80k to 130k triangles, Turbo). Left: the update time ratio, median 0.40, with the upper end of its 95\,\% CI; all 12 are below 1. Right: the tree quality ratio, median 1.03, against the 1.05 limit; the limit is gated on the median, and four single meshes lie above it. Source: \texttt{winning\_ideas/\_output/205\_growth\_rule\_five\_percent/full/09\_summary/gate\_summary.md}.}\label{fig:w205-v1}
+\caption{Growth rule against the usual engine rule on the 12 fresh test meshes (80k to 130k triangles, Turbo). Left: the update time ratio, median 0.40, with the upper end of its 95\,\% CI; all 12 are below 1. Right: the tree quality ratio, median 1.03, against the 1.05 limit; the limit is gated on the median, and four single meshes lie above it. Source: \texttt{winning\_ideas/\_output/205\_growth\_rule\_five\_percent/full/09\_summary/gate\_summary.md}.}\label{fig:w205-v1}
 \end{figure}
 % source: winning_ideas\_output\205_growth_rule_five_percent\full\09_summary\gate_summary.md; doc\repport\figures\winners\scripts\w205_growth_rule_five_percent_v1_result.py
 

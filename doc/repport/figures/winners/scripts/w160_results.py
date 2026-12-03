@@ -48,7 +48,7 @@ def panel(ax, series, title, ylabel):
 
 
 fig, (a, b) = plt.subplots(1, 2, figsize=(7.0, 3.0))
-panel(a, LIVE, "(a) against the live GPU culls", "% faster")
+panel(a, LIVE, "(a) against live GPU culling", "% faster")
 panel(b, WHOLE, "(b) against the whole-mesh draw", "% faster")
 handles, labels = a.get_legend_handles_labels()
 fig.legend(handles, labels, loc="lower center", ncol=2, frameon=False, fontsize=7, bbox_to_anchor=(0.5, -0.02))

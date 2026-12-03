@@ -6,7 +6,7 @@
 
 
 
-\paragraph{Limits first.} Against the best constant of each scene, the gain is 1.97 \% to 3.31 \% on bonsai, truck and stump. On garden it is -0.27 \%. Garden passes only because the gate allows 1.5 \% of stopwatch noise. Against winner \idearef{220}'s arm the gain is 6.84 \% to 15.58 \%. That number is reported, not gated. Every timed view of the deciding arm was a cache hit (100.00 \% on all four scenes), so no model ran inside those frames.
+\paragraph{Limits first.} Against the best fixed setting of each scene, the gain is 1.97 \% to 3.31 \% on bonsai, truck and stump. On garden it is -0.27 \%. Garden passes only because the gate allows 1.5 \% of stopwatch noise. Against winner \idearef{220}'s arm the gain is 6.84 \% to 15.58 \%. That number is reported, not gated. Every timed view of the deciding arm was a cache hit (100.00 \% on all four scenes), so no model ran inside those frames.
 
 \subsection*{Mechanism}
 \Cref{fig:onion_variant_multi_answer} follows one view through the three layers, the fallback and the write-back.
@@ -57,9 +57,9 @@ The owner proposed this idea (decision 394): an opacity model, a culling model o
 % source: playground\231_splat_single_onion_cache\README.md
 The gate, as recorded in \texttt{.ignore/implementation/splat\_gate\_397.md} and in the verdict (decision 397):
 \begin{quote}\small
-Idea 231 gate (owner's picks of 2026-11-29, decisions 394, 395, 396 and 397, fixed before any full run). PASS when, on all four real scenes, the arm onion (warm cache)'s median per-view frame time ratio against the best constant stop level of that scene (arm const\_best) and the upper end of its 95 \% range are at or below 1.015 (faster or equal, within the 1.5 \% stopwatch tolerance), and every judged view is at 30 dB or more against the full sort, with the cache lookup and the model's inference time counted inside the frame time. The best constant of a scene is the loosest level of the ladder that keeps every calibration view at 30.5 dB or more, chosen on calibration views only before any timing. Winner 220's arm (stop 0.03) is timed and reported, not a criterion. A quality loss down to the floor and a larger memory use do not fail the arm: both are measured and stated. The benefit the idea claims over a constant, adapting to the view and the scene, is counted and stated. The cold cache reading and the other arms are reported. Holes (wrongly hidden parts) are reported only, never a criterion, but the 30 dB bar is a criterion.
+Idea 231 gate (owner's picks of 2026-11-29, decisions 394, 395, 396 and 397, fixed before any full run). PASS when, on all four real scenes, the arm onion (warm cache)'s median per-view frame time ratio against the best fixed setting of that scene (arm const\_best) and the upper end of its 95 \% range are at or below 1.015 (faster or equal, within the 1.5 \% stopwatch tolerance), and every judged view is at 30 dB or more against the full sort, with the cache lookup and the model's inference time counted inside the frame time. The best fixed setting of a scene is the loosest level of the ladder that keeps every calibration view at 30.5 dB or more, chosen on calibration views only before any timing. Winner 220's arm (stop 0.03) is timed and reported, not a criterion. A quality loss down to the floor and a larger memory use do not fail the arm: both are measured and stated. The benefit the idea claims over a constant, adapting to the view and the scene, is counted and stated. The cold cache reading and the other arms are reported. Holes (wrongly hidden parts) are reported only, never a criterion, but the 30 dB bar is a criterion.
 \end{quote}
-The gate changed three times before the full run. Decision 392 first compared with winner 220 at 35 dB. Decision 395 set the floor at 30 dB. Decision 396 added a constant of 0.05 as a second baseline, and decision 397 replaced it with the best constant of each scene. The owner gave the reason: winner 220 cannot adapt to different scenes, so judging against it alone is not fair.
+The gate changed three times before the full run. Decision 392 first compared with winner 220 at 35 dB. Decision 395 set the floor at 30 dB. Decision 396 added a constant of 0.05 as a second baseline, and decision 397 replaced it with the best fixed setting of each scene. The owner gave the reason: winner 220 cannot adapt to different scenes, so judging against it alone is not fair.
 
 \subsection*{Results against the baselines}
 \Cref{fig:onion_multi_answer_data} shows how the cache behaved on the four scenes.
@@ -78,26 +78,26 @@ Stump & 0.10 (rung 5) & 0.9765 (0.9507 to 0.9788) & 2.35 \% & 15.58 \% & 96 of 9
 \bottomrule\end{tabularx}
 \end{table}
 % source: winning_ideas\_output\231_splat_single_onion_cache\full\reports\summary.md; winning_ideas\_output\231_splat_single_onion_cache\full\verdict.json; winning_ideas\231_splat_single_onion_cache\GRADUATION.md
-Onion's median view was 34.53 dB on bonsai, 34.78 dB on truck, 33.33 dB on garden and 35.86 dB on stump. The worst view of the best constant was 32.33, 32.32, 30.47 and 32.46 dB on the same four scenes. Winner 220's arm (stop 0.03) is reported with no criterion. Its worst view was 39.47, 37.04, 39.29 and 44.04 dB. Garden's ratio of 1.0027 is inside the tolerance of 1.015, and its upper end of 1.0045 is too. \Cref{fig:w231-v1} plots these ratios against the baseline.
+Onion's median view was 34.53 dB on bonsai, 34.78 dB on truck, 33.33 dB on garden and 35.86 dB on stump. The worst view of the best fixed setting was 32.33, 32.32, 30.47 and 32.46 dB on the same four scenes. Winner 220's arm (stop 0.03) is reported with no criterion. Its worst view was 39.47, 37.04, 39.29 and 44.04 dB. Garden's ratio of 1.0027 is inside the tolerance of 1.015, and its upper end of 1.0045 is too. \Cref{fig:w231-v1} plots these ratios against the baseline.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w231_result_plot.png}
-\caption{Median per-view frame time of the onion arm against two baselines, each drawn at ratio 1.0 (dashed line), with its 95 \% range. Orange: onion against the best constant stop level of the scene (the gated comparison). Grey: onion against winner 220's arm, reported only; winner 220's arm itself is slower than the best constant (\Cref{tab:w231-4}). The red dotted line is the gate limit 1.015. Source: the full run summary (\texttt{summary.md}, lines 5 to 16).}\label{fig:w231-v1}
+\caption{Median per-view frame time of the onion arm against two baselines, each drawn at ratio 1.0 (dashed line), with its 95 \% range. Orange: onion against the best fixed setting of the scene (the gated comparison). Grey: onion against winner 220's arm, reported only; winner 220's arm itself is slower than the best fixed setting (\Cref{tab:w231-4}). The red dotted line is the gate limit 1.015. Source: the full run summary (\texttt{summary.md}, lines 5 to 16).}\label{fig:w231-v1}
 \end{figure}
 % source: winning_ideas\_output\231_splat_single_onion_cache\full\reports\summary.md; doc\ideas\catalog.json; doc\repport\figures\winners\scripts\w231_result_plot.py
 
-Table \ref{tab:w231-2} gives the frame time by part on bonsai, for winner 220's arm, the best constant and the judged arm. Onion's frame took 444.77 ms, against 459.35 ms for the best constant and 500.53 ms for winner 220's arm. Against winner 220, the blend part fell by 50.676 ms per frame and the frustum part by 4.989 ms.
+Table \ref{tab:w231-2} gives the frame time by part on bonsai, for winner 220's arm, the best fixed setting and the judged arm. Onion's frame took 444.77 ms, against 459.35 ms for the best fixed setting and 500.53 ms for winner 220's arm. Against winner 220, the blend part fell by 50.676 ms per frame and the frustum part by 4.989 ms.
 \begin{table}[H]\centering\small
 \caption{231, bonsai, time by part (share of the frame, measured, as recorded). The decide share is 0.00 \% in every row.}\label{tab:w231-2}
 \begin{tabularx}{\linewidth}{@{}Xrrrrrr@{}}\toprule
 Arm & ms per frame & Frustum & Projection and emit & Sort & Blend & Cache hits \\\midrule
 Winner 220 (\texttt{base\_t03}) & 500.53 & 3.22 \% & 4.86 \% & 3.57 \% & 88.35 \% & 0.00 \% \\
-Best constant (\texttt{const\_best}) & 459.35 & 3.50 \% & 5.29 \% & 3.87 \% & 87.33 \% & 0.00 \% \\
+Best fixed setting (\texttt{const\_best}) & 459.35 & 3.50 \% & 5.29 \% & 3.87 \% & 87.33 \% & 0.00 \% \\
 Judged arm (\texttt{onion}) & 444.77 & 2.50 \% & 5.46 \% & 4.01 \% & 88.03 \% & 100.00 \% \\
 \bottomrule\end{tabularx}
 \end{table}
 % source: winning_ideas\_output\231_splat_single_onion_cache\full\reports\summary.md; winning_ideas\_output\231_splat_single_onion_cache\full\verdict.json; winning_ideas\231_splat_single_onion_cache\GRADUATION.md
 
-Table \ref{tab:w231-3} counts the benefit over the constant. The rungs are the eight stop levels of the ladder, 0.03, 0.04, 0.05, 0.065, 0.08, 0.10, 0.15 and 0.20. The best constant held 30 dB on all 96 judged views of each scene, and so did onion.
+Table \ref{tab:w231-3} counts the benefit over the constant. The rungs are the eight stop levels of the ladder, 0.03, 0.04, 0.05, 0.065, 0.08, 0.10, 0.15 and 0.20. The best fixed setting held 30 dB on all 96 judged views of each scene, and so did onion.
 \begin{table}[H]\centering\small
 \caption{231, adaptivity on the 96 judged views of each scene. Looser, equal and tighter compare onion's rung with the scene's constant rung.}\label{tab:w231-3}
 \begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}\toprule
@@ -111,9 +111,9 @@ Stump (constant rung 5) & 0, 0, 0, 0, 57, 39, 0, 0 & 2 & 0 (0.00 \%) & 39 (40.62
 % source: winning_ideas\_output\231_splat_single_onion_cache\full\reports\summary.md; winning_ideas\_output\231_splat_single_onion_cache\full\verdict.json; winning_ideas\231_splat_single_onion_cache\GRADUATION.md
 The scenes need different constants: 0.065, 0.05, 0.08 and 0.10. On garden onion chose a tighter rung on 81 of 96 views. That matches garden being no faster than its constant; the record gives no cause.
 
-The other arms are in Table \ref{tab:w231-4}. The cold reading (\texttt{onion\_cold}, cache cleared before every frame) is faster than the warm reading on bonsai, garden and stump, and slower on truck, by small margins. The network fall-back was 2.19 \% slower than the best constant on truck. The arm with both the cache and winner 220's exact box test (idea \idearef{230}'s arm, \texttt{both}) was faster than the judged arm on all four scenes.
+The other arms are in Table \ref{tab:w231-4}. The cold reading (\texttt{onion\_cold}, cache cleared before every frame) is faster than the warm reading on bonsai, garden and stump, and slower on truck, by small margins. The network fall-back was 2.19 \% slower than the best fixed setting on truck. The arm with both the cache and winner 220's exact box test (idea \idearef{230}'s arm, \texttt{both}) was faster than the judged arm on all four scenes.
 \begin{table}[H]\centering\small
-\caption{231, reported arms: ratio to the best constant of the scene, and the saving (100 minus the ratio). No criterion applies to these rows.}\label{tab:w231-4}
+\caption{231, reported arms: ratio to the best fixed setting of the scene, and the saving (100 minus the ratio). No criterion applies to these rows.}\label{tab:w231-4}
 \begin{tabularx}{\linewidth}{@{}Xrrrr@{}}\toprule
 Arm & Bonsai & Truck & Garden & Stump \\\midrule
 Winner 220 (\texttt{base\_t03}) & 1.0878 (-8.78 \%) & 1.0562 (-5.62 \%) & 1.1244 (-12.44 \%) & 1.1463 (-14.63 \%) \\

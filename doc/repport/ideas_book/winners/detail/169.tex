@@ -4,11 +4,11 @@
 \begin{winnercard}
   \cardrow{Objective}{Shadow-pass time per frame: the longer of GPU and submit time, plus the host's decision. Lower is better.}
   \cardrow{Task}{Input: a scene of 10, 40 or 160 objects and one sun direction. Output: the casters each object draws into the sun's shadow map.}
-  \cardrow{Success criterion}{At every size, median and CI upper below 1 against draw all casters and against the tuned per-group test (3 of 3). Wrongly dropped casters reported only.}
+  \cardrow{Success criterion}{At every size, median and CI upper below 1 against draw-everything (shadow pass) and against the tuned check (3 of 3). Wrongly dropped casters reported only.}
   \cardrow{Intended use}{One fixed far sun over a scene of the tested meshes.}
   \cardrow{Out of scope}{Near lights; a moving sun (reported only); renderers that already cull shadow casters by another exact method.}
-  \cardrow{Baseline}{Draw all casters and idea \idearef{162}'s tuned per-group light-frustum test (AVX2), same tool and device path, every cost inside the timed frame.}
-  \cardrow{Comparison protocol}{One fixed sun per seed (seeds 1337, 2024 and 7), 10, 40 and 160 objects, walk-through mix, worst of 3 suns, 95 \% CI, A/A twin of the tuned test; RTX 3080, hardware record VALID.}
+  \cardrow{Baseline}{Draw-everything (shadow pass) and the tuned check (idea \idearef{162}'s per-group light-frustum test, AVX2), same tool and device path, every cost inside the timed frame.}
+  \cardrow{Comparison protocol}{One fixed sun per seed (seeds 1337, 2024 and 7), 10, 40 and 160 objects, walk-through mix, worst of 3 suns, 95 \% CI, A/A twin of the tuned check; RTX 3080, hardware record VALID.}
   \cardrow{Trained where}{Nothing is trained. The nine sun tables were filled on the GPU, untimed (47 minutes in total), and pinned by hash.}
   \cardrow{Inferred where}{No network. Per object per frame: the row lookup and the hand-off of draw commands run on the host; the depth-only pass runs on the GPU. Both are inside the gated number.}
   \cardrow{Train--run mismatch}{Tables are valid for a far sun over the scene, not for a near light. Wrongly dropped casters: 0.0011 \% at 160 objects (reported).}
@@ -36,8 +36,8 @@
 \caption{169 architecture: the sun tables (built once) give each object's casters on the host; the GPU draws them into one shadow map.}\label{fig:w169-arch}
 \end{figure}
 % source: winning_ideas\169_scene_shadow_tables\README.md; winning_ideas\169\_scene\_shadow\_tables\configs\scene\_shadow\_tables.json
-\Cref{fig:w169-sbs} compares, on one object, what drawing all casters sends into the shadow map and what the sun row keeps.
-\nospsidebyside{all casters (baseline)}{%
+\Cref{fig:w169-sbs} compares, on one object, what draw-everything (shadow pass) sends into the shadow map and what the sun row keeps.
+\nospsidebyside{draw-everything (shadow pass, baseline)}{%
   \foreach \i in {0,...,5}{\fill[nospData!55] (-2.0+\i*0.7,-0.5) rectangle ++(0.6,0.6);}
   \draw[nosp/arrow, nospGpu] (-2.0,1.5) -- (-1.2,0.4);
   \node[font=\scriptsize] at (-2.3,1.6) {sun};
@@ -86,8 +86,8 @@ No model is trained. Each mesh has one stored shadow table (\texttt{X169SUN1}) o
   \nospmsg{2}{3}{per run: scene mode, four arms, shuffled rounds}
   \nospmsg{3}{4}{shadow pass of every arm, GPU timer queries}
   \nospreply{3}{2}{rows}
-  \nospguard{2}{A/A (tuned twice) inside its band}{INCOMPLETE}
-  \nospmsg{2}{5}{per size: against draw all casters and the tuned test}
+  \nospguard{2}{A/A (tuned check twice) inside its band}{INCOMPLETE}
+  \nospmsg{2}{5}{per size: against draw-everything and the tuned check}
   \nospnote{5}{PASS 3 of 3 sizes (2026-11-19)}
 \end{nospseq}
 % source: winning_ideas\169_scene_shadow_tables\README.md; winning_ideas\169\_scene\_shadow\_tables\configs\scene\_shadow\_tables.json

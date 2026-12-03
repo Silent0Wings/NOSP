@@ -2,17 +2,17 @@
 \subsection*{Idea 145: A stored strip of hidden parts against live occlusion culling: details}\label{detail:145}
 \noindent\textit{Back to the chapter: page~\pageref{idea:145}.}\par\medskip
 \begin{winnercard}
-  \cardrow{Objective}{Whole-frame cost per view of the table against live GPU occlusion culling. Lower is better.}
+  \cardrow{Objective}{Whole-frame cost per view of the table against live GPU culling. Lower is better.}
   \cardrow{Task}{Input: the camera pose. Output: the merged index ranges of the groups to draw this frame.}
-  \cardrow{Success criterion}{Per tier: median over meshes of table / live $<1$ and the upper end of its 95 \% bootstrap CI \citep{efron1993bootstrap} $<1$; A/A control within 0.25 \% of 1.}
-  \cardrow{Intended use}{One static mesh drawn on its own, as an alternative to live occlusion queries.}
+  \cardrow{Success criterion}{Per tier: median over meshes of table / live GPU culling $<1$ and the upper end of its 95 \% bootstrap CI \citep{efron1993bootstrap} $<1$; A/A control within 0.25 \% of 1.}
+  \cardrow{Intended use}{One static mesh drawn on its own, as an alternative to live GPU culling.}
   \cardrow{Out of scope}{Scenes with several objects occluding each other; depth-pyramid culling (box queries were used); holes as a criterion (reported only).}
-  \cardrow{Baseline}{Live GPU occlusion culling (one query per group or per 16 groups, the faster per mesh). The whole mesh with back-face culling is reported beside it.}
+  \cardrow{Baseline}{Live GPU culling (one query per group or per 16 groups, the faster per mesh), a weak baseline: slower than the whole-mesh draw. The whole-mesh draw is reported beside it.}
   \cardrow{Comparison protocol}{9 meshes, 108 far cap views per mesh, 3 seeds, same rounds, back-face culling on both sides; statistic: median over meshes with 95 \% bootstrap CI; one laptop, RTX 3080.}
   \cardrow{Trained where}{Nothing is trained for 145. The table reads masks from idea \idearef{100}'s network, trained earlier on the CPU (torch 2.8.0+cpu in idea \idearef{100}'s state.json).}
   \cardrow{Inferred where}{No network at run time. A table lookup (about 55 ns) on the CPU and one GPU multi-draw per frame, every frame, inside the gated frame cost.}
   \cardrow{Train--run mismatch}{None by design: the table's rows are fitted on each bucket's training views only, and every gated view is an unseen direction (y $>$ 0.7) (idea \idearef{132}'s README).}
-  \cardrow{Ablation evidence}{Whole mesh with back-face culling only: 98.7 to 98.8 \% faster than live. Every-frame network (reported): 91.5 to 92.7 \% faster than live, but about 3 to 13 times the whole mesh's cost.}
+  \cardrow{Ablation evidence}{Whole-mesh draw: 98.7 to 98.8 \% faster than live GPU culling. Every-frame network (reported): 91.5 to 92.7 \% faster than live GPU culling, but about 3 to 13 times the cost of the whole-mesh draw.}
   \cardrow{Reproduce}{\texttt{playground\textbackslash 145\_table\_vs\_live\_occlusion\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash run\_measured.bat playground\textbackslash 145\_table\_vs\_live\_occlusion} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
 \end{winnercard}
 \subsection*{Architecture}
@@ -38,8 +38,8 @@
 \caption{145 architecture: the stored table (built earlier, read here) feeds a lookup; no network runs and nothing is read back from the GPU.}\label{fig:w145-arch}
 \end{figure}
 % source: winning_ideas\145_table_vs_live_occlusion\README.md; playground\132_bucket_answer_table\README.md
-\Cref{fig:w145-sbs} compares what the live arm and the table do each frame before the draw.
-\nospsidebyside{live culls (baseline)}{%
+\Cref{fig:w145-sbs} compares what live GPU culling and the table do each frame before the draw.
+\nospsidebyside{live GPU culling (baseline)}{%
   \node[nosp/gpu, font=\scriptsize, text width=1.8cm, minimum height=1.3cm] at (-2.3,0) {GPU asked which groups are hidden};
   \node[nosp/cpu, font=\scriptsize, text width=1.6cm, minimum height=1.3cm] at (0,0) {answer read back};
   \node[nosp/gpu, font=\scriptsize, text width=1.6cm, minimum height=1.3cm] at (2.2,0) {draw the rest};
@@ -94,13 +94,13 @@ No model is trained in this idea. The table is idea \idearef{132}'s bucket table
   \nospguard{3}{pins: inputs match their hashes}{stop}
   \nospmsg{3}{5}{build at its pin, \texttt{-{}-self-check}}
   \nospguard{5}{self-check}{ERROR}
-  \nospmsg{3}{5}{timing: A/A pair, live culls, table, network}
+  \nospmsg{3}{5}{timing: A/A pair, live GPU culling, table, network}
   \nospmsg{5}{6}{draw every arm}
   \nospreply{6}{5}{GPU timer queries}
   \nospreply{5}{3}{rows (header checked)}
   \nospguard{3}{pooled A/A within 0.25 \%}{INCOMPLETE}
   \nospguard{3}{every tier has its meshes}{INCOMPLETE}
-  \nospmsg{3}{4}{per tier: median and CI upper of table / live}
+  \nospmsg{3}{4}{per tier: median and CI upper of table / live GPU culling}
   \nospnote{4}{PASS 3/3 (2026-11-17); integrity BROKEN, my override}
 \end{nospseq}
 % source: winning_ideas\145_table_vs_live_occlusion\README.md; playground\132_bucket_answer_table\README.md

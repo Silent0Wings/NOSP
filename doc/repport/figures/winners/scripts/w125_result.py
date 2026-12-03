@@ -2,7 +2,7 @@
 
 Numbers come only from the record (no other source):
   winning_ideas/_output/125_occlusion_live_cache_rebuilt/full/10_score/scores.json
-    speeds["0"].units[tier].gate: median, ci_lower, ci_upper (live arm / whole-mesh GPU draw)
+    speeds["0"].units[tier].gate: median, ci_lower, ci_upper (live arm / whole-mesh draw)
     speeds["0"].units[tier].gate.per_mesh: each mesh at its worst of 3 seeds
     speeds["0"].units[tier].reported.constant.median: constant-mask ablation (unearned)
   winning_ideas/_output/125_occlusion_live_cache_rebuilt/full/11_summary/gate_summary.md
@@ -29,7 +29,7 @@ TIERS = ["T100k", "T250k", "T500k"]
 
 fig, ax = plt.subplots(figsize=(7.0, 3.6))
 ax.axhline(1.0, color=SLATE, lw=0.9, ls=(0, (4, 2)), zorder=1)
-ax.text(2.45, 1.015, "whole mesh's GPU draw = 1.0", ha="right", va="bottom", fontsize=7.5, color=SLATE)
+ax.text(2.45, 1.015, "whole-mesh draw = 1.0", ha="right", va="bottom", fontsize=7.5, color=SLATE)
 
 offsets = [-0.06, 0.0, 0.06]
 for i, t in enumerate(TIERS):
@@ -54,7 +54,7 @@ for i, t in enumerate(TIERS):
 ax.set_xticks(range(3), TIERS)
 ax.set_xlim(-0.55, 2.6)
 ax.set_ylim(0, 1.25)
-ax.set_ylabel("frame cost / whole-mesh GPU draw\n(lower is faster)")
+ax.set_ylabel("frame cost / whole-mesh draw\n(lower is faster)")
 for s in ("top", "right"):
     ax.spines[s].set_visible(False)
 for s in ("left", "bottom"):

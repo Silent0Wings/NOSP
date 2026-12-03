@@ -33,7 +33,7 @@ cells = scores["cells"]
 SIZES = ["S10", "S40", "S160"]
 SIZE_LABEL = {"S10": "10 objects", "S40": "40 objects", "S160": "160 objects"}
 ARMS = [("t145", "t145 (winner)", ORANGE, "o"), ("t147", "t147 (failed)", RED, "s")]
-BASES = [("draw_all", "(a) against drawing everything"), ("obj_frustum", "(b) against per-object frustum culling")]
+BASES = [("draw_all", "(a) against draw-everything"), ("obj_frustum", "(b) against per-object frustum culling")]
 
 fig, axes = plt.subplots(1, 2, figsize=(7.0, 3.3), sharey=True)
 YMAX = 2.75

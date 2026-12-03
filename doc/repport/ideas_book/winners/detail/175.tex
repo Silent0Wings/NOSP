@@ -4,10 +4,10 @@
 \begin{winnercard}
   \cardrow{Objective}{Whole shaded frame time in microseconds (shadow pass plus camera pass); lower is better.}
   \cardrow{Task}{Input: the camera pose and one fixed sun. Output: one shaded frame with a shadow map.}
-  \cardrow{Success criterion}{Per combined arm and size: median and 95 \% CI upper of the frame against plain and against draw everything both $<1$; at least one arm must pass; A/A control within 0.25 \% of 1.}
+  \cardrow{Success criterion}{Per combined arm and size: median and 95 \% CI upper of the frame against the plain pipeline and against draw-everything (both passes) both $<1$; at least one arm must pass; A/A control within 0.25 \% of 1.}
   \cardrow{Intended use}{My scene of many objects with one fixed sun, on the RTX 3080 tested.}
   \cardrow{Out of scope}{A moving sun; a finished renderer's shading (diffuse plus one shadow lookup only); a tuned shadow bias; other scene types.}
-  \cardrow{Baseline}{Plain (per-object frustum camera pass, all casters in the sun pass) and draw everything in both passes; an A/A twin of plain.}
+  \cardrow{Baseline}{Plain pipeline (per-object frustum culling in the camera pass, draw-everything in the shadow pass) and draw-everything (both passes); an A/A twin of the plain pipeline.}
   \cardrow{Comparison protocol}{10, 40 and 160 objects of 9 merged meshes; walk-through mix of four paths; one fixed sun per seed; seeds 1337, 2024, 7, worst seed; 95 \% bootstrap CI\citep{efron1993bootstrap}; one laptop, RTX 3080; hardware record VALID.}
   \cardrow{Trained where}{Nothing is trained in 175. It reads idea \idearef{169}'s sun tables and idea \idearef{171}'s caches, which use idea \idearef{149}'s networks (idea \idearef{149}'s record says its training runs on the GPU).}
   \cardrow{Inferred where}{The caches arm runs idea \idearef{149}'s network on the GPU on a cache miss; the stored-table arm and the sun rows are lookups. Decisions run on the host every frame and both passes on the GPU; all of it is inside the gated frame time.}
@@ -81,7 +81,7 @@ No model is trained here. The sun tables are idea \idearef{169}'s nine files (pi
   \nospmsg{3}{4}{shadow pass and camera pass, GPU timer queries}
   \nospreply{3}{2}{rows}
   \nospguard{2}{A/A (plain twin) within 0.25 \% of 1}{INCOMPLETE}
-  \nospmsg{2}{5}{per combined arm and size: against plain and draw everything}
+  \nospmsg{2}{5}{per combined arm and size: against the plain pipeline and draw-everything}
   \nospnote{5}{PASS 2 of 2 (2026-11-20)}
 \end{nospseq}
 % source: winning_ideas\175_scene_combined\README.md; winning_ideas\175\_scene\_combined\configs\scene\_combined.json

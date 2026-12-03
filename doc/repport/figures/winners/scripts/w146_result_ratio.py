@@ -58,7 +58,7 @@ ax.axhline(1.0, color=GREY, linewidth=1.6, zorder=1)
 ax.text(2.55, 1.02, "baseline = 1.0 (its own frame time)", ha="right", va="bottom", fontsize=7.5,
         color=SLATE)
 
-draw_series(ax, FLAT, -dx, "o", True, "vs flat light-frustum test", FLAT_PCT)
+draw_series(ax, FLAT, -dx, "o", True, "vs checking every part", FLAT_PCT)
 draw_series(ax, TREE, +dx, "s", False, "vs box-tree light-frustum test", TREE_PCT)
 
 ax.set_xticks(x, [f"{t}\n(size tier)" for t in TIERS])

@@ -18,7 +18,7 @@ Winner \idearef{81} times winner \idearef{75}'s root split pick against the defa
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data, text width=2.6cm] (in) {frozen picks and arms of winner 81 (checked)};
   \node[nosp/cpu, text width=2.4cm, right=of in] (guard) {power guard: plan must read Turbo};
-  \node[nosp/cpu, text width=2.8cm, right=of guard] (t) {timed traversal: pick and default SAH, 64 rays, 50 rounds};
+  \node[nosp/cpu, text width=2.8cm, right=of guard] (t) {timed traversal: pick and default SAH tree, 64 rays, 50 rounds};
   \node[nosp/cpu, text width=2.3cm, right=of t] (g) {gate on 26 meshes};
   \node[nosp/data, text width=2.2cm, right=of g] (out) {PASS or FAIL};
   \draw[nosp/arrow] (in) -- (guard); \draw[nosp/arrow] (guard) -- (t);

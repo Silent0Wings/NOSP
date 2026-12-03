@@ -1,4 +1,4 @@
-\nextheadline{16 to 29\,\% faster than drawing the whole model}
+\nextheadline{16 to 29\,\% faster than the whole-mesh draw}
 \ideaheader{\detokenize{145_table_vs_live_occlusion}}{Idea 145: A stored strip of hidden parts against live occlusion culling}{\verdictWin}{culling}{table}{GPU}{speed}{A table of which mesh groups to draw, read each frame, is 16 to 29 \% faster than the whole-mesh draw. Its gate compared it with live GPU occlusion culling (about 99 \% faster), but that baseline was so slow that the whole-mesh draw beat it by nearly as much.}
 \input{plain/145.tex}
 
@@ -11,7 +11,7 @@
 
 \Cref{fig:poster-145} gives the idea at a glance.
 \winnerposter{id=145, title={table against live occlusion},
-  baseline={live GPU occlusion culling,one query per group,draw the visible},
+  baseline={live GPU culling,one query per group,draw the visible},
   solution={camera pose,bucket lookup (55 ns),kept groups,one multi-draw},
   compare={whole-frame cost per view},
   views=fibonaccicap, viewnote={108 far cap views per mesh, 9 meshes},
@@ -20,11 +20,11 @@
   goal={replace the live GPU queries with a lookup},
   render=none}
 
-\starsummary{Live GPU occlusion culling asks the GPU every frame which groups are hidden. Idea \idearef{132} had built a bucket table of hidden groups, but it had not been compared with live culling on a whole frame.}{Make the whole frame cheaper than the live culls on every size tier, with back-face culling on both sides and the A/A control within 0.25 \% of 1.}{A table stores, for each of 288 camera buckets, the groups that some training view keeps. Each frame one lookup finds the bucket, and one multi-draw call draws its groups.}{On 9 meshes, 3 seeds, the table is about 99 \% faster than live culling and clearly faster than the whole mesh on every size tier; the live culler is a weak baseline, so the whole-mesh chart is the honest one (it misses 0 to 1.3 visible groups per view).}
+\starsummary{Live GPU culling asks the GPU every frame which groups are hidden. Idea \idearef{132} had built a bucket table of hidden groups, but it had not been compared with live GPU culling on a whole frame.}{Make the whole frame cheaper than live GPU culling on every size tier, with back-face culling on both sides and the A/A control within 0.25 \% of 1.}{A table stores, for each of 288 camera buckets, the groups that some training view keeps. Each frame one lookup finds the bucket, and one multi-draw call draws its groups.}{On 9 meshes, 3 seeds, the table is about 99 \% faster than live GPU culling (a weak baseline: slower than the whole-mesh draw) and clearly faster than the whole-mesh draw on every size tier, so the whole-mesh draw chart is the one that counts (it misses 0 to 1.3 visible groups per view).}
 
 
 \subsection*{Mechanism}
-Each frame the lookup finds the camera's bucket in about 55 ns. The kept groups are drawn as merged ranges in one multi-draw call. The live arm instead asks the GPU every frame (\Cref{fig:w145-sbs}).
+Each frame the lookup finds the camera's bucket in about 55 ns. The kept groups are drawn as merged ranges in one multi-draw call. Live GPU culling instead asks the GPU every frame (\Cref{fig:w145-sbs}).
 \Cref{fig:w145-1} shows the run-time steps.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
@@ -91,61 +91,61 @@ Each frame the lookup finds the camera's bucket in about 55 ns. The kept groups 
 \Cref{fig:w145-4} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
-  \node[nosp/data, text width=2.8cm] (arms) {arms: table; live culls (one query per group or per 16 groups, the faster one per mesh); whole mesh};
+  \node[nosp/data, text width=2.8cm] (arms) {arms: table; live GPU culling (one query per group or per 16 groups, the faster one per mesh); whole-mesh draw};
   \node[nosp/cpu, text width=2.8cm, right=of arms] (runs) {9 meshes, 108 far cap views, 3 seeds, same rounds, back-face culling on both sides};
-  \node[nosp/gate, text width=3cm, right=of runs] (crit) {per tier: median and CI upper of table / live $<1$};
+  \node[nosp/gate, text width=3cm, right=of runs] (crit) {per tier: median and CI upper of table / live GPU culling $<1$};
   \node[nosp/pass, text width=1.8cm, above right=3mm and 6mm of crit] (pass) {PASS};
   \node[nosp/fail, text width=1.8cm, below right=3mm and 6mm of crit] (fail) {FAIL};
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
   \draw[nosp/arrow] (crit) -- (pass); \draw[nosp/arrow] (crit) -- (fail);
 \end{tikzpicture}
-\caption{145 gate. The A/A control (the whole mesh drawn from two uploads) must be within 0.25 \% of 1.}\label{fig:w145-4}
+\caption{145 gate. The A/A control (the whole-mesh draw from two uploads) must be within 0.25 \% of 1.}\label{fig:w145-4}
 \end{figure}
 % source: winning_ideas\145_table_vs_live_occlusion\README.md; playground\132_bucket_answer_table\README.md
-Gate, as recorded: for every size tier (T100k, T250k, T500k), the median over meshes of the table's whole frame cost divided by the live culls' cost is below 1, and the upper end of its 95 \% bootstrap interval is below 1.
+Gate, as recorded: for every size tier (T100k, T250k, T500k), the median over meshes of the table's whole frame cost divided by the cost of live GPU culling is below 1, and the upper end of its 95 \% bootstrap interval is below 1.
 
 \subsection*{Results against the baselines}
 \Cref{fig:w145-c1} charts the recorded results.
-\begin{nospchart}[nosp gain, height=3.2cm, xmin=0]{\% faster than the whole mesh (right) or slower (left)}{T100k,T250k,T500k}{The table against the whole mesh with back-face culling, 9 meshes, 3 seeds: the honest figure.\label{fig:w145-c1}}
+\begin{nospchart}[nosp gain, height=3.2cm, xmin=0]{\% faster than the whole-mesh draw (right) or slower (left)}{T100k,T250k,T500k}{The table against the whole-mesh draw, 9 meshes, 3 seeds: the baseline that counts.\label{fig:w145-c1}}
   \addplot[nosp better] coordinates {(17.9,T100k) (15.5,T250k) (28.6,T500k)};
 \end{nospchart}
 % source: winning_ideas\145_table_vs_live_occlusion\GRADUATION.md
 \Cref{fig:w145-c2} charts the recorded results.
-\begin{nospchart}[nosp gain, height=3.2cm, xmin=0]{\% faster than live GPU occlusion culling}{T100k,T250k,T500k}{The table against live culling, the baseline of the gate; the live culler is weak, so every tier is near 99 \%.\label{fig:w145-c2}}
+\begin{nospchart}[nosp gain, height=3.2cm, xmin=0]{\% faster than live GPU culling}{T100k,T250k,T500k}{The table against live GPU culling, the baseline of the gate; it is a weak baseline (slower than the whole-mesh draw), so every tier is near 99 \%.\label{fig:w145-c2}}
   \addplot[nosp better] coordinates {(98.9,T100k) (99.0,T250k) (99.0,T500k)};
 \end{nospchart}
 % source: winning_ideas\145_table_vs_live_occlusion\GRADUATION.md
-\Cref{fig:w145-v1} puts the two comparisons in one picture: the table against the whole mesh (honest) and against live culling (weak baseline), per size tier.
+\Cref{fig:w145-v1} puts the two comparisons in one picture: the table against the whole-mesh draw (the baseline that counts) and against live GPU culling (a weak baseline: slower than the whole-mesh draw), per size tier.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w145_result.png}
-\caption{Recorded results per size tier. Left: the table against the whole mesh, both with back-face culling; the black tick is the 95 \% bound (the gain is at least this). Right: the table and the whole mesh with back faces culled only, both against live culling. Source: the 145 gate summary (06\_summary/gate\_summary.md) and GRADUATION.md.}\label{fig:w145-v1}
+\caption{Recorded results per size tier. Left: the table against the whole-mesh draw, both with back-face culling; the black tick is the 95 \% bound (the gain is at least this). Right: the table and the whole-mesh draw, both against live GPU culling. Source: the 145 gate summary (06\_summary/gate\_summary.md) and GRADUATION.md.}\label{fig:w145-v1}
 \end{figure}
 % source: winning_ideas\_output\145_table_vs_live_occlusion\full\06_summary\gate_summary.md; playground\_output\145_table_vs_live_occlusion\full\06_summary\gate_summary.md; winning_ideas\145_table_vs_live_occlusion\verdict.json; playground\_output\...\full\verdict.json; doc\repport\figures\winners\scripts\w145_result.py
 \Cref{tab:w145-5} lists the arms and their numbers.
 \begin{table}[H]\centering\small
-\caption{145 against its baselines. Percentages are of frame time; ``faster by 99 \%'' is recorded as a ratio of 0.0105 to 0.0097 of live cost.}\label{tab:w145-5}
+\caption{145 against its baselines. Percentages are of frame time; ``faster by 99 \%'' is recorded as a ratio of 0.0105 to 0.0097 of the cost of live GPU culling.}\label{tab:w145-5}
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
-Live GPU occlusion culling (baseline) & 9 & none & none & reference \\
-Whole mesh, back-face culling only & 9 & none & none & 98.7 to 98.8 \% faster than live \\
-Table, T100k (gated) & 9 & none (lookup from idea \idearef{100} masks) & lookup about 55 ns & 98.9 \% faster than live; 17.9 \% faster than whole mesh (CI upper: 0.826 of whole) \\
-Table, T250k (gated) & 9 & as above & as above & 99.0 \% faster than live; 15.5 \% faster than whole mesh \\
-Table, T500k (gated) & 9 & as above & as above & 99.0 \% faster than live; 28.6 \% faster than whole mesh (CI upper: 0.721 of whole) \\
-Every-frame network (reported) & 9 & idea \idearef{100} network & every frame & 91.5 to 92.7 \% faster than live, but about 3 to 13 times the whole mesh's cost \\
-A/A control (whole mesh, twice) & 9 & none & none & ratio 0.9998 to 1.0001 \\
+Live GPU culling (baseline) & 9 & none & none & reference \\
+Whole-mesh draw & 9 & none & none & 98.7 to 98.8 \% faster than live GPU culling \\
+Table, T100k (gated) & 9 & none (lookup from idea \idearef{100} masks) & lookup about 55 ns & 98.9 \% faster than live GPU culling; 17.9 \% faster than the whole-mesh draw (CI upper: 0.826 of the whole-mesh draw) \\
+Table, T250k (gated) & 9 & as above & as above & 99.0 \% faster than live GPU culling; 15.5 \% faster than the whole-mesh draw \\
+Table, T500k (gated) & 9 & as above & as above & 99.0 \% faster than live GPU culling; 28.6 \% faster than the whole-mesh draw (CI upper: 0.721 of the whole-mesh draw) \\
+Every-frame network (reported) & 9 & idea \idearef{100} network & every frame & 91.5 to 92.7 \% faster than live GPU culling, but about 3 to 13 times the cost of the whole-mesh draw \\
+A/A control (whole-mesh draw, twice) & 9 & none & none & ratio 0.9998 to 1.0001 \\
 \bottomrule\end{tabularx}
 \end{table}
 % source: winning_ideas\145_table_vs_live_occlusion\GRADUATION.md
 
-\nospspec{CI upper ends against live (gate: below 1)}{T100k/0.0111, T250k/0.0107, T500k/0.0103}
+\nospspec{CI upper ends against live GPU culling (gate: below 1)}{T100k/0.0111, T250k/0.0107, T500k/0.0103}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
   \item Holes: the table misses a few visible groups per view (card below). I accepted them (decisions item 104); holes are not a pass or fail criterion (item 113).
-  \item The live culler is a weak baseline: the whole mesh with back-face culling alone is also about 99 \% faster than it. The honest number is the table against the whole mesh: 15.5 to 28.6 \% faster.
-  \item Idea \idearef{241} later timed this table against live culling that issues its queries every frame without waiting, and I found the table 96 to 97 \% faster on camera paths of three meshes.
+  \item Live GPU culling is a weak baseline: the whole-mesh draw alone is also about 99 \% faster than it. The number that counts is the table against the whole-mesh draw: 15.5 to 28.6 \% faster.
+  \item Idea \idearef{241} later timed this table against live GPU culling that issues its queries every frame without waiting, and I found the table 96 to 97 \% faster on camera paths of three meshes.
   \item One isolated mesh per view, box occlusion queries (not a depth pyramid), one laptop with an RTX 3080.
-  \item The every-frame network is slower than the whole mesh; only the table wins.
+  \item The every-frame network is slower than the whole-mesh draw; only the table wins.
   \item Integrity was marked BROKEN at graduation: no model hash was recorded with the predictions. I overrode it as a bookkeeping gap (decisions items 115 and 116).
 \end{itemize}
 

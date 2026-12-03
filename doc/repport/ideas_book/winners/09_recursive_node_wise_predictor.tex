@@ -1,5 +1,5 @@
-\nextheadline{6 to 7\,\% cheaper trees than the simple rule (counted)}
-\ideaheader{\detokenize{09_recursive_node_wise_predictor}}{Idea 09: Recursive node-wise predictor}{\verdictWin}{predictors}{inference}{\notrecorded{} (ONNX Runtime)}{speed (counted traversal cost)}{A small shared model predicts each node's split, one tree level at a time, and the tree it builds costs less to search than a simple rule.}
+\nextheadline{6 to 7\,\% cheaper trees than the simple split rule (counted)}
+\ideaheader{\detokenize{09_recursive_node_wise_predictor}}{Idea 09: Recursive node-wise predictor}{\verdictWin}{predictors}{inference}{\notrecorded{} (ONNX Runtime)}{speed (counted traversal cost)}{A small shared model predicts each node's split, one tree level at a time, and the tree it builds costs less to search than the simple split rule.}
 \input{plain/09.tex}
 
 
@@ -11,16 +11,16 @@
 
 \Cref{fig:poster-09} gives the idea at a glance.
 \winnerposter{id=09, title={recursive node-wise predictor},
-  baseline={heuristic tree,longest axis,split at middle},
+  baseline={simple split rule,longest axis,middle},
   solution={camera features,node network,split per node,tree per level},
   compare={counted tree cost per view},
   views=fibonacci, viewnote={60 held-out bunny views per seed, 3 seeds},
   input={camera and node features (12 + 24 values)}, model={node MLP, hidden 64}, modelkind=nn,
   output={split axis, position, leaf flag},
-  goal={predict a tree that is cheaper to search than the heuristic one, on unseen views},
+  goal={predict a tree that is cheaper to search than the simple split rule's tree, on unseen views},
   render=none}
 
-\starsummary{Splitting the scene for a camera view was done by a simple rule: split the longest axis at its middle. That rule builds a tree that costs more to search than it needs to.}{Build a tree that costs less to search than the simple rule's tree, on views held out from training, for every seed, with the traversal cost counted.}{One small shared network reads the camera features and the features of one node. It predicts the split axis, the split position and a leaf flag. The same step runs once per tree level, unrolled to four levels so the exported graph has a fixed shape.}{The model's trees cost less than the heuristic's on every seed, in the full run and in the confirmation (charts in the results); the baseline is weak, since a plain SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics} is about 3 \% better, and the depth-4 latency budget was not met (reported only).}
+\starsummary{Splitting the scene for a camera view was done by the simple split rule (longest axis, middle). That rule builds a tree that costs more to search than it needs to.}{Build a tree that costs less to search than the simple split rule's tree, on views held out from training, for every seed, with the traversal cost counted.}{One small shared network reads the camera features and the features of one node. It predicts the split axis, the split position and a leaf flag. The same step runs once per tree level, unrolled to four levels so the exported graph has a fixed shape.}{The model's trees cost less than the simple split rule's on every seed, in the full run and in the confirmation (charts in the results); the baseline is weak, since the default SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics} is about 3 \% better, and the depth-4 latency budget was not met (reported only).}
 
 
 \subsection*{Mechanism}
@@ -43,10 +43,10 @@ The step runs once per tree level, on all nodes of that level together. It is un
 \end{figure}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\09_recursive_node_wise_predictor\GRADUATION.md; winning_ideas\_output\09_recursive_node_wise_predictor\full\verdict.json; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
 
-\Cref{fig:w09-v2} draws the same idea on one view: the split the network predicts, against the middle split of the simple rule, and the tree it builds.
+\Cref{fig:w09-v2} draws the same idea on one view: the split the network predicts, against the middle split of the simple split rule, and the tree it builds.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w09_mechanism_schematic.png}
-\caption{Schematic, not to scale: one view's scene box with the heuristic's middle split (grey, dashed) and a predicted split (orange), and the depth-2 tree that the shared step builds. No measured number is shown. Source: the gate and contract files of idea 09 (GRADUATION.md, CONTRACT.md).}\label{fig:w09-v2}
+\caption{Schematic, not to scale: one view's scene box with the simple split rule's middle split (grey, dashed) and a predicted split (orange), and the depth-2 tree that the shared step builds. No measured number is shown. Source: the gate and contract files of idea 09 (GRADUATION.md, CONTRACT.md).}\label{fig:w09-v2}
 \end{figure}
 % source: winning_ideas\09_recursive_node_wise_predictor\GRADUATION.md; winning_ideas\09_recursive_node_wise_predictor\CONTRACT.md; winning_ideas\09_recursive_node_wise_predictor\configs\flow.yaml; doc\repport\figures\winners\scripts\w09_mechanism_schematic.py
 
@@ -122,7 +122,7 @@ The step runs once per tree level, on all nodes of that level together. It is un
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (views) {held-out views\\(60 per seed)};
   \node[nosp/model, right=of views] (arm) {model, depth 2\\(3 seeds)};
-  \node[nosp/box, below=of arm] (base) {heuristic, depth 2\\(longest axis, $t=0.5$)};
+  \node[nosp/box, below=of arm] (base) {simple split rule, depth 2\\(longest axis, $t=0.5$)};
   \node[nosp/box, right=of arm] (ratio) {pooled cost ratio\\per seed};
   \node[nosp/gate, right=of ratio] (gate) {ratio $<$ 1 for\\every seed?};
   \node[nosp/pass, above right=5mm and 10mm of gate] (pass) {PASS};
@@ -135,21 +135,21 @@ The step runs once per tree level, on all nodes of that level together. It is un
   \draw[nosp/arrow] (gate) -- node[above, font=\scriptsize] {yes} (pass);
   \draw[nosp/arrow] (gate) -- node[below, font=\scriptsize] {no} (fail);
 \end{tikzpicture}
-\caption{Idea 09 gate (schematic). On 60 held-out views per seed the model's depth-2 tree is compared with the heuristic depth-2 tree (longest axis, $t=0.5$) by the pooled cost ratio; the idea passes only if the ratio is below 1 for every one of the 3 seeds.}\label{fig:w09-4}
+\caption{Idea 09 gate (schematic). On 60 held-out views per seed the model's depth-2 tree is compared with the depth-2 tree of the simple split rule (longest axis, $t=0.5$) by the pooled cost ratio; the idea passes only if the ratio is below 1 for every one of the 3 seeds.}\label{fig:w09-4}
 \end{figure}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\09_recursive_node_wise_predictor\GRADUATION.md; winning_ideas\_output\09_recursive_node_wise_predictor\full\verdict.json; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
 
-Gate, as recorded: for every seed, pooled depth-2 model cost / pooled depth-2 heuristic cost (longest axis, $t = 0.5$) on the held-out views $< 1.0$.
+Gate, as recorded: for every seed, pooled depth-2 model cost / pooled depth-2 cost of the simple split rule (longest axis, $t = 0.5$) on the held-out views $< 1.0$.
 
 \subsection*{Results against the baselines}
 \Cref{fig:w09-v1} puts the deciding ratios of both runs in one picture.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w09_result_plot.png}
-\caption{Idea 09 against the heuristic tree, per seed. Orange: the model's pooled depth-2 cost divided by the heuristic's; below the dashed line at 1.0 the model is cheaper. Grey squares: the model against the labeler's own trees, reported only. The axis starts at 0.90. Source: the verdict files of idea 09 (full run, 60 held-out views per seed) and idea 59 (256 per seed). The record gives no 95\% range, so none is drawn.}\label{fig:w09-v1}
+\caption{Idea 09 against the simple split rule's tree, per seed. Orange: the model's pooled depth-2 cost divided by the simple split rule's; below the dashed line at 1.0 the model is cheaper. Grey squares: the model against the labeler's own trees, reported only. The axis starts at 0.90. Source: the verdict files of idea 09 (full run, 60 held-out views per seed) and idea 59 (256 per seed). The record gives no 95\% range, so none is drawn.}\label{fig:w09-v1}
 \end{figure}
 % source: winning_ideas\_output\09_recursive_node_wise_predictor\full\verdict.json; winning_ideas\_output\09_recursive_node_wise_predictor\full\06_summary\gate_summary.md; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json; winning_ideas\09_recursive_node_wise_predictor\GRADUATION.md; doc\repport\figures\winners\scripts\w09_result_plot.py
-\Cref{fig:w09-c1} sets the model against the heuristic tree for each seed.
-\begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=5.9cm]{model cost / heuristic cost (left of 1 is cheaper)}{Full 1337,Full 42,Full 7,Confirm 1337,Confirm 42,Confirm 7}{Idea 09 against the heuristic tree. Green: gated, all PASS. Full run: 60 held-out views per seed; confirmation (idea 59): 256 per seed.\label{fig:w09-c1}}
+\Cref{fig:w09-c1} sets the model against the simple split rule's tree for each seed.
+\begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=5.9cm]{model cost / simple split rule cost (left of 1 is cheaper)}{Full 1337,Full 42,Full 7,Confirm 1337,Confirm 42,Confirm 7}{Idea 09 against the simple split rule's tree. Green: gated, all PASS. Full run: 60 held-out views per seed; confirmation (idea 59): 256 per seed.\label{fig:w09-c1}}
   \nospratio{Full 1337}{0.9367}{nospWin}
   \nospratio{Full 42}{0.9344}{nospWin}
   \nospratio{Full 7}{0.9322}{nospWin}
@@ -171,7 +171,7 @@ Gate, as recorded: for every seed, pooled depth-2 model cost / pooled depth-2 he
 \caption{Idea 09 against its baselines. Seeds 1337, 42 and 7. Cost is the repository's counted traversal cost, not a timed run.}\label{tab:w09-5}
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
-Heuristic, depth 2 (baseline) & bunny, 240 views & none & none & cost 1.000 \\
+Simple split rule, depth 2 (baseline) & bunny, 240 views & none & none & cost 1.000 \\
 Model, seed 1337 & bunny, 60 held out & 120 epochs, cpu & p99 304 microseconds at depth 4 (one run, on AC power) & 0.9367: PASS \\
 Model, seed 42 & bunny, 60 held out & 120 epochs, cpu & & 0.9344: PASS \\
 Model, seed 7 & bunny, 60 held out & 120 epochs, cpu & & 0.9322: PASS \\
@@ -182,13 +182,13 @@ Confirmation, idea \idearef{59}: model & bunny, 1024 views, 256 held out & 120 e
 \end{table}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\09_recursive_node_wise_predictor\GRADUATION.md; winning_ideas\_output\09_recursive_node_wise_predictor\full\verdict.json; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
 
-In plain terms: the model's trees are cheaper than the heuristic's on every seed, in both runs.
+In plain terms: the model's trees are cheaper than the simple split rule's on every seed, in both runs.
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
   \item It wins on counted traversal cost only. Build cost and memory are not part of the gate.
-  \item The baseline is weak: the longest-axis midpoint rule. Against the labeler's own trees the model is also cheaper, and that comparison is reported, not gated.
-  \item On the real path this model costs about 1.02 times the default SAH, and its gate uses a substitute cost. The PASS beats the weak rule, not SAH.
+  \item The baseline is weak: the simple split rule. Against the labeler's own trees the model is also cheaper, and that comparison is reported, not gated.
+  \item On the real path this model costs about 1.02 times the default SAH tree, and its gate uses a substitute cost. The PASS beats the simple split rule, not the default SAH tree.
   \item One mesh (the bunny) and one orbit of views. No other mesh was part of this gate.
   \item The latency budget at depth 4 was not met in either run (chart below). I decided on the budget as a report only, so it blocks nothing (\texttt{owner\_decisions.md}, item 121).
   \item The first full run had 240 views, which the integrity check flagged as fewer than 256. The confirmation with 1024 views and 256 held out (idea \idearef{59}) passed the same gate.

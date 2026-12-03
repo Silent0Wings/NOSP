@@ -4,10 +4,10 @@
 \begin{winnercard}
   \cardrow{Objective}{Time to update the tree of a small moving mesh per frame, with the tree quality (SAH sum, lower is better) held within a limit. Lower time is better.}
   \cardrow{Task}{Input: a small mesh and a motion path of 32 frames. Output: an updated bounding-box tree for each frame.}
-  \cardrow{Success criterion}{On small meshes (about 80,000 to 130,000 triangles): the median over the test meshes of the growth rule's pooled update time is lower than the engine rule's; its 95 \% bootstrap upper end is lower too; and the median pooled SAH sum is at most 1.05 times the engine rule's.}
+  \cardrow{Success criterion}{On small meshes (about 80,000 to 130,000 triangles): the median over the test meshes of the growth rule's pooled update time is lower than the usual engine rule's; its 95 \% bootstrap upper end is lower too; and the median pooled SAH sum is at most 1.05 times the usual engine rule's.}
   \cardrow{Intended use}{Small meshes that move, updated on the CPU by a single thread, when a loss of up to 5 \% tree quality is acceptable.}
   \cardrow{Out of scope}{Larger meshes (reported only); longer motion than 32 frames (not measured); any mesh that must keep its tree at the 2 \% limit of idea \idearef{194}.}
-  \cardrow{Baseline}{The engine rule: refit every box, and rebuild the whole tree when its SAH sum has grown past 1.2 times its value after the last rebuild. Timed in the same rounds on the same paths.}
+  \cardrow{Baseline}{The usual engine rule: refit every box, and rebuild the whole tree when its SAH sum has grown past 1.2 times its value after the last rebuild. Timed in the same rounds on the same paths.}
   \cardrow{Comparison protocol}{12 test meshes; 32 test paths (ids 64 to 95); 60 timed rounds per mesh; 8 calibration meshes and paths 0 to 31 for the threshold; bootstrap of 10000 resamples; A/A control on every test mesh. Hardware: AMD Ryzen 9 5900HS; power plan Turbo (verdict.json).}
   \cardrow{Trained where}{No model is trained.}
   \cardrow{Inferred where}{No inference. The rule uses no network, so none is timed on the CPU or on the GPU.}

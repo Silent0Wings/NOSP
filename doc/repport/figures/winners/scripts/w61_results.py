@@ -70,7 +70,7 @@ assert ("47", "h1 / h0") in gpu and ("47", "h1 / heuristic") in gpu
 fig, (a, b) = plt.subplots(1, 2, figsize=(7.0, 3.3), gridspec_kw={"width_ratios": [1.0, 1.15]})
 
 # ---- (a) counted cost per seed
-groups = [("vs H0 (control)", 0), ("vs heuristic", 1)]
+groups = [("vs H0 (control)", 0), ("vs simple split rule", 1)]
 for name, centre in groups:
     for label, data, colour, dx, hollow in (("61", c61, ORANGE, -0.13, False), ("47", c47, GREY, 0.13, True)):
         for seed in SEEDS:
@@ -103,8 +103,8 @@ for s in ("top", "right"):
 
 # ---- (b) GPU frame time with 95 percent range
 rows = [  # (label, key)
-    ("61, H1 vs heuristic", ("61", "h1 / heuristic"), ORANGE),
-    ("47, H1 vs heuristic", ("47", "h1 / heuristic"), GREY),
+    ("61, H1 vs simple split rule", ("61", "h1 / heuristic"), ORANGE),
+    ("47, H1 vs simple split rule", ("47", "h1 / heuristic"), GREY),
     ("61, H1 vs H0", ("61", "h1 / h0"), ORANGE),
     ("47, H1 vs H0", ("47", "h1 / h0"), GREY),
 ]

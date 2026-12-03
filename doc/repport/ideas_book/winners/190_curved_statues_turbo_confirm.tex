@@ -36,7 +36,7 @@ This idea does not change the field. It re-runs winner \idearef{183}'s timing in
 % source: winning_ideas\183_*\README.md; winning_ideas\190_curved_statues_turbo_confirm\README.md; doc\repport\figures\winners\scripts\w190_mechanism_schematic.py
 
 \subsection*{How it works}
-Each timed run draws the whole mesh (the baseline), the field, the stored mask and the widened stored mask, in the same rounds. Two whole-mesh arms (the baseline and its twin) give the A/A control. The gate compares the field with the whole-mesh draw only. The other two masks are timed and reported beside it.
+Each timed run times the whole-mesh draw (the baseline), the field, the stored mask and the widened stored mask, in the same rounds. Two whole-mesh draw arms (the baseline and its twin) give the A/A control. The gate compares the field with the whole-mesh draw only. The other two masks are timed and reported beside it.
 
 \subsection*{Test gate}
 \Cref{fig:w190-3} shows the test gate.
@@ -44,7 +44,7 @@ Each timed run draws the whole mesh (the baseline), the field, the stored mask a
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=3.0cm] (arms) {arms: the field, the whole-mesh draw (baseline), its twin (A/A), the stored mask and the widened mask (reported)};
   \node[nosp/gpu, text width=3.0cm, right=of arms] (runs) {5 meshes, 108 held-out views, 3 seeds, 20 timed rounds, Turbo};
-  \node[nosp/gate, text width=3.0cm, right=of runs] (crit) {field / whole below 1 and CI upper below 1 on at least 4 of 5};
+  \node[nosp/gate, text width=3.0cm, right=of runs] (crit) {field / whole-mesh draw below 1 and CI upper below 1 on at least 4 of 5};
   \node[nosp/pass, text width=1.8cm, above right=3mm and 6mm of crit] (pass) {PASS};
   \node[nosp/fail, text width=1.8cm, below right=3mm and 6mm of crit] (fail) {FAIL};
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
@@ -58,7 +58,7 @@ The gate, as recorded: field faster than the whole-mesh draw on at least 4 of th
 \subsection*{Results against the baselines}
 \Cref{tab:w190-1} gives the Turbo result per mesh beside the Silent record of winner 183. ``Faster by'' is 100 minus the median ratio of the worst seed. All five meshes pass.
 \begin{table}[H]\centering\small
-\caption{190 per mesh, field against the whole-mesh draw, Turbo. The Silent column is winner 183's record. The A/A control (whole against whole) is within 0.014 \% of 1 on every mesh.}\label{tab:w190-1}
+\caption{190 per mesh, field against the whole-mesh draw, Turbo. The Silent column is winner 183's record. The A/A control (whole-mesh draw against itself) is within 0.014 \% of 1 on every mesh.}\label{tab:w190-1}
 \begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}\toprule
 Mesh & Triangles & Turbo: faster by & Turbo: upper end & Turbo: worst-seed median & Silent: faster by \\\midrule
 Armadillo & 345,944 & 13.6 \% & 0.885 & 0.8645 & 20.0 \% \\

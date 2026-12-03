@@ -2,7 +2,7 @@
 
 Source file: .ignore/package/smoke_stage/feature_145.png (the only real picture found for 145; no PNG
 under winning_ideas/_output/145_*, playground/_output/145_*, or doc/repport/figures/snapshots/).
-The on-screen text quotes the record: 145 is 15.5 to 28.6 % faster than drawing the whole mesh
+The on-screen text quotes the record: 145 is 15.5 to 28.6 % faster than the whole-mesh draw
 (gate_summary.md). The frame timings on screen are from that one smoke frame, not the record.
 
 Writes doc/repport/figures/winners/w145_real.png (300 dpi, white, bbox tight).

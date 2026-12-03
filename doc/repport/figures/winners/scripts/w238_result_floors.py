@@ -97,7 +97,7 @@ handles = [
     Line2D([], [], color=ORANGE, marker="o", linestyle="-", ms=5, label="frustum_level, the idea (95 % range)"),
     Line2D([], [], color=GREY, marker="s", mfc="white", mec=SLATE, linestyle="-", ms=4.2,
            label="level alone (95 % range)"),
-    Line2D([], [], color=SLATE, linestyle=(0, (4, 2)), label="baseline: best constant (panel b: of the 30 dB floor)"),
+    Line2D([], [], color=SLATE, linestyle=(0, (4, 2)), label="baseline: best fixed setting (panel b: of the 30 dB floor)"),
 ]
 a.legend(handles=handles, loc="upper left", ncol=1, frameon=False, fontsize=6.4,
          handlelength=2.0, borderaxespad=0.2)

@@ -2,24 +2,24 @@
 \subsection*{Idea 232: Exact splat cell frustum culling and a per-view stop level: details}\label{detail:232}
 \noindent\textit{Back to the chapter: page~\pageref{idea:232}.}\par\medskip
 \begin{winnercard}
-  \cardrow{Objective}{Frame time of the arm \texttt{frustum\_level} against the best fixed stop level of each scene (arm \texttt{const\_best}). Lower is better.}
+  \cardrow{Objective}{Frame time of the arm \texttt{frustum\_level} against the best fixed setting of each scene (arm \texttt{const\_best}). Lower is better.}
   \cardrow{Task}{Input: a camera view of a captured scene. Output: the picture, with the cells outside the view skipped and each pixel stopped at a per-view level.}
   \cardrow{Success criterion}{On all four real scenes: the median over the judged views of the arm's time against \texttt{const\_best} is at or below 1.015, the upper end of its 95 \% range is at or below 1.015, and every judged view is at 30 dB or more against the full sort.}
   \cardrow{Intended use}{Captured scenes rendered on the one-thread CPU reference renderer, seen from the orbit views of this run.}
   \cardrow{Out of scope}{Views from inside a scene, flicker between frames, a GPU or multi-thread renderer, and higher-order colour (one colour per splat).}
-  \cardrow{Baseline}{The best constant stop level of each scene: the loosest rung of the ladder that keeps every calibration view at 30.5 dB or more, chosen on calibration views before any timing. Winner 220's arm (stop 0.03) is timed and reported, not gated.}
+  \cardrow{Baseline}{The best fixed setting of each scene: the loosest rung of the ladder that keeps every calibration view at 30.5 dB or more, chosen on calibration views before any timing. Winner 220's arm (stop 0.03) is timed and reported, not gated.}
   \cardrow{Comparison protocol}{Four scenes (bonsai, truck, garden, stump); 96 judged views per scene, each a new view at least 2 degrees from every reference view; 512 by 512; one CPU thread; power plan Turbo. Statistic: median per-view ratio, 95 \% range by seeded resampling. Hardware: AMD Ryzen 9 5900HS, Windows 11 (verdict.json). The number of seeds and of timed views is \notrecorded{} in the summary.}
   \cardrow{Trained where}{The level trees are fitted on the CPU. Nothing trains on a GPU.}
   \cardrow{Inferred where}{On the CPU, inside the timed frame: the cell test, the cache lookup and, on a miss, the tree fall-back.}
   \cardrow{Train--run mismatch}{\notrecorded{}}
-  \cardrow{Ablation evidence}{The level alone (arm \texttt{level}, \Cref{tab:w232-1b}), and the cell test alone at stop 0.03 (arm \texttt{frustum\_t03}, reported): 2.05 \% to 8.07 \% slower than the best constant on the four scenes.}
+  \cardrow{Ablation evidence}{The level alone (arm \texttt{level}, \Cref{tab:w232-1b}), and the cell test alone at stop 0.03 (arm \texttt{frustum\_t03}, reported): 2.05 \% to 8.07 \% slower than the best fixed setting on the four scenes.}
   \cardrow{Reproduce}{\texttt{playground\textbackslash 232\string_splat\string_frustum\string_cells\string_view\string_stop\textbackslash run\_all.bat --full} (full run; the quick run is a wiring check only).}
 \end{winnercard}
 \subsection*{Visual}
 \textbf{Schematic:} the review sheets stay in the run folder (\texttt{playground\textbackslash\_output}); the figure above shows the steps, not measured pictures, and the real pictures are the scene views in \Cref{fig:w232-v3}. The record says the four review sheets were checked by eye, with zero holes and an exact match of \texttt{frustum\_level} and \texttt{level} in PSNR. \Cref{fig:w232-v3} shows the median view of each scene from these sheets.
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w232_real.png}
-\caption{Median judged view of each scene. Left: the full sort (reference). Middle: \texttt{frustum\_level}. Right: the difference. The labels give the saving against the best constant and the worst judged view. Source: playground/\_output/232\_splat\_frustum\_cells\_view\_stop/full/11 to 14 quality folders, screenshots (median view sheets), and full/reports/summary.md for the numbers.}\label{fig:w232-v3}
+\caption{Median judged view of each scene. Left: the full sort (reference). Middle: \texttt{frustum\_level}. Right: the difference. The labels give the saving against the best fixed setting and the worst judged view. Source: playground/\_output/232\_splat\_frustum\_cells\_view\_stop/full/11 to 14 quality folders, screenshots (median view sheets), and full/reports/summary.md for the numbers.}\label{fig:w232-v3}
 \end{figure}
 % source: playground\_output\232_splat_frustum_cells_view_stop\full\11_quality_bonsai\bonsai\screenshots\; playground\_output\232_splat_frustum_cells_view_stop\full\12_quality_truck\truck\screenshots\; playground\_output\232_splat_frustum_cells_view_stop\full\13_quality_garden\garden\screenshots\; playground\_output\232_splat_frustum_cells_view_stop\full\14_quality_stump\stump\screenshots\; playground\_output\232_splat_frustum_cells_view_stop\full\reports\summary.md; doc\repport\figures\winners\scripts\w232_real.py
 

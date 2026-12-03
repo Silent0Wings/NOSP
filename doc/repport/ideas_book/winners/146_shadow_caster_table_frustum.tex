@@ -21,7 +21,7 @@
   goal={list only the groups that can cast a shadow},
   render=146, renderlabel={the app, debug view: yellow-orange: the groups the light's table keeps (drawn into its shadow map), magenta ghosts: the groups it skips; inset: the shadow map}}
 
-\starsummary{A shadow pass must decide which mesh groups can cast a shadow from the light. The usual way tests every group's box against the light's frustum each frame, which costs CPU time. Idea \idearef{109}'s earlier table used 512 directions per shell.}{Beat both the flat light-frustum test and the box-tree light-frustum test on every size tier, with the median and the upper end of the 95 \% CI below 1, and with every decision and hand-off cost counted.}{The light's position picks a table cell (distance shell and a 16 by 16 direction grid) that lists the groups that cast a shadow. Only those boxes are tested against the light frustum, merged into ranges and drawn in one depth-only multi-draw.}{The table is about half as costly as the flat test and clearly cheaper than the box tree on all three tiers (charts in the results); both baselines are plain loops, so a tuned flat loop would cut the win.}
+\starsummary{A shadow pass must decide which mesh groups can cast a shadow from the light. The usual way tests every group's box against the light's frustum each frame, which costs CPU time. Idea \idearef{109}'s earlier table used 512 directions per shell.}{Beat both checking every part (a flat light-frustum test) and the box-tree light-frustum test on every size tier, with the median and the upper end of the 95 \% CI below 1, and with every decision and hand-off cost counted.}{The light's position picks a table cell (distance shell and a 16 by 16 direction grid) that lists the groups that cast a shadow. Only those boxes are tested against the light frustum, merged into ranges and drawn in one depth-only multi-draw.}{The table is about half as costly as checking every part and clearly cheaper than the box tree on all three tiers (charts in the results); both baselines are plain loops, so the tuned check would cut the win.}
 
 
 \subsection*{Mechanism}
@@ -91,7 +91,7 @@ A light's position picks one cell of a table (a distance shell and a 16 by 16 di
 \Cref{fig:w146-4} shows the gate.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
-  \node[nosp/data, text width=2.8cm] (arms) {arms: pose table (3 seeds); flat light-frustum test; box-tree light-frustum test; whole mesh};
+  \node[nosp/data, text width=2.8cm] (arms) {arms: pose table (3 seeds); checking every part; box-tree light-frustum test; whole-mesh draw};
   \node[nosp/cpu, text width=2.8cm, right=of arms] (runs) {9 meshes, 3 tiers, 64 held-out light directions at two shells, same rounds};
   \node[nosp/gate, text width=3cm, right=of runs] (crit) {per tier: ratio and CI upper $<1$ against both light-frustum baselines};
   \node[nosp/pass, text width=1.8cm, above right=3mm and 6mm of crit] (pass) {PASS};
@@ -102,7 +102,7 @@ A light's position picks one cell of a table (a distance shell and a 16 by 16 di
 \caption{146 gate. Holes (light-visible groups the table drops) are reported, never gated.}\label{fig:w146-4}
 \end{figure}
 % source: winning_ideas\146_shadow_caster_table_frustum\README.md
-Gate: at every size tier where a mesh applies, on 9 meshes and 3 seeds, the table must beat the flat test and the box-tree test of the light frustum. The median and the CI upper end must be below 1 against each. Every decision and hand-off cost is counted.
+Gate: at every size tier where a mesh applies, on 9 meshes and 3 seeds, the table must beat checking every part and the box-tree test of the light frustum. The median and the CI upper end must be below 1 against each. Every decision and hand-off cost is counted.
 
 \subsection*{Results against the baselines}
 \Cref{fig:w146-v1} gives the ratios with their 95\% CI, against both light-frustum baselines.
@@ -112,14 +112,14 @@ Gate: at every size tier where a mesh applies, on 9 meshes and 3 seeds, the tabl
 \end{figure}
 % source: winning_ideas\_output\146_shadow_caster_table_frustum\full\09_score\scores.json; winning_ideas\_output\146_shadow_caster_table_frustum\full\10_summary\gate_summary.md; winning_ideas\146_shadow_caster_table_frustum\GRADUATION.md; doc\repport\figures\winners\scripts\w146_result_ratio.py
 \Cref{fig:w146-c1} charts the recorded results.
-\begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than the flat light-frustum test}{T100k,T250k,T500k}{The pose table against the flat test, 9 meshes, 64 held-out light directions at two shells, worst of 3 seeds, decision and hand-off counted.\label{fig:w146-c1}}
+\begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than checking every part}{T100k,T250k,T500k}{The pose table against checking every part, 9 meshes, 64 held-out light directions at two shells, worst of 3 seeds, decision and hand-off counted.\label{fig:w146-c1}}
   \addplot[nosp better] coordinates {(48.7,T100k) (50.7,T250k) (54.7,T500k)};
 \end{nospchart}
 % source: winning_ideas\146_shadow_caster_table_frustum\GRADUATION.md
 \Cref{fig:w146-c2} charts the recorded results.
-\begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the other arms}{Box tree T100k,Box tree T250k,Box tree T500k,Whole T100k,Whole T250k,Whole T500k}{The pose table against the box-tree test (green, baseline) and against the whole mesh (yellow, reported only).\label{fig:w146-c2}}
+\begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the other arms}{Box tree T100k,Box tree T250k,Box tree T500k,Whole-mesh draw T100k,Whole-mesh draw T250k,Whole-mesh draw T500k}{The pose table against the box-tree test (green, baseline) and against the whole-mesh draw (yellow, reported only).\label{fig:w146-c2}}
   \addplot[nosp better] coordinates {(67.3,Box tree T100k) (70.8,Box tree T250k) (81.0,Box tree T500k)};
-  \addplot[nosp reported] coordinates {(40.9,Whole T100k) (43.8,Whole T250k) (51.7,Whole T500k)};
+  \addplot[nosp reported] coordinates {(40.9,Whole-mesh draw T100k) (43.8,Whole-mesh draw T250k) (51.7,Whole-mesh draw T500k)};
 \end{nospchart}
 % source: winning_ideas\146_shadow_caster_table_frustum\GRADUATION.md
 \Cref{tab:w146-5} lists the arms and their numbers.
@@ -127,14 +127,14 @@ Gate: at every size tier where a mesh applies, on 9 meshes and 3 seeds, the tabl
 \caption{146 against its baselines. Percentages are of frame time (decision and hand-off included), from the graduation record.}\label{tab:w146-5}
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
-Flat light-frustum test (baseline) & 9 & none & none & reference \\
+Checking every part (flat light-frustum test, baseline) & 9 & none & none & reference \\
 Box-tree light-frustum test (baseline) & 9 & box tree per mesh & none & the table is 67.3 / 70.8 / 81.0 \% faster (T100k / T250k / T500k) \\
-Pose table, T100k (gated) & 9 & 8192 poses per seed & none & 48.7 \% faster than flat; CI upper 0.5478 of flat \\
-Pose table, T250k (gated) & 9 & as above & none & 50.7 \% faster than flat; CI upper 0.5195 \\
-Pose table, T500k (gated) & 9 & as above & none & 54.7 \% faster than flat; CI upper 0.4672 \\
-Whole mesh (reported) & 9 & none & none & the table is 40.9 / 43.8 / 51.7 \% faster \\
+Pose table, T100k (gated) & 9 & 8192 poses per seed & none & 48.7 \% faster than checking every part; CI upper 0.5478 of it \\
+Pose table, T250k (gated) & 9 & as above & none & 50.7 \% faster than checking every part; CI upper 0.5195 \\
+Pose table, T500k (gated) & 9 & as above & none & 54.7 \% faster than checking every part; CI upper 0.4672 \\
+Whole-mesh draw (reported) & 9 & none & none & the table is 40.9 / 43.8 / 51.7 \% faster \\
 One-cell table (reported) & 9 & one cell & none & at least as fast as the table on no tier \\
-A/A control (whole mesh, twice) & 9 & none & none & ratio 1.0000 to 1.0001 \\
+A/A control (whole-mesh draw, twice) & 9 & none & none & ratio 1.0000 to 1.0001 \\
 \bottomrule\end{tabularx}
 \end{table}
 % source: winning_ideas\146_shadow_caster_table_frustum\GRADUATION.md
@@ -147,7 +147,7 @@ Holes: 0.2 to 0.8 \% of the light-visible groups (reported only).
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item The flat and box-tree baselines are plain loops. My notes say a tuned flat loop may be 2.3 to 3 times faster (indicative). The chart in the results shows the win that would remain if the baseline's decision were faster (decisions item 143, estimate only). A tuned baseline is idea \idearef{162}, not this one.
+  \item Checking every part and the box-tree test are plain loops. My notes say a tuned check may be 2.3 to 3 times faster (indicative). The chart in the results shows the win that would remain if the baseline's decision were faster (decisions item 143, estimate only). The tuned check is idea \idearef{162}, not this one.
   \item My reading gives the GPU pass alone a 39 to 55 \% gain (decisions item 143); the rest of the frame cost is the CPU decision and hand-off.
   \item Tested only on 64 held-out light directions at two distance shells. A light outside the table takes the plain test.
   \item The one-cell table and the oracle show no real method faster than the pose table (the oracle is not deployable).

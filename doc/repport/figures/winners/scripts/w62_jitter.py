@@ -69,7 +69,7 @@ for i, s in enumerate(SEEDS):
             ax.scatter([ratios[s][j]], [y], s=26, color=ORANGE, zorder=3)
     ax.text(0.9928, base, f"seed {s}", ha="left", va="center", fontsize=7, color=DARK)
 ax.axvline(1.0, color=DARK, lw=0.9, ls="--")
-ax.text(1.0005, 3.5, "SAH tree = 1.0", fontsize=6.6, color=DARK, va="bottom")
+ax.text(1.0005, 3.5, "default SAH tree = 1.0", fontsize=6.6, color=DARK, va="bottom")
 ax.set_yticks([])
 ax.set_ylim(0.4, 3.7)
 ax.set_xlim(0.9925, 1.0045)

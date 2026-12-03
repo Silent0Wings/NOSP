@@ -26,7 +26,7 @@ CSV = SHOTS / "shot_shot.csv"
 
 VIEW = "348"
 LAYOUT = "n32"
-ARMS = [("sah", "default SAH tree"), ("heuristic", "depth-2 heuristic"), ("h0", "H0, fully node-wise"),
+ARMS = [("sah", "default SAH tree"), ("heuristic", "depth-2 simple split rule"), ("h0", "H0, fully node-wise"),
         ("h1", "H1, gate arm of 61")]
 CROP = (330, 120, 630, 430)  # bunny area of the 960 x 540 frame
 DARK, SLATE = "#1F2937", "#475569"
