@@ -10,8 +10,8 @@
   \cardrow{Baseline}{The default SAH tree, timed on the same held-out views and rays in the same rounds.}
   \cardrow{Comparison protocol}{26 meshes; 216 held-out views per mesh; 64 rays; warm-up 20 and 50 timed rounds; order seed 20261110. Hardware: AMD Ryzen 9 5900HS, power plan Turbo before and after the timing.}
   \cardrow{Trained where}{No training. The picks were fixed by winner \idearef{75}'s method and read from winner \idearef{81}'s frozen output.}
-  \cardrow{Inferred where}{\notrecorded{} for the device of the pick. Its per-view cost (kNN fit and predict, 0.0825 to 0.1234 ms per view) is reported in winner 81's record, not gated.}
-  \cardrow{Train--run mismatch}{\notrecorded{}}
+  \cardrow{Inferred where}{No inference runs in this idea: the picks are copied from winner \idearef{81}'s frozen \texttt{picks.npz} and checked by hash (\texttt{scripts/run\_flow.py}). In winner \idearef{81} the lookup ran in NumPy on the CPU (\texttt{playground/81\_root\_bvh\_time\_wider/scripts/sweep\_core.py}). Its per-view cost (kNN fit and predict, 0.0825 to 0.1234 ms per view) is reported in winner 81's record, not gated.}
+  \cardrow{Train--run mismatch}{No training in this idea. Inherited from winner \idearef{81}: the lookup is fitted on counted costs but judged on time. The timing here ran in Turbo; winner \idearef{81}'s record was taken in Performance (\texttt{run.json}, power plan before and after timing).}
   \cardrow{Ablation evidence}{Reported only: the plain bvh-index tree arm and the kNN timings are in winner 81's record; this idea's gate does not use them.}
   \cardrow{Reproduce}{\texttt{playground\textbackslash 191\_root\_bvh\_time\_wider\_turbo\_confirm\textbackslash run\_all.bat} (full re-time, about 20 minutes; the \texttt{--quick} run ends INCOMPLETE by design).}
 \end{winnercard}
@@ -37,7 +37,7 @@ No model is trained. The pick's per-view cost is reported in winner 81's record 
   \item Full re-time, Turbo: finished 2026-11-25, about 20 minutes. Stage times in the verdict: timing 1,196.1 s; parity 0.2 s; gate 0.3 s.
   \item The README estimated about 21 minutes; the flow refuses above 45 minutes of projected time.
   \item Training: none.
-  \item Quick run: 2 meshes, 5 timed rounds; a wiring check only, not a result. Its time is \notrecorded{}.
+  \item Quick run: 2 meshes, 5 timed rounds; a wiring check only, not a result. Its stages took 11.5 s of work, 11.3 s of it timing (\texttt{playground/\_output/191\_root\_bvh\_time\_wider\_turbo\_confirm/quick/run.json}).
 \end{itemize}
 
 \subsection*{Sources}

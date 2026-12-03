@@ -11,7 +11,7 @@
   \cardrow{Comparison protocol}{Five statues; 3 model seeds; fresh views and lights; lights move every frame. Statistic: median over the frames, 95 \% upper end. Hardware: AMD Ryzen 9 5900HS, NVIDIA GeForce RTX 3080 Laptop GPU, power plan Turbo (verdict.json).}
   \cardrow{Trained where}{The surfaces of the two new statues were trained on the GPU (cuda), with winner \idearef{179}'s stages as winner \idearef{183} drives them. Armadillo, dragon and Happy Buddha reuse winner \idearef{183}'s surfaces.}
   \cardrow{Inferred where}{The scoring pass runs on the GPU inside the timed frame. Its cost is inside the timed number.}
-  \cardrow{Train--run mismatch}{\notrecorded{}}
+  \cardrow{Train--run mismatch}{The surface is trained on camera views (winner \idearef{183}'s training eyes) and used here from the light positions. The lights are not held out: the nearest training eye to a gated light is 0.27 to 0.47 degrees away. The cameras are fresh: new seeds, 5.01 to 5.74 degrees from winner \idearef{183}'s nearest held view and 5.34 to 6.77 degrees from idea \idearef{216}'s views (\texttt{winning\_ideas/\_output/223\_shadow\_rays\_small\_statues/full/11\_summary/summary.md}; README, fresh views and lights).}
   \cardrow{Ablation evidence}{Shadow maps at 1024, 2048 and 4096 are timed beside the surface arm and reported, not gated.}
   \cardrow{Reproduce}{\texttt{playground\textbackslash 223\_shadow\_rays\_small\_statues\textbackslash run\_all.bat} (full run; the quick run is a wiring check only).}
 \end{winnercard}

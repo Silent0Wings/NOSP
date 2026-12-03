@@ -64,7 +64,7 @@
 
 
 \subsection*{Model}
-No model is trained. The stored table is idea \idearef{145}'s table, one table per mesh and seed (card below). The t147 arm adds idea \idearef{147}'s normal bins inside each kept group (open parts always drawn). Fill time: \notrecorded.
+No model is trained. The stored table is idea \idearef{145}'s table, one table per mesh and seed (card below). The t147 arm adds idea \idearef{147}'s normal bins inside each kept group (open parts always drawn). Fill time: the 27 tables are built from idea \idearef{132}'s filled answers and checked row by row against idea \idearef{145}'s stored mask; idea \idearef{132}'s fill stage took 150.8 s for 57 tables, 27 of them these (the record gives no time per table), and this run writes them as the tool's table files in 0.7 s (source stage of the full run) (\texttt{playground/\_output/132\_bucket\_answer\_table/full/state.json}; \texttt{playground/\_output/168\_scene\_stored\_tables/full/state.json}; \texttt{scripts/table\_export.py}).
 \nospspec{Stored tables of 168}{keys per table/288, cube cells of the view direction in the object's frame/96, distance bands/3, tables in all/27, meshes/9, seeds/3, normal bins of the t147 arm/6}
 
 \subsection*{Guards of a run}
@@ -88,7 +88,7 @@ No model is trained. The stored table is idea \idearef{145}'s table, one table p
 
 
 \subsection*{Cost}
-Time to run: full run 13.2 minutes, against a written estimate of 20 minutes (item 185). Quick run: \notrecorded. Time to fill the tables: \notrecorded. Time to train: none.
+Time to run: full run 13.2 minutes, against a written estimate of 20 minutes (item 185). Quick run: 1.3 minutes (75.1 s, the sum of its stage times; 10 objects, seed 1337; \texttt{playground/\_output/168\_scene\_stored\_tables/quick/state.json}). Time to fill the tables: 150.8 s in idea \idearef{132}'s fill stage (57 tables, 27 of them these), plus 0.7 s to write them as this tool's table files. Time to train: none.
 
 \subsection*{Sources}
 \begin{itemize}[nosep]

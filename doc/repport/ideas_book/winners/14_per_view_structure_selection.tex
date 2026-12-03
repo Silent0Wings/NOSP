@@ -134,20 +134,20 @@ The baseline is the entrant \texttt{flatbvh-sah} (a surface-area-heuristic tree)
 
 \Cref{tab:w14-5} lists the arms and their numbers.
 \begin{table}[H]\centering\small
-\caption{Idea 14 against its baselines (the 2026-11-07 re-run, after the exporter fix). Gate: PASS, 9 of 11 units.}\label{tab:w14-5}
+\caption{Idea 14 against its baselines (the 2026-11-07 re-run, after the exporter fix). Gate: PASS, 9 of 11 units. Inference: none, the flow trains no model; each entrant's cost is counted on the CPU by \texttt{nosp\_structsel} (\texttt{playground/14\_per\_view\_structure\_selection/README.md}).}\label{tab:w14-5}
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
-\texttt{tinybvh} (best overall) & bunny, 6000 views & none & \notrecorded & mean 54466; 5.9 \% less than baseline \\
-\texttt{uniform-grid} & bunny, 6000 views & none & \notrecorded & mean 55004; 4.9 \% less than baseline \\
-\texttt{nosp-oracle} (per-view best root) & bunny, 6000 views & none & \notrecorded & mean 56931; 1.6 \% less than baseline \\
-\texttt{bvh-index} & bunny, 6000 views & none & \notrecorded & mean 57088; 1.3 \% less than baseline \\
-\texttt{flatbvh-sah} (baseline) & bunny, 6000 views & none & \notrecorded & mean 57860 \\
-\texttt{pca-oriented} & bunny, 6000 views & none & \notrecorded & mean 82864; 43.2 \% more \\
-\texttt{rtree} & bunny, 6000 views & none & \notrecorded & mean 321046; more than 450 \% more \\
-\texttt{bruteforce} (reference) & bunny, 6000 views & none & \notrecorded & mean 9572814; more than 16000 \% more \\
-\texttt{octree}, \texttt{kdtree} & bunny & none & \notrecorded & not measured (Uncounted) \\
-\texttt{quadtree} & bunny & none & \notrecorded & not applicable (two-dimensional) \\\midrule
-Per-view choice against the best overall & bunny, 6000 views & none & \notrecorded & view-dependence index 0.3955; per-view choice 5.693 \% less mean cost \\
+\texttt{tinybvh} (best overall) & bunny, 6000 views & none & none (no model) & mean 54466; 5.9 \% less than baseline \\
+\texttt{uniform-grid} & bunny, 6000 views & none & none (no model) & mean 55004; 4.9 \% less than baseline \\
+\texttt{nosp-oracle} (per-view best root) & bunny, 6000 views & none & none (no model) & mean 56931; 1.6 \% less than baseline \\
+\texttt{bvh-index} & bunny, 6000 views & none & none (no model) & mean 57088; 1.3 \% less than baseline \\
+\texttt{flatbvh-sah} (baseline) & bunny, 6000 views & none & none (no model) & mean 57860 \\
+\texttt{pca-oriented} & bunny, 6000 views & none & none (no model) & mean 82864; 43.2 \% more \\
+\texttt{rtree} & bunny, 6000 views & none & none (no model) & mean 321046; more than 450 \% more \\
+\texttt{bruteforce} (reference) & bunny, 6000 views & none & none (no model) & mean 9572814; more than 16000 \% more \\
+\texttt{octree}, \texttt{kdtree} & bunny & none & none (no model) & not measured (Uncounted) \\
+\texttt{quadtree} & bunny & none & none (no model) & not applicable (two-dimensional) \\\midrule
+Per-view choice against the best overall & bunny, 6000 views & none & none (no model) & view-dependence index 0.3955; per-view choice 5.693 \% less mean cost \\
 \bottomrule\end{tabularx}
 \end{table}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\14_per_view_structure_selection\GRADUATION.md; winning_ideas\_output\14_per_view_structure_selection\full\verdict.json; winning_ideas\_output\14_per_view_structure_selection\full\03_report\structure_selection_bunny.md

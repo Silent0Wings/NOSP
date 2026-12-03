@@ -122,7 +122,7 @@ One small network per mesh and seed, trained on the GPU and run as an FP32 compu
 \subsection*{Cost}
 \begin{itemize}[nosep]
   \item Middle timing setting, the graduation run: 2026-11-19, 08:19 to 09:49 (about 1 hour 30 minutes), on a quiet machine.
-  \item Fast timing setting: 2026-11-18; wall time not recorded.
+  \item Fast timing setting: 2026-11-18; the stage times sum to 2648.6 s, about 44 minutes (timing 2476.8 s, training 82.2 s), from 23:29 to 00:13 UTC (\texttt{playground/\_output/149\_gpu\_resident\_visibility/full\_fast\_2026-11-18/state.json}). The quick run took 205.0 s (\texttt{.../quick/state.json}).
   \item Training time: on the RTX 3080 Laptop GPU (device cuda); counts and limits in the card and times in the chart below (state.json, stages.train; limits from config).
 \end{itemize}
 \nospspec{Training run}{networks/54, meshes/9, seeds/3, kinds/2, run-time limit per network/30 minutes, run-time limit in total/120 minutes}

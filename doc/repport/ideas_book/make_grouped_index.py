@@ -48,7 +48,8 @@ def main() -> None:
         out += ["\\clearpage", f"\\nospgroup{{{k}}}{{{title}}}{{{intro}}}{{{links}}}"]
         for i in ids:
             out += [f"\\input{{winners/{files[i]}}}", "\\clearpage"]
-    out.append("\\input{winners/card_gaps.tex}")
+    # card_gaps.tex dropped (owner, 2026-12-03): every card field is now filled from the repo, and the cards live in
+    # winners/detail/, which the gaps script does not read.
     # Appendix (owner, 2026-12-03): each winner's deep detail, in the same group order.
     out += ["\\clearpage", "\\section*{Appendix: the details of each winner}",
             "\\addcontentsline{toc}{section}{Appendix: the details of each winner}",

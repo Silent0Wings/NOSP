@@ -181,17 +181,17 @@ Gate: on every seed, the held-out cost of H1 (fixed root, node-wise below) must 
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\47_hybrid_global_local_split\GRADUATION.md; winning_ideas\_output\47_hybrid_global_local_split\full\verdict.json; winning_ideas\61_hybrid_root_confirm\GRADUATION.md
 \Cref{tab:w47-5} lists the arms and their numbers.
 \begin{table}[H]\centering\small
-\caption{Idea 47 against its baselines. Each cell lists seeds 1337, 7 and 42 in that order. Cost is counted, not timed.}\label{tab:w47-5}
+\caption{Idea 47 against its baselines. Each cell lists seeds 1337, 7 and 42 in that order. Cost is counted, not timed. Inference: the deployed ONNX graphs run in ONNX Runtime on the CPU (\texttt{CPUExecutionProvider} in \texttt{scripts/train\_hybrid.py}); the rollouts stage, every arm and seed, took 0.9 s in idea 47 and 2.2 s in idea 61 (\texttt{winning\_ideas/\_output/47\_hybrid\_global\_local\_split/full/state.json}, \texttt{winning\_ideas/\_output/61\_hybrid\_root\_confirm/full/state.json}).}\label{tab:w47-5}
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
-H0, fully node-wise (control) & bunny, 240 views & 120 epochs, cpu & \notrecorded & baseline \\
-H1, gate arm: H1 / H0 & bunny, 60 held out & 120 epochs, cpu & \notrecorded & 0.99001, 0.99198, 0.98935: PASS \\
-H1 / simple split rule & bunny, 60 held out & 120 epochs, cpu & \notrecorded & 0.98431, 0.98224, 0.98170: PASS \\
-H1 against SAH (reported) & bunny, 60 held out & 120 epochs, cpu & \notrecorded & 1.01112, 1.00899, 1.00844 \\\midrule
-Confirmation, idea \idearef{61}: H1 / H0 & bunny, 1024 views, 256 held out & 120 epochs, cpu & \notrecorded & 0.98987, 0.99177, 0.99081: PASS \\
-Confirmation, idea \idearef{61}: H1 / simple split rule & bunny, 256 held out & 120 epochs, cpu & \notrecorded & 0.98103, 0.98193, 0.98197: PASS \\
-Confirmation, idea \idearef{61}: H1 against SAH (reported) & bunny, 256 held out & 120 epochs, cpu & \notrecorded & 1.0102, 1.0111, 1.0112 \\
-Confirmation, idea \idearef{61}: H2, oracle root, against SAH (reported) & bunny & H0 model & \notrecorded & 1.00331, 1.00557, 1.00378 \\
+H0, fully node-wise (control) & bunny, 240 views & 120 epochs, cpu & cpu, ONNX Runtime; all rollouts 0.9 s & baseline \\
+H1, gate arm: H1 / H0 & bunny, 60 held out & 120 epochs, cpu & cpu, ONNX Runtime; all rollouts 0.9 s & 0.99001, 0.99198, 0.98935: PASS \\
+H1 / simple split rule & bunny, 60 held out & 120 epochs, cpu & cpu, ONNX Runtime; all rollouts 0.9 s & 0.98431, 0.98224, 0.98170: PASS \\
+H1 against SAH (reported) & bunny, 60 held out & 120 epochs, cpu & cpu, ONNX Runtime; all rollouts 0.9 s & 1.01112, 1.00899, 1.00844 \\\midrule
+Confirmation, idea \idearef{61}: H1 / H0 & bunny, 1024 views, 256 held out & 120 epochs, cpu & cpu, ONNX Runtime; all rollouts 2.2 s & 0.98987, 0.99177, 0.99081: PASS \\
+Confirmation, idea \idearef{61}: H1 / simple split rule & bunny, 256 held out & 120 epochs, cpu & cpu, ONNX Runtime; all rollouts 2.2 s & 0.98103, 0.98193, 0.98197: PASS \\
+Confirmation, idea \idearef{61}: H1 against SAH (reported) & bunny, 256 held out & 120 epochs, cpu & cpu, ONNX Runtime; all rollouts 2.2 s & 1.0102, 1.0111, 1.0112 \\
+Confirmation, idea \idearef{61}: H2, oracle root, against SAH (reported) & bunny & H0 model & cpu, ONNX Runtime; all rollouts 2.2 s & 1.00331, 1.00557, 1.00378 \\
 \bottomrule\end{tabularx}
 \end{table}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\47_hybrid_global_local_split\GRADUATION.md; winning_ideas\_output\47_hybrid_global_local_split\full\verdict.json; winning_ideas\61_hybrid_root_confirm\GRADUATION.md

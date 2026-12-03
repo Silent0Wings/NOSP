@@ -1,5 +1,5 @@
 \nextheadline{0.2 to 0.5\,\% cheaper than SAH (counted)}
-\ideaheader{\detokenize{56_classifier_vs_sah}}{Idea 56: Classifier against SAH on unseen directions}{\verdictWin}{splits}{inference}{\notrecorded{}}{speed (counted cost only)}{A small classifier picks the root of each tree, and on directions it never saw the tree costs slightly less to search than a surface-area-heuristic (SAH) tree.}
+\ideaheader{\detokenize{56_classifier_vs_sah}}{Idea 56: Classifier against SAH on unseen directions}{\verdictWin}{splits}{inference}{CPU (ONNX Runtime)}{speed (counted cost only)}{A small classifier picks the root of each tree, and on directions it never saw the tree costs slightly less to search than a surface-area-heuristic (SAH) tree.}
 \input{plain/56.tex}
 
 
@@ -153,16 +153,16 @@ Gate, as recorded (confirmed by me on 2026-11-06, before any full run): for ever
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\56_classifier_vs_sah\GRADUATION.md; winning_ideas\_output\56_classifier_vs_sah\full\verdict.json
 \Cref{tab:w56-5} lists the arms and their numbers.
 \begin{table}[H]\centering\small
-\caption{Idea 56 against its baselines. Each cell lists the pooled cost ratio against the default SAH tree. Cost is counted, not timed.}\label{tab:w56-5}
+\caption{Idea 56 against its baselines. Each cell lists the pooled cost ratio against the default SAH tree. Cost is counted, not timed. Inference: ONNX Runtime on the CPU, one thread (\texttt{CPUExecutionProvider} in \texttt{playground/51\_cost\_model\_distillation/scripts/rank\_candidates.py}); the picks stage for all six models took 0.1 s (\texttt{winning\_ideas/\_output/56\_classifier\_vs\_sah/full/state.json}).}\label{tab:w56-5}
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
-Default SAH tree (baseline) & bunny, 972 unseen views & none & \notrecorded{} & cost 1.000 \\
-Classifier, seed 1337 & bunny, 972 unseen views & 60 epochs, cap split & \notrecorded{} & 0.99459; CI upper 0.99543; vs constant CI upper 0.99598: PASS \\
-Classifier, seed 7 & same & same & \notrecorded{} & 0.99641; 0.99730; 0.99782: PASS \\
-Classifier, seed 42 & same & same & \notrecorded{} & 0.99773; 0.99890; 0.99937: PASS \\
-Best constant cell (reported) & same & none & \notrecorded{} & 0.99958; CI upper 0.99983 \\
-Per-view oracle (reported) & same & none & \notrecorded{} & 0.98644 \\\midrule
-Interleaved split, classifier (reported, not gated) & bunny, 648 views & 60 epochs & \notrecorded{} & 0.98916, 0.98937, 0.98919 (seeds 1337, 7, 42) \\
+Default SAH tree (baseline) & bunny, 972 unseen views & none & none (no model) & cost 1.000 \\
+Classifier, seed 1337 & bunny, 972 unseen views & 60 epochs, cap split & cpu, ONNX Runtime, about 16 $\mu$s per pick & 0.99459; CI upper 0.99543; vs constant CI upper 0.99598: PASS \\
+Classifier, seed 7 & same & same & cpu, ONNX Runtime, about 16 $\mu$s per pick & 0.99641; 0.99730; 0.99782: PASS \\
+Classifier, seed 42 & same & same & cpu, ONNX Runtime, about 16 $\mu$s per pick & 0.99773; 0.99890; 0.99937: PASS \\
+Best constant cell (reported) & same & none & none (no model) & 0.99958; CI upper 0.99983 \\
+Per-view oracle (reported) & same & none & none (no model) & 0.98644 \\\midrule
+Interleaved split, classifier (reported, not gated) & bunny, 648 views & 60 epochs & cpu, ONNX Runtime, about 16 $\mu$s per pick & 0.98916, 0.98937, 0.98919 (seeds 1337, 7, 42) \\
 \bottomrule\end{tabularx}
 \end{table}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\56_classifier_vs_sah\GRADUATION.md; winning_ideas\_output\56_classifier_vs_sah\full\verdict.json

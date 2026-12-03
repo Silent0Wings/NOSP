@@ -141,14 +141,14 @@ Gate, as recorded (declared before any code or run, my round 7 of decisions, ite
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\62_classifier_rejittered_rays\GRADUATION.md; winning_ideas\_output\62_classifier_rejittered_rays\full\verdict.json
 \Cref{tab:w62-5} lists the arms and their numbers.
 \begin{table}[H]\centering\small
-\caption{Idea 62 against its baselines, per arm: the meshes, the training, the inference and the result. Cost is counted, not timed.}\label{tab:w62-5}
+\caption{Idea 62 against its baselines, per arm: the meshes, the training, the inference and the result. Cost is counted, not timed. Inference: idea \idearef{56}'s graphs in ONNX Runtime on the CPU, one thread (\texttt{CPUExecutionProvider} in \texttt{playground/51\_cost\_model\_distillation/scripts/rank\_candidates.py}); the inference stage took 0.1 s (\texttt{winning\_ideas/\_output/62\_classifier\_rejittered\_rays/full/state.json}).}\label{tab:w62-5}
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
-Classifier / SAH, seed 1337 & bunny, 972 views, jitter 1 to 4 & none (idea \idearef{56}'s model) & \notrecorded{} & 0.99467; CI upper 0.99549: PASS \\
-Classifier / SAH, seed 7 & same & none & \notrecorded{} & 0.99637; CI upper 0.99723: PASS \\
-Classifier / SAH, seed 42 & same & none & \notrecorded{} & 0.99777; CI upper 0.99893: PASS \\
-Classifier / best constant, CI upper & same & none & \notrecorded{} & 0.99605, 0.99777, 0.99943 (seeds 1337, 7, 42): PASS \\
-Same trees on idea \idearef{56}'s label grid (jitter 0, reference) & bunny & none & \notrecorded{} & 0.99459, 0.99641, 0.99773 \\
+Classifier / SAH, seed 1337 & bunny, 972 views, jitter 1 to 4 & none (idea \idearef{56}'s model) & cpu, ONNX Runtime, about 16 $\mu$s per pick & 0.99467; CI upper 0.99549: PASS \\
+Classifier / SAH, seed 7 & same & none & cpu, ONNX Runtime, about 16 $\mu$s per pick & 0.99637; CI upper 0.99723: PASS \\
+Classifier / SAH, seed 42 & same & none & cpu, ONNX Runtime, about 16 $\mu$s per pick & 0.99777; CI upper 0.99893: PASS \\
+Classifier / best constant, CI upper & same & none & cpu, ONNX Runtime, about 16 $\mu$s per pick & 0.99605, 0.99777, 0.99943 (seeds 1337, 7, 42): PASS \\
+Same trees on idea \idearef{56}'s label grid (jitter 0, reference) & bunny & none & cpu, ONNX Runtime, about 16 $\mu$s per pick & 0.99459, 0.99641, 0.99773 \\
 \bottomrule\end{tabularx}
 \end{table}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\62_classifier_rejittered_rays\GRADUATION.md; winning_ideas\_output\62_classifier_rejittered_rays\full\verdict.json
@@ -167,7 +167,7 @@ In plain terms: the margin on new rays matches the one idea \idearef{56} found o
   \item Counted cost only. Idea \idearef{58} timed idea \idearef{56}'s trees on the clock and found no speed-up (FAIL 0 of 3). So this result does not show a faster search.
   \item The margin is small. For seed 42 the constant-cell criterion holds by only about 0.0006 (the idea \idearef{56} review of 2026-11-07).
   \item One mesh (the bunny). The gate views are the cap directions of idea \idearef{56}.
-  \item The integrity check of idea \idearef{56} is cited in the GRADUATION record as REVIEW for one grandfathered line, and this idea's verdict-is-not-trivial check is not recorded.
+  \item The integrity check of idea \idearef{56} is cited in the GRADUATION record as REVIEW for one grandfathered line, and this idea's verdict-is-not-trivial check is REVIEW too: the GRADUATION line keeps only the first REVIEW, and the check returns REVIEW whenever the gate's baseline is nested in the model's choices, which \texttt{verdict.json} declares (\texttt{baseline\_nested}: true), as for idea \idearef{56} (\texttt{playground/\_shared/integrity.py}, \texttt{winning\_ideas/\_output/62\_classifier\_rejittered\_rays/full/verdict.json}).
   \item The GRADUATION record flags this idea's own integrity check as REVIEW: one grandfathered no-fake-data hit in an imported tools module.
 \end{itemize}
 

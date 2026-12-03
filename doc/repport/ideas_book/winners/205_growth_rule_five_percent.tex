@@ -75,11 +75,11 @@ Usual engine rule (baseline) & 12 test meshes & none & none & reference (100 \%)
 Growth rule, tau 2.5 (this idea) & 12 test meshes & none & none & 60 \% less time (95 \% range ends at 43 \% of the baseline's time); tree 2.6 \% worse; PASS \\
 Never rebuilding (reported) & 12 test meshes & none & none & 73 \% less time; tree 4.1 \% worse (reported only) \\
 Fixed interval of 8 frames (reported) & 12 test meshes & none & none & 93 \% more time; tree 0.9 \% better (reported only) \\
-Growth rule on T250k, idea \idearef{184}'s meshes (reported) & \notrecorded & none & none & 70 \% less time; tree 5.0 \% worse (reported only) \\
-Growth rule on T500k, idea \idearef{184}'s meshes (reported) & \notrecorded & none & none & 71 \% less time; tree 9.5 \% worse (reported only) \\
+Growth rule on T250k, idea \idearef{184}'s meshes (reported) & 3 meshes, 202,027 to 210,815 triangles & none & none & 70 \% less time; tree 5.0 \% worse (reported only) \\
+Growth rule on T500k, idea \idearef{184}'s meshes (reported) & 3 meshes, 402,375 to 439,678 triangles & none & none & 71 \% less time; tree 9.5 \% worse (reported only) \\
 \bottomrule\end{tabularx}
 \end{table}
-% source: playground\_output\205_growth_rule_five_percent\full\verdict.json; playground\_output\205_growth_rule_five_percent\full\09_summary\gate_summary.md; winning_ideas\205_growth_rule_five_percent\GRADUATION.md
+% source: playground\_output\205_growth_rule_five_percent\full\verdict.json; playground\_output\205_growth_rule_five_percent\full\09_summary\gate_summary.md; winning_ideas\205_growth_rule_five_percent\GRADUATION.md; T250k and T500k meshes and triangles: playground\_output\95_occlusion_mesh_size_tiers\full\04_merge\manifest.json (the six meshes timed in playground\_output\205_growth_rule_five_percent\full\07_timing)
 Per mesh, the growth rule's time is 26 to 75 \% lower. Its tree is from 0.9 \% better to 8.6 \% worse. Four of the twelve meshes are above 5 \% on their own (\Cref{tab:w205-2}).
 
 \begin{table}[H]\centering\small

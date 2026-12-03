@@ -54,7 +54,7 @@
 The same network as idea \idearef{09}, trained on the cpu (as written in the run record).
 \nospspec{Network and training settings}{hidden size/64, node features/24, camera features/12, exported levels/four, batch of nodes/15, ONNX opset/17, parameters/11013, epochs/120, seeds/1337 and 42 and 7}
 
-Training data: 1024 generated views of the bunny, with 256 held out for testing per seed. Without a confirmed learning rate in this record, the rate is \notrecorded{}.
+Training data: 1024 generated views of the bunny, with 256 held out for testing per seed. The learning rate is 0.001 with the Adam optimizer, the same in all three seeds (\texttt{winning\_ideas/\_output/59\_recursive\_node\_wise\_confirm/full/04\_train/seed*/run.json}, \texttt{tools/training/train\_recursive\_predictor.py}). Inference runs on the CPU: ONNX Runtime with its default CPU provider and one thread, as no GPU provider is added (\texttt{src/neural/RecursivePredictor.cpp}).
 
 \Cref{fig:w59-3} shows the training and export.
 \begin{figure}[H]\centering

@@ -11,7 +11,7 @@
   \cardrow{Comparison protocol}{Scenes S160\_mixed and S640\_mixed (nine meshes); 27 new camera paths per scene; seeds 1337, 2024 and 7; caches primed with 64 frames; Turbo power plan; AMD Ryzen 9 5900HS, NVIDIA GeForce RTX 3080 Laptop GPU (verdict.json).}
   \cardrow{Trained where}{Nothing is trained here. T100k\_1 uses idea \idearef{209}'s retrained network; the other eight meshes use idea \idearef{149}'s original networks.}
   \cardrow{Inferred where}{GPU only. One batched call per mesh among a frame's misses: 2.1 batched calls per frame at 160 objects and 4.4 at 640 (decision 330). No CPU inference arm.}
-  \cardrow{Train--run mismatch}{\notrecorded{}}
+  \cardrow{Train--run mismatch}{\texttt{T100k\_1}'s network is idea \idearef{209}'s, fitted at 1.6 to 16 units; the other eight meshes use idea \idearef{149}'s original networks, fitted on 1024 poses at 1.6 to 9.5 units. Each hide cut is set on held-out poses so that at most 1 \% of visible part-views are wrongly hidden there. The mixed scenes also place objects beyond 9.5 units: wrongly hidden pixels of the batch are 3.18 \% (160 objects) and 2.95 \% (640) beyond 9.5 units, against 0.74 \% and 0.53 \% at 4 to 9.5 units and 0.08 \% and 0.10 \% nearer (warm caches, reported only) (\texttt{playground/149\_gpu\_resident\_visibility/configs/gpu\_resident\_visibility.json}; idea \idearef{209}'s \texttt{many\_copies\_timed.json}; this run's \texttt{full/07\_summary/summary.md}).}
   \cardrow{Ablation evidence}{The fixed shared cache is the reported baseline. The batch's median frame is 0.980 and 1.000 of it (a tie at 640), so the gain at 640 comes from the removed slow frames.}
   \cardrow{Reproduce}{\texttt{playground/213\_batched\_cache\_mixed\_scenes/run\_all.bat} (full run; the winner folder is a frozen copy).}
 \end{winnercard}
@@ -26,12 +26,12 @@ The figure above shows the steps, not measured values, and the tool has no pictu
 \Cref{fig:w213-v4} shows the scene itself, without the app's text panel.
 
 \subsection*{Model}
-Nothing is trained in this idea. T100k\_1 uses idea \idearef{209}'s retrained network, and the other eight meshes use idea \idearef{149}'s original networks, one per mesh and model seed. Their architecture is \notrecorded{} in the files I read.
+Nothing is trained in this idea. T100k\_1 uses idea \idearef{209}'s retrained network, and the other eight meshes use idea \idearef{149}'s original networks, one per mesh and model seed. All 27 networks (9 meshes, 3 seeds) share one layout: a small fully connected network on 23 inputs per part (15 geometric features of the part for the camera, plus the part's learned embedding of 8 values), hidden layers of 24 and 16 units with ReLU, and 1 output (the hide score), 993 network weights. Only the embedding table differs, 1,372 to 6,889 parts by 8, so the files are 47,908 to 224,452 bytes (headers of the \texttt{.x149net} files in \texttt{playground/\_output/149\_gpu\_resident\_visibility/full/05\_export} and idea \idearef{209}'s \texttt{04\_export}; \texttt{visibility\_core.py}, \texttt{pack\_weights}).
 
 \subsection*{Cost}
 \begin{itemize}[nosep]
   \item Full run, Turbo: the timing stage took 4430.4 s (about 74 minutes). The parity stage took 36.3 s, the scene stage 6.0 s, and the score stage 1.2 s (\texttt{state.json}).
-  \item The written estimate for the timing stage is \notrecorded{} in the files I read.
+  \item The written estimate for the timing stage was 120 minutes, marked as a guess, not measured (\texttt{configs/many\_copies\_timed.json}, \texttt{estimate\_basis}); the stage took about 38 \% less.
   \item Training: none. Quick run: a wiring check only; no quick verdict is recorded.
 \end{itemize}
 

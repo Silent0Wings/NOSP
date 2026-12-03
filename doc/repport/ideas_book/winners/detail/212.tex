@@ -10,8 +10,8 @@
   \cardrow{Baseline}{Idea 209's shared cache (the ``shared'' arm), live frustum culling (the faster of the per-object frustum test and live frustum + occlusion culling), winner \idearef{168}'s stored tables, and draw-everything. All are timed in the same run, on the same paths.}
   \cardrow{Comparison protocol}{Scenes of 160 and 640 copies of \texttt{T100k\_1}, 27 new camera paths, 3 model seeds, primed caches (64 frames replayed untimed), Turbo power plan, run alone. Hardware: AMD Ryzen 9 5900HS, NVIDIA GeForce RTX 3080 Laptop GPU (\texttt{full/verdict.json}).}
   \cardrow{Trained where}{Nothing is trained. The networks are idea \idearef{209}'s, on the GPU.}
-  \cardrow{Inferred where}{The network answers on the GPU, one batched call per frame with misses, inside the timed frame. No CPU inference was timed (\notrecorded{} on the CPU).}
-  \cardrow{Train--run mismatch}{\notrecorded{}}
+  \cardrow{Inferred where}{The network answers on the GPU, one batched call per frame with misses, inside the timed frame. There is no CPU inference arm: the flow follows the owner's rule against CPU network work (\texttt{full/07\_summary/summary.md}; \texttt{scripts/cpu\_network\_rule.py}).}
+  \cardrow{Train--run mismatch}{The networks are idea \idearef{209}'s: fitted on 922 poses of \texttt{T100k\_1} at 1.6 to 16 units, with the hide cut set on 102 held-out poses so that at most 1 \% of visible part-views are wrongly hidden there. The run draws 160 or 640 moved and rotated copies on 27 new camera paths; wrongly hidden pixels of the batch there are 0.01 to 1.15 \% by distance band, highest beyond 9.5 units (warm caches, reported only) (idea \idearef{209}'s \texttt{full/state.json}; this run's \texttt{full/07\_summary/summary.md}).}
   \cardrow{Ablation evidence}{Fence arm (answers adopted a frame later), and a budget of 4 answers per frame: reported, not gated. The batched arm is the gated one.}
   \cardrow{Reproduce}{\texttt{playground\textbackslash 212\_batched\_cache\_mean\_frame\textbackslash run\_all.bat} (full run: the timing stage took about 15.6 minutes).}
 \end{winnercard}
@@ -32,7 +32,7 @@ No model is trained. The network is idea \idearef{209}'s visibility network, ret
 \begin{itemize}[nosep]
   \item Run, Turbo: the timing stage took 936.8 s (about 15.6 minutes). The scene stage took 6.1 s, the parity stage 9.6 s and the score stage 1.2 s (\texttt{state.json}).
   \item Training: none (the networks are idea 209's).
-  \item Inference cost on the CPU: \notrecorded{} (no CPU arm). On the GPU, the frame time is in \Cref{tab:w212-3}.
+  \item Inference cost on the CPU: none, there is no CPU inference arm (owner rule; \texttt{full/07\_summary/summary.md}). On the GPU, the frame time is in \Cref{tab:w212-3}.
 \end{itemize}
 
 \subsection*{Sources}

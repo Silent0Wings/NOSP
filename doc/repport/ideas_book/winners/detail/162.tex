@@ -65,7 +65,7 @@
 % source: winning_ideas\162_shadow_caster_table_tuned_baseline\README.md; winning_ideas\162_shadow_caster_table_tuned_baseline\configs\shadow\_table.json
 
 \subsection*{Model}
-No model is trained. The table is filled from the training light poses and labels that idea \idearef{146} produced (read and pinned by hash). The settings are in the card below (\texttt{configs/shadow\_table.json}); the miss path is the tuned test over every group. Device: RTX 3080. Table size: \notrecorded.
+No model is trained. The table is filled from the training light poses and labels that idea \idearef{146} produced (read and pinned by hash). The settings are in the card below (\texttt{configs/shadow\_table.json}); the miss path is the tuned test over every group. Device: RTX 3080. Table size: 377,268 to 3,579,084 bytes per table (smallest on a T100k mesh, largest on a T500k mesh), 27 tables (9 meshes, 3 seeds) in all (\texttt{winning\_ideas/\_output/162\_shadow\_caster\_table\_tuned\_baseline/full/state.json}, stages.table, bytes).
 \nospspec{Configuration of 162}{training directions per light shell/4096, training poses per seed/8192, distance bins (times the mesh radius)/1.0 to 1.5 and 1.5 to 2.0, octahedral direction grid per bin/16 x 16, poses per filled cell (at least)/4, held-out light directions per shell/64, held-out seed/20261114, field of view (degrees)/30, seeds/4242 and 9001 and 31337}
 
 \subsection*{Guards of a run}
@@ -91,7 +91,7 @@ No model is trained. The table is filled from the training light poses and label
 
 
 \subsection*{Cost}
-Time to run: \notrecorded{} (the full run's duration is not in the decisions file). Time to train: none. Table build time: \notrecorded.
+Time to run: the full run's stage times sum to 583.6 s, about 10 minutes (draw 438.8 s, room pre-check 113.0 s, labels 20.7 s), from 09:09 to 09:19 UTC on 2026-11-19; the quick run's sum to 8.7 s (\texttt{winning\_ideas/\_output/162\_shadow\_caster\_table\_tuned\_baseline/full/state.json}; \texttt{playground/\_output/162\_shadow\_caster\_table\_tuned\_baseline/quick/state.json}). Time to train: none. Table build time: 6.6 s for all 27 tables, about 0.24 s per table (same state.json, stages.table).
 
 \subsection*{Sources}
 \begin{itemize}[nosep]

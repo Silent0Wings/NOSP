@@ -167,14 +167,14 @@ The configurable onion is at least level with it.
 \subsection*{Limits and disclaimer}
 \begin{itemize}
   \item Performance hiccup: one of about 70 CPU load samples read 8.5 \% against an 8 \% limit (OneDrive sync). Extra background load can only slow the method down, never make it look better, and the result still passed. The hardware record is INVALID for this reason, so the pass is not a clean pass by the rule. I graduated it (item 159 (c)); idea \idearef{149}'s loaded and quiet runs agreed within 0.5 \%.
-  \item The gain is for a slow camera. Idea \idearef{163} found that cache gains fall as the camera moves faster (break-even of 160's V2 setting in the chart below). This idea's own break-even is \notrecorded.
+  \item The gain is for a slow camera. Idea \idearef{163} found that cache gains fall as the camera moves faster (break-even of 160's V2 setting in the chart below). This idea's own break-even was not measured: its run timed one slow camera path only (64 frames, path amplitude 4 degrees; \texttt{winning\_ideas/165\_configurable\_onion\_cache/configs/configurable\_onion\_cache.json}), and no speed sweep was run for it.
   \item The two-layer arm was reported only and is not scored.
   \item The integrity check at graduation was REVIEW: 108 views per mesh, below the 256 that the verdict check asks for.
   \item The rule ``no reported grid point is faster than the chosen setting'' was checked read-only (audit of 2026-11-19): none is.
 \end{itemize}
 
 \Cref{fig:w165-c5} plots one result.
-\begin{nospchart}[nosp base=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{camera speed in degrees per frame where 160's V2 stops beating the whole-mesh draw (idea 163)}{T100k,T250k,T500k}{Break-even speed of winner 160's V2 setting; this idea's own is not recorded.\label{fig:w165-c5}}
+\begin{nospchart}[nosp base=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{camera speed in degrees per frame where 160's V2 stops beating the whole-mesh draw (idea 163)}{T100k,T250k,T500k}{Break-even speed of winner 160's V2 setting; this idea's own was not measured (its run timed one slow path only).\label{fig:w165-c5}}
   \addplot[nosp neutral] coordinates {(0.15,T100k) (0.45,T250k) (0.89,T500k)};
 \end{nospchart}
 % source: winning_ideas\165_configurable_onion_cache\GRADUATION.md

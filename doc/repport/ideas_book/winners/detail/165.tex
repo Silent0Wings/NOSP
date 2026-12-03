@@ -6,7 +6,7 @@
   \cardrow{Task}{Input: the camera's view direction. Output: the list of visible parts to draw.}
   \cardrow{Success criterion}{Every tier: median ratio and CI upper end below 1 against winner \idearef{160}'s V2 and against the whole-mesh draw (3 of 3 tiers); controls within 0.15 \% of 1.}
   \cardrow{Intended use}{One large static mesh seen from far views by a slow camera.}
-  \cardrow{Out of scope}{A fast camera (idea \idearef{163} found cache gains fall with speed); this idea's own break-even speed is \notrecorded{}. The two-layer arm is reported only, not scored.}
+  \cardrow{Out of scope}{A fast camera (idea \idearef{163} found cache gains fall with speed); this idea's own break-even speed was not measured (the run timed one slow path only: 64 frames, amplitude 4 degrees, \texttt{configs/configurable\_onion\_cache.json}). The two-layer arm is reported only, not scored.}
   \cardrow{Baseline}{Winner 160's V2 setting (K = 1, 2 degrees, linear) and the whole-mesh draw; A/A twin of the baseline.}
   \cardrow{Comparison protocol}{9 merged meshes, 108 held-out views per mesh walked as camera paths, 3 seeds, worst seed, 3 size tiers, 95 \% bootstrap CI\citep{efron1993bootstrap}; one laptop, RTX 3080 Laptop GPU; one performance hiccup (see Limits), graduated by me.}
   \cardrow{Trained where}{Nothing is trained here. The networks are idea \idearef{149}'s, read as pinned files (54 files). Tuning used 24 random view directions (seed 165), each at least 5 degrees from every test direction. Device of idea \idearef{149}'s training: the GPU, as its README says.}
@@ -109,7 +109,7 @@ No model is trained here. The networks are idea \idearef{149}'s trained networks
   \addplot[nosp neutral] coordinates {(33,Estimate 1) (64,Estimate 2) (114,Estimate 3) (146,Measured run)};
 \end{nospchart}
 % source: winning_ideas\165_configurable_onion_cache\GRADUATION.md
-Quick run: \notrecorded. Time to train: none here.
+Quick run: its stage times sum to 27.2 s on one mesh (T100k\_1), timing stage 17.7 s, on 2026-11-19 (\texttt{playground/\_output/165\_configurable\_onion\_cache/quick/state.json}). Time to train: none here.
 
 \subsection*{Sources}
 \begin{itemize}[nosep]

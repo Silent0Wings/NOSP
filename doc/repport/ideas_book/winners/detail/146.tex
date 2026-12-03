@@ -119,8 +119,8 @@ No neural network. Each seed draws its training light poses, listed in the card.
 \subsection*{Cost}
 \begin{itemize}[nosep]
   \item Labels stage: estimated about 42 minutes on the GPU (one pose per pass). Full run: planned at about 1 hour (catalog). Measured stage times of the full run (state.json): labels 1050.3 s, draw 463.0 s, room pre-check 105.4 s, table 6.7 s; about 27 minutes in all.
-  \item Table building happens once per mesh and seed; its time is not recorded.
-  \item Quick run: a wiring check only; time not recorded.
+  \item Table building happens once per mesh and seed: the table stage built all 27 tables (9 meshes, 3 seeds) in 6.7 s, about 0.25 s per table; each table is 377,268 to 3,579,084 bytes (\texttt{winning\_ideas/\_output/146\_shadow\_caster\_table\_frustum/full/state.json}, stages.table).
+  \item Quick run: a wiring check only on one mesh (T100k\_1, 32 held-out poses); its stage times sum to 11.6 s (\texttt{playground/\_output/146\_shadow\_caster\_table\_frustum/quick/state.json}).
 \end{itemize}
 
 \subsection*{Sources}

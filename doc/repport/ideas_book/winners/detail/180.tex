@@ -11,7 +11,7 @@
   \cardrow{Comparison protocol}{9 meshes (3 per tier); 108 held-out views of idea \idearef{149}; 3 seeds; worst seed per mesh; 10 timed rounds; A/A control on seed 1337 only (owner setting); 95 \% bootstrap, 10000 resamples, seed 20261109.}
   \cardrow{Trained where}{Nothing is trained here. The network is idea \idearef{149}'s, read as pinned files.}
   \cardrow{Inferred where}{Layer 1 (on a miss) and layer 2 (prefetch) run the network on the GPU, in the same pass when a frame runs both. The zone test and the predictor run on the CPU, inside the timed host decision. The network's cost is inside the timed number.}
-  \cardrow{Train--run mismatch}{\notrecorded{}}
+  \cardrow{Train--run mismatch}{The networks were trained on idea \idearef{149}'s 1,024 training poses and run here on its 108 held-out views per mesh. Lead and share were tuned on 24 tuning views per tuning mesh, each at least 5 degrees from every held-out view (seed 165), and frozen before the held-out timing. Wrongly hidden pixels: 0.02 \% of covered pixels in the screenshots, the same as V2 (reported only). Sources: \texttt{configs/two\_layer.json}, \texttt{configs/gate.yaml}, \texttt{GRADUATION.md}; \texttt{winning\_ideas/149\_gpu\_resident\_visibility/configs/gpu\_resident\_visibility.json}.}
   \cardrow{Ablation evidence}{Against the best single-layer version (v2\_opt, same lean network run): 22 \%, 10 \% and 9 \% faster on the own path (T100k, T250k, T500k). In the rule simulation, the second spare list alone (no prefetch) cuts 24.5 \% of network runs on the own path.}
   \cardrow{Reproduce}{\texttt{playground\textbackslash 180\_two\_layer\_prefetch\_onion\textbackslash run\_all.bat} (full run; \texttt{--quick} is a wiring check only).}
 \end{winnercard}

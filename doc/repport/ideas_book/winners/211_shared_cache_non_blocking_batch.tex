@@ -73,7 +73,7 @@ Comparison & 160 copies & 640 copies \\\midrule
 Batch against shared cache, idea 209 (ratio, upper end) & 0.971 (1.002) & 0.998 (1.001) \\
 Batch against live frustum culling (ratio, upper end) & 0.36 (0.40) & 0.30 (0.34) \\
 Batch against winner 168's tables (ratio, upper end) & 0.46 (0.57) & 0.39 (0.44) \\
-Batch against a cache per copy (reported) & 0.973 (1.000) & 1.004 (upper end \notrecorded{}) \\
+Batch against a cache per copy (reported) & 0.973 (1.000) & 1.004 (1.011) \\
 \midrule
 Mean frame, pooled, shared cache (\textmu s) & 636 & 2020 \\
 Mean frame, pooled, batch (\textmu s) & 209 & 551 \\
@@ -86,7 +86,7 @@ Paths slower than live frustum culling on median frames, batch & 1 of 27 & 0 of 
 A/A control (draw-everything against draw-everything) & 1.00002 & 1.00005 \\
 \bottomrule\end{tabularx}
 \end{table}
-% source: winning_ideas\211_shared_cache_non_blocking_batch\GRADUATION.md; playground\_output\211_shared_cache_non_blocking_batch\full\verdict.json
+% source: winning_ideas\211_shared_cache_non_blocking_batch\GRADUATION.md; playground\_output\211_shared_cache_non_blocking_batch\full\verdict.json; playground\_output\211_shared_cache_non_blocking_batch\full\06_summary\summary.md (per_copy upper end at 640)
 \begin{figure}[H]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w211_result_gate.png}
 \caption{Batch frame time over each baseline: the median over 27 paths at 160 and 640 copies (bars), with the 95\% upper end (black lines). Below 1 is faster. Against idea 209's shared cache the batch only ties (0.971 and 0.998), which is why the gate fixed before the run failed. Source: the summary of the full run (06\_summary, gate baselines).}\label{fig:w211-v1}

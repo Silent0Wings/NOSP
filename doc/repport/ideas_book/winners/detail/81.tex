@@ -9,7 +9,7 @@
   \cardrow{Out of scope}{The lookup's own time and the build of 153 trees per mesh; idea \idearef{82}'s 32-ray seeds; a scene-type advantage (idea \idearef{88} failed 0 of 3).}
   \cardrow{Baseline}{The default SAH tree, timed on the same views and rays. The plain bvh-index tree is reported, not gated.}
   \cardrow{Comparison protocol}{26 meshes, 216 held-out cap views, 50 timed rounds after 20 warm-up, same rays; statistic: pooled median time ratio, 95 \% bootstrap CI \citep{efron1993bootstrap} over directions; one fixed seed per unit, 20261110 (configs/sweep.json; what it seeds is not stated); hardware: one CPU, AMD Ryzen 9 5900HS (run verdict.json).}
-  \cardrow{Trained where}{No neural network. The nearest-neighbour lookup is fitted on counted costs (idea \idearef{75}). It is tuned and fitted in NumPy on the CPU (sweep\_core.py); the whole picks stage took 30.4 s (state.json); a separate fit time is \notrecorded{}.}
+  \cardrow{Trained where}{No neural network. The nearest-neighbour lookup is fitted on counted costs (idea \idearef{75}). It is tuned and fitted in NumPy on the CPU (sweep\_core.py); the whole picks stage took 30.4 s (state.json). The run times fit and predict together, not the fit alone: 0.0825 to 0.1234 ms per view across the 26 meshes, the median of 3 repeats (\texttt{winning\_ideas/\_output/81\_root\_bvh\_time\_wider/full/state.json}, \texttt{sweep\_core.py}).}
   \cardrow{Inferred where}{The lookup picks one root plane per view. It runs in numpy on the CPU, about 90 microseconds per view (3 to 5 in C++, idea \idearef{83}) (inference audit, 2026-11-16). Its cost is not charged in the timed number. The ray walk itself runs on the CPU.}
   \cardrow{Train--run mismatch}{The lookup is fitted on counted costs but judged on time. Each scene type has only 3 or 4 meshes, so the scene-type medians are weak evidence.}
   \cardrow{Ablation evidence}{Plain bvh-index tree against the pick: 11.5 \% faster to 0.15 \% slower, faster on 25 of 26 meshes; by scene type the gain over it is 1 to 6 \%. No other ablation recorded.}
@@ -65,7 +65,7 @@ No real picture of this run exists in the repository, so the sketch below shows 
 \subsection*{Model}
 No neural network. The root choice is a \textbf{k-nearest-neighbour lookup} (idea \idearef{76}'s code, read by path) over the counted costs of the joined trees: one row per view, one column per root plane, rejected planes set to infinity. Idea \idearef{75} searched the grid in the card below.
 
-\nospspec{Idea 75 search grid}{k/1 or 3 or 5 or 9 or 15, beta/0.5 or 1.0 or 2.0 or same shell, lambda/0 or 0.5 or 2 or 8} The setting chosen for each mesh is not recorded in the files used for this page.
+\nospspec{Idea 75 search grid}{k/1 or 3 or 5 or 9 or 15, beta/0.5 or 1.0 or 2.0 or same shell, lambda/0 or 0.5 or 2 or 8} The setting chosen for each mesh is in the run record (\texttt{winning\_ideas/\_output/81\_root\_bvh\_time\_wider/full/state.json}, picks stage): k = 1 on 6 meshes, 3 on 11, 5 on 8 and 15 on 1; beta 0.5 on 14 and 1.0 on 12; lambda 0 on 10, 0.5 on 6, 2 on 2 and 8 on 8.
 \Cref{fig:w81-3} shows the model path.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
@@ -103,8 +103,8 @@ No neural network. The root choice is a \textbf{k-nearest-neighbour lookup} (ide
 \subsection*{Cost}
 \begin{itemize}[nosep]
   \item Full run: 2026-11-09, about 22 minutes. Before the queue 0.35 of 16 cores were busy.
-  \item Quick run: one unit, 5 timed rounds; wiring check only. Time not recorded.
-  \item Training (kNN fit) time: not recorded. Building the 153 trees per mesh: offline, not timed.
+  \item Quick run: one unit, 5 timed rounds; wiring check only. Its stages took 14.0 s (build 0.0 s, picks 2.3 s, time 11.7 s), 2026-11-10, ending INCOMPLETE on a noisy A/A control (\texttt{playground/\_output/81\_root\_bvh\_time\_wider/quick/state.json}, \texttt{verdict.json}).
+  \item Training (kNN fit) time: not timed apart. Tuning and fitting sit inside the picks stage, 30.4 s for all 26 meshes; fit and predict together take 0.0825 to 0.1234 ms per view (\texttt{winning\_ideas/\_output/81\_root\_bvh\_time\_wider/full/state.json}). Building the 153 trees per mesh: offline, not timed.
 \end{itemize}
 
 On 2026-11-25 idea \idearef{182} timed this winner's trees again on a GPU tracer of our own (RTX 3080 laptop, 1920 x 1080). The recorded gain holds on the GPU: the picked root-split tree is 5.2 \% faster than the default SAH tree, range 0.9128 to 0.9585. The summary counts all 26 meshes as holding. The verdict of this idea stays as recorded.

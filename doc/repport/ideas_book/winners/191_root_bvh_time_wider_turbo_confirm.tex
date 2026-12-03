@@ -110,7 +110,7 @@ The A/A control is clean on all 26 meshes. The largest error from 1 is 0.23 \% (
   \item Winner 81 kept no hash of its poses files. Today's hashes are pinned, and the counted parity of the rebuilt commands stands in for them. The owner accepted this.
   \item Timing covers traversal only, on one thread and one laptop. Trees are prebuilt; builds are outside every timed loop.
   \item Power mode: the record was taken in Performance, and each mesh's Turbo ratio is within about 1 point of its record ratio. Nothing else was changed.
-  \item No hole measure is part of this gate; holes are \notrecorded{}.
+  \item No hole measure is part of this gate, and holes do not arise: every arm is a complete BVH over all triangles that returns the closest hit. The run checks each arm's counted cost against the record instead; the largest relative difference over the 26 meshes is 5.9e-8 (\texttt{winning\_ideas/\_output/191\_root\_bvh\_time\_wider\_turbo\_confirm/full/run.json}).
   \item Graduated as a confirmation of winner 81 (owner: anything that wins graduates). It is not a new method.
 \end{itemize}
 

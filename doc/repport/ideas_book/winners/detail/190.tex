@@ -11,7 +11,7 @@
   \cardrow{Comparison protocol}{Five meshes; 108 held-out views; seeds 1337, 2024 and 7; 5 warm-up and 20 timed rounds; statistic: median over the views, 95 \% bootstrap upper end. Hardware: AMD Ryzen 9 5900HS, NVIDIA GeForce RTX 3080 Laptop GPU, power plan Turbo before and after the timing.}
   \cardrow{Trained where}{No training in this idea. The fields are read from winner \idearef{183}'s frozen output.}
   \cardrow{Inferred where}{The field's compute pass runs on the GPU inside the timed frame, so its cost is inside the timed number.}
-  \cardrow{Train--run mismatch}{\notrecorded{}}
+  \cardrow{Train--run mismatch}{None new in this idea: the same 15 field files and the same 108 held-out views as winner \idearef{183}, only the power mode changes. Inherited from winner \idearef{183}: the threshold $\tau$ is set on 256 validation views from the training sphere, and the gated views are held out, a median 3.3 to 3.6 degrees from the nearest anchor (\texttt{winning\_ideas/\_output/183\_curved\_occlusion\_statues/full/06\_train/models.json}).}
   \cardrow{Ablation evidence}{Stored mask and widened stored mask, timed beside the field (\Cref{tab:w190-2}). Both are faster than the field on all five meshes.}
   \cardrow{Reproduce}{\texttt{playground\textbackslash 190\_curved\_statues\_turbo\_confirm\textbackslash run\_all.bat} (full re-time; the \texttt{--quick} run is a wiring check only and ends INCOMPLETE by design).}
 \end{winnercard}
@@ -40,14 +40,14 @@ The field's compute pass and the draw both run on the GPU, as in winner 183. The
 % source: winning_ideas\_output\190_curved_statues_turbo_confirm\full\pictures\happy_buddha_seed1337_timed_whole_v0.png; winning_ideas\_output\190_curved_statues_turbo_confirm\full\pictures\happy_buddha_seed1337_timed_field_v0.png; winning_ideas\_output\190_curved_statues_turbo_confirm\full\pictures\thai_statue_2m5_seed1337_timed_whole_v0.png; winning_ideas\_output\190_curved_statues_turbo_confirm\full\pictures\thai_statue_2m5_seed1337_timed_field_v0.png; doc\repport\figures\winners\scripts\w190_real_renders.py
 
 \subsection*{Model}
-No model is trained. The field is idea \idearef{183}'s field (idea \idearef{179}'s method), a small learned model in a 1.9 MB file, read unchanged. Its architecture is \notrecorded{} in the files I read.
+No model is trained. The field is idea \idearef{183}'s field (idea \idearef{179}'s method), a small learned model in a 1.9 MB file, read unchanged (the 15 files \texttt{06\_train/<mesh>/seed<n>/atlas.x179f.bin} of winner \idearef{183}'s output, named in \texttt{configs/commands\_from\_183.json}). It is kind 0, the atlas: 1792 anchor views, each with its own weight set of 258 numbers (one slope, one offset and 256 weights over 256 fixed, seeded random Fourier features of a unit's position). For a camera, the 3 nearest anchors are blended by inverse distance; a unit of 64 triangles is drawn when its score is at or above the threshold $\tau$. That is 462,336 learned numbers in a 1,879,140-byte file (header, features, anchor positions, weights, checksum), the same size on every mesh. Read from the file headers (\texttt{X179FLD1}, kind 0, D 256, K 1792) and the format in \texttt{playground/179\_curved\_occlusion\_large\_meshes/scripts/field\_core.py}; full detail in winner \idearef{183}'s appendix.
 
 \subsection*{Cost}
 \begin{itemize}[nosep]
   \item Full re-time, Turbo: finished 2026-11-25, about 38 minutes. Stage times in the verdict: timing 2,120.7 s; profile 136.5 s; screenshots 24.1 s; gate 8.2 s; the guard and inputs under one second each.
   \item Winner 183's timing took 4,571 s (about 76 minutes) in Silent, as its record states; the full run here refuses above 150 minutes.
   \item Training: none.
-  \item Quick run: a wiring check only, not a result; its time is \notrecorded{}.
+  \item Quick run: a wiring check only, not a result; 77.6 s of stage work on 2026-11-25 in Turbo (armadillo and dragon\_res1, seed 1337, 2 warm-up and 3 timed rounds; timing 44.2 s, profile 26.1 s, screenshots 6.0 s, gate 1.1 s). It projected the full run at about 36 minutes, range 29 to 53 (\texttt{playground/\_output/190\_curved\_statues\_turbo\_confirm/quick/run.json}, \texttt{quick\_projection.json}).
 \end{itemize}
 
 \subsection*{Sources}

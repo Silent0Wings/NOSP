@@ -152,7 +152,7 @@ Reported beside the gate, not gated, are the ranges below (each over the three t
   \item Light poses are synthetic, on two distance shells. The table covers those shells only.
   \item The training labels come from idea \idearef{146}'s run (same meshes and poses, checked by hash).
   \item The tuned check can differ from idea \idearef{146}'s checking every part by a rounding step on a box lying exactly on a plane. The count is reported only.
-  \item Only the RTX 3080 was used. Light-visible groups the table drops on held-out poses (holes) are reported only; their figures are \notrecorded{} in the decisions file.
+  \item Only the RTX 3080 was used. Light-visible groups the table drops on held-out poses (holes) are reported only; on held-out poses they are 0.19 to 0.78 \% of the light-visible groups, 0.57 to 5.8 groups per pose, over 9 meshes and 3 seeds (\texttt{winning\_ideas/\_output/162\_shadow\_caster\_table\_tuned\_baseline/full/09\_score/scores.json}, hole\_share and hole\_groups\_per\_pose).
   \item Frame cost is for shadow casting only. Shading and the rest of the frame are not in this number.
 \end{itemize}
 

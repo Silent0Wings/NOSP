@@ -9,7 +9,7 @@
   \cardrow{Out of scope}{Real-time speed (not shown by idea \idearef{58}); meshes other than the bunny; interleaved-split views (reported only, not gated).}
   \cardrow{Baseline}{the default SAH tree on the same views and rays. Reported beside it: the best constant root cell and the per-view oracle.}
   \cardrow{Comparison protocol}{Bunny, cap split: 972 held-out views (directions above $y = 0.7$); 3 seeds (1337, 7, 42); statistic: pooled counted cost ratio, 95 \% bootstrap CI resampling whole directions. Cost is counted, not timed; hardware for the stage times: AMD Ryzen 9 5900HS laptop.}
-  \cardrow{Trained where}{1080 directions per distance shell, six shells, on the bunny; 60 epochs, 6 models took 44.8 s. Device: \notrecorded{}.}
+  \cardrow{Trained where}{1080 directions per distance shell, six shells, on the bunny; 60 epochs, 6 models took 44.8 s. Device: the CPU: idea \idearef{51}'s trainer builds its tensors with \texttt{torch.from\_numpy} and never moves them or the model to a GPU (\texttt{playground/51\_cost\_model\_distillation/scripts/train\_surrogate.py}).}
   \cardrow{Inferred where}{The classifier scores the candidate cells once per view. ONNX Runtime \citep{onnxruntime} from Python on the CPU, 1 thread, about 16 microseconds per pick, 2.5 to 2.9 \% of the traversal (inference audit, 2026-11-16). Its own run time is not in the gated number, which counts tree cost only.}
   \cardrow{Train--run mismatch}{The gate views are new directions in the same region of the same mesh, not an independent test. The training labels come from one ray grid (idea \idearef{62} re-tested on new rays).}
   \cardrow{Ablation evidence}{Reported beside the classifier: best constant cell 0.99958, per-view oracle 0.98644, interleaved split 0.98916 / 0.98937 / 0.98919. No other ablation recorded.}
@@ -50,7 +50,7 @@
 
 
 \subsection*{Model}
-Model family: one hidden layer of 40 units (\texttt{configs/classifier.json}). The training settings are in the card below. The device is \notrecorded{}. Epochs are fixed, and no validation view is read.
+Model family: one hidden layer of 40 units (\texttt{configs/classifier.json}). The training settings are in the card below. The device is the CPU: idea \idearef{51}'s trainer builds its tensors with \texttt{torch.from\_numpy} and never moves them or the model to a GPU (\texttt{playground/51\_cost\_model\_distillation/scripts/train\_surrogate.py}). Epochs are fixed, and no validation view is read.
 
 \nospspec{Model and training settings}{hidden units/40, parameters/8353, learning rate/0.001, views per batch/32, epochs in the full run/60}
 

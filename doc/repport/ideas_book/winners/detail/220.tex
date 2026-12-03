@@ -8,7 +8,7 @@
   \cardrow{Intended use}{Real captured splat scenes (bonsai, truck, garden, stump) drawn by the CPU reference renderer, one thread, from new views.}
   \cardrow{Out of scope}{A GPU renderer; a tuned or multi-thread CPU renderer; flicker between frames; views from inside the scene; scenes with higher-order colour.}
   \cardrow{Baseline}{The full sort at the engine's own stop level (0.0001), timed on the same views of the same scene. A control of the full sort run twice (\texttt{full\_twin}) gives the noise floor.}
-  \cardrow{Comparison protocol}{Four scenes; 512 $\times$ 512; 32 timed and 64 quality-only views per scene, seeds 22001 and 22002; 4 timed repeats with 1 warm-up; order seed 22003; bootstrap 2000 resamples, seed 22004. Power plan Turbo, read before and after each timed stage. CPU model: \notrecorded{}.}
+  \cardrow{Comparison protocol}{Four scenes; 512 $\times$ 512; 32 timed and 64 quality-only views per scene, seeds 22001 and 22002; 4 timed repeats with 1 warm-up; order seed 22003; bootstrap 2000 resamples, seed 22004. Power plan Turbo, read before and after each timed stage. CPU: AMD Ryzen 9 5900HS (8 cores, 16 threads), 31.4 GB RAM, Windows 11 Pro (\texttt{winning\_ideas/\_output/220\_opacity\_stop\_real\_scenes/full/verdict.json}, provenance).}
   \cardrow{Trained where}{Not trained. The run has no network and no training.}
   \cardrow{Inferred where}{No inference on any device. The CPU renders each frame itself.}
   \cardrow{Train--run mismatch}{Not applicable: there is no model.}

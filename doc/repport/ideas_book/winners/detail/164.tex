@@ -82,7 +82,7 @@
 \Cref{fig:w164-v4} shows the scene itself, without the app's text panel.
 
 \subsection*{Model}
-No model is trained. The table is a stored set of conservative per-tile lists, keyed by the camera pose. The settings are in the cards below (\texttt{configs/tiled\_wide\_pose\_table.json}); the point lights are idea \idearef{106}'s light set. Fill time: \notrecorded.
+No model is trained. The table is a stored set of conservative per-tile lists, keyed by the camera pose. The settings are in the cards below (\texttt{configs/tiled\_wide\_pose\_table.json}); the point lights are idea \idearef{106}'s light set. Fill time: 31.7 to 32.0 s per mesh for the gated wide layout, by the C++ tool, once per mesh (\texttt{winning\_ideas/\_output/164\_tiled\_lights\_wide\_pose\_table/full/04\_time/<mesh>/fill\_wide.log}).
 \nospspec{Configuration of 164 (layout \texttt{table})}{tile size (pixels)/64, point lights/128, cells per cube face side/12, distance bands/6, angle cells per band/6 x 6, cells by the config's formula/186{,}624, cap at y/1.0}
 \nospspec{Reported layouts and table size}{layout 16 x 4 x 4 cells/reported, idea 148's narrow layout/8 x 6 x 6 with cap 0.7, table size measured per mesh (MiB)/401 to 431, size limit (MiB)/512}
 
@@ -111,7 +111,7 @@ No model is trained. The table is a stored set of conservative per-tile lists, k
 
 
 \subsection*{Cost}
-Time to run: full run 30 minutes, against an estimate of 87 minutes given to the run queue (item 165). The quick run's duration: \notrecorded. Time to train: none. Table fill time: \notrecorded.
+Time to run: full run 30 minutes, against an estimate of 87 minutes given to the run queue (item 165). The quick run's duration: its stage times sum to 83.0 s, timing stage 82.6 s (\texttt{playground/\_output/164\_tiled\_lights\_wide\_pose\_table/quick/state.json}). Time to train: none. Table fill time: 31.7 to 32.0 s per mesh for the wide layout, about 4.8 minutes over the 9 meshes, inside the full run's timing stage (\texttt{winning\_ideas/\_output/164\_tiled\_lights\_wide\_pose\_table/full/04\_time/<mesh>/fill\_wide.log}).
 
 \subsection*{Sources}
 \begin{itemize}[nosep]

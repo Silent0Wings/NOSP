@@ -52,23 +52,6 @@
   \node[font=\scriptsize, text width=5cm, align=center] at (0,-1.4) {every frame, no query to the GPU};}%
   {The work before the draw, per frame, as an example. Illustration, not a measured view.\label{fig:w145-sbs}}
 
-\subsection*{Visual}
-\Cref{fig:w145-2} is a schematic.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[scale=.5]
-  \foreach \i in {0,...,11}{
-    \pgfmathtruncatemacro{\k}{mod(\i*7+3,5)}
-    \ifnum\k<3 \fill[nospWin!45] (\i,0) rectangle ++(1,1); \else \fill[gray!15] (\i,0) rectangle ++(1,1); \fi
-    \draw[gray!60] (\i,0) rectangle ++(1,1);}
-  \node[font=\scriptsize] at (6,-.7) {groups of one mesh in one resident buffer};
-  \draw[nosp/data, thick] (0,1.6) -- ++(0,.4) -- ++(12,0) -- ++(0,-.4);
-  \node[font=\scriptsize, nospData] at (6,2.4) {table strip: one multi-draw of the green ranges};
-\end{tikzpicture}
-\caption{Schematic: groups of a mesh in one buffer. Green groups are kept by the table for the camera's bucket; grey groups are not drawn.}\label{fig:w145-2}
-\end{figure}
-% source: winning_ideas\145_table_vs_live_occlusion\README.md; playground\132_bucket_answer_table\README.md
-
-
 \subsection*{Model}
 No model is trained in this idea. The table is idea \idearef{132}'s bucket table: 288 buckets (direction by distance band, from idea \idearef{73}'s rule). Each bucket keeps a group if any of its training views keeps it (``any-view-keeps''). Those masks come from idea \idearef{100}'s network, which was trained earlier and is read here, not re-run. Empty buckets take the nearest filled bucket of the same band; otherwise a constant answer. Holes (visible groups the table removes) are reported only.
 \Cref{fig:w145-3} shows the table path.
@@ -108,7 +91,7 @@ No model is trained in this idea. The table is idea \idearef{132}'s bucket table
 \subsection*{Cost}
 \begin{itemize}[nosep]
   \item Full run: 9 meshes, 3 seeds, 108 views per mesh. Measured timing stage (state.json): 5524.7 s, about 1 hour 32 minutes.
-  \item Quick run: not recorded. Lookup cost: about 55 ns per frame.
+  \item Quick run: 8.9 s of measured stage time on one mesh (T100k\_1), timing stage 8.8 s, on 2026-11-17 (\texttt{playground/\_output/145\_table\_vs\_live\_occlusion/quick/state.json}). Lookup cost: about 55 ns per frame.
   \item Training: none in this idea.
 \end{itemize}
 
