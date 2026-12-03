@@ -2,23 +2,12 @@
 \ideaheader{232\string_splat\string_frustum\string_cells\string_view\string_stop}{Idea 232: Exact splat cell frustum culling and a per-view stop level}{\verdictWin}{Culling}{mix}{CPU}{speed}{Idea \idearef{230}'s exact cell frustum test and a per-view stop level, without the cached cell mask. On four real scenes it draws 4.14 \% to 6.85 \% faster than each scene's best fixed stop level, with every judged view at 30 dB or more.}
 \input{plain/232.tex}
 
+\paragraph{Builds on.} idea 230 (splat cells view stop).
+
+
 
 \paragraph{Limits first.} The win is measured on one CPU thread, with the reference renderer at 512 by 512, and on orbit views only. The gain is a few percent against a well-chosen constant, not a large gain. On the garden scene the stop level alone gives no gain at all (\Cref{tab:w232-1}). The worst views sit 0.36 to 0.64 dB above the 30 dB floor.
 
-\begin{winnercard}
-  \cardrow{Objective}{Frame time of the arm \texttt{frustum\_level} against the best fixed stop level of each scene (arm \texttt{const\_best}). Lower is better.}
-  \cardrow{Task}{Input: a camera view of a captured scene. Output: the picture, with the cells outside the view skipped and each pixel stopped at a per-view level.}
-  \cardrow{Success criterion}{On all four real scenes: the median over the judged views of the arm's time against \texttt{const\_best} is at or below 1.015, the upper end of its 95 \% range is at or below 1.015, and every judged view is at 30 dB or more against the full sort.}
-  \cardrow{Intended use}{Captured scenes rendered on the one-thread CPU reference renderer, seen from the orbit views of this run.}
-  \cardrow{Out of scope}{Views from inside a scene, flicker between frames, a GPU or multi-thread renderer, and higher-order colour (one colour per splat).}
-  \cardrow{Baseline}{The best constant stop level of each scene: the loosest rung of the ladder that keeps every calibration view at 30.5 dB or more, chosen on calibration views before any timing. Winner 220's arm (stop 0.03) is timed and reported, not gated.}
-  \cardrow{Comparison protocol}{Four scenes (bonsai, truck, garden, stump); 96 judged views per scene, each a new view at least 2 degrees from every reference view; 512 by 512; one CPU thread; power plan Turbo. Statistic: median per-view ratio, 95 \% range by seeded resampling. Hardware: AMD Ryzen 9 5900HS, Windows 11 (verdict.json). The number of seeds and of timed views is \notrecorded{} in the summary.}
-  \cardrow{Trained where}{The level trees are fitted on the CPU. Nothing trains on a GPU.}
-  \cardrow{Inferred where}{On the CPU, inside the timed frame: the cell test, the cache lookup and, on a miss, the tree fall-back.}
-  \cardrow{Train--run mismatch}{\notrecorded{}}
-  \cardrow{Ablation evidence}{The level alone (arm \texttt{level}, \Cref{tab:w232-1b}), and the cell test alone at stop 0.03 (arm \texttt{frustum\_t03}, reported): 2.05 \% to 8.07 \% slower than the best constant on the four scenes.}
-  \cardrow{Reproduce}{\texttt{playground\textbackslash 232\string_splat\string_frustum\string_cells\string_view\string_stop\textbackslash run\_all.bat --full} (full run; the quick run is a wiring check only).}
-\end{winnercard}
 
 \subsection*{Mechanism}
 The renderer draws splats in depth order and stops each pixel once it is almost opaque. Idea \idearef{230} groups the splats into cells, so whole cells can be skipped. This variant keeps only two parts of that idea: an exact box test of each cell against the view, and a per-view stop level. Both run on the CPU, inside the timed frame.
@@ -48,17 +37,6 @@ The cell test is exact: a cell is skipped only when its box lies outside the vie
 \caption{Schematic, not to scale (top-down). The camera's view cone keeps the cells it reaches; cells outside the cone are greyed and skipped. One stop level is set for the view, from the cache or from the tree on a miss. The record reports zero wrongly hidden parts, so no part is drawn in red. Source: the mechanism in playground/232\_splat\_frustum\_cells\_view\_stop/README.md and the section above.}\label{fig:w232-v2}
 \end{figure}
 % source: doc\repport\ideas_book\winners\; playground\232_splat_frustum_cells_view_stop\README.md; playground\_output\232_splat_frustum_cells_view_stop\full\reports\summary.md; doc\repport\figures\winners\scripts\w232_mechanism.py
-
-\subsection*{Visual}
-\textbf{Schematic:} the review sheets stay in the run folder (\texttt{playground\textbackslash\_output}); the figure above shows the steps, not measured pictures, and the real pictures are the scene views in \Cref{fig:w232-v3}. The record says the four review sheets were checked by eye, with zero holes and an exact match of \texttt{frustum\_level} and \texttt{level} in PSNR. \Cref{fig:w232-v3} shows the median view of each scene from these sheets.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w232_real.png}
-\caption{Median judged view of each scene. Left: the full sort (reference). Middle: \texttt{frustum\_level}. Right: the difference. The labels give the saving against the best constant and the worst judged view. Source: playground/\_output/232\_splat\_frustum\_cells\_view\_stop/full/11 to 14 quality folders, screenshots (median view sheets), and full/reports/summary.md for the numbers.}\label{fig:w232-v3}
-\end{figure}
-% source: playground\_output\232_splat_frustum_cells_view_stop\full\11_quality_bonsai\bonsai\screenshots\; playground\_output\232_splat_frustum_cells_view_stop\full\12_quality_truck\truck\screenshots\; playground\_output\232_splat_frustum_cells_view_stop\full\13_quality_garden\garden\screenshots\; playground\_output\232_splat_frustum_cells_view_stop\full\14_quality_stump\stump\screenshots\; playground\_output\232_splat_frustum_cells_view_stop\full\reports\summary.md; doc\repport\figures\winners\scripts\w232_real.py
-
-\subsection*{Model}
-No network is trained. The model is a small tree model, the fall-back of the stop level, fitted on the CPU. The file sizes are in \Cref{tab:w232-2}. The cache holds 142 to 163 entries per scene (1.14 KB to 1.30 KB). The cache-off arm \texttt{frustum\_level\_model} answers every view with the model.
 
 \subsection*{Test gate}
 \Cref{fig:w232-2} shows the test gate.
@@ -164,47 +142,7 @@ On no judged view was the constant under 30 dB while the arm held 30 dB. The rec
   \item The graduation integrity check reports stale output folders from an older flow (\texttt{full/reports}, \texttt{quick/reports}). They are not part of the result.
 \end{itemize}
 
-\subsection*{Cost}
-\begin{itemize}[nosep]
-  \item Offline truth and policy stages, all four scenes together: 49.8 minutes (outside any frame).
-  \item Full run: finished 2026-11-30, 05:44 UTC, on Turbo with the thermal guard set. One thermal pause of 61.6 seconds before the stage \texttt{time\_truck}.
-  \item Quick run: a wiring check only; not a result.
-\end{itemize}
-
-\begin{table}[H]\centering\small
-\caption{232, memory per scene (policy file, cells file and cache), and the median view of \texttt{frustum\_level}.}\label{tab:w232-2}
-\begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}\toprule
-Scene & Policy file & Cells file & Cache (entries, size) & Total & Median view (frustum\_level) \\\midrule
-bonsai & 0.22 MB & 0.49 MB & 162, 1.30 KB & 0.71 MB & 32.45 dB \\
-truck & 1.08 MB & 0.48 MB & 142, 1.14 KB & 1.56 MB & 32.25 dB \\
-garden & 1.03 MB & 0.48 MB & 163, 1.30 KB & 1.51 MB & 31.51 dB \\
-stump & 1.17 MB & 0.49 MB & 149, 1.19 KB & 1.66 MB & 33.32 dB \\
-\bottomrule\end{tabularx}
-\end{table}
-% source: playground\_output\232_splat_frustum_cells_view_stop\full\reports\summary.md; playground\_output\232_splat_frustum_cells_view_stop\full\verdict.json; winning_ideas\232_splat_frustum_cells_view_stop\GRADUATION.md
-
-\begin{table}[H]\centering\small
-\caption{232, quality of the constant at 0.03 (winner 220's arm) against the arm, worst view.}\label{tab:w232-5}
-\begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
-Scene & Worst view, \texttt{frustum\_level} & Worst view, stop 0.03 \\\midrule
-bonsai & 30.64 dB & 39.80 dB \\
-truck & 30.36 dB & 36.82 dB \\
-garden & 30.45 dB & 39.30 dB \\
-stump & 30.63 dB & 43.52 dB \\
-\bottomrule\end{tabularx}
-\end{table}
-% source: playground\_output\232_splat_frustum_cells_view_stop\full\reports\summary.md; playground\_output\232_splat_frustum_cells_view_stop\full\verdict.json; winning_ideas\232_splat_frustum_cells_view_stop\GRADUATION.md
-
 \subsection*{Scene sources and disclaimer}
 The four real scenes (bonsai, garden, stump and truck) were taken from the demo data of the GaussianSplats3D viewer by Mark Kellogg (\url{https://github.com/mkkellogg/GaussianSplats3D}). Bonsai, garden and stump are scenes of the Mip-NeRF 360 dataset (Barron, Mildenhall, Verbin, Srinivasan, Hedman, CVPR 2022, \url{https://jonbarron.info/mipnerf360/}). Truck is a scene of the Tanks and Temples benchmark (Knapitsch, Park, Zhou, Koltun, ACM Transactions on Graphics, 2017, \url{https://tanksandtemples.org/}). The splats are 3D Gaussian Splatting models (Kerbl, Kopanas, Leimk\"uhler, Drettakis, ACM Transactions on Graphics, 2023). These scenes are not mine and are not covered by this project's licence; all rights stay with their authors. They are used here for non-commercial research only; the scene files are not part of this repository.
 
-\subsection*{Sources}
-\begin{itemize}[nosep]
-  \src{playground/_output/232_splat_frustum_cells_view_stop/full/reports/summary.md}{deciding numbers, judged arms, quality and memory, benefit over the best constant, arms per scene, time by part, validity lines, offline cost}
-  \src{playground/_output/232_splat_frustum_cells_view_stop/full/verdict.json}{verdict PASS 4 of 4, gate text (decision 400), hardware, Turbo, thermal pause, stage times}
-  \src{playground/232_splat_frustum_cells_view_stop/README.md}{abstract, full-run table, zero holes, not verified list, review sheets}
-  \src{doc/ideas/catalog.json}{entry 232: one line, abstract, gate note}
-  \src{winning_ideas/232_splat_frustum_cells_view_stop/GRADUATION.md}{graduation, frozen record, reported-arm note for frustum\_level\_model, integrity note}
-  \src{.ignore/implementation/splat_gate_397.md}{the gate of decision 397 and its arms}
-  \src{.ignore/implementation/splat_cache_findings_decisions_plans.md}{decisions 392 to 400, the gate in force, idea 232 full-run record}
-\end{itemize}
+\nospdetailpointer{232}

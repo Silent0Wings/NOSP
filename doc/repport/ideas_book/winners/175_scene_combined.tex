@@ -7,7 +7,7 @@
 
 
 
-\paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 87 (gpu draw culled buckets) $\to$ 92 (gpu draw batched) $\to$ 93 (pooled gpu draw) $\to$ 95 (occlusion mesh size tiers) $\to$ 166 (real scene harness) $\to$ \textbf{169} (scene shadow tables, \textbf{winner}) $\to$ this idea. Parents (it merges several lines): \textbf{169} (scene shadow tables, \textbf{winner}), \textbf{171} (scene visibility caches fixed, \textbf{winner}), \textbf{168} (scene stored tables, \textbf{winner}); the line above follows the first. \textit{(from \texttt{doc/ideas/lineage.json})}
+\paragraph{Builds on.} idea 169 (scene shadow tables), idea 171 (scene visibility caches fixed), idea 168 (scene stored tables).
 
 \Cref{fig:poster-175} summarises the idea at a glance.
 \winnerposter{id=175, title={scene winners combined, shaded},
@@ -22,20 +22,6 @@
 
 \starsummary{Winners 169 (sun shadow tables), 171 (caches) and 168 (stored tables) had each been shown alone. It was not known whether one real shaded frame gains from using them together.}{Make the whole shaded frame (shadow pass plus camera pass) faster than the plain pipeline and than drawing everything in both passes, with every decision counted.}{The sun pass draws only the casters its stored sun row lists. The camera pass draws the parts the caches (arm A) or the stored table (arm B) keep, and samples the shadow map\citep{williams1978casting}. The two lists are independent.}{Both combined arms beat the plain pipeline and draw-everything, and the caches arm beats the stored-table arm. Arm B hides some visible pixels, and the shadow bias is untuned (charts in the results).}
 
-\begin{winnercard}
-  \cardrow{Objective}{Whole shaded frame time in microseconds (shadow pass plus camera pass); lower is better.}
-  \cardrow{Task}{Input: the camera pose and one fixed sun. Output: one shaded frame with a shadow map.}
-  \cardrow{Success criterion}{Per combined arm and size: median and 95 \% CI upper of the frame against plain and against draw everything both $<1$; at least one arm must pass; A/A control within 0.25 \% of 1.}
-  \cardrow{Intended use}{My scene of many objects with one fixed sun, on the RTX 3080 tested.}
-  \cardrow{Out of scope}{A moving sun; a finished renderer's shading (diffuse plus one shadow lookup only); a tuned shadow bias; other scene types.}
-  \cardrow{Baseline}{Plain (per-object frustum camera pass, all casters in the sun pass) and draw everything in both passes; an A/A twin of plain.}
-  \cardrow{Comparison protocol}{10, 40 and 160 objects of 9 merged meshes; walk-through mix of four paths; one fixed sun per seed; seeds 1337, 2024, 7, worst seed; 95 \% bootstrap CI\citep{efron1993bootstrap}; one laptop, RTX 3080; hardware record VALID.}
-  \cardrow{Trained where}{Nothing is trained in 175. It reads idea \idearef{169}'s sun tables and idea \idearef{171}'s caches, which use idea \idearef{149}'s networks (idea \idearef{149}'s record says its training runs on the GPU).}
-  \cardrow{Inferred where}{The caches arm runs idea \idearef{149}'s network on the GPU on a cache miss; the stored-table arm and the sun rows are lookups. Decisions run on the host every frame and both passes on the GPU; all of it is inside the gated frame time.}
-  \cardrow{Train--run mismatch}{None recorded for 175 itself; it reuses its parents as they are.}
-  \cardrow{Ablation evidence}{Single winners against the combination, in this same frame: comb\_a is 12 to 15 \% faster than idea \idearef{169}'s sun table alone, 20 to 23 \% than idea \idearef{171}'s caches alone and 25 to 28 \% than idea \idearef{168}'s table alone. comb\_a and comb\_b are compared.}
-  \cardrow{Reproduce}{\texttt{playground\textbackslash 175\_scene\_combined\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash run\_measured.bat playground\textbackslash 175\_scene\_combined} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
-\end{winnercard}
 
 \subsection*{Mechanism}
 \Cref{fig:onion_shaded_frame} shows the two passes of the shaded frame and the measured result.
@@ -99,58 +85,6 @@ One frame of my scene runs in two passes that share one GL context. Pass 1, the 
 \end{nosppipeline}
 % source: winning_ideas\175_scene_combined\README.md; winning_ideas\175\_scene\_combined\configs\scene\_combined.json
 
-\subsection*{Architecture}
-\Cref{fig:w175-arch} shows which part runs where and what passes between them: the host picks the casters and the parts from stored data; the GPU runs the shadow pass first, and the camera pass samples its map.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 8mm]
-  \node[nosp/model, text width=2.8cm] (st) {idea 169's 9 sun tables};
-  \node[nosp/cpu, text width=2.8cm, below=of st] (sr) {sun rows: which casters};
-  \node[nosp/cpu, text width=2.8cm, below=12mm of sr] (cr) {camera rows: which parts};
-  \node[nosp/model, text width=2.8cm, below=of cr] (ct) {idea 171's caches (arm A) or idea \idearef{168}'s table (arm B)};
-  \node[nosp/gpu, text width=2.8cm, right=20mm of sr] (sp) {shadow pass into the 4096 sun map};
-  \node[nosp/gpu, text width=2.8cm, right=20mm of cr] (cp) {shaded camera pass, samples the sun map};
-  \draw[nosp/arrow] (st) -- (sr); \draw[nosp/arrow] (ct) -- (cr);
-  \draw[nosp/arrow] (sr) -- node[above, font=\scriptsize] {casters} (sp);
-  \draw[nosp/arrow] (cr) -- node[above, font=\scriptsize] {parts} (cp);
-  \draw[nosp/arrow] (sp) -- node[right, font=\scriptsize] {sun map} (cp);
-  \begin{scope}[on background layer]
-    \node[draw=nospCpu, dashed, rounded corners, fit=(st)(sr)(cr)(ct), inner sep=6pt,
-      label={[font=\scriptsize, text=nospCpu]north west:CPU, every frame (timed)}] {};
-    \node[draw=nospGpu, dashed, rounded corners, fit=(sp)(cp), inner sep=6pt,
-      label={[font=\scriptsize, text=nospGpu]south east:GPU, two passes, one context}] {};
-  \end{scope}
-\end{tikzpicture}
-\caption{175 architecture: two independent lists, the sun's and the camera's; the camera pass reads the shadow map the first pass wrote.}\label{fig:w175-arch}
-\end{figure}
-% source: winning_ideas\175_scene_combined\README.md; winning_ideas\175\_scene\_combined\configs\scene\_combined.json
-
-\subsection*{Visual}
-\Cref{fig:w175-2} sketches the idea.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[scale=.8]
-  \draw[nospRest, thick] (0,0) rectangle (2.6,0.9);
-  \fill[nospData!25] (0.3,0.2) rectangle (1.0,0.7);
-  \draw[nosp/arrow, nospGpu] (-1.2,1.9) -- (0.5,0.95);
-  \node[anchor=west] at (-1.1,2.2) {\small sun};
-  \draw[nosp/arrow] (3.1,0.45) -- (4.3,0.45);
-  \node[nosp/box, anchor=west, text width=3.4cm] at (4.3,0.45) {shaded object: lit, with a shadow from the kept casters};
-\end{tikzpicture}
-\caption{Schematic: one object, lit by the sun, with a shadow cast from only the parts its sun row keeps.}\label{fig:w175-2}
-\end{figure}
-% source: winning_ideas\175_scene_combined\README.md; winning_ideas\175\_scene\_combined\configs\scene\_combined.json
-
-
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w175_app_clean.png}
-\caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w175-v4}
-\end{figure}
-% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_175_plain.png; doc\repport\figures\winners\scripts\w175_app_clean.py
-\Cref{fig:w175-v4} shows the scene itself, without the app's text panel.
-
-\subsection*{Model}
-No model is trained here. The sun tables are idea \idearef{169}'s nine files (pinned). The camera caches are idea \idearef{171}'s, which read idea \idearef{149}'s networks as they are. The shading is simple: diffuse light plus one shadow-map lookup, the same for every arm. The shadow bias is a constant and was not tuned (see Limits).
-\nospspec{Shading settings of 175}{shadow map (texels)/4096, camera pass (pixels)/1024 x 1024, shadow bias (constant)/0.0010}
-
 \subsection*{Test gate}
 \Cref{fig:w175-3} shows the test gate.
 \begin{figure}[H]\centering
@@ -167,26 +101,6 @@ No model is trained here. The sun tables are idea \idearef{169}'s nine files (pi
 \caption{175 gate. Recorded: at least one combined arm must satisfy med\_plain $<$ 1, hi\_plain $<$ 1, med\_all\_all $<$ 1 and hi\_all\_all $<$ 1 (2 of 2 arms pass). Wrongly hidden parts and dropped casters are reported only.}\label{fig:w175-3}
 \end{figure}
 % source: winning_ideas\175_scene_combined\README.md; winning_ideas\175\_scene\_combined\configs\scene\_combined.json
-
-\subsection*{Guards of a run}
-\Cref{fig:w175-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
-\begin{nospseq}{run\_all.bat,run\_flow.py,tool (C++),GPU,gate}{175 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w175-seq}}
-  \nospguard{1}{static integrity check first}{BROKEN: ERROR verdict}
-  \nospmsg{1}{2}{full run (measured)}
-  \nospguard{2}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
-  \nospguard{2}{pins: inputs match their hashes}{stop}
-  \nospnote{2}{estimate: plan of every run, minutes}
-  \nospmsg{2}{3}{every untimed self-check of the tool (teeth included)}
-  \nospguard{3}{any self-check fails}{ERROR}
-  \nospmsg{2}{3}{per run: frame mode, eight arms, shuffled rounds}
-  \nospmsg{3}{4}{shadow pass and camera pass, GPU timer queries}
-  \nospreply{3}{2}{rows}
-  \nospguard{2}{A/A (plain twin) within 0.25 \% of 1}{INCOMPLETE}
-  \nospmsg{2}{5}{per combined arm and size: against plain and draw everything}
-  \nospnote{5}{PASS 2 of 2 (2026-11-20)}
-\end{nospseq}
-% source: winning_ideas\175_scene_combined\README.md; winning_ideas\175\_scene\_combined\configs\scene\_combined.json
-
 
 \subsection*{Results against the baselines}
 Gate result: PASS 2 of 2 combined arms (full run, 2026-11-20, hardware record VALID). Whole shaded frame (shadow pass plus camera pass), worst of 3 seeds:
@@ -262,20 +176,4 @@ The bias is the same for every arm, so it does not change which arm is faster, b
   \item The whole is more than its best part: comb\_a beats each single winner, measured in this same frame. The earlier figure of ``about 15 \% at every size'' was corrected in item 221.
 \end{itemize}
 
-\subsection*{Cost}
-Time to run: full run of 81 runs in 50.8 minutes, against a written estimate of 75 minutes (item 219).
-\Cref{fig:w175-c6} plots the run time against the estimate.
-\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=2.6cm]{minutes}{Full run,Written estimate}{Time of the full run against the written estimate.\label{fig:w175-c6}}
-  \addplot[nosp neutral] coordinates {(50.8,Full run) (75,Written estimate)};
-\end{nospchart}
-% source: winning_ideas\175_scene_combined\GRADUATION.md
-The quick run was a check and is not a result. Time to train: none.
-
-\subsection*{Sources}
-\begin{itemize}[nosep]
-  \src{.ignore/owner_decisions.md}{items 184 (9) (combine the scene winners), 199 (the two arms: caches with the sun table; stored table with the sun table; sample the shadow map), 201 and 205 (checks; the bias limit, 0.0010, about a quarter of sun-facing pixels, about 24\,\%), 217 (quick run, not a result), 218 (result, PASS 2 of 2, the medians), 219 (graduation: frame times, percentages, independence, limit), 221 (correction: 12 to 15\,\% faster than the sun table alone)}
-  \src{doc/ideas/catalog.json}{entry 175: family, abstract, gate note}
-  \src{winning_ideas/175_scene_combined/README.md}{the two passes, the arms, the gate, the shading, the bias limit}
-  \src{winning_ideas/175_scene_combined/GRADUATION.md}{verdict and graduation}
-  \src{winning_ideas/175\_scene\_combined/configs/scene\_combined.json}{pins (74 files, 54 table files), tool and settings}
-\end{itemize}
+\nospdetailpointer{175}

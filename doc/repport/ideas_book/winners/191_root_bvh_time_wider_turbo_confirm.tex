@@ -2,25 +2,14 @@
 \ideaheader{\detokenize{191_root_bvh_time_wider_turbo_confirm}}{Idea 191: Winner 81 timed again in Turbo}{\verdictWin}{gradient}{build rule}{CPU}{speed}{Winner \idearef{81}'s per-view root split pick is timed again with the laptop in Turbo. It is faster than the default SAH tree on all 26 meshes.}
 \input{plain/191.tex}
 
+\paragraph{Builds on.} idea 81 (root BVH time wider).
+
+
 
 \paragraph{Limits first.} This is a confirmation of winner \idearef{81}, not a new method, and nothing is trained here. The gain is uneven: 1.4 to 87.4 \% per mesh. The run used 216 held-out views per mesh, while the gate spec asks for 256; the integrity check at graduation flagged this as REVIEW. Only traversal is timed, on one thread, on one laptop.
 
 \starsummary{Winner \idearef{81}'s timing sweep was recorded in the Performance power mode. Its result had never been seen in Turbo, the mode of the later winners' records.}{Does the pick still beat the default SAH tree on every one of the 26 meshes in Turbo? Gate: winner 81's, unchanged.}{I re-timed the same picks and arms, read from winner 81's frozen output and checked against its manifest. The 26 timing commands were rebuilt from winner 81's code and checked against the frozen timing headers. The flow refuses to start unless the power plan reads Turbo, and it reads the plan again after the timing.}{PASS 26 of 26. The pick was 1.4 to 87.4 \% faster than the default SAH tree, and each mesh landed within about 1 point of its Performance record. The worst upper end of the 95 \% interval was 0.9905.}
 
-\begin{winnercard}
-  \cardrow{Objective}{Traversal time of the per-view pick, against the default SAH tree, pooled over views. Lower is better.}
-  \cardrow{Task}{Input: a mesh and a held-out view direction. Output: a traversal of the mesh's tree, with the tree chosen for that view by the pick.}
-  \cardrow{Success criterion}{On every one of the 26 meshes: the pooled median time of the pick / the pooled median time of the default SAH tree is below 1, and the upper end of its 95 \% bootstrap interval over whole directions is below 1. The A/A control (two copies of the default SAH tree) must have a half-width of at most 0.5 \% and a ratio within 0.25 \% of 1 on every mesh, else INCOMPLETE.}
-  \cardrow{Intended use}{Single static meshes of the kinds in winner \idearef{81}'s set (small meshes, low-poly, architecture, interior, clutter, organic), traversed on one CPU thread, in Turbo.}
-  \cardrow{Out of scope}{Build time (the trees are prebuilt and builds are outside every timed loop); a GPU traversal; memory; moving cameras.}
-  \cardrow{Baseline}{The default SAH tree, timed on the same held-out views and rays in the same rounds.}
-  \cardrow{Comparison protocol}{26 meshes; 216 held-out views per mesh; 64 rays; warm-up 20 and 50 timed rounds; order seed 20261110. Hardware: AMD Ryzen 9 5900HS, power plan Turbo before and after the timing.}
-  \cardrow{Trained where}{No training. The picks were fixed by winner \idearef{75}'s method and read from winner \idearef{81}'s frozen output.}
-  \cardrow{Inferred where}{\notrecorded{} for the device of the pick. Its per-view cost (kNN fit and predict, 0.0825 to 0.1234 ms per view) is reported in winner 81's record, not gated.}
-  \cardrow{Train--run mismatch}{\notrecorded{}}
-  \cardrow{Ablation evidence}{Reported only: the plain bvh-index arm and the kNN timings are in winner 81's record; this idea's gate does not use them.}
-  \cardrow{Reproduce}{\texttt{playground\textbackslash 191\_root\_bvh\_time\_wider\_turbo\_confirm\textbackslash run\_all.bat} (full re-time, about 20 minutes; the \texttt{--quick} run ends INCOMPLETE by design).}
-\end{winnercard}
 
 \subsection*{Mechanism}
 Winner \idearef{81} times winner \idearef{75}'s root split pick against the default SAH tree. For each view, the pick chooses one root split from the candidate root splits, and the traversal then runs on that tree. The default SAH tree is the baseline. Both trees are prebuilt, so the timed loop contains traversal only.
@@ -41,23 +30,6 @@ Winner \idearef{81} times winner \idearef{75}'s root split pick against the defa
 
 \subsection*{How it works}
 The pick is idea \idearef{75}'s rule: a k-nearest-neighbour choice of the root split for each view. The commands of the 26 timing runs are rebuilt by a script from winner 81's sweep record, because winner 81 kept no command log. Each rebuilt command is checked against the frozen timing header of its mesh. The counted columns of the rebuilt runs equal the record exactly.
-
-\subsection*{Architecture}
-Not applicable: the pick is a rule over prebuilt trees, and no network is involved.
-
-\subsection*{Visual}
-There is no real picture of this run in the record. The three new figures are plots of the timings: the result (\Cref{fig:w191-v1}), the paired comparison (\Cref{fig:w191-v2}) and the A/A control (\Cref{fig:w191-v3}).
-
-\Cref{fig:w191-v2} shows the same 26 meshes timed twice: once in Performance (the record of 81) and once in Turbo (this idea).
-
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w191_root_bvh_time_wider_turbo_v2_paired.png}
-\caption{Paired timing of the same picker against the default SAH tree, one line per mesh: hollow, Performance; filled, Turbo. The two differ by less than one point on every mesh. Source: \texttt{winning\_ideas/\_output/191\_root\_bvh\_time\_wider\_turbo\_confirm/full/gate\_summary.md} (table of Turbo against the record).}\label{fig:w191-v2}
-\end{figure}
-% source: winning_ideas\_output\191_root_bvh_time_wider_turbo_confirm\full\gate_summary.md; winning_ideas\191_root_bvh_time_wider_turbo_confirm\GRADUATION.md; doc\repport\figures\winners\scripts\w191_root_bvh_time_wider_turbo_v2_paired.py
-
-\subsection*{Model}
-No model is trained. The pick's per-view cost is reported in winner 81's record only.
 
 \subsection*{Test gate}
 \Cref{fig:w191-2} shows the test gate.
@@ -142,20 +114,4 @@ The A/A control is clean on all 26 meshes. The largest error from 1 is 0.23 \% (
   \item Graduated as a confirmation of winner 81 (owner: anything that wins graduates). It is not a new method.
 \end{itemize}
 
-\subsection*{Cost}
-\begin{itemize}[nosep]
-  \item Full re-time, Turbo: finished 2026-11-25, about 20 minutes. Stage times in the verdict: timing 1,196.1 s; parity 0.2 s; gate 0.3 s.
-  \item The README estimated about 21 minutes; the flow refuses above 45 minutes of projected time.
-  \item Training: none.
-  \item Quick run: 2 meshes, 5 timed rounds; a wiring check only, not a result. Its time is \notrecorded{}.
-\end{itemize}
-
-\subsection*{Sources}
-\begin{itemize}[nosep]
-  \src{winning_ideas/191_root_bvh_time_wider_turbo_confirm/GRADUATION.md}{verdict PASS 26/26; confirms winner 81; A/A within 0.23 \%, half-width at most 0.28 \%; the poses hashes; integrity REVIEW (216 views less than 256); record taken in Performance}
-  \src{winning_ideas/191_root_bvh_time_wider_turbo_confirm/README.md}{what is the same as winner 81; 64 rays, warm-up 20, 50 timed rounds, order seed 20261110; the command rebuild; the gate verdicts; run times}
-  \src{winning_ideas/_output/191_root_bvh_time_wider_turbo_confirm/full/verdict.json}{PASS 26 of 26; tool sha256; power plan Turbo before and after the timing; record power plan Performance; views 216 and gate spec 256}
-  \src{winning_ideas/_output/191_root_bvh_time_wider_turbo_confirm/full/gate_summary.md}{per-mesh Turbo ratios, upper ends and A/A checks; winner 81 record ratios and upper ends beside them}
-  \src{winning_ideas/81_root_bvh_time_wider/README.md}{the timing sweep this idea re-times; the gate; the Performance record of its sweep}
-  \src{doc/ideas/catalog.json}{idea 191 card: gate note, owner decision of 2026-11-25 (re-time approved; poses checks accepted; A/A rule); the record of the kNN fit and predict per view}
-\end{itemize}
+\nospdetailpointer{191}

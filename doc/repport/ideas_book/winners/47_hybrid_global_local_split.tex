@@ -7,7 +7,7 @@
 
 
 
-\paragraph{Ancestry.} Main line, from the root: \textbf{9} (recursive node wise predictor, \textbf{winner}) $\to$ this idea. \textit{(from \texttt{doc/\allowbreak{}ideas/\allowbreak{}lineage.json})}
+\paragraph{Builds on.} idea 9 (recursive node wise predictor).
 
 \Cref{fig:poster-47} gives the idea at a glance.
 \winnerposter{id=47, title={hybrid global local split},
@@ -22,20 +22,6 @@
 
 \starsummary{Idea 09's model predicts every split, including the root, for every view. The root is the top split and may not need to change from view to view.}{Beat both the fully node-wise model (H1 / H0 $\le 1.0$) and the depth-2 heuristic (H1 / heuristic $<1.0$), for every seed, on the held-out views.}{One axis plane is chosen once, on the training views only, as the root for every view. Below it, the node-wise model of idea \idearef{09}, trained only on the labels below that root, picks the splits.}{The hybrid costs a little less than both the node-wise control and the heuristic on every seed (charts in the results), but a little more than a plain SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics}, so it is recorded as not adopted.}
 
-\begin{winnercard}
-  \cardrow{Objective}{Counted traversal cost of the depth-2 tree for each held-out view, pooled per seed. Lower is better.}
-  \cardrow{Task}{Input: a view of the bunny \citep{turk1994zippered} and a fixed root plane (axis 1, $t = 0.44$). Output: the splits below the root, from the node-wise model.}
-  \cardrow{Success criterion}{For every seed: pooled H1 / pooled H0 $\le 1.0$ and pooled H1 / pooled depth-2 heuristic $<1.0$.}
-  \cardrow{Intended use}{Predicting a partition tree for the one mesh it was trained on (the bunny), judged on counted traversal cost.}
-  \cardrow{Out of scope}{Other meshes; a comparison with a plain SAH tree (the gate does not use it, and the hybrid loses to it); timed speed.}
-  \cardrow{Baseline}{H0, the fully node-wise model of idea \idearef{09}'s recipe, and the depth-2 heuristic. Reported beside them: a plain SAH tree.}
-  \cardrow{Comparison protocol}{Stanford bunny, 240 generated views, 60 held out per seed; seeds 1337, 42 and 7; two pooled cost ratios per seed from the tree-mode evaluator (\nolinkurl{nosp_pred_eval}); cost is counted, not timed; one laptop (AMD Ryzen 9 5900HS, RTX 3080 Laptop GPU).}
-  \cardrow{Trained where}{240 bunny views, 120 epochs, 3 seeds; H0 on all labels, H1 on the labels below the fixed root. Device: cpu, as written in each run record.}
-  \cardrow{Inferred where}{The networks run on the ONNX Runtime \citep{onnxruntime} CPU provider to pick the splits below the root; the root is a stored plane. The gated number is counted traversal cost, so inference time is not inside it; no inference time is recorded for this idea.}
-  \cardrow{Train--run mismatch}{The root plane was chosen on the training views only and the gate uses held-out views of the same bunny orbit. No other mismatch recorded.}
-  \cardrow{Ablation evidence}{H1 against H0 (the fully node-wise control) is the gated comparison, 0.98935 to 0.99198. In the confirmation (idea \idearef{61}), an oracle root with the H0 model (H2) is 1.00331 / 1.00557 / 1.00378 of SAH. No other ablation recorded.}
-  \cardrow{Reproduce}{No build tool; \texttt{playground\textbackslash 47\_hybrid\_global\_local\_split\textbackslash run\_all.bat} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
-\end{winnercard}
 
 \subsection*{Mechanism}
 One axis plane is chosen once, on the training views, and used as the root for every view. Below that root, the same node-wise model as idea \idearef{09} picks the splits. The root therefore does not change from view to view, and the model only has to predict the lower levels. The tree is then counted with the repository's traversal cost.
@@ -125,88 +111,6 @@ One axis plane is chosen once, on the training views, and used as the root for e
 \end{nosppipeline}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\47_hybrid_global_local_split\GRADUATION.md; winning_ideas\_output\47_hybrid_global_local_split\full\verdict.json; winning_ideas\61_hybrid_root_confirm\GRADUATION.md
 
-\subsection*{Architecture}
-\Cref{fig:w47-arch} shows which part runs where: the root and the network are built once, and at run time the CPU puts the same root on every view and lets the network split below it.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 7mm]
-  \node[nosp/model, text width=2.4cm] (lab) {labels below the fixed root (greedy trees)};
-  \node[nosp/model, text width=2.6cm, right=of lab] (net) {H1 network below the root, ONNX, 4 levels};
-  \node[nosp/model, text width=2.4cm, right=of net] (root) {fixed root plane (axis 1, $t = 0.44$)};
-  \node[nosp/cpu, text width=2.6cm, below=16mm of net] (ort) {ONNX Runtime: node-wise splits below the root};
-  \node[nosp/data, text width=2.0cm, left=of ort] (cam) {camera pose (view)};
-  \node[nosp/cpu, text width=2.4cm, right=of ort] (tree) {depth-2 tree, root on top};
-  \node[nosp/cpu, text width=2.2cm, right=of tree] (cost) {counted traversal cost};
-  \draw[nosp/arrow] (lab) -- node[above, font=\scriptsize] {train} (net);
-  \draw[nosp/arrow] (net) -- node[right, font=\scriptsize] {graph} (ort);
-  \draw[nosp/arrow] (cam) -- (ort);
-  \draw[nosp/arrow] (ort) -- node[above, font=\scriptsize] {splits} (tree);
-  \draw[nosp/arrow] (root) -- (tree); \draw[nosp/arrow] (tree) -- (cost);
-  \begin{scope}[on background layer]
-    \node[draw=nospModel, dashed, rounded corners, fit=(lab)(net)(root), inner sep=6pt,
-      label={[font=\scriptsize, text=nospModel]north east:offline, built once}] {};
-    \node[draw=nospCpu, dashed, rounded corners, fit=(cam)(ort)(tree)(cost), inner sep=6pt,
-      label={[font=\scriptsize, text=nospCpu]south east:CPU, per view}] {};
-  \end{scope}
-\end{tikzpicture}
-\caption{47 architecture: the fixed root and the network below it (built once) feed the CPU, which builds each view's tree and counts its cost.}\label{fig:w47-arch}
-\end{figure}
-% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\47_hybrid_global_local_split\GRADUATION.md; winning_ideas\_output\47_hybrid_global_local_split\full\verdict.json; winning_ideas\61_hybrid_root_confirm\GRADUATION.md
-\Cref{fig:w47-sbs} compares, for three views, where the root plane sits in the fully node-wise model and in the hybrid.
-\nospsidebyside{fully node-wise (H0)}{%
-  \foreach \v/\x in {0/-0.5, 1/0.4, 2/-0.1} {
-    \draw[thick] (-2.4+\v*1.7,-0.8) rectangle ++(1.4,1.6);
-    \draw[gray!70!black, very thick] (-2.4+\v*1.7+0.7+\x*0.8,-0.8) -- ++(0,1.6);
-    \pgfmathtruncatemacro{\w}{\v+1}\node[font=\scriptsize] at (-1.7+\v*1.7,-1.1) {view \w};}
-  \node[font=\scriptsize, text width=5cm, align=center] at (0,-1.8) {the root can differ from view to view};}{%
-  hybrid (H1)}{%
-  \foreach \v in {0,1,2} {
-    \draw[thick] (-2.4+\v*1.7,-0.8) rectangle ++(1.4,1.6);
-    \draw[nospWin, very thick] (-2.4+\v*1.7+0.7+0.1,-0.8) -- ++(0,1.6);
-    \pgfmathtruncatemacro{\w}{\v+1}\node[font=\scriptsize] at (-1.7+\v*1.7,-1.1) {view \w};}
-  \node[font=\scriptsize, text width=5cm, align=center] at (0,-1.8) {one fixed root; the model splits below it};}%
-  {Three views, as an example: the root plane of each tree. Illustration, not a measured view.\label{fig:w47-sbs}}
-
-\subsection*{Visual}
-\Cref{fig:w47-2} is the picture from the repository.
-\begin{figure}[H]\centering
-\includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{doc/repport/diagrams/mechanism_47_hybrid_global_local_split.png}
-\caption{The mechanism of idea \idearef{47}, as drawn in the repository (diagram, not a measurement).}\label{fig:w47-2}
-\end{figure}
-% source: doc\repport\diagrams\mechanism_47_hybrid_global_local_split.puml
-
-
-
-\subsection*{Model}
-Two networks are trained, both with the recipe of idea \idearef{09}.
-\begin{itemize}[nosep]
-  \item H0, the control: the fully node-wise model, trained on all labels, 120 epochs.
-  \item H1, the gate arm: the same recipe, trained only on the labels below the fixed root.
-\end{itemize}
-Both networks share the settings below. Device: cpu, as written in each run record. Inference runs on the ONNX Runtime CPU provider (\texttt{train\_hybrid.py}, line 252).
-
-\nospspec{Network and training settings}{parameters/11013, hidden size/64, exported levels/four, batch of nodes/15, learning rate/0.001, epochs/120}
-
-Full run: 240 generated views of the bunny, 60 held out per seed (seeds 1337, 42 and 7). Confirmation (idea \idearef{61}): 1024 views, 256 held out. The fixed root was chosen on the training views only (settings below).
-
-\nospspec{Fixed root}{candidate/73, axis/1, split position t/0.44}
-
-\Cref{fig:w47-3} shows the training and export.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 8mm]
-  \node[nosp/data] (orbit) {bunny views\\(240 or 1024)};
-  \node[nosp/data, right=of orbit] (lab) {labels: fixed root\\and below it};
-  \node[nosp/model, right=of lab] (train) {train H0 and H1\\120 epochs, 3 seeds};
-  \node[nosp/model, right=of train] (onnx) {ONNX export\\4 levels};
-  \node[nosp/pass, right=of onnx] (run) {rollout and\\counted cost};
-  \draw[nosp/arrow] (orbit) -- (lab);
-  \draw[nosp/arrow] (lab) -- (train);
-  \draw[nosp/arrow] (train) -- (onnx);
-  \draw[nosp/arrow] (onnx) -- (run);
-\end{tikzpicture}
-\caption{Idea 47 training and export (schematic). Bunny views (240 or 1024) give the labels for the fixed root and for the levels below it; H0 and H1 train for 120 epochs on 3 seeds and are exported to ONNX (4 levels); a rollout gives the counted cost.}\label{fig:w47-3}
-\end{figure}
-% source: winning_ideas\47_hybrid_global_local_split\configs\hybrid.json; winning_ideas\47_hybrid_global_local_split\README.md
-
 \subsection*{Test gate}
 \Cref{fig:w47-4} shows the gate.
 \begin{figure}[H]\centering
@@ -234,23 +138,6 @@ Full run: 240 generated views of the bunny, 60 held out per seed (seeds 1337, 42
 % source: winning_ideas\47_hybrid_global_local_split\configs\hybrid.json; winning_ideas\47_hybrid_global_local_split\README.md
 
 Gate: on every seed, the held-out cost of H1 (fixed root, node-wise below) must be at most that of H0 (fully node-wise) and below that of the depth-2 heuristic.
-
-\subsection*{Guards of a run}
-\Cref{fig:w47-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
-\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tools,gate}{47 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w47-seq}}
-  \nospmsg{1}{2}{static check first}
-  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
-  \nospmsg{1}{3}{full run}
-  \nospmsg{3}{4}{dataset, label trees}
-  \nospmsg{3}{4}{train H0 (control)}
-  \nospmsg{3}{4}{choose the root; train H1 below it}
-  \nospmsg{3}{4}{rollouts, then score every arm}
-  \nospreply{4}{3}{counted costs}
-  \nospguard{3}{parity: trees vs all-triangles loop, root fixed}{stop}
-  \nospmsg{3}{5}{per seed: H1 / H0 $\le$ 1, H1 / heuristic $<$ 1}
-  \nospnote{5}{PASS 3/3 seeds}
-\end{nospseq}
-% source: winning_ideas\47_hybrid_global_local_split\configs\hybrid.json; winning_ideas\47_hybrid_global_local_split\README.md
 
 \subsection*{Results against the baselines}
 \Cref{fig:w47-v1} puts the two gated comparisons on one axis: counted cost per seed on the left, and the GPU timing with its 95\% range on the right.
@@ -329,32 +216,4 @@ In plain terms: the hybrid is slightly cheaper than the fully node-wise model an
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\47_hybrid_global_local_split\GRADUATION.md; winning_ideas\_output\47_hybrid_global_local_split\full\verdict.json; winning_ideas\61_hybrid_root_confirm\GRADUATION.md
 
-\subsection*{Cost}
-\Cref{fig:w47-p1} shows where the run time went.
-\nosppie{Idea 47 full run, about 402 s in total: where the time went (seconds).\label{fig:w47-p1}}{27.0/labels, 176.6/control training, 18.5/labels below the root, 164.9/H1 training, 5.6/scoring, 8.1/parity}
-\begin{itemize}[nosep]
-  \item Full run: about 402 seconds in total, split as in the chart.
-  \item Confirmation, idea \idearef{61}: about 1712 seconds in total (split in its chapter).
-  \item No estimate against real time is recorded.
-\end{itemize}
-
-On 2026-11-25 idea \idearef{182} timed this winner's H1 tree on the GPU against two baselines. The gain is gone in both. Against the heuristic: 0.3 \% faster on the GPU (range 0.9908 to 1.0029), against 1.6 \% in the counted cost. Against H0: 0.6 \% faster (range 0.9866 to 1.0007), against 1.0 \%. Both ranges contain 1. The verdict stays as recorded.
-
-\subsection*{Sources}
-\begin{itemize}[nosep]
-  \src{playground/_output/182_gpu_tracer_remeasure/full/10_summary/gate_summary.md}{GPU ratios and ranges for winner 47 (idea 182)}
-  \src{.ignore/owner_decisions.md}{lines 412 to 414 (round 7 confirmation gates, items 1 to 3); line 241 (round 11: 1.08 to 1.38 \% worse than SAH, not adopted)}
-  \src{doc/ideas/catalog.json}{entry 47: family, one-line text, abstract, gate note}
-  \src{winning_ideas/47_hybrid_global_local_split/GRADUATION.md}{verdict PASS 3/3, gate text, H1 / SAH values, provisional note}
-  \src{winning_ideas/_output/47_hybrid_global_local_split/full/verdict.json}{ratios per seed; H1 / SAH 1.0111, 1.0090, 1.0084; fixed root axis 1, $t = 0.44$}
-  \src{winning_ideas/_output/47_hybrid_global_local_split/full/state.json}{stage times (402 s in total); root candidate 73}
-  \src{winning_ideas/47_hybrid_global_local_split/configs/hybrid.json}{levels 2 for every arm, label depth 3, gate arm H1, 50 sweep steps}
-  \src{winning_ideas/_output/47_hybrid_global_local_split/full/06_train_below_root/seed1337/run.json}{device cpu, 120 epochs, learning rate 0.001, 4 levels, max nodes 15}
-  \src{winning_ideas/_output/47_hybrid_global_local_split/full/06_train_below_root/seed1337/metrics.json}{11013 parameters; 60 held-out views}
-  \src{winning_ideas/47_hybrid_global_local_split/scripts/train\_hybrid.py}{CPUExecutionProvider at line 252}
-  \src{winning_ideas/47_hybrid_global_local_split/README.md}{arms, gate, the choices made; its "no full run" text is older}
-  \src{winning_ideas/61_hybrid_root_confirm/GRADUATION.md}{confirmation, 1024 views, 256 held out}
-  \src{winning_ideas/_output/61_hybrid_root_confirm/full/verdict.json}{H1 / H0, H1 / heuristic, H1 / SAH, H2 / SAH and H2 / H0 per seed}
-  \src{winning_ideas/_output/61_hybrid_root_confirm/full/state.json}{stage times (1712 s in total)}
-  \src{doc/repport/diagrams/mechanism_47_hybrid_global_local_split.png}{picture used in Visual}
-\end{itemize}
+\nospdetailpointer{47}

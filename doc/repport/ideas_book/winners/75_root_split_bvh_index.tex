@@ -7,7 +7,7 @@
 
 
 
-\paragraph{Ancestry.} A root idea (no parent). \textit{(from \texttt{doc/ideas/lineage.json})}
+\paragraph{Builds on.} Nothing earlier: this idea starts its own line.
 
 \Cref{fig:poster-75} gives the idea at a glance.
 \winnerposter{id=75, title={root split over bvh-index subtrees},
@@ -22,20 +22,6 @@
 
 \starsummary{The default SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics} is the usual choice, and plain bvh-index already beats it on most meshes, but one tree is used for every view.}{On every mesh measured (at least 8), on unseen cap directions: pooled cost / default SAH $<1$ with the CI upper end $<1$, and cost below more than half of the panel members.}{Two bvh-index subtrees are built on either side of each of 153 axis planes and joined under a root. A nearest-neighbour lookup, tuned on training views, picks one root per view; a rejected pick falls back to the plain bvh-index tree.}{On all nine meshes the gated tree costs less than both the default SAH tree and plain bvh-index on unseen directions, with the biggest gain on the Sponza mesh \citep{mcguire2017archive} and the smallest on the elongated diagonal; cost is counted, not timed, and the lookup and the 153 prebuilt trees are not charged (charts in the results).}
 
-\begin{winnercard}
-  \cardrow{Objective}{Counted search cost per view of the joined tree the lookup picks, compared with the default SAH tree. Lower is better.}
-  \cardrow{Task}{Input: a view of a mesh and the counted costs of 153 joined trees. Output: one root plane per view.}
-  \cardrow{Success criterion}{Per mesh (at least 8): pooled cost / default SAH $<1$, 95 \% bootstrap CI \citep{efron1993bootstrap} upper end $<1$, and cost below more than half of the panel members.}
-  \cardrow{Intended use}{Single static meshes, seen from new directions in the cap region the lookup was tuned on.}
-  \cardrow{Out of scope}{Real-time speed (not timed here); scene types beyond single objects (idea \idearef{88} was FAIL 0 of 3); Sponza interior views.}
-  \cardrow{Baseline}{The default SAH tree, and plain bvh-index on the same views. A panel of other members is also compared.}
-  \cardrow{Comparison protocol}{9 meshes (192 to 262000 triangles), 1440 views per mesh, 64 by 64 rays, jitter 0, cap rows held out (216 for the bunny \citep{turk1994zippered}); statistic: pooled counted cost ratio with a 95 \% bootstrap CI over whole directions; no seeds (README: 'This idea has no seeds'); hardware: one laptop, AMD Ryzen 9 5900HS and RTX 3080 Laptop GPU (run verdict.json).}
-  \cardrow{Trained where}{No neural network. A nearest-neighbour lookup (k, beta, lam) is tuned per mesh on training rows (1224 for the bunny). Device: the CPU; the lookup is NumPy only (knn\_core.py), as the GPU sweep of 2026-11-18 records.}
-  \cardrow{Inferred where}{The lookup picks a root per view; it runs in numpy on the CPU, about 90 microseconds per view (3 to 5 in C++, idea \idearef{83}) (inference audit, 2026-11-16). Its cost is not charged in the gated number; the 153 trees are built once, offline.}
-  \cardrow{Train--run mismatch}{Tuned on training directions, tested on held-out cap directions of the same mesh; Sponza views are exterior only; the lookup rejected up to about 48 \% of picks on the curved torus.}
-  \cardrow{Ablation evidence}{Plain bvh-index against SAH, 0.883 to 1.017 on the nine meshes, so the idea's own gain over it is 0.2 to 7.2 \%. Ideas \idearef{80} and \idearef{81} timed the gain; idea \idearef{82} failed at other seeds with 32 rays.}
-  \cardrow{Reproduce}{\texttt{playground\textbackslash 75\_root\_split\_bvh\_index\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash run\_measured.bat playground\textbackslash 75\_root\_split\_bvh\_index} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
-\end{winnercard}
 
 \subsection*{Mechanism}
 Two bvh-index subtrees are built on either side of each of the 153 axis planes and joined under a root. Every joined tree is counted on every view. A nearest-neighbour lookup, trained on the joined-tree costs of the training views, then picks one root per view. If the pick was rejected, the plain bvh-index tree is used.
@@ -124,84 +110,6 @@ Two bvh-index subtrees are built on either side of each of the 153 axis planes a
 \end{nosppipeline}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\75_root_split_bvh_index\GRADUATION.md; winning_ideas\_output\75_root_split_bvh_index\full\verdict.json
 
-\subsection*{Architecture}
-\Cref{fig:w75-arch} shows which part runs where: the 153 joined trees and the lookup are built once, and at run time the CPU only picks a root plane for the view.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 7mm]
-  \node[nosp/data, text width=2.2cm] (pl) {153 axis planes per mesh};
-  \node[nosp/model, text width=2.8cm, right=of pl] (jt) {joined trees: two bvh-index subtrees under each plane, counted on every view};
-  \node[nosp/model, text width=2.6cm, right=of jt] (knn) {nearest-neighbour table (k, beta, lam tuned on training rows)};
-  \node[nosp/cpu, text width=2.6cm, below=16mm of knn] (look) {lookup picks one root per view};
-  \node[nosp/cpu, text width=2.8cm, right=of look] (cost) {counted cost of the chosen tree, vs default SAH};
-  \node[nosp/data, text width=2.2cm, left=of look] (view) {view: camera pose};
-  \draw[nosp/arrow] (pl) -- (jt); \draw[nosp/arrow] (jt) -- node[above, font=\scriptsize] {costs} (knn);
-  \draw[nosp/arrow] (knn) -- (look); \draw[nosp/arrow] (view) -- (look);
-  \draw[nosp/arrow] (look) -- node[above, font=\scriptsize] {plane} (cost);
-  \begin{scope}[on background layer]
-    \node[draw=nospModel, dashed, rounded corners, fit=(pl)(jt)(knn), inner sep=6pt,
-      label={[font=\scriptsize, text=nospModel]north east:offline, built once}] {};
-    \node[draw=nospCpu, dashed, rounded corners, fit=(view)(look)(cost), inner sep=6pt,
-      label={[font=\scriptsize, text=nospCpu]south east:CPU, per view}] {};
-  \end{scope}
-\end{tikzpicture}
-\caption{75 architecture: the trees and the table are built once; the per-view work is a lookup.}\label{fig:w75-arch}
-\end{figure}
-% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\75_root_split_bvh_index\GRADUATION.md; winning_ideas\_output\75_root_split_bvh_index\full\verdict.json
-
-\subsection*{Visual}
-\Cref{fig:w75-2} is the picture from the repository.
-\begin{figure}[H]\centering
-\includegraphics[width=.7\linewidth,height=.72\textheight,keepaspectratio]{doc/repport/diagrams/75_root_split_bvh_index.png}
-\caption{Idea \idearef{75}, as drawn in the repository (diagram, not a measurement).}\label{fig:w75-2}
-\end{figure}
-% source: doc\repport\diagrams\75_root_split_bvh_index.puml
-
-
-
-
-\subsection*{Model}
-No neural network is trained. The model is a nearest-neighbour lookup (kNN) on the matrix of joined-tree costs. Its settings are tuned per mesh on the training views, from the choices in the card below.
-
-\nospspec{Choices searched per mesh}{k/1 or 3 or 5 or 9 or 15, beta/0.5 or 1 or 2 or same shell, lam/0 or 0.5 or 2 or 8}
-
-The settings chosen in the full run were:
-
-\begin{center}\small
-\begin{tabularx}{\linewidth}{@{}XXXX@{}}\toprule
-Mesh & k & beta & lam \\\midrule
-high depth complexity & 1 & 0.5 & 0 \\
-elongated diagonal & 3 & 1 & 8 \\
-ellipsoid cluster & 15 & 0.5 & 8 \\
-curved torus & 3 & 0.5 & 8 \\
-suzane level 1 & 5 & 0.5 & 0 \\
-bunny & 1 & 0.5 & 0.5 \\
-dragon res4 & 9 & 2 & 2 \\
-dragon res3 & 3 & 1 & 0.5 \\
-crytek sponza & 1 & 0.5 & 0.5 \\
-\bottomrule\end{tabularx}
-\end{center}
-
-The gated arm is tuned on training rows and tested on the cap rows (bunny numbers in the card below).
-
-\nospspec{Views and rays}{views per mesh/1440, training rows (bunny)/1224, cap test rows (bunny)/216, rays/64 by 64, jitter/0, $C_t$/1, $C_i$/1.2}
-
-\Cref{fig:w75-3} shows the tuning and use.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 5mm]
-  \node[nosp/data] (costs) {joined-tree costs\\(153 planes, per view)};
-  \node[nosp/box, right=of costs] (split) {train rows and\\cap rows};
-  \node[nosp/model, right=of split] (tune) {tune k, beta, lam\\on train rows};
-  \node[nosp/model, right=of tune] (apply) {apply to cap rows\\(root per view)};
-  \node[nosp/pass, right=of apply] (out) {counted cost\\vs SAH};
-  \draw[nosp/arrow] (costs) -- (split);
-  \draw[nosp/arrow] (split) -- (tune);
-  \draw[nosp/arrow] (tune) -- (apply);
-  \draw[nosp/arrow] (apply) -- (out);
-\end{tikzpicture}
-\caption{Idea 75 tuning and use (schematic). The joined-tree costs (153 planes, per view) are split into train rows and cap rows; $k$, beta and lam are tuned on the train rows and applied to the cap rows, which gives one root per view and its counted cost against SAH.}\label{fig:w75-3}
-\end{figure}
-% source: winning_ideas\75_root_split_bvh_index\configs\root.json; winning_ideas\75_root_split_bvh_index\README.md
-
 \subsection*{Test gate}
 \Cref{fig:w75-4} shows the gate.
 \begin{figure}[H]\centering
@@ -223,25 +131,6 @@ The gated arm is tuned on training rows and tested on the cap rows (bunny number
 % source: winning_ideas\75_root_split_bvh_index\configs\root.json; winning_ideas\75_root_split_bvh_index\README.md
 
 Gate, as recorded (declared by me on 2026-11-09, round 15, before any code or run): for every mesh measured, at least 8 meshes, on the held-out unseen directions (cap split): pooled cost / pooled default SAH cost $< 1$, the upper end of its 95 \% bootstrap CI over whole directions $< 1$, and the pooled cost is below that of more than half of the measured panel members on that mesh.
-
-\subsection*{Guards of a run}
-\Cref{fig:w75-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
-\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{75 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w75-seq}}
-  \nospmsg{1}{2}{static check first}
-  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
-  \nospmsg{1}{3}{full run}
-  \nospguard{3}{pins: inputs match their hashes}{stop}
-  \nospmsg{3}{4}{build at its pin, \texttt{-{}-self-check}}
-  \nospguard{4}{self-check}{ERROR}
-  \nospguard{3}{disk check before each mesh}{INCOMPLETE}
-  \nospguard{3}{time projection too long}{mesh skipped, listed}
-  \nospmsg{3}{4}{per mesh: joined trees on idea \idearef{72}'s poses}
-  \nospreply{4}{3}{counted costs}
-  \nospguard{3}{parity within tolerance}{stop}
-  \nospmsg{3}{5}{per mesh: ratio, CI upper, panel beaten}
-  \nospnote{5}{PASS 9 of 9 meshes}
-\end{nospseq}
-% source: winning_ideas\75_root_split_bvh_index\configs\root.json; winning_ideas\75_root_split_bvh_index\README.md
 
 \subsection*{Results against the baselines}
 Per mesh, on the cap directions. The gated arm is compared with the default SAH tree and with plain bvh-index on the same views. Cost is counted, not timed.
@@ -319,27 +208,4 @@ In plain terms: the gated tree costs less than SAH and than plain bvh-index on e
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\75_root_split_bvh_index\GRADUATION.md; winning_ideas\_output\75_root_split_bvh_index\full\verdict.json
 
-\subsection*{Cost}
-\Cref{fig:w75-p1} shows where the run time went.
-\nosppie{Where the 145 s of the full run went (recorded stage times, seconds).\label{fig:w75-p1}}{2.3/build, 121.0/measurement across nine meshes, 21.6/scoring}
-\begin{itemize}[nosep]
-  \item Recorded stage times: about 145 seconds in total (split in the pie).
-  \item Per-mesh measurement times ranged from 6.3 s (elongated diagonal) to 17.1 s (dragon res3).
-  \item No training. No estimate against real time is recorded.
-\end{itemize}
-
-On 2026-11-25 idea \idearef{182} timed this winner's trees again on a GPU tracer of our own (RTX 3080 laptop, 1920 x 1080). The recorded gain holds on the GPU: the picked root-split tree is 5.2 \% faster than the default SAH tree, range 0.9128 to 0.9585. The summary counts 25 meshes that hold and 1 that shrinks. The verdict of this idea stays as recorded.
-
-\subsection*{Sources}
-\begin{itemize}[nosep]
-  \src{playground/_output/182_gpu_tracer_remeasure/full/10_summary/gate_summary.md}{GPU ratios and ranges, family table (idea 182)}
-  \src{.ignore/owner_decisions.md}{round 15 (2026-11-09): gate declared before any run; round 14 win bar}
-  \src{doc/ideas/catalog.json}{entry 75: family, one-line text, abstract, gate note}
-  \src{winning_ideas/75_root_split_bvh_index/GRADUATION.md}{verdict PASS 9 of 9, gate text, confirmations by ideas 80, 81, 83 and 84, the not-shown list (ideas 82, 85, 88)}
-  \src{winning_ideas/_output/75_root_split_bvh_index/full/verdict.json}{per-mesh ratios, CI upper bounds, panel fractions, gated vs plain}
-  \src{winning_ideas/_output/75_root_split_bvh_index/full/03_score/scores.json}{per-mesh arms, kNN settings, rejected pick fractions, row counts}
-  \src{winning_ideas/_output/75_root_split_bvh_index/full/state.json}{stage times (145 s in total) and per-mesh measurement times}
-  \src{winning_ideas/75_root_split_bvh_index/configs/root.json}{meshes and triangle counts, planes (153), rays (64), kNN grid}
-  \src{winning_ideas/75_root_split_bvh_index/README.md}{how it works and what it does not say; its summary ranges are slightly different (see Limits)}
-  \src{doc/repport/diagrams/75_root_split_bvh_index.png}{picture used in Visual}
-\end{itemize}
+\nospdetailpointer{75}

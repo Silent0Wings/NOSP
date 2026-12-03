@@ -2,23 +2,12 @@
 \ideaheader{\detokenize{212_batched_cache_mean_frame}}{Idea 212: Batched shared cache, judged on mean frame time}{\verdictWin}{Culling}{caching}{CPU+GPU}{speed}{Idea \idearef{211}'s batched cache, timed on 27 new camera paths against idea \idearef{209}'s arm, live culling and winner \idearef{168}'s tables. It is judged on mean frame time and on the worst path.}
 \input{plain/212.tex}
 
+\paragraph{Builds on.} idea 211 (shared cache non blocking batch), idea 209 (many copies shared cache timed), idea 168 (scene stored tables).
+
+
 
 \starsummary{Idea \idearef{209} won on the median frame. On mean frame time its arm loses to live culling on 13 of 27 paths at each size. Its slow frames come from the host waiting on separate network calls.}{Re-time the batched cache on new camera paths, with a gate fixed before the run on mean frame time and the worst path. Measure the wrongly hidden pixels too.}{One batched GPU network call per frame for the cache misses, with the masks used in the same frame. Idea 209's networks, nothing trained. The gate was fixed before the run, as the owner chose.}{PASS, 2 of 2 scene sizes. Against idea 209's arm the mean frame is 69 \% less at 160 copies and 67 \% less at 640. Against live culling it is 61 \% and 67 \% less. Against winner \idearef{168}'s tables 46 \% and 56 \% less. No path is slower than live culling.}
 
-\begin{winnercard}
-  \cardrow{Objective}{Mean frame time of the batched shared cache, against each baseline. Lower is better.}
-  \cardrow{Task}{Input: a camera view of many copies of one mesh (160 or 640 copies, moved and rotated). Output: the picture, with hidden copies and hidden parts not drawn.}
-  \cardrow{Success criterion}{At each scene size: the batch's mean frame time is below each of idea 209's arm, live culling and winner 168's tables. Each is the median over 27 new paths, with the 95 \% bootstrap upper end below 1, for the worst of 3 model seeds. The slowest path must be below live culling. The A/A control must be within 1.5 \%.}
-  \cardrow{Intended use}{One mesh drawn many times in one scene, on one GPU (NVIDIA GeForce RTX 3080 Laptop GPU), with copies that move and rotate.}
-  \cardrow{Out of scope}{Stretched (non-uniform) copies; deformed meshes; many different meshes (the mixed scene is not in this idea).}
-  \cardrow{Baseline}{Idea 209's shared cache (the ``shared'' arm), live culling (the faster of the per-object frustum test and the frustum test with the depth pyramid), winner \idearef{168}'s stored tables, and drawing every copy whole. All are timed in the same run, on the same paths.}
-  \cardrow{Comparison protocol}{Scenes of 160 and 640 copies of \texttt{T100k\_1}, 27 new camera paths, 3 model seeds, primed caches (64 frames replayed untimed), Turbo power plan, run alone. Hardware: AMD Ryzen 9 5900HS, NVIDIA GeForce RTX 3080 Laptop GPU (\texttt{full/verdict.json}).}
-  \cardrow{Trained where}{Nothing is trained. The networks are idea \idearef{209}'s, on the GPU.}
-  \cardrow{Inferred where}{The network answers on the GPU, one batched call per frame with misses, inside the timed frame. No CPU inference was timed (\notrecorded{} on the CPU).}
-  \cardrow{Train--run mismatch}{\notrecorded{}}
-  \cardrow{Ablation evidence}{Fence arm (answers adopted a frame later), and a budget of 4 answers per frame: reported, not gated. The batched arm is the gated one.}
-  \cardrow{Reproduce}{\texttt{playground\textbackslash 212\_batched\_cache\_mean\_frame\textbackslash run\_all.bat} (full run: the timing stage took about 15.6 minutes).}
-\end{winnercard}
 
 \subsection*{Mechanism}
 \Cref{fig:onion_swarm_shared_cache} shows the swarm sharing one cache and the measured mean frame.
@@ -46,19 +35,6 @@ Idea 209 sends each miss to the network as its own call, and the host waits for 
 \caption{Schematic, not to scale. Left: a frame seen from above. A copy inside a stored zone is a hit and needs no call; a copy outside every zone is a miss. Right: idea 209 waits for one call per miss, while idea 212 sends the misses as one batched call. No measured value is shown. Source: the mechanism of this section.}\label{fig:w212-v2}
 \end{figure}
 % source: .ignore\package\smoke_stage\feature_212.png; doc\repport\figures\winners\scripts\w212_mechanism.py
-
-\subsection*{Visual}
-The figure above shows the two frames side by side, as steps, not measured values. The record has no picture of this run, but \Cref{fig:w212-v4} is an app screenshot of this mode, the only real picture I have, and \Cref{fig:w212-v1} plots the measured frame times.
-
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w212_app_clean.png}
-\caption{App screenshot of a test run, frame 60, showing the scene itself as the winner draws it, without the app's text panel. Not a measurement.}\label{fig:w212-v4}
-\end{figure}
-% source: the NOSP app, this idea's feature (shown, not recorded); doc\repport\figures\snapshots\app_scene\scene_212_plain.png; doc\repport\figures\winners\scripts\w212_app_clean.py
-\Cref{fig:w212-v4} shows the scene itself, without the app's text panel.
-
-\subsection*{Model}
-No model is trained. The network is idea \idearef{209}'s visibility network, retrained there for three model seeds (1337, 2024 and 7). The run loads these networks (\texttt{full/state.json}).
 
 \subsection*{Test gate}
 \Cref{fig:w212-2} gives the gate.
@@ -150,20 +126,4 @@ Idea 209's shared arm & 513.3 / 188.3 & 1600.5 / 549.0 \\
   \item \textbf{Not verified.} No CPU inference arm. The network call on the GPU is not split from the GPU timer. Scope: copies moved and rotated, uniform scale only.
 \end{itemize}
 
-\subsection*{Cost}
-\begin{itemize}[nosep]
-  \item Run, Turbo: the timing stage took 936.8 s (about 15.6 minutes). The scene stage took 6.1 s, the parity stage 9.6 s and the score stage 1.2 s (\texttt{state.json}).
-  \item Training: none (the networks are idea 209's).
-  \item Inference cost on the CPU: \notrecorded{} (no CPU arm). On the GPU, the frame time is in \Cref{tab:w212-3}.
-\end{itemize}
-
-\subsection*{Sources}
-\begin{itemize}[nosep]
-  \src{doc/ideas/catalog.json}{entry 212: abstract, gate note (PASS 2 of 2; the four gate lines; hole figures; not-verified list)}
-  \src{.ignore/owner_decisions.md}{items 315, 317, 318, 319, 320, 321, 322 (the rule), 323 (the result, the time by part, the not-verified list)}
-  \src{playground/_output/212\_batched\_cache\_mean\_frame/full/07\_summary/summary.md}{the four gate lines (percentages, ratios, upper ends), median-frame ratios, 99th percentile, pooled mean and median times, per-path counts, time by part, batch per frame, holes by distance band, A/A control}
-  \src{playground/_output/212\_batched\_cache\_mean\_frame/full/verdict.json}{PASS 2 of 2; gate text; hardware; power plan Turbo}
-  \src{playground/_output/212\_batched\_cache\_mean\_frame/full/state.json}{stage times: timing 936.8 s, parity 9.6 s, score 1.2 s, scenes 6.1 s; idea 209's network exports}
-  \src{playground/212\_batched\_cache\_mean\_frame/README.md}{the run: 27 new paths per scene, primed caches, A/A control, the first launch stopped and rerun}
-  \src{doc/repport/ideas_book/winners/209\_many\_copies\_shared\_cache\_timed.tex}{idea 209's holes (0.50 \% and 0.83 \%, its own run) and its network seeds, for comparison}
-\end{itemize}
+\nospdetailpointer{212}

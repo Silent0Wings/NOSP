@@ -2,25 +2,14 @@
 \ideaheader{\detokenize{180_two_layer_prefetch_onion}}{Idea 180: Two-layer inference on the onion cache, timed}{\verdictWin}{Culling}{inference}{CPU+GPU}{speed}{Winner 160 keeps the visible parts for a small zone of camera positions. This idea starts the next network run early, for the zone the camera is about to enter.}
 \input{plain/180.tex}
 
+\paragraph{Builds on.} idea 160 (GPU visibility onion cache), idea 165 (configurable onion cache), idea 126 (free view predictive masks), idea 149 (GPU resident visibility), idea 163 (GPU visibility jumpy camera), idea 158 (onion low latency GPU).
+
+
 
 \paragraph{Limits first.} It is faster than winner 160's setting on all three size tiers. But on fast camera motion the small tier (T100k) is slower than the plain whole-mesh draw: 18 \% slower at 2 degrees per frame, and 121 \% slower on a walk without momentum. Frame spikes remain. Winners 160 and 165 are not changed.
 
 \starsummary{Winner 160 keeps the visible parts for one camera position and reuses them while the camera stays in a small zone. The frame that leaves the zone pays for a network run, which makes a frame spike.}{Make the cache faster in whole frame time, with all prefetch work counted, against winner 160's setting on its own path and on a path of 0.5 degrees per frame.}{Layer 2 watches the camera's motion. When the camera nears the edge of its zone, it runs the network once, early, for a zone ahead, and keeps the result in a spare list. At most one such run per frame, and at most 3 network runs in a frame. I timed it on 9 meshes in three size tiers, with 3 seeds, worst seed per mesh, in Turbo.}{PASS 3 of 3 tiers. Against winner 160's setting on its own path it is 29.8 \%, 14.2 \% and 11.5 \% faster (T100k, T250k, T500k). Against the plain whole-mesh draw on that path it is 40.5 \%, 39.9 \% and 52.0 \% faster.}
 
-\begin{winnercard}
-  \cardrow{Objective}{Whole frame time, every cost inside (prefetch work included), against winner 160's setting (V2) and against the whole-mesh draw. Lower is better.}
-  \cardrow{Task}{Input: a mesh and a camera path (a cold pass, then a warm pass). Output: the parts to draw in each frame, and the picture.}
-  \cardrow{Success criterion}{For every tier: the median over the tier's meshes of the worst seed is below 1, and its 95 \% upper end is below 1, for (a) against V2 on winner 160's own path, (b) against the whole-mesh draw on that path and (c) against V2 on the 0.5 degrees per frame path. The A/A control must be within 0.25 \% of 1 (half-width at most 0.5 \%), else INCOMPLETE.}
-  \cardrow{Intended use}{Single static meshes of three size tiers, seen from a camera that moves slowly, on one RTX 3080 laptop, in Turbo.}
-  \cardrow{Out of scope}{Fast motion (2 degrees per frame) and walks without momentum (reported only); camera jumps; scenes of many objects; winners 160 and 165 themselves.}
-  \cardrow{Baseline}{Winner 160's setting (V2) and the whole-mesh draw, both timed in the same tool and the same run. Winner 165's tuned onion is reported, not gated.}
-  \cardrow{Comparison protocol}{9 meshes (3 per tier); 108 held-out views of idea \idearef{149}; 3 seeds; worst seed per mesh; 10 timed rounds; A/A control on seed 1337 only (owner setting); 95 \% bootstrap, 10000 resamples, seed 20261109.}
-  \cardrow{Trained where}{Nothing is trained here. The network is idea \idearef{149}'s, read as pinned files.}
-  \cardrow{Inferred where}{Layer 1 (on a miss) and layer 2 (prefetch) run the network on the GPU, in the same pass when a frame runs both. The zone test and the predictor run on the CPU, inside the timed host decision. The network's cost is inside the timed number.}
-  \cardrow{Train--run mismatch}{\notrecorded{}}
-  \cardrow{Ablation evidence}{Against the best single-layer version (v2\_opt, same lean network run): 22 \%, 10 \% and 9 \% faster on the own path (T100k, T250k, T500k). In the rule simulation, the second spare list alone (no prefetch) cuts 24.5 \% of network runs on the own path.}
-  \cardrow{Reproduce}{\texttt{playground\textbackslash 180\_two\_layer\_prefetch\_onion\textbackslash run\_all.bat} (full run; \texttt{--quick} is a wiring check only).}
-\end{winnercard}
 
 \subsection*{Mechanism}
 \Cref{fig:onion_prefetch_momentum} shows when the second layer's prefetch pays and how it fails safe.
@@ -51,15 +40,6 @@ Winner 160 keeps a list of visible parts and reuses it inside a small zone. When
 
 \subsection*{How it works}
 Layer 2 predicts a zone, not an exact camera pose. Its zone is placed so that the frames it serves sit in its middle. When a miss happens while the camera moves in a known direction, the run computes the zone ahead of the camera, not the camera's own zone. Two spare lists are kept. A prefetch is skipped when the next zone is already stored. Layer 2 switches itself off when most of its recent prefetches go unused.
-
-\subsection*{Architecture}
-Layer 1 is winner 160's rule, unchanged in its logic. The network is idea \idearef{149}'s. The timed arm uses a lean network run, a vertex-stage pass, which is the same arithmetic as winner 160's pass but cheaper (the table in Results). The GPU network run costs are in the cost table below.
-
-\subsection*{Visual}
-The picture of this idea is \cref{fig:onion_prefetch_momentum}: steady motion on the left, where the prefetch pays, and jumpy motion on the right, where it is wasted and layer 2 switches off. \Cref{fig:w180-v3} shows real frames of one view.
-
-\subsection*{Model}
-No model is trained here. The settings were fixed before timing: lead 1, share 0.5, margin 0.1; the new zone is widened to hold one step, up to 4.0 degrees; 2 spare lists; the lean network run (gate summary).
 
 \subsection*{Test gate}
 \Cref{fig:w180-3} shows the test gate.
@@ -167,18 +147,4 @@ Network runs: on the own path, two160 cuts the network runs per frame by about 7
   \item Not tested here: other scenes, other GPUs, fast-turn paths beyond the reported ones.
 \end{itemize}
 
-\subsection*{Cost}
-\begin{itemize}[nosep]
-  \item Full run: finished 2026-11-25, 122 minutes, in Turbo (graduation record). The run was projected at about 3.8 hours before the owner's settings (A/A on one seed, 10 timed rounds).
-  \item Training: none.
-  \item Quick run: a wiring check only; not a result.
-\end{itemize}
-
-\subsection*{Sources}
-\begin{itemize}[nosep]
-  \src{winning_ideas/180_two_layer_prefetch_onion/README.md}{abstract; layer 2 rule; rule simulation counts (winner 160's own path: 0.0976 to 0.0469 network runs per frame); the improvement of 2026-11-25; cost table of one run; the gate text}
-  \src{winning_ideas/180_two_layer_prefetch_onion/GRADUATION.md}{verdict PASS 3/3; 122 minutes in Turbo; per-tier percent faster; A/A within 0.07 \%; limits (small tier on fast motion; spikes; wrongly hidden pixels 0.02 \%); integrity review item}
-  \src{winning_ideas/_output/180_two_layer_prefetch_onion/full/verdict.json}{verdict PASS, 3 of 3 tiers}
-  \src{winning_ideas/_output/180_two_layer_prefetch_onion/full/13_summary/gate_summary.md}{gate table per tier; every path table (both gate paths and reported paths); where the time goes; spikes; layer 2 setting; A/A; wasted prefetches}
-  \src{.ignore/owner_decisions.md}{item 265 (idea 180 passed; Turbo; limits written into the record)}
-\end{itemize}
+\nospdetailpointer{180}

@@ -94,13 +94,26 @@
 % In a split report (item 258) an idea that lives in another report has no label here: print the number, unlinked.
 \makeatletter
 \DeclareRobustCommand{\idearef}[1]{\edef\nospIdeaLabel{idea:\ifnum#1<10 0\fi\number#1}%
-  \@ifundefined{r@\nospIdeaLabel}{#1}{\hyperref[\nospIdeaLabel]{#1}}}
+  \@ifundefined{r@\nospIdeaLabel}{#1}{\hyperref[\nospIdeaLabel]{#1}}\nospnamefirst{#1}}
+% Short idea names (owner, 2026-12-03): the first \idearef of an idea in a chapter prints "N (name)".
+\newcounter{nospchap}
+\newcommand{\nospsetname}[2]{\expandafter\gdef\csname nospname@\number#1\endcsname{#2}}
+\newcommand{\nospnamefirst}[1]{%
+  \@ifundefined{nospname@\number#1}{}{%
+    \@ifundefined{nospseen@\the\value{nospchap}@\number#1}{%
+      \expandafter\gdef\csname nospseen@\the\value{nospchap}@\number#1\endcsname{}%
+      \ (\textit{\csname nospname@\number#1\endcsname})}{}}}
 \makeatother
+\input{idea_names.tex}
+% The pointer from a chapter to its details in the appendix (owner, 2026-12-03).
+\newcommand{\nospdetailpointer}[1]{\paragraph{More detail.} The winner card, architecture, model, visual, run guards,
+  cost and sources of this idea are in the appendix, page~\pageref{detail:#1}.}
 % \ideaheader{id}{title}{verdict macro}{family}{method}{level}{gain}{one line}
 %   method: inference / caching / table / mix / build rule / measurement
 %   level:  CPU / GPU / CPU+GPU
 %   gain:   speed / memory / quality / build time / none
 \newcommand{\ideaheader}[8]{%
+  \stepcounter{nospchap}%
   \section*{#2}\addcontentsline{toc}{section}{#2}%
   \phantomsection\label{idea:\nospIdeaNum#2\nospIdeaEnd}% idea:N, from the title "Idea N: ..." (item 255: links) unnumbered: the title carries the idea number; no \label: the writers pass the id as \detokenize{..}, with \_ or with \string_, and only \texttt below must print it
   \noindent\begin{tabularx}{\linewidth}{@{}lX@{}}
@@ -123,12 +136,15 @@
 
 % Topic group opener (owner, 2026-12-03): \nospgroup{n}{title}{intro}{ids}
 \newcommand{\nospgroup}[4]{%
-  \vspace*{0.25\textheight}
+  \vspace*{0.06\textheight}
   \begin{center}
     {\large\color{nospGpu}\textbf{Group #1 of 7}}\par\medskip
     {\LARGE\textbf{#2}}\par\bigskip
     \begin{minipage}{0.75\linewidth}\centering #3\par\medskip
-      \small Winners in this group: #4.\end{minipage}
+      \small Winners in this group: #4.\end{minipage}\par\bigskip
+    \IfFileExists{figures/groups/group_#1.png}{%
+      \includegraphics[width=0.85\linewidth,height=0.42\textheight,keepaspectratio]{figures/groups/group_#1.png}\par
+      \footnotesize Each winner's main result against its own baseline. Source: the Main result row of each chapter.}{}
   \end{center}
   \clearpage
 }

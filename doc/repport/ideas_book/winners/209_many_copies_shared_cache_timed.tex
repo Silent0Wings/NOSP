@@ -2,25 +2,14 @@
 \ideaheader{\detokenize{209_many_copies_shared_cache_timed}}{Idea 209: Many copies of one mesh, one shared cache, timed}{\verdictWin}{Culling}{caching}{CPU+GPU}{speed}{Idea \idearef{200}'s shared cache of hide masks, timed in scenes of 160 and 640 copies of one mesh. It draws faster than drawing every copy whole, than live culling and than winner \idearef{168}'s tables. It is not faster than one cache per copy.}
 \input{plain/209.tex}
 
+\paragraph{Builds on.} idea 200 (many copies shared onion), idea 168 (scene stored tables).
+
+
 
 \paragraph{Limits first.} The win is in the median frame. It is not on every camera path: on the worst paths the shared cache is slower, by up to 140 \% more frame time at 160 copies and up to 400 \% more at 640 copies. Sharing one cache between the copies adds nothing over a cache per copy. The gain comes from the cache itself. The first run failed its gate at 160 copies, so I ran it again with 27 camera paths, and the re-run passed (\Cref{tab:w209-1}).
 
 \starsummary{Idea \idearef{200} counted that a cache of hide masks needs the network for only 1 to 3 \% of the copies. It did not time the frame.}{Time the whole frame at 160 and 640 copies of one mesh, against four baselines. Each baseline is judged by the same rule: the shared cache is faster at both sizes, with the 95 \% upper end below 1.}{I built the shared cache in the tool. I retrained the network on the GPU for the scene's distances, with three seeds. Run 1 used four camera paths and failed at 160 copies. Run 2 kept the same gate and used 27 paths.}{Run 2 PASS, 2 of 2 sizes. Against drawing every copy whole, the shared cache takes 81 \% and 87 \% less frame time at 160 and 640 copies. It also takes 52 \% and 65 \% less than live culling, and 38 \% and 55 \% less than winner \idearef{168}'s tables. It is 0.3 \% and 1.0 \% slower than one cache per copy.}
 
-\begin{winnercard}
-  \cardrow{Objective}{Whole frame time of the shared cache, against each baseline. Lower is better.}
-  \cardrow{Task}{Input: a camera view of many copies of one mesh (160 or 640 copies, moved and rotated). Output: the picture, with hidden copies and hidden parts not drawn.}
-  \cardrow{Success criterion}{For each scene size, the shared cache's frame time is below each gated baseline (whole, and live culling): the median over the camera paths is below 1, and the 95 \% bootstrap upper end is below 1, for the worst of 3 model seeds. The A/A control must be within 1.5 \%.}
-  \cardrow{Intended use}{One mesh drawn many times in one scene, on one GPU (NVIDIA GeForce RTX 3080 Laptop GPU), with copies that move and rotate.}
-  \cardrow{Out of scope}{Stretched (non-uniform) copies and deformed meshes; a copy hidden behind another object is left to the scene's depth test; many different meshes (only the mixed scene was run, and it was not gated).}
-  \cardrow{Baseline}{Drawing every copy whole, live culling (the faster of the per-object frustum test and the frustum test with the depth pyramid, per size), winner \idearef{168}'s stored tables, and one cache per copy. All are timed in the same run, on the same camera paths.}
-  \cardrow{Comparison protocol}{Scenes of 160 and 640 copies of \texttt{T100k\_1}, 27 camera paths (run 2), 3 model seeds, 5 warm-up rounds and 20 timed rounds, primed caches (64 frames replayed untimed). Hardware: AMD Ryzen 9 5900HS, NVIDIA GeForce RTX 3080 Laptop GPU, power plan Turbo, run alone (verdict.json).}
-  \cardrow{Trained where}{The network is trained on the GPU only (the configuration refuses any other device). The retrain stage is recorded as 10.5 s in \texttt{state.json}.}
-  \cardrow{Inferred where}{The network answers on the GPU, one dispatch per answer, inside the timed frame. No CPU inference was timed (\notrecorded{} on the CPU).}
-  \cardrow{Train--run mismatch}{\notrecorded{}}
-  \cardrow{Ablation evidence}{A fixed 2 degree zone, and the old network of idea \idearef{149}, timed beside the shared cache (reported, not gated). The distance-aware zone is 17 \% faster than the fixed zone at 160 copies.}
-  \cardrow{Reproduce}{\texttt{playground\textbackslash 209\_many\_copies\_shared\_cache\_timed\textbackslash run\_all.bat} (full run, about 46 minutes for the timing stage in run 2).}
-\end{winnercard}
 
 \subsection*{Mechanism}
 \Cref{fig:onion_one_camera_many_copies} shows why one camera gives a whole swarm of different lookups.
@@ -53,12 +42,6 @@ Each copy of the mesh is kept or dropped by a test on the camera. A kept copy fi
 \caption{Schematic, not to scale: copies of one mesh in a camera's view. Copies that fall in one wedge share one entry (hit). A copy with no entry is a miss and is drawn whole while its answer is pending. Copy positions are drawn, not measured. Source: \texttt{full/09\_summary/summary.md} for the distance bands.}\label{fig:w209-v2}
 \end{figure}
 % source: playground\_output\209_many_copies_shared_cache_timed\full\09_summary\summary.md; playground\209_many_copies_shared_cache_timed\README.md; doc\repport\figures\winners\scripts\w209_mechanism_cache_zones.py
-
-\subsection*{Visual}
-A stand-alone diagram of this idea is in the repository's diagram folder. The record has no real picture of this run, so the schematic above shows the steps, not measured values, and the plots show the numbers: the ratio (\Cref{fig:w209-v1}) and the hits and time parts (\Cref{fig:w209-v3}). The measured frame times are in \Cref{tab:w209-2}.
-
-\subsection*{Model}
-The model is idea \idearef{149}'s visibility network, retrained for each seed on the GPU. Its configuration is a small network with hidden layers of 24 and 16 units and an embedding of 8, trained for 12 epochs with a learning rate of 0.003 and 32 poses per step (idea \idearef{149}'s configuration). This idea trains it on 1024 poses, for distances from 1.6 to 16 units. Idea \idearef{149} trained for 1.6 to 9.5 units, so the range was extended. Three model seeds are used: 1337, 2024 and 7. No model is trained at run time. The network is trained once per seed, before the timed run.
 
 \subsection*{Test gate}
 \Cref{fig:w209-2} shows the test gate.
@@ -148,27 +131,4 @@ Shared cache, cold pass (no priming, \texttt{full/09\_summary/summary.md}) & 340
 
 \paragraph{Dated note, 2026-11-26.} The win above is on the median frame. On mean frame time, this arm loses to live culling on 13 of 27 paths at each size (counted in idea \idearef{211}'s run on the same 27 paths, decision 319). Ideas \idearef{211} and \idearef{212} remove the slow frames by one batched network call per frame (decision 320).
 
-\subsection*{Cost}
-\begin{itemize}[nosep]
-  \item Run 1, Turbo: the timing stage took 389.3 s (about 6.5 minutes; the README says about 7 minutes). The run failed.
-  \item Run 2, Turbo: the timing stage took 2748.3 s (about 46 minutes). The parity stage took 21.7 s, and the score stage 1.1 s (\texttt{state.json}).
-  \item Written estimate (\texttt{many\_copies\_timed.json}): timing 60 minutes, parity 20 minutes. The file says the estimate was guessed, not measured. The timing stage took about 24 \% less than that estimate.
-  \item Training: the retrain stage is recorded as 10.5 s (run 2) and 9.1 s (run 1) in \texttt{state.json}.
-  \item Time to train the network on the CPU: \notrecorded{} (training runs on the GPU only).
-  \item Inference cost on the CPU: \notrecorded{} (no CPU arm was timed). On the GPU, the frame time is in \Cref{tab:w209-2}.
-\end{itemize}
-
-\subsection*{Sources}
-\begin{itemize}[nosep]
-  \src{doc/ideas/catalog.json}{gate note (run 1 and run 2 numbers, per-path counts, the graduation); abstract and one-line summary}
-  \src{.ignore/owner_decisions.md}{items 309 (gate and baselines), 310 (per-baseline rule), 312 (run 1 FAIL), 313 (run 2 PASS, time by part, holes, per-path counts), 314 (standing), 315 (cause of the losing paths)}
-  \src{.ignore/implementation/plan_209_many_copies_shared_cache_timed.md}{section 8: owner's gate, the four baselines, the pass rule for each baseline}
-  \src{playground/209_many_copies_shared_cache_timed/README.md}{arms of the tool; priming (64 frames); the run 2 path set (27 paths, seed offsets 5090, 6090, 7090); the stated limits}
-  \src{playground/209_many_copies_shared_cache_timed/configs/many_copies_timed.json}{sizes (160 and 640 of \texttt{T100k\_1}); budget 16 answers per frame; zone settings; seeds 1337, 2024, 7; retrain range 1.6 to 16 units; A/A limit 1.5 \%; estimates (timing 60 minutes, parity 20 minutes, both guessed); status line}
-  \src{playground/149_gpu_resident_visibility/configs/gpu_resident_visibility.json}{network: hidden layers 24 and 16, embedding 8, 12 epochs, 32 poses per step, learning rate 0.003}
-  \src{playground/_output/209_many_copies_shared_cache_timed/full/verdict.json}{PASS 2 of 2; gate text; hardware (Ryzen 9 5900HS, RTX 3080 Laptop GPU); power plan Turbo; integrity provenance (cosmetic override of the summary stage)}
-  \src{playground/_output/209_many_copies_shared_cache_timed/full/09\_summary/summary.md}{ratios and upper ends for each arm and size; reported arms; warm and cold statistics; time by part; holes by distance band; wrongly hidden pixels; 27 paths used, none skipped; the per-path count line (wrong)}
-  \src{playground/_output/209_many_copies_shared_cache_timed/full/state.json}{stage times: timing 2748.3 s, retrain 10.5 s, parity 21.7 s, score 1.1 s}
-  \src{playground/_output/209_many_copies_shared_cache_timed/full_run1/verdict.json}{run 1: FAIL, 1 of 2 sizes; timing stage 389.3 s; retrain 9.1 s}
-  \src{winning_ideas/209_many_copies_shared_cache_timed/GRADUATION.md}{graduated 2026-11-26; declared gate; evidence line; integrity review note; frozen record}
-\end{itemize}
+\nospdetailpointer{209}

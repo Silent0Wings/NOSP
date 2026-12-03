@@ -7,7 +7,7 @@
 
 
 
-\paragraph{Ancestry.} Main line, from the root: 79 (view culled imposter buckets) $\to$ 100 (occlusion node pruning) $\to$ 123 (occlusion gpu driven culling) $\to$ \textbf{149} (gpu resident visibility, \textbf{winner}) $\to$ \textbf{160} (gpu visibility onion cache, \textbf{winner}) $\to$ this idea. Also builds on: \textbf{149} (gpu resident visibility, \textbf{winner}). \textit{(from \texttt{doc/ideas/lineage.json})}
+\paragraph{Builds on.} idea 160 (GPU visibility onion cache), idea 149 (GPU resident visibility).
 
 \Cref{fig:poster-165} summarises the idea at a glance.
 \winnerposter{id=165, title={configurable onion cache},
@@ -23,20 +23,6 @@
 
 \starsummary{Idea 160's onion cache (a stored answer reused while the camera stays inside a zone around where it was computed) used one stored anchor and a fixed 2-degree zone. It was not known whether other settings are better. Tuning must use views kept apart from the test views.}{Beat winner \idearef{160}'s V2 setting and the whole-mesh draw on every tier (median and CI upper of the ratio below 1 against each), with the setting tuned on views kept apart from the held-out test views and frozen before test timing.}{Stored network answers sit in a ring of K anchors. A view inside an anchor's zone reuses the stored list; otherwise the network runs on the GPU and its answer is stored. The tuned setting is K = 4, a 4-degree zone, linear search, ring store.}{It is faster than 160's V2 and than the whole mesh on all three tiers (charts in the results), with one small performance hiccup (one load sample just over its limit) and the gain is for a slow camera.}
 
-\begin{winnercard}
-  \cardrow{Objective}{Whole frame time per view, host zone test included. Lower is better.}
-  \cardrow{Task}{Input: the camera's view direction. Output: the list of visible parts to draw.}
-  \cardrow{Success criterion}{Every tier: median ratio and CI upper end below 1 against winner \idearef{160}'s V2 and against the whole mesh (3 of 3 tiers); controls within 0.15 \% of 1.}
-  \cardrow{Intended use}{One large static mesh seen from far views by a slow camera.}
-  \cardrow{Out of scope}{A fast camera (idea \idearef{163} found cache gains fall with speed); this idea's own break-even speed is \notrecorded{}. The two-layer arm is reported only, not scored.}
-  \cardrow{Baseline}{Winner 160's V2 setting (K = 1, 2 degrees, linear) and the whole-mesh draw; A/A twin of the baseline.}
-  \cardrow{Comparison protocol}{9 merged meshes, 108 held-out views per mesh walked as camera paths, 3 seeds, worst seed, 3 size tiers, 95 \% bootstrap CI\citep{efron1993bootstrap}; one laptop, RTX 3080 Laptop GPU; one performance hiccup (see Limits), graduated by me.}
-  \cardrow{Trained where}{Nothing is trained here. The networks are idea \idearef{149}'s, read as pinned files (54 files). Tuning used 24 random view directions (seed 165), each at least 5 degrees from every test direction. Device of idea \idearef{149}'s training: the GPU, as its README says.}
-  \cardrow{Inferred where}{The zone test against the K anchors runs on the host every frame. The network (idea \idearef{149}'s FP32 compute shader) runs on the GPU only on a miss. The host work is counted in the gated time.}
-  \cardrow{Train--run mismatch}{The networks were trained on idea \idearef{149}'s poses; tuning views are kept at least 5 degrees from the test views. Holes: 0.43 / 0.59 / 0.41 \% of visible parts (reported only).}
-  \cardrow{Ablation evidence}{Grid searched: K = 1, 4, 16, 64; zones 1, 2, 4 degrees; linear or bucketed search; per-view or tour protocol. The audit of 2026-11-19 found no reported grid point faster than the chosen setting. Tour protocol reported: 35.8 / 17.8 / 13.6 \% faster than V2.}
-  \cardrow{Reproduce}{\texttt{playground\textbackslash 165\_configurable\_onion\_cache\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash run\_measured.bat playground\textbackslash 165\_configurable\_onion\_cache} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
-\end{winnercard}
 
 \subsection*{Mechanism}
 \Cref{fig:onion_zone_shapes} places this idea's configurable zone among the zone variants of the other winners.
@@ -107,72 +93,6 @@ The camera's view direction is compared with the stored anchors (host work). A v
 \end{nosppipeline}
 % source: winning_ideas\165_configurable_onion_cache\configs\configurable\_onion\_cache.json; winning_ideas\149\_gpu\_resident\_visibility\configs\gpu\_resident\_visibility.json; winning_ideas\165\_configurable\_onion\_cache\README.md
 
-\subsection*{Architecture}
-\Cref{fig:w165-arch} shows which part runs where and what passes between them: the host tests the view against four anchors; only a miss runs idea \idearef{149}'s network on the GPU.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 8mm]
-  \node[nosp/data, text width=1.8cm] (dir) {view direction};
-  \node[nosp/cpu, text width=2.4cm, right=of dir] (z) {host: zone test against K = 4 anchors};
-  \node[nosp/gpu, text width=2.4cm, right=of z] (net) {network on the GPU, on a miss only};
-  \node[nosp/gpu, text width=2.0cm, right=of net] (dr) {draw the kept parts};
-  \node[nosp/data, text width=2.6cm, below=of net] (ring) {ring of 4 anchors, each with its stored list};
-  \node[nosp/model, text width=2.7cm, above=of net] (w) {idea 149's networks (54 files, pinned)};
-  \draw[nosp/arrow] (dir) -- (z);
-  \draw[nosp/arrow] (z) -- node[above, font=\scriptsize] {miss} (net);
-  \draw[nosp/arrow] (net) -- node[right, font=\scriptsize] {store} (ring);
-  \draw[nosp/arrow] (z.south) |- node[below right, font=\scriptsize] {hit} (ring.west);
-  \draw[nosp/arrow] (ring.east) -| (dr.south);
-  \draw[nosp/arrow] (net) -- (dr); \draw[nosp/arrow] (w) -- (net);
-  \begin{scope}[on background layer]
-    \node[draw=nospCpu, dashed, rounded corners, fit=(z), inner sep=6pt,
-      label={[font=\scriptsize, text=nospCpu]north:CPU, every frame (timed)}] {};
-    \node[draw=nospGpu, dashed, rounded corners, fit=(net)(dr)(w), inner sep=6pt,
-      label={[font=\scriptsize, text=nospGpu]north east:GPU}] {};
-  \end{scope}
-\end{tikzpicture}
-\caption{165 architecture: the zone test is host work and is counted; the network and the draw are on the GPU.}\label{fig:w165-arch}
-\end{figure}
-% source: winning_ideas\165_configurable_onion_cache\configs\configurable\_onion\_cache.json; winning_ideas\149\_gpu\_resident\_visibility\configs\gpu\_resident\_visibility.json; winning_ideas\165\_configurable\_onion\_cache\README.md
-
-\Cref{fig:w165-state} shows the two states of the anchor cache.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=34mm]
-  \node[nosp/state start, text width=3.2cm] (i) {view inside an anchor zone: stored list drawn};
-  \node[nosp/state, right=of i, text width=3.2cm] (n) {network runs, answer stored in the ring};
-  \draw[nosp/trans] (i) to[bend left=18] node[above] {view outside all 4 zones} (n);
-  \draw[nosp/trans] (n) to[bend left=18] node[below] {answer stored} (i);
-  \draw[nosp/trans] (i) to[out=120, in=60, looseness=7] node[above] {view inside a zone: reuse} (i);
-\end{tikzpicture}
-\caption{165 states of the anchor cache (K = 4 anchors, 4-degree zones, linear search).}\label{fig:w165-state}
-\end{figure}
-% source: winning_ideas\165_configurable_onion_cache\configs\configurable\_onion\_cache.json; winning_ideas\149\_gpu\_resident\_visibility\configs\gpu\_resident\_visibility.json; winning_ideas\165\_configurable\_onion\_cache\README.md
-
-\subsection*{Visual}
-\Cref{fig:w165-2} sketches the idea.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[scale=.9]
-  \draw[gray!60] (0,0) circle (1.6);
-  \fill[nospWin!35] (0.3,0.4) circle (.55);
-  \fill[nospWin!35] (-0.9,-0.6) circle (.55);
-  \fill[nospWin!35] (0.9,-1.0) circle (.55);
-  \fill[nospWin!35] (-0.6,1.0) circle (.55);
-  \fill[black] (0.3,0.4) circle (.05); \fill[black] (-0.9,-0.6) circle (.05);
-  \fill[black] (0.9,-1.0) circle (.05); \fill[black] (-0.6,1.0) circle (.05);
-  \fill[nospData] (2.5,0.4) circle (.07);
-  \draw[nosp/arrow] (2.5,0.4) -- (0.4,0.4);
-  \node[anchor=west] at (2.7,0.1) {\small a new view: inside a zone, reuse};
-\end{tikzpicture}
-\caption{Schematic: a sphere of view directions with four stored anchors (dots) and their zones (shaded).}\label{fig:w165-2}
-\end{figure}
-% source: winning_ideas\165_configurable_onion_cache\configs\configurable\_onion\_cache.json; winning_ideas\149\_gpu\_resident\_visibility\configs\gpu\_resident\_visibility.json; winning_ideas\165\_configurable\_onion\_cache\README.md
-
-\subsection*{Model}
-No model is trained here. The networks are idea \idearef{149}'s trained networks, read as pinned files (54 network files in this idea's config). Their configuration is taken from idea \idearef{149}'s config, and the tuning and the grid are in the cards below. The setting was frozen before the test timing.
-
-\nospspec{Network configuration (idea 149)}{hidden layers/24 and 16 units, embedding/8 values, epochs/12, training poses/1024, learning rate/0.003, wrong-hidden weight/4.0, visible part views hidden wrongly on training poses/at most 1 \%}
-\nospspec{Tuning}{uniform random view directions/24, direction seed/165, least distance from every test direction/5 degrees}
-\nospspec{Grid searched}{anchors K/1 / 4 / 16 / 64, zones/1 / 2 / 4 degrees, search/linear and bucketed, protocols/per-view and tour}
-
 \subsection*{Test gate}
 \Cref{fig:w165-3} shows the test gate.
 \begin{figure}[H]\centering
@@ -189,28 +109,6 @@ No model is trained here. The networks are idea \idearef{149}'s trained networks
 \caption{165 gate. Gate text as recorded (GateSpec): every tier must satisfy median\_ratio\_vs\_v2 $<$ 1, ci\_upper\_vs\_v2 $<$ 1, median\_ratio\_vs\_whole $<$ 1 and ci\_upper\_vs\_whole $<$ 1 (3 of 3 tiers). Holes are reported only.}\label{fig:w165-3}
 \end{figure}
 % source: winning_ideas\165_configurable_onion_cache\configs\configurable\_onion\_cache.json; winning_ideas\149\_gpu\_resident\_visibility\configs\gpu\_resident\_visibility.json; winning_ideas\165\_configurable\_onion\_cache\README.md
-
-\subsection*{Guards of a run}
-\Cref{fig:w165-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
-\begin{nospseq}{run\_all.bat,run\_flow.py,tool (C++),GPU,gate}{165 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w165-seq}}
-  \nospguard{1}{static integrity check first}{BROKEN: ERROR verdict}
-  \nospmsg{1}{2}{full run (measured)}
-  \nospguard{2}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
-  \nospguard{2}{pins: inputs match their hashes}{stop}
-  \nospmsg{2}{3}{\texttt{-{}-self-check}, same-as-149 counts on one held view}
-  \nospguard{3}{self-check}{ERROR}
-  \nospnote{2}{split: held-out views of 149; 24 tuning views apart}
-  \nospnote{2}{tune: one setting per protocol, frozen before timing}
-  \nospguard{2}{full-run estimate over 3 hours}{STOP}
-  \nospmsg{2}{3}{timing: V2 setting with A/A twin, tuned onion, whole mesh}
-  \nospmsg{3}{4}{draw every arm, GPU timer queries}
-  \nospreply{3}{2}{rows}
-  \nospguard{2}{A/A within 0.15 \% of 1}{INCOMPLETE}
-  \nospmsg{2}{5}{per tier: against V2 and the whole mesh, worst of 3 seeds}
-  \nospnote{5}{PASS 3/3 (2026-11-19)}
-\end{nospseq}
-% source: winning_ideas\165_configurable_onion_cache\configs\configurable\_onion\_cache.json; winning_ideas\149\_gpu\_resident\_visibility\configs\gpu\_resident\_visibility.json; winning_ideas\165\_configurable\_onion\_cache\README.md
-
 
 \subsection*{Results against the baselines}
 \Cref{fig:w165-v1} shows the result against winner 160's setting and against the whole mesh.
@@ -281,20 +179,4 @@ The configurable onion is at least level with it.
 \end{nospchart}
 % source: winning_ideas\165_configurable_onion_cache\GRADUATION.md
 
-\subsection*{Cost}
-\Cref{fig:w165-c6} plots the full run time.
-\begin{nospchart}[nosp base=4.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{minutes}{Estimate 1,Estimate 2,Estimate 3,Measured run}{Full run: three estimates against the measured 146 minutes (item 145). It ran under the 3-hour limit.\label{fig:w165-c6}}
-  \addplot[nosp neutral] coordinates {(33,Estimate 1) (64,Estimate 2) (114,Estimate 3) (146,Measured run)};
-\end{nospchart}
-% source: winning_ideas\165_configurable_onion_cache\GRADUATION.md
-Quick run: \notrecorded. Time to train: none here.
-
-\subsection*{Sources}
-\begin{itemize}[nosep]
-  \src{.ignore/owner_decisions.md}{items 144 (PASS 3 of 3, one load-sample hiccup, the numbers), 145 (faster by 31.1 / 14.7 / 12.1 \% and 42.0 / 40.3 / 51.7 \%; holes; the tour protocol; 146 minutes against 33, 64, 114), 159 (c) (``Graduate 165 now''), 163 (slow camera limit, via item 148)}
-  \src{doc/ideas/catalog.json}{entry 165: family, abstract, gate note}
-  \src{winning_ideas/165_configurable_onion_cache/GRADUATION.md}{verdict PASS 3 of 3, the numbers, hardware note, integrity REVIEW (108 views), 149's V3 comparison}
-  \src{winning_ideas/165_configurable_onion_cache/configs/configurable\_onion\_cache.json}{tuning draw (24 views, seed 165, 5 degrees apart), grid, V2 setting, reported two-layer arm, gate and renderer}
-  \src{winning_ideas/149\_gpu\_resident\_visibility/configs/gpu\_resident\_visibility.json}{network configuration: hidden 24 and 16, embedding 8, 12 epochs, 1024 poses, learning rate 0.003, wrong-hidden weight 4.0, cut at 1 \%}
-  \src{winning_ideas/165\_configurable\_onion\_cache/README.md}{the setting and the tool's options (text of this README is older than the graduation record; the graduation record is used for numbers)}
-\end{itemize}
+\nospdetailpointer{165}

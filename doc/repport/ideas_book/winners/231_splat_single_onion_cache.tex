@@ -2,6 +2,9 @@
 \ideaheader{231\string_splat\string_single\string_onion\string_cache}{Idea 231: Splats behind one onion cache, timed}{\verdictWin}{Culling}{caching}{CPU}{speed}{Idea \idearef{230}'s cell mask and per-view stop level sit behind one shared onion cache, with no exact cell frustum test. On four real scenes it is at least as fast as the best fixed stop level of each scene, within a 1.5 \% stopwatch tolerance.}
 \input{plain/231.tex}
 
+\paragraph{Builds on.} idea 230 (splat cells view stop).
+
+
 
 \paragraph{Limits first.} Against the best constant of each scene, the gain is 1.97 \% to 3.31 \% on bonsai, truck and stump. On garden it is -0.27 \%. Garden passes only because the gate allows 1.5 \% of stopwatch noise. Against winner \idearef{220}'s arm the gain is 6.84 \% to 15.58 \%. That number is reported, not gated. Every timed view of the deciding arm was a cache hit (100.00 \% on all four scenes), so no model ran inside those frames.
 
@@ -36,43 +39,6 @@ The cache gives two answers from one lookup: which of the 4096 splat cells to dr
 \end{figure}
 % source: playground\231_splat_single_onion_cache\README.md; doc\repport\figures\winners\scripts\w231_mechanism.py
 The owner proposed this idea (decision 394): an opacity model, a culling model over the cells with no exact view test, and one onion cache in front of both. The trees were tried first, with one small network as a second arm.
-
-\subsection*{Visual}
-\textbf{Schematic:} the three stored layers. The sizes are not to scale, and the boxes show the rules, not a picture of a scene. The review sheets of the four full-run scenes were confirmed by eye (README). They are not in the graduated copy, but the quality-pass screenshots are shown in \Cref{fig:w231-v3}.
-\Cref{fig:w231-2} shows the three layers of stored answers.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=4mm]
-  \node[nosp/model, text width=6.6cm] (l0) {layer 0: own zone, when the zone has at least 2 train views};
-  \node[nosp/model, text width=6.6cm, below=of l0] (l1) {layer 1: zone and its neighbour zones, when at least 3 train views};
-  \node[nosp/model, text width=6.6cm, below=of l1] (l2) {layer 2: whole scene, one entry for all train views (last resort)};
-\end{tikzpicture}
-\caption{Schematic: the three layers of stored answers. Layer 0 is the smallest zone and layer 2 covers the whole scene.}\label{fig:w231-2}
-\end{figure}
-% source: playground\231_splat_single_onion_cache\README.md
-\Cref{fig:w231-v3} shows the run pictures from the quality pass, with the onion arm at each scene's median view.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w231_real_sheets.png}
-\caption{Screenshots from the quality pass, onion arm at the median view of each scene: full sort, onion (231) and the difference. Source: playground/\_output/231\_splat\_single\_onion\_cache/full/11 to 14 (quality folders), screenshots, one file per scene.}\label{fig:w231-v3}
-\end{figure}
-% source: playground\231_splat_single_onion_cache\scripts\run_flow.py; playground\_output\231_splat_single_onion_cache\full\11_quality_bonsai\bonsai\screenshots\; playground\_output\231_splat_single_onion_cache\full\12_quality_truck\truck\screenshots\; playground\_output\231_splat_single_onion_cache\full\13_quality_garden\garden\screenshots\; playground\_output\231_splat_single_onion_cache\full\14_quality_stump\stump\screenshots\; doc\repport\figures\winners\scripts\w231_real_sheets.py
-
-\subsection*{Model}
-Two model families were tried, both fitted on the 384 train views of each scene. The trees are idea \idearef{230}'s. They are a random forest or boosted trees for the stop level, and the mask family \texttt{rf\_union}, which was picked in all four scenes. The level model is a forest on bonsai and boosted trees on truck, garden and stump. The network has one shared body of 8, 64 and 32 units with ReLU, and two outputs from its last layer: 4096 mask logits and one stop level. It has 137,857 parameters, about 0.55 MB. It is trained on the GPU (CUDA only) and run on the CPU in native code. The device for fitting the trees and the time of each training step are \notrecorded{}.
-\Cref{fig:w231-3} shows training and export.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 8mm]
-  \node[nosp/data, text width=2.4cm] (v) {384 train views per scene};
-  \node[nosp/cpu, text width=2.6cm, right=of v] (t) {truth: full-sort picture per view};
-  \node[nosp/cpu, text width=2.8cm, right=of t] (p) {policy: contrib\_eps, const\_best, trees, calibration};
-  \node[nosp/gpu, text width=2.6cm, below=of p] (n) {network trained on the GPU};
-  \node[nosp/model, text width=2.8cm, right=of p] (f) {onion.bin, model.bin, net.bin, policy230.bin};
-  \node[nosp/cpu, text width=2.3cm, right=of f] (run) {runtime on the CPU};
-  \draw[nosp/arrow] (v) -- (t); \draw[nosp/arrow] (t) -- (p);
-  \draw[nosp/arrow] (p) -- (f); \draw[nosp/arrow] (n) -- (f); \draw[nosp/arrow] (f) -- (run);
-\end{tikzpicture}
-\caption{231 training and export. The truth and policy stages run before any timing. The network is the only GPU step.}\label{fig:w231-3}
-\end{figure}
-% source: playground\231_splat_single_onion_cache\README.md
 
 \subsection*{Test gate}
 \Cref{fig:w231-4} gives the gate.
@@ -206,25 +172,7 @@ Network forward on the GPU, batch 1 with transfer (reported only) & 381.45 & 554
   \item Not claimed: a new technique; a GPU or multi-thread renderer; views from inside the scene; that 231 is faster than 230 (reported, not gated); that the cache or the network is needed; that the saving carries to other scenes.
 \end{itemize}
 
-\subsection*{Cost}
-\begin{itemize}[nosep]
-  \item Offline truth and policy stages together: 212.4 minutes. They are not in any frame.
-  \item Full run: 19 stages, finished 2026-11-30 at 11:59:56 UTC on Turbo. The time stages ended at 11:22:10, 11:31:14, 11:47:58 and 11:59:44 UTC. The run's start time is \notrecorded{}.
-  \item The plan estimated about 3.2 hours for the full run (README). The measured total is \notrecorded{}.
-  \item Thermal guard: limit 78 C, 13 checks, 0 s paused.
-  \item Quick run: a wiring check only. It ends INCOMPLETE by design (README).
-\end{itemize}
-
 \subsection*{Scene sources and disclaimer}
 The four real scenes (bonsai, garden, stump and truck) were taken from the demo data of the GaussianSplats3D viewer by Mark Kellogg (\url{https://github.com/mkkellogg/GaussianSplats3D}). Bonsai, garden and stump are scenes of the Mip-NeRF 360 dataset (Barron, Mildenhall, Verbin, Srinivasan, Hedman, CVPR 2022, \url{https://jonbarron.info/mipnerf360/}). Truck is a scene of the Tanks and Temples benchmark (Knapitsch, Park, Zhou, Koltun, ACM Transactions on Graphics, 2017, \url{https://tanksandtemples.org/}). The splats are 3D Gaussian Splatting models (Kerbl, Kopanas, Leimk\"uhler, Drettakis, ACM Transactions on Graphics, 2023). These scenes are not mine and are not covered by this project's licence; all rights stay with their authors. They are used here for non-commercial research only; the scene files are not part of this repository.
 
-\subsection*{Sources}
-\begin{itemize}[nosep]
-  \src{winning_ideas/_output/231_splat_single_onion_cache/full/reports/summary.md}{deciding numbers, judged and reported arms, ratios and ranges, adaptivity counts, quality and memory, time by part, routes and hit rates, inference per part, calibration, offline cost, validity, limits}
-  \src{winning_ideas/_output/231_splat_single_onion_cache/full/verdict.json}{verdict PASS, 4 of 4; gate spec; hardware; power plan Turbo; stage finish times; thermal checks}
-  \src{playground/231_splat_single_onion_cache/README.md}{design, layers, key, models and network size, view counts, plan estimates, stages, risks, not claimed}
-  \src{doc/ideas/catalog.json}{entry 231: one line, abstract, gate note}
-  \src{winning_ideas/231_splat_single_onion_cache/GRADUATION.md}{graduation, verdict PASS 4/4, reported-arm note}
-  \src{.ignore/implementation/splat_gate_397.md}{gate text in force}
-  \src{.ignore/implementation/splat_cache_findings_decisions_plans.md}{decisions 392 to 399 and the gate history}
-\end{itemize}
+\nospdetailpointer{231}

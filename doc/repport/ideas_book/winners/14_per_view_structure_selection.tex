@@ -7,7 +7,7 @@
 
 
 
-\paragraph{Ancestry.} A root idea (no parent). \textit{(from \texttt{doc/ideas/lineage.json})}
+\paragraph{Builds on.} Nothing earlier: this idea starts its own line.
 
 \Cref{fig:poster-14} gives the idea at a glance.
 \winnerposter{id=14, title={per-view structure selection},
@@ -22,20 +22,6 @@
 
 \starsummary{Studies usually pick one partitioning structure for all views. It was not known how often the cheapest structure changes with the view.}{Run every structure through the same counted test on every view and report how view-dependent the winner is. The gate asks for coverage (at least 7 of 10 structures counted) and a written report, not for a win.}{For every view, the same ray grid is traced through every exported tree with one counted kernel. The cheapest structure is recorded per view. The study then reports the share of views whose winner is not the single best structure.}{On the bunny \citep{turk1994zippered}, 6000 views, picking the best structure per view costs a little less than the best single structure, but the gain is in-sample, in counted units, nothing is timed, and one mesh only (charts in the results).}
 
-\begin{winnercard}
-  \cardrow{Objective}{Counted cost per view of each partitioning structure, and how often the cheapest one changes with the view (view-dependence index). Lower cost is better.}
-  \cardrow{Task}{Input: a view (camera pose) and an exported tree for each structure. Output: the counted cost per view and structure, the cheapest structure per view, and the index.}
-  \cardrow{Success criterion}{G1: at least 7 of the 10 applicable entrants have status Ok; G2: the report is written with the index. The index value is a finding, not a pass or fail.}
-  \cardrow{Intended use}{A measurement study of how view-dependent the best structure is on one mesh.}
-  \cardrow{Out of scope}{Claims about real time (nothing is timed); other meshes; benchmarking the vendored libraries (they are traced by the common kernel); a structure-class predictor (a later step, not built).}
-  \cardrow{Baseline}{The entrant \texttt{flatbvh-sah} (a surface-area-heuristic tree \citep{goldsmith1987automatic,macdonald1990heuristics}); the best single structure overall is also reported.}
-  \cardrow{Comparison protocol}{Stanford bunny, 6000 views (1000 directions, 6 shells), 64 by 64 rays per view, traversal cost 1 and intersection cost 1.2; statistic: mean counted cost and paired ratios; one seed, the dataset seed 1337 (README); hardware: one laptop, AMD Ryzen 9 5900HS and RTX 3080 Laptop GPU (run verdict.json).}
-  \cardrow{Trained where}{Nothing is trained.}
-  \cardrow{Inferred where}{No network runs. One counted kernel traces the exported trees offline on the CPU; its cost is counted in proxy units and nothing is timed, so inference time is not part of any number.}
-  \cardrow{Train--run mismatch}{None, nothing is trained. The winners are chosen and scored on the same grid, so the per-view gain is in-sample.}
-  \cardrow{Ablation evidence}{No ablation recorded; the entrant table compares structures, not parts of the idea.}
-  \cardrow{Reproduce}{\texttt{playground\textbackslash 14\_per\_view\_structure\_selection\textbackslash run\_all.bat} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
-\end{winnercard}
 
 \subsection*{Mechanism}
 For every view, the same ray grid is traced through every partitioning structure with one counted kernel. Each structure is an exported tree. The cheapest structure is recorded per view. The study then measures a view-dependence index: how often the best structure for a view is not the best structure overall.
@@ -104,74 +90,6 @@ For every view, the same ray grid is traced through every partitioning structure
 \end{nosppipeline}
 % source: winning_ideas\14_per_view_structure_selection\README.md
 
-\subsection*{Architecture}
-\Cref{fig:w14-arch} shows which part runs where: everything runs offline on the CPU, and the counted kernel is the only place a structure is scored.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 7mm]
-  \node[nosp/data, text width=2.2cm] (pose) {6000 views (1000 directions, 6 shells)};
-  \node[nosp/model, text width=2.6cm, right=of pose] (trees) {exported trees (8 counted entrants)};
-  \node[nosp/cpu, text width=2.4cm, right=of trees] (kern) {one counted kernel, same ray grid};
-  \node[nosp/cpu, text width=2.4cm, below=10mm of kern] (win) {cheapest structure per view};
-  \node[nosp/cpu, text width=2.4cm, left=of win] (vdi) {view-dependence index};
-  \node[nosp/data, text width=2.4cm, left=of vdi] (rep) {report and per-view table};
-  \draw[nosp/arrow] (pose) -- (trees); \draw[nosp/arrow] (trees) -- node[above, font=\scriptsize] {trees} (kern);
-  \draw[nosp/arrow] (kern) -- node[right, font=\scriptsize] {cost per view} (win);
-  \draw[nosp/arrow] (win) -- (vdi); \draw[nosp/arrow] (vdi) -- (rep);
-  \begin{scope}[on background layer]
-    \node[draw=nospCpu, dashed, rounded corners, fit=(pose)(trees)(kern)(win)(vdi)(rep), inner sep=6pt,
-      label={[font=\scriptsize, text=nospCpu]north east:CPU, offline (nothing is timed)}] {};
-  \end{scope}
-\end{tikzpicture}
-\caption{14 architecture: every structure is traced through the same counted kernel; no GPU and no network are involved.}\label{fig:w14-arch}
-\end{figure}
-% source: winning_ideas\14_per_view_structure_selection\README.md
-\Cref{fig:w14-sbs} compares, for three views, one fixed structure with the per-view choice.
-\nospsidebyside{one fixed structure}{%
-  \foreach \v/\ha/\hb/\hc/\ca/\cb/\cc in {0/1.0/0.6/1.4/gray!35/nospData!70/gray!35, 1/0.5/1.1/1.3/gray!35/nospData!70/gray!35, 2/1.2/0.9/0.4/gray!35/nospData!70/gray!35} {
-    \fill[\ca] (-2.4+\v*1.7,-1) rectangle ++(0.4,\ha); \fill[\cb] (-1.95+\v*1.7,-1) rectangle ++(0.4,\hb); \fill[\cc] (-1.5+\v*1.7,-1) rectangle ++(0.4,\hc);
-    \pgfmathtruncatemacro{\w}{\v+1}\node[font=\scriptsize] at (-1.75+\v*1.7,-1.3) {view \w};}
-  \node[font=\scriptsize, text width=5cm, align=center] at (0,-1.9) {the same structure for every view};}{%
-  the cheapest per view}{%
-  \foreach \v/\ha/\hb/\hc/\ca/\cb/\cc in {0/1.0/0.6/1.4/gray!35/nospWin!70/gray!35, 1/0.5/1.1/1.3/nospWin!70/gray!35/gray!35, 2/1.2/0.9/0.4/gray!35/gray!35/nospWin!70} {
-    \fill[\ca] (-2.4+\v*1.7,-1) rectangle ++(0.4,\ha); \fill[\cb] (-1.95+\v*1.7,-1) rectangle ++(0.4,\hb); \fill[\cc] (-1.5+\v*1.7,-1) rectangle ++(0.4,\hc);
-    \pgfmathtruncatemacro{\w}{\v+1}\node[font=\scriptsize] at (-1.75+\v*1.7,-1.3) {view \w};}
-  \node[font=\scriptsize, text width=5cm, align=center] at (0,-1.9) {the lowest bar (counted cost) wins each view};}%
-  {Three structures on three views, as an example (bar height: counted cost). Illustration, not a measured view.\label{fig:w14-sbs}}
-
-\subsection*{Visual}
-\Cref{fig:w14-2} is the picture from the repository.
-\begin{figure}[H]\centering
-\includegraphics[width=.8\linewidth,height=.72\textheight,keepaspectratio]{doc/repport/diagrams/mechanism_14_per_view_structure_selection.png}
-\caption{The mechanism of idea \idearef{14}, as drawn in the repository (diagram, not a measurement).}\label{fig:w14-2}
-\end{figure}
-% source: doc\repport\diagrams\mechanism_14_per_view_structure_selection.puml
-
-
-
-\subsection*{Model}
-No model is trained. Eleven structures are scored with one counted kernel. Eight were counted (Ok), two (octree and kdtree) could not be exported as counted trees, and quadtree does not apply because it is two-dimensional.
-
-The full run scores the Stanford bunny with the settings below.
-
-
-
-\nospspec{Full run settings}{views/6000, directions/1000, distance shells/0.4 and 0.6 and 1 and 2 and 4 and 8, rays per view/64 by 64 (4096 rays), traversal cost $C_t$/1, intersection cost $C_i$/1.2}
-
-\Cref{fig:w14-3} shows the data flow.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 8mm]
-  \node[nosp/data] (poses) {poses\\(6000 views)};
-  \node[nosp/cpu, right=of poses] (exp) {exported trees\\(10 applicable entrants)};
-  \node[nosp/cpu, right=of exp] (count) {counted kernel\\(one for all)};
-  \node[nosp/pass, right=of count] (out) {per-view table\\and report};
-  \draw[nosp/arrow] (poses) -- (exp);
-  \draw[nosp/arrow] (exp) -- (count);
-  \draw[nosp/arrow] (count) -- (out);
-\end{tikzpicture}
-\caption{Idea 14 data flow (schematic). The 6000 poses and the exported trees of the 10 applicable entrants go through one counting kernel, which writes the per-view table and the report. There is no training step.}\label{fig:w14-3}
-\end{figure}
-% source: winning_ideas\14_per_view_structure_selection\README.md
-
 \subsection*{Test gate}
 \Cref{fig:w14-4} shows the gate.
 \begin{figure}[H]\centering
@@ -193,21 +111,6 @@ The full run scores the Stanford bunny with the settings below.
 % source: winning_ideas\14_per_view_structure_selection\README.md
 
 Gate: G1, at least 7 of the 10 applicable structures (all except quadtree) are counted Ok; G2, the report is written with a view-dependence index. PASS needs both; the index value is a finding, not a pass or fail.
-
-\subsection*{Guards of a run}
-\Cref{fig:w14-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
-\begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{14 full run: the stages of its flow and the guard that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w14-seq}}
-  \nospmsg{1}{2}{static check first}
-  \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
-  \nospmsg{1}{3}{full run}
-  \nospmsg{3}{4}{poses: 1000 directions, 6 shells}
-  \nospmsg{3}{4}{select: every entrant per pose}
-  \nospreply{4}{3}{\texttt{.nospstruct} sidecar}
-  \nospmsg{3}{5}{G1: at least 7 of 10 entrants Ok}
-  \nospmsg{3}{5}{G2: report with the index}
-  \nospnote{5}{PASS 9/11 units}
-\end{nospseq}
-% source: winning_ideas\14_per_view_structure_selection\README.md
 
 \subsection*{Results against the baselines}
 \Cref{fig:w14-v1} shows how often each structure wins and its mean cost against the best single one.
@@ -261,24 +164,4 @@ Per-view choice against the best overall & bunny, 6000 views & none & \notrecord
   \item A structure-class predictor is a later step. It is not built here.
 \end{itemize}
 
-\subsection*{Cost}
-\begin{itemize}[nosep]
-  \item Full run, recorded stage times: about 312 seconds for the structure selection (6000 views). Pose generation took 0.1 s, and the report and gate took under a second.
-  \item Training: none.
-  \item No estimate against real time is recorded.
-\end{itemize}
-
-On 2026-11-25 idea \idearef{182} timed this winner's cheapest binary entrant on the GPU. Only the binary entrants were timed; the grid, R-tree, oriented-box and oracle entrants are not feasible there. The gain shrinks: the entrant is 2.5 \% faster than flatbvh-sah on the GPU (range 0.9678 to 0.9807), against 5.9 \% in the counted cost. It still holds, but the gain is under half the recorded one. The verdict stays as recorded.
-
-\subsection*{Sources}
-\begin{itemize}[nosep]
-  \src{playground/_output/182_gpu_tracer_remeasure/full/10_summary/gate_summary.md}{GPU ratio and range for winner 14 (idea 182)}
-  \src{.ignore/owner_decisions.md}{no decision line for idea 14's numbers was read; the gate and the coverage rule are in the card}
-  \src{doc/ideas/catalog.json}{entry 14: family, one-line text, abstract, gate note}
-  \src{winning_ideas/14_per_view_structure_selection/GRADUATION.md}{verdict PASS 9/11, gate G1 and G2, in-sample caveat}
-  \src{winning_ideas/_output/14_per_view_structure_selection/full/verdict.json}{view-dependence index 0.3955, oracle gain 5.693 \%, 8 applicable entrants Ok}
-  \src{winning_ideas/_output/14_per_view_structure_selection/full/03_report/structure_selection_bunny.md}{entrant table, mean and paired ratios, winner histogram, grid variants}
-  \src{winning_ideas/_output/14_per_view_structure_selection/full/state.json}{stage times (312 s in total)}
-  \src{winning_ideas/14_per_view_structure_selection/README.md}{gate text, entrant table, cost settings; its 2026-10-28 results are older and were not used}
-  \src{doc/repport/diagrams/mechanism_14_per_view_structure_selection.png}{picture used in Visual}
-\end{itemize}
+\nospdetailpointer{14}

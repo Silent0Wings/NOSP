@@ -7,7 +7,7 @@
 
 
 
-\paragraph{Ancestry.} Main line, from the root: 57 (bucket table vs sah) $\to$ 73 (direction distance table) $\to$ 132 (bucket answer table) $\to$ \textbf{145} (table vs live occlusion, \textbf{winner}) $\to$ this idea. Parents (it merges several lines): \textbf{145} (table vs live occlusion, \textbf{winner}), \textbf{147} (one mesh table normal bins, \textbf{winner}), 166 (real scene harness); the line above follows the first. Also builds on: 167 (scene visibility caches). \textit{(from \texttt{doc/ideas/lineage.json})}
+\paragraph{Builds on.} idea 145 (table vs live occlusion), idea 147 (one mesh table normal bins), idea 166 (real scene harness), idea 167 (scene visibility caches).
 
 \Cref{fig:poster-168} summarises the idea at a glance.
 \winnerposter{id=168, title={scene stored tables},
@@ -22,20 +22,6 @@
 
 \starsummary{Idea 145 and idea \idearef{147} stored tables were gated on one mesh. A real scene holds many objects, each seen from its own direction, and the host lookup is paid once per object.}{Per table arm, whole frame time below per-object frustum culling and below draw everything at 10, 40 and 160 objects, worst of 3 seeds, CI upper below 1.}{For each object that survives frustum culling, the camera is moved into the object's frame and its direction and distance pick a row of its mesh's table. Only the groups the row lists are drawn. The t147 arm adds idea \idearef{147}'s normal bins inside each kept group.}{On the walk-through mix, t145 is faster than both baselines at 10, 40 and 160 objects, while the t147 arm is slower and fails; the tables' own hides show on screen (charts in the results).}
 
-\begin{winnercard}
-  \cardrow{Objective}{Whole frame time per walk-through frame, host lookup and decision included. Lower is better.}
-  \cardrow{Task}{Input: a scene of 10, 40 or 160 objects and the camera path. Output: the groups to draw for each object.}
-  \cardrow{Success criterion}{An arm passes when at S10, S40 and S160 its frame time is below frustum culling and below draw everything (median below 1 and CI upper below 1). Overall PASS needs one table arm to pass.}
-  \cardrow{Intended use}{Scenes of many objects of the nine tested meshes, on the walk-through mix of paths.}
-  \cardrow{Out of scope}{Shading (not in the scene tool); the t147 bins arm; other path sets (reported only); wrongly hidden groups and pixels (reported only).}
-  \cardrow{Baseline}{Per-object frustum culling (the stronger baseline) and draw everything, same tool and device path, every cost of the table arm inside the frame.}
-  \cardrow{Comparison protocol}{Walk-through mix (paths mix\_1 to mix\_4), 10, 40 and 160 objects, seeds 1337, 2024 and 7, worst seed, 20 rounds with 5 warm-up, A/A twin of the frustum arm; RTX 3080, hardware record VALID.}
-  \cardrow{Trained where}{Nothing is trained. The 27 tables (9 meshes, 3 seeds) are idea \idearef{145}'s, filled on the CPU. Idea \idearef{100}'s network ran through ONNX Runtime\citep{onnxruntime}, then NumPy merged the masks per bucket (idea \idearef{132}'s export\_masks.py).}
-  \cardrow{Inferred where}{No network. Per object per frame: the table lookup and range merge run on the host; the draws run on the GPU; nothing is read back in the timed path. These costs are inside the gated number.}
-  \cardrow{Train--run mismatch}{The tables were filled for other views than the scene's walk-through, so their own hides show on screen (5.2, 4.1 and 1.7 \% of pixels at 10, 40 and 160 objects).}
-  \cardrow{Ablation evidence}{Sibling arm: t147 (table with normal bins) is 62 to 99 \% slower than frustum culling and fails, against t145 passing. No other ablation recorded.}
-  \cardrow{Reproduce}{\texttt{playground\textbackslash 168\_scene\_stored\_tables\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash run\_measured.bat playground\textbackslash 168\_scene\_stored\_tables} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
-\end{winnercard}
 
 \subsection*{Mechanism}
 The scene holds 10, 40 or 160 objects of nine meshes. For each object that survives per-object frustum culling, the camera is moved into the object's own frame. The direction and distance give a key into the object's table row (96 cube cells times 3 distance bands). The row lists runs of groups to draw, and only those groups are drawn. Lookup and range merge run on the host, and the draws run on the GPU. Nothing is read back in the timed path.
@@ -89,58 +75,6 @@ The scene holds 10, 40 or 160 objects of nine meshes. For each object that survi
 \end{nosppipeline}
 % source: winning_ideas\168_scene_stored_tables\README.md; winning_ideas\168_scene_stored_tables\configs\scene\_stored\_tables.json
 
-\subsection*{Architecture}
-\Cref{fig:w168-arch} shows which part runs where and what passes between them: the frustum test, key, lookup and range merge run on the host per object; the GPU only draws the kept groups.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 8mm]
-  \node[nosp/cpu, text width=1.9cm] (ob) {object survives the frustum test};
-  \node[nosp/cpu, text width=2.5cm, right=of ob] (key) {camera into the object's frame; key (96 cells, 3 bands)};
-  \node[nosp/cpu, text width=2.3cm, right=of key] (mg) {row lookup, merge kept runs};
-  \node[nosp/gpu, text width=1.9cm, right=of mg] (dr) {draw the kept groups};
-  \node[nosp/model, text width=3.0cm, above=of mg] (tab) {27 stored tables (idea \idearef{145}'s; 9 meshes, 3 seeds)};
-  \draw[nosp/arrow] (ob) -- (key); \draw[nosp/arrow] (key) -- node[above, font=\scriptsize] {key} (mg);
-  \draw[nosp/arrow] (mg) -- node[above, font=\scriptsize] {runs} (dr); \draw[nosp/arrow] (tab) -- (mg);
-  \begin{scope}[on background layer]
-    \node[draw=nospCpu, dashed, rounded corners, fit=(ob)(key)(mg)(tab), inner sep=6pt,
-      label={[font=\scriptsize, text=nospCpu]north west:CPU, per object per frame (timed)}] {};
-    \node[draw=nospGpu, dashed, rounded corners, fit=(dr), inner sep=6pt,
-      label={[font=\scriptsize, text=nospGpu]south:GPU}] {};
-  \end{scope}
-\end{tikzpicture}
-\caption{168 architecture: the stored tables (built earlier) feed a per-object lookup on the host; the GPU draws only the kept groups.}\label{fig:w168-arch}
-\end{figure}
-% source: winning_ideas\168_scene_stored_tables\README.md; winning_ideas\168_scene_stored_tables\configs\scene\_stored\_tables.json
-\Cref{fig:w168-sbs} compares, on three objects, what drawing everything sends and what the table rows keep.
-\nospsidebyside{draw everything (baseline)}{%
-  \foreach \o in {0,1,2}{\foreach \g in {0,...,5}{\pgfmathtruncatemacro{\c}{mod(\g,3)}\pgfmathtruncatemacro{\r}{int(\g/3)}
-    \fill[nospData!55] (-2.0+\o*1.45+\c*0.4,-0.5+\r*0.4) rectangle ++(0.35,0.35);}}
-  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {all groups of all objects are drawn};}{%
-  table rows}{%
-  \foreach \o in {0,1,2}{\foreach \g in {0,...,5}{\pgfmathtruncatemacro{\c}{mod(\g,3)}\pgfmathtruncatemacro{\r}{int(\g/3)}\pgfmathtruncatemacro{\m}{mod(\g+\o,3)}
-    \ifnum\m=0 \fill[nospData!55] (-2.0+\o*1.45+\c*0.4,-0.5+\r*0.4) rectangle ++(0.35,0.35);
-    \else \draw[nospSkip, dashed, thick] (-2.0+\o*1.45+\c*0.4,-0.5+\r*0.4) rectangle ++(0.35,0.35); \fi}}
-  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {each object draws only the groups of its own row; the rest (magenta) are skipped};}%
-  {Three objects of a scene, six groups each, as an example. Illustration, not a measured view.\label{fig:w168-sbs}}
-
-\subsection*{Visual}
-\Cref{fig:w168-2} sketches the idea.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[scale=.8]
-  \foreach \x/\y/\a/\b/\w/\h in {0/0/0.1/0.1/0.5/1.0, 1.6/0/0.1/0.6/1.0/0.5, 3.2/0/0.6/0.1/0.5/0.6, 0/1.6/0.1/0.1/1.0/0.5, 1.6/1.6/0.6/0.5/0.5/0.6, 3.2/1.6/0.1/0.1/0.6/0.6}{
-    \draw[fill=nospData!12, draw=nospData] (\x,\y) rectangle ++(1.2,1.2);
-    \fill[nospWin!60] (\x+\a,\y+\b) rectangle ++(\w,\h);}
-  \draw[nosp/arrow] (4.8,1.2) -- (6.1,1.2);
-  \node[nosp/box, anchor=west, text width=3.6cm] at (6.1,1.2) {each object draws only its kept groups (shaded)};
-\end{tikzpicture}
-\caption{Schematic: several objects of one scene, each with a different part kept by its own table row.}\label{fig:w168-2}
-\end{figure}
-% source: winning_ideas\168_scene_stored_tables\README.md; winning_ideas\168_scene_stored_tables\configs\scene\_stored\_tables.json
-
-
-\subsection*{Model}
-No model is trained. The stored table is idea \idearef{145}'s table, one table per mesh and seed (card below). The t147 arm adds idea \idearef{147}'s normal bins inside each kept group (open parts always drawn). Fill time: \notrecorded.
-\nospspec{Stored tables of 168}{keys per table/288, cube cells of the view direction in the object's frame/96, distance bands/3, tables in all/27, meshes/9, seeds/3, normal bins of the t147 arm/6}
-
 \subsection*{Test gate}
 \Cref{fig:w168-3} shows the test gate.
 \begin{figure}[H]\centering
@@ -157,26 +91,6 @@ No model is trained. The stored table is idea \idearef{145}'s table, one table p
 \caption{168 gate. Recorded: an arm passes when, at S10, S40 and S160, its whole frame time is below obj\_frustum and below draw\_all (median below 1 and CI upper below 1 against each). Overall PASS needs at least one table arm to pass. Wrongly hidden groups and pixels are reported only.}\label{fig:w168-3}
 \end{figure}
 % source: winning_ideas\168_scene_stored_tables\README.md; winning_ideas\168_scene_stored_tables\configs\scene\_stored\_tables.json
-
-\subsection*{Guards of a run}
-\Cref{fig:w168-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
-\begin{nospseq}{run\_all.bat,run\_flow.py,tool (C++),GPU,gate}{168 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w168-seq}}
-  \nospguard{1}{static integrity check first}{BROKEN: ERROR verdict}
-  \nospmsg{1}{2}{full run (measured)}
-  \nospguard{2}{hardware preflight: RTX 3080, quiet}{INCOMPLETE}
-  \nospguard{2}{pins: inputs match their hashes}{stop}
-  \nospmsg{2}{3}{build at its pin, self-checks, 27 tables, mixed-scene check}
-  \nospguard{3}{self-check}{ERROR}
-  \nospmsg{2}{3}{per run: scene mode, five arms, shuffled rounds}
-  \nospmsg{3}{4}{draw every arm, GPU timer queries}
-  \nospreply{3}{2}{rows}
-  \nospguard{2}{A/A (frustum twin) inside its band}{INCOMPLETE}
-  \nospnote{2}{drawn-pixel check: reported}
-  \nospmsg{2}{5}{per arm and size: against frustum culling and draw everything}
-  \nospnote{5}{PASS 1 of 2 (2026-11-19)}
-\end{nospseq}
-% source: winning_ideas\168_scene_stored_tables\README.md; winning_ideas\168_scene_stored_tables\configs\scene\_stored\_tables.json
-
 
 \subsection*{Results against the baselines}
 Gate result: PASS 1 of 2 table arms (full run, 2026-11-19, hardware record VALID). t145 passes; t147 fails.
@@ -268,14 +182,4 @@ Reported, not criteria: wrongly hidden groups, lookups beyond the last distance 
   \item Frame time includes the host's lookup and decision. Shading is not in the scene tool.
 \end{itemize}
 
-\subsection*{Cost}
-Time to run: full run 13.2 minutes, against a written estimate of 20 minutes (item 185). Quick run: \notrecorded. Time to fill the tables: \notrecorded. Time to train: none.
-
-\subsection*{Sources}
-\begin{itemize}[nosep]
-  \src{.ignore/owner_decisions.md}{items 159 (o) (the scene test and the three sizes), 178 (build and checks), 183 (result: PASS 1 of 2, the t145 and t147 numbers), 185 (reading: t145 passes, t147 fails 62 to 99\,\% slower, pixels and groups hidden, graduated; the winner is the t145 arm)}
-  \src{doc/ideas/catalog.json}{entry 168: family, abstract, gate note}
-  \src{winning_ideas/168_scene_stored_tables/README.md}{the table (288 keys, 96 cube cells, 3 bands), arms, gate and checks}
-  \src{winning_ideas/168_scene_stored_tables/GRADUATION.md}{verdict and graduation}
-  \src{winning_ideas/168_scene_stored_tables/configs/scene\_stored\_tables.json}{scene settings and pins}
-\end{itemize}
+\nospdetailpointer{168}

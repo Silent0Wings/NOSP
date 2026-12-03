@@ -2,23 +2,12 @@
 \ideaheader{238\string_splat\string_view\string_stop\string_floor\string_28}{Idea 238: Winner 232's rule with a 28 dB quality floor}{\verdictWin}{Culling}{mix}{CPU}{speed}{Winner \idearef{232}'s exact cell frustum test and per-view stop level, with the quality floor lowered from 30 dB to 28 dB. On four real scenes it draws 4.99 \% (bonsai), 3.80 \% (truck), 4.94 \% (garden) and 7.08 \% (stump) faster than each scene's best fixed stop level at 28 dB, with every judged view at 28 dB or more.}
 \input{plain/238.tex}
 
+\paragraph{Builds on.} idea 232 (splat frustum cells view stop).
+
+
 
 \paragraph{Limits first.} The win is measured on one CPU thread, with the reference renderer at 512 by 512, and on orbit views only. The speed is bought with quality: the worst views now sit at 28.19 to 29.17 dB, against 30.36 to 30.64 dB for winner 232. The stop level alone gives little. Most of the gain comes from the cell frustum culling (\Cref{tab:w238-3}). The project topic is neural spatial partitioning, and this idea is outside it (decision 408); the owner graduated it anyway (decision 411).
 
-\begin{winnercard}
-  \cardrow{Objective}{Frame time of the arm \texttt{frustum\_level} against the best fixed stop level of each scene at the 28 dB floor (the same floor as the baseline). Lower is better.}
-  \cardrow{Task}{Input: a camera view of a captured scene. Output: the picture, with the cells outside the view skipped and each pixel stopped at a per-view level, held at 28 dB or more.}
-  \cardrow{Success criterion}{On all four real scenes: the median over the judged views of the arm's time against the best constant of the same floor is at or below 1.015, the upper end of its 95 \% range is at or below 1.015, and every judged view is at 28 dB or more against the full sort (decision 407).}
-  \cardrow{Intended use}{Captured scenes rendered on the one-thread CPU reference renderer, seen from the orbit views of this run.}
-  \cardrow{Out of scope}{Views from inside a scene, flicker between frames, a GPU or multi-thread renderer, higher-order colour (one colour per splat), and the spatial partition as a place for a model to infer (decision 408).}
-  \cardrow{Baseline}{The best constant stop level of each scene at the 28 dB floor: the loosest rung of the ladder that keeps every calibration view at 28.5 dB or more, chosen on calibration views before any timing. The four best constants of the 30 dB floor (winner 232's baselines) are timed and reported, not gated.}
-  \cardrow{Comparison protocol}{Four scenes (bonsai, truck, garden, stump); 96 judged views per scene, each a new view at least 2 degrees from every reference view; 512 by 512; one CPU thread; power plan Turbo (catalog entry). Statistic: median per-view ratio, 95 \% range by seeded resampling. The number of seeds and of timed views is \notrecorded{} in the summary.}
-  \cardrow{Trained where}{\notrecorded{} in the summary. The models are boosted trees on bonsai and truck and a random forest on garden and stump.}
-  \cardrow{Inferred where}{On the CPU, inside the timed frame: the cell test, the cache lookup and, on a miss, the tree fall-back.}
-  \cardrow{Train--run mismatch}{\notrecorded{}}
-  \cardrow{Ablation evidence}{The level alone (arm \texttt{level}, \Cref{tab:w238-2}), and the same arms with no cache (arm \texttt{frustum\_level\_model}, reported in the text below).}
-  \cardrow{Reproduce}{\texttt{playground\textbackslash 238\string_splat\string_view\string_stop\string_floor\string_28\textbackslash run\_all.bat} (the full run recorded in the summary).}
-\end{winnercard}
 
 \subsection*{Mechanism}
 The renderer draws splats in depth order and stops each pixel once it is almost opaque. Idea \idearef{230} groups the splats into cells, so whole cells can be skipped. Winner \idearef{232} keeps two parts of that idea: an exact box test of each cell against the view, and a per-view stop level. This idea uses the same rule and lowers the quality floor from 30 dB to 28 dB. Both parts run on the CPU, inside the timed frame.
@@ -49,18 +38,6 @@ The cell test is exact: a cell is skipped only when its box lies outside the vie
 \caption{Schematic, not to scale. Left: the view cone and cells, with the cells outside the view skipped by the exact box test. Right: the transmittance along one pixel ray, with the stop level the 28 dB floor allows and the one the 30 dB floor allows. The stop levels and opacities are illustrative. The picture shows the rule, not a measured value. Source of the floors and the gate: \texttt{winning\_ideas/238\_splat\_view\_stop\_floor\_28/GRADUATION.md}.}\label{fig:w238-v2}
 \end{figure}
 % source: playground\_output\238_splat_view_stop_floor_28\full\reports\summary.md; winning_ideas\238_splat_view_stop_floor_28\GRADUATION.md; doc\repport\figures\winners\scripts\w238_mechanism_floor.py
-
-\subsection*{Visual}
-\textbf{Schematic:} the figure above shows the steps, not measured pictures; the real pictures are the review screenshots in \Cref{fig:w238-v3}. The summary points to one review sheet per scene, with 12 screenshots each, in the run folder (\texttt{playground\textbackslash\_output}). I read the four sheets after the run: each shows the full sort, the arm and their difference side by side for the worst and the median judged view. The arm shows the same scene with no missing part, and the difference panel holds fine texture detail only.
-\Cref{fig:w238-v3} shows the median judged view of each scene from those screenshots.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w238_real_sheets.png}
-\caption{Screenshots from the full run, not re-rendered. Each sheet shows the median judged view of arm \texttt{frustum\_level}, with three panels: full sort, method, and difference. The PSNR is the median judged view. Source: \texttt{playground/\_output/238\_splat\_view\_stop\_floor\_28/full/reports/summary.md} and the four \texttt{screenshots} folders of the run.}\label{fig:w238-v3}
-\end{figure}
-% source: playground\_output\238_splat_view_stop_floor_28\full\11_quality_bonsai\bonsai\screenshots\; playground\_output\238_splat_view_stop_floor_28\full\12_quality_truck\truck\screenshots\; playground\_output\238_splat_view_stop_floor_28\full\13_quality_garden\garden\screenshots\; playground\_output\238_splat_view_stop_floor_28\full\14_quality_stump\stump\screenshots\; playground\_output\238_splat_view_stop_floor_28\full\reports\summary.md; doc\repport\figures\winners\scripts\w238_real_sheets.py
-
-\subsection*{Model}
-No network is trained. The models are small tree models, the fall-back of the stop level. The cache holds 142 to 163 entries per scene (1.14 KB to 1.30 KB). The cache-off arm \texttt{frustum\_level\_model} answers every view with the model. Memory is in \Cref{tab:w238-5}.
 
 \subsection*{Test gate}
 \Cref{fig:w238-2} shows the test gate.
@@ -175,44 +152,7 @@ On no judged view was the constant under 28 dB while the arm held 28 dB. On gard
   \item Winner 232 is not edited. Its result stands at 30 dB.
 \end{itemize}
 
-\subsection*{Cost}
-\begin{itemize}[nosep]
-  \item Offline truth and policy stages, all four scenes together: 57.1 minutes (outside any frame).
-  \item Full run: 3.5 hours in all, with the last 72 minutes timed, on Turbo (catalog entry 238).
-\end{itemize}
-
-\begin{table}[H]\centering\small
-\caption{238, memory per scene (policy file, cells file and cache), and the median view of \texttt{frustum\_level}.}\label{tab:w238-5}
-\begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}\toprule
-Scene & Policy file & Cells file & Cache (entries, size) & Median view (\texttt{frustum\_level}) & Worst view (\texttt{frustum\_level}) \\\midrule
-bonsai & 0.21 MB & 0.49 MB & 162, 1.30 KB & 31.18 dB & 28.44 dB \\
-truck & 0.21 MB & 0.48 MB & 142, 1.14 KB & 32.04 dB & 29.17 dB \\
-garden & 1.02 MB & 0.48 MB & 163, 1.30 KB & 29.51 dB & 28.41 dB \\
-stump & 1.03 MB & 0.49 MB & 149, 1.19 KB & 30.36 dB & 28.19 dB \\
-\bottomrule\end{tabularx}
-\end{table}
-% source: playground\_output\238_splat_view_stop_floor_28\full\reports\summary.md
-
-\Cref{tab:w238-6} compares the quality of winner 232's constant with the 28 dB arm.
-\begin{table}[H]\centering\small
-\caption{238, quality of winner 232's constant at 0.03 (its arm \texttt{base\_t03}) against the 28 dB arm, worst view. Reported, not a criterion.}\label{tab:w238-6}
-\begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
-Scene & Worst view, \texttt{frustum\_level} & Worst view, stop 0.03 \\\midrule
-bonsai & 28.44 dB & 39.80 dB \\
-truck & 29.17 dB & 36.82 dB \\
-garden & 28.41 dB & 39.30 dB \\
-stump & 28.19 dB & 43.52 dB \\
-\bottomrule\end{tabularx}
-\end{table}
-% source: playground\_output\238_splat_view_stop_floor_28\full\reports\summary.md
-
 \subsection*{Scene sources and disclaimer}
 The four real scenes (bonsai, garden, stump and truck) were taken from the demo data of the GaussianSplats3D viewer by Mark Kellogg (\url{https://github.com/mkkellogg/GaussianSplats3D}). Bonsai, garden and stump are scenes of the Mip-NeRF 360 dataset (Barron, Mildenhall, Verbin, Srinivasan, Hedman, CVPR 2022, \url{https://jonbarron.info/mipnerf360/}). Truck is a scene of the Tanks and Temples benchmark (Knapitsch, Park, Zhou, Koltun, ACM Transactions on Graphics, 2017, \url{https://tanksandtemples.org/}). The splats are 3D Gaussian Splatting models (Kerbl, Kopanas, Leimk\"uhler, Drettakis, ACM Transactions on Graphics, 2023). These scenes are not mine and are not covered by this project's licence; all rights stay with their authors. They are used here for non-commercial research only; the scene files are not part of this repository.
 
-\subsection*{Sources}
-\begin{itemize}[nosep]
-  \src{playground/_output/238_splat_view_stop_floor_28/full/reports/summary.md}{deciding numbers, judged arms, quality and memory, benefit over the best constant, arms per scene, time by part, offline cost, review sheets}
-  \src{doc/ideas/catalog.json}{entry 238: one line, abstract, gate note (full run, graduation)}
-  \src{.ignore/owner_decisions.md}{decisions 405, 407, 408 and 411: the 28 dB floor, the gate, the topic, the graduation}
-  \src{doc/repport/ideas_book/winners/232_splat_frustum_cells_view_stop.tex}{winner 232, the base rule and its 30 dB baseline}
-\end{itemize}
+\nospdetailpointer{238}

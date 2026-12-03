@@ -48,6 +48,15 @@ def main() -> None:
         for i in ids:
             out += [f"\\input{{winners/{files[i]}}}", "\\clearpage"]
     out.append("\\input{winners/card_gaps.tex}")
+    # Appendix (owner, 2026-12-03): each winner's deep detail, in the same group order.
+    out += ["\\clearpage", "\\section*{Appendix: the details of each winner}",
+            "\\addcontentsline{toc}{section}{Appendix: the details of each winner}",
+            "Each winner's card, architecture, model, visual, run guards, cost and sources, moved here from its "
+            "chapter so the chapters stay short.", "\\stepcounter{nospchap}"]
+    for _, _, ids in GROUPS:
+        for i in ids:
+            if (HERE / "winners" / "detail" / f"{i}.tex").exists():
+                out += [f"\\input{{winners/detail/{i}.tex}}", "\\clearpage"]
     (HERE / "winners" / "index_grouped.tex").write_text("\n".join(out) + "\n", encoding="utf-8")
     print("groups", len(GROUPS), "winners", len(used))
 
