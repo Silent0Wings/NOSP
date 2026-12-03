@@ -1,0 +1,79 @@
+% The winners at a glance: one plain line per winner, grouped by what they work on (owner, 2026-12-03).
+% Hand-written; keep it in step with winners/index.tex when a winner is added.
+\section*{The winners at a glance}
+\addcontentsline{toc}{section}{The winners at a glance}
+
+Each winner in one line, grouped by what it works on. A ``repeat'' runs an earlier winner again, made harder or
+on another setting, to confirm it. The full chapter of each winner follows, in number order.
+
+\newcommand{\glance}[2]{\item[\textbf{#1}] #2}
+\newenvironment{glancelist}{\begin{description}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}}{\end{description}}
+
+\subsection*{Choosing ray-tracing trees (BVH)}
+\begin{glancelist}
+\glance{09}{a model picks how to split each node of the tree, instead of the usual cost formula.}
+\glance{59}{repeats 09 to confirm it.}
+\glance{14}{measures whether the best tree type changes with the view: on 40\,\% of views it does.}
+\glance{47}{a fixed top split, with learned splits below it.}
+\glance{61}{repeats 47 to confirm it.}
+\glance{56}{a classifier picks the top-level split, against the standard method.}
+\glance{62}{repeats 56 with shuffled rays.}
+\glance{75}{picks the best top split per view from a ready-made index.}
+\glance{81}{repeats 75 on more views.}
+\glance{191}{repeats 81 in Turbo mode.}
+\glance{157}{a grid classifier picks an angled top split per view.}
+\end{glancelist}
+
+\subsection*{Hiding the parts you cannot see (one mesh)}
+\begin{glancelist}
+\glance{125}{a network says which parts are hidden; the answer is reused while the camera stays nearby.}
+\glance{145}{a stored table of hidden parts, read instead of computed live.}
+\glance{147}{the same table, also skipping triangles that face away from the camera.}
+\glance{149}{everything runs on the GPU, and the CPU only starts the frame.}
+\glance{160}{the cache version of 149: it reuses the answer while the camera stays in a zone.}
+\glance{165}{a tunable cache with zones and buckets.}
+\glance{180}{looks ahead and computes the next zone before the camera gets there. Only a quick test has run, no full run.}
+\end{glancelist}
+
+\subsection*{Shadows and lights}
+\begin{glancelist}
+\glance{146}{a table of which objects can cast a shadow into the light's view.}
+\glance{162}{the same, against a faster, tuned baseline.}
+\glance{164}{a table of which lights reach each screen tile.}
+\end{glancelist}
+
+\subsection*{Whole scenes with many objects}
+\begin{glancelist}
+\glance{168}{stored tables for every object in a scene.}
+\glance{169}{stored shadow tables for every object.}
+\glance{171}{per-object hiding caches, with a bug from an earlier idea fixed.}
+\glance{174}{the facing-away test moved to the GPU.}
+\glance{175}{168, 169 and 171 run together in one shaded frame.}
+\end{glancelist}
+
+\subsection*{Many copies of one mesh}
+\begin{glancelist}
+\glance{209}{one shared cache serves all copies of the same mesh.}
+\glance{211}{answers all of a frame's cache misses in one GPU call.}
+\glance{212}{the same, tested on the average frame time and new camera paths.}
+\glance{213}{the same, on scenes that mix different meshes.}
+\end{glancelist}
+
+\subsection*{Learned shapes and occlusion fields}
+\begin{glancelist}
+\glance{183}{a small network learns where statues block the view.}
+\glance{190}{repeats 183 in Turbo mode.}
+\glance{205}{a growth rule decides when to add detail.}
+\glance{222}{a small sine-wave network stores the shape in a small file.}
+\glance{223}{cheaper shadow rays for small statues.}
+\end{glancelist}
+
+\subsection*{Gaussian splats (point-cloud scenes)}
+\begin{glancelist}
+\glance{220}{each view stops sorting splats once they are opaque enough.}
+\glance{231}{one cache in front of both splat models.}
+\glance{232}{exact culling of off-screen cells, plus a stop level chosen per view.}
+\glance{238}{the same as 232, accepting slightly lower picture quality (28\,dB instead of 30\,dB) for more speed.}
+\end{glancelist}
+
+\clearpage
