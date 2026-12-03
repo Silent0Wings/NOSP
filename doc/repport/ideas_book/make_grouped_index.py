@@ -13,7 +13,7 @@ GROUPS = [
      ["09", "59", "14", "47", "61", "56", "62", "75", "81", "191", "157"]),
     ("Hiding the parts you cannot see (one mesh)",
      "Drawing a whole model wastes time on parts hidden behind other parts. These winners decide which parts to skip, "
-     "with a network, a stored table or a cache of past answers. The baseline, \emph{the whole model}, is one draw of the whole mesh with the graphics card's built-in back-face culling, but no frustum or occlusion culling. Winners 145, 149 and 160 also beat live GPU culling (frustum, back-face and occlusion tests per part, every frame): about 99, 67 to 83 and 62 to 77 percent faster.",
+     "with a network, a stored table or a cache of past answers. Every result here is against the \\textbf{whole-mesh draw}: all triangles in one draw call, with the graphics card's built-in back-face culling on and nothing else skipped. Live GPU culling (frustum, back-face and occlusion tests per part, every frame) was also timed, but in these runs it was far slower than the whole-mesh draw, so a win against it says little; this report does not use it as a result.",
      ["125", "145", "147", "149", "160", "165", "180"]),
     ("Shadows and lights",
      "Shadows and many lights repeat work every frame. These winners store which objects can cast a shadow, or which "

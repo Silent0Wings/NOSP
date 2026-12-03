@@ -17,8 +17,9 @@ its gate, the full results and the limits.
 \item[Timed / counted] timed means measured on the clock; counted means work was counted (box tests, triangles), not timed.
 \item[Held-out views] camera views kept out of training, so the result is on views the idea never saw.
 \item[Seed, worst seed] a seed is one random start of training; most ideas are trained with 3 seeds, and ``worst seed'' means the slowest one is the one that counts.
-\item[Whole-mesh draw] drawing every triangle of the model, with no skipping.
+\item[Whole-mesh draw] all triangles of the model in one draw call, with the graphics card's built-in back-face culling on (as in every arm) and nothing else skipped. The chapters also call it ``the whole mesh'' or ``the whole model''. It is the honest baseline of the one-mesh winners.
 \item[Frustum culling] skipping the parts outside the camera's view.
+\item[Live GPU culling] frustum, back-face and occlusion tests run on the graphics card for every part, every frame. In these runs it was much slower than the whole-mesh draw (for winner 145 the whole-mesh draw itself is 98.7\,\% faster than it), so ``faster than live culling'' is a weak result; read the whole-mesh number instead.
 \item[Occlusion culling] skipping the parts hidden behind other parts.
 \item[Wrongly hidden parts (holes)] visible parts an idea skipped by mistake; reported, never part of a gate.
 \item[V1 to V4] the four versions of winner 149: V1 runs the network every frame; V2 reuses one answer while the
