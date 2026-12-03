@@ -18,7 +18,7 @@
   input={view and new jittered rays}, model={idea 56 MLP (not retrained)}, modelkind=nn,
   output={root cell for the tree},
   goal={keep the margin on rays no label saw},
-  render=none}
+  render=62, renderlabel={the real mesh drawn from the recorded data (a panel of Figure~\ref{fig:w62-steps}); not an app screenshot}}
 
 \starsummary{Idea 56's classifier won on the ray grid its labels were computed on, so its small margin could have been a leak of those labels.}{Keep the margin on new rays: for every seed, classifier / SAH \citep{goldsmith1987automatic,macdonald1990heuristics} cost $<1$ with CI upper end $<1$, and classifier / best constant cell CI upper end $<1$, with nothing retrained.}{Idea 56's recorded models are read and must reproduce its picks. Each pick is turned into a tree and counted on four new ray sets (jitter seeds 1 to 4), beside the default SAH tree and the best constant tree.}{On four new ray sets the classifier's trees still cost slightly less than the default SAH tree for all three seeds, the same margin as on idea \idearef{56}'s own rays; for seed 42 the fixed-cell criterion holds only narrowly, and cost is counted, not timed (chart in the results).}
 
@@ -26,36 +26,12 @@
 \subsection*{Mechanism}
 Idea \idearef{56}'s recorded models are read and run again, and they must reproduce idea \idearef{56}'s picks. Then each pick is turned into a tree and counted on four jitter seeds. A jitter moves the rays a little, so the rays are new. The classifier tree, the default SAH tree and the best constant tree are all counted on the same rays, and the pooled costs are compared.
 
-\Cref{fig:w62-1} shows the run-time steps.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/model] (clf) {idea 56 classifier\\(read, not retrained)};
-  \node[nosp/data, below=of clf] (rays) {new rays\\(jitter seeds 1 to 4)};
-  \node[nosp/cpu, right=of clf] (picks) {picks reproduced\\(jitter 0 check)};
-  \node[nosp/cpu, right=of picks] (count) {counted cost on\\new rays, 3 trees};
-  \node[nosp/pass, right=of count] (out) {pooled ratios and\\bootstrap CI};
-  \draw[nosp/arrow] (clf) -- (picks);
-  \draw[nosp/arrow] (picks) -- (count);
-  \draw[nosp/arrow] (rays) -| (count);
-  \draw[nosp/arrow] (count) -- (out);
-\end{tikzpicture}
-\caption{Idea 62 at run time (schematic). Idea 56's classifier is read, not retrained; its picks are first reproduced on the old rays (the jitter 0 check), then the cost of three trees is counted on new rays (jitter seeds 1 to 4) and reported as pooled ratios with a bootstrap interval.}\label{fig:w62-1}
-\end{figure}
-% source: winning_ideas\62_classifier_rejittered_rays\configs\rejitter.json; winning_ideas\62_classifier_rejittered_rays\README.md; winning_ideas\56_classifier_vs_sah\README.md
-
-\Cref{fig:w62-v2} shows that only the rays move, and the picks stay the same.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w62_mechanism.png}
-\caption{Schematic, not to scale: idea 56's classifier is read as it is, and only the rays change. Source: \texttt{winning\_ideas/62\_classifier\_rejittered\_rays/configs/rejitter.json}.}\label{fig:w62-v2}
-\end{figure}
-% source: winning_ideas\_output\62_classifier_rejittered_rays\full\verdict.json; winning_ideas\62_classifier_rejittered_rays\configs\rejitter.json; doc\repport\figures\winners\scripts\w62_mechanism.py
-
 \subsection*{How it works}
 \Cref{fig:w62-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w62_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w62_steps.png}
 \caption{62 step by step: 56's pick on view 4305, then the counted cost on four fresh ray grids and the pooled ratio per seed, 56 against 62 (0.9946 against 0.9947 on seed 1337): it held. Sources in the figure.}\label{fig:w62-steps}
-\end{sidewaysfigure}
+\end{figure}
 
 \Cref{fig:w62-pipe} follows 62 from idea \idearef{56}'s classifier to the pooled cost on new rays.
 \begin{nosppipeline}{How 62 works, from idea \idearef{56}'s classifier to the pooled cost on moved rays. Green: the classifier's pick and tree; black: the other trees. Illustration, not a measured view.\label{fig:w62-pipe}}

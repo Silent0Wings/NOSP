@@ -9,7 +9,7 @@
 
 \paragraph{Builds on.} idea 145 (table vs live occlusion), idea 147 (one mesh table normal bins), idea 166 (real scene harness), idea 167 (scene visibility caches).
 
-\Cref{fig:poster-168} summarises the idea at a glance.
+\Cref{fig:poster-168} gives the idea at a glance.
 \winnerposter{id=168, title={scene stored tables},
   baseline={per-object frustum culling,draw the survivors},
   solution={frustum test,object frame key,table row,merge runs,draw kept groups},
@@ -18,38 +18,20 @@
   input={camera in each object's frame (direction and distance)}, model={stored table (idea 145)}, modelkind=table,
   output={the groups to draw for each object},
   goal={draw only the groups each object shows to the camera},
-  render=none}
+  render=168, renderlabel={the app, debug view: objects coloured by mesh; around the picked object the yellow rings and grey crosses are its table's direction cells and distance bands, and the label gives its cell, band and row (the row keeps 3707 of 6308 groups)}}
 
 \starsummary{Idea 145 and idea \idearef{147} stored tables were gated on one mesh. A real scene holds many objects, each seen from its own direction, and the host lookup is paid once per object.}{Per table arm, whole frame time below per-object frustum culling and below draw-everything at 10, 40 and 160 objects, worst of 3 seeds, CI upper below 1.}{For each object that survives frustum culling, the camera is moved into the object's frame and its direction and distance pick a row of its mesh's table. Only the groups the row lists are drawn. The t147 arm adds idea \idearef{147}'s normal bins inside each kept group.}{On the walk-through mix, t145 is faster than both baselines at 10, 40 and 160 objects, while the t147 arm is slower and fails; the tables' own hides show on screen (charts in the results).}
 
 
 \subsection*{Mechanism}
 The scene holds 10, 40 or 160 objects of nine meshes. For each object that survives per-object frustum culling, the camera is moved into the object's own frame. The direction and distance give a key into the object's table row (96 cube cells times 3 distance bands). The row lists runs of groups to draw, and only those groups are drawn. Lookup and range merge run on the host, and the draws run on the GPU. Nothing is read back in the timed path.
-\Cref{fig:w168-1} shows how it runs.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=5mm and 7mm]
-  \node[nosp/cpu, text width=2.4cm] (a) {object survives frustum test};
-  \node[nosp/cpu, right=of a, text width=2.9cm] (b) {camera into object frame, key, row};
-  \node[nosp/cpu, right=of b, text width=2.6cm] (c) {merge kept runs};
-  \node[nosp/gpu, right=of c, text width=2.6cm] (d) {draw kept groups};
-  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
-\end{tikzpicture}
-\caption{168 at run time, for each object of the scene (schematic). An object that survives the frustum test has the camera moved into its own frame, which gives a key and a row of the stored table; the kept runs are merged and only the kept groups are drawn.}\label{fig:w168-1}
-\end{figure}
-% source: winning_ideas\168_scene_stored_tables\README.md; winning_ideas\168_scene_stored_tables\configs\scene\_stored\_tables.json
-\Cref{fig:w168-v2} draws the same idea on a scene. Each copy keeps its own groups, read from its own table row.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w168_mechanism.png}
-\caption{Schematic, not to scale. Left: copies outside the view cone are culled (grey dashed), and each kept copy has its own pattern of drawn groups (orange) and skipped groups (grey). Right: one copy's table, with direction cells in three distance bands, and the row picked for the camera's cell. Source: \texttt{winning\_ideas/168\_scene\_stored\_tables/README.md} (96 cells, 3 bands).}\label{fig:w168-v2}
-\end{figure}
-% source: winning_ideas\168_scene_stored_tables\README.md; playground\_output\168_scene_stored_tables\; winning_ideas\_output\168_scene_stored_tables\; doc\repport\figures\winners\scripts\w168_mechanism.py
 
 \subsection*{How it works}
 \Cref{fig:w168-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w168_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w168_steps.png}
 \caption{168 step by step on scene S10, frame 21: per-object frustum culling, each kept object's stored row, the frame drawn from the listed groups (70 \% of the triangles), and the frame time against per-object frustum culling. Sources in the figure.}\label{fig:w168-steps}
-\end{sidewaysfigure}
+\end{figure}
 
 \Cref{fig:w168-pipe} follows one frame through 168, from the scene to the screen, for each object.
 \begin{nosppipeline}{How 168 works, from the scene to the screen. Magenta: skipped (dashed); green: kept. The tables are built once; the rest runs every frame for each object. Illustration, not a measured view.\label{fig:w168-pipe}}

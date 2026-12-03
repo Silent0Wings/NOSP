@@ -36,18 +36,6 @@
 \caption{14 architecture: every structure is traced through the same counted kernel; no GPU and no network are involved.}\label{fig:w14-arch}
 \end{figure}
 % source: winning_ideas\14_per_view_structure_selection\README.md
-\Cref{fig:w14-sbs} compares, for three views, one fixed structure with the per-view choice.
-\nospsidebyside{one fixed structure}{%
-  \foreach \v/\ha/\hb/\hc/\ca/\cb/\cc in {0/1.0/0.6/1.4/gray!35/nospData!70/gray!35, 1/0.5/1.1/1.3/gray!35/nospData!70/gray!35, 2/1.2/0.9/0.4/gray!35/nospData!70/gray!35} {
-    \fill[\ca] (-2.4+\v*1.7,-1) rectangle ++(0.4,\ha); \fill[\cb] (-1.95+\v*1.7,-1) rectangle ++(0.4,\hb); \fill[\cc] (-1.5+\v*1.7,-1) rectangle ++(0.4,\hc);
-    \pgfmathtruncatemacro{\w}{\v+1}\node[font=\scriptsize] at (-1.75+\v*1.7,-1.3) {view \w};}
-  \node[font=\scriptsize, text width=5cm, align=center] at (0,-1.9) {the same structure for every view};}{%
-  the cheapest per view}{%
-  \foreach \v/\ha/\hb/\hc/\ca/\cb/\cc in {0/1.0/0.6/1.4/gray!35/nospWin!70/gray!35, 1/0.5/1.1/1.3/nospWin!70/gray!35/gray!35, 2/1.2/0.9/0.4/gray!35/gray!35/nospWin!70} {
-    \fill[\ca] (-2.4+\v*1.7,-1) rectangle ++(0.4,\ha); \fill[\cb] (-1.95+\v*1.7,-1) rectangle ++(0.4,\hb); \fill[\cc] (-1.5+\v*1.7,-1) rectangle ++(0.4,\hc);
-    \pgfmathtruncatemacro{\w}{\v+1}\node[font=\scriptsize] at (-1.75+\v*1.7,-1.3) {view \w};}
-  \node[font=\scriptsize, text width=5cm, align=center] at (0,-1.9) {the lowest bar (counted cost) wins each view};}%
-  {Three structures on three views, as an example (bar height: counted cost). Illustration, not a measured view.\label{fig:w14-sbs}}
 
 \subsection*{Model}
 No model is trained. Eleven structures are scored with one counted kernel. Eight were counted (Ok), two (octree and kdtree) could not be exported as counted trees, and quadtree does not apply because it is two-dimensional.

@@ -41,22 +41,6 @@
 \caption{147 architecture: the stored table and the bins (built once) feed the CPU tests each frame; the GPU draws only the kept ranges.}\label{fig:w147-arch}
 \end{figure}
 % source: winning_ideas\147_one_mesh_table_normal_bins\README.md; winning_ideas\145_table_vs_live_occlusion\README.md
-\nospsidebyside{the whole-mesh draw (baseline)}{%
-  \foreach \i in {0,...,5} \fill[nospData!55] (-2.4+\i*0.8,-1.2) rectangle ++(0.7,2.4);
-  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {every bin is sent; the GPU culls back faces};}{%
-  bins with the table}{%
-  \foreach \i in {0,...,5} {\pgfmathtruncatemacro{\k}{\i<2 ? 0 : 1}
-    \ifnum\k=0 \draw[nospSkip, dashed, thick] (-2.4+\i*0.8,-1.2) rectangle ++(0.7,2.4);
-    \else \fill[nospData!55] (-2.4+\i*0.8,-1.2) rectangle ++(0.7,2.4); \fi}
-  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {bins facing wholly away (magenta) are never sent};}%
-  {One group of the mesh, as an example: what the whole-mesh draw sends against what 147 sends. Illustration, not a measured view.\label{fig:w147-sbs}}
-\Cref{fig:w147-sbs} compares, on one group, what the baseline and 147 send to the GPU.
-\Cref{fig:w147-v2} draws the same rule on a top view: the groups whose normals face away from the camera are grey, and one mixed group is split into its six bins.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w147_mechanism_geometry.png}
-\caption{Schematic, not to scale. Left: one mesh of eight groups seen from above; grey groups face wholly away from the camera and are skipped. Right: one mixed group split into six normal bins; the fan at each arrow is the bin's spread of normals; a bin is skipped (grey) only when its whole spread faces away, so the light orange bin is kept although its middle normal faces away. Source: README.md and GRADUATION.md of 147 for the rule; the shapes are drawn for illustration.}\label{fig:w147-v2}
-\end{figure}
-% source: winning_ideas\147_one_mesh_table_normal_bins\README.md; winning_ideas\147_one_mesh_table_normal_bins\GRADUATION.md; doc\repport\figures\winners\scripts\w147_mechanism_geometry.py
 
 \subsection*{Model}
 No model is trained. The table is idea \idearef{145}'s (288 buckets, any-view-keeps masks from idea \idearef{100}'s network, read from its earlier run). Each group's triangles are sorted into 6 normal bins at build time. A bin is skipped only when all of its triangles face away from the camera. On the recorded camera positions this gives the same answer as testing each triangle.

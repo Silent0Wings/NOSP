@@ -27,7 +27,6 @@
 \subsection*{Mechanism}
 A light's position picks one cell of a table (a distance shell and a 16 by 16 direction grid); the cell lists the groups that cast a shadow from any training pose in it. The listed boxes are tested against the light's frustum, and the survivors are drawn in one depth-only multi-draw. The fallbacks are in \Cref{fig:w146-state}.
 \Cref{fig:w146-1} shows the run-time steps.
-\Cref{fig:w146-v2} draws the same steps as geometry: the light, the camera's view cone, and the groups kept or greyed.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.3cm] (l) {light position};
@@ -41,18 +40,13 @@ A light's position picks one cell of a table (a distance shell and a 16 by 16 di
 \caption{146 at run time, for one light pose. Decision and hand-off time are both counted.}\label{fig:w146-1}
 \end{figure}
 % source: winning_ideas\146_shadow_caster_table_frustum\README.md
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w146_mechanism_geometry.png}
-\caption{Schematic, not to scale: one light pose in plan view, with its frustum and the camera's view cone. Orange groups are kept (in the cell's stored list and inside the light frustum); grey dotted groups are dropped (outside the frustum, or not in the list). Right: the 16 by 16 direction grid of one distance shell, with the light's cell and its stored list. Source: winning\_ideas/146\_shadow\_caster\_table\_frustum/README.md (grid and cell rule).}\label{fig:w146-v2}
-\end{figure}
-% source: winning_ideas\146_shadow_caster_table_frustum\README.md; winning_ideas\146_shadow_caster_table_frustum\GRADUATION.md; winning_ideas\_output\146_shadow_caster_table_frustum\full\10_summary\gate_summary.md; doc\repport\figures\winners\scripts\w146_mechanism_geometry.py
 
 \subsection*{How it works}
 \Cref{fig:w146-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w146_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w146_steps.png}
 \caption{146 step by step on mesh T100k\_1, light pose 66: checking every part against the light frustum, the light picking a table cell, the cell's row of casters, and the shadow pass drawing only those (8.5 us against 16.4 us on this pose). That check was untuned; see 162. Sources in the figure.}\label{fig:w146-steps}
-\end{sidewaysfigure}
+\end{figure}
 
 \Cref{fig:w146-pipe} follows one light pose through 146, from the stored table to the shadow pass.
 \begin{nosppipeline}{How 146 works, from the light poses to the shadow pass. Magenta: dropped (dashed); green: kept; yellow: the light. The first two steps are built once. Illustration, not a measured view.\label{fig:w146-pipe}}

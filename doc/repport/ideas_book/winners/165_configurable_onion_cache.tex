@@ -19,7 +19,7 @@
   model={ring of 4 stored answers}, modelkind=lookup,
   output={visible parts to draw},
   goal={tune zone and store size on apart views to beat 160's V2},
-  render=none}
+  render=165, renderlabel={the real mesh drawn from the recorded data (a panel of Figure~\ref{fig:w165-steps}); not an app screenshot}}
 
 \starsummary{Idea 160's onion cache (a stored answer reused while the camera stays inside a zone around where it was computed) used one stored anchor and a fixed 2-degree zone. It was not known whether other settings are better. Tuning must use views kept apart from the test views.}{Beat winner \idearef{160}'s V2 setting and the whole-mesh draw on every tier (median and CI upper of the ratio below 1 against each), with the setting tuned on views kept apart from the held-out test views and frozen before test timing.}{Stored network answers sit in a ring of K anchors. A view inside an anchor's zone reuses the stored list; otherwise the network runs on the GPU and its answer is stored. The tuned setting is K = 4, a 4-degree zone, linear search, ring store.}{It is faster than 160's V2 and than the whole-mesh draw on all three tiers (charts in the results), with one small performance hiccup (one load sample just over its limit) and the gain is for a slow camera.}
 
@@ -44,12 +44,6 @@ The camera's view direction is compared with the stored anchors (host work). A v
 \caption{165 at run time: the zone test is host work and is counted; the network only runs on a miss.}\label{fig:w165-1}
 \end{figure}
 % source: winning_ideas\165_configurable_onion_cache\configs\configurable\_onion\_cache.json; winning_ideas\149\_gpu\_resident\_visibility\configs\gpu\_resident\_visibility.json; winning_ideas\165\_configurable\_onion\_cache\README.md
-\Cref{fig:w165-v2} shows the four anchors and their zones.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w165_mechanism.png}
-\caption{Schematic, not to scale: four stored anchors with their zones (K = 4). A view inside a zone is a hit; outside every zone it is a miss. Source: winning\_ideas/165\_configurable\_onion\_cache/GRADUATION.md.}\label{fig:w165-v2}
-\end{figure}
-% source: winning_ideas\165_configurable_onion_cache\GRADUATION.md; doc\repport\figures\winners\scripts\w165_mechanism.py
 
 \providecommand{\nospsphereps}[4][nospData]{\draw[#1, thick] (#2,#3) circle (#4);
   \draw[#1, thin] (#2-#4,#3) arc (180:360:#4 and #4*0.35); \draw[#1, thin, dashed] (#2-#4,#3) arc (180:0:#4 and #4*0.35);}
@@ -59,10 +53,10 @@ The camera's view direction is compared with the stored anchors (host work). A v
   \end{scope}}
 \subsection*{How it works}
 \Cref{fig:w165-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w165_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w165_steps.png}
 \caption{165 step by step: the tuning on practice views (4 lists, 4-degree zones), the frozen setting walked on held-out view 1168, a miss and a hit (3.5 us against 6.7 us for winner 160's setting). Sources in the figure.}\label{fig:w165-steps}
-\end{sidewaysfigure}
+\end{figure}
 
 \Cref{fig:w165-pipe} follows a view through 165: it is compared with K stored anchors, and the network runs only when no anchor's zone holds it.
 \begin{nosppipeline}{How 165 works, from the anchors to the screen. Magenta: outside every zone or skipped (dashed); green: kept; blue: stored anchors. Illustration, not a measured view.\label{fig:w165-pipe}}

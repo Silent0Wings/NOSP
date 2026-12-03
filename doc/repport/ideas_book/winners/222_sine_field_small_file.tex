@@ -4,6 +4,18 @@
 
 \paragraph{Builds on.} idea 183 (curved occlusion statues), idea 218 (sine field timed).
 
+\Cref{fig:poster-222} gives the idea at a glance.
+\winnerposter{id=222, title={the small sine file in winner 183's frame},
+  baseline={183's atlas field (1.9 MB),GPU scores every cell,one indirect draw},
+  solution={camera view,2-degree zone test,camera half of layer 1,GPU runs the sine network,one indirect draw},
+  compare={frame time per view against the atlas and the whole-mesh draw},
+  views=fibonacci, viewnote={108 fresh timed views per statue, 5 statues, 3 seeds},
+  input={cell position and camera direction and distance},
+  model={NN (sine 2 x 32, 5448 bytes)}, modelkind=nn,
+  output={one score per cell: draw or skip},
+  goal={be as fast as 183's atlas from a file 345 times smaller},
+  render=222, renderlabel={the app, the Stanford dragon}}
+
 
 
 \paragraph{Limits first.} The win is about frame time and file size only. The sine field skips a few triangles fewer than the atlas on some statues, and that is reported, not gated. The gate was run once, on five statues, at one resolution. The armadillo missed the gate by a small margin.
@@ -13,7 +25,7 @@
 
 \subsection*{Mechanism}
 Winner \idearef{183} draws a statue with a learned field that says which units are hidden. Its field is an atlas file of 1879140 bytes. This idea puts idea \idearef{218}'s small sine network in that same place. The network is scored on the GPU for each view, and the draw skips the triangles it marks as hidden. Both the network and the atlas run inside the timed frame.
-\Cref{fig:w222-1} shows the run-time steps. \Cref{fig:w222-v2} shows what the atlas and the sine network store.
+\Cref{fig:w222-1} shows the run-time steps.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data, text width=2.2cm] (in) {camera view};
@@ -27,18 +39,56 @@ Winner \idearef{183} draws a statue with a learned field that says which units a
 \caption{222 at run time: the sine pass and the draw both run on the GPU, and the timed frame includes both.}\label{fig:w222-1}
 \end{figure}
 % source: winning_ideas\222_sine_field_small_file\README.md
-\begin{figure}[H]\centering
-  \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w222_mechanism_geometry.png}
-  \caption{Mechanism, schematic, not to scale: the stored atlas grid against the 2 $\times$ 32 sine network, which has 1345 numbers. The two file sizes are to scale: 1879140 bytes against 5448 bytes. Sources: winning\_ideas/\_output/222\_sine\_field\_small\_file/full/07\_gate/summary.md (file sizes); playground/218\_sine\_field\_timed/scripts/export\_sine.py (layout and formula).}\label{fig:w222-v2}
-\end{figure}
-% source: winning_ideas\_output\222_sine_field_small_file\full\07_gate\summary.md; winning_ideas\222_sine_field_small_file\README.md; playground\218_sine_field_timed\configs\timed.json; playground\218_sine_field_timed\scripts\export_sine.py; doc\repport\figures\winners\scripts\w222_mechanism_geometry.py
 
 \subsection*{How it works}
 \Cref{fig:w222-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w222_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w222_steps.png}
 \caption{222 step by step on Lucy, view 18: all cells drawn, the 5,448-byte network file (345 times smaller than 183's atlas), every cell scored against the atlas, and the kept cells drawn (77 \% of the triangles). Sources in the figure.}\label{fig:w222-steps}
-\end{sidewaysfigure}
+\end{figure}
+
+\Cref{fig:w222-pipe} follows one camera view through 222, from the small network file to the draw.
+\begin{nosppipeline}{How 222 works, in winner 183's frame, from the camera view to the draw; only the model differs from 183. Green: kept or reused; magenta (dashed): skipped; blue: stored data (the network, the zone); yellow: the cut tau. The first step is built once (idea 218 trained the networks; nothing is trained here). The rest runs every frame inside the timed frame: the zone test and the camera half of layer 1 on the host, the network and the draw on the GPU; the zone test decides between the reuse path and the scoring path. Illustration, not a measured view.\label{fig:w222-pipe}}
+  \nosppanel{cells of 64 triangles; idea 218's 2 x 32 sine network (built once)}{%
+    \begin{scope}[shift={(-1.35,-0.75)}]
+      \nospcube{0}{0}{0}{0.4}\nospcube{0.4}{0}{0}{0.4}\nospcube{0}{0.4}{0}{0.4}\nospcube{0.4}{0.4}{0}{0.4}\end{scope}
+    \foreach \a in {0.6,0.1,-0.4} \foreach \b in {0.6,0.1,-0.4} \draw[nospData!60] (0.3,\a) -- (0.8,\b);
+    \foreach \b in {0.6,0.1,-0.4} \draw[nospData!60] (0.8,\b) -- (1.3,0.1);
+    \foreach \a in {0.6,0.1,-0.4} {\fill[nospData] (0.3,\a) circle (0.06); \fill[nospData] (0.8,\a) circle (0.06);}
+    \fill[nospData] (1.3,0.1) circle (0.06);
+    \node[font=\tiny] at (0.8,-0.85) {5448 bytes};}
+  \nosppanel{a camera view: is it inside the 2-degree zone?}{%
+    \draw[black!60] (0,0) circle (1.15);
+    \filldraw[draw=nospData, fill=nospData!25, thick] (0.3,0.35) circle (0.38);
+    \fill[nospData] (0.3,0.35) circle (0.05);
+    \fill[black] (0.45,0.47) circle (0.07);
+    \node[font=\tiny, nospData] at (0.3,0.95) {2-degree zone};
+    \node[font=\tiny] at (-0.2,-0.6) {view sphere};}
+  \nosppanel{inside: the last draw list is drawn again, no scoring}{%
+    \filldraw[draw=nospData, fill=nospData!25, thick] (-0.9,0.6) circle (0.32);
+    \fill[black] (-0.82,0.68) circle (0.06);
+    \draw[nosp/pipearrow, nospWin, thick] (-0.9,0.2) -- (-0.9,-0.4);
+    \foreach \i in {0,...,4} \filldraw[draw=nospWin, thick, fill=nospWin!35] (-1.3+\i*0.5,-0.95) rectangle ++(0.42,0.32);
+    \node[font=\tiny, align=center] at (0.45,0.6) {last list,\\reused};}
+  \nosppanel{on leaving the zone: the host computes the camera half of layer 1}{%
+    \fill[black] (-1.0,0.3) circle (0.07);
+    \node[font=\tiny] at (-1.0,-0.05) {camera};
+    \draw[nosp/pipearrow, thick] (-0.8,0.3) -- (-0.3,0.3);
+    \foreach \i in {0,...,5} \filldraw[draw=nospData, fill=nospData!25] (-0.15,0.95-\i*0.3) rectangle ++(0.35,0.24);
+    \node[font=\tiny, align=center] at (0.85,0.3) {32 numbers,\\one upload};}
+  \nosppanel{one GPU pass runs the network for every cell, cut at tau}{%
+    \draw[black!60] (-1.45,-0.9) -- (1.45,-0.9);
+    \foreach \x/\h in {-1.25/1.5,-0.65/1.2,0.05/1.75,0.95/1.4} \filldraw[draw=nospWin, thick, fill=nospWin!35] (\x,-0.9) rectangle ++(0.26,\h);
+    \foreach \x/\h in {-0.95/0.5,-0.35/0.3,0.35/0.65,0.65/0.2,1.25/0.4} \draw[nospSkip, dashed, thick] (\x,-0.9) rectangle ++(0.26,\h);
+    \draw[nospYellow!80!black, very thick] (-1.45,0.0) -- (1.55,0.0);
+    \node[font=\tiny, above] at (-1.15,0.95) {tau};
+    \draw[nospYellow!80!black] (-1.15,0.95) -- (-1.15,0.05);}
+  \nosppanel{one indirect draw of the kept cells}{%
+    \nospscreen{3.0}{2.3}
+    \begin{scope}[shift={(-0.7,-0.65)}]
+      \nospcube[nospWin]{0}{0}{0}{0.6}\nospcube[nospWin]{0.6}{0}{0}{0.6}\nospcube[nospWin]{0}{0.6}{0}{0.6}\nospcube[nospSkip, dashed]{0.6}{0.6}{0}{0.6}\end{scope}}
+\end{nosppipeline}
+% source: winning_ideas\222_sine_field_small_file\README.md; playground\218_sine_field_timed\scripts\export_sine.py; the step-by-step strip of this chapter
 
 The sine network is much smaller than the atlas, so its file is 345 times smaller. The mesh and the cell data are shared with the atlas, so only the model file differs. Idea \idearef{218} found that the sine field skips a few triangles fewer than the atlas. This idea does not gate that. It asks only whether the sine field is as fast as the atlas, faster than the whole-mesh draw, and smaller.
 

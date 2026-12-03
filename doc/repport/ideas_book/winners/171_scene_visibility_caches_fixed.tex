@@ -9,7 +9,7 @@
 
 \paragraph{Builds on.} idea 167 (scene visibility caches), idea 149 (GPU resident visibility), idea 166 (real scene harness).
 
-\Cref{fig:poster-171} summarises the idea at a glance.
+\Cref{fig:poster-171} gives the idea at a glance.
 \winnerposter{id=171, title={scene visibility caches, fixed},
   baseline={per-object frustum culling,draw kept objects},
   solution={camera in object frame,zone test and cell lookup,hit: stored list,miss: network on GPU,draw kept parts},
@@ -43,19 +43,13 @@ Each object of the scene decides its visible parts with the camera moved into it
 \caption{171 at run time, for each object. The network runs only on a miss.}\label{fig:w171-1}
 \end{figure}
 % source: winning_ideas\171_scene_visibility_caches_fixed\README.md; winning_ideas\171\_scene\_visibility\_caches\_fixed\configs\scene\_visibility\_caches\_fixed.json; winning_ideas\149\_gpu\_resident\_visibility\configs\gpu\_resident\_visibility.json
-\Cref{fig:w171-v2} shows one stored zone per object.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w171_mechanism.png}
-\caption{Schematic, not to scale: each object keeps its own stored zone (dashed circle around the dot of its anchor eye); green when the camera is inside that zone (hit), red when it has left it (miss, the network runs), grey when the object is outside the view cone. The network table is shared. Source: the mechanism of this idea.}\label{fig:w171-v2}
-\end{figure}
-% source: doc\repport\figures\winners\scripts\w171_mechanism.py
 
 \subsection*{How it works}
 \Cref{fig:w171-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w171_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w171_steps.png}
 \caption{171 step by step on scene S10, frame 124: the objects in view, each object's camera in its own frame, reuse or ask over 128 frames (30 asks), and each object's list drawn (35 \% of the triangles). Sources in the figure.}\label{fig:w171-steps}
-\end{sidewaysfigure}
+\end{figure}
 
 \Cref{fig:w171-pipe} follows one frame through 171, from the scene to the screen, for each object.
 \begin{nosppipeline}{How 171 works, from the scene to the screen. Green: kept or reused; magenta (dashed): skipped or not near. The network runs only on a miss; the rest runs every frame for each object. Illustration, not a measured view.\label{fig:w171-pipe}}

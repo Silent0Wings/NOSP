@@ -4,6 +4,18 @@
 
 \paragraph{Builds on.} idea 183 (curved occlusion statues).
 
+\Cref{fig:poster-190} gives the idea at a glance.
+\winnerposter{id=190, title={winner 183 timed again in Turbo},
+  baseline={whole-mesh draw,one draw call,GPU culls back faces},
+  solution={camera view,2-degree zone test,blend 3 nearest anchors,GPU scores every unit,one indirect draw},
+  compare={frame time per view, in Turbo},
+  views=fibonacci, viewnote={winner 183's 108 held-out views per statue, 5 statues, 3 seeds},
+  input={camera view (direction and distance)},
+  model={183's learned field: 1792 anchors (frozen)}, modelkind=lookup,
+  output={units of 64 triangles to skip},
+  goal={check that 183's gain holds with the laptop in Turbo},
+  render=190, renderlabel={the real mesh drawn from the recorded data (a panel of Figure~\ref{fig:w190-steps}); not an app screenshot}}
+
 
 
 \paragraph{Limits first.} This is a confirmation of winner \idearef{183}, not a new method, and nothing is trained here. The gain is smaller in Turbo: 13.6 to 21.8 \% faster, against 16.6 to 24.4 \% in the Silent record. The gate was met, but the graduation record says it is not a clean pass by the workflow's own rule, because a widened stored mask is faster than the field on all five meshes. Lucy and the Thai Statue are still copies of about 2.5 million triangles.
@@ -28,19 +40,52 @@ This idea does not change the field. It re-runs winner \idearef{183}'s timing in
 \end{figure}
 % source: winning_ideas\190_curved_statues_turbo_confirm\README.md; winning_ideas\190_curved_statues_turbo_confirm\configs\gate.yaml; winning_ideas\190_curved_statues_turbo_confirm\configs\commands_from_183.json
 
-\Cref{fig:w190-v2} draws the mechanism on one statue, as a schematic: the units the camera sees are kept, and the units it does not see are skipped.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w190_mechanism_schematic.png}
-\caption{Schematic, not to scale: winner 183's curved field on one statue, as this idea re-times it. Orange units face the camera and are drawn; grey units are hidden from this view and skipped. No measured number is shown. Source: the mechanism of winner 183 (its section and its README).}\label{fig:w190-v2}
-\end{figure}
-% source: winning_ideas\183_*\README.md; winning_ideas\190_curved_statues_turbo_confirm\README.md; doc\repport\figures\winners\scripts\w190_mechanism_schematic.py
 
 \subsection*{How it works}
 \Cref{fig:w190-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w190_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w190_steps.png}
 \caption{190 step by step on the Happy Buddha, view 36: 183's method on this statue, then what the repeat changed (Turbo instead of Silent) and the per-statue gain in both modes (17 to 24 \% Silent, 14 to 22 \% Turbo). Sources in the figure.}\label{fig:w190-steps}
-\end{sidewaysfigure}
+\end{figure}
+
+\Cref{fig:w190-pipe} follows one camera view through 190, from the stored field to the draw.
+\begin{nosppipeline}{How 190 works: winner 183's method, unchanged, from the camera view to the draw; only the power mode is Turbo. Green: kept or reused; magenta (dashed): skipped; blue: stored data (anchors, the zone); yellow: the cut tau. The first step was built once by winner 183; its frozen files are read here and checked against its manifest, and nothing is trained. The rest runs every frame inside the timed frame: the zone test and the blend on the host, the scoring and the draw on the GPU. Illustration, not a measured view.\label{fig:w190-pipe}}
+  \nosppanel{units of 64 triangles; the field's anchors on the view sphere (built once)}{%
+    \draw[black!60] (0,0) circle (1.15);
+    \foreach \x/\y in {-0.95/0.5,-0.5/0.95,0.15/1.05,0.75/0.75,1.05/0.1,0.85/-0.65,0.2/-1.05,-0.55/-0.9,-1.05/-0.3} \fill[nospData] (\x,\y) circle (0.06);
+    \begin{scope}[shift={(-0.45,-0.5)}]
+      \nospcube{0}{0}{0}{0.45}\nospcube{0.45}{0}{0}{0.45}\nospcube{0}{0.45}{0}{0.45}\nospcube{0.45}{0.45}{0}{0.45}\end{scope}}
+  \nosppanel{a camera view: is it inside the 2-degree zone?}{%
+    \draw[black!60] (0,0) circle (1.15);
+    \filldraw[draw=nospData, fill=nospData!25, thick] (0.3,0.35) circle (0.38);
+    \fill[nospData] (0.3,0.35) circle (0.05);
+    \fill[black] (0.45,0.47) circle (0.07);
+    \node[font=\tiny, nospData] at (0.3,0.95) {2-degree zone};
+    \node[font=\tiny] at (-0.2,-0.6) {view sphere};}
+  \nosppanel{inside: the last draw list is drawn again, no scoring}{%
+    \filldraw[draw=nospData, fill=nospData!25, thick] (-0.9,0.6) circle (0.32);
+    \fill[black] (-0.82,0.68) circle (0.06);
+    \draw[nosp/pipearrow, nospWin, thick] (-0.9,0.2) -- (-0.9,-0.4);
+    \foreach \i in {0,...,4} \filldraw[draw=nospWin, thick, fill=nospWin!35] (-1.3+\i*0.5,-0.95) rectangle ++(0.42,0.32);
+    \node[font=\tiny, align=center] at (0.45,0.6) {last list,\\reused};}
+  \nosppanel{on leaving the zone: blend the 3 nearest anchors}{%
+    \foreach \x/\y in {-1.1/0.7,-0.5/1.0,0.6/0.95,1.15/0.2,-1.2/-0.3,0.9/-0.7,-0.4/-0.95,0.25/-0.25} \fill[nospData!60] (\x,\y) circle (0.06);
+    \foreach \x/\y in {-0.5/1.0,0.6/0.95,0.25/-0.25} {\draw[nospWin, thick] (0.05,0.35) -- (\x,\y); \fill[nospWin] (\x,\y) circle (0.08);}
+    \fill[black] (0.05,0.35) circle (0.07);
+    \node[font=\tiny] at (0,-1.15) {weights blended, one small upload};}
+  \nosppanel{one GPU pass scores every unit, cut at tau}{%
+    \draw[black!60] (-1.45,-0.9) -- (1.45,-0.9);
+    \foreach \x/\h in {-1.25/1.5,-0.65/1.2,0.05/1.75,0.95/1.4} \filldraw[draw=nospWin, thick, fill=nospWin!35] (\x,-0.9) rectangle ++(0.26,\h);
+    \foreach \x/\h in {-0.95/0.5,-0.35/0.3,0.35/0.65,0.65/0.2,1.25/0.4} \draw[nospSkip, dashed, thick] (\x,-0.9) rectangle ++(0.26,\h);
+    \draw[nospYellow!80!black, very thick] (-1.45,0.0) -- (1.55,0.0);
+    \node[font=\tiny, above] at (-1.15,0.95) {tau};
+    \draw[nospYellow!80!black] (-1.15,0.95) -- (-1.15,0.05);}
+  \nosppanel{one indirect draw of the kept units}{%
+    \nospscreen{3.0}{2.3}
+    \begin{scope}[shift={(-0.7,-0.65)}]
+      \nospcube[nospWin]{0}{0}{0}{0.6}\nospcube[nospWin]{0.6}{0}{0}{0.6}\nospcube[nospWin]{0}{0.6}{0}{0.6}\nospcube[nospSkip, dashed]{0.6}{0.6}{0}{0.6}\end{scope}}
+\end{nosppipeline}
+% source: winning_ideas\183_curved_occlusion_statues\README.md; playground\179_curved_occlusion_large_meshes\scripts\field_core.py; the step-by-step strip of this chapter
 
 Each timed run times the whole-mesh draw (the baseline), the field, the stored mask and the widened stored mask, in the same rounds. Two whole-mesh draw arms (the baseline and its twin) give the A/A control. The gate compares the field with the whole-mesh draw only. The other two masks are timed and reported beside it.
 

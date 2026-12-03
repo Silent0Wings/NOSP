@@ -41,15 +41,6 @@
 \caption{162 architecture: the stored table narrows the groups; the tuned test checks them on the CPU; the GPU draws one depth-only pass.}\label{fig:w162-arch}
 \end{figure}
 % source: winning_ideas\162_shadow_caster_table_tuned_baseline\README.md; winning_ideas\162_shadow_caster_table_tuned_baseline\configs\shadow\_table.json
-\Cref{fig:w162-sbs} compares, on one mesh's groups, what the tuned check tests and what the table leaves to check.
-\nospsidebyside{tuned check (baseline)}{%
-  \foreach \i in {0,...,3}{\foreach \j in {0,...,2}{\fill[nospData!55] (-1.8+\i*0.9,-0.8+\j*0.7) rectangle ++(0.8,0.6);}}
-  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {every group is tested against the light frustum};}{%
-  light table}{%
-  \foreach \i in {0,...,3}{\foreach \j in {0,...,2}{\draw[nospSkip, dashed, thick] (-1.8+\i*0.9,-0.8+\j*0.7) rectangle ++(0.8,0.6);}}
-  \foreach \i/\j in {1/1,2/1,0/2}{\fill[nospData!55] (-1.8+\i*0.9,-0.8+\j*0.7) rectangle ++(0.8,0.6);}
-  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {only the groups listed for the cell are tested; the rest (magenta) are skipped};}%
-  {The groups of one mesh, as an example: what the tuned check tests against what the table leaves to check. Illustration, not a measured view.\label{fig:w162-sbs}}
 
 \subsection*{Model}
 No model is trained. The table is filled from the training light poses and labels that idea \idearef{146} produced (read and pinned by hash). The settings are in the card below (\texttt{configs/shadow\_table.json}); the miss path is the tuned test over every group. Device: RTX 3080. Table size: 377,268 to 3,579,084 bytes per table (smallest on a T100k mesh, largest on a T500k mesh), 27 tables (9 meshes, 3 seeds) in all (\texttt{winning\_ideas/\_output/162\_shadow\_caster\_table\_tuned\_baseline/full/state.json}, stages.table, bytes).

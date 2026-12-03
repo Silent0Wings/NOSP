@@ -18,7 +18,7 @@
   input={view features and a fixed root plane (axis 1, t=0.44)}, model={node MLP, hidden 64}, modelkind=nn,
   output={the splits below the root},
   goal={keep one root for all views and predict only the lower splits, for a cheaper tree},
-  render=none}
+  render=61, renderlabel={the real mesh drawn from the recorded data (a panel of Figure~\ref{fig:w61-steps}); not an app screenshot}}
 
 \starsummary{Idea 47 passed on 240 views with 60 held out, and its first full run had the control at 60 epochs while idea \idearef{09} uses 120.}{Repeat idea \idearef{47}'s gate with 1024 views, 256 held out per seed, and the control trained for 120 epochs: H1 / H0 $\le 1.0$ and H1 / simple split rule (longest axis, middle) $<1.0$ for every seed.}{The flow is idea \idearef{47}'s, changed only in the number of views and the control's epochs. One axis plane is chosen once on the training views as the root; the node-wise model of idea \idearef{09}, trained below that root, picks the splits.}{With 256 held-out views per seed the hybrid is again a little cheaper than the control and the simple split rule on every seed, but still a little dearer than the default SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics} (charts in the results), so the idea is recorded as not adopted.}
 
@@ -41,19 +41,12 @@ This is idea \idearef{47}'s flow, copied and changed only in the number of views
 \end{figure}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\61_hybrid_root_confirm\GRADUATION.md; winning_ideas\_output\61_hybrid_root_confirm\full\verdict.json
 
-\Cref{fig:w61-v2} draws the same flow as a schematic: one view, the fixed root, and the tree that comes out of it.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w61_mechanism.png}
-\caption{Schematic, not to scale. Left: one view of the scene cut by the fixed root plane (axis 1, $t = 0.44$), with the splits below it predicted by the network. Right: the depth-2 tree with the fixed root on top. Source: \texttt{winning\_ideas/61\_hybrid\_root\_confirm/configs/hybrid.json} and \texttt{winning\_ideas/\_output/61\_hybrid\_root\_confirm/full/state.json}.}\label{fig:w61-v2}
-\end{figure}
-% source: winning_ideas\61_hybrid_root_confirm\configs\hybrid.json; winning_ideas\_output\61_hybrid_root_confirm\full\10_summary\gate_summary.md; winning_ideas\_output\61_hybrid_root_confirm\full\state.json; doc\repport\figures\winners\scripts\w61_mechanism.py
-
 \subsection*{How it works}
 \Cref{fig:w61-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w61_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w61_steps.png}
 \caption{61 step by step: the same steps as 47 on 61's view 804 and 768 training views, then what the repeat changed (60 to 256 held-out views) and that both ratios held on every seed. Sources in the figure.}\label{fig:w61-steps}
-\end{sidewaysfigure}
+\end{figure}
 
 \Cref{fig:w61-pipe} follows idea \idearef{61}, the repeat of idea \idearef{47} on more views, from the fixed root plane to the counted cost of its tree.
 \begin{nosppipeline}{How 61 works, from the views to the counted cost of a view. Green eyes: the held-out views. Blue: data; purple: the network; green: kept. The root plane is the same for every view. Illustration, not a measured view.\label{fig:w61-pipe}}

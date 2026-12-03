@@ -18,7 +18,7 @@
   input={view (direction and distance)}, model={MLP, 40 hidden units}, modelkind=nn,
   output={root cell for the tree},
   goal={generalize the best root to unseen directions},
-  render=none}
+  render=56, renderlabel={the real mesh drawn from the recorded data (a panel of Figure~\ref{fig:w56-steps}); not an app screenshot}}
 
 \starsummary{Idea 51's gate tested a surrogate, so nothing decided the plain classifier it reported as a control. A tree built with the usual surface-area-heuristic (SAH \citep{goldsmith1987automatic,macdonald1990heuristics}) rule costs a fixed amount to search, whatever the view.}{Beat the default SAH tree on directions the classifier never saw: pooled cost ratio below 1 with its 95 \% CI upper end below 1, and also below the best fixed root cell, for every seed.}{A small classifier scores each candidate root cell for the view, and the best score becomes the root. The tool builds the tree below it and counts its cost on the same rays as the default SAH tree.}{On unseen directions of the bunny \citep{turk1994zippered} the classifier's trees cost slightly less than the default SAH tree for all three seeds, a little better than the best fixed cell and far from the oracle; cost is counted, not timed, and idea \idearef{58} found no speed-up on the clock (chart in the results).}
 
@@ -26,34 +26,12 @@
 \subsection*{Mechanism}
 For each view, the classifier gives one score to each candidate root cell. The tree uses the cell with the largest score as its root. The tool then builds the tree below it and counts its traversal cost. The baseline is the default SAH tree on the same views and rays. A fixed root plane (the best constant cell) and a per-view oracle are reported beside it.
 
-\Cref{fig:w56-1} shows the run-time steps.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data] (view) {held-out view\\(direction, distance)};
-  \node[nosp/model, right=of view] (clf) {classifier\\largest score wins};
-  \node[nosp/pass, right=of clf] (root) {root cell\\chosen};
-  \node[nosp/pass, right=of root] (cost) {counted cost\\vs SAH};
-  \draw[nosp/arrow] (view) -- (clf);
-  \draw[nosp/arrow] (clf) -- (root);
-  \draw[nosp/arrow] (root) -- (cost);
-\end{tikzpicture}
-\caption{Idea 56 at run time (schematic). For a held-out view (direction and distance) the classifier's largest score picks the root cell; the cost of the tree with that root is counted against the default SAH tree.}\label{fig:w56-1}
-\end{figure}
-% source: winning_ideas\56_classifier_vs_sah\configs\classifier.json; winning_ideas\56_classifier_vs_sah\README.md
-
-\Cref{fig:w56-v2} draws one view: the candidate root planes, the plane the classifier picks, and the SAH cut.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w56_mechanism.png}
-\caption{Schematic, not to scale: for one view the classifier picks one of the candidate root planes (73 in the record), and the SAH rule gives its own cut. Source: \texttt{verdict.json} (constant\_cell\_cap\_holdout = 73).}\label{fig:w56-v2}
-\end{figure}
-% source: winning_ideas\_output\56_classifier_vs_sah\full\verdict.json; winning_ideas\56_classifier_vs_sah\configs\classifier.json; doc\repport\figures\winners\scripts\w56_mechanism.py
-
 \subsection*{How it works}
 \Cref{fig:w56-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w56_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w56_steps.png}
 \caption{56 step by step on the real bunny, held-out view 4239: the camera as the input, the classifier's scores over 153 root planes with the measured cost of each, the root split, and the counted cost against the default SAH tree (0.994 on this view). Sources in the figure.}\label{fig:w56-steps}
-\end{sidewaysfigure}
+\end{figure}
 
 \Cref{fig:w56-pipe} follows one held-out view through 56, from the view to the counted cost against the default SAH tree.
 \begin{nosppipeline}{How 56 works, from a held-out view to the counted cost. Green: kept; the default SAH tree is drawn in black. Illustration, not a measured view.\label{fig:w56-pipe}}

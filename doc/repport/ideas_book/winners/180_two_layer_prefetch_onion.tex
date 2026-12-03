@@ -4,6 +4,18 @@
 
 \paragraph{Builds on.} idea 160 (GPU visibility onion cache), idea 165 (configurable onion cache), idea 126 (free view predictive masks), idea 149 (GPU resident visibility), idea 163 (GPU visibility jumpy camera), idea 158 (onion low latency GPU).
 
+\Cref{fig:poster-180} gives the idea at a glance.
+\winnerposter{id=180, title={two-layer prefetch on the onion cache},
+  baseline={160's V2 setting,2-degree zone test,network on zone exit,indirect draw},
+  solution={camera pose and motion,zone test,layer 2: predict next zone,prefetch into a spare list,ready list drawn},
+  compare={whole frame time per view, prefetch work counted},
+  views=fibonaccicap, viewnote={108 held-out views per mesh walked as camera paths (160's own path and 0.5 degrees per frame), 9 meshes},
+  input={camera pose and its motion},
+  model={MLP 24-16 (idea 149's)}, modelkind=nn,
+  output={parts to draw, ready before the zone exit},
+  goal={take the network run off the frame that leaves the zone},
+  render=180, renderlabel={the real mesh drawn from the recorded data (a panel of Figure~\ref{fig:w180-steps}); not an app screenshot}}
+
 
 
 \paragraph{Limits first.} It is faster than winner 160's setting on all three size tiers. But on fast camera motion the small tier (T100k) is slower than the whole-mesh draw: 18 \% slower at 2 degrees per frame, and 121 \% slower on a walk without momentum. Frame spikes remain. Winners 160 and 165 are not changed.
@@ -40,10 +52,63 @@ Winner 160 keeps a list of visible parts and reuses it inside a small zone. When
 
 \subsection*{How it works}
 \Cref{fig:w180-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w180_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w180_steps.png}
 \caption{180 step by step on view 935: winner 160's zone exits, the slow frame each exit costs, the second layer running the network one frame early, and the ready list drawn (mean 4.7 us against 7.2 us). Sources in the figure.}\label{fig:w180-steps}
-\end{sidewaysfigure}
+\end{figure}
+
+\providecommand{\nospsphereps}[4][nospData]{\draw[#1, thick] (#2,#3) circle (#4);
+  \draw[#1, thin] (#2-#4,#3) arc (180:360:#4 and #4*0.35); \draw[#1, thin, dashed] (#2-#4,#3) arc (180:0:#4 and #4*0.35);}
+\providecommand{\nospnetps}[2]{\begin{scope}[shift={(#1,#2)}]
+  \foreach \b in {-0.4,0,0.4}{\foreach \d in {-0.4,0,0.4}{\draw[black!40] (-0.6,\b) -- (0,\d); \draw[black!40] (0,\b) -- (0.6,\d);}}
+  \foreach \a in {-0.6,0,0.6}{\foreach \b in {-0.4,0,0.4}{\filldraw[fill=white, draw=black] (\a,\b) circle (0.07);}}
+  \end{scope}}
+\Cref{fig:w180-pipe} follows the camera through 180: layer 1 is winner 160's cache, and layer 2 runs the network one step early for the zone ahead.
+\begin{nosppipeline}{How 180 works, from the camera's motion to the screen. Magenta: a miss, an unused prefetch or layer 2 switched off (dashed); green: kept or ready; blue: stored zones and lists. The first step is built once (idea 149's networks are read, not trained here); the rest run every frame and are counted inside it.\label{fig:w180-pipe}}
+  \nosppanel{built once: idea 149's network, winner 160's zone cache}{%
+    \nospnetps{-0.75}{0.2}
+    \nospsphereps{0.85}{0.2}{0.6}
+    \filldraw[draw=nospData, fill=nospData!30, thick] (0.9,0.4) ellipse (0.25 and 0.17);}
+  \nosppanel{zone test on the host: still inside a stored zone?}{%
+    \nospsphereps{0}{0}{1.0}
+    \filldraw[draw=nospData, fill=nospData!30, thick] (-0.1,0.35) ellipse (0.4 and 0.28);
+    \fill[nospWin] (0.05,0.4) circle (0.06);
+    \draw[nosp/pipearrow, thick] (-0.35,0.3) -- (0.05,0.4);}
+  \nosppanel{hit: the stored list is drawn again}{%
+    \nospsphereps{-0.4}{0.5}{0.7}
+    \filldraw[draw=nospData, fill=nospData!30, thick] (-0.3,0.65) ellipse (0.3 and 0.2);
+    \fill[nospWin] (-0.2,0.68) circle (0.06);
+    \draw[nosp/pipearrow, nospWin, thick] (-0.4,-0.2) -- (-0.4,-0.58);
+    \foreach \i in {0,...,4} \filldraw[draw=nospWin, thick, fill=nospWin!35] (-1.3+\i*0.4,-1.0) rectangle ++(0.36,0.3);}
+  \nosppanel{miss: layer 1 runs the network (the winners' miss)}{%
+    \nospsphereps[nospSkip]{-0.8}{0.4}{0.7}
+    \fill[nospSkip] (-0.2,-0.2) circle (0.06);
+    \draw[nosp/pipearrow, thick] (-0.1,-0.2) -- (0.2,-0.2);
+    \nospnetps{0.9}{-0.2}}
+  \nosppanel{layer 2: steady motion near the edge, it predicts the next zone}{%
+    \nospsphereps{0}{0}{1.0}
+    \filldraw[draw=nospData, fill=nospData!30, thick] (-0.45,0.3) ellipse (0.35 and 0.25);
+    \filldraw[draw=nospWin, dashed, fill=nospWin!15, thick] (0.3,0.2) ellipse (0.35 and 0.25);
+    \fill[nospWin] (-0.2,0.28) circle (0.06);
+    \draw[nosp/pipearrow, thick] (-0.6,0.32) -- (-0.22,0.28);
+    \node[font=\tiny, nospSkip, align=center] at (0,-0.75) {no steady motion or too many\\unused prefetches: layer 2 off};}
+  \nosppanel{prefetch: one early network run into a spare list}{%
+    \nospnetps{-0.75}{0.3}
+    \draw[nosp/pipearrow, thick] (-0.05,0.3) -- (0.35,0.3);
+    \foreach \j in {0,1} \filldraw[draw=nospData, thick, fill=nospData!25] (0.5,0.55-\j*0.5) rectangle ++(0.9,0.38);
+    \node[font=\tiny, align=center] at (0,-0.75) {at most 3 network runs per frame};}
+  \nosppanel{the camera crosses the edge: the spare list is ready}{%
+    \nospsphereps{0}{0}{1.0}
+    \filldraw[draw=nospData, dashed, fill=nospData!10, thick] (-0.45,0.3) ellipse (0.35 and 0.25);
+    \filldraw[draw=nospWin, fill=nospWin!30, thick] (0.3,0.2) ellipse (0.35 and 0.25);
+    \fill[nospWin] (0.35,0.22) circle (0.06);
+    \draw[nosp/pipearrow, thick] (-0.2,0.28) -- (0.3,0.22);}
+  \nosppanel{indirect draw of the kept parts: the frame}{%
+    \nospscreen{3.0}{2.3}
+    \begin{scope}[shift={(-0.5,-0.55)}]
+      \nospcube[nospWin]{0}{0}{0}{0.7}\nospcube[nospWin]{0}{0.7}{0}{0.7}\nospcube[nospWin]{0.7}{0.7}{0}{0.7}\end{scope}}
+\end{nosppipeline}
+% source: winning_ideas\180_two_layer_prefetch_onion\README.md (layer 2, spare lists, cap of 3 runs per frame, switch-off); winning_ideas\180_two_layer_prefetch_onion\configs\two_layer.json; winning_ideas\160_gpu_visibility_onion_cache\README.md
 
 Layer 2 predicts a zone, not an exact camera pose. Its zone is placed so that the frames it serves sit in its middle. When a miss happens while the camera moves in a known direction, the run computes the zone ahead of the camera, not the camera's own zone. Two spare lists are kept. A prefetch is skipped when the next zone is already stored. Layer 2 switches itself off when most of its recent prefetches go unused.
 

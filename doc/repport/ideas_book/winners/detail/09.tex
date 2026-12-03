@@ -41,18 +41,6 @@
 \caption{09 architecture: the exported node network (built once) answers on the CPU, once per tree level; the tree's counted cost is the gated number.}\label{fig:w09-arch}
 \end{figure}
 % source: winning_ideas\09_recursive_node_wise_predictor\configs\flow.yaml; winning_ideas\09_recursive_node_wise_predictor\README.md; winning_ideas\47_hybrid_global_local_split\README.md
-\Cref{fig:w09-sbs} compares, on one box of the scene, where the simple split rule and the model place the split.
-\nospsidebyside{simple split rule (baseline)}{%
-  \draw[thick] (-2.4,-1.2) rectangle (2.4,1.2);
-  \fill[nospData!45] (-1.6,-0.3) ellipse (0.6 and 0.5); \fill[nospData!45] (1.0,0.1) ellipse (1.2 and 0.9);
-  \draw[gray!70!black, dashed, very thick] (0,-1.2) -- (0,1.2);
-  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {longest axis, split at the middle};}{%
-  model split}{%
-  \draw[thick] (-2.4,-1.2) rectangle (2.4,1.2);
-  \fill[nospData!45] (-1.6,-0.3) ellipse (0.6 and 0.5); \fill[nospData!45] (1.0,0.1) ellipse (1.2 and 0.9);
-  \draw[nospWin, very thick] (-0.6,-1.2) -- (-0.6,1.2);
-  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {axis and position predicted per node};}%
-  {One node of the scene, as an example: the simple split rule's split and a predicted split. Illustration, not a measured view.\label{fig:w09-sbs}}
 
 \subsection*{Model}
 One shared node network (hidden size 64, 11013 parameters), used in both the full run and the confirmation and exported to ONNX (opset 17). Inputs: 24 node features and 12 camera features. Outputs: split axis, split position and leaf flag per node. The graph covers four levels, a batch of 15 nodes.

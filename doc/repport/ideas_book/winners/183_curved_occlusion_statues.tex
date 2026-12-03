@@ -4,6 +4,18 @@
 
 \paragraph{Builds on.} idea 179 (curved occlusion large meshes).
 
+\Cref{fig:poster-183} gives the idea at a glance.
+\winnerposter{id=183, title={curved occlusion field on large statues},
+  baseline={whole-mesh draw,one draw call,GPU culls back faces},
+  solution={camera view,2-degree zone test,blend 3 nearest anchors,GPU scores every unit,one indirect draw},
+  compare={frame time per view},
+  views=fibonacci, viewnote={108 held-out views per statue (a turned golden-angle sphere), 5 statues, 3 seeds},
+  input={camera view (direction and distance)},
+  model={learned field: 1792 anchors}, modelkind=lookup,
+  output={units of 64 triangles to skip},
+  goal={skip the triangles the camera cannot see, with the field's cost inside the frame},
+  render=183, renderlabel={the app, the Stanford dragon (dragon\_res1)}}
+
 
 
 \paragraph{Limits first.} This win holds only for large meshes that hide much of themselves. On meshes with little self-hiding it does not help: idea \idearef{179} skips 3.0 \% of the triangles of T500k\_1, which is below its break-even. Lucy and the Thai Statue were run as simplified copies of about 2.5 million triangles, not at full size. A plain stored mask, widened to about the field's wrong pixels, is faster than the field on all five meshes (\Cref{tab:w183-2,tab:w183-3}).
@@ -13,7 +25,7 @@
 
 \subsection*{Mechanism}
 Idea \idearef{179} splits a mesh into units. For each view, a small learned field says which units are hidden, and the draw skips them. This idea tests that field on large statues. The whole-mesh draw is the baseline. Both run on the GPU, and the timed frame includes the field's own work.
-\Cref{fig:w183-1} shows the run-time steps. \Cref{fig:w183-v2} shows the same idea on a simple two-dimensional statue.
+\Cref{fig:w183-1} shows the run-time steps.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data, text width=2.2cm] (in) {camera view};
@@ -27,18 +39,52 @@ Idea \idearef{179} splits a mesh into units. For each view, a small learned fiel
 \caption{183 at run time: the field and the draw both run on the GPU, and the timed frame includes both.}\label{fig:w183-1}
 \end{figure}
 % source: winning_ideas\183_curved_occlusion_statues\README.md
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w183_mechanism.png}
-\caption{Schematic, not to scale: a made-up two-dimensional statue seen by a camera. Units the camera sees are kept (orange); units facing away or behind the front arm are greyed and skipped. The view cone is drawn wide enough to contain the whole statue. It shows the idea, not a measured mesh. Source: winning\_ideas/183\_curved\_occlusion\_statues/README.md (run-time description).}\label{fig:w183-v2}
-\end{figure}
-% source: winning_ideas\183_curved_occlusion_statues\README.md; doc\repport\figures\winners\scripts\w183_mechanism.py
 
 \subsection*{How it works}
 \Cref{fig:w183-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w183_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w183_steps.png}
 \caption{183 step by step on the Armadillo, held-out view 70: all units drawn, the 3 nearest anchors blended, every unit scored and cut at tau, and only the kept units drawn (68 \% of the triangles; 81 us against 103 us). Sources in the figure.}\label{fig:w183-steps}
-\end{sidewaysfigure}
+\end{figure}
+
+\Cref{fig:w183-pipe} follows one camera view through 183, from the stored field to the draw.
+\begin{nosppipeline}{How 183 works, from the camera view to the draw (idea 179's field, unchanged). Green: kept or reused; magenta (dashed): skipped; blue: stored data (anchors, the zone); yellow: the cut tau. The first step is built once for each statue; the field is trained on the GPU from views of that statue. The rest runs every frame inside the timed frame: the zone test and the blend on the host, the scoring and the draw on the GPU; the zone test decides between the reuse path and the scoring path. Illustration, not a measured view.\label{fig:w183-pipe}}
+  \nosppanel{units of 64 triangles; the field's anchors on the view sphere (built once)}{%
+    \draw[black!60] (0,0) circle (1.15);
+    \foreach \x/\y in {-0.95/0.5,-0.5/0.95,0.15/1.05,0.75/0.75,1.05/0.1,0.85/-0.65,0.2/-1.05,-0.55/-0.9,-1.05/-0.3} \fill[nospData] (\x,\y) circle (0.06);
+    \begin{scope}[shift={(-0.45,-0.5)}]
+      \nospcube{0}{0}{0}{0.45}\nospcube{0.45}{0}{0}{0.45}\nospcube{0}{0.45}{0}{0.45}\nospcube{0.45}{0.45}{0}{0.45}\end{scope}}
+  \nosppanel{a camera view: is it inside the 2-degree zone?}{%
+    \draw[black!60] (0,0) circle (1.15);
+    \filldraw[draw=nospData, fill=nospData!25, thick] (0.3,0.35) circle (0.38);
+    \fill[nospData] (0.3,0.35) circle (0.05);
+    \fill[black] (0.45,0.47) circle (0.07);
+    \node[font=\tiny, nospData] at (0.3,0.95) {2-degree zone};
+    \node[font=\tiny] at (-0.2,-0.6) {view sphere};}
+  \nosppanel{inside: the last draw list is drawn again, no scoring}{%
+    \filldraw[draw=nospData, fill=nospData!25, thick] (-0.9,0.6) circle (0.32);
+    \fill[black] (-0.82,0.68) circle (0.06);
+    \draw[nosp/pipearrow, nospWin, thick] (-0.9,0.2) -- (-0.9,-0.4);
+    \foreach \i in {0,...,4} \filldraw[draw=nospWin, thick, fill=nospWin!35] (-1.3+\i*0.5,-0.95) rectangle ++(0.42,0.32);
+    \node[font=\tiny, align=center] at (0.45,0.6) {last list,\\reused};}
+  \nosppanel{on leaving the zone: blend the 3 nearest anchors}{%
+    \foreach \x/\y in {-1.1/0.7,-0.5/1.0,0.6/0.95,1.15/0.2,-1.2/-0.3,0.9/-0.7,-0.4/-0.95,0.25/-0.25} \fill[nospData!60] (\x,\y) circle (0.06);
+    \foreach \x/\y in {-0.5/1.0,0.6/0.95,0.25/-0.25} {\draw[nospWin, thick] (0.05,0.35) -- (\x,\y); \fill[nospWin] (\x,\y) circle (0.08);}
+    \fill[black] (0.05,0.35) circle (0.07);
+    \node[font=\tiny] at (0,-1.15) {weights blended, one small upload};}
+  \nosppanel{one GPU pass scores every unit, cut at tau}{%
+    \draw[black!60] (-1.45,-0.9) -- (1.45,-0.9);
+    \foreach \x/\h in {-1.25/1.5,-0.65/1.2,0.05/1.75,0.95/1.4} \filldraw[draw=nospWin, thick, fill=nospWin!35] (\x,-0.9) rectangle ++(0.26,\h);
+    \foreach \x/\h in {-0.95/0.5,-0.35/0.3,0.35/0.65,0.65/0.2,1.25/0.4} \draw[nospSkip, dashed, thick] (\x,-0.9) rectangle ++(0.26,\h);
+    \draw[nospYellow!80!black, very thick] (-1.45,0.0) -- (1.55,0.0);
+    \node[font=\tiny, above] at (-1.15,0.95) {tau};
+    \draw[nospYellow!80!black] (-1.15,0.95) -- (-1.15,0.05);}
+  \nosppanel{one indirect draw of the kept units}{%
+    \nospscreen{3.0}{2.3}
+    \begin{scope}[shift={(-0.7,-0.65)}]
+      \nospcube[nospWin]{0}{0}{0}{0.6}\nospcube[nospWin]{0.6}{0}{0}{0.6}\nospcube[nospWin]{0}{0.6}{0}{0.6}\nospcube[nospSkip, dashed]{0.6}{0.6}{0}{0.6}\end{scope}}
+\end{nosppipeline}
+% source: winning_ideas\183_curved_occlusion_statues\README.md; playground\179_curved_occlusion_large_meshes\scripts\field_core.py; the step-by-step strip of this chapter
 
 The field is trained for each mesh, from views of that mesh. At run time it reads the camera view and gives the units to skip. A stored mask, by contrast, keeps the units seen from the nearest stored view. The stored mask skips more triangles, but more of them are wrongly hidden. Widening the mask lowers its wrong pixels, and the widened mask is still faster than the field (\Cref{tab:w183-2,tab:w183-3}).
 

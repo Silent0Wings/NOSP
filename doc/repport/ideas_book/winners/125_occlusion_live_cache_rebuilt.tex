@@ -18,7 +18,7 @@
   input={camera pose (5 values)}, model={MLP 5-256-256-256}, modelkind=nn,
   output={keep mask over mesh cells, then the draw list},
   goal={rebuild the draw list only on a cache miss, cheaper than the whole-mesh draw},
-  render=none}
+  render=125, renderlabel={the real mesh drawn from the recorded data (a panel of Figure~\ref{fig:w125-steps}); not an app screenshot}}
 
 \starsummary{Idea 99's live cache saved work while the camera stayed in a stored zone, but a cache miss rebuilt the mesh, which was expensive.}{Beat the whole-mesh draw at every size tier, with cache work, inference, mask walk, upload and draw all counted.}{The camera is tested against stored balls. A hit reuses the saved draw list. A miss runs a small network once, turns its answer into a keep mask over mesh cells and writes the kept ranges into one multi-draw list on a mesh that stays on the GPU.}{On 9 meshes, worst of 3 seeds, it is faster than the whole-mesh draw on every size tier, but a constant mask with no network is faster still, so the verdict is unearned (chart in the results).}
 
@@ -56,10 +56,10 @@ Each frame the camera position is tested against the stored balls: a hit reuses 
   \end{scope}}
 \subsection*{How it works}
 \Cref{fig:w125-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w125_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w125_steps.png}
 \caption{125 step by step on mesh T100k\_3, camera path 0: the stored balls along the path, hits inside a ball, the one network run on leaving it (frame 121), and the kept groups drawn (41 \% of the triangles). The fixed list with no network was faster still. Sources in the figure.}\label{fig:w125-steps}
-\end{sidewaysfigure}
+\end{figure}
 
 \Cref{fig:w125-pipe} follows the camera through 125: a ball test first, and the network only when the camera is outside every ball.
 \begin{nosppipeline}{How 125 works, from the ball test to the screen. Magenta: skipped or outside (dashed); green: kept; blue: stored data. The first two steps are built once. Illustration, not a measured view.\label{fig:w125-pipe}}

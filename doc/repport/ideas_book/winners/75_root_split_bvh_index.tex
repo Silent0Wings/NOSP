@@ -18,30 +18,13 @@
   input={view and counted costs of 153 joined trees}, model={kNN lookup}, modelkind=lookup,
   output={one root plane per view},
   goal={choose the cheapest root plane for unseen views},
-  render=none}
+  render=75, renderlabel={the real mesh drawn from the recorded data (a panel of Figure~\ref{fig:w75-steps}); not an app screenshot}}
 
 \starsummary{The default SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics} is the usual choice, and the plain bvh-index tree already beats it on most meshes, but one tree is used for every view.}{On every mesh measured (at least 8), on unseen cap directions: pooled cost / default SAH tree $<1$ with the CI upper end $<1$, and cost below more than half of the panel members.}{Two bvh-index subtrees are built on either side of each of 153 axis planes and joined under a root. A nearest-neighbour lookup, tuned on training views, picks one root per view; a rejected pick falls back to the plain bvh-index tree.}{On all nine meshes the gated tree costs less than both the default SAH tree and the plain bvh-index tree on unseen directions, with the biggest gain on the Sponza mesh \citep{mcguire2017archive} and the smallest on the elongated diagonal; cost is counted, not timed, and the lookup and the 153 prebuilt trees are not charged (charts in the results).}
 
 
 \subsection*{Mechanism}
 Two bvh-index subtrees are built on either side of each of the 153 axis planes and joined under a root. Every joined tree is counted on every view. A nearest-neighbour lookup, trained on the joined-tree costs of the training views, then picks one root per view. If the pick was rejected, the plain bvh-index tree is used.
-
-\Cref{fig:w75-1} shows the run-time steps.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data] (planes) {153 axis planes\\per mesh};
-  \node[nosp/cpu, right=of planes] (join) {two bvh-index subtrees\\joined under a root};
-  \node[nosp/cpu, right=of join] (cost) {counted cost of every\\joined tree, per view};
-  \node[nosp/model, below=of cost] (knn) {nearest-neighbour lookup\\picks one root per view};
-  \node[nosp/pass, left=of knn] (out) {counted cost of\\the chosen tree};
-  \draw[nosp/arrow] (planes) -- (join);
-  \draw[nosp/arrow] (join) -- (cost);
-  \draw[nosp/arrow] (cost) -- (knn);
-  \draw[nosp/arrow] (knn) -- (out);
-\end{tikzpicture}
-\caption{Idea 75 at run time (schematic). Each of the 153 axis planes of a mesh joins two bvh-index subtrees under a root; the cost of every joined tree is counted per view, a nearest-neighbour lookup picks one root per view, and the cost of the chosen tree is counted.}\label{fig:w75-1}
-\end{figure}
-% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\75_root_split_bvh_index\GRADUATION.md; winning_ideas\_output\75_root_split_bvh_index\full\verdict.json
 
 \Cref{fig:w75-v2} shows the picture the method uses: stored views around the mesh, the query view with its nearest stored views, and the root plane picked among the 153 candidates.
 
@@ -53,10 +36,10 @@ Two bvh-index subtrees are built on either side of each of the 153 axis planes a
 
 \subsection*{How it works}
 \Cref{fig:w75-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w075_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w075_steps.png}
 \caption{75 step by step on the real bunny: the 153 root planes, the cost of every prebuilt tree on every view, the per-view pick on three held-out views, and what the pick saved: 0.2 to 7.2 \% against the plain bvh-index tree and 1.5 to 15.5 \% against the default SAH tree over 9 meshes (counted). Sources in the figure.}\label{fig:w75-steps}
-\end{sidewaysfigure}
+\end{figure}
 
 \Cref{fig:w75-pipe} follows one view through 75, from the axis planes to the counted cost of the chosen tree.
 \begin{nosppipeline}{How 75 works, from the axis planes to the counted cost of a view. Magenta, dashed: a rejected pick; green: kept. The first three steps are built once; the lookup and the count run per view. Illustration, not a measured view.\label{fig:w75-pipe}}

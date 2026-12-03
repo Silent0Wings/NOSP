@@ -18,7 +18,7 @@
   input={camera and node features (12 + 24 values)}, model={node MLP, hidden 64}, modelkind=nn,
   output={split axis, position, leaf flag},
   goal={predict a tree that is cheaper to search than the simple split rule's tree, on unseen views},
-  render=none}
+  render=59, renderlabel={the real mesh drawn from the recorded data (a panel of Figure~\ref{fig:w59-steps}); not an app screenshot}}
 
 \starsummary{Idea 09 passed its gate on only 240 generated views with 60 held out, and the integrity check flagged that as fewer than 256.}{Repeat idea \idearef{09}'s gate unchanged on 1024 views with 256 held out per seed: pooled depth-2 model cost / cost of the simple split rule (longest axis, middle) $<1.0$ for every seed.}{The flow is idea \idearef{09}'s, with only the number of views changed. The shared node network predicts each node's split one tree level at a time, and the tree is unrolled to a fixed depth.}{With 256 held-out views per seed the model's trees are cheaper than the simple split rule's on all three seeds (chart in the results), so idea \idearef{09}'s result holds; the limits are idea \idearef{09}'s, including a depth-4 latency above the budget (reported only).}
 
@@ -26,36 +26,12 @@
 \subsection*{Mechanism}
 This is idea \idearef{09}'s flow, unchanged except for the number of views. The shared node model predicts the split of each node, one tree level at a time, and the tree is unrolled to a fixed depth. The counted traversal cost is compared with the depth-2 tree of the simple split rule on the held-out views.
 
-\Cref{fig:w59-1} shows the run-time steps.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=7mm and 9mm]
-  \node[nosp/data] (cam) {camera features\\(12 values)};
-  \node[nosp/data, below=of cam] (node) {node features\\(24 values)};
-  \node[nosp/model, right=of cam] (step) {shared step\\(once per level)};
-  \node[nosp/model, right=of step] (split) {axis, position and\\leaf flag per node};
-  \node[nosp/pass, right=of split] (tree) {tree, depth 2\\(counted cost)};
-  \draw[nosp/arrow] (cam) -- (step);
-  \draw[nosp/arrow] (node) -- (step);
-  \draw[nosp/arrow] (step) -- (split);
-  \draw[nosp/arrow] (split) -- (tree);
-\end{tikzpicture}
-\caption{Idea 59 at run time, the same as idea \idearef{09} (schematic). The camera features (12 values) and the node features (24 values) enter one shared step that runs once per tree level and gives an axis, a position and a leaf flag per node; the depth-2 tree's cost is counted.}\label{fig:w59-1}
-\end{figure}
-% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\59_recursive_node_wise_confirm\GRADUATION.md; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
-
-\Cref{fig:w59-v2} draws the same scene both ways: the simple split rule's splits and the splits the model predicts.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w59_mechanism.png}
-\caption{Schematic, not to scale: one camera, one mesh drawn as simple shapes, the simple split rule's depth-2 splits (left) and the model's splits (right, positions illustrative). The picture shows the method, not a measured result. Source: the method description in the idea's README and configs/flow.yaml.}\label{fig:w59-v2}
-\end{figure}
-% source: winning_ideas\59_recursive_node_wise_confirm\GRADUATION.md; winning_ideas\59_recursive_node_wise_confirm\configs\flow.yaml; winning_ideas\59_recursive_node_wise_confirm\README.md; doc\repport\figures\winners\scripts\w59_mechanism.py
-
 \subsection*{How it works}
 \Cref{fig:w59-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w59_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w59_steps.png}
 \caption{59 step by step: the same four steps as 09 on 59's own held-out view 251, then what the repeat changed (240 to 1024 views) and that the gain held on every seed (0.939 / 0.939 / 0.933). Sources in the figure.}\label{fig:w59-steps}
-\end{sidewaysfigure}
+\end{figure}
 
 \Cref{fig:w59-pipe} follows idea \idearef{59}, the repeat of idea \idearef{09} on more views, from the mesh to the counted cost of its tree.
 \begin{nosppipeline}{How 59 works, from the views to the counted cost of a view. Green eyes: the held-out views. Blue: data; purple: the network; green: kept splits. The same shared step runs once per tree level. Illustration, not a measured view.\label{fig:w59-pipe}}

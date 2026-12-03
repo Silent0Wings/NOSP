@@ -9,7 +9,7 @@
 
 \paragraph{Builds on.} idea 166 (real scene harness), idea 146 (shadow caster table frustum), idea 162 (shadow caster table tuned baseline).
 
-\Cref{fig:poster-169} summarises the idea at a glance.
+\Cref{fig:poster-169} gives the idea at a glance.
 \winnerposter{id=169, title={scene shadow tables for one fixed sun},
   baseline={draw-everything (shadow pass),tuned check},
   solution={sun direction,object frame row lookup,hand off draw commands,depth-only pass},
@@ -38,19 +38,13 @@ The scene holds 10, 40 or 160 objects. Each object looks up its row for the sun'
 \end{figure}
 % source: winning_ideas\169_scene_shadow_tables\README.md; winning_ideas\169\_scene\_shadow\_tables\configs\scene\_shadow\_tables.json
 
-\Cref{fig:w169-v2} draws the same idea on the scene itself.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w169_mechanism.png}
-\caption{Schematic, not to scale. Left: the sun's stored row keeps only the groups that can cast into the view (orange); the rest are greyed out; a group is kept when its shadow, along the sun direction, reaches the view cone (dotted line: one such shadow from a group outside the cone). Right: one object's row, and only its kept groups go into the sun shadow map. No measured number is drawn. Counts for the record: \texttt{winning\_ideas/\_output/169\_scene\_shadow\_tables/full/07\_summary/gate\_summary.md}.}\label{fig:w169-v2}
-\end{figure}
-% source: winning_ideas\_output\169_scene_shadow_tables\full\07_summary\gate_summary.md; doc\repport\figures\winners\scripts\w169_mechanism.py
 
 \subsection*{How it works}
 \Cref{fig:w169-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w169_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w169_steps.png}
 \caption{169 step by step on scene S10 under the worst sun: the sun in each object's frame, each object's stored row, the shadow map drawn from the listed groups (67 \% of the triangles), and the pass cost against draw-everything and the tuned check. Sources in the figure.}\label{fig:w169-steps}
-\end{sidewaysfigure}
+\end{figure}
 
 \Cref{fig:w169-pipe} follows one frame through 169, from the scene and the sun to the shadow map.
 \begin{nosppipeline}{How 169 works, from the scene to the shadow map. Magenta: skipped (dashed); green: kept; yellow: the sun. The tables are built once. Illustration, not a measured view.\label{fig:w169-pipe}}

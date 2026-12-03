@@ -9,7 +9,7 @@
 
 \paragraph{Builds on.} idea 169 (scene shadow tables), idea 171 (scene visibility caches fixed), idea 168 (scene stored tables).
 
-\Cref{fig:poster-175} summarises the idea at a glance.
+\Cref{fig:poster-175} gives the idea at a glance.
 \winnerposter{id=175, title={scene winners combined, shaded},
   baseline={per-object frustum culling (camera pass),draw-everything (shadow pass)},
   solution={sun rows,shadow pass,camera rows (cache or table),shaded camera pass},
@@ -18,7 +18,7 @@
   input={camera pose and one fixed sun}, model={stored sun table and caches}, modelkind=table,
   output={casters and parts to draw in each pass},
   goal={use the stored lists in both passes of one shaded frame},
-  render=175, renderlabel={the app, scene of 40 objects, debug view: yellow-orange: kept sun casters, magenta ghosts: skipped groups; green or orange: objects from the cache or the network; inset: the shadow map}}
+  render=175, renderlabel={the app, the scene of 40 objects lit by the fixed sun, with its shadows}}
 
 \starsummary{Winners 169 (sun shadow tables), 171 (caches) and 168 (stored tables) had each been shown alone. It was not known whether one real shaded frame gains from using them together.}{Make the whole shaded frame (shadow pass plus camera pass) faster than the plain pipeline and than draw-everything (both passes), with every decision counted.}{The sun pass draws only the casters its stored sun row lists. The camera pass draws the parts the caches (arm A) or the stored table (arm B) keep, and samples the shadow map\citep{williams1978casting}. The two lists are independent.}{Both combined arms beat the plain pipeline and draw-everything, and the caches arm beats the stored-table arm. Arm B hides some visible pixels, and the shadow bias is untuned (charts in the results).}
 
@@ -29,32 +29,14 @@
 % source: winning_ideas\175_scene_combined\GRADUATION.md and README.md (comb_a: median against plain 0.6998, against all_all 0.6065)
 
 One frame of my scene runs in two passes that share one GL context. Pass 1, the sun's shadow pass: each object draws only the casters its sun row lists (idea \idearef{169}). Pass 2, the camera pass: each object draws the parts that its cache keeps (idea \idearef{171}, arm A) or its stored table keeps (idea \idearef{168}, arm B), and samples the sun's shadow map. The camera's list and the sun's list are independent: a part the camera does not see can still cast a shadow into view.
-\Cref{fig:w175-1} shows how it runs.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=5mm and 7mm]
-  \node[nosp/cpu, text width=2.6cm] (a) {sun rows: which casters};
-  \node[nosp/gpu, right=of a, text width=2.6cm] (b) {shadow pass into the sun map};
-  \node[nosp/cpu, right=of b, text width=2.6cm] (c) {camera rows: which parts};
-  \node[nosp/gpu, right=of c, text width=3.0cm] (d) {shaded camera pass, samples the sun map};
-  \draw[nosp/arrow] (a) -- (b); \draw[nosp/arrow] (b) -- (c); \draw[nosp/arrow] (c) -- (d);
-\end{tikzpicture}
-\caption{175 at run time (schematic): both passes, every decision counted. The sun rows say which casters the shadow pass draws into the sun map; the camera rows say which parts the shaded camera pass draws while it samples that map.}\label{fig:w175-1}
-\end{figure}
-% source: winning_ideas\175_scene_combined\README.md; winning_ideas\175\_scene\_combined\configs\scene\_combined.json
 
-\Cref{fig:w175-v2} puts the two passes side by side and shows what each one skips.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w175_mechanism_passes.png}
-\caption{Schematic, not to scale. Left: the sun shadow pass keeps the casters its sun row lists and skips the rest. Right: the camera pass keeps the parts in view that its list keeps, and reads the sun map where a kept caster's shadow falls into the view. A caster outside the view can still cast a shadow into it. Source: the run's \texttt{README.md} and \texttt{gate\_summary.md}.}\label{fig:w175-v2}
-\end{figure}
-% source: playground\_output\175_scene_combined\full\06_summary\gate_summary.md; winning_ideas\175_scene_combined\README.md; doc\repport\figures\winners\scripts\w175_mechanism_passes.py
 
 \subsection*{How it works}
 \Cref{fig:w175-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w175_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w175_steps.png}
 \caption{175 step by step on scene S10: the sun pass from the stored casters, the camera pass from the cached lists, both lists per object, and the whole lit frame (about 30 \% shorter than the plain pipeline at the worst size). Sources in the figure.}\label{fig:w175-steps}
-\end{sidewaysfigure}
+\end{figure}
 
 \Cref{fig:w175-pipe} follows one shaded frame through 175, from the scene to the screen, in two passes.
 \begin{nosppipeline}{How 175 works, one shaded frame in two passes. Yellow: the sun; green: kept; magenta (dashed): skipped. The sun's list and the camera's list are independent. Illustration, not a measured view.\label{fig:w175-pipe}}

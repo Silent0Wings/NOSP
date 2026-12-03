@@ -18,7 +18,7 @@
   input={camera and node features (12 + 24 values)}, model={node MLP, hidden 64}, modelkind=nn,
   output={split axis, position, leaf flag},
   goal={predict a tree that is cheaper to search than the simple split rule's tree, on unseen views},
-  render=none}
+  render=09, renderlabel={the real mesh drawn from the recorded data (a panel of Figure~\ref{fig:w09-steps}); not an app screenshot}}
 
 \starsummary{Splitting the scene for a camera view was done by the simple split rule (longest axis, middle). That rule builds a tree that costs more to search than it needs to.}{Build a tree that costs less to search than the simple split rule's tree, on views held out from training, for every seed, with the traversal cost counted.}{One small shared network reads the camera features and the features of one node. It predicts the split axis, the split position and a leaf flag. The same step runs once per tree level, unrolled to four levels so the exported graph has a fixed shape.}{The model's trees cost less than the simple split rule's on every seed, in the full run and in the confirmation (charts in the results); the baseline is weak, since the default SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics} is about 3 \% better, and the depth-4 latency budget was not met (reported only).}
 
@@ -26,36 +26,12 @@
 \subsection*{Mechanism}
 The step runs once per tree level, on all nodes of that level together. It is unrolled to four levels, so the exported graph has a fixed shape and gives the same output every time. Its inputs and outputs are listed under Model.
 
-\Cref{fig:w09-1} shows the run-time steps.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=7mm and 9mm]
-  \node[nosp/data] (cam) {camera features\\(12 values)};
-  \node[nosp/data, below=of cam] (node) {node features\\(24 values)};
-  \node[nosp/model, right=of cam] (step) {shared step\\(once per level)};
-  \node[nosp/model, right=of step] (split) {axis, position and\\leaf flag per node};
-  \node[nosp/pass, right=of split] (tree) {tree, depth 2\\(counted cost)};
-  \draw[nosp/arrow] (cam) -- (step);
-  \draw[nosp/arrow] (node) -- (step);
-  \draw[nosp/arrow] (step) -- (split);
-  \draw[nosp/arrow] (split) -- (tree);
-\end{tikzpicture}
-\caption{Idea 09 at run time (schematic). The camera features (12 values) and the node features (24 values) enter one shared step that runs once per tree level and gives an axis, a position and a leaf flag per node; the result is a depth-2 tree whose cost is counted, not timed.}\label{fig:w09-1}
-\end{figure}
-% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\09_recursive_node_wise_predictor\GRADUATION.md; winning_ideas\_output\09_recursive_node_wise_predictor\full\verdict.json; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
-
-\Cref{fig:w09-v2} draws the same idea on one view: the split the network predicts, against the middle split of the simple split rule, and the tree it builds.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w09_mechanism_schematic.png}
-\caption{Schematic, not to scale: one view's scene box with the simple split rule's middle split (grey, dashed) and a predicted split (orange), and the depth-2 tree that the shared step builds. No measured number is shown. Source: the gate and contract files of idea 09 (GRADUATION.md, CONTRACT.md).}\label{fig:w09-v2}
-\end{figure}
-% source: winning_ideas\09_recursive_node_wise_predictor\GRADUATION.md; winning_ideas\09_recursive_node_wise_predictor\CONTRACT.md; winning_ideas\09_recursive_node_wise_predictor\configs\flow.yaml; doc\repport\figures\winners\scripts\w09_mechanism_schematic.py
-
 \subsection*{How it works}
 \Cref{fig:w09-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w09_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w09_steps.png}
 \caption{09 step by step on the real bunny, held-out view 115 (seed 1337): the root box, the model's split against the simple split rule's, both sides split again, and the counted cost of each tree (model 2.73 M against 2.83 M, 3.5 \% cheaper on this view). Sources in the figure.}\label{fig:w09-steps}
-\end{sidewaysfigure}
+\end{figure}
 
 \Cref{fig:w09-pipe} follows one view through 09, from the mesh to the counted cost of its tree.
 \begin{nosppipeline}{How 09 works, from the mesh to the counted cost of a view. Blue: data; purple: the network; green: kept splits. The same shared step runs once per tree level. Illustration, not a measured view.\label{fig:w09-pipe}}

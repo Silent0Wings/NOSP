@@ -18,7 +18,7 @@
   input={view (camera pose) and exported trees}, model={exact count}, modelkind=count,
   output={counted cost per structure, cheapest per view},
   goal={measure how often the cheapest structure changes with the view},
-  render=none}
+  render=14, renderlabel={the real mesh drawn from the recorded data (a panel of Figure~\ref{fig:w14-steps}); not an app screenshot}}
 
 \starsummary{Studies usually pick one partitioning structure for all views. It was not known how often the cheapest structure changes with the view.}{Run every structure through the same counted test on every view and report how view-dependent the winner is. The gate asks for coverage (at least 7 of 10 structures counted) and a written report, not for a win.}{For every view, the same ray grid is traced through every exported tree with one counted kernel. The cheapest structure is recorded per view. The study then reports the share of views whose winner is not the single best structure.}{On the bunny \citep{turk1994zippered}, 6000 views, picking the best structure per view costs a little less than the best single structure, but the gain is in-sample, in counted units, nothing is timed, and one mesh only (charts in the results).}
 
@@ -26,36 +26,12 @@
 \subsection*{Mechanism}
 For every view, the same ray grid is traced through every partitioning structure with one counted kernel. Each structure is an exported tree. The cheapest structure is recorded per view. The study then measures a view-dependence index: how often the best structure for a view is not the best structure overall.
 
-\Cref{fig:w14-1} shows the run-time steps.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=6mm and 9mm]
-  \node[nosp/data] (poses) {6000 views\\(1000 directions, 6 shells)};
-  \node[nosp/cpu, right=of poses] (trace) {trace the same ray grid\\through each structure};
-  \node[nosp/cpu, right=of trace] (cost) {counted cost\\per view};
-  \node[nosp/pass, below=of cost] (win) {cheapest structure\\per view};
-  \node[nosp/pass, left=of win] (vdi) {view-dependence\\index (finding)};
-  \draw[nosp/arrow] (poses) -- (trace);
-  \draw[nosp/arrow] (trace) -- (cost);
-  \draw[nosp/arrow] (cost) -- (win);
-  \draw[nosp/arrow] (win) -- (vdi);
-\end{tikzpicture}
-\caption{Idea 14 at run time (schematic). The same ray grid is traced through each structure for 6000 views (1000 directions on 6 shells); the counted cost per view names the cheapest structure for that view, and the finding is the view-dependence index.}\label{fig:w14-1}
-\end{figure}
-% source: winning_ideas\14_per_view_structure_selection\README.md
-
-\Cref{fig:w14-v2} shows the same objects under three structures, and the cheapest one for each view.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w14_mechanism.png}
-\caption{Schematic, not to scale: the same simple objects under three structures. Each camera view keeps the cheapest one. Record shares are given in the picture. Source: the report named above.}\label{fig:w14-v2}
-\end{figure}
-% source: winning_ideas\_output\14_per_view_structure_selection\full\03_report\structure_selection_bunny.md; doc\repport\figures\winners\scripts\w14_mechanism.py
-
 \subsection*{How it works}
 \Cref{fig:w14-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w14_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w14_steps.png}
 \caption{14 step by step on the real bunny, view 3088: the view's 4,096 rays, the counted cost of every structure, the winner on each of 6,000 views (tinybvh 60.5 \%, uniform grid 35.5 \%), and the after-the-fact gain of a per-view pick (5.7 \%, never timed). Sources in the figure.}\label{fig:w14-steps}
-\end{sidewaysfigure}
+\end{figure}
 
 \Cref{fig:w14-pipe} follows 14 from many views to the share of views whose winner changes.
 \begin{nosppipeline}{How 14 works, from the views to the view-dependence index. Green: the cheapest structure of a view; magenta (dashed): a view whose winner is not the best single structure. Illustration, not a measured view.\label{fig:w14-pipe}}

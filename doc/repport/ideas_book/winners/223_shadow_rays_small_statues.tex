@@ -1,8 +1,20 @@
 \nextheadline{shadow pass 3 to 13\,\% faster}
-\ideaheader{223\string_shadow\string_rays\string_small\string_statues}{Idea 223: shadow rays with the learned surface on statues up to 1.1 million triangles}{\verdictWin}{Culling}{inference}{GPU}{speed}{Idea \idearef{216}'s shadow rays skip the tree walk where a learned surface says a point cannot be in shadow. Here the test is limited to statues up to about 1.1 million triangles, and it passes on five of five.}
+\ideaheader{223\string_shadow\string_rays\string_small\string_statues}{Idea 223: shadow rays with the learned surface on statues up to 1.1 million triangles}{\verdictWin}{Culling}{inference}{GPU}{speed}{Idea \idearef{216}'s shadow rays skip the tree walk where a learned surface says the point's cell is hidden from the light: such a point is answered \emph{in shadow} at once. Here the test is limited to statues up to about 1.1 million triangles, and it passes on five of five.}
 \input{plain/223.tex}
 
 \paragraph{Builds on.} idea 216 (shadow ray surface timed), idea 183 (curved occlusion statues).
+
+\Cref{fig:poster-223} gives the idea at a glance.
+\winnerposter{id=223, title={shadow rays with the learned surface, statues up to 1.1 million triangles},
+  baseline={plain any-hit shadow rays,tree walk for every lit point},
+  solution={3 moving lights,score every cell from each light,hidden cell: shadow at once,other points: any-hit walk},
+  compare={frame time per frame of 3 moving lights},
+  views=lights, viewnote={3 moving point lights per frame at 3, 6 and 12 radii, fresh camera views, 5 statues, 3 seeds},
+  input={light position, the light treated as a camera},
+  model={183's learned surface (3 nearest anchors blended)}, modelkind=lookup,
+  output={cells hidden from each light},
+  goal={answer shadow with no tree walk where the light cannot see the cell},
+  render=223, renderlabel={the app, the Armadillo}}
 
 
 
@@ -12,12 +24,12 @@
 
 
 \subsection*{Mechanism}
-Plain any-hit shadow rays walk the tree for every light and every point. This idea first asks a learned surface, once per frame and per light, which points cannot be in shadow. For those points the tree walk is skipped. The shadow rays run for the rest. The learned surface is scored on the GPU inside the timed frame, and the scoring pass is part of the surface arm's time.
+Plain any-hit shadow rays walk the tree for every light and every point. This idea first asks a learned surface, once per frame and per light, which cells are hidden from the light; a point on such a cell is answered in shadow at once, with no walk. For those points the tree walk is skipped. The shadow rays run for the rest. The learned surface is scored on the GPU inside the timed frame, and the scoring pass is part of the surface arm's time.
 \Cref{fig:w223-1} shows the run-time steps.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data, text width=2.2cm] (in) {3 moving lights and a camera view};
-  \node[nosp/gpu, text width=2.7cm, right=of in] (sc) {scoring pass on the GPU: points that cannot be in shadow};
+  \node[nosp/gpu, text width=2.7cm, right=of in] (sc) {scoring pass on the GPU: cells hidden from the light (their points are in shadow)};
   \node[nosp/model, text width=2.7cm, above=of sc] (sf) {learned surface per statue};
   \node[nosp/gpu, text width=2.7cm, right=of sc] (r) {any-hit shadow rays for the other points};
   \node[nosp/data, text width=2.2cm, right=of r] (out) {shadowed picture};
@@ -28,19 +40,47 @@ Plain any-hit shadow rays walk the tree for every light and every point. This id
 \end{figure}
 % source: winning_ideas\223_shadow_rays_small_statues\README.md
 
-\Cref{fig:w223-v2} draws the same rule as geometry, as a schematic.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w223_mechanism_geometry.png}
-\caption{Mechanism (schematic, not to scale). A point light, a statue as simple shapes, and sample points on the floor. The learned surface boundary (dashed) separates the points it marks as lit (grey rays, no tree walk) from the points it does not clear (orange rays, tree walk). No measured number is drawn. Source: README.md and GRADUATION.md of the 223 idea folder.}\label{fig:w223-v2}
-\end{figure}
-% source: winning_ideas\223_shadow_rays_small_statues\README.md; winning_ideas\223_shadow_rays_small_statues\GRADUATION.md; tools\\training\\.venv\\Scripts\\python.exe; doc\\repport\\figures\\winners\\scripts\\w223_mechanism_geometry.py; doc\repport\figures\winners\scripts\w223_mechanism_geometry.py
 
 \subsection*{How it works}
 \Cref{fig:w223-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w223_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w223_steps.png}
 \caption{223 step by step on the Dragon: plain any-hit shadow rays, the light treated as a camera and 183's surface scored from it, the rays on hidden cells skipping the walk (84 \% for this light), and the same shadows from a faster pass. Sources in the figure.}\label{fig:w223-steps}
-\end{sidewaysfigure}
+\end{figure}
+
+\Cref{fig:w223-pipe} follows one frame of 223, from the lights to the shadowed picture.
+\begin{nosppipeline}{How 223 works, from the 3 moving lights to the shadowed picture. Yellow: a light; green: cells the light sees (their shadow rays walk the tree); magenta (dashed): cells hidden from the light (their points are answered in shadow with no walk); blue: the tree. The first step is built once: winner 183's surfaces for three statues, and new ones trained on the GPU inside the run for the two 1-million-triangle copies. The rest runs every frame on the GPU, inside the timed frame. Illustration, not a measured view.\label{fig:w223-pipe}}
+  \nosppanel{cells of 64 triangles and 183's surface (built once)}{%
+    \begin{scope}[shift={(-0.5,-0.55)}]
+      \nospcube{0}{0}{0}{0.5}\nospcube{0.5}{0}{0}{0.5}\nospcube{0}{0.5}{0}{0.5}\nospcube{0.5}{0.5}{0}{0.5}\end{scope}
+    \draw[nospData, thick, dashed] plot[smooth] coordinates {(-1.4,-0.9) (-0.9,0.9) (0.4,1.1) (1.3,0.5)};}
+  \nosppanel{3 moving point lights each frame}{%
+    \begin{scope}[shift={(-0.3,-0.55)}]\nospcube{0}{0}{0}{0.7}\end{scope}
+    \nospsun{-1.2}{0.85}\nospsun{1.15}{0.9}\nospsun{1.25}{-0.75}
+    \draw[nospYellow!80!black, dashed, -{Stealth}] (-1.2,0.45) to[bend right=20] (-1.1,-0.3);}
+  \nosppanel{each light as a camera: one GPU pass scores every cell}{%
+    \nospsun{-1.3}{0.1}
+    \nospfrustum{-1.05}{0.1}{1.4}{0.1}{1.2}{1.0}
+    \begin{scope}[shift={(0.05,-0.3)}]\nospbox[nospWin]{0}{0}{0}{0.6}{0.6}{0.6}\end{scope}
+    \begin{scope}[shift={(0.75,0.25)}]\nospbox[nospSkip, dashed]{0}{0}{0}{0.5}{0.5}{0.5}\end{scope}
+    \begin{scope}[shift={(0.75,-0.95)}]\nospbox[nospSkip, dashed]{0}{0}{0}{0.5}{0.5}{0.5}\end{scope}}
+  \nosppanel{a point on a hidden cell: in shadow at once, no walk}{%
+    \nospsun{-1.25}{0.9}
+    \begin{scope}[shift={(-0.1,-0.85)}]\nospcube[nospSkip, dashed]{0}{0}{0}{0.9}\end{scope}
+    \fill[black] (0.25,-0.35) circle (0.07);
+    \node[font=\tiny, align=center] at (0.6,0.75) {answered:\\in shadow};}
+  \nosppanel{other points: the any-hit ray walks the tree to the first blocker}{%
+    \nospsun{-1.25}{0.95}
+    \draw[nospData, thick] (-0.75,-0.55) rectangle (0.65,0.75);
+    \draw[nospData] (-0.55,-0.1) rectangle (0.0,0.45); \draw[nospData] (0.1,-0.4) rectangle (0.5,0.2);
+    \fill[black] (1.1,-0.95) circle (0.07);
+    \draw[nospWin, very thick] (1.1,-0.95) -- (-1.0,0.75);}
+  \nosppanel{the shadowed picture}{%
+    \nospscreen{3.0}{2.3}
+    \fill[black!25] (-0.2,-0.95) -- (1.3,-0.95) -- (1.0,-0.45) -- (-0.2,-0.45) -- cycle;
+    \begin{scope}[shift={(-0.8,-0.75)}]\nospcube[nospWin]{0}{0}{0}{0.75}\end{scope}}
+\end{nosppipeline}
+% source: winning_ideas\223_shadow_rays_small_statues\README.md; playground\216_shadow_ray_surface_timed\README.md; the step-by-step strip of this chapter
 
 The surfaces are winner \idearef{183}'s for armadillo, dragon and Happy Buddha. For Lucy and the Thai statue, the 1-million-triangle copies, the surfaces are new and trained inside the run. The scoring pass costs 3.1 to 5.4 \% of the frame, and the record says it pays for itself on every statue. On the two 2.5-million statues of idea \idearef{216}, the scoring pass cost 10.7 and 15.8 \%.
 

@@ -1,5 +1,5 @@
-"""Put each winner's step-by-step strip (figures/winners/w<id>_steps.png) at the top of its "How it works" section, on a
-landscape page, and drop the old "Visual" sketch from its appendix page (owner, 2026-12-03: "make all 38").
+"""Put each winner's step-by-step strip (figures/winners/w<id>_steps.png) at the top of its "How it works" section, upright
+across the page width (owner: no rotated visuals), and drop the old "Visual" sketch from its appendix page (owner, 2026-12-03: "make all 38").
 
 A chapter with no "How it works" section gets one, just before "Test gate". Captions come from strip_captions.json
 ({id: caption text}); a missing caption falls back to a plain one. Idempotent: a chapter that already has its strip is
@@ -18,10 +18,10 @@ FIG = HERE.parents[0] / "figures" / "winners"
 def block(pid: str, caption: str, png: str) -> str:
     n = int(pid)
     return ("\\Cref{fig:w%s-steps} shows the method step by step on real data from its run.\n"
-            "\\begin{sidewaysfigure}\\centering\n"
-            "\\includegraphics[width=\\linewidth,height=0.85\\textheight,keepaspectratio]{figures/winners/%s}\n"
+            "\\begin{figure}[htbp]\\centering\n"
+            "\\includegraphics[width=\\linewidth]{figures/winners/%s}\n"
             "\\caption{%s}\\label{fig:w%s-steps}\n"
-            "\\end{sidewaysfigure}\n\n") % (pid, png, caption, pid) if n >= 0 else ""
+            "\\end{figure}\n\n") % (pid, png, caption, pid) if n >= 0 else ""
 
 
 def main() -> None:

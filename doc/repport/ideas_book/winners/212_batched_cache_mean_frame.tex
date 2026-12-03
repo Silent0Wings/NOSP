@@ -4,6 +4,17 @@
 
 \paragraph{Builds on.} idea 211 (shared cache non blocking batch), idea 209 (many copies shared cache timed), idea 168 (scene stored tables).
 
+\Cref{fig:poster-212} gives the idea at a glance.
+\winnerposter{id=212, title={batched shared cache, judged on mean frame time},
+  baseline={live frustum culling,draw kept copies whole},
+  solution={shared cache lookup,collect the misses,one batched GPU call,new shared entries,draw kept parts},
+  compare={mean frame time per camera path; the worst path},
+  views=walk, viewnote={27 new camera paths, 160 and 640 copies of one mesh, 3 model seeds},
+  input={camera in each copy's frame}, model={shared cache; idea 209's network on a miss}, modelkind=lookup,
+  output={the parts each copy draws},
+  goal={a shorter mean frame with no slow path},
+  render=212, renderlabel={the app, the many-copies scene}}
+
 
 
 \starsummary{Idea \idearef{209} won on the median frame. On mean frame time its arm loses to live frustum culling on 13 of 27 paths at each size. Its slow frames come from the host waiting on separate network calls.}{Re-time the batched cache on new camera paths, with a gate fixed before the run on mean frame time and the worst path. Measure the wrongly hidden pixels too.}{One batched GPU network call per frame for the cache misses, with the masks used in the same frame. Idea 209's networks, nothing trained. The gate was fixed before the run, as the owner chose.}{PASS, 2 of 2 scene sizes. Against idea 209's arm the mean frame is 69 \% less at 160 copies and 67 \% less at 640. Against live frustum culling it is 61 \% and 67 \% less. Against winner \idearef{168}'s tables 46 \% and 56 \% less. No path is slower than live frustum culling.}
@@ -14,7 +25,7 @@
 \paperfig[\linewidth]{onion_swarm_shared_cache}{A swarm of views (one per copy) sharing one cache. Left, schematic: in one region of a cache layer, views inside a zone are hits; the misses go up as one batched network call and come back as new shared zones. Right, measured: mean frame time of this idea's four arms at 160 and 640 copies. In the figure, a ``case'' number is an idea number.}
 % source: playground\_output\212_batched_cache_mean_frame\full\07_summary\summary.md (pooled mean frame time per arm)
 
-Idea 209 sends each miss to the network as its own call, and the host waits for each one. Idea 212 collects the frame's misses and sends them as one batched GPU call. Its answers become new entries, and the masks are used in the same frame. Nothing is read back later. \Cref{fig:w212-v2} draws a frame as the method sees it, with its hits, its misses and the one call.
+Idea 209 sends each miss to the network as its own call, and the host waits for each one. Idea 212 collects the frame's misses and sends them as one batched GPU call. Its answers become new entries, and the masks are used in the same frame. Nothing is read back later.
 \Cref{fig:w212-1} sets idea 209's arm above this idea's batched arm.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
@@ -30,18 +41,51 @@ Idea 209 sends each miss to the network as its own call, and the host waits for 
 \caption{Top: idea 209's arm. Bottom: idea 212's batched arm. Both run on the GPU, and both are timed in the frame.}\label{fig:w212-1}
 \end{figure}
 % source: playground\212\_batched\_cache\_mean\_frame\README.md
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w212_mechanism.png}
-\caption{Schematic, not to scale. Left: a frame seen from above. A copy inside a stored zone is a hit and needs no call; a copy outside every zone is a miss. Right: idea 209 waits for one call per miss, while idea 212 sends the misses as one batched call. No measured value is shown. Source: the mechanism of this section.}\label{fig:w212-v2}
-\end{figure}
-% source: .ignore\package\smoke_stage\feature_212.png; doc\repport\figures\winners\scripts\w212_mechanism.py
 
 \subsection*{How it works}
 \Cref{fig:w212-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w212_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w212_steps.png}
 \caption{212 step by step: 27 new camera paths over the real scene, one frame's lookups and one call, every timed sample three ways, and every path below live frustum culling (gate 0.40 and 0.33). Sources in the figure.}\label{fig:w212-steps}
-\end{sidewaysfigure}
+\end{figure}
+
+\Cref{fig:w212-pipe} follows one frame through 212, from the copies to the screen.
+\begin{nosppipeline}{How 212 works, from the copies to the screen, for one frame. Green: kept, a hit or a new answer; magenta (dashed): skipped or a miss; blue: data, and a copy drawn whole. The network is trained once, before the run. Illustration, not a measured view.\label{fig:w212-pipe}}
+  \nosppanel{copies in view; the frustum test drops the rest}{%
+    \nospeye{-1.38}{0}\nospfrustum{-1.18}{0}{1.55}{0}{2.0}{2.3}
+    \nospcube[nospWin]{0.1}{0}{0}{0.55}\nospcube[nospWin]{0.95}{-0.45}{0}{0.55}
+    \nospcube[nospSkip, dashed]{0.3}{1.0}{0}{0.55}\nospcube[nospSkip, dashed]{0.2}{-1.0}{0}{0.55}}
+  \nosppanel{each copy: the camera in its frame, then the held entry and the table entry}{%
+    \begin{scope}[shift={(0.15,-0.6)}]\nospaxes{1.4}\nospcube{0}{0}{0}{1.1}\end{scope}
+    \nospeye{-1.3}{0.55}\nospprojector{(-1.12,0.55)}{(0.35,-0.1)}}
+  \nosppanel{does an entry's zone hold the eye?}{%
+    \draw[nospWin, thick, dashed] (-0.75,0.2) circle (0.62); \fill[nospWin] (-0.75,0.2) circle (0.05);
+    \nospeye{-0.6}{0.45}\node[font=\scriptsize, text=nospWin] at (-0.75,-0.7) {hit};
+    \draw[nospSkip, thick, dashed] (0.8,-0.1) circle (0.55); \fill[nospSkip] (0.8,-0.1) circle (0.05);
+    \nospeye{0.9}{0.85}\node[font=\scriptsize, text=nospSkip] at (0.8,-0.95) {miss};}
+  \nosppanel{hit: the entry's list of parts is drawn}{%
+    \begin{scope}[shift={(-0.6,-0.7)}]
+    \nospbox[nospWin]{0}{0}{0}{0.85}{0.85}{0.85}\nospbox[nospSkip, dashed]{0.85}{0}{0}{0.85}{0.85}{0.85}
+    \nospbox[nospSkip, dashed]{0}{0.85}{0}{0.85}{0.85}{0.85}\nospbox[nospWin]{0.85}{0.85}{0}{0.85}{0.85}{0.85}\end{scope}}
+  \nosppanel{the frame's misses, at most 16, go as one batched GPU call}{%
+    \foreach \y in {-0.5,0,0.5}{\foreach \z in {-0.75,-0.25,0.25,0.75}{\draw[black!35] (-0.3,\y) -- (0.4,\z);}}
+    \foreach \z in {-0.75,-0.25,0.25,0.75}{\draw[black!35] (0.4,\z) -- (1.1,0);}
+    \foreach \y in {-0.5,0,0.5}{\filldraw[draw=black!70, fill=nospData!40] (-0.3,\y) circle (0.1);}
+    \foreach \z in {-0.75,-0.25,0.25,0.75}{\filldraw[draw=black!70, fill=nospData!40] (0.4,\z) circle (0.1);}
+    \filldraw[draw=black!70, fill=nospWin!50] (1.1,0) circle (0.1);
+    \foreach \y in {-0.9,-0.45,0,0.45,0.9}{\fill[nospSkip] (-1.5,\y) circle (0.06);}
+    \draw[decorate, decoration={brace, amplitude=3pt}, thick] (-1.36,1.0) -- (-1.36,-1.0);
+    \draw[-{Stealth[length=2mm]}, very thick, nospData] (-1.15,0) -- (-0.45,0);}
+  \nosppanel{the answers become new shared entries, used this frame}{%
+    \begin{scope}[shift={(0.1,-0.2)}]\nospgrid{-1.0}{0}{5}{3}{0.5}
+    \begin{scope}[nosp/3d]\filldraw[draw=nospWin, thick, fill=nospWin!45] (0.5,0,0.5) -- (1.0,0,0.5) -- (1.0,0,1.0) -- (0.5,0,1.0) -- cycle;\end{scope}\end{scope}}
+  \nosppanel{a miss over the 16 is drawn whole this frame}{%
+    \nospcube[nospData]{-0.55}{-0.55}{0}{1.1}}
+  \nosppanel{the kept parts of every copy are drawn}{%
+    \nospscreen{3.0}{2.3}
+    \nospcube[nospWin]{-1.3}{-0.3}{0}{0.7}\nospcube[nospData]{0.3}{-0.1}{0}{0.7}}
+\end{nosppipeline}
+% source: winning_ideas\212_batched_cache_mean_frame\README.md; winning_ideas\212_batched_cache_mean_frame\configs\many_copies_timed.json (budget 16)
 
 \subsection*{Test gate}
 \Cref{fig:w212-2} gives the gate.

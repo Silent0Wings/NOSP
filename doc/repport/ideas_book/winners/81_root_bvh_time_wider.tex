@@ -18,34 +18,20 @@
   input={view (camera pose and rays)}, model={kNN lookup (idea 75)}, modelkind=lookup,
   output={root plane, then closest hit},
   goal={pick the root plane that makes the walk faster in real time},
-  render=none}
+  render=81, renderlabel={the real mesh drawn from the recorded data (a panel of Figure~\ref{fig:w81-steps}); not an app screenshot}}
 
 \starsummary{Idea 75 showed in counted cost that a per-view root split beats the default SAH tree, but counted cost is not time, and it had been checked on few meshes.}{On every one of 26 pre-listed meshes, on held-out directions: pooled median time of the pick / default SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics} $<1$, with its 95 \% CI upper end $<1$, and an A/A control that agrees within 0.25 \%.}{Idea 75's lookup picks a root plane for each view, and the ray walk runs on the joined tree. This idea times that walk against the default SAH tree on the same views and rays.}{On all 26 meshes the pick is faster than the default SAH tree in real time, with the A/A control in agreement, and by scene type it helps most on architecture and least on low-poly meshes; against the plain bvh-index tree the gain is small (chart in the results).}
 
 
 \subsection*{Mechanism}
 A BVH is a tree of boxes that a ray walks to find what it hits. Idea \idearef{75} builds two smaller trees on either side of a split plane and joins them under a new root. For each view, a nearest-neighbour lookup chooses the root plane, and the ray walk then runs on that tree. This idea times that walk against the default SAH tree on the same views.
-\Cref{fig:w81-1} shows the run-time steps.
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=5mm and 6mm]
-  \node[nosp/data, text width=2.5cm] (in) {view: camera pose and rays};
-  \node[nosp/cpu, text width=2.6cm, right=of in] (knn) {nearest-neighbour lookup picks the root plane};
-  \node[nosp/cpu, text width=2.6cm, right=of knn] (tree) {joined tree (two subtrees under the chosen plane)};
-  \node[nosp/cpu, text width=2.4cm, right=of tree] (walk) {ray walk, timed};
-  \node[nosp/data, text width=2.4cm, right=of walk] (out) {closest hit, same as default SAH tree};
-  \draw[nosp/arrow] (in) -- (knn); \draw[nosp/arrow] (knn) -- (tree);
-  \draw[nosp/arrow] (tree) -- (walk); \draw[nosp/arrow] (walk) -- (out);
-\end{tikzpicture}
-\caption{81 at run time (schematic): every step runs on the CPU. For a view (camera pose and rays) a nearest-neighbour lookup picks the root plane, the two subtrees are joined under it, and the ray walk through the joined tree is timed; the closest hit is the same as with the default SAH tree.}\label{fig:w81-1}
-\end{figure}
-% source: winning_ideas\81_root_bvh_time_wider\README.md; winning_ideas\81_root_bvh_time_wider\configs\sweep.json; winning_ideas\75_root_split_bvh_index\README.md
 
 \subsection*{How it works}
 \Cref{fig:w81-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w081_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w081_steps.png}
 \caption{81 step by step on mesh lowpoly 9750: the prebuilt trees, the pick on three held-out views, the per-view time ratios on the clock, and all 26 meshes (pick / plain bvh-index tree 0.885 to 1.0015; pick / default SAH tree 0.133 to 0.985). Sources in the figure.}\label{fig:w81-steps}
-\end{sidewaysfigure}
+\end{figure}
 
 \Cref{fig:w81-pipe} follows one view through 81, from the camera to the timed ray walk against the default SAH tree.
 \begin{nosppipeline}{How 81 works, from a view to the timed ray walk. Green: the chosen root plane and the tree below it; the default SAH tree is gray. The table is built once. Illustration, not a measured view.\label{fig:w81-pipe}}

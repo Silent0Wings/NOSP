@@ -19,7 +19,7 @@
   model={MLP 24-16 (table first)}, modelkind=nn,
   output={parts to draw, kept on the GPU},
   goal={decide visible parts on the GPU and beat live GPU culling and the whole-mesh draw},
-  render=none}
+  render=149, renderlabel={the real mesh drawn from the recorded data (a panel of Figure~\ref{fig:w149-steps}); not an app screenshot}}
 
 \starsummary{An 80-second pre-check showed live GPU culling (frustum, back-face, depth pyramid) slower than the whole-mesh draw at every size tier. Only a stored visible list was faster. Ideas \idearef{125} and \idearef{145} won with cached answers, but not with everything on the GPU.}{Make the whole frame time, host decision included, lower than both live GPU culling and the whole-mesh draw on every tier, with the upper end of the 95 \% CI below 1 against each. The best of four variants is judged per tier.}{A small network runs in a GPU compute shader and its answer stays on the GPU, feeding an indirect draw. The host only does a zone test and cell lookup. The best variant, V3, keeps a table of answers and calls the network only on a table miss.}{V3 is faster than both live GPU culling (a weak baseline: slower than the whole-mesh draw) and the whole-mesh draw on all three tiers, most on the largest mesh, but only for a slow camera: above a small speed it is slower than the whole-mesh draw (charts in the results).}
 
@@ -44,12 +44,6 @@ The camera's position is checked on the host (zone test and cell lookup, counted
 \caption{149 at run time (V3 shown). The network runs only on a table miss.}\label{fig:w149-1}
 \end{figure}
 % source: winning_ideas\149_gpu_resident_visibility\README.md; winning_ideas\149_gpu_resident_visibility\configs\gpu_resident_visibility.json
-\Cref{fig:w149-v2} draws the scene as the method sees it: the parts in view are kept, the rest are skipped.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w149_mechanism.png}
-\caption{Schematic, not to scale: the view cone over the parts (left) and the table of camera cells (right). A first view in a cell runs the network; later views read the stored answer. Source: the mechanism of this idea.}\label{fig:w149-v2}
-\end{figure}
-% source: doc\repport\figures\winners\scripts\w149_mechanism.py
 
 \providecommand{\nospsphereps}[4][nospData]{\draw[#1, thick] (#2,#3) circle (#4);
   \draw[#1, thin] (#2-#4,#3) arc (180:360:#4 and #4*0.35); \draw[#1, thin, dashed] (#2-#4,#3) arc (180:0:#4 and #4*0.35);}
@@ -59,10 +53,10 @@ The camera's position is checked on the host (zone test and cell lookup, counted
   \end{scope}}
 \subsection*{How it works}
 \Cref{fig:w149-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w149_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w149_steps.png}
 \caption{149 step by step on mesh T100k\_3, view 1176: the whole-mesh draw, the camera's cell key along the path, a table miss where the network runs on the GPU, and a hit drawing the stored list (19 \% of the triangles; 4.4 us against 10.6 us). Sources in the figure.}\label{fig:w149-steps}
-\end{sidewaysfigure}
+\end{figure}
 
 \Cref{fig:w149-pipe} follows one frame through 149 (variant V3): the host only finds the camera's cell, and the GPU reads or makes the visible list and draws it.
 \begin{nosppipeline}{How 149 works (V3), from the camera to the screen. Magenta: skipped (dashed); green: kept; blue: stored data. Illustration, not a measured view.\label{fig:w149-pipe}}

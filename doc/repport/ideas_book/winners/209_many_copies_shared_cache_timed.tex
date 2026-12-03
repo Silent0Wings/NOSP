@@ -4,6 +4,17 @@
 
 \paragraph{Builds on.} idea 200 (many copies shared onion), idea 168 (scene stored tables).
 
+\Cref{fig:poster-209} gives the idea at a glance.
+\winnerposter{id=209, title={many copies of one mesh, one shared cache},
+  baseline={live frustum culling,draw kept copies whole},
+  solution={camera in copy frame,shared cache lookup,miss: network on GPU,new shared entry,draw kept parts},
+  compare={whole frame time per camera path},
+  views=walk, viewnote={27 camera paths, 160 and 640 copies of one mesh},
+  input={camera in each copy's frame}, model={shared cache; idea 149's network (retrained) on a miss}, modelkind=lookup,
+  output={the parts each copy draws},
+  goal={answer most copies from one cache shared by all copies},
+  render=209, renderlabel={the app, the many-copies scene of winner 212 (this idea runs on the same scene)}}
+
 
 
 \paragraph{Limits first.} The win is in the median frame. It is not on every camera path: on the worst paths the shared cache is slower, by up to 140 \% more frame time at 160 copies and up to 400 \% more at 640 copies. Sharing one cache between the copies adds nothing over a cache per copy. The gain comes from the cache itself. The first run failed its gate at 160 copies, so I ran it again with 27 camera paths, and the re-run passed (\Cref{tab:w209-1}).
@@ -12,10 +23,6 @@
 
 
 \subsection*{Mechanism}
-\Cref{fig:onion_one_camera_many_copies} shows why one camera gives a whole swarm of different lookups.
-\paperfig[.9\linewidth]{onion_one_camera_many_copies}{One camera, many copies, one cache (schematic: positions and orientations are random, but each curve's end is computed from the camera in that copy's frame). Each copy sees the camera from its own frame, so its lookup lands in a different region and layer of the shared cache: the direction of the camera in the copy's frame picks the region, its distance picks the layer. In the figure, a ``case'' number is an idea number.}
-% source: playground\209_many_copies_shared_cache_timed\README.md (held entry, then the table entry for the copy's key; distance-aware zone)
-
 Each copy of the mesh is kept or dropped by a test on the camera. A kept copy first tries its own held entry, then the table entry for its key. If one of them covers the eye, the copy uses that entry's list of hidden parts. A copy with no entry is a miss. At most 16 misses per frame are answered by the network, and each answer becomes a new entry in the shared cache. A copy still waiting for its answer is drawn whole. \Cref{fig:w209-1} shows the steps.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
@@ -36,19 +43,49 @@ Each copy of the mesh is kept or dropped by a test on the camera. A kept copy fi
 \end{figure}
 % source: playground\209_many_copies_shared_cache_timed\README.md; playground\209_many_copies_shared_cache_timed\configs\many_copies_timed.json; playground\149_gpu_resident_visibility\configs\gpu_resident_visibility.json
 
-\Cref{fig:w209-v2} places the copies on the camera's view. Each wedge is one stored entry, and it widens with the copy's distance.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w209_mechanism_cache_zones.png}
-\caption{Schematic, not to scale: copies of one mesh in a camera's view. Copies that fall in one wedge share one entry (hit). A copy with no entry is a miss and is drawn whole while its answer is pending. Copy positions are drawn, not measured. Source: \texttt{full/09\_summary/summary.md} for the distance bands.}\label{fig:w209-v2}
-\end{figure}
-% source: playground\_output\209_many_copies_shared_cache_timed\full\09_summary\summary.md; playground\209_many_copies_shared_cache_timed\README.md; doc\repport\figures\winners\scripts\w209_mechanism_cache_zones.py
 
 \subsection*{How it works}
 \Cref{fig:w209-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w209_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w209_steps.png}
 \caption{209 step by step on scene S160\_single, frame 2: the copies in view, every copy's lookup in the one shared store, the 16 biggest misses answered, and the store filling over 60 frames (254 us against 1240 us for draw-everything). Sources in the figure.}\label{fig:w209-steps}
-\end{sidewaysfigure}
+\end{figure}
+
+\Cref{fig:w209-pipe} follows one frame through 209, from the copies to the screen.
+\begin{nosppipeline}{How 209 works, from the copies to the screen, for one frame. Green: kept, a hit or a new answer; magenta (dashed): skipped or a miss; blue: data, and a copy drawn whole. The network is trained once, before the run. Illustration, not a measured view.\label{fig:w209-pipe}}
+  \nosppanel{copies in view; the frustum test drops the rest}{%
+    \nospeye{-1.38}{0}\nospfrustum{-1.18}{0}{1.55}{0}{2.0}{2.3}
+    \nospcube[nospWin]{0.1}{0}{0}{0.55}\nospcube[nospWin]{0.95}{-0.45}{0}{0.55}
+    \nospcube[nospSkip, dashed]{0.3}{1.0}{0}{0.55}\nospcube[nospSkip, dashed]{0.2}{-1.0}{0}{0.55}}
+  \nosppanel{each copy: the camera moved into the copy's frame}{%
+    \begin{scope}[shift={(0.15,-0.6)}]\nospaxes{1.4}\nospcube{0}{0}{0}{1.1}\end{scope}
+    \nospeye{-1.3}{0.55}\nospprojector{(-1.12,0.55)}{(0.35,-0.1)}}
+  \nosppanel{held entry, then the table entry: does its zone hold the eye?}{%
+    \draw[nospWin, thick, dashed] (-0.75,0.2) circle (0.62); \fill[nospWin] (-0.75,0.2) circle (0.05);
+    \nospeye{-0.6}{0.45}\node[font=\scriptsize, text=nospWin] at (-0.75,-0.7) {hit};
+    \draw[nospSkip, thick, dashed] (0.8,-0.1) circle (0.55); \fill[nospSkip] (0.8,-0.1) circle (0.05);
+    \nospeye{0.9}{0.85}\node[font=\scriptsize, text=nospSkip] at (0.8,-0.95) {miss};}
+  \nosppanel{hit: the entry's list of parts is drawn}{%
+    \begin{scope}[shift={(-0.6,-0.7)}]
+    \nospbox[nospWin]{0}{0}{0}{0.85}{0.85}{0.85}\nospbox[nospSkip, dashed]{0.85}{0}{0}{0.85}{0.85}{0.85}
+    \nospbox[nospSkip, dashed]{0}{0.85}{0}{0.85}{0.85}{0.85}\nospbox[nospWin]{0.85}{0.85}{0}{0.85}{0.85}{0.85}\end{scope}}
+  \nosppanel{miss: ranked by screen size; at most 16 answered, one GPU call each}{%
+    \foreach \y in {-0.5,0,0.5}{\foreach \z in {-0.75,-0.25,0.25,0.75}{\draw[black!35] (-0.3,\y) -- (0.4,\z);}}
+    \foreach \z in {-0.75,-0.25,0.25,0.75}{\draw[black!35] (0.4,\z) -- (1.1,0);}
+    \foreach \y in {-0.5,0,0.5}{\filldraw[draw=black!70, fill=nospData!40] (-0.3,\y) circle (0.1);}
+    \foreach \z in {-0.75,-0.25,0.25,0.75}{\filldraw[draw=black!70, fill=nospData!40] (0.4,\z) circle (0.1);}
+    \filldraw[draw=black!70, fill=nospWin!50] (1.1,0) circle (0.1);
+    \foreach \y in {-0.8,0,0.8}{\fill[nospSkip] (-1.45,\y) circle (0.06); \draw[-{Stealth[length=1.6mm]}, nospSkip, thick] (-1.35,\y) -- (-0.45,0.6*\y);}}
+  \nosppanel{each answer becomes a new entry in the shared cache}{%
+    \begin{scope}[shift={(0.1,-0.2)}]\nospgrid{-1.0}{0}{5}{3}{0.5}
+    \begin{scope}[nosp/3d]\filldraw[draw=nospWin, thick, fill=nospWin!45] (0.5,0,0.5) -- (1.0,0,0.5) -- (1.0,0,1.0) -- (0.5,0,1.0) -- cycle;\end{scope}\end{scope}}
+  \nosppanel{a miss not answered yet is drawn whole}{%
+    \nospcube[nospData]{-0.55}{-0.55}{0}{1.1}}
+  \nosppanel{the kept parts of every copy are drawn}{%
+    \nospscreen{3.0}{2.3}
+    \nospcube[nospWin]{-1.3}{-0.3}{0}{0.7}\nospcube[nospData]{0.3}{-0.1}{0}{0.7}}
+\end{nosppipeline}
+% source: playground\209_many_copies_shared_cache_timed\README.md (Rule, Draw); winning_ideas\209_many_copies_shared_cache_timed\configs\many_copies_timed.json (budget 16)
 
 \subsection*{Test gate}
 \Cref{fig:w209-2} shows the test gate.

@@ -18,7 +18,7 @@
   input={30 features from the camera pose}, model={MLP 128-128, two heads}, modelkind=nn,
   output={split normal and offset bin (21 by 25)},
   goal={pick a split plane no costlier than AA-SAH, in under 100 $\mu$s},
-  render=157, renderlabel={the app, bunny: the split plane the network picks for the root}}
+  render=157, renderlabel={the real mesh drawn from the recorded data (a panel of Figure~\ref{fig:w157-steps}); not an app screenshot}}
 
 \starsummary{Each tree rebuild needs a split plane, and searching for it takes time. Idea \idearef{130} chose the plane from a grid. This idea picks the offset from 21 by 25 bins.}{Make the split cost no higher than AA-SAH\citep{goldsmith1987automatic,macdonald1990heuristics} and than the PCA family on every seed, with the upper ends of both 95 \% ranges below 1, and the decision under 100 \,$\mu$s on average (p99 under 20 \,$\mu$s).}{A small network scores 21 normals and 21 by 25 offset bins from 30 features built natively from the camera pose. The best normal and bin are decoded into a split plane that the CPU tree builder uses once per view rebuild.}{On the Stanford bunny\citep{turk1994zippered}, worst of 3 seeds, the split costs a little less than both AA-SAH and PCA and the decision is far under its time limit (chart in the results); the gain is counted split cost, not frame time, on one mesh.}
 
@@ -40,19 +40,12 @@ For each view, the code builds 30 features from the camera pose natively, runs a
 \end{figure}
 % source: winning_ideas\157_grid_classifier_offset_bins\README.md
 
-\Cref{fig:w157-v2} shows the direction fan and the offset bins, and the table the network scores.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w157_mechanism.png}
-\caption{Schematic, not to scale: left, 21 normals in a fan and 25 offset bins along one normal; right, the 21 by 25 table, with the chosen cell in orange. The outline is a simple shape. Source: \texttt{winning\_ideas/157\_grid\_classifier\_offset\_bins/configs/offset\_bins.json}.}\label{fig:w157-v2}
-\end{figure}
-% source: winning_ideas\157_grid_classifier_offset_bins\configs\offset_bins.json; winning_ideas\_output\157_grid_classifier_offset_bins\full\verdict.json; doc\repport\figures\winners\scripts\w157_mechanism.py
-
 \subsection*{How it works}
 \Cref{fig:w157-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w157_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w157_steps.png}
 \caption{157 step by step on the real bunny, view 815: the camera, the network's tilt and position choice, the measured cost of all 525 root splits, and the split built (0.991 of AA-SAH pooled; the plain grid without offset bins did as well). Sources in the figure.}\label{fig:w157-steps}
-\end{sidewaysfigure}
+\end{figure}
 
 \Cref{fig:w157-pipe} follows one view through 157, from the camera pose to the split plane for the tree builder.
 \begin{nosppipeline}{How 157 works, from a camera pose to a split plane. Blue: data; green: the chosen cell and plane. Every step runs on the CPU. Illustration, not a measured view.\label{fig:w157-pipe}}

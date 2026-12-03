@@ -19,7 +19,7 @@
   model={MLP 24-16 (idea 149's)}, modelkind=nn,
   output={parts to draw, reused inside the zone},
   goal={reuse one stored answer while the camera stays in a small zone},
-  render=none}
+  render=160, renderlabel={the real mesh drawn from the recorded data (a panel of Figure~\ref{fig:w160-steps}); not an app screenshot}}
 
 \starsummary{Idea 149 judged its four variants as a best-of-four, and V3 won. I split the decision: V2, the network with a stored list kept while the camera stays in a zone, had to be judged on its own. This is the ``onion'' cache: a stored answer reused while the camera stays inside a zone around where it was computed.}{Per tier, V2's whole frame time (GPU time plus host decision) must be below live GPU culling and below the whole-mesh draw, with the upper end of the 95 \% CI below 1 against each. A reported variant that is faster than V2 makes the pass not clean.}{The host tests whether the camera is still inside the stored 2-degree zone. If so, the last visible list is drawn again with no new work. If not, the network runs on the GPU, stores a new list and draws it.}{V2 is faster than both baselines on all three tiers and gains more on larger meshes, but it is not a clean pass: V3 is faster at every size, and the gain over the whole-mesh draw at T100k is small (charts in the results).}
 
@@ -60,10 +60,10 @@ This is the second variant of idea \idearef{149} judged on its own. The host che
   \end{scope}}
 \subsection*{How it works}
 \Cref{fig:w160-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w160_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w160_steps.png}
 \caption{160 step by step on mesh T100k\_3, view 1173: the whole-mesh draw, the 2-degree zones along the path, the network run on leaving a zone, and the reused list (6.7 us against 10.5 us; winner 149's table 4.3 us in the same run). Sources in the figure.}\label{fig:w160-steps}
-\end{sidewaysfigure}
+\end{figure}
 
 \Cref{fig:w160-pipe} follows the camera through 160: one stored list and its zone, reused until the camera leaves the zone.
 \begin{nosppipeline}{How 160 works, from the zone test to the screen. Magenta: outside the zone or skipped (dashed); green: kept; blue: the stored zone. Illustration, not a measured view.\label{fig:w160-pipe}}

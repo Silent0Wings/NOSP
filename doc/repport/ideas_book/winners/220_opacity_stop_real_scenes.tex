@@ -4,6 +4,18 @@
 
 \paragraph{Builds on.} idea 219 (constant splat cutoff real scenes).
 
+\Cref{fig:poster-220} gives the idea at a glance.
+\winnerposter{id=220, title={the opacity stop on real captured scenes},
+  baseline={view test,project and sort,blend every splat (the full sort)},
+  solution={view test,project and sort,blend front to back,stop at 97 \% opaque},
+  compare={frame time per view, every view at 35 dB or more},
+  views=path, viewnote={orbit views in three distance bands round the scene centre, 96 judged views per scene, 4 scenes},
+  input={the light still passing through each pixel},
+  model={fixed stop level 0.03}, modelkind=count,
+  output={stop blending this pixel, or go on},
+  goal={skip the splats behind a pixel that is already almost solid},
+  render=220, renderlabel={the app, the Bonsai splat scene}}
+
 
 
 \paragraph{Limits first.} This win is for the CPU reference renderer, one thread, on four real scenes at 512 $\times$ 512. It is not a GPU result. The stop level 0.03 is a known knob of splat renderers, not a new method. What this idea adds is a measured, gated setting for these scenes. At this level most views of one scene fall below 40 dB (only 22 of 96 hold on truck), so the 35 dB floor is the number that decides.
@@ -25,19 +37,50 @@ A splat renderer blends the splats that cover a pixel, from the front to the bac
 \caption{220 at run time: every step runs on the CPU. The stop only changes the blend.}\label{fig:w220-1}
 \end{figure}
 % source: winning_ideas\220_opacity_stop_real_scenes\README.md; winning_ideas\220_opacity_stop_real_scenes\configs\opacity_stop.json
-\Cref{fig:w220-v2} shows one pixel's ray through the sorted splats, and the point where the blend stops.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w220_mechanism.png}
-\caption{One pixel's ray through splats sorted front to back (schematic, not to scale). The splat opacities are illustrative. The blend stops at splat 8, when 97 \% of the light is blocked, so the grey splats behind it are never blended. Source for the stop level: winning\_ideas/220\_opacity\_stop\_real\_scenes/GRADUATION.md.}\label{fig:w220-v2}
-\end{figure}
-% source: winning_ideas\220_opacity_stop_real_scenes\GRADUATION.md; winning_ideas\220_opacity_stop_real_scenes\configs\opacity_stop.json; doc\repport\figures\winners\scripts\w220_mechanism.py
 
 \subsection*{How it works}
 \Cref{fig:w220-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w220_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w220_steps.png}
 \caption{220 step by step on the Bonsai scene, view 3006: the full sort, the stops the run tried, the picture at stop 0.03 against the full sort (43.7 dB), and where the time goes (only blending shrinks). Sources in the figure.}\label{fig:w220-steps}
-\end{sidewaysfigure}
+\end{figure}
+
+\Cref{fig:w220-pipe} follows one frame of 220, from the camera view to the picture.
+\begin{nosppipeline}{How 220 works, from the camera view to the picture. Blue: splats; green: blended; magenta (dashed): dropped by the view test or never blended; yellow: where the pixel stops. Nothing is learned or built: the stop level 0.03 was fixed before the full run. Every step runs on one CPU thread inside the timed frame, and only the blend differs from the full sort. Illustration, not a measured view.\label{fig:w220-pipe}}
+  \nosppanel{a camera view of the captured splat scene}{%
+    \nospeye{-1.35}{0}
+    \foreach \x/\y/\a in {-0.6/0.5/20,0.1/0.8/-30,0.7/0.3/40,-0.2/-0.2/-10,0.5/-0.6/25,-0.9/-0.5/60,1.1/0.9/0} \filldraw[draw=nospData, fill=nospData!20, rotate around={\a:(\x,\y)}] (\x,\y) ellipse (0.28 and 0.14);}
+  \nosppanel{view test: splats outside the view dropped}{%
+    \nospeye{-1.4}{0}
+    \nospfrustum{-1.2}{0}{1.3}{0}{1.2}{1.3}
+    \filldraw[draw=nospWin, fill=nospWin!25] (0.2,0.15) ellipse (0.26 and 0.13);
+    \filldraw[draw=nospWin, fill=nospWin!25] (0.7,-0.25) ellipse (0.26 and 0.13);
+    \draw[nospSkip, dashed, thick] (0.3,1.0) ellipse (0.26 and 0.13);
+    \draw[nospSkip, dashed, thick] (0.6,-1.05) ellipse (0.26 and 0.13);}
+  \nosppanel{project to screen tiles and sort by depth}{%
+    \nospscreen{2.6}{2.0}
+    \draw[black!35, step=0.65] (-1.3,-1.0) grid (1.3,1.0);
+    \filldraw[draw=nospData, fill=nospData!20] (-0.4,0.2) ellipse (0.35 and 0.2);
+    \filldraw[draw=nospData, fill=nospData!35] (0.1,0.0) ellipse (0.3 and 0.25);
+    \node[font=\tiny] at (0.75,-0.65) {near to far};}
+  \nosppanel{each pixel blends its splats front to back}{%
+    \nospeye{-1.42}{0}
+    \draw[black!70, thick, -{Stealth}] (-1.2,0) -- (1.5,0);
+    \foreach \x in {-0.9,-0.45,0.0} \filldraw[draw=nospWin, thick, fill=nospWin!35] (\x,0) ellipse (0.13 and 0.42);
+    \foreach \x in {0.65,1.0,1.3} \draw[nospData, thick] (\x,0) ellipse (0.13 and 0.42);
+    \node[font=\tiny] at (0.2,-0.85) {front to back};}
+  \nosppanel{stop once less than 3 \% of the light passes}{%
+    \nospeye{-1.42}{0}
+    \draw[black!70, thick, -{Stealth}] (-1.2,0) -- (1.5,0);
+    \foreach \x in {-0.9,-0.45,0.0} \filldraw[draw=nospWin, thick, fill=nospWin!35] (\x,0) ellipse (0.13 and 0.42);
+    \foreach \x in {0.65,1.0,1.3} \draw[nospSkip, dashed, thick] (\x,0) ellipse (0.13 and 0.42);
+    \draw[nospYellow!80!black, very thick] (0.3,-0.75) -- (0.3,0.65) node[above, font=\tiny] {stop};}
+  \nosppanel{the picture}{%
+    \nospscreen{3.0}{2.3}
+    \filldraw[draw=nospWin, thick, fill=nospWin!25] (-0.3,-0.2) ellipse (0.8 and 0.5);
+    \filldraw[draw=nospWin, thick, fill=nospWin!40] (0.5,0.35) ellipse (0.45 and 0.3);}
+\end{nosppipeline}
+% source: winning_ideas\220_opacity_stop_real_scenes\README.md; winning_ideas\220_opacity_stop_real_scenes\configs\opacity_stop.json; the step-by-step strip of this chapter
 
 The timed frame has four parts: frustum, projection and emit, sort, and blend. The stop changes only the blend. In the record, the frustum, projection and sort take the same time in both arms. The blend is 87.8 to 91.2 \% of the full frame and is the only part that shrinks.
 

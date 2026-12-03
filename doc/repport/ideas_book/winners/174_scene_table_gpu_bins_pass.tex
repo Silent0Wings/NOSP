@@ -9,7 +9,7 @@
 
 \paragraph{Builds on.} idea 147 (one mesh table normal bins), idea 145 (table vs live occlusion), idea 173 (scene table GPU bins), idea 168 (scene stored tables).
 
-\Cref{fig:poster-174} summarises the idea at a glance.
+\Cref{fig:poster-174} gives the idea at a glance.
 \winnerposter{id=174, title={scene table, bin test in one GPU pass},
   baseline={per-object frustum culling,draw kept objects},
   solution={camera pose,stored row per object,record upload,one GPU bin pass,indirect multi-draw},
@@ -18,7 +18,7 @@
   input={camera pose and each kept object's stored row}, model={stored table}, modelkind=table,
   output={one indirect draw command per row entry},
   goal={test every normal bin in one GPU pass instead of on the CPU},
-  render=none}
+  render=174, renderlabel={the app, debug view: objects coloured by mesh; around the picked object the yellow rings and grey crosses are its table's direction cells and distance bands, and the label gives its stored row (it keeps 3707 of 6308 groups)}}
 
 \starsummary{In a scene of many objects, winner \idearef{147}'s normal-bin test ran on the processor for every kept object and lost. Idea \idearef{173} measured that moving it off the processor could gain about 10 \% over the stored table alone.}{Make the whole frame faster than per-object frustum culling and than draw-everything at 10, 40 and 160 objects, with the record upload and host work counted.}{Each kept object reads its stored row. One GPU compute pass then tests every bin of every listed group and writes one draw command per entry, and each object is drawn with one indirect multi-draw. Nothing is read back.}{It beats per-object frustum culling and draw-everything at every size, and the gain grows with the scene, but against winner \idearef{168}'s table alone it loses at 10 objects and wins only at 160, so the win is conditional (charts in the results).}
 
@@ -38,19 +38,13 @@ Each kept object reads its stored row, as in winner \idearef{168} (host work). T
 \end{figure}
 % source: winning_ideas\174_scene_table_gpu_bins_pass\README.md; winning_ideas\174\_scene\_table\_gpu\_bins\_pass\configs\scene\_stored\_tables.json
 
-\Cref{fig:w174-v2} shows the same mechanism as geometry: the camera's view cone, the table's bucket lookup, and the one GPU pass that tests the bins.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w174_mechanism.png}
-\caption{Schematic, not to scale. (a) The camera's view cone; groups facing away are greyed and skipped. (b) The stored table's bucket lookup for one object. (c) One GPU pass tests the bins of each group in order and writes one draw command per kept entry. Source: winning\_ideas/174\_scene\_table\_gpu\_bins\_pass/README.md.}\label{fig:w174-v2}
-\end{figure}
-% source: winning_ideas\174_scene_table_gpu_bins_pass\README.md; winning_ideas\174_scene_table_gpu_bins_pass\GRADUATION.md; doc\repport\figures\winners\scripts\w174_mechanism.py
 
 \subsection*{How it works}
 \Cref{fig:w174-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w174_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w174_steps.png}
 \caption{174 step by step on scene S10, frame 64: the objects in view, each object's stored row, the bins facing away skipped in one GPU pass, and the frame time at 10, 40 and 160 objects. Sources in the figure.}\label{fig:w174-steps}
-\end{sidewaysfigure}
+\end{figure}
 
 \Cref{fig:w174-pipe} follows one frame through 174, from the scene to the screen.
 \begin{nosppipeline}{How 174 works, from the scene to the screen. Magenta: skipped (dashed); green: kept or written. The host reads the rows and uploads the records; one GPU pass tests the bins. Illustration, not a measured view.\label{fig:w174-pipe}}

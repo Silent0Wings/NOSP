@@ -36,20 +36,6 @@
 \caption{169 architecture: the sun tables (built once) give each object's casters on the host; the GPU draws them into one shadow map.}\label{fig:w169-arch}
 \end{figure}
 % source: winning_ideas\169_scene_shadow_tables\README.md; winning_ideas\169\_scene\_shadow\_tables\configs\scene\_shadow\_tables.json
-\Cref{fig:w169-sbs} compares, on one object, what draw-everything (shadow pass) sends into the shadow map and what the sun row keeps.
-\nospsidebyside{draw-everything (shadow pass, baseline)}{%
-  \foreach \i in {0,...,5}{\fill[nospData!55] (-2.0+\i*0.7,-0.5) rectangle ++(0.6,0.6);}
-  \draw[nosp/arrow, nospGpu] (-2.0,1.5) -- (-1.2,0.4);
-  \node[font=\scriptsize] at (-2.3,1.6) {sun};
-  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {every caster is drawn into the shadow map};}{%
-  sun row}{%
-  \foreach \i in {0,...,5}{\pgfmathtruncatemacro{\k}{mod(\i,2)}
-    \ifnum\k=0 \fill[nospData!55] (-2.0+\i*0.7,-0.5) rectangle ++(0.6,0.6);
-    \else \draw[nospSkip, dashed, thick] (-2.0+\i*0.7,-0.5) rectangle ++(0.6,0.6); \fi}
-  \draw[nosp/arrow, nospGpu] (-2.0,1.5) -- (-1.2,0.4);
-  \node[font=\scriptsize] at (-2.3,1.6) {sun};
-  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {only the casters of the row are drawn; the rest (magenta) are skipped};}%
-  {One object with six casters, as an example. Illustration, not a measured view.\label{fig:w169-sbs}}
 
 \subsection*{Model}
 No model is trained. Each mesh has one stored shadow table (\texttt{X169SUN1}) of octahedral cells of the sun direction in the mesh frame (card below). The nine tables were filled on the GPU, untimed, and are pinned by hash. The tables come from idea \idearef{146}/\idearef{162}'s approach, refilled for a far sun. The tables are valid for a far sun over the scene, not for a near light.

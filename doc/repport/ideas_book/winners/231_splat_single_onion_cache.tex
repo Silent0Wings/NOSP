@@ -4,6 +4,18 @@
 
 \paragraph{Builds on.} idea 230 (splat cells view stop).
 
+\Cref{fig:poster-231} gives the idea at a glance.
+\winnerposter{id=231, title={splats behind one onion cache},
+  baseline={per-splat view test,project and sort,blend to one stop (the best fixed setting)},
+  solution={zone key,cache lookup: cells and stop,miss: trees then write back,draw kept cells to the stop},
+  compare={frame time per view, every view at 30 dB or more},
+  views=path, viewnote={orbit views in three distance bands round the scene centre, 96 judged views per scene, 4 scenes},
+  input={camera zone (two angles, a distance step, two look angles)},
+  model={onion cache with small trees behind it}, modelkind=table,
+  output={a 4096-bit cell mask and one stop level},
+  goal={one lookup gives both the cells to draw and the stop},
+  render=231, renderlabel={the app, the Bonsai splat scene}}
+
 
 
 \paragraph{Limits first.} Against the best fixed setting of each scene, the gain is 1.97 \% to 3.31 \% on bonsai, truck and stump. On garden it is -0.27 \%. Garden passes only because the gate allows 1.5 \% of stopwatch noise. Against winner \idearef{220}'s arm the gain is 6.84 \% to 15.58 \%. That number is reported, not gated. Every timed view of the deciding arm was a cache hit (100.00 \% on all four scenes), so no model ran inside those frames.
@@ -13,7 +25,7 @@
 \paperfig[.6\linewidth]{onion_variant_multi_answer}{One entry, two answers: the cell mask and the stop level are stored together, so a hit on a stored entry skips both models; a miss runs either fallback for both answers and writes them back as one entry, and the whole-scene layer answers only when no model is usable. In the figure, a ``case'' number is an idea number.}
 % source: winning_ideas\231_splat_single_onion_cache\README.md (Lookup order)
 
-The cache gives two answers from one lookup: which of the 4096 splat cells to draw, and the stop level for the pixels. The key has five parts: two angles round the scene, a distance step, and two look angles. A stored entry is used when one exists for the view's zone. On a miss inside the trained range, the trees answer for the whole zone, the answer is used, and it is written back. On a miss with no usable model, the whole-scene entry answers. The renderer keeps its own per-splat frustum test, as in winner \idearef{220}. No exact box test of the cells is made. \Cref{fig:w231-v2} draws the geometry.
+The cache gives two answers from one lookup: which of the 4096 splat cells to draw, and the stop level for the pixels. The key has five parts: two angles round the scene, a distance step, and two look angles. A stored entry is used when one exists for the view's zone. On a miss inside the trained range, the trees answer for the whole zone, the answer is used, and it is written back. On a miss with no usable model, the whole-scene entry answers. The renderer keeps its own per-splat frustum test, as in winner \idearef{220}. No exact box test of the cells is made.
 \Cref{fig:w231-1} shows the path of one view at run time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 5mm]
@@ -33,19 +45,48 @@ The cache gives two answers from one lookup: which of the 4096 splat cells to dr
 \caption{231 at run time. The lookup and the cache run on the CPU in one thread. A hit uses the stored answer and calls no model.}\label{fig:w231-1}
 \end{figure}
 % source: playground\231_splat_single_onion_cache\README.md
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w231_mechanism.png}
-\caption{Schematic, not to scale: splat cells around the scene centre, camera zones on the orbit, and one cache entry per zone holding a 4096-bit cell mask and one stop rung. A camera in zone B looks up its own entry. The mask bits are illustrative. Source: playground/231\_splat\_single\_onion\_cache/README.md, the key and entries lines.}\label{fig:w231-v2}
-\end{figure}
-% source: playground\231_splat_single_onion_cache\README.md; doc\repport\figures\winners\scripts\w231_mechanism.py
 The owner proposed this idea (decision 394): an opacity model, a culling model over the cells with no exact view test, and one onion cache in front of both. The trees were tried first, with one small network as a second arm.
 
 \subsection*{How it works}
 \Cref{fig:w231-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w231_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w231_steps.png}
 \caption{231 step by step on the Bonsai scene, view 7025: the scene's 4,096 cells, the camera's zone in the real cache file, that entry's cells and stop, and the picture and frame time against the best fixed setting and the full sort. Sources in the figure.}\label{fig:w231-steps}
-\end{sidewaysfigure}
+\end{figure}
+
+\Cref{fig:w231-pipe} follows one camera view through 231, from the zone key to the picture.
+\begin{nosppipeline}{How 231 works, from the camera's zone to the picture. Green: the entry used, the splats blended; magenta (dashed): a miss, or splats never blended; blue: stored data (cells, the zone, the trees); yellow: where the pixel stops. The first step is built once (cells, cache entries and trees, from the train views). A hit uses the stored entry and runs no model; a miss inside the trained range asks the trees and writes the answer back; with no usable model the whole-scene entry answers. Everything runs on one CPU thread inside the timed frame. Illustration, not a measured view.\label{fig:w231-pipe}}
+  \nosppanel{the scene's splats in 4096 cells (built once)}{%
+    \begin{scope}[shift={(-0.75,-0.75)}]
+      \nospcube{0}{0}{0}{0.5}\nospcube{0.5}{0}{0}{0.5}\nospcube{1.0}{0}{0}{0.5}\nospcube{0}{0.5}{0}{0.5}\nospcube{0.5}{0.5}{0}{0.5}\nospcube{1.0}{0.5}{0}{0.5}\end{scope}
+    \foreach \x/\y in {-0.5/-0.4,-0.1/-0.3,0.35/-0.45,-0.4/0.1,0.1/0.05,0.5/0.15} \fill[nospData] (\x,\y) circle (0.05);}
+  \nosppanel{the camera's zone gives a key}{%
+    \draw[black!60] (0,-0.1) ellipse (1.3 and 0.55);
+    \foreach \a in {0,30,...,330} \draw[black!40] ({1.2*cos(\a)},{-0.1+0.48*sin(\a)}) -- ({1.4*cos(\a)},{-0.1+0.62*sin(\a)});
+    \draw[nospData, line width=2.2pt] plot[domain=60:90, samples=8, smooth] ({1.3*cos(\x)},{-0.1+0.55*sin(\x)});
+    \nospeye{0.45}{0.75}
+    \node[font=\tiny] at (0,-0.9) {angles round the scene, distance};}
+  \nosppanel{hit: the zone's entry gives the cell mask and the stop}{%
+    \foreach \i in {0,...,4} \draw[black!60] (-1.25,0.85-\i*0.38) rectangle ++(2.5,0.3);
+    \filldraw[draw=nospWin, thick, fill=nospWin!35] (-1.25,0.85-2*0.38) rectangle ++(2.5,0.3);
+    \node[font=\tiny] at (0,-1.1) {one lookup, no model};}
+  \nosppanel{miss: the trees answer for the zone, written back}{%
+    \draw[nospData, thick] (0,0.85) -- (-0.6,0.25) (0,0.85) -- (0.6,0.25) (-0.6,0.25) -- (-0.9,-0.35) (-0.6,0.25) -- (-0.3,-0.35) (0.6,0.25) -- (0.3,-0.35) (0.6,0.25) -- (0.9,-0.35);
+    \foreach \p in {(0,0.85),(-0.6,0.25),(0.6,0.25),(-0.9,-0.35),(-0.3,-0.35),(0.3,-0.35),(0.9,-0.35)} \fill[nospData] \p circle (0.08);
+    \draw[nospSkip, dashed, thick] (-1.3,0.6) circle (0.2);
+    \node[font=\tiny] at (0,-0.85) {no usable model: whole-scene entry};}
+  \nosppanel{draw the kept cells: view test, sort, blend to the stop}{%
+    \nospeye{-1.42}{0}
+    \draw[black!70, thick, -{Stealth}] (-1.2,0) -- (1.5,0);
+    \foreach \x in {-0.9,-0.45,0.0} \filldraw[draw=nospWin, thick, fill=nospWin!35] (\x,0) ellipse (0.13 and 0.42);
+    \foreach \x in {0.65,1.0,1.3} \draw[nospSkip, dashed, thick] (\x,0) ellipse (0.13 and 0.42);
+    \draw[nospYellow!80!black, very thick] (0.3,-0.75) -- (0.3,0.65) node[above, font=\tiny] {stop};}
+  \nosppanel{the picture}{%
+    \nospscreen{3.0}{2.3}
+    \filldraw[draw=nospWin, thick, fill=nospWin!25] (-0.3,-0.2) ellipse (0.8 and 0.5);
+    \filldraw[draw=nospWin, thick, fill=nospWin!40] (0.5,0.35) ellipse (0.45 and 0.3);}
+\end{nosppipeline}
+% source: winning_ideas\231_splat_single_onion_cache\README.md (Lookup order, Key, Layer 1); the step-by-step strip of this chapter
 
 \subsection*{Test gate}
 \Cref{fig:w231-4} gives the gate.

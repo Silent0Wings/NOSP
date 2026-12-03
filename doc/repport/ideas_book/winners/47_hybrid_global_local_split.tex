@@ -18,20 +18,13 @@
   input={view features and a fixed root plane (axis 1, t=0.44)}, model={node MLP, hidden 64}, modelkind=nn,
   output={the splits below the root},
   goal={keep one root for all views and predict only the lower splits, for a cheaper tree},
-  render=none}
+  render=47, renderlabel={the real mesh drawn from the recorded data (a panel of Figure~\ref{fig:w47-steps}); not an app screenshot}}
 
 \starsummary{Idea 09's model predicts every split, including the root, for every view. The root is the top split and may not need to change from view to view.}{Beat both the fully node-wise model (H1 / H0 $\le 1.0$) and the simple split rule (longest axis, middle) at depth 2 (H1 / simple split rule $<1.0$), for every seed, on the held-out views.}{One axis plane is chosen once, on the training views only, as the root for every view. Below it, the node-wise model of idea \idearef{09}, trained only on the labels below that root, picks the splits.}{The hybrid costs a little less than both the node-wise control and the simple split rule on every seed (charts in the results), but a little more than the default SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics}, so it is recorded as not adopted.}
 
 
 \subsection*{Mechanism}
 One axis plane is chosen once, on the training views, and used as the root for every view. Below that root, the same node-wise model as idea \idearef{09} picks the splits. The root therefore does not change from view to view, and the model only has to predict the lower levels. The tree is then counted with the repository's traversal cost.
-
-\Cref{fig:w47-v2} draws the same idea in a simple scene: the top row is the fully node-wise control, the bottom row the hybrid.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w47_mechanism_geometry.png}
-\caption{Schematic, not to scale. Top: the fully node-wise control (H0), with a root picked for each view. Bottom: the hybrid (H1), with one stored root (axis 1, $t = 0.44$) for every view and the network's splits below it. The positions are illustrative. Source: winning\_ideas/\_output/47\_hybrid\_global\_local\_split/full/verdict.json (root axis and $t$).}\label{fig:w47-v2}
-\end{figure}
-% source: winning_ideas\_output\47_hybrid_global_local_split\full\verdict.json; winning_ideas\47_hybrid_global_local_split\configs\hybrid.json; winning_ideas\47_hybrid_global_local_split\GRADUATION.md; doc\repport\figures\winners\scripts\w47_mechanism_geometry.py
 
 \Cref{fig:w47-1} shows the run-time steps.
 \begin{figure}[H]\centering
@@ -50,10 +43,10 @@ One axis plane is chosen once, on the training views, and used as the root for e
 
 \subsection*{How it works}
 \Cref{fig:w47-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w47_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w47_steps.png}
 \caption{47 step by step on the real bunny, held-out view 40: the root chosen once from 153 planes (y at 0.44), the same root on every view, the model's splits below it, and the counted cost against the fully learned tree, the simple split rule and the default SAH tree. Sources in the figure.}\label{fig:w47-steps}
-\end{sidewaysfigure}
+\end{figure}
 
 \Cref{fig:w47-pipe} follows one view through 47, from the fixed root plane to the counted cost of its tree.
 \begin{nosppipeline}{How 47 works, from the fixed root plane to the counted cost of a view. Blue: data; purple: the network; green: kept. The root plane is the same for every view. Illustration, not a measured view.\label{fig:w47-pipe}}

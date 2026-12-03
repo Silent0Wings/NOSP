@@ -40,17 +40,6 @@
 \caption{164 architecture: a table hit copies stored lists, a miss builds them; both end in the same loop and upload.}\label{fig:w164-arch}
 \end{figure}
 % source: winning_ideas\164_tiled_lights_wide_pose_table\README.md; winning_ideas\164_tiled_lights_wide_pose_table\configs\tiled\_wide\_pose\_table.json
-\Cref{fig:w164-sbs} compares, on one tile, the lights the plain no-tiling arm tests and the lights the table lists.
-\nospsidebyside{plain no-tiling arm (baseline)}{%
-  \draw[thick, nospData, fill=nospData!12] (-0.4,-0.4) rectangle (0.4,0.4);
-  \foreach \x/\y in {-1.8/0.9, 1.9/0.9, -1.6/-0.9, 1.7/-0.8, 0.2/1.3}{\fill[nospYellow] (\x,\y) circle (0.1); \draw[gray!70] (0,0) -- (\x,\y);}
-  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {the tile tests every light};}{%
-  table list}{%
-  \draw[thick, nospData, fill=nospData!12] (-0.4,-0.4) rectangle (0.4,0.4);
-  \foreach \x/\y in {-1.8/0.9, 1.9/0.9, -1.6/-0.9, 1.7/-0.8, 0.2/1.3}{\draw[nospSkip, thick] (\x,\y) circle (0.1);}
-  \foreach \x/\y in {-1.6/-0.9, 0.2/1.3}{\fill[nospYellow] (\x,\y) circle (0.1); \draw[gray!70] (0,0) -- (\x,\y);}
-  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {only the listed lights are tested; the rest (magenta) are left out};}%
-  {One tile and five lights, as an example. Illustration, not a measured view.\label{fig:w164-sbs}}
 
 \subsection*{Model}
 No model is trained. The table is a stored set of conservative per-tile lists, keyed by the camera pose. The settings are in the cards below (\texttt{configs/tiled\_wide\_pose\_table.json}); the point lights are idea \idearef{106}'s light set. Fill time: 31.7 to 32.0 s per mesh for the gated wide layout, by the C++ tool, once per mesh (\texttt{winning\_ideas/\_output/164\_tiled\_lights\_wide\_pose\_table/full/04\_time/<mesh>/fill\_wide.log}).

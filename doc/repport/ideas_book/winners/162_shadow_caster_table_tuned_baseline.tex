@@ -18,7 +18,7 @@
   input={light pose in the mesh frame}, model={stored table}, modelkind=table,
   output={the groups to draw into the shadow pass},
   goal={draw only the groups the light can reach, with every cost counted},
-  render=146, renderlabel={render of idea 146 (the parent), debug view: yellow-orange: the groups the light's table keeps (drawn into its shadow map), magenta ghosts: the groups it skips; inset: the shadow map}}
+  render=162, renderlabel={the real mesh drawn from the recorded data (a panel of Figure~\ref{fig:w162-steps}); not an app screenshot}}
 
 \starsummary{Idea 146's light table beat checking every part (a flat light-frustum test) by 49 to 55 \%, but a read-only audit found that test weak: a scalar, branchy loop at about 5.4 ns per box.}{Beat the tuned check (a tuned flat light-frustum test, AVX2) and the whole-mesh draw, per size tier, worst of 3 seeds, with the upper end of the 95 \% CI below 1 against each.}{The light's position in the mesh's frame picks a cell of the stored table. Only the groups listed for that cell are tested against the light frustum, with the tuned test, and the kept groups go into one depth-only pass. If the cell is empty or the pose is outside the table, the tuned test runs over every group.}{It is faster than both the tuned check and the whole-mesh draw on all three tiers, more so on bigger meshes (charts in the results); it covers only two synthetic light shells, and only the shadow pass is counted.}
 
@@ -37,19 +37,13 @@ A light is placed at one pose. The table is keyed by the light's position in the
 \caption{162 at run time: the table answers which groups the light can see; the tuned test checks them.}\label{fig:w162-1}
 \end{figure}
 % source: winning_ideas\162_shadow_caster_table_tuned_baseline\README.md; winning_ideas\162_shadow_caster_table_tuned_baseline\configs\shadow\_table.json
-\Cref{fig:w162-v2} draws the same choice on a plan view: only the groups inside the light's cone are kept.
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w162_mechanism_geometry.png}
-\caption{Plan view of one mesh with its light cone (30\,degrees) and the camera's view cone. Groups inside the light cone are kept (orange); the others are greyed out. Schematic, not to scale; the group layout is invented for the drawing. Source: \texttt{winning\_ideas/162\_shadow\_caster\_table\_tuned\_baseline/README.md} and \texttt{gate\_summary.md} (field of view).}\label{fig:w162-v2}
-\end{figure}
-% source: winning_ideas\162_shadow_caster_table_tuned_baseline\README.md; winning_ideas\_output\162_shadow_caster_table_tuned_baseline\full\10_summary\gate_summary.md; doc\repport\figures\winners\scripts\w162_mechanism_geometry.py
 
 \subsection*{How it works}
 \Cref{fig:w162-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w162_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w162_steps.png}
 \caption{162 step by step on mesh T100k\_1, light pose 13: the tuned check, the cell, the row and the shadow pass, then the gain held against the stronger baseline (7.9 us against 11.8 us for the tuned check). Sources in the figure.}\label{fig:w162-steps}
-\end{sidewaysfigure}
+\end{figure}
 
 \Cref{fig:w162-pipe} follows one light pose through 162, from the light to the shadow pass.
 \begin{nosppipeline}{How 162 works, from the light pose to the shadow pass. Magenta: dropped (dashed); green: kept; yellow: the light. The table is built once. Illustration, not a measured view.\label{fig:w162-pipe}}

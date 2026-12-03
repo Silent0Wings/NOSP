@@ -36,17 +36,6 @@
 \caption{168 architecture: the stored tables (built earlier) feed a per-object lookup on the host; the GPU draws only the kept groups.}\label{fig:w168-arch}
 \end{figure}
 % source: winning_ideas\168_scene_stored_tables\README.md; winning_ideas\168_scene_stored_tables\configs\scene\_stored\_tables.json
-\Cref{fig:w168-sbs} compares, on three objects, what draw-everything sends and what the table rows keep.
-\nospsidebyside{draw-everything (baseline)}{%
-  \foreach \o in {0,1,2}{\foreach \g in {0,...,5}{\pgfmathtruncatemacro{\c}{mod(\g,3)}\pgfmathtruncatemacro{\r}{int(\g/3)}
-    \fill[nospData!55] (-2.0+\o*1.45+\c*0.4,-0.5+\r*0.4) rectangle ++(0.35,0.35);}}
-  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {all groups of all objects are drawn};}{%
-  table rows}{%
-  \foreach \o in {0,1,2}{\foreach \g in {0,...,5}{\pgfmathtruncatemacro{\c}{mod(\g,3)}\pgfmathtruncatemacro{\r}{int(\g/3)}\pgfmathtruncatemacro{\m}{mod(\g+\o,3)}
-    \ifnum\m=0 \fill[nospData!55] (-2.0+\o*1.45+\c*0.4,-0.5+\r*0.4) rectangle ++(0.35,0.35);
-    \else \draw[nospSkip, dashed, thick] (-2.0+\o*1.45+\c*0.4,-0.5+\r*0.4) rectangle ++(0.35,0.35); \fi}}
-  \node[font=\scriptsize, text width=4.6cm, align=center] at (0,-1.8) {each object draws only the groups of its own row; the rest (magenta) are skipped};}%
-  {Three objects of a scene, six groups each, as an example. Illustration, not a measured view.\label{fig:w168-sbs}}
 
 \subsection*{Model}
 No model is trained. The stored table is idea \idearef{145}'s table, one table per mesh and seed (card below). The t147 arm adds idea \idearef{147}'s normal bins inside each kept group (open parts always drawn). Fill time: the 27 tables are built from idea \idearef{132}'s filled answers and checked row by row against idea \idearef{145}'s stored mask; idea \idearef{132}'s fill stage took 150.8 s for 57 tables, 27 of them these (the record gives no time per table), and this run writes them as the tool's table files in 0.7 s (source stage of the full run) (\texttt{playground/\_output/132\_bucket\_answer\_table/full/state.json}; \texttt{playground/\_output/168\_scene\_stored\_tables/full/state.json}; \texttt{scripts/table\_export.py}).

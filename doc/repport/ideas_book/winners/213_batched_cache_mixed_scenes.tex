@@ -4,6 +4,17 @@
 
 \paragraph{Builds on.} idea 212 (batched cache mean frame), idea 209 (many copies shared cache timed), idea 211 (shared cache non blocking batch), idea 168 (scene stored tables).
 
+\Cref{fig:poster-213} gives the idea at a glance.
+\winnerposter{id=213, title={batched shared cache on mixed scenes},
+  baseline={live frustum culling,draw kept objects whole},
+  solution={cache lookup per mesh,collect the misses,one batched GPU call per mesh,new entries,draw kept parts},
+  compare={mean frame time per camera path; the worst path},
+  views=walk, viewnote={27 new camera paths, 160 and 640 objects of nine meshes, 3 model seeds},
+  input={camera in each object's frame}, model={one cache per mesh; idea 209's and idea 149's networks on a miss}, modelkind=lookup,
+  output={the parts each object draws},
+  goal={keep the batched cache's gain on scenes of many different meshes},
+  render=213, renderlabel={the app, a mixed scene of nine meshes}}
+
 
 
 \paragraph{Why this idea exists.} Idea \idearef{209}'s shared cache gave wrong plans and wrong holes on mixed scenes. The cause was a buffer of the wrong size, reused across meshes of different sizes, and a replay that used one table for all meshes. Ideas \idearef{209}, \idearef{211} and \idearef{212} were gated on scenes of copies of one mesh, so their mixed-scene figures for that arm are not valid. This idea fixes both faults in its own copy and times the batch on mixed scenes.
@@ -12,7 +23,7 @@
 
 
 \subsection*{Mechanism}
-The batch works as in idea \idearef{212}, on mixed scenes. Each object looks up its mesh's cache table. The misses of a frame are collected, and they are sent to the network as one batched GPU call per mesh. The answers become cache entries, and their masks are used in the same frame. Two faults were fixed first (\Cref{fig:w213-1}). \Cref{fig:w213-v2} shows one frame of a mixed scene as the method sees it.
+The batch works as in idea \idearef{212}, on mixed scenes. Each object looks up its mesh's cache table. The misses of a frame are collected, and they are sent to the network as one batched GPU call per mesh. The answers become cache entries, and their masks are used in the same frame. Two faults were fixed first (\Cref{fig:w213-1}).
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.2cm] (in) {object in view};
@@ -33,18 +44,51 @@ The batch works as in idea \idearef{212}, on mixed scenes. Each object looks up 
 \caption{213 at run time. The table and the entries belong to one mesh. The timed frame includes the batched call.}\label{fig:w213-1}
 \end{figure}
 % source: winning_ideas\213_batched_cache_mixed_scenes\README.md
-\begin{figure}[H]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w213_mechanism.png}
-\caption{Schematic, not to scale: one frame of a scene with three of the nine meshes (A, B, C). Hits are drawn from their mesh's cache entry; misses are collected and sent as one batched GPU call per mesh, and the new entries are used in the same frame. Source: \texttt{winning\_ideas/213\_batched\_cache\_mixed\_scenes/README.md}.}\label{fig:w213-v2}
-\end{figure}
-% source: winning_ideas\213_batched_cache_mixed_scenes\README.md; winning_ideas\213_batched_cache_mixed_scenes\GRADUATION.md; doc\repport\figures\winners\scripts\w213_mechanism.py
 
 \subsection*{How it works}
 \Cref{fig:w213-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w213_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w213_steps.png}
 \caption{213 step by step on the mixed scene of nine meshes: the objects in view, one store per mesh, the frame's answers sized per mesh, and every path's mean frame against live frustum culling and the fixed shared store. Sources in the figure.}\label{fig:w213-steps}
-\end{sidewaysfigure}
+\end{figure}
+
+\Cref{fig:w213-pipe} follows one frame through 213, from the objects to the screen.
+\begin{nosppipeline}{How 213 works, from the objects to the screen, for one frame. Green: kept, a hit or a new answer; magenta (dashed): skipped or a miss; blue: data, and an object drawn whole. The network is trained once, before the run. Illustration, not a measured view.\label{fig:w213-pipe}}
+  \nosppanel{objects in view; the frustum test drops the rest}{%
+    \nospeye{-1.38}{0}\nospfrustum{-1.18}{0}{1.55}{0}{2.0}{2.3}
+    \nospcube[nospWin]{0.1}{0}{0}{0.55}\nospcube[nospWin]{0.95}{-0.45}{0}{0.55}
+    \nospcube[nospSkip, dashed]{0.3}{1.0}{0}{0.55}\nospcube[nospSkip, dashed]{0.2}{-1.0}{0}{0.55}}
+  \nosppanel{each object: the camera in its frame, a lookup in its own mesh's cache}{%
+    \begin{scope}[shift={(0.15,-0.6)}]\nospaxes{1.4}\nospcube{0}{0}{0}{1.1}\end{scope}
+    \nospeye{-1.3}{0.55}\nospprojector{(-1.12,0.55)}{(0.35,-0.1)}}
+  \nosppanel{does an entry's zone hold the eye?}{%
+    \draw[nospWin, thick, dashed] (-0.75,0.2) circle (0.62); \fill[nospWin] (-0.75,0.2) circle (0.05);
+    \nospeye{-0.6}{0.45}\node[font=\scriptsize, text=nospWin] at (-0.75,-0.7) {hit};
+    \draw[nospSkip, thick, dashed] (0.8,-0.1) circle (0.55); \fill[nospSkip] (0.8,-0.1) circle (0.05);
+    \nospeye{0.9}{0.85}\node[font=\scriptsize, text=nospSkip] at (0.8,-0.95) {miss};}
+  \nosppanel{hit: the entry's list of parts is drawn}{%
+    \begin{scope}[shift={(-0.6,-0.7)}]
+    \nospbox[nospWin]{0}{0}{0}{0.85}{0.85}{0.85}\nospbox[nospSkip, dashed]{0.85}{0}{0}{0.85}{0.85}{0.85}
+    \nospbox[nospSkip, dashed]{0}{0.85}{0}{0.85}{0.85}{0.85}\nospbox[nospWin]{0.85}{0.85}{0}{0.85}{0.85}{0.85}\end{scope}}
+  \nosppanel{the frame's misses, at most 16, go as one batched GPU call per mesh}{%
+    \foreach \y in {-0.5,0,0.5}{\foreach \z in {-0.75,-0.25,0.25,0.75}{\draw[black!35] (-0.3,\y) -- (0.4,\z);}}
+    \foreach \z in {-0.75,-0.25,0.25,0.75}{\draw[black!35] (0.4,\z) -- (1.1,0);}
+    \foreach \y in {-0.5,0,0.5}{\filldraw[draw=black!70, fill=nospData!40] (-0.3,\y) circle (0.1);}
+    \foreach \z in {-0.75,-0.25,0.25,0.75}{\filldraw[draw=black!70, fill=nospData!40] (0.4,\z) circle (0.1);}
+    \filldraw[draw=black!70, fill=nospWin!50] (1.1,0) circle (0.1);
+    \foreach \y in {-0.9,-0.45,0,0.45,0.9}{\fill[nospSkip] (-1.5,\y) circle (0.06);}
+    \draw[decorate, decoration={brace, amplitude=3pt}, thick] (-1.36,1.0) -- (-1.36,-1.0);
+    \draw[-{Stealth[length=2mm]}, very thick, nospData] (-1.15,0) -- (-0.45,0);}
+  \nosppanel{the answers become new entries in that mesh's cache, used this frame}{%
+    \begin{scope}[shift={(0.1,-0.2)}]\nospgrid{-1.0}{0}{5}{3}{0.5}
+    \begin{scope}[nosp/3d]\filldraw[draw=nospWin, thick, fill=nospWin!45] (0.5,0,0.5) -- (1.0,0,0.5) -- (1.0,0,1.0) -- (0.5,0,1.0) -- cycle;\end{scope}\end{scope}}
+  \nosppanel{a miss over the 16 is drawn whole this frame}{%
+    \nospcube[nospData]{-0.55}{-0.55}{0}{1.1}}
+  \nosppanel{the kept parts of every object are drawn}{%
+    \nospscreen{3.0}{2.3}
+    \nospcube[nospWin]{-1.3}{-0.3}{0}{0.7}\nospcube[nospData]{0.3}{-0.1}{0}{0.7}}
+\end{nosppipeline}
+% source: winning_ideas\213_batched_cache_mixed_scenes\README.md; winning_ideas\213_batched_cache_mixed_scenes\configs\many_copies_timed.json (budget 16)
 
 Fix A: a freed GPU buffer keeps the capacity it was sized for, and an answer reuses only a buffer of the same capacity. Fix B: in the replay, the shared arm's table belongs to the copy's own mesh, as in the tool. Single-mesh behaviour is unchanged (\texttt{x213\_shared.hpp}, \texttt{timed\_core.py}).
 

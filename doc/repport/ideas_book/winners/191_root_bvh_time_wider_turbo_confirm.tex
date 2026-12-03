@@ -4,6 +4,16 @@
 
 \paragraph{Builds on.} idea 81 (root BVH time wider).
 
+\Cref{fig:poster-191} gives the idea at a glance.
+\winnerposter{id=191, title={winner 81 timed again in Turbo},
+  baseline={default SAH tree,ray walk,timed in Turbo},
+  solution={frozen picks of 81,power guard: Turbo,joined tree,ray walk timed},
+  compare={median ray-walk time per view},
+  views=fibonaccicap, viewnote={26 meshes, 216 held-out cap views, the same rays as winner 81},
+  input={view (camera pose and rays)}, model={kNN lookup (idea 75), picks read from winner 81}, modelkind=lookup,
+  output={root plane, then closest hit},
+  goal={check that winner 81's pick still walks faster than the default SAH tree in Turbo},
+  render=191, renderlabel={the real mesh drawn from the recorded data (a panel of Figure~\ref{fig:w191-steps}); not an app screenshot}}
 
 
 \paragraph{Limits first.} This is a confirmation of winner \idearef{81}, not a new method, and nothing is trained here. The gain is uneven: 1.4 to 87.4 \% per mesh. The run used 216 held-out views per mesh, while the gate spec asks for 256; the integrity check at graduation flagged this as REVIEW. Only traversal is timed, on one thread, on one laptop.
@@ -30,10 +40,54 @@ Winner \idearef{81} times winner \idearef{75}'s root split pick against the defa
 
 \subsection*{How it works}
 \Cref{fig:w191-steps} shows the method step by step on real data from its run.
-\begin{sidewaysfigure}\centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/winners/w191_steps.png}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/winners/w191_steps.png}
 \caption{191 step by step: winner 81's same picks timed again in Turbo, and each mesh's ratio in Turbo against the record (within 0.9 points; below the plain bvh-index tree on all 26). Sources in the figure.}\label{fig:w191-steps}
-\end{sidewaysfigure}
+\end{figure}
+
+\Cref{fig:w191-pipe} follows 191 from winner \idearef{81}'s frozen output to the timed ratio of each mesh.
+\begin{nosppipeline}{How 191 works, from winner 81's frozen picks to the timed ratio. Blue: data; green: the chosen root plane and the tree below it; the default SAH tree is gray; magenta, dashed: the stop when the power plan does not read Turbo. The first two steps are built once, from winner 81's record; nothing is trained. Illustration, not a measured view.\label{fig:w191-pipe}}
+  \nosppanel{winner 81's picks and arms, checked against its manifest (built once)}{%
+    \foreach \r in {0,...,3}{\foreach \k in {0,...,3}{\draw[black!55] (-0.8+\k*0.4,0.55-\r*0.4) rectangle ++(0.4,0.4);}}
+    \filldraw[draw=nospWin, thick, fill=nospWin!35] (-0.4,0.15) rectangle ++(0.4,0.4);
+    \filldraw[draw=nospWin, thick, fill=nospWin!35] (0.4,-0.25) rectangle ++(0.4,0.4);
+    \filldraw[draw=nospWin, thick, fill=nospWin!35] (-0.8,-0.65) rectangle ++(0.4,0.4);
+    \node[font=\tiny] at (0,-0.95) {picks: one plane per view};}
+  \nosppanel{26 timing commands rebuilt and checked (built once)}{%
+    \foreach \y in {0.7,0.35,0.0,-0.35}{\filldraw[draw=nospData, fill=nospData!20] (-1.1,\y-0.12) rectangle (0.9,\y+0.12);
+      \draw[nospWin, thick] (1.05,\y-0.02) -- (1.15,\y-0.12) -- (1.35,\y+0.12);}
+    \node[font=\tiny] at (0,-0.75) {same as the frozen headers};}
+  \nosppanel{power guard: the plan must read Turbo, or no run}{%
+    \draw[thick, rounded corners=2pt] (-0.6,-0.2) rectangle (0.6,0.7);
+    \node[font=\scriptsize] at (0,0.25) {Turbo?};
+    \draw[nosp/pipearrow, nospWin, thin] (0.6,0.25) -- (1.3,0.25);
+    \node[font=\tiny, nospWin!60!black, above] at (0.95,0.3) {yes};
+    \draw[nosp/pipearrow, nospSkip, thin, dashed] (0,-0.2) -- (0,-0.75);
+    \node[font=\tiny, nospSkip, right] at (0.05,-0.6) {no: stop};}
+  \nosppanel{a view: the picked root plane joins two prebuilt subtrees}{%
+    \begin{scope}[shift={(-0.55,-0.6)}]
+    \nospbox{0}{0}{0}{0.7}{1.3}{1.3}\nospbox{0.7}{0}{0}{0.7}{1.3}{1.3}
+    \begin{scope}[nosp/3d]
+      \filldraw[draw=nospWin, thick, fill=nospWin!25] (0.7,0,0) -- (0.7,1.3,0) -- (0.7,1.3,1.3) -- (0.7,0,1.3) -- cycle;
+    \end{scope}\end{scope}}
+  \nosppanel{ray walk timed: 64 rays, 50 rounds, one thread}{%
+    \nospeye{-1.38}{0.1}
+    \foreach \y in {-0.45,0.1,0.65}{\draw[-{Stealth[length=1.4mm]}, nospData] (-1.18,0.1) -- (-0.25,\y);}
+    \begin{scope}[shift={(0.0,-0.55)}]
+    \nospbox{0}{0}{0}{0.5}{1.1}{1.1}\nospbox{0.5}{0}{0}{0.5}{1.1}{1.1}
+    \begin{scope}[nosp/3d]\draw[nosp/wire, nospWin] (0.5,0,0) -- (0.5,1.1,0) -- (0.5,1.1,1.1) -- (0.5,0,1.1) -- cycle;\end{scope}\end{scope}}
+  \nosppanel{the same walk on the default SAH tree and on its A/A copy}{%
+    \begin{scope}[shift={(-1.1,-0.55)}]\nospbox[black!45]{0}{0}{0}{1.0}{1.1}{1.1}\end{scope}
+    \begin{scope}[shift={(0.35,-0.55)}]\nospbox[black!45, dashed]{0}{0}{0}{1.0}{1.1}{1.1}\end{scope}
+    \node[font=\tiny] at (-0.6,-0.95) {default SAH}; \node[font=\tiny] at (0.85,-0.95) {A/A copy};}
+  \nosppanel{ratio per mesh against the default SAH tree; the plan read again}{%
+    \draw[thick] (-1.4,-0.75) -- (1.4,-0.75);
+    \filldraw[draw=nospWin, thick, fill=nospWin!40] (-1.0,-0.75) rectangle ++(0.8,1.2);
+    \fill[black!30] (0.2,-0.75) rectangle ++(0.8,1.3);
+    \draw[dashed, black!60] (-1.0,0.55) -- (1.0,0.55);
+    \node[font=\scriptsize, below] at (-0.6,-0.75) {pick}; \node[font=\scriptsize, below] at (0.6,-0.75) {default};}
+\end{nosppipeline}
+% source: winning_ideas\191_root_bvh_time_wider_turbo_confirm\README.md; winning_ideas\191_root_bvh_time_wider_turbo_confirm\GRADUATION.md; winning_ideas\81_root_bvh_time_wider\README.md
 
 The pick is idea \idearef{75}'s rule: a k-nearest-neighbour choice of the root split for each view. The commands of the 26 timing runs are rebuilt by a script from winner 81's sweep record, because winner 81 kept no command log. Each rebuilt command is checked against the frozen timing header of its mesh. The counted columns of the rebuilt runs equal the record exactly.
 
