@@ -95,6 +95,9 @@
 \makeatletter
 \DeclareRobustCommand{\idearef}[1]{\edef\nospIdeaLabel{idea:\ifnum#1<10 0\fi\number#1}%
   \@ifundefined{r@\nospIdeaLabel}{#1}{\hyperref[\nospIdeaLabel]{#1}}\nospnamefirst{#1}}
+% A clickable idea number with no name tag (owner, 2026-12-03: the at-a-glance page and the group pages).
+\DeclareRobustCommand{\nosplink}[1]{\edef\nospIdeaLabel{idea:\ifnum#1<10 0\fi\number#1}%
+  \@ifundefined{r@\nospIdeaLabel}{#1}{\hyperref[\nospIdeaLabel]{\textcolor{nospGpu}{#1}}}}
 % Short idea names (owner, 2026-12-03): the first \idearef of an idea in a chapter prints "N (name)".
 \newcounter{nospchap}
 \newcommand{\nospsetname}[2]{\expandafter\gdef\csname nospname@\number#1\endcsname{#2}}
