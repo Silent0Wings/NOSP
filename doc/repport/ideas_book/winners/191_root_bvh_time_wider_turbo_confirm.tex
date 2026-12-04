@@ -52,45 +52,46 @@ Winner \idearef{81} times winner \idearef{75}'s root split pick against the defa
 
 \begin{nosppipeline}{How 191 works, from winner \idearef{81}'s frozen picks to the timed ratio. Blue: data; green: the chosen root plane and the tree below it; the default SAH tree is gray; magenta, dashed: the stop when the power plan does not read Turbo. The first two steps are built once, from winner \idearef{81}'s record; nothing is trained. Illustration, not a measured view.\label{fig:w191-pipe}}
   \nosppanel{winner 81's picks and arms, checked against its manifest (built once)}{%
-    \foreach \r in {0,...,3}{\foreach \k in {0,...,3}{\draw[black!55] (-0.84+\k*0.42,0.3-\r*0.42) rectangle ++(0.42,0.42);}}
-    \filldraw[draw=nospWin, thick, fill=nospWin!35] (-0.42,0.3) rectangle ++(0.42,0.42);
-    \filldraw[draw=nospWin, thick, fill=nospWin!35] (0.0,-0.12) rectangle ++(0.42,0.42);
-    \filldraw[draw=nospWin, thick, fill=nospWin!35] (-0.84,-0.54) rectangle ++(0.42,0.42);
-    \node[font=\scriptsize\sffamily] at (0,-1.1) {one plane per view};}
+    \foreach \y in {0.7,0.35,0,-0.35,-0.7}{\draw[black!50, fill=black!8] (-1.0,\y-0.13) rectangle (0.8,\y+0.13); \draw[nospWin, very thick] (0.92,\y-0.02) -- (1.02,\y-0.12) -- (1.22,\y+0.14);}
+    \node[font=\scriptsize\sffamily] at (0,-1.05) {frozen picks, checked};}
   \nosppanel{26 timing commands rebuilt and checked (built once)}{%
-    \foreach \y in {0.6,0.2,-0.2,-0.6}{\filldraw[draw=nospData, fill=nospData!20] (-1.2,\y-0.16) rectangle (0.9,\y+0.16);
-      \draw[nospWin, thick] (1.0,\y-0.02) -- (1.12,\y-0.14) -- (1.36,\y+0.14);}
-    \node[font=\scriptsize\sffamily, align=center] at (0,-1.02) {same as frozen headers};}
+    \foreach \i in {0,...,12}{\foreach \r in {0,1}{\filldraw[draw=nospData, fill=nospData!25] (-1.1+\i*0.18,0.35-\r*0.3) rectangle ++(0.14,0.14);}}
+    \draw[nospWin, very thick] (-0.2,-0.35) -- (-0.05,-0.5) -- (0.22,-0.2);
+    \node[font=\scriptsize\sffamily] at (0,-0.75) {26 commands};
+    \node[font=\scriptsize\sffamily] at (0,-1.05) {same as frozen header};}
   \nosppanel{power guard: the plan must read Turbo, or no run}{%
-    \node[font=\scriptsize\sffamily] at (0,1.0) {power plan};
-    \draw[thick, rounded corners=2pt] (-0.6,-0.1) rectangle (0.6,0.7);
-    \node[font=\scriptsize\sffamily] at (0,0.3) {Turbo?};
-    \draw[nosp/pipearrow, nospWin, thin] (0.6,0.3) -- (1.35,0.3);
-    \node[font=\tiny\sffamily, nospWin!60!black, above] at (0.98,0.32) {yes};
-    \draw[nosp/pipearrow, nospSkip, thin, dashed] (0,-0.1) -- (0,-0.75);
-    \node[font=\tiny\sffamily, nospSkip, right] at (0.05,-0.5) {no: stop};}
+    \node[font=\scriptsize\sffamily] at (0,-1.1) {power plan};
+    \draw[thick, rounded corners=4pt, fill=black!6] (-0.8,0.15) rectangle (0.8,0.6);
+    \filldraw[draw=nospWin, thick, fill=nospWin!60] (0.45,0.375) circle (0.2);
+    \node[font=\scriptsize\sffamily] at (-0.3,0.375) {Turbo?};
+    \draw[nosp/pipearrow, nospSkip, thick, dashed] (-0.5,0.15) -- (-0.5,-0.5);
+    \node[font=\scriptsize\sffamily, nospSkip, anchor=west] at (-0.42,-0.7) {no: stop};
+    \node[font=\scriptsize\sffamily, nospWin!70!black, anchor=west] at (0.2,-0.15) {yes: run};}
   \nosppanel{a view: the picked root plane joins two prebuilt subtrees}{%
-    \begin{scope}[shift={(-0.8,-0.75)}]
-    \nospcube{0}{0}{0}{1.6}
-    \begin{scope}[nosp/3d]
-      \filldraw[draw=nospWin, thick, fill=nospWin!25] (0.8,0,0) -- (0.8,1.6,0) -- (0.8,1.6,1.6) -- (0.8,0,1.6) -- cycle;
-    \end{scope}\end{scope}}
+    \draw[black!55, thick] (-0.7,0.45) -- (-1.05,-0.2) (-0.7,0.45) -- (-0.35,-0.2) (0.7,0.45) -- (0.35,-0.2) (0.7,0.45) -- (1.05,-0.2);
+    \foreach \p in {(-0.7,0.45),(0.7,0.45)}{\fill[black!60] \p circle (0.09);}
+    \foreach \p in {(-1.05,-0.2),(-0.35,-0.2),(0.35,-0.2),(1.05,-0.2)}{\fill[black!60] \p circle (0.07);}
+    \draw[nospWin, line width=3pt] (0,-0.75) -- (0,0.8);
+    \node[font=\scriptsize\sffamily] at (0,-1.0) {root plane};}
   \nosppanel{ray walk timed: 64 rays, 50 rounds, one thread}{%
-    \nospeye{-1.35}{0.2}
-    \foreach \y in {-0.35,0.05,0.4}{\draw[-{Stealth[length=1.4mm]}, nospData, thick] (-1.15,0.2) -- (-0.8,\y);}
-    \begin{scope}[shift={(-0.37,-0.5)}]
-      \nospcube{0}{0}{0}{1.2}
-      \begin{scope}[nosp/3d]\filldraw[draw=nospWin, thick, fill=nospWin!30] (0.6,0,0) -- (0.6,1.2,0) -- (0.6,1.2,1.2) -- (0.6,0,1.2) -- cycle;\end{scope}\end{scope}}
+    \nospeye{-1.35}{0}
+    \foreach \y in {-0.8,-0.4,0,0.4,0.8}{\draw[-{Stealth[length=1.3mm]}, nospData, thick] (-1.15,0) -- (0.5,\y);}
+    \filldraw[draw=nospWin, thick, fill=nospWin!35] (0.55,-0.95) rectangle (0.95,0.95);
+    \node[font=\scriptsize\sffamily, anchor=west] at (-1.4,-1.08) {64 rays, 50 rounds};}
   \nosppanel{the same walk on the default SAH tree and on its A/A copy}{%
-    \begin{scope}[shift={(-0.78,-0.49)}]\nospbox[black!45]{0}{0}{0}{0.8}{1.4}{1.4}\end{scope}
-    \begin{scope}[shift={(0.62,-0.49)}]\nospbox[black!45, dashed]{0}{0}{0}{0.8}{1.4}{1.4}\end{scope}
-    \node[font=\scriptsize\sffamily] at (-0.7,-1.02) {default SAH}; \node[font=\scriptsize\sffamily] at (0.7,-1.02) {A/A copy};}
+    \filldraw[draw=black!60, fill=black!20, thick] (-1.1,0.2) rectangle (1.1,0.5);
+    \draw[black!60, thick, dashed] (-1.1,-0.4) rectangle (1.1,-0.1);
+    \node[font=\scriptsize\sffamily] at (0,0.8) {default SAH};
+    \node[font=\scriptsize\sffamily] at (0,-0.7) {A/A copy};}
   \nosppanel{ratio per mesh against the default SAH tree; the plan read again}{%
-    \draw[thick] (-1.45,-0.8) -- (1.45,-0.8);
-    \filldraw[draw=nospWin, thick, fill=nospWin!40] (-1.25,-0.8) rectangle ++(0.75,1.2);
-    \fill[black!30] (-0.25,-0.8) rectangle ++(0.75,1.35);
-    \draw[dashed, black!60] (-1.4,0.4) -- (1.4,0.4);
-    \node[font=\scriptsize\sffamily, below] at (-0.875,-0.8) {pick}; \node[font=\scriptsize\sffamily, below] at (0.125,-0.8) {default};}
+    \draw[black!50] (-1.3,-0.8) -- (1.3,-0.8);
+    \draw[dashed, black!60] (-1.3,0.5) -- (1.3,0.5);
+    \node[font=\scriptsize\sffamily] at (-1.45,0.5) {1};
+    \foreach \c/\h in {-1.0/0.9,-0.35/1.15,0.3/0.7,0.95/0.45}{%
+      \filldraw[draw=nospWin, thick, fill=nospWin!40] (\c-0.27,-0.8) rectangle (\c-0.02,-0.8+\h);
+      \filldraw[draw=black!50, fill=black!15, thick] (\c+0.02,-0.8) rectangle (\c+0.27,0.5);}
+    \node[font=\scriptsize\sffamily] at (-0.6,-1.08) {pick};
+    \node[font=\scriptsize\sffamily] at (0.6,-1.08) {default};}
 \end{nosppipeline}
 % source: winning_ideas\191_root_bvh_time_wider_turbo_confirm\README.md; winning_ideas\191_root_bvh_time_wider_turbo_confirm\GRADUATION.md; winning_ideas\81_root_bvh_time_wider\README.md
 

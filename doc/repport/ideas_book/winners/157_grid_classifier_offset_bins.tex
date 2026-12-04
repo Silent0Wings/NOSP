@@ -54,46 +54,46 @@ For each view, the code builds 30 features from the camera pose natively, runs a
 
 \begin{nosppipeline}{How 157 works, from a camera pose to a split plane. Blue: data; green: the chosen cell and plane. Every step runs on the CPU. Illustration, not a measured view.\label{fig:w157-pipe}}
   \nosppanel{a camera pose looks at the mesh}{%
-    \nospeye{-1.25}{0.45}
-    \draw[-{Stealth[length=1.6mm]}, nospData, thick] (-0.98,0.38) -- (-0.4,0.02);
-    \begin{scope}[shift={(0.05,-0.75)}]\nospcube{0}{0}{0}{1.3}\end{scope}}
+    \nospeye{-1.3}{0.35}
+    \draw[-{Stealth[length=1.6mm]}, nospData, thick] (-1.1,0.3) -- (-0.25,-0.1);
+    \node[font=\scriptsize\sffamily] at (-0.7,0.75) {camera pose};
+    \begin{scope}[shift={(0.1,-0.75)}]\nospcube{0}{0}{0}{1.2}\end{scope}
+    \node[font=\scriptsize\sffamily] at (0.75,0.5) {mesh};}
   \nosppanel{30 features built from the pose}{%
-    \draw[-{Stealth[length=1.6mm]}, thick] (0.2,0.78) -- (0.2,0.44);
-    \node[font=\scriptsize\sffamily] at (0.2,0.95) {camera pose};
-    \foreach \i in {0,...,8}{\filldraw[draw=black!70, fill=nospData!40] (-1.4+\i*0.31,-0.35) rectangle ++(0.28,0.6);}
-    \node[font=\scriptsize\sffamily] at (0,-0.7) {a vector of features};}
+    \foreach \x/\h in {-1.2/0.4,-0.9/0.9,-0.6/0.6,-0.3/1.1,0/0.3,0.3/0.8,0.6/0.5,0.9/0.95}{\filldraw[draw=black!70, fill=nospData!40] (\x,-0.7) rectangle (\x+0.2,-0.7+\h);}
+    \node[font=\scriptsize\sffamily] at (0,0.92) {30 features};
+    \node[font=\scriptsize\sffamily] at (0,-0.98) {built from the pose};}
   \nosppanel{a small network scores the table}{%
-    \foreach \p in {-0.5,0,0.5}\foreach \q in {-0.6,-0.2,0.2,0.6}{\draw[black!30] (-1.15,\p) -- (-0.6,\q);}
-    \foreach \p in {-0.6,-0.2,0.2,0.6}\foreach \q in {-0.6,-0.2,0.2,0.6}{\draw[black!30] (-0.6,\p) -- (-0.05,\q);}
-    \foreach \p in {-0.5,0,0.5}{\filldraw[fill=nospModel!30, draw=black!70] (-1.15,\p) circle (0.09);}
-    \foreach \p in {-0.6,-0.2,0.2,0.6}{\filldraw[fill=nospModel!30, draw=black!70] (-0.6,\p) circle (0.09); \filldraw[fill=nospModel!30, draw=black!70] (-0.05,\p) circle (0.09);}
-    \draw[black!40] (-0.05,0.2) -- (0.45,0.2) (-0.05,-0.2) -- (0.2,-0.67);
-    \foreach \i in {0,...,4}\draw[black!60, fill=white] (0.45,0.45-\i*0.17) rectangle ++(0.16,0.17);
-    \foreach \i in {0,...,6}\draw[black!60, fill=white] (0.2+\i*0.17,-0.75) rectangle ++(0.17,0.16);
-    \node[font=\scriptsize\sffamily] at (0.55,0.75) {normals};
-    \node[font=\scriptsize\sffamily] at (0.8,-1.0) {offset bins};}
+    \foreach \y in {0.5,0,-0.5}{\filldraw[draw=nospData, fill=nospData!30, thick] (-1.3,\y) circle (0.09);}
+    \foreach \y in {0.5,0,-0.5}{\foreach \z in {0.6,0.2,-0.2,-0.6}{\draw[black!30] (-1.3,\y) -- (-0.45,\z);}}
+    \foreach \z in {0.6,0.2,-0.2,-0.6}{\filldraw[draw=nospModel, fill=nospModel!30, thick] (-0.45,\z) circle (0.09);}
+    \foreach \z in {0.6,0.2,-0.2,-0.6}{\draw[black!30] (-0.45,\z) -- (0.5,0.15); \draw[black!30] (-0.45,\z) -- (0.95,0);}
+    \foreach \y in {0.75,0.45,0.15,-0.15,-0.45}{\filldraw[draw=black!70, fill=white, thick] (0.5,\y-0.1) rectangle (0.7,\y+0.1);}
+    \foreach \y in {-0.6,-0.4,-0.2,0,0.2,0.4,0.6}{\filldraw[draw=black!70, fill=white, thick] (0.95,\y-0.08) rectangle (1.15,\y+0.08);}
+    \node[font=\scriptsize\sffamily] at (0.6,0.98) {normals};
+    \node[font=\scriptsize\sffamily] at (1.05,-0.9) {bins};}
   \nosppanel{every cell scored: the best one is chosen}{%
-    \foreach \i in {0,...,6}\draw[black!55] (-0.55+\i*0.3,-0.75) -- (-0.55+\i*0.3,0.55);
-    \foreach \j in {0,...,5}\draw[black!55] (-0.55,-0.75+\j*0.26) -- (1.25,-0.75+\j*0.26);
-    \filldraw[draw=nospWin, thick, fill=nospWin!45] (0.35,-0.23) rectangle (0.65,0.03);
-    \node[font=\scriptsize\sffamily] at (0.35,-0.95) {offset bins};
-    \node[font=\scriptsize\sffamily, rotate=90] at (-0.85,-0.1) {normals};}
+    \foreach \i in {0,...,6}{\foreach \j in {0,...,5}{\filldraw[draw=black!40, fill=nospData!10] (-0.9+\i*0.3,-0.75+\j*0.27) rectangle ++(0.3,0.27);}}
+    \filldraw[draw=nospWin, very thick, fill=nospWin!50] (0.3,0.06) rectangle (0.6,0.33);
+    \node[font=\scriptsize\sffamily] at (0.15,-0.98) {offset bins};
+    \node[font=\scriptsize\sffamily, rotate=90] at (-1.13,0.06) {normals};}
   \nosppanel{the best normal and bin become a plane}{%
     \begin{scope}[shift={(-0.7,-0.6)}]
-    \nospcube{0}{0}{0}{1.5}
-    \begin{scope}[nosp/3d]
-      \filldraw[draw=nospWin, thick, fill=nospWin!25] (0.8,0,0) -- (0.8,1.5,0) -- (0.8,1.5,1.5) -- (0.8,0,1.5) -- cycle;
-      \draw[-{Stealth[length=1.6mm]}, nospData, very thick] (0.8,0.75,0.75) -- (1.6,0.75,0.75);
-    \end{scope}\end{scope}
-    \node[font=\scriptsize\sffamily, anchor=west] at (0.55,-0.25) {normal};}
+      \nospcube{0}{0}{0}{1.5}
+      \begin{scope}[nosp/3d]
+        \filldraw[draw=nospWin, thick, fill=nospWin!30, fill opacity=0.8] (0,0.7,0) -- (1.5,0.7,0) -- (1.5,0.7,1.5) -- (0,0.7,1.5) -- cycle;
+        \draw[-{Stealth[length=1.6mm]}, nospData, very thick] (0.75,0.7,0.75) -- (0.75,1.55,0.75);
+      \end{scope}
+    \end{scope}
+    \node[font=\scriptsize\sffamily, anchor=west] at (-0.25,0.85) {normal};}
   \nosppanel{the CPU tree builder splits at that plane}{%
-    \begin{scope}[shift={(-0.7,-0.6)}]
-    \nospcube{0}{0}{0}{1.5}
-    \begin{scope}[nosp/3d]
-      \filldraw[draw=nospWin!70, thin, fill=nospWin!20] (0.4,0,0) -- (0.4,1.5,0) -- (0.4,1.5,1.5) -- (0.4,0,1.5) -- cycle;
-      \filldraw[draw=nospWin!70, thin, fill=nospWin!20] (1.1,0,0) -- (1.1,1.5,0) -- (1.1,1.5,1.5) -- (1.1,0,1.5) -- cycle;
-      \filldraw[draw=nospWin, thick, fill=nospWin!55] (0.75,0,0) -- (0.75,1.5,0) -- (0.75,1.5,1.5) -- (0.75,0,1.5) -- cycle;
-    \end{scope}\end{scope}}
+    \begin{scope}[shift={(-0.42,-0.41)}]
+      \nospbox[black!60]{0}{0}{0}{0.7}{1.5}{1.5}
+      \nospbox[black!60]{1.0}{0}{0}{0.7}{1.5}{1.5}
+      \begin{scope}[nosp/3d]
+        \filldraw[draw=nospWin, thick, fill=nospWin!55, fill opacity=0.8] (0.85,0,0) -- (0.85,1.5,0) -- (0.85,1.5,1.5) -- (0.85,0,1.5) -- cycle;
+      \end{scope}
+    \end{scope}}
 \end{nosppipeline}
 % source: winning_ideas\157_grid_classifier_offset_bins\README.md
 

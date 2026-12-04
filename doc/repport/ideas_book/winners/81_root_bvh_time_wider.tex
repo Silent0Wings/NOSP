@@ -39,48 +39,67 @@ A BVH is a tree of boxes that a ray walks to find what it hits. Idea \idearef{75
 
 \begin{nosppipeline}{How 81 works, from a view to the timed ray walk. Green: the chosen root plane and the tree below it; the default SAH tree is gray. The table is built once. Illustration, not a measured view.\label{fig:w81-pipe}}
   \nosppanel{a view: camera pose and rays}{%
-    \nospeye{-1.3}{0.0}\nospfrustum{-1.12}{0.0}{0.95}{0.0}{1.6}{1.8}
-    \begin{scope}[shift={(0.2,-0.55)}]\nospcube{0}{0}{0}{1.0}\end{scope}}
-  \nosppanel{table of counted costs (built once)}{%
-    \begin{scope}[nosp/3d, shift={(-0.1,-0.2)}]
-      \filldraw[draw=nospWin, thick, fill=nospWin!35] (-1.0,0.0,0) -- (1.25,0.0,0) -- (1.25,0.45,0) -- (-1.0,0.45,0) -- cycle;
-      \foreach \i in {0,...,5}\draw[black!55] (-1.0+\i*0.45,-0.75,0) -- (-1.0+\i*0.45,0.9,0);
-      \foreach \j in {0,...,4}\draw[black!55] (-1.0,-0.75+\j*0.41,0) -- (1.25,-0.75+\j*0.41,0);
+    \fill[black!15, draw=black!70, thick] (-1.5,-0.3) rectangle (-0.95,0.3);
+    \fill[black!15, draw=black!70, thick] (-0.95,-0.2) -- (-0.7,-0.45) -- (-0.7,0.45) -- (-0.95,0.2) -- cycle;
+    \begin{scope}[shift={(0.2,-0.55)}]
+      \nospcube{0}{0}{0}{1.1}
     \end{scope}
-    \node[font=\scriptsize\sffamily] at (0.1,-1.02) {root planes};
-    \node[font=\scriptsize\sffamily, rotate=90] at (-1.2,0.0) {views};}
+    \foreach \y in {-0.25,0.05,0.35}{\draw[-{Stealth[length=1.4mm]}, nospData, thick] (-0.65,0.05) -- (0.12,\y);}
+    \node[font=\scriptsize\sffamily] at (-1.2,-0.75) {camera};
+    \node[font=\scriptsize\sffamily] at (0.75,-1.05) {mesh};}
+  \nosppanel{table of counted costs (built once)}{%
+    \foreach \i in {0,...,5}{\foreach \j in {0,...,4}{
+      \fill[black!10, draw=white, thick] (-1.2+0.4*\i,-0.8+0.32*\j) rectangle ++(0.4,0.32);}}
+    \foreach \c/\r in {2/0,4/1,1/2,3/3,5/4}{
+      \fill[nospWin!60, draw=nospWin, thick] (-1.2+0.4*\c,-0.8+0.32*\r) rectangle ++(0.4,0.32);}
+    \node[font=\scriptsize\sffamily] at (0,-1.08) {root planes};
+    \node[font=\scriptsize\sffamily, rotate=90] at (-1.45,0.0) {views};}
   \nosppanel{nearest stored views decide the plane}{%
-    \draw[black!35, dashed] (0,0) circle (0.7);
-    \foreach \x/\y/\k in {0.345/0.2875/1,-0.4025/0.115/1,0.115/-0.46/1,-1.265/0.69/0,1.035/0.805/0,1.265/-0.575/0,-1.035/-0.805/0,0.575/-1.035/0,-0.575/1.0925/0}{
-      \ifnum\k=1 \fill[nospWin] (\x,\y) circle (0.08); \draw[nospWin, thick] (\x,\y) -- (0,0);
-      \else \fill[black!40] (\x,\y) circle (0.07); \fi}
-    \fill[nospData] (0,0) circle (0.1);}
+    \node[font=\scriptsize\sffamily] at (0,1.02) {stored views};
+    \foreach \x/\k in {-1.1/0,-0.66/1,-0.22/0,0.22/1,0.66/0,1.1/0}{
+      \ifnum\k=1 \fill[nospWin!60, draw=nospWin, thick] (\x-0.15,0.5) rectangle (\x+0.15,0.8);
+      \else \fill[black!15, draw=black!50] (\x-0.15,0.5) rectangle (\x+0.15,0.8); \fi}
+    \draw[nosp/pipearrow] (-0.66,0.45) -- (-0.3,-0.12);
+    \draw[nosp/pipearrow] (0.22,0.45) -- (-0.02,-0.12);
+    \filldraw[draw=black, thick, fill=nospData!20, rounded corners=2pt] (-0.5,-0.4) rectangle (0.5,-0.12);
+    \node[font=\scriptsize\sffamily] at (0,-0.26) {view};
+    \draw[nosp/pipearrow] (0.55,-0.26) -- (0.8,-0.26);
+    \filldraw[draw=nospWin, thick, fill=nospWin!25] (0.85,-0.9) -- (0.92,-0.2) -- (1.45,-0.05) -- (1.38,-0.75) -- cycle;
+    \node[font=\scriptsize\sffamily] at (1.15,-1.08) {plane};}
   \nosppanel{the root plane splits the mesh}{%
-    \begin{scope}[shift={(-0.8,-0.75)}]
-    \nospcube{0}{0}{0}{1.6}
-    \begin{scope}[nosp/3d]
-      \filldraw[draw=nospWin, thick, fill=nospWin!25] (0.8,0,0) -- (0.8,1.6,0) -- (0.8,1.6,1.6) -- (0.8,0,1.6) -- cycle;
-    \end{scope}\end{scope}}
+    \begin{scope}[shift={(-0.35,-0.5)}]
+      \nospcube{0}{0}{0}{1.6}
+      \begin{scope}[nosp/3d]
+        \filldraw[draw=nospWin, very thick, fill=nospWin!30, fill opacity=0.8] (0,0,0.8) -- (1.6,0,0.8) -- (1.6,1.6,0.8) -- (0,1.6,0.8) -- cycle;
+      \end{scope}
+    \end{scope}
+    \node[font=\scriptsize\sffamily] at (0,1.02) {one root plane};}
   \nosppanel{two subtrees joined under the new root}{%
-    \begin{scope}[shift={(-0.8,-0.75)}]
-    \nospcube{0}{0}{0}{1.6}
-    \begin{scope}[nosp/3d]
-      \nospbox[black!40]{0.1}{0.15}{0.15}{0.3}{1.3}{1.3}\nospbox[black!40]{0.5}{0.15}{0.15}{0.3}{1.3}{1.3}
-      \nospbox[black!40]{0.9}{0.15}{0.15}{0.3}{1.3}{1.3}\nospbox[black!40]{1.2}{0.15}{0.15}{0.3}{1.3}{1.3}
-      \filldraw[draw=nospWin, thick, fill=nospWin!30] (0.8,0,0) -- (0.8,1.6,0) -- (0.8,1.6,1.6) -- (0.8,0,1.6) -- cycle;
-    \end{scope}\end{scope}}
+    \begin{scope}[shift={(-0.35,-0.5)}]
+      \nospcube{0}{0}{0}{1.6}
+      \begin{scope}[nosp/3d]
+        \nospbox[black!55]{0.1}{0.15}{0.15}{0.6}{1.3}{1.3}
+        \nospbox[black!55]{0.9}{0.15}{0.15}{0.6}{1.3}{1.3}
+        \filldraw[draw=nospWin, very thick, fill=nospWin!30] (0.8,0,0) -- (0.8,1.6,0) -- (0.8,1.6,1.6) -- (0.8,0,1.6) -- cycle;
+      \end{scope}
+    \end{scope}
+    \node[font=\scriptsize\sffamily] at (0,1.02) {two boxes, one root};}
   \nosppanel{ray walk on the chosen tree (timed)}{%
-    \nospeye{-1.35}{0.2}
-    \foreach \y in {-0.35,0.05,0.4}{\draw[-{Stealth[length=1.4mm]}, nospData, thick] (-1.15,0.2) -- (-0.8,\y);}
-    \begin{scope}[shift={(-0.37,-0.5)}]
-      \nospcube{0}{0}{0}{1.2}
-      \begin{scope}[nosp/3d]\filldraw[draw=nospWin, thick, fill=nospWin!30] (0.6,0,0) -- (0.6,1.2,0) -- (0.6,1.2,1.2) -- (0.6,0,1.2) -- cycle;\end{scope}\end{scope}}
+    \nospeye{-1.4}{0.0}
+    \draw[nospData, line width=1.2pt, -{Stealth[length=2mm]}] (-1.2,0.0) -- (1.4,0.0);
+    \foreach \x in {-0.35,0.35,1.0}{\fill[nospWin!35, draw=nospWin, thick, fill opacity=0.9] (\x-0.14,-0.5) rectangle (\x+0.14,0.5);}
+    \node[font=\scriptsize\sffamily] at (0.2,-0.85) {boxes visited};
+    \node[font=\scriptsize\sffamily] at (0,1.02) {one ray, box by box};}
   \nosppanel{timed against the default SAH tree, same views}{%
-    \draw[thick] (-1.45,-0.8) -- (1.45,-0.8);
-    \filldraw[draw=nospWin, thick, fill=nospWin!40] (-1.25,-0.8) rectangle ++(0.75,1.2);
-    \fill[black!30] (-0.25,-0.8) rectangle ++(0.75,1.35);
-    \draw[dashed, black!60] (-1.4,0.4) -- (1.4,0.4);
-    \node[font=\scriptsize\sffamily, below] at (-0.875,-0.8) {chosen}; \node[font=\scriptsize\sffamily, below] at (0.125,-0.8) {default};}
+    \draw[black!60, thick] (0,0.88) circle (0.2);
+    \draw[black!60, thick] (-0.07,1.08) -- (0.07,1.08);
+    \draw[black!60, thick] (0,0.88) -- (0.1,0.98);
+    \draw[thick] (-1.4,-0.6) -- (1.4,-0.6);
+    \fill[nospWin!40, draw=nospWin, thick] (-0.9,-0.6) rectangle ++(0.7,0.8);
+    \fill[black!30, draw=black!60, thick] (0.2,-0.6) rectangle ++(0.7,0.95);
+    \draw[dashed, black!60] (-1.1,0.35) -- (1.1,0.35);
+    \node[font=\scriptsize\sffamily] at (-0.55,-0.85) {chosen};
+    \node[font=\scriptsize\sffamily] at (0.55,-0.85) {default};}
 \end{nosppipeline}
 % source: winning_ideas\81_root_bvh_time_wider\README.md; winning_ideas\81_root_bvh_time_wider\configs\sweep.json; winning_ideas\75_root_split_bvh_index\README.md
 
