@@ -99,26 +99,27 @@ Gate result: PASS 1 of 2 table arms (full run, 2026-11-19, hardware record VALID
 \end{figure}
 % source: winning_ideas\_output\168_scene_stored_tables\full\05_score\scores.json; winning_ideas\_output\168_scene_stored_tables\full\06_summary\gate_summary.md; winning_ideas\_output\168_scene_stored_tables\full\verdict.json; doc\repport\figures\winners\scripts\w168_result_plot.py
 Frame time per object-set (microseconds, walk-through mix):
-\Cref{fig:w168-4} shows the setup.
+\Cref{fig:w168-4} shows the setup. \Cref{fig:w168-c1} plots one result.
 
-\begin{figure}[htbp]\centering
-\begin{tikzpicture}\begin{axis}[nosp base=6.6cm, xlabel={frame time (microseconds, lower is better)}, symbolic y coords={10 objects,40 objects,160 objects}, ytick={10 objects,40 objects,160 objects}, bar width=5pt, enlarge y limits=0.2, legend style={at={(0.97,0.5)}, anchor=east, legend columns=1, fill=white, draw=gray!50},
+\begin{nospchartrow}{2}
+\begin{minipage}[t]{\nsprowwd}\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}\begin{axis}[nosp base=6.6cm, xlabel={frame time (microseconds, lower is better)}, symbolic y coords={10 objects,40 objects,160 objects}, ytick={10 objects,40 objects,160 objects}, bar width=5pt, enlarge y limits=0.2, legend style={at={(0.5,-0.3)}, anchor=north, legend columns=2, draw=none},
   nodes near coords style={font=\tiny, /pgf/number format/fixed, /pgf/number format/precision=0}]
   \addplot[nosp reported, bar shift=-9pt] coordinates {(229,10 objects) (886,40 objects) (3461,160 objects)};
   \addplot[nosp reported, fill=nospRest!20, bar shift=-3pt] coordinates {(149,10 objects) (459,40 objects) (1507,160 objects)};
   \addplot[nosp better, bar shift=3pt] coordinates {(120,10 objects) (364,40 objects) (1216,160 objects)};
   \addplot[nosp worse, bar shift=9pt] coordinates {(241,10 objects) (848,40 objects) (3228,160 objects)};
   \legend{Draw-everything,Per-object frustum culling,t145 (winner),t147 (failed)}
-\end{axis}\end{tikzpicture}
+\end{axis}\end{tikzpicture}}
 \caption{168 frame time per walk-through frame at 10, 40 and 160 objects. The winner t145 is the shortest bar at every size; t147 is close to draw-everything.}\label{fig:w168-4}
-\end{figure}
+\end{minipage}\hfill
 % source: winning_ideas\168_scene_stored_tables\GRADUATION.md
-\Cref{fig:w168-c1} plots one result.
-
 \begin{nospchart}[nosp gain, height=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{\% faster than the baseline (right) or slower (left)}{vs per-object frustum culling,vs draw-everything}{t145 against each baseline (per-object frustum culling: the worst size).\label{fig:w168-c1}}
   \addplot[nosp better] coordinates {(18,vs per-object frustum culling) (47,vs draw-everything)};
 \end{nospchart}
 % source: winning_ideas\168_scene_stored_tables\GRADUATION.md
+\end{nospchartrow}
 \Cref{tab:w168-5} lists the arms and the results.
 
 \begin{table}[htbp]\centering\small

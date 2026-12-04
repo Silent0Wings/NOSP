@@ -123,12 +123,25 @@ Gate: on each seed the network's split cost must be at most that of AA-SAH and o
 \caption{Idea 157 per seed: split cost against AA-SAH and PCA, with the 95\,\% CI upper end (bars), and the decision time on the CPU against its 20 microsecond limit. Grey: reference values from the record. Source: \texttt{winning\_ideas/157\_grid\_classifier\_offset\_bins/GRADUATION.md} and \texttt{full/verdict.json}.}\label{fig:w157-v1}
 \end{figure}
 % source: winning_ideas\157_grid_classifier_offset_bins\GRADUATION.md; winning_ideas\_output\157_grid_classifier_offset_bins\full\verdict.json; doc\repport\figures\winners\scripts\w157_result.py
-\Cref{fig:w157-c1} plots one result.
+\Cref{fig:w157-c1} plots one result. \Cref{fig:w157-c2} plots one result.
 
+\begin{nospchartrow}{2}
 \begin{nospchart}[nosp gain, height=2.8cm, xmin=0]{\% lower split cost than the baseline (right) or higher (left)}{AA-SAH,PCA}{157 against AA-SAH and against the PCA family, bunny, held-out views, worst of 3 seeds.\label{fig:w157-c1}}
   \addplot[nosp better] coordinates {(0.9,AA-SAH) (3.9,PCA)};
 \end{nospchart}
 % source: winning_ideas\157_grid_classifier_offset_bins\GRADUATION.md
+\begin{nospchart}[nosp gain, height=2.8cm]{decision time in $\mu$s (range over the seeds)}{Mean,p99}{Decision time of 157 per view, as a range over the seeds.\label{fig:w157-c2}}
+  
+  
+  
+\nosprange{Mean}{1.27}{1.51}{nospPurple}
+  
+  
+  
+\nosprange{p99}{1.52}{1.99}{nospPurple}
+\end{nospchart}
+% source: winning_ideas\157_grid_classifier_offset_bins\GRADUATION.md
+\end{nospchartrow}
 \Cref{tab:w157-5} lists the arms and the results.
 
 \begin{table}[htbp]\centering\small
@@ -144,19 +157,6 @@ Gap to the exhaustive oracle (label source) & 1 bunny & none & none & 0.24 \% (w
 \end{table}
 % source: winning_ideas\157_grid_classifier_offset_bins\GRADUATION.md
 Seed spread is within 0.01 \%.
-\Cref{fig:w157-c2} plots one result.
-
-\begin{nospchart}[nosp gain, height=2.8cm]{decision time in $\mu$s (range over the seeds)}{Mean,p99}{Decision time of 157 per view, as a range over the seeds.\label{fig:w157-c2}}
-  
-  
-  
-\nosprange{Mean}{1.27}{1.51}{nospPurple}
-  
-  
-  
-\nosprange{p99}{1.52}{1.99}{nospPurple}
-\end{nospchart}
-% source: winning_ideas\157_grid_classifier_offset_bins\GRADUATION.md
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
