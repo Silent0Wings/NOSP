@@ -154,12 +154,20 @@ onion4 (idea \idearef{165} tuned) & 35\,\% (12\,\%) & 54 to 58\,\% across the th
 \bottomrule\end{tabular}
 \end{table}
 % source: winning_ideas\171_scene_visibility_caches_fixed\GRADUATION.md
-\Cref{fig:w171-c3} plots one result.
+\Cref{fig:w171-c3} plots one result. \Cref{fig:w171-c4} plots one result.
 
+\begin{nospchartrow}{2}
 \begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=4.4cm]{frame time at 160 objects, microseconds (shorter is better)}{Draw-everything,Per-object frustum culling,v3,v2,onion4}{Frame time at 160 objects on the walk-through mix.\label{fig:w171-c3}}
   \addplot[nosp neutral] coordinates {(3476,Draw-everything) (1512,Per-object frustum culling) (945,v3) (957,v2) (960,onion4)};
 \end{nospchart}
 % source: winning_ideas\171_scene_visibility_caches_fixed\GRADUATION.md
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=4.2cm]{percent}{Hidden parts wrongly,Pixels wrongly hidden,Other paths vs per-object frustum culling}{Reported ranges: parts by path and size, pixels at 10 objects, gain on the slow, fast and in-place paths. The cache arms also beat both baselines on the slow, fast and in-place paths.\label{fig:w171-c4}}
+  \nosprange{Hidden parts wrongly}{0.4}{6.7}{nospPurple}
+  \nosprange{Pixels wrongly hidden}{0.09}{0.39}{nospPurple}
+  \nosprange{Other paths vs per-object frustum culling}{22}{50}{nospWin}
+\end{nospchart}
+% source: winning_ideas\171_scene_visibility_caches_fixed\GRADUATION.md
+\end{nospchartrow}
 \Cref{tab:w171-5} lists the arms and the results.
 
 \begin{table}[htbp]\centering\small
@@ -175,14 +183,6 @@ onion4 & 97 & 261 & 960 \\
 \end{table}
 % source: winning_ideas\171_scene_visibility_caches_fixed\GRADUATION.md
 Reported, not criteria: the share of wrongly hidden parts and pixels, and the gain on the other paths. The A/A twin is within 0.25 \% of 1 at every size.
-\Cref{fig:w171-c4} plots one result.
-
-\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=4.2cm]{percent}{Hidden parts wrongly,Pixels wrongly hidden,Other paths vs per-object frustum culling}{Reported ranges: parts by path and size, pixels at 10 objects, gain on the slow, fast and in-place paths. The cache arms also beat both baselines on the slow, fast and in-place paths.\label{fig:w171-c4}}
-  \nosprange{Hidden parts wrongly}{0.4}{6.7}{nospPurple}
-  \nosprange{Pixels wrongly hidden}{0.09}{0.39}{nospPurple}
-  \nosprange{Other paths vs per-object frustum culling}{22}{50}{nospWin}
-\end{nospchart}
-% source: winning_ideas\171_scene_visibility_caches_fixed\GRADUATION.md
 
 
 

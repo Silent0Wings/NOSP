@@ -130,8 +130,9 @@ Gate, as recorded (declared before any code or run, my round 7 of decisions, ite
 \caption{Idea 62 on re-jittered rays, counted cost against the default SAH tree. Orange: the classifier on new rays (jitter seeds 1 to 4 pooled). Hollow: the same trees on idea \idearef{56}'s own rays. Grey square: the classifier against the best fixed cell (not the default SAH tree). Bars end at the upper end of the 95\% CI. Source: \texttt{winning\_ideas/\_output/62\_classifier\_rejittered\_rays/full/verdict.json}.}\label{fig:w62-v1}
 \end{figure}
 % source: winning_ideas\_output\62_classifier_rejittered_rays\full\verdict.json; winning_ideas\62_classifier_rejittered_rays\GRADUATION.md; doc\repport\figures\winners\scripts\w62_result.py
-\Cref{fig:w62-c1} charts the recorded results.
+\Cref{fig:w62-c1} charts the recorded results. \Cref{fig:w62-v3} plots each jitter seed on its own, to show that none of them crosses 1.
 
+\begin{nospchartrow}{2}
 \begin{nospchart}[nosp ratio, height=5.2cm, xmin=0.97, xmax=1.005, xtick={0.97,0.98,0.99}]{cost ratio to the default SAH tree (left of 1 is cheaper)}{Seed 1337 new rays,Seed 7 new rays,Seed 42 new rays,Seed 1337 label grid,Seed 7 label grid,Seed 42 label grid}{Idea 62 against the default SAH tree, counted cost, bunny, 972 views. Green: the gated result on new rays (jitter 1 to 4 pooled). Yellow: the same trees on idea \idearef{56}'s label grid (jitter 0), reported only.\label{fig:w62-c1}}
   \nospratio{Seed 1337 new rays}{0.99467}{nospWin}
   \nospratio{Seed 7 new rays}{0.99637}{nospWin}
@@ -141,6 +142,12 @@ Gate, as recorded (declared before any code or run, my round 7 of decisions, ite
   \nospratio{Seed 42 label grid}{0.99773}{nospYellow}
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\62_classifier_rejittered_rays\GRADUATION.md; winning_ideas\_output\62_classifier_rejittered_rays\full\verdict.json
+\begin{minipage}[t]{\nsprowwd}\centering
+\includegraphics[width=\linewidth,height=.34\textheight,keepaspectratio]{figures/winners/w62_jitter.png}
+\caption{Each dot is one jitter seed for one training seed, computed from the counted costs of the record (the \texttt{proxy} column of \texttt{scorer\_seed*.csv}). Every jitter seed stays below 1. No real render exists for idea \idearef{62}, so this second data plot takes its place.}\label{fig:w62-v3}
+\end{minipage}\hfill
+% source: winning_ideas\_output\62_classifier_rejittered_rays\full\03_score\scorer_seed{1337,7,42}.csv; winning_ideas\_output\62_classifier_rejittered_rays\full\verdict.json; doc\repport\figures\winners\scripts\w62_jitter.py
+\end{nospchartrow}
 \Cref{tab:w62-5} lists the arms and their numbers.
 
 \begin{table}[htbp]\centering\small
@@ -157,14 +164,6 @@ Same trees on idea \idearef{56}'s label grid (jitter 0, reference) & bunny & non
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\62_classifier_rejittered_rays\GRADUATION.md; winning_ideas\_output\62_classifier_rejittered_rays\full\verdict.json
 
 In plain terms: the margin on new rays matches the one idea \idearef{56} found on its own rays.
-
-\Cref{fig:w62-v3} plots each jitter seed on its own, to show that none of them crosses 1.
-
-\begin{figure}[htbp]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w62_jitter.png}
-\caption{Each dot is one jitter seed for one training seed, computed from the counted costs of the record (the \texttt{proxy} column of \texttt{scorer\_seed*.csv}). Every jitter seed stays below 1. No real render exists for idea \idearef{62}, so this second data plot takes its place.}\label{fig:w62-v3}
-\end{figure}
-% source: winning_ideas\_output\62_classifier_rejittered_rays\full\03_score\scorer_seed{1337,7,42}.csv; winning_ideas\_output\62_classifier_rejittered_rays\full\verdict.json; doc\repport\figures\winners\scripts\w62_jitter.py
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

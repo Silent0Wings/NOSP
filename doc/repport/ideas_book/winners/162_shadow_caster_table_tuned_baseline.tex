@@ -127,16 +127,14 @@ A/A control (tuned check twice): ratio & 0.9994 to 1.0000 & & \\
 \bottomrule\end{tabular}
 \end{table}
 % source: winning_ideas\162_shadow_caster_table_tuned_baseline\GRADUATION.md
-\Cref{fig:w162-v1} plots the same medians as ratios, with the 95\,\% range of each tier.
+\Cref{fig:w162-v1} plots the same medians as ratios, with the 95\,\% range of each tier. \Cref{fig:w162-c2} plots one result.
 
-\begin{figure}[htbp]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w162_result_ratio.png}
+\begin{nospchartrow}{2}
+\begin{minipage}[t]{\nsprowwd}\centering
+\includegraphics[width=\linewidth,height=.34\textheight,keepaspectratio]{figures/winners/w162_result_ratio.png}
 \caption{Table frame cost divided by each baseline, per size tier. Dots are medians, bars the 95\,\% bootstrap range, small dots one mesh each (worst of 3 seeds). Below 1 the table is faster; all six ranges lie below 1. Source: \texttt{winning\_ideas/\allowbreak 162\_shadow\_caster\_table\_tuned\_baseline/\allowbreak\_output/\allowbreak 162\_shadow\_caster\_table\_tuned\_baseline/\allowbreak full/09\_score/scores.json} and \texttt{10\_summary/gate\_summary.md}.}\label{fig:w162-v1}
-\end{figure}
+\end{minipage}\hfill
 % source: winning_ideas\_output\162_shadow_caster_table_tuned_baseline\full\09_score\scores.json; winning_ideas\_output\162_shadow_caster_table_tuned_baseline\full\10_summary\gate_summary.md; doc\repport\figures\winners\scripts\w162_result_ratio.py
-Reported beside the gate, not gated, are the ranges below (each over the three tiers). No reported arm is faster than the table.
-\Cref{fig:w162-c2} plots one result.
-
 \begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}=6.4cm, width=0.68\linewidth]{percent, range over the tiers}{Checking every part of 146 slower than tuned check,Tuned check faster than whole-mesh draw,Box tree of 146 slower than tuned check,Per-pose best case cheaper than tuned check,146 gain over checking every part,162 gain over the tuned check}{Reported beside the gate, not gated. The last two rows are the table's own gain against checking every part (weak) and against the tuned check (item 148).\label{fig:w162-c2}}
   \nosprange{Checking every part of 146 slower than tuned check}{37}{40}{nospFail}
   \nosprange{Tuned check faster than whole-mesh draw}{14}{22}{nospPurple}
@@ -146,6 +144,8 @@ Reported beside the gate, not gated, are the ranges below (each over the three t
   \nosprange{162 gain over the tuned check}{32.7}{46.3}{nospWin}
 \end{nospchart}
 % source: winning_ideas\162_shadow_caster_table_tuned_baseline\GRADUATION.md
+\end{nospchartrow}
+Reported beside the gate, not gated, are the ranges below (each over the three tiers). No reported arm is faster than the table.
 
 \Cref{fig:w162-v3} shows where the frame cost goes, per mesh. No real render exists for this idea, so this is a data plot.
 

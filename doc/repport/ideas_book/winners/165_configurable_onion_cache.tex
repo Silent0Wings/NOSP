@@ -172,12 +172,18 @@ Holes, share of visible parts (reported only) & 0.43\,\% & 0.59\,\% & 0.41\,\% \
 \bottomrule\end{tabular}
 \end{table}
 % source: winning_ideas\165_configurable_onion_cache\GRADUATION.md
-\Cref{fig:w165-c4} plots one result.
+\Cref{fig:w165-c4} plots one result. \Cref{fig:w165-c5} plots one result.
 
+\begin{nospchartrow}{2}
 \begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the whole-mesh draw (idea 149's V3)}{Run T100k,Run T250k,Run T500k,Retime T100k,Retime T250k,Retime T500k}{For comparison: idea \idearef{149}'s V3 in its own run (item 145) and its later re-timing (item 153). The bars above for 165 are level with or above these.\label{fig:w165-c4}}
   \addplot[nosp reported] coordinates {(36.8,Run T100k) (37.1,Run T250k) (51.6,Run T500k) (36.5,Retime T100k) (37.2,Retime T250k) (51.8,Retime T500k)};
 \end{nospchart}
 % source: winning_ideas\165_configurable_onion_cache\GRADUATION.md
+\begin{nospchart}[nosp base=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{camera speed in degrees per frame where 160's V2 stops beating the whole-mesh draw (idea 163)}{T100k,T250k,T500k}{Break-even speed of winner \idearef{160}'s V2 setting; this idea's own was not measured (its run timed one slow path only).\label{fig:w165-c5}}
+  \addplot[nosp neutral] coordinates {(0.15,T100k) (0.45,T250k) (0.89,T500k)};
+\end{nospchart}
+% source: winning_ideas\165_configurable_onion_cache\GRADUATION.md
+\end{nospchartrow}
 The configurable onion is at least level with it.
 
 \Cref{fig:w165-v3} compares the wrongly hidden parts per tier.
@@ -196,12 +202,5 @@ The configurable onion is at least level with it.
   \item The integrity check at graduation was REVIEW: 108 views per mesh, below the 256 that the verdict check asks for.
   \item The rule ``no reported grid point is faster than the chosen setting'' was checked read-only (audit of 2026-11-19): none is.
 \end{itemize}
-
-\Cref{fig:w165-c5} plots one result.
-
-\begin{nospchart}[nosp base=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{camera speed in degrees per frame where 160's V2 stops beating the whole-mesh draw (idea 163)}{T100k,T250k,T500k}{Break-even speed of winner \idearef{160}'s V2 setting; this idea's own was not measured (its run timed one slow path only).\label{fig:w165-c5}}
-  \addplot[nosp neutral] coordinates {(0.15,T100k) (0.45,T250k) (0.89,T500k)};
-\end{nospchart}
-% source: winning_ideas\165_configurable_onion_cache\GRADUATION.md
 
 \nospdetailpointer{165}

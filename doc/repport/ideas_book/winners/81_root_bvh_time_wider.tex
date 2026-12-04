@@ -130,12 +130,19 @@ Gate, as recorded: for every mesh in the pre-listed set of 26 meshes, on the hel
 \end{figure}
 % source: winning_ideas\_output\81_root_bvh_time_wider\full\verdict.json; winning_ideas\_output\191_root_bvh_time_wider_turbo_confirm\full\gate_summary.md; doc\repport\figures\winners\scripts\w081_root_bvh_time_wider_v1_result.py
 
-\Cref{fig:w81-c1} charts the recorded results.
+\Cref{fig:w81-c1} charts the recorded results. \Cref{fig:w81-v3} checks the timer: a copy of the default SAH tree timed against itself stays inside the limits on all 26 meshes.
 
+\begin{nospchartrow}{2}
 \begin{nospchart}[nosp gain, height=5.9cm]{\% faster than the default SAH tree (median over meshes of the scene type)}{Architecture,Clutter,Interior,Organic,Thin,Low-poly}{Idea 81 pick against the default SAH tree, timed, by scene type (3 or 4 meshes each, weak evidence). Every one of the 26 meshes passed the gate.\label{fig:w81-c1}}
   \addplot[nosp better] coordinates {(16,Architecture) (14,Clutter) (7,Interior) (5,Organic) (3,Thin) (2,Low-poly)};
 \end{nospchart}
 % source: winning_ideas\191_root_bvh_time_wider_turbo_confirm\GRADUATION.md; winning_ideas\_output\191_root_bvh_time_wider_turbo_confirm\full\gate_summary.md; playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\81_root_bvh_time_wider\GRADUATION.md
+\begin{minipage}[t]{\nsprowwd}\centering
+\includegraphics[width=\linewidth,height=.34\textheight,keepaspectratio]{figures/winners/w081_root_bvh_time_wider_v3_aa.png}
+\caption{A/A control: the default SAH tree timed against a second copy of itself, one point per mesh. Every point is inside the limits (ratio within 0.25\,\% of 1, CI half-width at most 0.5\,\%) on all 26 meshes. Source: \texttt{winning\_ideas/\_output/81\_root\_bvh\_time\_wider/full/verdict.json} (aa keys).}\label{fig:w81-v3}
+\end{minipage}\hfill
+% source: winning_ideas\_output\81_root_bvh_time_wider\full\verdict.json; winning_ideas\81_root_bvh_time_wider\GRADUATION.md; doc\repport\figures\winners\scripts\w081_root_bvh_time_wider_v3_aa.py
+\end{nospchartrow}
 \Cref{tab:w81-5} lists the arms and their numbers.
 
 \begin{table}[htbp]\centering\small
@@ -161,14 +168,6 @@ A/A control on every mesh: the ratio stays at 1 (chart below), half-width at mos
   \nosprange{A/A ratio}{0.999}{1.002}{nospPurple}
 \end{nospchart}
 % source: winning_ideas\191_root_bvh_time_wider_turbo_confirm\GRADUATION.md; winning_ideas\_output\191_root_bvh_time_wider_turbo_confirm\full\gate_summary.md; playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\81_root_bvh_time_wider\GRADUATION.md
-
-\Cref{fig:w81-v3} checks the timer: a copy of the default SAH tree timed against itself stays inside the limits on all 26 meshes.
-
-\begin{figure}[htbp]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w081_root_bvh_time_wider_v3_aa.png}
-\caption{A/A control: the default SAH tree timed against a second copy of itself, one point per mesh. Every point is inside the limits (ratio within 0.25\,\% of 1, CI half-width at most 0.5\,\%) on all 26 meshes. Source: \texttt{winning\_ideas/\_output/81\_root\_bvh\_time\_wider/full/verdict.json} (aa keys).}\label{fig:w81-v3}
-\end{figure}
-% source: winning_ideas\_output\81_root_bvh_time_wider\full\verdict.json; winning_ideas\81_root_bvh_time_wider\GRADUATION.md; doc\repport\figures\winners\scripts\w081_root_bvh_time_wider_v3_aa.py
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

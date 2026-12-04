@@ -111,21 +111,21 @@ Gate result: PASS 3 of 3 sizes (repeat full run, 2026-11-19, hardware record VAL
 \caption{Median shadow-pass time of t\_sun divided by each baseline, at 10, 40 and 160 objects. Below 1 is faster; the line at 1.0 is the baseline. Orange diamonds: the worst of three suns, which the gate uses; grey circles: the other two suns; the orange bar: the 95\,\% range of that sun. Source: \texttt{winning\_ideas/\_output/169\_scene\_shadow\_tables/full/06\_score/scores.json}.}\label{fig:w169-v1}
 \end{figure}
 % source: winning_ideas\_output\169_scene_shadow_tables\full\06_score\scores.json; doc\repport\figures\winners\scripts\w169_result_ratio.py
-\Cref{fig:w169-4} shows the setup.
+\Cref{fig:w169-4} shows the setup. \Cref{fig:w169-c1} plots one result.
 
-\begin{figure}[htbp]\centering
-\begin{tikzpicture}\begin{axis}[nosp base=5.6cm, xlabel={shadow pass per frame (microseconds, lower is better)}, symbolic y coords={10 objects,40 objects,160 objects}, ytick={10 objects,40 objects,160 objects}, bar width=5pt, enlarge y limits=0.2, legend style={at={(0.97,0.5)}, anchor=east, legend columns=1, fill=white, draw=gray!50},
+\begin{nospchartrow}{2}
+\begin{minipage}[t]{\nsprowwd}\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}\begin{axis}[nosp base=5.6cm, xlabel={shadow pass per frame (microseconds, lower is better)}, symbolic y coords={10 objects,40 objects,160 objects}, ytick={10 objects,40 objects,160 objects}, bar width=5pt, enlarge y limits=0.2, legend style={at={(0.5,-0.32)}, anchor=north, legend columns=-1, draw=none, /tikz/every even column/.append style={column sep=6pt}},
   nodes near coords style={font=\tiny, /pgf/number format/fixed, /pgf/number format/precision=0}]
   \addplot[nosp reported, bar shift=-6pt] coordinates {(309,10 objects) (1256,40 objects) (5225,160 objects)};
   \addplot[nosp reported, fill=nospRest!20, bar shift=0pt] coordinates {(390,10 objects) (1587,40 objects) (6608,160 objects)};
   \addplot[nosp better, bar shift=6pt] coordinates {(218,10 objects) (911,40 objects) (3798,160 objects)};
   \legend{Draw-everything (shadow pass),Tuned check,t\_sun (winner)}
-\end{axis}\end{tikzpicture}
+\end{axis}\end{tikzpicture}}
 \caption{169 shadow pass per frame at the worst sun. The winner t\_sun is the shortest bar at every size.}\label{fig:w169-4}
-\end{figure}
+\end{minipage}\hfill
 % source: winning_ideas\169_scene_shadow_tables\GRADUATION.md
-\Cref{fig:w169-c1} plots one result.
-
 \begin{nospchart}[nosp ratio, height=4.4cm, xmin=0.5, xmax=1.0, enlarge x limits={upper, value=0.25}, xtick={0.5,0.6,0.7,0.8,0.9}]{median ratio to the baseline (below 1 is faster)}{vs draw-everything S10,vs draw-everything S40,vs tuned check S10,vs tuned check S40}{Median ratios of the earlier full PASS run (item 197) at 10 and 40 objects.\label{fig:w169-c1}}
   \nospratio{vs draw-everything S10}{0.7148}{nospWin}
   \nospratio{vs draw-everything S40}{0.7330}{nospWin}
@@ -133,6 +133,7 @@ Gate result: PASS 3 of 3 sizes (repeat full run, 2026-11-19, hardware record VAL
   \nospratio{vs tuned check S40}{0.5802}{nospWin}
 \end{nospchart}
 % source: winning_ideas\169_scene_shadow_tables\GRADUATION.md
+\end{nospchartrow}
 \Cref{tab:w169-5} lists the arms and the results.
 
 \begin{table}[htbp]\centering\small

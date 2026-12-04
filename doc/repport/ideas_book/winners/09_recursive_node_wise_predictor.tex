@@ -133,9 +133,9 @@ Gate, as recorded: for every seed, pooled depth-2 model cost / pooled depth-2 co
 % source: winning_ideas\_output\09_recursive_node_wise_predictor\full\verdict.json; winning_ideas\_output\09_recursive_node_wise_predictor\full\06_summary\gate_summary.md; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json; winning_ideas\09_recursive_node_wise_predictor\GRADUATION.md; doc\repport\figures\winners\scripts\w09_result_plot.py
 \Cref{fig:w09-c1} sets the model against the simple split rule's tree for each seed.
 
-\Cref{fig:w09-c2} sets the model against the labeler's own trees.
+\Cref{fig:w09-c2} sets the model against the labeler's own trees, and \Cref{fig:w09-c3} places the depth-4 latency against the budget.
 
-\begin{nospchartrow}{2}
+\begin{nospchartrow}{3}
 \begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=5.9cm]{model cost / simple split rule cost (left of 1 is cheaper)}{Full 1337,Full 42,Full 7,Confirm 1337,Confirm 42,Confirm 7}{Idea 09 against the simple split rule's tree. Green: gated, all PASS. Full run: 60 held-out views per seed; confirmation (idea \idearef{59}): 256 per seed.\label{fig:w09-c1}}
   \nospratio{Full 1337}{0.9367}{nospWin}
   \nospratio{Full 42}{0.9344}{nospWin}
@@ -150,6 +150,11 @@ Gate, as recorded: for every seed, pooled depth-2 model cost / pooled depth-2 co
   \nospratio{Model vs labeler 42}{0.9532}{nospYellow}
   \nospratio{Model vs labeler 7}{0.9509}{nospYellow}
   \nospratio{Depth 2 vs depth 1}{0.5771}{nospYellow}
+\end{nospchart}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\09_recursive_node_wise_predictor\GRADUATION.md; winning_ideas\_output\09_recursive_node_wise_predictor\full\verdict.json; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
+\begin{nospchart}[nosp base, xmin=0, xmax=500, enlarge x limits=false]{depth-4 latency (microseconds)}{Budget,Full run,Confirmation}{Depth-4 latency against the budget (idea \idearef{09} full run and idea \idearef{59} confirmation).\label{fig:w09-c3}}
+\addplot[nosp neutral] coordinates {(200,Budget)};
+\addplot[nosp neutral] coordinates {(304,Full run) (382.5,Confirmation)};
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\09_recursive_node_wise_predictor\GRADUATION.md; winning_ideas\_output\09_recursive_node_wise_predictor\full\verdict.json; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
 \end{nospchartrow}
@@ -178,15 +183,8 @@ In plain terms: the model's trees are cheaper than the simple split rule's on ev
   \item The baseline is weak: the simple split rule. Against the labeler's own trees the model is also cheaper, and that comparison is reported, not gated.
   \item On the real path this model costs about 1.03 times the default SAH tree, and its gate uses a substitute cost. The PASS beats the simple split rule, not the default SAH tree.
   \item One mesh (the bunny) and one orbit of views. No other mesh was part of this gate.
-  \item The latency budget at depth 4 was not met in either run (chart below). I decided on the budget as a report only, so it blocks nothing (\texttt{owner\_decisions.md}, item 121).
+  \item The latency budget at depth 4 was not met in either run (\Cref{fig:w09-c3}). I decided on the budget as a report only, so it blocks nothing (\texttt{owner\_decisions.md}, item 121).
   \item The first full run had 240 views, which the integrity check flagged as fewer than 256. The confirmation with 1024 views and 256 held out (idea \idearef{59}) passed the same gate.
 \end{itemize}
-\Cref{fig:w09-c3} places the depth-4 latency against the budget.
-
-\begin{nospchart}[nosp base, xmin=0, xmax=500, enlarge x limits=false]{depth-4 latency (microseconds)}{Budget,Full run,Confirmation}{Depth-4 latency against the budget (idea \idearef{09} full run and idea \idearef{59} confirmation).\label{fig:w09-c3}}
-\addplot[nosp neutral] coordinates {(200,Budget)};
-\addplot[nosp neutral] coordinates {(304,Full run) (382.5,Confirmation)};
-\end{nospchart}
-% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\09_recursive_node_wise_predictor\GRADUATION.md; winning_ideas\_output\09_recursive_node_wise_predictor\full\verdict.json; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
 
 \nospdetailpointer{9}

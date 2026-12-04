@@ -125,9 +125,9 @@ Gate, as recorded (declared before any run, my round 7 of decisions, item 1): fo
 \subsection*{Results against the baselines}
 \Cref{fig:w59-c1} charts the recorded results.
 
-\Cref{fig:w59-c2} charts the recorded results.
+\Cref{fig:w59-c2} charts the recorded results. \Cref{fig:w59-c3} charts the recorded results.
 
-\begin{nospchartrow}{2}
+\begin{nospchartrow}{3}
 \begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=3.2cm]{model cost / simple split rule cost (left of 1 is cheaper)}{Seed 1337,Seed 42,Seed 7}{Idea 59 against the simple split rule's tree, 256 held-out views per seed. Green: gated, all PASS.\label{fig:w59-c1}}
   \nospratio{Seed 1337}{0.93939}{nospWin}
   \nospratio{Seed 42}{0.93856}{nospWin}
@@ -139,6 +139,11 @@ Gate, as recorded (declared before any run, my round 7 of decisions, item 1): fo
   \nospratio{Model vs labeler 42}{0.94560}{nospYellow}
   \nospratio{Model vs labeler 7}{0.93948}{nospYellow}
   \nospratio{Depth 2 vs depth 1}{0.5829}{nospYellow}
+\end{nospchart}
+% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\59_recursive_node_wise_confirm\GRADUATION.md; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, xmax=450]{depth-4 latency (microseconds, p99)}{Budget,Confirmation}{Depth-4 latency of the confirmation against the budget.\label{fig:w59-c3}}
+\addplot[nosp neutral] coordinates {(200,Budget)};
+\addplot[nosp neutral] coordinates {(382.5,Confirmation)};
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\59_recursive_node_wise_confirm\GRADUATION.md; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
 \end{nospchartrow}
@@ -183,12 +188,5 @@ In plain terms: on the 256 held-out views the model's trees are cheaper than the
   \item The latency at depth 4 (p99) is above the budget (chart below). I made the budget a report only (\texttt{owner\_\allowbreak{}decisions.md}, item 121).
   \item Device for training: cpu, as written in the run record.
 \end{itemize}
-\Cref{fig:w59-c3} charts the recorded results.
-
-\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, xmax=450]{depth-4 latency (microseconds, p99)}{Budget,Confirmation}{Depth-4 latency of the confirmation against the budget.\label{fig:w59-c3}}
-\addplot[nosp neutral] coordinates {(200,Budget)};
-\addplot[nosp neutral] coordinates {(382.5,Confirmation)};
-\end{nospchart}
-% source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\59_recursive_node_wise_confirm\GRADUATION.md; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
 
 \nospdetailpointer{59}

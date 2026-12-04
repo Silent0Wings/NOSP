@@ -146,12 +146,19 @@ A/A control (frustum twin) & aa\_abs\_error\_max 0.000245; half-width 0.0018 \\
 \bottomrule\end{tabular}
 \end{table}
 % source: winning_ideas\168_scene_stored_tables\GRADUATION.md
-\Cref{fig:w168-c2} plots one result.
+\Cref{fig:w168-c2} plots one result. \Cref{fig:w168-c6} plots one result.
 
+\begin{nospchartrow}{2}
 \begin{nospchart}[nosp base=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{\% of screen pixels wrongly hidden (all of them the tables' own hides)}{10 objects,40 objects,160 objects}{Wrongly hidden pixels on screen, reported, not a criterion.\label{fig:w168-c2}}
   \addplot[nosp reported] coordinates {(5.2,10 objects) (4.1,40 objects) (1.7,160 objects)};
 \end{nospchart}
 % source: winning_ideas\168_scene_stored_tables\GRADUATION.md
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}=3.2cm, width=0.76\linewidth]{\% slower than the baselines}{Item 185 as written,Frame times in the same entry}{t147 slower than the baselines, two readings.\label{fig:w168-c6}}
+  \nosprange{Item 185 as written}{62}{99}{nospFail}
+  \nosprange{Frame times in the same entry}{62}{114}{nospFail}
+\end{nospchart}
+% source: winning_ideas\168_scene_stored_tables\GRADUATION.md
+\end{nospchartrow}
 Reported, not criteria: wrongly hidden groups, lookups beyond the last distance band, and idea \idearef{171}'s caches against t145 at 160 objects (idea \idearef{171}'s own run, not this one).
 \Cref{fig:w168-c3} plots one result.
 
@@ -177,13 +184,6 @@ Reported, not criteria: wrongly hidden groups, lookups beyond the last distance 
 \begin{itemize}
   \item The winner is the t145 arm only. The t147 arm is a recorded fail: its bin test runs on the host for each kept object and costs more than it saves. Winner \idearef{147} on one object is not affected.
   \item Item 185 states t147 as 62 to 99 \,\% slower, but the frame times in the same entry give a wider range at the three sizes (chart). I quote the decisions file as the record.
-\Cref{fig:w168-c6} plots one result.
-
-\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}=3.2cm, width=0.76\linewidth]{\% slower than the baselines}{Item 185 as written,Frame times in the same entry}{t147 slower than the baselines, two readings.\label{fig:w168-c6}}
-  \nosprange{Item 185 as written}{62}{99}{nospFail}
-  \nosprange{Frame times in the same entry}{62}{114}{nospFail}
-\end{nospchart}
-% source: winning_ideas\168_scene_stored_tables\GRADUATION.md
   \item The tables were filled for other views. So the on-screen hides (chart in the results) are the tables' own, and they are larger than the caches of idea \idearef{171}, whose hides are 0.1 to 0.4\,\% of pixels.
   \item The result holds for the walk-through mix. Slow, fast and in-place paths are reported in the summary.
   \item Frame time includes the host's lookup and decision. Shading is not in the scene tool.

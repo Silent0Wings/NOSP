@@ -119,14 +119,6 @@ Each frame the tree must follow the mesh as it moves. The usual engine rule refi
 % source: playground\205_growth_rule_five_percent\README.md
 The gate, as recorded: on small meshes (about 80,000 to 130,000 triangles), the median over the test meshes of the growth rule's pooled update time, against the usual engine rule's, is below 1. The upper end of its 95 \% bootstrap range is below 1. The median of its pooled tree SAH sum, against the usual engine rule's, is at most 1.05. The owner chose the 5 \% limit (decision 303) and accepted up to 5 \% quality loss (decision 304), both on 2026-11-26.
 
-\Cref{fig:w205-v3} is the trust check for the timer on the test meshes: the A/A control stays inside the 1.5\,\% limits on all 12.
-
-\begin{figure}[htbp]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w205_growth_rule_five_percent_v3_aa.png}
-\caption{A/A control on the 12 test meshes, the usual engine rule timed twice: the ratio is within 1.5\,\% of 1 and the CI half-width is at most 1.5\,\% on every mesh. Source: \texttt{09\_summary/gate\_summary.md}, test-mesh table (A/A columns).}\label{fig:w205-v3}
-\end{figure}
-% source: winning_ideas\_output\205_growth_rule_five_percent\full\09_summary\gate_summary.md; winning_ideas\205_growth_rule_five_percent\GRADUATION.md; doc\repport\figures\winners\scripts\w205_growth_rule_five_percent_v3_aa.py
-
 \begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w205_app_clean.png}
 \caption{App screenshot of a test run, frame 60, showing the scene of the growth rule as the winner draws it. Not a measurement.}\label{fig:w205-v4}
@@ -166,13 +158,20 @@ Total per frame & 41.7 & 16.1 \\
 % source: playground\_output\205_growth_rule_five_percent\full\verdict.json; playground\_output\205_growth_rule_five_percent\full\09_summary\gate_summary.md; winning_ideas\205_growth_rule_five_percent\GRADUATION.md
 The rebuilds were 52 \% of the usual engine rule's frame and 15 \% of the growth rule's frame. The growth rule rebuilt 0.15 subtrees per frame at the median; the usual engine rule rebuilt 0.05.
 
-\Cref{fig:w205-v1} gives the result per test mesh: left, the update time; right, the tree quality against the 5\,\% limit.
+\Cref{fig:w205-v1} gives the result per test mesh: left, the update time; right, the tree quality against the 5\,\% limit. \Cref{fig:w205-v3} is the trust check for the timer on the test meshes: the A/A control stays inside the 1.5\,\% limits on all 12.
 
-\begin{figure}[htbp]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w205_growth_rule_five_percent_v1_result.png}
+\begin{nospchartrow}{2}
+\begin{minipage}[t]{\nsprowwd}\centering
+\includegraphics[width=\linewidth,height=.34\textheight,keepaspectratio]{figures/winners/w205_growth_rule_five_percent_v1_result.png}
 \caption{Growth rule against the usual engine rule on the 12 fresh test meshes (80k to 130k triangles, Turbo). Left: the update time ratio, median 0.40, with the upper end of its 95\,\% CI; all 12 are below 1. Right: the tree quality ratio, median 1.03, against the 1.05 limit; the limit is gated on the median, and four single meshes lie above it. Source: \texttt{winning\_ideas/\_output/205\_growth\_rule\_five\_percent/full/09\_summary/gate\_summary.md}.}\label{fig:w205-v1}
-\end{figure}
+\end{minipage}\hfill
 % source: winning_ideas\_output\205_growth_rule_five_percent\full\09_summary\gate_summary.md; doc\repport\figures\winners\scripts\w205_growth_rule_five_percent_v1_result.py
+\begin{minipage}[t]{\nsprowwd}\centering
+\includegraphics[width=\linewidth,height=.34\textheight,keepaspectratio]{figures/winners/w205_growth_rule_five_percent_v3_aa.png}
+\caption{A/A control on the 12 test meshes, the usual engine rule timed twice: the ratio is within 1.5\,\% of 1 and the CI half-width is at most 1.5\,\% on every mesh. Source: \texttt{09\_summary/gate\_summary.md}, test-mesh table (A/A columns).}\label{fig:w205-v3}
+\end{minipage}\hfill
+% source: winning_ideas\_output\205_growth_rule_five_percent\full\09_summary\gate_summary.md; winning_ideas\205_growth_rule_five_percent\GRADUATION.md; doc\repport\figures\winners\scripts\w205_growth_rule_five_percent_v3_aa.py
+\end{nospchartrow}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
