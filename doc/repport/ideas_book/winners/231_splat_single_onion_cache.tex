@@ -62,34 +62,36 @@ The owner proposed this idea (decision 394): an opacity model, a culling model o
 
 \begin{nosppipeline}{How 231 works, from the camera's zone to the picture. Green: the entry used, the splats blended; magenta (dashed): a miss, or splats never blended; blue: stored data (cells, the zone, the trees); yellow: where the pixel stops. The first step is built once (cells, cache entries and trees, from the train views). A hit uses the stored entry and runs no model; a miss inside the trained range asks the trees and writes the answer back; with no usable model the whole-scene entry answers. Everything runs on one CPU thread inside the timed frame. Illustration, not a measured view.\label{fig:w231-pipe}}
   \nosppanel{the scene's splats in 4096 cells (built once)}{%
-    \begin{scope}[shift={(-0.75,-0.75)}]
-      \nospcube{0}{0}{0}{0.5}\nospcube{0.5}{0}{0}{0.5}\nospcube{1.0}{0}{0}{0.5}\nospcube{0}{0.5}{0}{0.5}\nospcube{0.5}{0.5}{0}{0.5}\nospcube{1.0}{0.5}{0}{0.5}\end{scope}
-    \foreach \x/\y in {-0.5/-0.4,-0.1/-0.3,0.35/-0.45,-0.4/0.1,0.1/0.05,0.5/0.15} \fill[nospData] (\x,\y) circle (0.05);}
+    \foreach \i in {0,...,3} \foreach \j in {0,...,2} \draw[nospData, thin, fill=nospData!12] (-1.2+0.6*\i,-1.05+0.6*\j) rectangle ++(0.6,0.6);
+    \foreach \p in {(-0.9,-0.75),(-0.3,-0.45),(0.3,-0.9),(-0.6,0.15),(0.3,0.25),(0.9,-0.2)} \fill[nospData] \p circle (0.08);}
   \nosppanel{the camera's zone gives a key}{%
-    \draw[black!60] (0,-0.1) ellipse (1.3 and 0.55);
-    \foreach \a in {0,30,...,330} \draw[black!40] ({1.2*cos(\a)},{-0.1+0.48*sin(\a)}) -- ({1.4*cos(\a)},{-0.1+0.62*sin(\a)});
-    \draw[nospData, line width=2.2pt] plot[domain=60:90, samples=8, smooth] ({1.3*cos(\x)},{-0.1+0.55*sin(\x)});
-    \nospeye{0.45}{0.75}
-    \node[font=\tiny] at (0,-0.9) {angles round the scene, distance};}
+    \filldraw[draw=black!60, fill=nospData!15] (0,-0.15) circle (0.95);
+    \draw[black!50] (0,-0.15) ellipse (0.95 and 0.25);
+    \filldraw[draw=nospData, thick, fill=nospData!60] (0.25,0.35) ellipse (0.36 and 0.18);
+    \draw[nosp/projector] (1.2,0.6) -- (0.25,0.35);
+    \nospeye{1.35}{0.6}}
   \nosppanel{hit: the zone's entry gives the cell mask and the stop}{%
-    \foreach \i in {0,...,4} \draw[black!60] (-1.25,0.85-\i*0.38) rectangle ++(2.5,0.3);
-    \filldraw[draw=nospWin, thick, fill=nospWin!35] (-1.25,0.85-2*0.38) rectangle ++(2.5,0.3);
-    \node[font=\tiny] at (0,-1.1) {one lookup, no model};}
+    \foreach \i in {0,...,5} \draw[nospData, thick, fill=nospData!20] (-1.2+0.4*\i,0.2) rectangle ++(0.4,0.4);
+    \filldraw[draw=nospWin, very thick, fill=nospWin!40] (-0.4,0.2) rectangle (0,0.6);
+    \draw[-{Stealth[length=1.4mm]}, thick] (-0.2,0.15) -- (-0.2,-0.3);
+    \foreach \i in {0,...,5} \draw[black!40, fill=white] (-1.2+0.4*\i,-0.7) rectangle ++(0.4,0.4);
+    \foreach \i in {1,2,4} \filldraw[draw=nospWin, thick, fill=nospWin!35] (-1.2+0.4*\i,-0.7) rectangle ++(0.4,0.4);
+    \node[font=\scriptsize\sffamily, align=center] at (0,-1.1) {one lookup,\\no model};}
   \nosppanel{miss: the trees answer for the zone, written back}{%
-    \draw[nospData, thick] (0,0.85) -- (-0.6,0.25) (0,0.85) -- (0.6,0.25) (-0.6,0.25) -- (-0.9,-0.35) (-0.6,0.25) -- (-0.3,-0.35) (0.6,0.25) -- (0.3,-0.35) (0.6,0.25) -- (0.9,-0.35);
-    \foreach \p in {(0,0.85),(-0.6,0.25),(0.6,0.25),(-0.9,-0.35),(-0.3,-0.35),(0.3,-0.35),(0.9,-0.35)} \fill[nospData] \p circle (0.08);
-    \draw[nospSkip, dashed, thick] (-1.3,0.6) circle (0.2);
-    \node[font=\tiny] at (0,-0.85) {no usable model: whole-scene entry};}
-  \nosppanel{draw the kept cells: view test, sort, blend to the stop}{%
+    \draw[nospData, thick] (0,0.75) -- (-0.6,0.1) (0,0.75) -- (0.6,0.1) (-0.6,0.1) -- (-0.9,-0.55) (-0.6,0.1) -- (-0.3,-0.55) (0.6,0.1) -- (0.3,-0.55) (0.6,0.1) -- (0.9,-0.55);
+    \foreach \p in {(0,0.75),(-0.6,0.1),(0.6,0.1),(-0.9,-0.55),(-0.3,-0.55),(0.3,-0.55),(0.9,-0.55)} \fill[nospData] \p circle (0.1);
+    \draw[nospSkip, dashed, thick] (-1.25,0.5) circle (0.2);
+    \node[font=\scriptsize\sffamily] at (0,-1.0) {no model: whole scene};}
+  \nosppanel{draw kept cells: sort and blend to the stop}{%
     \nospeye{-1.42}{0}
     \draw[black!70, thick, -{Stealth}] (-1.2,0) -- (1.5,0);
-    \foreach \x in {-0.9,-0.45,0.0} \filldraw[draw=nospWin, thick, fill=nospWin!35] (\x,0) ellipse (0.13 and 0.42);
-    \foreach \x in {0.65,1.0,1.3} \draw[nospSkip, dashed, thick] (\x,0) ellipse (0.13 and 0.42);
-    \draw[nospYellow!80!black, very thick] (0.3,-0.75) -- (0.3,0.65) node[above, font=\tiny] {stop};}
+    \foreach \x in {-0.95,-0.5,-0.05} \filldraw[draw=nospWin, thick, fill=nospWin!35] (\x,0) ellipse (0.17 and 0.5);
+    \foreach \x in {0.5,0.95,1.35} \draw[nospSkip, dashed, thick] (\x,0) ellipse (0.17 and 0.5);
+    \draw[nospYellow!80!black, very thick] (0.25,-0.8) -- (0.25,0.8) node[above, font=\scriptsize\sffamily] {stop};}
   \nosppanel{the picture}{%
-    \nospscreen{3.0}{2.3}
-    \filldraw[draw=nospWin, thick, fill=nospWin!25] (-0.3,-0.2) ellipse (0.8 and 0.5);
-    \filldraw[draw=nospWin, thick, fill=nospWin!40] (0.5,0.35) ellipse (0.45 and 0.3);}
+    \begin{scope}[shift={(0.1,-0.15)}]\nospscreen{2.5}{1.9}\end{scope}
+    \filldraw[draw=nospWin, thick, fill=nospWin!25] (-0.25,-0.3) ellipse (0.75 and 0.45);
+    \filldraw[draw=nospWin, thick, fill=nospWin!40] (0.6,0.2) ellipse (0.4 and 0.28);}
 \end{nosppipeline}
 % source: winning_ideas\231_splat_single_onion_cache\README.md (Lookup order, Key, Layer 1); the step-by-step strip of this chapter
 

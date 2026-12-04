@@ -47,58 +47,58 @@ Two bvh-index subtrees are built on either side of each of the 153 axis planes a
 
 \begin{nosppipeline}{How 75 works, from the axis planes to the counted cost of a view. Magenta, dashed: a rejected pick; green: kept. The first three steps are built once; the lookup and the count run per view. Illustration, not a measured view.\label{fig:w75-pipe}}
   \nosppanel{axis planes through the mesh's box (built once)}{%
-    \begin{scope}[shift={(-0.4,-0.45)}]
-      \nospcube{0}{0}{0}{1.3}
-      \fill[nospData!30] (0.3,0.36) ellipse (0.3 and 0.23);
+    \begin{scope}[shift={(-0.8,-0.7)}]
+      \fill[nospData!30, draw=nospData!60] (0.8,0.8) circle (0.42);
+      \nospcube{0}{0}{0}{1.6}
       \begin{scope}[nosp/3d]
-        \foreach \x in {0.2,0.4,...,1.2}{\draw[nospData, thin] (\x,0,0) -- (\x,1.3,0) -- (\x,1.3,1.3) -- (\x,0,1.3) -- cycle;}
+        \foreach \x in {0.2,0.4,...,1.4}{\draw[nospData, thin] (\x,0,0) -- (\x,1.6,0) -- (\x,1.6,1.6) -- (\x,0,1.6) -- cycle;}
       \end{scope}
     \end{scope}}
   \nosppanel{two subtrees joined under a root (built once)}{%
-    \node[draw=nospWin, fill=nospWin!25, circle, inner sep=2.5pt] (r) at (0,0.9) {};
-    \node[font=\tiny, anchor=west] at (0.15,0.9) {root plane};
+    \node[draw=nospWin, fill=nospWin!25, circle, inner sep=2.5pt] (r) at (0,0.75) {};
+    \node[font=\scriptsize\sffamily, anchor=west] at (0.15,0.75) {root plane};
     \foreach \x in {-0.7,0.7}{
-      \filldraw[draw=black, fill=nospData!15, thick] (\x,0.05) -- (\x-0.6,-0.85) -- (\x+0.6,-0.85) -- cycle;
-      \draw (r) -- (\x,0.05);
+      \filldraw[draw=black, fill=nospData!15, thick] (\x,0.0) -- (\x-0.6,-0.85) -- (\x+0.6,-0.85) -- cycle;
+      \draw (r) -- (\x,0.0);
       \foreach \d in {-0.25,0.25}{\draw[black!60] (\x,-0.1) -- (\x+\d,-0.55) -- (\x+\d-0.12,-0.85) (\x+\d,-0.55) -- (\x+\d+0.12,-0.85);}}
-    \node[font=\tiny] at (0,-1.1) {bvh-index subtrees};}
+    \node[font=\scriptsize\sffamily] at (0,-1.1) {bvh-index subtrees};}
   \nosppanel{cost of every joined tree on every view (built once)}{%
-    \begin{scope}[shift={(-0.75,-0.85)}]
+    \begin{scope}[shift={(-0.9,-0.8)}]
     \foreach \i in {0,...,4}{\foreach \j in {0,...,5}{
       \pgfmathtruncatemacro{\s}{mod(\i*7+\j*3+\i*\j,5)*12+8}
-      \filldraw[draw=white, fill=nospData!\s] (\i*0.3,\j*0.28) rectangle ++(0.3,0.28);}}
+      \filldraw[draw=white, fill=nospData!\s] (\i*0.36,\j*0.27) rectangle ++(0.36,0.27);}}
     \end{scope}
-    \node[font=\tiny, rotate=90] at (-1.0,0) {joined trees};
-    \node[font=\tiny] at (0,-1.1) {training views};}
+    \node[font=\scriptsize\sffamily, rotate=90] at (-1.1,0.0) {joined trees};
+    \node[font=\scriptsize\sffamily] at (0,-1.1) {training views};}
   \nosppanel{lookup: nearby training views point to a root plane}{%
-    \begin{scope}[shift={(-0.1,-0.3)}]\nospcube{0}{0}{0}{0.9}\fill[nospData!30] (0.2,0.25) ellipse (0.24 and 0.18);\end{scope}
+    \begin{scope}[shift={(-0.25,-0.5)}]\nospcube{0}{0}{0}{1.1}\fill[nospData!30] (0.55,0.5) ellipse (0.3 and 0.22);\end{scope}
     \foreach \a/\c in {160/black, 120/black, 80/black, 40/black, 0/black, -40/black, -80/black, -120/black, -160/black}{
-      \begin{scope}[shift={({1.2*cos(\a)}, {0.98*sin(\a)})}, rotate=\a+180, scale=1.15, \c]\nospeye{0}{0}\end{scope}}
-    \begin{scope}[shift={({1.2*cos(20)}, {0.98*sin(20)})}, rotate=200, scale=1.15, nospWin]\nospeye{0}{0}\end{scope}
-    \draw[nosp/projector, nospWin] ({1.2*cos(20)},{0.98*sin(20)}) -- ({1.2*cos(40)},{0.98*sin(40)});
-    \draw[nosp/projector, nospWin] ({1.2*cos(20)},{0.98*sin(20)}) -- ({1.2*cos(0)},{0.98*sin(0)});}
+      \begin{scope}[shift={({1.25*cos(\a)}, {-0.2+0.88*sin(\a)})}, rotate=\a+180, scale=1.15, \c]\nospeye{0}{0}\end{scope}}
+    \begin{scope}[shift={({1.25*cos(20)}, {-0.2+0.88*sin(20)})}, rotate=200, scale=1.15, nospWin]\nospeye{0}{0}\end{scope}
+    \draw[nosp/projector, nospWin] ({1.25*cos(20)},{-0.2+0.88*sin(20)}) -- ({1.25*cos(40)},{-0.2+0.88*sin(40)});
+    \draw[nosp/projector, nospWin] ({1.25*cos(20)},{-0.2+0.88*sin(20)}) -- (1.25,-0.2);}
   \nosppanel{picked plane kept, or plain tree used}{%
-    \begin{scope}[shift={(-1.15,-0.45)}]
-      \nospcube{0}{0}{0}{0.9}
-      \begin{scope}[nosp/3d]\filldraw[draw=nospWin, thick, fill=nospWin!25, fill opacity=0.7] (0.4,0,0) -- (0.4,0.9,0) -- (0.4,0.9,0.9) -- (0.4,0,0.9) -- cycle;\end{scope}\end{scope}
-    \begin{scope}[shift={(0.35,-0.45)}]
-      \nospcube[nospSkip, dashed]{0}{0}{0}{0.9}
-      \begin{scope}[nosp/3d]\draw[nospSkip, dashed, thick] (0.4,0,0) -- (0.4,0.9,0) -- (0.4,0.9,0.9) -- (0.4,0,0.9) -- cycle;\end{scope}\end{scope}
-    \node[font=\tiny, nospWin] at (-0.7,0.75) {pick kept};
-    \node[font=\tiny, nospSkip, align=center] at (0.85,0.7) {pick rejected};
-    \node[font=\tiny, align=center, text width=3cm] at (0.1,-1.1) {rejected: plain bvh-index tree};}
+    \begin{scope}[shift={(-1.05,-0.5)}]
+      \nospcube{0}{0}{0}{0.95}
+      \begin{scope}[nosp/3d]\filldraw[draw=nospWin, thick, fill=nospWin!25, fill opacity=0.7] (0.5,0,0) -- (0.5,0.95,0) -- (0.5,0.95,0.95) -- (0.5,0,0.95) -- cycle;\end{scope}\end{scope}
+    \begin{scope}[shift={(0.35,-0.5)}]
+      \nospcube[nospSkip, dashed]{0}{0}{0}{0.95}
+      \begin{scope}[nosp/3d]\draw[nospSkip, dashed, thick] (0.5,0,0) -- (0.5,0.95,0) -- (0.5,0.95,0.95) -- (0.5,0,0.95) -- cycle;\end{scope}\end{scope}
+    \node[font=\scriptsize\sffamily, nospWin, align=center] at (-0.8,0.6) {pick\\kept};
+    \node[font=\scriptsize\sffamily, nospSkip, align=center] at (0.85,0.6) {pick\\rejected};
+    \node[font=\scriptsize\sffamily, align=center, text width=2.8cm] at (0.1,-1.02) {rejected:\\plain bvh-index tree};}
   \nosppanel{counted cost of the chosen tree}{%
     \nospeye{-1.38}{0.0}
-    \begin{scope}[shift={(0.0,-0.45)}]
-      \nospcube{0}{0}{0}{1.3}
+    \begin{scope}[shift={(-0.1,-0.5)}]
+      \nospcube{0}{0}{0}{1.5}
       \begin{scope}[nosp/3d]
-        \draw[nospWin, thick] (0.65,0,0) -- (0.65,1.3,0) -- (0.65,1.3,1.3) -- (0.65,0,1.3) -- cycle;
-        \draw[nospWin, thick] (0,0.5,0) -- (0.65,0.5,0) -- (0.65,0.5,1.3) -- (0,0.5,1.3) -- cycle;
-        \draw[nospWin, thick] (0.65,0,0.7) -- (1.3,0,0.7) -- (1.3,1.3,0.7) -- (0.65,1.3,0.7) -- cycle;
+        \draw[nospWin, thick] (0.75,0,0) -- (0.75,1.5,0) -- (0.75,1.5,1.5) -- (0.75,0,1.5) -- cycle;
+        \draw[nospWin, thick] (0,0.58,0) -- (0.75,0.58,0) -- (0.75,0.58,1.5) -- (0,0.58,1.5) -- cycle;
+        \draw[nospWin, thick] (0.75,0,0.85) -- (1.5,0,0.85) -- (1.5,1.5,0.85) -- (0.75,1.5,0.85) -- cycle;
       \end{scope}
     \end{scope}
-    \nospprojector{(-1.2,0)}{(0.0,0.2)}\nospprojector{(-1.2,0)}{(0.0,-0.2)}\nospprojector{(-1.2,0)}{(0.0,-0.4)}
-    \node[font=\tiny] at (0.1,-1.1) {boxes tested: counted};}
+    \draw[black!45, dashed] (-1.2,0) -- (-0.62,0.25); \draw[black!45, dashed] (-1.2,0) -- (-0.62,-0.2); \draw[black!45, dashed] (-1.2,0) -- (-0.62,-0.6);
+    \node[font=\scriptsize\sffamily] at (0.1,-1.08) {boxes tested: counted};}
 \end{nosppipeline}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\75_root_split_bvh_index\GRADUATION.md; winning_ideas\_output\75_root_split_bvh_index\full\verdict.json
 

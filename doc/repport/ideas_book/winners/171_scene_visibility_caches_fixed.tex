@@ -59,38 +59,44 @@ Each object of the scene decides its visible parts with the camera moved into it
 
 \begin{nosppipeline}{How 171 works, from the scene to the screen. Green: kept or reused; magenta (dashed): skipped or not near. The network runs only on a miss; the rest runs every frame for each object. Illustration, not a measured view.\label{fig:w171-pipe}}
   \nosppanel{a scene of many objects, one camera}{%
-    \nospeye{-1.38}{0}
-    \nospcube{0.0}{0.3}{0}{0.6}\nospcube{0.95}{-0.45}{0}{0.6}\nospcube{0.1}{-0.95}{0}{0.6}}
+    \nospeye{-1.38}{0}\nospfrustum{-1.18}{0}{1.2}{0}{2.0}{2.2}
+    \begin{scope}[shift={(-0.138,0.335)}]\nospcube{0}{0}{0}{0.6}\end{scope}
+    \begin{scope}[shift={(0.589,-0.443)}]\nospcube{0}{0}{0}{0.7}\end{scope}
+    \begin{scope}[shift={(-0.638,-1.015)}]\nospcube{0}{0}{0}{0.6}\end{scope}}
   \nosppanel{the camera is moved into one object's frame}{%
-    \begin{scope}[shift={(0.15,-0.6)}]\nospaxes{1.4}\nospcube{0}{0}{0}{1.1}\end{scope}
-    \nospeye{-1.3}{0.55}\nospprojector{(-1.12,0.55)}{(0.35,-0.1)}}
+    \nospeye{-1.25}{0.5}
+    \begin{scope}[shift={(0.45,-0.7)}]\nospaxes{1.2}\nospcube{0}{0}{0}{1.0}\end{scope}
+    \nospprojector{(-1.08,0.5)}{(0.3,-0.2)}}
   \nosppanel{zone test: is the camera near a stored eye?}{%
-    \begin{scope}[shift={(0.55,-0.7)}]\nospcube{0}{0}{0}{0.9}\end{scope}
-    \draw[nospData, thick] (-0.85,0.5) circle (0.5);
-    \fill[nospData] (-0.85,0.5) circle (0.05);
-    \fill[nospData] (-1.2,-0.7) circle (0.05); \fill[nospData] (-0.2,-0.85) circle (0.05);
-    \nospeye{-0.7}{0.65}
-    \node[font=\tiny, nospData] at (-0.85,1.15) {zone};}
+    \draw[nospData, thick, fill=nospData!12] (-0.4,0.25) circle (0.5);
+    \node[font=\scriptsize\sffamily, nospData] at (-0.4,0.98) {zone};
+    \fill[nospData] (-0.4,0.25) circle (0.06);
+    \fill[nospData] (-1.0,-0.6) circle (0.06); \fill[nospData] (0.2,-0.85) circle (0.06);
+    \nospprojector{(-0.95,0.62)}{(-0.4,0.25)}
+    \nospeye{-0.95}{0.62}
+    \begin{scope}[shift={(0.543,0.0525)}]\nospcube{0}{0}{0}{0.9}\end{scope}}
   \nosppanel{hit: the stored list is reused, no network}{%
-    \begin{scope}[shift={(-0.6,-0.7)}]
-    \nospbox[nospWin]{0}{0}{0}{0.85}{0.85}{0.85}\nospbox[nospSkip, dashed]{0.85}{0}{0}{0.85}{0.85}{0.85}
-    \nospbox[nospSkip, dashed]{0}{0.85}{0}{0.85}{0.85}{0.85}\nospbox[nospWin]{0.85}{0.85}{0}{0.85}{0.85}{0.85}\end{scope}}
+    \begin{scope}[shift={(-0.7455,0.066)}]\nospcube[nospWin]{0}{0}{0}{0.85}\end{scope}
+    \begin{scope}[shift={(0.3545,0.066)}]\nospcube[nospSkip, dashed]{0}{0}{0}{0.85}\end{scope}
+    \begin{scope}[shift={(-0.7455,-0.934)}]\nospcube[nospSkip, dashed]{0}{0}{0}{0.85}\end{scope}
+    \begin{scope}[shift={(0.3545,-0.934)}]\nospcube[nospWin]{0}{0}{0}{0.85}\end{scope}}
   \nosppanel{miss: the network runs on the GPU, the answer is stored}{%
-    \draw[nospSkip, dashed, thick] (-1.1,0.85) circle (0.3); \fill[nospSkip] (-1.1,0.85) circle (0.05);
-    \nospeye{-1.3}{-0.45}
-    \draw[nospData, thick] (-0.85,-0.85) rectangle (0.15,0.45);
-    \foreach \a in {0.25,-0.15} \foreach \b in {0.15,-0.2,-0.55} \draw[nospData!60] (-0.65,\a) -- (-0.35,\b);
-    \foreach \b in {0.15,-0.2,-0.55} \foreach \c in {0.25,-0.15} \draw[nospData!60] (-0.35,\b) -- (-0.05,\c);
-    \foreach \a in {0.25,-0.15} \fill[nospData] (-0.65,\a) circle (0.06);
-    \foreach \b in {0.15,-0.2,-0.55} \fill[nospData] (-0.35,\b) circle (0.06);
-    \foreach \c in {0.25,-0.15} \fill[nospData] (-0.05,\c) circle (0.06);
-    \draw[nosp/pipearrow, -{Stealth[length=1.8mm]}, thick] (0.2,-0.2) -- (0.55,-0.2);
-    \begin{scope}[shift={(0.65,-0.35)}]
-    \nospbox[nospWin]{0}{0}{0}{0.4}{0.4}{0.4}\nospbox[nospSkip, dashed]{0.4}{0}{0}{0.4}{0.4}{0.4}
-    \nospbox[nospSkip, dashed]{0}{0.4}{0}{0.4}{0.4}{0.4}\nospbox[nospWin]{0.4}{0.4}{0}{0.4}{0.4}{0.4}\end{scope}}
+    \foreach \a in {0.5,0,-0.5} \foreach \b in {0.5,0,-0.5} \draw[nospData!60] (-1.2,\a) -- (-0.7,\b);
+    \foreach \a in {0.5,0,-0.5} \foreach \b in {0.25,-0.25} \draw[nospData!60] (-0.7,\a) -- (-0.2,\b);
+    \foreach \a in {0.5,0,-0.5} \fill[nospData] (-1.2,\a) circle (0.08);
+    \foreach \a in {0.5,0,-0.5} \fill[nospData] (-0.7,\a) circle (0.08);
+    \foreach \b in {0.25,-0.25} \fill[nospData] (-0.2,\b) circle (0.08);
+    \node[font=\scriptsize\sffamily] at (-0.7,-0.85) {network};
+    \draw[nosp/pipearrow, -{Stealth[length=1.6mm]}, thick] (0.0,0.0) -- (0.3,0.0);
+    \node[font=\scriptsize\sffamily, nospSkip] at (0.15,0.3) {miss};
+    \draw[very thick, nospGpu] (0.35,-0.9) rectangle (1.45,0.75);
+    \node[font=\scriptsize\sffamily\bfseries, nospGpu] at (0.9,0.5) {GPU};
+    \foreach \i in {0,1,2} \filldraw[draw=nospWin, thick, fill=nospWin!35] (0.5+\i*0.3,-0.4) rectangle ++(0.22,0.22);
+    \node[font=\scriptsize\sffamily] at (0.9,-0.75) {stored};}
   \nosppanel{the kept parts of every object are drawn}{%
-    \nospscreen{3.0}{2.3}
-    \nospcube[nospWin]{-1.3}{-0.3}{0}{0.7}\nospcube[nospWin]{0.3}{-0.1}{0}{0.7}}
+    \begin{scope}[shift={(0,-0.2)}]\nospscreen{2.8}{2.0}\end{scope}
+    \begin{scope}[shift={(-0.807,-0.7475)}]\nospcube[nospWin]{0}{0}{0}{0.9}\end{scope}
+    \begin{scope}[shift={(0.293,-0.4475)}]\nospcube[nospWin]{0}{0}{0}{0.9}\end{scope}}
 \end{nosppipeline}
 % source: winning_ideas\171_scene_visibility_caches_fixed\README.md; winning_ideas\171\_scene\_visibility\_caches\_fixed\configs\scene\_visibility\_caches\_fixed.json; winning_ideas\149\_gpu\_resident\_visibility\configs\gpu\_resident\_visibility.json
 

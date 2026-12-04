@@ -39,65 +39,61 @@ The step runs once per tree level, on all nodes of that level together. It is un
 
 \begin{nosppipeline}{How 09 works, from the mesh to the counted cost of a view. Blue: data; purple: the network; green: kept splits. The same shared step runs once per tree level. Illustration, not a measured view.\label{fig:w09-pipe}}
   \nosppanel{a camera view of the mesh in its box}{%
-    \nospeye{-1.38}{0.1}\nospfrustum{-1.18}{0.1}{1.5}{0.1}{1.9}{2.5}
-    \begin{scope}[shift={(0.05,-0.3)}]
-      \nospcube{0}{0}{0}{1.0}
-      \fill[nospData!30] (0.23,0.275) ellipse (0.26 and 0.2);\end{scope}}
+    \nospeye{-1.38}{0.0}
+    \draw[nosp/projector] (-1.2,0.0) -- (-0.5,0.95) (-1.2,0.0) -- (-0.8,-0.7);
+    \nospviewplane{-0.5}{0.0}{0.6}{1.4}
+    \begin{scope}[shift={(0.35,-0.5)}]
+      \nospcube{0}{0}{0}{1.5}
+      \fill[nospData!35] (0.55,0.5) ellipse (0.3 and 0.22);
+    \end{scope}}
   \nosppanel{features of the camera and of one node}{%
-    \nospeye{-1.2}{0.6}
-    \begin{scope}[shift={(0.2,0.2)}]
-      \nospcube{0}{0}{0}{0.7}
-      \fill[nospData!30] (0.16,0.19) ellipse (0.18 and 0.14);\end{scope}
-    \foreach \i in {0,...,5} \filldraw[draw=nospData, fill=nospData!25] (-1.5+\i*0.18,-0.3) rectangle ++(0.18,0.22);
-    \node[font=\tiny, anchor=west] at (-0.35,-0.19) {camera};
-    \foreach \i in {0,...,7} \filldraw[draw=nospData, fill=nospData!25] (-1.5+\i*0.18,-0.8) rectangle ++(0.18,0.22);
-    \node[font=\tiny, anchor=west] at (0.02,-0.69) {one node};}
+    \nospeye{-1.3}{0.5}
+    \foreach \i in {0,...,5} \filldraw[draw=nospData, fill=nospData!25, thick] (-0.85+\i*0.32,0.3) rectangle ++(0.26,0.28);
+    \node[font=\scriptsize\sffamily] at (0.1,0.8) {camera};
+    \foreach \i in {0,...,7} \filldraw[draw=nospData, fill=nospData!25, thick] (-1.0+\i*0.26,-0.5) rectangle ++(0.22,0.26);
+    \node[font=\scriptsize\sffamily] at (0.1,-0.82) {one node};}
   \nosppanel{one shared network step, once per level}{%
-    \begin{scope}[shift={(0,0.1)}]
-    \draw[nospModel, thick, rounded corners] (-0.65,-0.85) rectangle (0.85,0.85);
-    \foreach \a in {0.45,0,-0.45}{\foreach \b in {0.6,0.2,-0.2,-0.6}{\draw[black!35] (-0.4,\a) -- (0.1,\b);}}
-    \foreach \a in {0.6,0.2,-0.2,-0.6}{\foreach \b in {0.45,0,-0.45}{\draw[black!35] (0.1,\a) -- (0.6,\b);}}
-    \foreach \y in {0.45,0,-0.45}{\filldraw[fill=nospModel!25, draw=nospModel] (-0.4,\y) circle (0.09); \filldraw[fill=nospModel!25, draw=nospModel] (0.6,\y) circle (0.09);}
-    \foreach \y in {0.6,0.2,-0.2,-0.6}{\filldraw[fill=nospModel!25, draw=nospModel] (0.1,\y) circle (0.09);}
-    \foreach \y in {0.3,0.08,-0.14,-0.36}{\filldraw[draw=nospData, fill=nospData!25] (-1.5,\y) rectangle ++(0.3,0.2);}
-    \foreach \y in {0.08,-0.14,-0.36}{\filldraw[draw=nospData, fill=nospData!25] (1.2,\y) rectangle ++(0.3,0.2);}
-    \draw[nosp/pipearrow, thin] (-1.15,0) -- (-0.7,0); \draw[nosp/pipearrow, thin] (0.9,0) -- (1.15,0);
-    \end{scope}
-    \node[font=\tiny, align=center] at (0,-1.08) {out: axis, position, leaf flag};}
+    \draw[nospModel, thick, rounded corners] (-0.8,-0.75) rectangle (0.8,0.75);
+    \foreach \a in {0.45,0,-0.45}{\foreach \b in {0.45,0,-0.45}{\draw[black!35] (-0.45,\a) -- (0,\b) (0,\a) -- (0.45,\b);}}
+    \foreach \x in {-0.45,0,0.45}{\foreach \y in {0.45,0,-0.45}{\filldraw[fill=nospModel!25, draw=nospModel, thick] (\x,\y) circle (0.08);}}
+    \foreach \y in {0.45,0.15,-0.15,-0.45}{\filldraw[draw=nospData, fill=nospData!25, thick] (-1.5,\y-0.1) rectangle ++(0.22,0.2);}
+    \foreach \y in {0.3,0,-0.3}{\filldraw[draw=nospData, fill=nospData!25, thick] (1.2,\y-0.1) rectangle ++(0.22,0.2);}
+    \draw[nosp/pipearrow, thin] (-1.22,0) -- (-0.84,0); \draw[nosp/pipearrow, thin] (0.84,0) -- (1.15,0);
+    \node[font=\scriptsize\sffamily, align=center] at (0,-1.02) {out: axis, position,\\leaf flag};}
   \nosppanel{level 1: the root box is split}{%
-    \begin{scope}[shift={(-0.1,-0.45)}]
-      \nospcube{0}{0}{0}{1.3}
-      \fill[nospData!30] (0.3,0.36) ellipse (0.3 and 0.23);
-      \begin{scope}[nosp/3d]\filldraw[draw=nospWin, thick, fill=nospWin!25, fill opacity=0.7] (0.65,0,0) -- (0.65,1.3,0) -- (0.65,1.3,1.3) -- (0.65,0,1.3) -- cycle;\end{scope}
+    \begin{scope}[shift={(-0.3,-0.6)}]
+      \nospcube{0}{0}{0}{1.9}
+      \fill[nospData!35] (0.35,0.6) ellipse (0.3 and 0.22);
+      \begin{scope}[nosp/3d]\filldraw[draw=nospWin, thick, fill=nospWin!25, fill opacity=0.7] (0.95,0,0) -- (0.95,1.9,0) -- (0.95,1.9,1.9) -- (0.95,0,1.9) -- cycle;\end{scope}
     \end{scope}}
   \nosppanel{level 2: the same step splits each child}{%
-    \begin{scope}[shift={(-0.1,-0.45)}]
-      \nospcube{0}{0}{0}{1.3}
+    \begin{scope}[shift={(-0.3,-0.6)}]
+      \nospcube{0}{0}{0}{1.9}
       \begin{scope}[nosp/3d]
-        \filldraw[draw=nospWin, thick, fill=nospWin!15, fill opacity=0.7] (0.65,0,0) -- (0.65,1.3,0) -- (0.65,1.3,1.3) -- (0.65,0,1.3) -- cycle;
-        \filldraw[draw=nospWin, thick, fill=nospWin!35, fill opacity=0.7] (0,0.5,0) -- (0.65,0.5,0) -- (0.65,0.5,1.3) -- (0,0.5,1.3) -- cycle;
-        \filldraw[draw=nospWin, thick, fill=nospWin!35, fill opacity=0.7] (0.65,0,0.7) -- (1.3,0,0.7) -- (1.3,1.3,0.7) -- (0.65,1.3,0.7) -- cycle;
+        \filldraw[draw=nospWin, thick, fill=nospWin!15, fill opacity=0.7] (0.95,0,0) -- (0.95,1.9,0) -- (0.95,1.9,1.9) -- (0.95,0,1.9) -- cycle;
+        \filldraw[draw=nospWin, thick, fill=nospWin!35, fill opacity=0.7] (0,0.95,0) -- (0.95,0.95,0) -- (0.95,0.95,1.9) -- (0,0.95,1.9) -- cycle;
+        \filldraw[draw=nospWin, thick, fill=nospWin!35, fill opacity=0.7] (0.95,0,1.1) -- (1.9,0,1.1) -- (1.9,1.9,1.1) -- (0.95,1.9,1.1) -- cycle;
       \end{scope}
     \end{scope}}
   \nosppanel{the depth-2 tree}{%
-    \node[draw=nospData, fill=nospData!25, circle, inner sep=2pt] (r) at (0,0.85) {};
-    \node[draw=nospModel, fill=nospModel!25, circle, inner sep=2pt] (a) at (-0.7,0.1) {};
-    \node[draw=nospModel, fill=nospModel!25, circle, inner sep=2pt] (b) at (0.7,0.1) {};
+    \node[draw=nospData, fill=nospData!25, circle, inner sep=3pt] (r) at (0,0.75) {};
+    \node[draw=nospModel, fill=nospModel!25, circle, inner sep=3pt] (a) at (-0.7,0.05) {};
+    \node[draw=nospModel, fill=nospModel!25, circle, inner sep=3pt] (b) at (0.7,0.05) {};
     \draw (r) -- (a) (r) -- (b);
-    \foreach \x/\p in {-1.1/a,-0.3/a,0.3/b,1.1/b}{\filldraw[draw=nospWin, fill=nospWin!35] (\x-0.14,-0.8) rectangle ++(0.28,0.28); \draw (\p) -- (\x,-0.52);}
-    \node[font=\tiny] at (0.75,0.85) {root};}
+    \foreach \x/\p in {-1.1/a,-0.3/a,0.3/b,1.1/b}{\filldraw[draw=nospWin, fill=nospWin!35, thick] (\x-0.15,-0.8) rectangle ++(0.3,0.3); \draw (\p) -- (\x,-0.5);}
+    \node[font=\scriptsize\sffamily, anchor=west] at (0.2,0.75) {root};}
   \nosppanel{the view's traversal cost is counted}{%
-    \nospeye{-1.38}{0.0}
-    \begin{scope}[shift={(0.0,-0.45)}]
-      \nospcube{0}{0}{0}{1.3}
+    \nospeye{-1.3}{0.3}
+    \begin{scope}[shift={(-0.2,-0.55)}]
+      \nospcube{0}{0}{0}{1.9}
       \begin{scope}[nosp/3d]
-        \draw[nospWin, thick] (0.65,0,0) -- (0.65,1.3,0) -- (0.65,1.3,1.3) -- (0.65,0,1.3) -- cycle;
-        \draw[nospWin, thick] (0,0.5,0) -- (0.65,0.5,0) -- (0.65,0.5,1.3) -- (0,0.5,1.3) -- cycle;
-        \draw[nospWin, thick] (0.65,0,0.7) -- (1.3,0,0.7) -- (1.3,1.3,0.7) -- (0.65,1.3,0.7) -- cycle;
+        \draw[nospWin, thick] (0.95,0,0) -- (0.95,1.9,0) -- (0.95,1.9,1.9) -- (0.95,0,1.9) -- cycle;
+        \draw[nospWin, thick] (0,0.95,0) -- (0.95,0.95,0) -- (0.95,0.95,1.9) -- (0,0.95,1.9) -- cycle;
+        \draw[nospWin, thick] (0.95,0,1.1) -- (1.9,0,1.1) -- (1.9,1.9,1.1) -- (0.95,1.9,1.1) -- cycle;
       \end{scope}
     \end{scope}
-    \nospprojector{(-1.2,0)}{(0.0,0.2)}\nospprojector{(-1.2,0)}{(0.0,-0.2)}\nospprojector{(-1.2,0)}{(0.0,-0.4)}
-    \node[font=\tiny] at (0.1,-1.1) {boxes tested: counted};}
+    \nospprojector{(-1.15,0.3)}{(-0.2,0.4)}\nospprojector{(-1.15,0.3)}{(-0.2,-0.3)}
+    \node[font=\scriptsize\sffamily] at (0.1,-1.12) {boxes tested: counted};}
 \end{nosppipeline}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\09_recursive_node_wise_predictor\GRADUATION.md; winning_ideas\_output\09_recursive_node_wise_predictor\full\verdict.json; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
 

@@ -52,37 +52,36 @@ A light is placed at one pose. The table is keyed by the light's position in the
 
 \begin{nosppipeline}{How 162 works, from the light pose to the shadow pass. Magenta: dropped (dashed); green: kept; yellow: the light. The table is built once. Illustration, not a measured view.\label{fig:w162-pipe}}
   \nosppanel{light placed at one pose, in the mesh's frame}{%
-    \begin{scope}[shift={(-0.2,-0.5)}]\nospaxes{1.3}
-    \nospcube{0.1}{0.1}{0.1}{1.0}\end{scope}
-    \nospsun{-1.05}{0.85}
-    \draw[nosp/pipearrow, -{Stealth[length=1.6mm]}, thick] (-0.85,0.7) -- (-0.35,0.3);}
+    \begin{scope}[shift={(-1.1,-0.85)}]\nospaxes{1.0}\end{scope}
+    \begin{scope}[shift={(-0.3,-0.45)}]\nospcube{0}{0}{0}{1.1}\end{scope}
+    \nospsun{0.9}{0.9}
+    \draw[nosp/pipearrow, -{Stealth[length=1.6mm]}, thick] (0.66,0.66) -- (0.35,0.35);}
   \nosppanel{key: a distance band and a direction cell}{%
-    \draw[black!60] (0,-0.05) circle (1.0);
-    \draw[black!60] (0,-0.05) circle (0.5);
-    \draw[black!40, dashed] (0,-0.05) ellipse (1.0 and 0.3);
-    \filldraw[draw=nospWin, thick, fill=nospWin!35] ({0.5*cos(110)},{-0.05+0.5*sin(110)}) -- ({1.0*cos(110)},{-0.05+1.0*sin(110)})
-      arc[start angle=110, end angle=150, radius=1.0] -- ({0.5*cos(150)},{-0.05+0.5*sin(150)})
-      arc[start angle=150, end angle=110, radius=0.5] -- cycle;
-    \nospcube{-0.2}{-0.3}{-0.2}{0.4}
-    \nospsun{-0.95}{0.95}}
-  \nosppanel{the cell lists groups that can own a shadow texel (built once)}{%
-    \foreach \i in {0,...,3} \foreach \j in {0,...,2} {
-      \draw[black!55] (-1.3+\i*0.65,-1.0+\j*0.5) rectangle ++(0.6,0.45);}
-    \filldraw[draw=nospWin, thick, fill=nospWin!35] (-1.3+0.65,-1.0+0.5) rectangle ++(0.6,0.45);
+    \draw[black!60] (0,-0.05) circle (1.1);
+    \draw[black!60] (0,-0.05) circle (0.55);
+    \draw[black!40, dashed] (0,-0.05) ellipse (1.1 and 0.33);
+    \filldraw[draw=nospWin, thick, fill=nospWin!35] ({0.55*cos(110)},{-0.05+0.55*sin(110)}) -- ({1.1*cos(110)},{-0.05+1.1*sin(110)})
+      arc[start angle=110, end angle=150, radius=1.1] -- ({0.55*cos(150)},{-0.05+0.55*sin(150)})
+      arc[start angle=150, end angle=110, radius=0.55] -- cycle;
+    \nospcube{-0.25}{-0.25}{-0.25}{0.5}
+    \nospsun{0.9}{0.9}}
+  \nosppanel{cell: groups that can own a shadow texel (built once)}{%
+    \foreach \i in {0,...,3} \foreach \j in {0,1} \draw[black!55] (-1.3+\i*0.65,-1.0+\j*0.45) rectangle ++(0.65,0.45);
+    \filldraw[draw=nospData, thick, fill=nospData!35] (-0.65,-0.55) rectangle ++(0.65,0.45);
     \foreach \x/\k in {-0.75/1,-0.3/0,0.15/1,0.6/0} {
-      \ifnum\k=1 \filldraw[draw=nospWin, thick, fill=nospWin!35] (\x,0.7) rectangle ++(0.34,0.34);
-      \else \draw[nospSkip, dashed, thick] (\x,0.7) rectangle ++(0.34,0.34); \fi}
-    \draw[nosp/pipearrow, -{Stealth[length=1.6mm]}, thick] (-0.35,-0.05) -- (-0.1,0.6);}
+      \ifnum\k=1 \filldraw[draw=nospWin, thick, fill=nospWin!35] (\x,0.25) rectangle ++(0.34,0.34);
+      \else \draw[nospSkip, dashed, thick] (\x,0.25) rectangle ++(0.34,0.34); \fi}
+    \draw[nosp/pipearrow, -{Stealth[length=1.6mm]}, thick] (-0.6,-0.08) -- (-0.6,0.22);}
   \nosppanel{tuned test on the listed groups only}{%
-    \nospsun{-1.25}{0.1}
-    \nospfrustum{-1.0}{0.1}{1.4}{0.1}{1.2}{1.0}
-    \begin{scope}[shift={(0.0,-0.3)}]\nospbox[nospWin]{0}{0}{0}{0.7}{0.7}{0.7}\end{scope}
-    \begin{scope}[shift={(0.3,0.75)}]\nospbox[nospSkip, dashed]{0}{0}{0}{0.55}{0.55}{0.55}\end{scope}}
+    \nospsun{-1.2}{0.0}
+    \nospfrustum{-0.95}{0.0}{1.35}{0.0}{1.2}{1.0}
+    \begin{scope}[shift={(-0.3,-0.45)}]\nospbox[nospWin]{0}{0}{0}{1.0}{1.0}{1.0}\end{scope}
+    \begin{scope}[shift={(0.6,0.45)}]\nospbox[nospSkip, dashed]{0}{0}{0}{0.8}{0.8}{0.8}\end{scope}}
   \nosppanel{kept groups: one depth-only pass}{%
-    \nospscreen{2.4}{1.8}
-    \filldraw[draw=nospWin, thick, fill=nospWin!35] (-0.95,-0.55) rectangle ++(0.7,0.7);
-    \filldraw[draw=nospWin, thick, fill=nospWin!35] (0.1,-0.3) rectangle ++(0.8,0.55);
-    \node[font=\tiny] at (0,0.68) {depth only};}
+    \nospscreen{2.6}{1.6}
+    \begin{scope}[shift={(-0.9,-0.4)}]\nospcube[nospWin]{0}{0}{0}{0.6}\end{scope}
+    \begin{scope}[shift={(0.2,-0.5)}]\nospcube[nospWin]{0}{0}{0}{0.6}\end{scope}
+    \node[font=\scriptsize\sffamily] at (0,0.5) {depth only};}
 \end{nosppipeline}
 % source: winning_ideas\162_shadow_caster_table_tuned_baseline\README.md; winning_ideas\162_shadow_caster_table_tuned_baseline\configs\shadow\_table.json
 

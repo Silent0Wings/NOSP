@@ -74,34 +74,39 @@ This is the second variant of idea \idearef{149} judged on its own. The host che
 
 \begin{nosppipeline}{How 160 works, from the zone test to the screen. Magenta: outside the zone or skipped (dashed); green: kept; blue: the stored zone. Illustration, not a measured view.\label{fig:w160-pipe}}
   \nosppanel{the stored zone of the view}{%
-    \nospsphereps{0}{0}{1.0}
-    \filldraw[draw=nospData, fill=nospData!30, thick] (0.1,0.35) ellipse (0.4 and 0.28);
-    \fill[nospData] (0.1,0.35) circle (0.05);}
+    \filldraw[draw=black!55, fill=nospData!10, thick] (0,0.05) circle (0.9);
+    \draw[black!35, thin] (0,0.05) ellipse (0.9 and 0.27);
+    \filldraw[draw=nospData, fill=nospData!30, thick] (0.15,0.35) ellipse (0.4 and 0.26);
+    \fill[nospData] (0.15,0.35) circle (0.05);}
   \nosppanel{inside the zone: the stored list is drawn again}{%
-    \nospsphereps{-0.4}{0.5}{0.7}
-    \filldraw[draw=nospData, fill=nospData!30, thick] (-0.3,0.65) ellipse (0.3 and 0.2);
-    \fill[nospWin] (-0.2,0.68) circle (0.06);
-    \draw[nosp/pipearrow, nospWin, thick] (-0.4,-0.2) -- (-0.4,-0.58);
-    \foreach \i in {0,...,4} \filldraw[draw=nospWin, thick, fill=nospWin!35] (-1.3+\i*0.4,-1.0) rectangle ++(0.36,0.3);}
+    \filldraw[draw=black!55, fill=nospData!10, thick] (0.15,0.2) circle (0.7);
+    \draw[black!35, thin] (0.15,0.2) ellipse (0.7 and 0.19);
+    \filldraw[draw=nospData, fill=nospData!30, thick] (0.25,0.45) ellipse (0.3 and 0.2);
+    \fill[nospWin] (0.3,0.48) circle (0.06);
+    \draw[nosp/pipearrow, nospWin, thick] (0.15,-0.55) -- (0.15,-0.74);
+    \foreach \i in {0,...,4} \filldraw[draw=nospWin, thick, fill=nospWin!35] (-1.2+\i*0.5,-1.15) rectangle ++(0.4,0.4);}
   \nosppanel{the camera leaves the zone}{%
-    \nospsphereps{0}{0}{1.0}
-    \filldraw[draw=nospSkip, dashed, fill=nospSkip!10, thick] (-0.4,0.35) ellipse (0.4 and 0.28);
+    \filldraw[draw=black!55, fill=nospData!10, thick] (0,0.05) circle (0.9);
+    \draw[black!35, thin] (0,0.05) ellipse (0.9 and 0.27);
+    \filldraw[draw=nospSkip, dashed, fill=nospSkip!10, thick] (-0.45,0.35) ellipse (0.36 and 0.24);
     \fill[nospData] (-0.5,0.35) circle (0.05);
-    \draw[nosp/pipearrow, thick] (-0.5,0.35) .. controls (-0.1,0.2) .. (0.55,-0.1);
-    \fill[nospSkip] (0.55,-0.1) circle (0.07);}
+    \draw[nosp/pipearrow, thick] (-0.42,0.3) .. controls (-0.1,0.2) .. (0.5,-0.2);
+    \fill[nospSkip] (0.55,-0.25) circle (0.07);}
   \nosppanel{network runs on the GPU}{%
-    \nospnetps{0}{0.35}
-    \node[font=\scriptsize] at (0,-0.85) {new pose};
-    \draw[nosp/pipearrow, thick] (0,-0.68) -- (0,-0.2);}
+    \foreach \b in {-0.6,0,0.6}{\foreach \d in {-0.6,0,0.6}{\draw[black!40] (-0.6,\b) -- (0,\d); \draw[black!40] (0,\b) -- (0.6,\d);}}
+    \foreach \a in {-0.6,0,0.6}{\foreach \b in {-0.6,0,0.6}{\filldraw[fill=white, draw=black, thick] (\a,\b) circle (0.09);}}
+    \draw[nosp/pipearrow, thick] (0,-0.9) -- (0,-0.72);
+    \node[font=\scriptsize\sffamily] at (0,-1.1) {new pose};}
   \nosppanel{a new list and a new zone are stored}{%
-    \nospsphereps{-0.4}{0.5}{0.7}
-    \filldraw[draw=nospData, fill=nospData!30, thick] (-0.25,0.35) ellipse (0.3 and 0.2);
-    \fill[nospData] (-0.25,0.35) circle (0.05);
-    \draw[nosp/pipearrow, nospWin, thick] (-0.4,-0.2) -- (-0.4,-0.58);
-    \foreach \i in {0,...,4} \filldraw[draw=nospWin, thick, fill=nospWin!35] (-1.3+\i*0.4,-1.0) rectangle ++(0.36,0.3);}
+    \filldraw[draw=black!55, fill=nospData!10, thick] (0.15,0.2) circle (0.7);
+    \draw[black!35, thin] (0.15,0.2) ellipse (0.7 and 0.19);
+    \filldraw[draw=nospData, fill=nospData!30, thick] (-0.15,0.45) ellipse (0.28 and 0.18);
+    \fill[nospData] (-0.15,0.45) circle (0.05);
+    \draw[nosp/pipearrow, nospWin, thick] (0.15,-0.55) -- (0.15,-0.74);
+    \foreach \i in {0,...,4} \filldraw[draw=nospWin, thick, fill=nospWin!35] (-1.2+\i*0.5,-1.15) rectangle ++(0.4,0.4);}
   \nosppanel{indirect draw of the kept parts: the frame}{%
-    \nospscreen{3.0}{2.3}
-    \begin{scope}[shift={(-0.5,-0.55)}]
+    \nospscreen{2.6}{1.6}
+    \begin{scope}[shift={(-0.45,-0.5)}]
       \nospcube[nospWin]{0}{0}{0}{0.7}\nospcube[nospWin]{0}{0.7}{0}{0.7}\nospcube[nospWin]{0.7}{0.7}{0}{0.7}\end{scope}}
 \end{nosppipeline}
 % source: winning_ideas\160_gpu_visibility_onion_cache\README.md; winning_ideas\160_gpu_visibility_onion_cache\configs\gpu_visibility_onion_cache.json; winning_ideas\149_gpu_resident_visibility\README.md

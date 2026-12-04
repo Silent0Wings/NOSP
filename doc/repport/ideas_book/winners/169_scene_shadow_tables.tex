@@ -53,35 +53,34 @@ The scene holds 10, 40 or 160 objects. Each object looks up its row for the sun'
 
 \begin{nosppipeline}{How 169 works, from the scene to the shadow map. Magenta: skipped (dashed); green: kept; yellow: the sun. The tables are built once. Illustration, not a measured view.\label{fig:w169-pipe}}
   \nosppanel{a scene of many objects and the sun}{%
-    \foreach \x/\y in {0/0.05, 1.0/0.05, 2.0/0.05, 0.4/-0.7, 1.4/-0.7} {
-      \begin{scope}[shift={(-1.15,\y)}]\nospcube{\x}{0}{0}{0.55}\end{scope}}
-    \nospsun{-1.2}{0.95}}
+    \begin{scope}[shift={(-1.177,-0.051)}]\nospcube{0}{0}{0}{0.55}\end{scope}
+    \begin{scope}[shift={(-0.327,-0.051)}]\nospcube{0}{0}{0}{0.55}\end{scope}
+    \begin{scope}[shift={(0.523,-0.051)}]\nospcube{0}{0}{0}{0.55}\end{scope}
+    \begin{scope}[shift={(-0.727,-0.901)}]\nospcube{0}{0}{0}{0.55}\end{scope}
+    \begin{scope}[shift={(0.223,-0.901)}]\nospcube{0}{0}{0}{0.55}\end{scope}
+    \nospsun{1.15}{0.75}}
   \nosppanel{each object gets the sun in its own frame}{%
-    \begin{scope}[shift={(-0.2,-0.5)}]\nospaxes{1.3}
-    \nospcube{0.1}{0.1}{0.1}{1.0}\end{scope}
-    \nospsun{-1.05}{0.85}
-    \draw[nosp/pipearrow, -{Stealth[length=1.6mm]}, thick, nospYellow!80!black] (-0.85,0.7) -- (-0.35,0.3);}
+    \begin{scope}[shift={(0.1,-0.5)}]\nospaxes{1.2}\nospcube{0}{0}{0}{0.9}\end{scope}
+    \nospsun{-1.1}{0.4}
+    \draw[nosp/pipearrow, -{Stealth[length=1.6mm]}, thick, nospYellow!80!black] (-0.8,0.2) -- (-0.25,-0.05);}
   \nosppanel{the row for that direction lists casters (built once)}{%
-    \begin{scope}[shift={(-0.5,-0.4)}, nosp/3d]
-      \fill[nospWin!40] (0,0,1.0) -- ++(2.0,0,0) -- ++(0,0,0.5) -- ++(-2.0,0,0) -- cycle;
-    \end{scope}
-    \begin{scope}[shift={(-0.5,-0.4)}]\nospgrid{0}{0}{4}{4}{0.5}\end{scope}
-    \foreach \x/\k in {-0.75/1,-0.3/0,0.15/1,0.6/0} {
-      \ifnum\k=1 \filldraw[draw=nospWin, thick, fill=nospWin!35] (\x,0.7) rectangle ++(0.34,0.34);
-      \else \draw[nospSkip, dashed, thick] (\x,0.7) rectangle ++(0.34,0.34); \fi}
-    \draw[nosp/pipearrow, -{Stealth[length=1.6mm]}, thick] (0.1,-0.3) -- (0.1,0.6);}
+    \node[font=\scriptsize\sffamily] at (0.07,0.6) {row for this sun};
+    \foreach \i/\k in {0/1,1/0,2/1,3/0,4/0,5/1} {
+      \ifnum\k=1 \filldraw[draw=nospWin, thick, fill=nospWin!35] (-1.25+\i*0.45,-0.2) rectangle ++(0.4,0.4);
+      \else \draw[nospSkip, dashed, thick] (-1.25+\i*0.45,-0.2) rectangle ++(0.4,0.4); \fi}
+    \node[font=\scriptsize\sffamily, nospWin] at (-0.7,-0.6) {kept};
+    \node[font=\scriptsize\sffamily, nospSkip] at (0.65,-0.6) {left out};}
   \nosppanel{only the casters of the row are kept}{%
-    \nospsun{-1.2}{0.95}
-    \foreach \x/\k in {0/1, 0.9/0, 1.8/1} {
-      \begin{scope}[shift={(-1.1,-0.4)}]
-      \ifnum\k=1 \nospcube[nospWin]{\x}{0}{0}{0.7}\else \nospcube[nospSkip, dashed]{\x}{0}{0}{0.7}\fi
-      \end{scope}}
-    \draw[nosp/pipearrow, -{Stealth[length=1.6mm]}, thick, nospYellow!80!black] (-0.85,0.7) -- (-0.3,0.3);}
+    \nospsun{-1.1}{0.4}
+    \begin{scope}[shift={(-0.6725,-0.306)}]\nospcube[nospWin]{0}{0}{0}{0.75}\end{scope}
+    \begin{scope}[shift={(0.1775,-0.306)}]\nospcube[nospSkip, dashed]{0}{0}{0}{0.75}\end{scope}
+    \begin{scope}[shift={(0.9775,-0.306)}]\nospcube[nospWin]{0}{0}{0}{0.75}\end{scope}}
   \nosppanel{draw commands go on: depth-only pass into the shadow map}{%
-    \begin{scope}[shift={(-0.9,-0.3)}]\nospcube[nospWin]{0}{0}{0}{0.9}\end{scope}
-    \nospviewplane{1.0}{-0.1}{0.4}{1.2}
-    \foreach \y in {-0.45,-0.1,0.25} \draw[nospYellow!80!black, -{Stealth[length=1.4mm]}] (-0.1,\y) -- (0.8,\y);
-    \node[font=\tiny] at (0.9,-1.1) {shadow map};}
+    \begin{scope}[shift={(-0.884,-0.22)}]\nospcube[nospWin]{0}{0}{0}{0.8}\end{scope}
+    \foreach \y in {-0.3,0,0.3} \draw[nospYellow!80!black, -{Stealth[length=1.4mm]}, thick] (-0.1,\y) -- (0.3,\y);
+    \draw[thick, black!70, fill=black!10] (0.4,-0.55) rectangle (1.4,0.45);
+    \fill[black!65] (0.65,-0.3) rectangle (1.15,0.2);
+    \node[font=\scriptsize\sffamily] at (0.9,-0.85) {shadow map};}
 \end{nosppipeline}
 % source: winning_ideas\169_scene_shadow_tables\README.md; winning_ideas\169\_scene\_shadow\_tables\configs\scene\_shadow\_tables.json
 

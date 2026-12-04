@@ -69,37 +69,39 @@ Idea \idearef{209} looks up each copy's hide mask in a shared cache. A miss used
 \begin{nosppipeline}{How 211 works, from the copies to the screen, for one frame. Green: kept, a hit or a new answer; magenta (dashed): skipped or a miss; blue: data, and a copy drawn whole. The network is trained once, before the run. Illustration, not a measured view.\label{fig:w211-pipe}}
   \nosppanel{copies in view; the frustum test drops the rest}{%
     \nospeye{-1.38}{0}\nospfrustum{-1.18}{0}{1.55}{0}{2.0}{2.3}
-    \nospcube[nospWin]{0.1}{0}{0}{0.55}\nospcube[nospWin]{0.95}{-0.45}{0}{0.55}
-    \nospcube[nospSkip, dashed]{0.3}{1.0}{0}{0.55}\nospcube[nospSkip, dashed]{0.2}{-1.0}{0}{0.55}}
-  \nosppanel{each copy: the camera in its frame, then the held entry and the table entry}{%
-    \begin{scope}[shift={(0.15,-0.6)}]\nospaxes{1.4}\nospcube{0}{0}{0}{1.1}\end{scope}
-    \nospeye{-1.3}{0.55}\nospprojector{(-1.12,0.55)}{(0.35,-0.1)}}
-  \nosppanel{does an entry's zone hold the eye?}{%
-    \draw[nospWin, thick, dashed] (-0.75,0.2) circle (0.62); \fill[nospWin] (-0.75,0.2) circle (0.05);
-    \nospeye{-0.6}{0.45}\node[font=\scriptsize, text=nospWin] at (-0.75,-0.7) {hit};
+    \nospcube[nospWin]{0.05}{-0.4}{0}{0.7}\nospcube[nospWin]{0.9}{-0.75}{0}{0.7}
+    \nospcube[nospSkip, dashed]{0.25}{0.5}{0}{0.6}\nospcube[nospSkip, dashed]{-0.6}{-1.0}{0}{0.55}}
+  \nosppanel{each copy: its camera, then the held and table entries}{%
+    \begin{scope}[shift={(0.2,-0.9)}]\nospaxes{1.4}\nospcube{0}{0}{0}{1.3}\end{scope}
+    \nospeye{-1.3}{0.55}\nospprojector{(-1.12,0.55)}{(-0.1,-0.3)}}
+  \nosppanel{does the entry's zone hold the eye?}{%
+    \draw[nospWin, thick, dashed] (-0.7,0.1) circle (0.62); \fill[nospWin] (-0.7,0.1) circle (0.05);
+    \nospeye{-0.5}{0.45}\node[font=\scriptsize\sffamily, text=nospWin] at (-0.7,-0.8) {hit};
     \draw[nospSkip, thick, dashed] (0.8,-0.1) circle (0.55); \fill[nospSkip] (0.8,-0.1) circle (0.05);
-    \nospeye{0.9}{0.85}\node[font=\scriptsize, text=nospSkip] at (0.8,-0.95) {miss};}
+    \nospeye{0.9}{0.6}\node[font=\scriptsize\sffamily, text=nospSkip] at (0.8,-0.9) {miss};}
   \nosppanel{hit: the entry's list of parts is drawn}{%
-    \begin{scope}[shift={(-0.6,-0.7)}]
+    \begin{scope}[shift={(-0.3,-0.55)}]
     \nospbox[nospWin]{0}{0}{0}{0.85}{0.85}{0.85}\nospbox[nospSkip, dashed]{0.85}{0}{0}{0.85}{0.85}{0.85}
     \nospbox[nospSkip, dashed]{0}{0.85}{0}{0.85}{0.85}{0.85}\nospbox[nospWin]{0.85}{0.85}{0}{0.85}{0.85}{0.85}\end{scope}}
   \nosppanel{the frame's misses, at most 16, go as one batched GPU call}{%
-    \foreach \y in {-0.5,0,0.5}{\foreach \z in {-0.75,-0.25,0.25,0.75}{\draw[black!35] (-0.3,\y) -- (0.4,\z);}}
-    \foreach \z in {-0.75,-0.25,0.25,0.75}{\draw[black!35] (0.4,\z) -- (1.1,0);}
-    \foreach \y in {-0.5,0,0.5}{\filldraw[draw=black!70, fill=nospData!40] (-0.3,\y) circle (0.1);}
-    \foreach \z in {-0.75,-0.25,0.25,0.75}{\filldraw[draw=black!70, fill=nospData!40] (0.4,\z) circle (0.1);}
-    \filldraw[draw=black!70, fill=nospWin!50] (1.1,0) circle (0.1);
-    \foreach \y in {-0.9,-0.45,0,0.45,0.9}{\fill[nospSkip] (-1.5,\y) circle (0.06);}
-    \draw[decorate, decoration={brace, amplitude=3pt}, thick] (-1.36,1.0) -- (-1.36,-1.0);
-    \draw[-{Stealth[length=2mm]}, very thick, nospData] (-1.15,0) -- (-0.45,0);}
+    \foreach \y in {-0.6,0,0.6}{\foreach \z in {-0.9,-0.3,0.3,0.9}{\draw[black!35] (-0.25,\y) -- (0.45,\z);}}
+    \foreach \z in {-0.9,-0.3,0.3,0.9}{\draw[black!35] (0.45,\z) -- (1.2,0);}
+    \foreach \y in {-0.6,0,0.6}{\filldraw[draw=black!70, fill=nospData!40] (-0.25,\y) circle (0.11);}
+    \foreach \z in {-0.9,-0.3,0.3,0.9}{\filldraw[draw=black!70, fill=nospData!40] (0.45,\z) circle (0.11);}
+    \filldraw[draw=black!70, fill=nospWin!50] (1.2,0) circle (0.11);
+    \fill[nospSkip] (-1.4,-0.8) circle (0.06); \fill[nospSkip] (-1.4,-0.4) circle (0.06); \fill[nospSkip] (-1.4,0) circle (0.06); \fill[nospSkip] (-1.4,0.4) circle (0.06); \fill[nospSkip] (-1.4,0.8) circle (0.06);
+    \draw[decorate, decoration={brace, amplitude=3pt}, thick] (-1.2,0.8) -- (-1.2,-0.8);
+    \draw[-{Stealth[length=2mm]}, very thick, nospData] (-1.0,0) -- (-0.4,0);}
   \nosppanel{the answers become new shared entries, used this frame}{%
-    \begin{scope}[shift={(0.1,-0.2)}]\nospgrid{-1.0}{0}{5}{3}{0.5}
-    \begin{scope}[nosp/3d]\filldraw[draw=nospWin, thick, fill=nospWin!45] (0.5,0,0.5) -- (1.0,0,0.5) -- (1.0,0,1.0) -- (0.5,0,1.0) -- cycle;\end{scope}\end{scope}}
-  \nosppanel{a miss over the 16 is drawn whole this frame}{%
-    \nospcube[nospData]{-0.55}{-0.55}{0}{1.1}}
+    \foreach \i in {0,...,5}{\draw[black!55] (-1.1+0.4*\i,-0.4) -- (-1.1+0.4*\i,0.8);}
+    \foreach \j in {0,...,3}{\draw[black!55] (-1.1,-0.4+0.4*\j) -- (0.9,-0.4+0.4*\j);}
+    \filldraw[draw=nospWin, thick, fill=nospWin!45] (0.1,0) rectangle (0.5,0.4);
+    \node[font=\scriptsize\sffamily] at (-0.1,-0.75) {shared cache};}
+  \nosppanel{a miss not answered yet is drawn whole}{%
+    \nospcube[nospData]{-0.4}{-0.6}{0}{1.2}}
   \nosppanel{the kept parts of every copy are drawn}{%
     \nospscreen{3.0}{2.3}
-    \nospcube[nospWin]{-1.3}{-0.3}{0}{0.7}\nospcube[nospData]{0.3}{-0.1}{0}{0.7}}
+    \nospcube[nospWin]{-1.2}{-0.4}{0}{0.8}\nospcube[nospData]{0.35}{-0.2}{0}{0.8}}
 \end{nosppipeline}
 % source: winning_ideas\211_shared_cache_non_blocking_batch\README.md (shared\_batch); winning_ideas\211_shared_cache_non_blocking_batch\configs\many_copies_timed.json (budget 16)
 

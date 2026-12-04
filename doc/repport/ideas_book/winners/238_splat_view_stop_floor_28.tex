@@ -52,47 +52,7 @@ The renderer draws splats in depth order and stops each pixel once it is almost 
 \caption{238 step by step on the Bonsai scene, view 11010: as winner \idearef{232} with the floor moved to 28 dB; this view's stop against both fixed settings, and the picture and frame time. Sources in the figure.}\label{fig:w238-steps}
 \end{figure}
 
-\Cref{fig:w238-pipe} follows one camera view through 238, from the cells to the picture.
-
-\begin{nosppipeline}{How 238 works, from the camera view to the picture. Green: kept cells, the entry used, the splats blended; magenta (dashed): cells skipped, a miss, or splats never blended; blue: stored data (cells, the zone, the trees); yellow: where the pixel stops. The first step is built once (the cell tree, 12 levels deep; the stop cache and the small trees, from the train views). A hit on the cache gives the stop with no model; a miss asks the small trees. Everything runs on one CPU thread inside the timed frame. The only change from winner \idearef{232} is the floor: the stop each zone stores must keep 28 dB, not 30 dB. Illustration, not a measured view.\label{fig:w238-pipe}}
-  \nosppanel{the scene's splats in 4096 cells (built once)}{%
-    \begin{scope}[shift={(-0.75,-0.75)}]
-      \nospcube{0}{0}{0}{0.5}\nospcube{0.5}{0}{0}{0.5}\nospcube{1.0}{0}{0}{0.5}\nospcube{0}{0.5}{0}{0.5}\nospcube{0.5}{0.5}{0}{0.5}\nospcube{1.0}{0.5}{0}{0.5}\end{scope}
-    \foreach \x/\y in {-0.5/-0.4,-0.1/-0.3,0.35/-0.45,-0.4/0.1,0.1/0.05,0.5/0.15} \fill[nospData] (\x,\y) circle (0.05);}
-  \nosppanel{exact box test: cells outside the view skipped}{%
-    \nospeye{-1.4}{0}
-    \nospfrustum{-1.2}{0}{1.3}{0}{1.2}{1.3}
-    \begin{scope}[shift={(0.0,-0.25)}]\nospbox[nospWin]{0}{0}{0}{0.5}{0.5}{0.5}\end{scope}
-    \begin{scope}[shift={(0.6,-0.05)}]\nospbox[nospWin]{0}{0}{0}{0.45}{0.45}{0.45}\end{scope}
-    \begin{scope}[shift={(0.2,0.75)}]\nospbox[nospSkip, dashed]{0}{0}{0}{0.4}{0.4}{0.4}\end{scope}
-    \begin{scope}[shift={(0.5,-1.2)}]\nospbox[nospSkip, dashed]{0}{0}{0}{0.4}{0.4}{0.4}\end{scope}}
-  \nosppanel{the camera's zone gives a key}{%
-    \draw[black!60] (0,-0.1) ellipse (1.3 and 0.55);
-    \foreach \a in {0,30,...,330} \draw[black!40] ({1.2*cos(\a)},{-0.1+0.48*sin(\a)}) -- ({1.4*cos(\a)},{-0.1+0.62*sin(\a)});
-    \draw[nospData, line width=2.2pt] plot[domain=60:90, samples=8, smooth] ({1.3*cos(\x)},{-0.1+0.55*sin(\x)});
-    \nospeye{0.45}{0.75}
-    \node[font=\tiny] at (0,-0.9) {angles round the scene, distance};}
-  \nosppanel{hit: the zone's entry gives this view's stop}{%
-    \foreach \i in {0,...,4} \draw[black!60] (-1.25,0.85-\i*0.38) rectangle ++(2.5,0.3);
-    \filldraw[draw=nospWin, thick, fill=nospWin!35] (-1.25,0.85-2*0.38) rectangle ++(2.5,0.3);
-    \node[font=\tiny] at (0,-1.1) {one stop level per zone};}
-  \nosppanel{miss: the small trees give the stop}{%
-    \draw[nospData, thick] (0,0.85) -- (-0.6,0.25) (0,0.85) -- (0.6,0.25) (-0.6,0.25) -- (-0.9,-0.35) (-0.6,0.25) -- (-0.3,-0.35) (0.6,0.25) -- (0.3,-0.35) (0.6,0.25) -- (0.9,-0.35);
-    \foreach \p in {(0,0.85),(-0.6,0.25),(0.6,0.25),(-0.9,-0.35),(-0.3,-0.35),(0.3,-0.35),(0.9,-0.35)} \fill[nospData] \p circle (0.08);
-    \draw[nospSkip, dashed, thick] (-1.3,0.6) circle (0.2);
-    \node[font=\tiny] at (0,-0.85) {tree fall-back};}
-  \nosppanel{emit, sort and blend the kept splats to the stop}{%
-    \nospeye{-1.42}{0}
-    \draw[black!70, thick, -{Stealth}] (-1.2,0) -- (1.5,0);
-    \foreach \x in {-0.9,-0.45,0.0} \filldraw[draw=nospWin, thick, fill=nospWin!35] (\x,0) ellipse (0.13 and 0.42);
-    \foreach \x in {0.65,1.0,1.3} \draw[nospSkip, dashed, thick] (\x,0) ellipse (0.13 and 0.42);
-    \draw[nospYellow!80!black, very thick] (0.3,-0.75) -- (0.3,0.65) node[above, font=\tiny] {stop};}
-  \nosppanel{the picture}{%
-    \nospscreen{3.0}{2.3}
-    \filldraw[draw=nospWin, thick, fill=nospWin!25] (-0.3,-0.2) ellipse (0.8 and 0.5);
-    \filldraw[draw=nospWin, thick, fill=nospWin!40] (0.5,0.35) ellipse (0.45 and 0.3);}
-\end{nosppipeline}
-% source: winning_ideas\238_splat_view_stop_floor_28\README.md; the step-by-step strip of this chapter
+The run-time steps are those of winner \idearef{232} (\Cref{fig:w232-pipe}), unchanged: only the floor differs. The stop each zone stores must keep 28 dB, not 30 dB.
 
 The cell test is exact: a cell is skipped only when its box lies outside the view. The stop level is chosen per view. A cache keeps one stop level for each zone of views. When a zone has no entry, a small tree model gives the level. The arm \texttt{frustum\_level} uses both parts. Its time is counted against the best fixed setting of the same scene at the same 28 dB floor, on the same views.
 

@@ -53,36 +53,38 @@ A splat renderer blends the splats that cover a pixel, from the front to the bac
 \begin{nosppipeline}{How 220 works, from the camera view to the picture. Blue: splats; green: blended; magenta (dashed): dropped by the view test or never blended; yellow: where the pixel stops. Nothing is learned or built: the stop level 0.03 was fixed before the full run. Every step runs on one CPU thread inside the timed frame, and only the blend differs from the full sort. Illustration, not a measured view.\label{fig:w220-pipe}}
   \nosppanel{a camera view of the captured splat scene}{%
     \nospeye{-1.35}{0}
-    \foreach \x/\y/\a in {-0.6/0.5/20,0.1/0.8/-30,0.7/0.3/40,-0.2/-0.2/-10,0.5/-0.6/25,-0.9/-0.5/60,1.1/0.9/0} \filldraw[draw=nospData, fill=nospData!20, rotate around={\a:(\x,\y)}] (\x,\y) ellipse (0.28 and 0.14);}
+    \foreach \x/\y/\a in {-0.45/0.45/20,0.2/0.75/-30,0.85/0.25/40,-0.25/-0.35/-10,0.6/-0.7/25,1.15/-0.2/60} \filldraw[draw=nospData, fill=nospData!20, rotate around={\a:(\x,\y)}] (\x,\y) ellipse (0.36 and 0.18);}
   \nosppanel{view test: splats outside the view dropped}{%
     \nospeye{-1.4}{0}
-    \nospfrustum{-1.2}{0}{1.3}{0}{1.2}{1.3}
-    \filldraw[draw=nospWin, fill=nospWin!25] (0.2,0.15) ellipse (0.26 and 0.13);
-    \filldraw[draw=nospWin, fill=nospWin!25] (0.7,-0.25) ellipse (0.26 and 0.13);
-    \draw[nospSkip, dashed, thick] (0.3,1.0) ellipse (0.26 and 0.13);
-    \draw[nospSkip, dashed, thick] (0.6,-1.05) ellipse (0.26 and 0.13);}
+    \draw[black!60, dashed, thin] (-1.2,0) -- (1.3,0.85) (-1.2,0) -- (1.3,-0.85);
+    \draw[black!70, thin] (1.3,-0.85) -- (1.3,0.85);
+    \filldraw[draw=nospWin, thick, fill=nospWin!25] (0.25,0.1) ellipse (0.32 and 0.17);
+    \filldraw[draw=nospWin, thick, fill=nospWin!25] (0.8,-0.35) ellipse (0.32 and 0.17);
+    \draw[nospSkip, dashed, thick] (0.5,1.0) ellipse (0.32 and 0.17);
+    \draw[nospSkip, dashed, thick] (0.6,-1.05) ellipse (0.32 and 0.17);}
   \nosppanel{project to screen tiles and sort by depth}{%
-    \nospscreen{2.6}{2.0}
-    \draw[black!35, step=0.65] (-1.3,-1.0) grid (1.3,1.0);
-    \filldraw[draw=nospData, fill=nospData!20] (-0.4,0.2) ellipse (0.35 and 0.2);
-    \filldraw[draw=nospData, fill=nospData!35] (0.1,0.0) ellipse (0.3 and 0.25);
-    \node[font=\tiny] at (0.75,-0.65) {near to far};}
+    \begin{scope}[shift={(0.1,-0.15)}]
+      \nospscreen{2.5}{1.9}
+      \nospcube[nospWin]{-0.6}{-0.5}{0}{0.55}
+      \nospcube[nospWin]{0.1}{-0.2}{0}{0.45}
+      \nospcube[nospSkip, dashed]{0.75}{0.25}{0}{0.4}
+    \end{scope}}
   \nosppanel{each pixel blends its splats front to back}{%
     \nospeye{-1.42}{0}
     \draw[black!70, thick, -{Stealth}] (-1.2,0) -- (1.5,0);
-    \foreach \x in {-0.9,-0.45,0.0} \filldraw[draw=nospWin, thick, fill=nospWin!35] (\x,0) ellipse (0.13 and 0.42);
-    \foreach \x in {0.65,1.0,1.3} \draw[nospData, thick] (\x,0) ellipse (0.13 and 0.42);
-    \node[font=\tiny] at (0.2,-0.85) {front to back};}
+    \foreach \x in {-0.95,-0.5,-0.05} \filldraw[draw=nospWin, thick, fill=nospWin!35] (\x,0) ellipse (0.17 and 0.5);
+    \foreach \x in {0.5,0.95,1.35} \draw[nospData, thick] (\x,0) ellipse (0.17 and 0.5);
+    \node[font=\scriptsize\sffamily] at (0.2,-0.9) {front to back};}
   \nosppanel{stop once less than 3 \% of the light passes}{%
     \nospeye{-1.42}{0}
     \draw[black!70, thick, -{Stealth}] (-1.2,0) -- (1.5,0);
-    \foreach \x in {-0.9,-0.45,0.0} \filldraw[draw=nospWin, thick, fill=nospWin!35] (\x,0) ellipse (0.13 and 0.42);
-    \foreach \x in {0.65,1.0,1.3} \draw[nospSkip, dashed, thick] (\x,0) ellipse (0.13 and 0.42);
-    \draw[nospYellow!80!black, very thick] (0.3,-0.75) -- (0.3,0.65) node[above, font=\tiny] {stop};}
+    \foreach \x in {-0.95,-0.5,-0.05} \filldraw[draw=nospWin, thick, fill=nospWin!35] (\x,0) ellipse (0.17 and 0.5);
+    \foreach \x in {0.5,0.95,1.35} \draw[nospSkip, dashed, thick] (\x,0) ellipse (0.17 and 0.5);
+    \draw[nospYellow!80!black, very thick] (0.25,-0.8) -- (0.25,0.8) node[above, font=\scriptsize\sffamily] {stop};}
   \nosppanel{the picture}{%
-    \nospscreen{3.0}{2.3}
-    \filldraw[draw=nospWin, thick, fill=nospWin!25] (-0.3,-0.2) ellipse (0.8 and 0.5);
-    \filldraw[draw=nospWin, thick, fill=nospWin!40] (0.5,0.35) ellipse (0.45 and 0.3);}
+    \begin{scope}[shift={(0.1,-0.15)}]\nospscreen{2.5}{1.9}\end{scope}
+    \filldraw[draw=nospWin, thick, fill=nospWin!25] (-0.25,-0.3) ellipse (0.75 and 0.45);
+    \filldraw[draw=nospWin, thick, fill=nospWin!40] (0.6,0.2) ellipse (0.4 and 0.28);}
 \end{nosppipeline}
 % source: winning_ideas\220_opacity_stop_real_scenes\README.md; winning_ideas\220_opacity_stop_real_scenes\configs\opacity_stop.json; the step-by-step strip of this chapter
 

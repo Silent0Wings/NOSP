@@ -2,7 +2,7 @@
 % style of the classic viewing-pipeline figures (object -> world -> eye -> screen; centre of projection, projectors, view
 % plane). Drawn from scratch in TikZ. Loaded by preamble.tex.
 %
-% USE (2 to 8 panels; 4 per row; the chain turns down to the next row):
+% USE (2 to 8 panels; up to 5 in one row, more in rows of 4; the chain turns down to the next row):
 %   \begin{nosppipeline}{caption text\label{fig:w147-pipe}}
 %     \nosppanel{object space}{\nospaxes{1.1}\nospcube{-0.4}{-0.4}{0}{0.8}}
 %     \nosppanel{camera}{...}
@@ -28,35 +28,59 @@
 \usetikzlibrary{decorations.pathreplacing}
 \tikzset{
   nosp/3d/.style={x={(0.8cm,0cm)}, y={(0cm,0.8cm)}, z={(-0.34cm,-0.25cm)}},
-  nosp/panel/.style={draw=black!60, thick, minimum width=3.4cm, minimum height=2.75cm, inner sep=0pt},
-  nosp/paneltitle/.style={font=\scriptsize\bfseries, align=center, text width=3.3cm},
+  nosp/panel/.style={draw=none, minimum width=3.4cm, minimum height=2.75cm, inner sep=0pt},
+  nosp/steptag/.style={draw=black!40, fill=white, rounded corners=2.5pt, font=\scriptsize\sffamily\bfseries, inner sep=2pt},
+  nosp/paneltitle/.style={font=\nospPipeTitleFont\sffamily, align=center, text width=3.2cm, inner xsep=0.1cm, inner ysep=3pt, minimum height=1.5cm, anchor=north},
   nosp/pipearrow/.style={-{Stealth[length=2.6mm]}, very thick, black!75},
   nosp/projector/.style={dash dot, thin, black!70},
   nosp/wire/.style={thick, line join=round},
 }
 \newcount\nospPipeN
-\newenvironment{nosppipeline}[1]{%
-  \def\nospPipeCaption{#1}\global\nospPipeN=0
-  \begin{figure}[htbp]\centering\begin{tikzpicture}[x=1cm, y=1cm]%
-}{%
-  \end{tikzpicture}\caption{\nospPipeCaption}\end{figure}%
-}
-% panel i at column (i-1) mod 4, row (i-1) div 4; 4.1 cm apart, rows 4.5 cm apart (room for 3-line titles and the turn)
+\newcount\nospPipeTotal
+\newcount\nospPipeCols
+\newsavebox{\nospPipeBox}
+\def\nospPipeTitleFont{\scriptsize}
+% Layout (owner, 2026-12-03: "a 5 box diagram would fit perfectly in 1 row"; mock-ups show 6 to 8 as rows of 4): up to 5
+% panels in one row, more in rows of 4. The drawing is scaled down to the text width when wider, and one-row titles use a larger font so they stay
+% readable after the scaling.
+\NewDocumentEnvironment{nosppipeline}{m +b}{%
+  \global\nospPipeTotal=0
+  \begingroup\def\nosppanel##1##2{\global\advance\nospPipeTotal by 1\relax}\setbox0=\hbox{#2}\endgroup
+  \ifnum\nospPipeTotal>5
+    \global\nospPipeCols=4
+    \gdef\nospPipeTitleFont{\footnotesize}%
+  \else
+    \global\nospPipeCols=\nospPipeTotal
+    \gdef\nospPipeTitleFont{\small}%
+  \fi
+  \global\nospPipeN=0
+  \begin{figure}[htbp]\centering
+  \sbox{\nospPipeBox}{\begin{tikzpicture}[x=1cm, y=1cm]#2\end{tikzpicture}}%
+  \ifdim\wd\nospPipeBox>\linewidth\resizebox{\linewidth}{!}{\usebox{\nospPipeBox}}\else\usebox{\nospPipeBox}\fi
+  \caption{#1}\end{figure}%
+}{}
+% panel i at column (i-1) mod cols, row (i-1) div cols; 4.1 cm apart, rows 4.9 cm apart. Each panel follows the owner's
+% mock-ups (2026-12-03): one rounded box with a STEP n tag on its top edge, the drawing (it must fit inside the box, labels
+% are not cut) and, under it, the title in plain type.
 \newcommand{\nosppanel}[2]{%
   \global\advance\nospPipeN by 1
-  \pgfmathtruncatemacro{\nospPc}{mod(\the\nospPipeN-1,4)}%
-  \pgfmathtruncatemacro{\nospPr}{div(\the\nospPipeN-1,4)}%
-  \node[nosp/panel] (pipeP\the\nospPipeN) at (\nospPc*4.1, -\nospPr*4.5) {};
-  \node[nosp/paneltitle, anchor=north] at (pipeP\the\nospPipeN.south) {#1};
+  \pgfmathtruncatemacro{\nospPc}{mod(\the\nospPipeN-1,\the\nospPipeCols)}%
+  \pgfmathtruncatemacro{\nospPr}{div(\the\nospPipeN-1,\the\nospPipeCols)}%
+  \node[nosp/panel] (pipeP\the\nospPipeN) at (\nospPc*4.1, -\nospPr*5.05) {};
+  \node[nosp/paneltitle, anchor=north] (pipeT\the\nospPipeN) at (pipeP\the\nospPipeN.south) {#1};
   \begin{scope}[shift={(pipeP\the\nospPipeN.center)}]
     \clip (-1.68,-1.36) rectangle (1.68,1.36);
-    #2
+    \begin{scope}[shift={(0,-0.08)}]
+      #2
+    \end{scope}
   \end{scope}
+  \draw[black!40, thick, rounded corners=6pt] (pipeP\the\nospPipeN.north west) rectangle (pipeT\the\nospPipeN.south east);
+  \node[nosp/steptag] (pipeS\the\nospPipeN) at (pipeP\the\nospPipeN.north) {STEP \the\nospPipeN};
   \ifnum\nospPipeN>1
     \pgfmathtruncatemacro{\nospPprev}{\the\nospPipeN-1}%
     \ifnum\nospPc=0
-      % the turn: out of the right side of the last panel, down past its title, left along the gap, down into the next row
-      \draw[nosp/pipearrow, rounded corners=4pt] (pipeP\nospPprev.east) -- ++(0.3,0) |- ([yshift=0.32cm]pipeP\the\nospPipeN.north) -- (pipeP\the\nospPipeN.north);
+      % the turn: out of the right side of the last box, down past it, left along the gap, down into the next row
+      \draw[nosp/pipearrow, rounded corners=6pt] (pipeP\nospPprev.east) -- ++(0.3,0) |- ([yshift=0.32cm]pipeS\the\nospPipeN.north) -- (pipeS\the\nospPipeN.north);
     \else
       \draw[nosp/pipearrow] (pipeP\nospPprev.east) -- (pipeP\the\nospPipeN.west);
     \fi

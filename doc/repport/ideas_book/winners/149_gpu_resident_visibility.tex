@@ -66,40 +66,42 @@ The camera's position is checked on the host (zone test and cell lookup, counted
 
 \begin{nosppipeline}{How 149 works (V3), from the camera to the screen. Magenta: skipped (dashed); green: kept; blue: stored data. Illustration, not a measured view.\label{fig:w149-pipe}}
   \nosppanel{host: the camera's cell and zone test}{%
-    \nospeye{-1.0}{-0.85}
-    \nospsphereps{-0.1}{0.3}{0.7}
-    \filldraw[draw=nospData, fill=nospData!40, thick] (0.1,0.5) ellipse (0.22 and 0.15);
-    \nospprojector{(-1.0,-0.7)}{(0.0,0.45)}}
+    \nospeye{-1.3}{-0.75}
+    \fill[nospData!15] (0.05,0.1) circle (0.75); \nospsphereps{0.05}{0.1}{0.75}
+    \filldraw[draw=nospData, fill=nospData!40, thick] (0.3,0.45) ellipse (0.2 and 0.13);
+    \draw[nosp/pipearrow, nospData, thick] (-1.0,-0.7) -- (-0.2,-0.1);}
   \nosppanel{table of stored visible lists, kept on the GPU}{%
     \foreach \r/\a/\b/\c/\d in {0/1/0/1/1, 1/0/0/0/0, 2/0/1/1/0, 3/0/0/0/0}{
       \foreach \k/\v in {0/\a, 1/\b, 2/\c, 3/\d}{
-        \ifnum\v=1 \filldraw[draw=black!60, fill=nospWin!35] (-0.8+\k*0.4,0.75-\r*0.4) rectangle ++(0.4,0.4);
-        \else \draw[black!60] (-0.8+\k*0.4,0.75-\r*0.4) rectangle ++(0.4,0.4); \fi}}}
+        \ifnum\v=1 \filldraw[draw=black!60, fill=nospWin!35] (-0.84+\k*0.42,0.3-\r*0.42) rectangle ++(0.42,0.42);
+        \else \draw[black!60] (-0.84+\k*0.42,0.3-\r*0.42) rectangle ++(0.42,0.42); \fi}}}
   \nosppanel{table hit: the stored list is read}{%
     \foreach \r/\a/\b/\c/\d in {0/1/0/1/1, 1/1/1/0/0, 2/0/1/1/0, 3/0/0/0/0}{
       \foreach \k/\v in {0/\a, 1/\b, 2/\c, 3/\d}{
-        \ifnum\v=1 \filldraw[draw=black!60, fill=nospWin!35] (-1.5+\k*0.32,0.8-\r*0.32) rectangle ++(0.32,0.32);
-        \else \draw[black!60] (-1.5+\k*0.32,0.8-\r*0.32) rectangle ++(0.32,0.32); \fi}}
-    \draw[nospData, very thick] (-1.5,0.16) rectangle (-0.22,0.48);
-    \draw[nosp/pipearrow, nospWin, thick] (-0.12,0.32) -- (0.35,0.32);
-    \foreach \i in {0,...,3} \filldraw[draw=nospWin, thick, fill=nospWin!35] (0.5,0.95-\i*0.32) rectangle ++(0.5,0.3);}
+        \ifnum\v=1 \filldraw[draw=black!60, fill=nospWin!35] (-1.45+\k*0.36,0.3-\r*0.36) rectangle ++(0.36,0.36);
+        \else \draw[black!60] (-1.45+\k*0.36,0.3-\r*0.36) rectangle ++(0.36,0.36); \fi}}
+    \draw[nospData, very thick] (-1.5,-0.06) rectangle (0.02,0.32);
+    \draw[nosp/pipearrow, nospWin, thick] (0.08,0.13) -- (0.4,0.13);
+    \foreach \i in {0,...,3} \filldraw[draw=nospWin, thick, fill=nospWin!35] (0.45,0.45-\i*0.36) rectangle ++(0.5,0.3);}
   \nosppanel{table miss: network in a compute shader, answer stored}{%
-    \nospnetps{-0.65}{0.55}
+    \nospnetps{-0.55}{0.25}
     \foreach \r/\a/\b/\c/\d in {0/1/0/1/1, 1/1/1/0/0, 2/1/1/0/1, 3/0/0/0/0}{
       \foreach \k/\v in {0/\a, 1/\b, 2/\c, 3/\d}{
-        \ifnum\v=1 \filldraw[draw=black!60, fill=nospWin!35] (-0.2+\k*0.35,-0.05-\r*0.3) rectangle ++(0.35,0.3);
-        \else \draw[black!60] (-0.2+\k*0.35,-0.05-\r*0.3) rectangle ++(0.35,0.3); \fi}}
-    \draw[nospData, very thick] (-0.2,-0.65) rectangle (1.2,-0.35);
-    \draw[nosp/pipearrow, thick] (-0.1,0.3) -- (0.3,-0.3);}
+        \ifnum\v=1 \filldraw[draw=black!60, fill=nospWin!35] (0.15+\k*0.3,0.2-\r*0.3) rectangle ++(0.3,0.3);
+        \else \draw[black!60] (0.15+\k*0.3,0.2-\r*0.3) rectangle ++(0.3,0.3); \fi}}
+    \draw[nospData, very thick] (0.1,-0.75) rectangle (1.4,-0.35);
+    \draw[nosp/pipearrow, thick] (-0.3,-0.25) -- (0.1,-0.5);}
   \nosppanel{indirect draw of the kept parts}{%
-    \nospeye{-1.38}{0.1}\nospfrustum{-1.18}{0.1}{1.55}{0.1}{2.0}{2.3}
-    \begin{scope}[shift={(-0.25,-0.75)}]
-    \nospbox[nospWin]{0}{0}{0}{0.8}{0.8}{0.8}\nospbox[nospSkip, dashed]{0.8}{0}{0}{0.8}{0.8}{0.8}
-    \nospbox[nospWin]{0}{0.8}{0}{0.8}{0.8}{0.8}\nospbox[nospSkip, dashed]{0.8}{0.8}{0}{0.8}{0.8}{0.8}\end{scope}}
+    \nospeye{-1.4}{0.0}\nospfrustum{-1.2}{0.0}{1.3}{0.0}{1.2}{1.6}
+    \begin{scope}[shift={(-0.6,-0.9)}]\nospbox[nospWin]{0}{0}{0}{0.9}{0.9}{0.9}\end{scope}
+    \begin{scope}[shift={(0.4,-0.9)}]\nospbox[nospSkip, dashed]{0}{0}{0}{0.9}{0.9}{0.9}\end{scope}
+    \begin{scope}[shift={(-0.6,0.0)}]\nospbox[nospWin]{0}{0}{0}{0.9}{0.9}{0.9}\end{scope}
+    \begin{scope}[shift={(0.4,0.0)}]\nospbox[nospSkip, dashed]{0}{0}{0}{0.9}{0.9}{0.9}\end{scope}}
   \nosppanel{the frame, no read back}{%
-    \nospscreen{3.0}{2.3}
-    \begin{scope}[shift={(-0.9,-0.55)}]
-      \nospcube[nospWin]{0}{0}{0}{0.8}\nospcube[nospWin]{0}{0.8}{0}{0.8}\end{scope}}
+    \begin{scope}[shift={(0,-0.2)}]\nospscreen{2.6}{1.9}\end{scope}
+    \begin{scope}[shift={(-0.75,-0.8)}]\nospcube[nospWin]{0}{0}{0}{0.6}\end{scope}
+    \begin{scope}[shift={(-0.05,-0.8)}]\nospcube[nospWin]{0}{0}{0}{0.6}\end{scope}
+    \begin{scope}[shift={(-0.4,-0.05)}]\nospcube[nospWin]{0}{0}{0}{0.6}\end{scope}}
 \end{nosppipeline}
 % source: winning_ideas\149_gpu_resident_visibility\README.md; winning_ideas\149_gpu_resident_visibility\configs\gpu_resident_visibility.json
 

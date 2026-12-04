@@ -56,38 +56,40 @@ Each frame the lookup finds the camera's bucket in about 55 ns. The kept groups 
 
 \begin{nosppipeline}{How 145 works, from the mesh to the screen. Magenta: skipped (dashed); green: kept; blue: the camera's bucket and its table row. The first three steps are built once. Illustration, not a measured view.\label{fig:w145-pipe}}
   \nosppanel{one mesh, cut into groups (built once)}{%
-    \begin{scope}[shift={(-0.55,-0.75)}]\nospaxes{2.15}
-    \nospbox{0}{0}{0}{0.85}{0.85}{0.85}\nospbox{0.85}{0}{0}{0.85}{0.85}{0.85}
-    \nospbox{0}{0.85}{0}{0.85}{0.85}{0.85}\nospbox{0.85}{0.85}{0}{0.85}{0.85}{0.85}\end{scope}}
+    \begin{scope}[shift={(-0.85,-0.9)}]
+    \nospbox{0}{0}{0}{1}{1}{1}\nospbox{1}{0}{0}{1}{1}{1}
+    \nospbox{0}{1}{0}{1}{1}{1}\nospbox{1}{1}{0}{1}{1}{1}\end{scope}}
   \nosppanel{camera directions in buckets (built once)}{%
-    \nospsphereps{0}{0}{1.0}
-    \draw[thin, black!55] (0,0) ellipse (0.45 and 1.0) (0,0) ellipse (0.8 and 1.0);
-    \draw[thin, black!55] (-0.89,0.45) arc (180:360:0.89 and 0.3) (-0.89,-0.45) arc (180:360:0.89 and 0.3);}
+    \fill[nospData!15] (0,-0.1) circle (1.0); \nospsphereps{0}{-0.1}{1.0}
+    \draw[thin, black!55] (0,-0.1) ellipse (0.45 and 1.0) (0,-0.1) ellipse (0.8 and 1.0);
+    \draw[thin, black!55] (-0.89,0.35) arc (180:360:0.89 and 0.3) (-0.89,-0.55) arc (180:360:0.89 and 0.3);}
   \nosppanel{table of kept groups per bucket (built once)}{%
     \foreach \r/\a/\b/\c/\d in {0/1/0/1/1, 1/1/1/0/0, 2/0/1/1/0, 3/1/0/0/1}{
       \foreach \k/\v in {0/\a, 1/\b, 2/\c, 3/\d}{
-        \ifnum\v=1 \filldraw[draw=black!60, fill=nospWin!35] (-0.8+\k*0.4,0.75-\r*0.4) rectangle ++(0.4,0.4);
-        \else \draw[black!60] (-0.8+\k*0.4,0.75-\r*0.4) rectangle ++(0.4,0.4); \fi}}}
+        \ifnum\v=1 \filldraw[draw=black!60, fill=nospWin!35] (-0.84+\k*0.42,0.3-\r*0.42) rectangle ++(0.42,0.42);
+        \else \draw[black!60] (-0.84+\k*0.42,0.3-\r*0.42) rectangle ++(0.42,0.42); \fi}}}
   \nosppanel{camera pose: its bucket picks one table row}{%
-    \nospeye{-1.0}{-0.85}
-    \nospsphereps{-0.85}{0.3}{0.6}
-    \filldraw[draw=nospData, fill=nospData!40, thick] (-0.7,0.45) ellipse (0.2 and 0.13);
-    \nospprojector{(-1.0,-0.7)}{(-0.78,0.4)}
+    \nospeye{-1.25}{-0.9}
+    \fill[nospData!15] (-0.8,0.2) circle (0.55); \nospsphereps{-0.8}{0.2}{0.55}
+    \filldraw[draw=nospData, fill=nospData!40, thick] (-0.75,0.35) ellipse (0.2 and 0.13);
+    \nospprojector{(-1.15,-0.75)}{(-0.9,-0.35)}
     \foreach \r/\a/\b/\c/\d in {0/1/0/1/1, 1/1/1/0/0, 2/0/1/1/0, 3/1/0/0/1}{
       \foreach \k/\v in {0/\a, 1/\b, 2/\c, 3/\d}{
-        \ifnum\v=1 \filldraw[draw=black!60, fill=nospWin!35] (0.05+\k*0.35,0.65-\r*0.35) rectangle ++(0.35,0.35);
-        \else \draw[black!60] (0.05+\k*0.35,0.65-\r*0.35) rectangle ++(0.35,0.35); \fi}}
-    \draw[nospData, very thick] (0.05,-0.05) rectangle (1.45,0.3);
-    \draw[nosp/pipearrow, nospData, thick] (-0.4,0.35) -- (-0.02,0.12);}
+        \ifnum\v=1 \filldraw[draw=black!60, fill=nospWin!35] (0.1+\k*0.35,0.35-\r*0.35) rectangle ++(0.35,0.35);
+        \else \draw[black!60] (0.1+\k*0.35,0.35-\r*0.35) rectangle ++(0.35,0.35); \fi}}
+    \draw[nospData, very thick] (0.06,-0.03) rectangle (1.54,0.39);
+    \draw[nosp/pipearrow, nospData, thick] (-0.2,0.2) -- (0.02,0.2);}
   \nosppanel{kept groups drawn, the others are not sent}{%
-    \nospeye{-1.38}{0.1}\nospfrustum{-1.18}{0.1}{1.55}{0.1}{2.0}{2.3}
-    \begin{scope}[shift={(-0.25,-0.75)}]
-    \nospbox[nospWin]{0}{0}{0}{0.8}{0.8}{0.8}\nospbox[nospSkip, dashed]{0.8}{0}{0}{0.8}{0.8}{0.8}
-    \nospbox[nospWin]{0}{0.8}{0}{0.8}{0.8}{0.8}\nospbox[nospSkip, dashed]{0.8}{0.8}{0}{0.8}{0.8}{0.8}\end{scope}}
-  \nosppanel{one multi-draw of the resident buffer: the frame}{%
-    \nospscreen{3.0}{2.3}
-    \begin{scope}[shift={(-0.9,-0.55)}]
-      \nospcube[nospWin]{0}{0}{0}{0.8}\nospcube[nospWin]{0}{0.8}{0}{0.8}\end{scope}}
+    \nospeye{-1.4}{0.0}\nospfrustum{-1.2}{0.0}{1.3}{0.0}{1.2}{1.6}
+    \begin{scope}[shift={(-0.6,-0.9)}]\nospbox[nospWin]{0}{0}{0}{0.9}{0.9}{0.9}\end{scope}
+    \begin{scope}[shift={(0.4,-0.9)}]\nospbox[nospSkip, dashed]{0}{0}{0}{0.9}{0.9}{0.9}\end{scope}
+    \begin{scope}[shift={(-0.6,0.0)}]\nospbox[nospWin]{0}{0}{0}{0.9}{0.9}{0.9}\end{scope}
+    \begin{scope}[shift={(0.4,0.0)}]\nospbox[nospSkip, dashed]{0}{0}{0}{0.9}{0.9}{0.9}\end{scope}}
+  \nosppanel{one multi-draw of the buffer: the frame}{%
+    \begin{scope}[shift={(0,-0.2)}]\nospscreen{2.6}{1.9}\end{scope}
+    \begin{scope}[shift={(-0.75,-0.8)}]\nospcube[nospWin]{0}{0}{0}{0.6}\end{scope}
+    \begin{scope}[shift={(-0.05,-0.8)}]\nospcube[nospWin]{0}{0}{0}{0.6}\end{scope}
+    \begin{scope}[shift={(-0.4,-0.05)}]\nospcube[nospWin]{0}{0}{0}{0.6}\end{scope}}
 \end{nosppipeline}
 % source: winning_ideas\145_table_vs_live_occlusion\README.md; playground\132_bucket_answer_table\README.md
 
