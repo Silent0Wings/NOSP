@@ -138,24 +138,24 @@ The camera's view direction is compared with the stored anchors (host work). A v
 Gate result: PASS 3 of 3 tiers (full run, 2026-11-19). One performance hiccup (see Limits).
 \Cref{fig:w165-c1} plots one result.
 
+\Cref{fig:w165-c2} plots one result. \Cref{fig:w165-c3} plots one result.
+
+\begin{nospchartrow}{3}
 \begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than winner 160's V2 setting}{View T100k,View T250k,View T500k,Tour T100k,Tour T250k,Tour T500k}{The tuned onion against \idearef{160}'s V2. Green: per-view protocol (gated). Yellow: tour protocol (reported). 9 meshes, 108 views, worst of 3 seeds.\label{fig:w165-c1}}
   \addplot[nosp better] coordinates {(31.1,View T100k) (14.7,View T250k) (12.1,View T500k)};
   \addplot[nosp reported] coordinates {(35.8,Tour T100k) (17.8,Tour T250k) (13.6,Tour T500k)};
 \end{nospchart}
 % source: winning_ideas\165_configurable_onion_cache\GRADUATION.md
-\Cref{fig:w165-c2} plots one result.
-
 \begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the whole-mesh draw}{View T100k,View T250k,View T500k,Tour T100k,Tour T250k,Tour T500k}{The tuned onion against the whole-mesh draw. Green: per-view protocol (gated). Yellow: tour protocol (reported).\label{fig:w165-c2}}
   \addplot[nosp better] coordinates {(42.0,View T100k) (40.3,View T250k) (51.7,View T500k)};
   \addplot[nosp reported] coordinates {(46.7,Tour T100k) (42.6,Tour T250k) (53.1,Tour T500k)};
 \end{nospchart}
 % source: winning_ideas\165_configurable_onion_cache\GRADUATION.md
-\Cref{fig:w165-c3} plots one result.
-
 \begin{nospchart}[nosp base=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{share of visible parts wrongly hidden, \% (reported only)}{T100k,T250k,T500k}{Holes per tier; reported, not gated.\label{fig:w165-c3}}
   \addplot[nosp reported] coordinates {(0.43,T100k) (0.59,T250k) (0.41,T500k)};
 \end{nospchart}
 % source: winning_ideas\165_configurable_onion_cache\GRADUATION.md
+\end{nospchartrow}
 \Cref{tab:w165-4} lists the arms and the results.
 
 \begin{table}[htbp]\centering\small

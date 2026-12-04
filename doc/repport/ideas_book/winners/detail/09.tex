@@ -86,19 +86,21 @@ Training: 240 generated views of the Stanford bunny in the full run, with 60 vie
 % source: winning_ideas\09_recursive_node_wise_predictor\configs\flow.yaml; winning_ideas\09_recursive_node_wise_predictor\README.md; winning_ideas\47_hybrid_global_local_split\README.md
 
 \subsection*{Cost}
-\Cref{fig:w09-p1} shows where the run time went.
+\Cref{fig:w09-p1} shows where the run time went. \Cref{fig:w09-c4} shows the training time of the two runs.
+
+\begin{nospchartrow}{2}
 \nosppie{Idea 09 full run, about 156 s in total: where the time went (seconds).\label{fig:w09-p1}}{22.4/hierarchy generation, 131.0/training (3 seeds), 2.8/depth evaluation}
+\begin{nospchart}[nosp base, xmin=0, xmax=900, enlarge x limits=false]{time to train (seconds)}{Full run 240 views,Confirmation 1024 views}{Training time of the two runs.\label{fig:w09-c4}}
+\addplot[nosp neutral] coordinates {(131,Full run 240 views) (681,Confirmation 1024 views)};
+\end{nospchart}
+% source: winning_ideas\_output\09_recursive_node_wise_predictor\full\state.json; winning_ideas\_output\59_recursive_node_wise_confirm\full\04_train\seed1337\run.json
+\end{nospchartrow}
+
 \begin{itemize}[nosep]
   \item Full run: about 156 seconds in total, split as in the chart; the ray dataset came from the cache (0.0 s).
   \item Confirmation, idea \idearef{59}: about 1085 seconds (split in its chapter). Training times are in the chart below, on the recorded machine (AMD Ryzen 9 5900HS laptop).
   \item No estimate against real time is recorded.
 \end{itemize}
-\Cref{fig:w09-c4} shows the training time of the two runs.
-
-\begin{nospchart}[nosp base, xmin=0, xmax=900, enlarge x limits=false]{time to train (seconds)}{Full run 240 views,Confirmation 1024 views}{Training time of the two runs.\label{fig:w09-c4}}
-\addplot[nosp neutral] coordinates {(131,Full run 240 views) (681,Confirmation 1024 views)};
-\end{nospchart}
-% source: winning_ideas\_output\09_recursive_node_wise_predictor\full\state.json; winning_ideas\_output\59_recursive_node_wise_confirm\full\04_train\seed1337\run.json
 
 On 2026-11-25 idea \idearef{182} could not time this winner on the GPU tracer. Its recorded cost is a ray count through boxes with no closest-hit pruning, not a traversal, so no traced tree reproduces it. Its baseline, the simple split rule, with the default SAH tree below it, is timed as winner \idearef{47}'s simple split rule arm. The verdict stays as recorded.
 

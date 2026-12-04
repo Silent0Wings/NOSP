@@ -133,6 +133,9 @@ Gate, as recorded: for every seed, pooled depth-2 model cost / pooled depth-2 co
 % source: winning_ideas\_output\09_recursive_node_wise_predictor\full\verdict.json; winning_ideas\_output\09_recursive_node_wise_predictor\full\06_summary\gate_summary.md; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json; winning_ideas\09_recursive_node_wise_predictor\GRADUATION.md; doc\repport\figures\winners\scripts\w09_result_plot.py
 \Cref{fig:w09-c1} sets the model against the simple split rule's tree for each seed.
 
+\Cref{fig:w09-c2} sets the model against the labeler's own trees.
+
+\begin{nospchartrow}{2}
 \begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=5.9cm]{model cost / simple split rule cost (left of 1 is cheaper)}{Full 1337,Full 42,Full 7,Confirm 1337,Confirm 42,Confirm 7}{Idea 09 against the simple split rule's tree. Green: gated, all PASS. Full run: 60 held-out views per seed; confirmation (idea \idearef{59}): 256 per seed.\label{fig:w09-c1}}
   \nospratio{Full 1337}{0.9367}{nospWin}
   \nospratio{Full 42}{0.9344}{nospWin}
@@ -142,8 +145,6 @@ Gate, as recorded: for every seed, pooled depth-2 model cost / pooled depth-2 co
   \nospratio{Confirm 7}{0.9325}{nospWin}
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\09_recursive_node_wise_predictor\GRADUATION.md; winning_ideas\_output\09_recursive_node_wise_predictor\full\verdict.json; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
-\Cref{fig:w09-c2} sets the model against the labeler's own trees.
-
 \begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=4.4cm]{reported only (not gated)}{Model vs labeler 1337,Model vs labeler 42,Model vs labeler 7,Depth 2 vs depth 1}{Idea 09 against the labeler's own depth-2 trees, and depth 2 against depth 1. Yellow: reported only.\label{fig:w09-c2}}
   \nospratio{Model vs labeler 1337}{0.9556}{nospYellow}
   \nospratio{Model vs labeler 42}{0.9532}{nospYellow}
@@ -151,6 +152,7 @@ Gate, as recorded: for every seed, pooled depth-2 model cost / pooled depth-2 co
   \nospratio{Depth 2 vs depth 1}{0.5771}{nospYellow}
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\09_recursive_node_wise_predictor\GRADUATION.md; winning_ideas\_output\09_recursive_node_wise_predictor\full\verdict.json; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
+\end{nospchartrow}
 \Cref{tab:w09-5} lists the arms and their numbers.
 
 \begin{table}[htbp]\centering\small

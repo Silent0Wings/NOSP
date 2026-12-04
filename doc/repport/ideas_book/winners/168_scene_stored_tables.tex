@@ -155,23 +155,23 @@ A/A control (frustum twin) & aa\_abs\_error\_max 0.000245; half-width 0.0018 \\
 Reported, not criteria: wrongly hidden groups, lookups beyond the last distance band, and idea \idearef{171}'s caches against t145 at 160 objects (idea \idearef{171}'s own run, not this one).
 \Cref{fig:w168-c3} plots one result.
 
+\Cref{fig:w168-c4} plots one result. \Cref{fig:w168-c5} plots one result.
+
+\begin{nospchartrow}{3}
 \begin{nospchart}[nosp base=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{lookups beyond the last distance band per frame}{10 objects,40 objects,160 objects}{Lookups beyond the last distance band, reported, not a criterion.\label{fig:w168-c3}}
   \addplot[nosp reported] coordinates {(0.1,10 objects) (7.9,40 objects) (52,160 objects)};
 \end{nospchart}
 % source: winning_ideas\168_scene_stored_tables\GRADUATION.md
-\Cref{fig:w168-c4} plots one result.
-
 \begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}=2.4cm]{\% of groups wrongly hidden, range over the sizes}{Wrongly hidden groups}{Wrongly hidden groups, reported, not a criterion.\label{fig:w168-c4}}
   \nosprange{Wrongly hidden groups}{2.1}{3.1}{nospPurple}
 \end{nospchart}
 % source: winning_ideas\168_scene_stored_tables\GRADUATION.md
-\Cref{fig:w168-c5} plots one result.
-
 \begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}=2.8cm]{microseconds per frame at 160 objects}{Idea 171 caches,t145 this run}{Idea \idearef{171}'s caches against t145 at 160 objects (idea \idearef{171}'s own run, not this one).\label{fig:w168-c5}}
   \nosprange{Idea 171 caches}{945}{960}{nospPurple}
   \addplot[nosp better] coordinates {(1216,t145 this run)};
 \end{nospchart}
 % source: winning_ideas\168_scene_stored_tables\GRADUATION.md
+\end{nospchartrow}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}

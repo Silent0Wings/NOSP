@@ -151,6 +151,9 @@ Gate, as recorded (declared before any run, my round 7 of decisions, item 3): fo
 \subsection*{Results against the baselines}
 \Cref{fig:w61-c1} charts the recorded results.
 
+\Cref{fig:w61-c2} charts the recorded results.
+
+\begin{nospchartrow}{2}
 \begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=5.9cm]{hybrid cost / baseline cost (left of 1 is cheaper)}{vs H0 1337,vs H0 7,vs H0 42,vs simple split rule 1337,vs simple split rule 7,vs simple split rule 42}{Idea 61 against the control H0 and the depth-2 simple split rule, 256 held-out views per seed. Green: gated, all PASS. Seeds in the table's order.\label{fig:w61-c1}}
   \nospratio{vs H0 1337}{0.98987}{nospWin}
   \nospratio{vs H0 7}{0.99177}{nospWin}
@@ -160,8 +163,6 @@ Gate, as recorded (declared before any run, my round 7 of decisions, item 3): fo
   \nospratio{vs simple split rule 42}{0.98197}{nospWin}
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\61_hybrid_root_confirm\GRADUATION.md; winning_ideas\_output\61_hybrid_root_confirm\full\verdict.json
-\Cref{fig:w61-c2} charts the recorded results.
-
 \begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=5.9cm]{cost ratio (SAH: right of 1 is dearer; H2: left of 1 is cheaper)}{H1 vs SAH tree 1337,H1 vs SAH tree 7,H1 vs SAH tree 42,H2 vs H0 1337,H2 vs H0 7,H2 vs H0 42}{Red: the hybrid H1 against the default SAH tree (dearer). Yellow: the oracle-root arm H2 against H0. Both are reported only, not gated.\label{fig:w61-c2}}
   \nospratio{H1 vs SAH tree 1337}{1.0102}{nospFail}
   \nospratio{H1 vs SAH tree 7}{1.0111}{nospFail}
@@ -171,6 +172,7 @@ Gate, as recorded (declared before any run, my round 7 of decisions, item 3): fo
   \nospratio{H2 vs H0 42}{0.98357}{nospYellow}
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\61_hybrid_root_confirm\GRADUATION.md; winning_ideas\_output\61_hybrid_root_confirm\full\verdict.json
+\end{nospchartrow}
 \Cref{tab:w61-5} lists the arms and their numbers.
 
 \begin{table}[htbp]\centering\small

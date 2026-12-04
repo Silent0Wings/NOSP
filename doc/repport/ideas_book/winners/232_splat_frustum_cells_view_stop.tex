@@ -125,8 +125,6 @@ The record adds these terms of the same gate: winner \idearef{220}'s arm is time
 \subsection*{Results against the baselines}
 \Cref{fig:onion_splat_results} puts this idea beside idea \idearef{231} on speed and worst judged view.
 
-\paperfig[.6\linewidth]{onion_splat_results}{Splat rendering, four scenes (measured): percent faster than the best fixed setting against the worst judged view. Every point is above the 30 dB floor. The two-answer cache of idea \idearef{231} keeps more quality and gains less (garden is 0.27 \% slower); this idea's stop-level zones beside exact culling gain 4.14 to 6.85 \% close to the floor. In the figure, a ``case'' number is an idea number. Source: \texttt{playground/\_output/232\_splat\_frustum\_cells\_view\_stop/full/reports/summary.md} and the 231 summary, \texttt{winning\_ideas/\_output/231\_splat\_single\_onion\_cache/full/reports/summary.md}.}
-% source: winning_ideas\_output\231_splat_single_onion_cache\full\reports\summary.md; winning_ideas\_output\232_splat_frustum_cells_view_stop\full\reports\summary.md
 
 \Cref{tab:w232-1} gives the result per scene. The time ratio is the median per-view ratio against the best fixed setting of the same scene. Savings are 100 minus the ratio, in percent.
 
@@ -144,9 +142,16 @@ stump & 0.10 (5) & 0.9315 (0.8984 to 0.9383) & 6.85 \% & 19.10 \% & 30.63 dB \\
 Judged views at 30 dB or more: 96 of 96 on every scene. Every scene passed the gate. Winner \idearef{220}'s arm is slower than the best fixed setting on all four scenes (by 5.47 \% to 14.86 \%). \Cref{fig:w232-v1} plots the same ratios against the best fixed setting, with their 95 \% ranges, and the worst views against the 30 dB floor.
 
 \begin{figure}[htbp]\centering
-\includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w232_result.png}
+\begin{minipage}[t]{.37\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/onion/onion_splat_results}
+\caption{Splat rendering, four scenes (measured): percent faster than the best fixed setting against the worst judged view. Every point is above the 30 dB floor. The two-answer cache of idea \idearef{231} keeps more quality and gains less (garden is 0.27 \% slower); this idea's stop-level zones beside exact culling gain 4.14 to 6.85 \% close to the floor. In the figure, a ``case'' number is an idea number. Source: \texttt{playground/\_output/232\_splat\_frustum\_cells\_view\_stop/full/reports/summary.md} and the 231 summary, \texttt{winning\_ideas/\_output/231\_splat\_single\_onion\_cache/full/reports/summary.md}.}\label{fig:onion_splat_results}
+\end{minipage}\hfill
+\begin{minipage}[t]{.6\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/winners/w232_result.png}
 \caption{Deciding arm \texttt{frustum\_level} and the level-only arm, against the best fixed setting of each scene (ratio 1.0, the solid line; the dashed red line is the gate at 1.015). Whiskers show the 95 \% range. The labels give the saving. Right: the worst of the 96 judged views of \texttt{frustum\_level} is above the 30 dB floor on every scene. Source: playground/\_output/232\_splat\_frustum\_cells\_view\_stop/full/reports/summary.md (arms per scene, deciding numbers) and full/verdict.json (gate).}\label{fig:w232-v1}
+\end{minipage}
 \end{figure}
+% source: winning_ideas\_output\231_splat_single_onion_cache\full\reports\summary.md; winning_ideas\_output\232_splat_frustum_cells_view_stop\full\reports\summary.md
 % source: playground\_output\232_splat_frustum_cells_view_stop\full\reports\summary.md; playground\_output\232_splat_frustum_cells_view_stop\full\verdict.json; doc\repport\figures\winners\scripts\w232_result.py
 
 \Cref{tab:w232-1b} sets the level alone beside the cells and the level together. The last column is the gain the cells add over the level alone, in percentage points, computed here from the two savings.

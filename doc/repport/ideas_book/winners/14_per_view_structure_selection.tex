@@ -114,17 +114,19 @@ Gate: G1, at least 7 of the 10 applicable structures (all except quadtree) are c
 The baseline is the default SAH tree, the entrant \texttt{flatbvh-sah} (a surface-area-heuristic tree). Mean cost is the counted cost per view, in the tool's own units. The percentages are read from the paired ratio over the views where both entrants are Ok.
 \Cref{fig:w14-c1} compares each entrant with the baseline.
 
+\Cref{fig:w14-c2} shows the gain of the per-view choice.
+
+\begin{nospchartrow}{2}
 \begin{nospchart}[nosp gain, height=4.4cm]{\% less counted cost than the default SAH tree (right) or more (left)}{tinybvh,uniform-grid,nosp-oracle,bvh-index,pca-oriented}{Entrants against the default SAH tree (flatbvh-sah), bunny, 6000 views. Reported, not gated: the gate asks only for coverage.\label{fig:w14-c1}}
   \addplot[nosp better] coordinates {(5.9,tinybvh) (4.9,uniform-grid) (1.6,nosp-oracle) (1.3,bvh-index)};
   \addplot[nosp worse] coordinates {(-43.2,pca-oriented)};
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\14_per_view_structure_selection\GRADUATION.md; winning_ideas\_output\14_per_view_structure_selection\full\verdict.json; winning_ideas\_output\14_per_view_structure_selection\full\03_report\structure_selection_bunny.md
-\Cref{fig:w14-c2} shows the gain of the per-view choice.
-
 \begin{nospchart}[nosp gain, height=2.4cm, xmin=0, xmax=8, xtick={0,2,4,6,8}, enlarge x limits=false]{\% less counted cost than the best single structure}{per-view choice}{Choosing the structure per view against the best single structure (view-dependence index 0.3955); in-sample.\label{fig:w14-c2}}
   \addplot[nosp reported] coordinates {(5.693,per-view choice)};
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\14_per_view_structure_selection\GRADUATION.md; winning_ideas\_output\14_per_view_structure_selection\full\verdict.json; winning_ideas\_output\14_per_view_structure_selection\full\03_report\structure_selection_bunny.md
+\end{nospchartrow}
 
 \Cref{tab:w14-5} lists the arms and their numbers.
 

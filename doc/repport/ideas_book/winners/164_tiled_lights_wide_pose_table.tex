@@ -113,22 +113,22 @@ Gate result: PASS 3 of 3 tiers (full run, 2026-11-19, hardware record VALID). Th
 % source: playground\_output\164_tiled_lights_wide_pose_table\full\07_score\scores.json; playground\_output\164_tiled_lights_wide_pose_table\full\08_summary\gate_summary.md; playground\_output\164_tiled_lights_wide_pose_table\full\verdict.json; doc\repport\figures\winners\scripts\w164_result_plot.py
 \Cref{fig:w164-c1} plots one result.
 
+\Cref{fig:w164-c2} plots one result. \Cref{fig:w164-c3} plots one result.
+
+\begin{nospchartrow}{3}
 \begin{nospchart}[nosp gain, height=6.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{\% faster than the baseline (right) or slower (left)}{Binned T100k,Binned T250k,Binned T500k,Plain T100k,Plain T250k,Plain T500k}{164 against the binned build and against the plain no-tiling arm, per size tier. All six rows pass the gate, with 0 missed light-tile pairs. 9 meshes, worst of 3 seeds.\label{fig:w164-c1}}
   \addplot[nosp better] coordinates {(43.8,Binned T100k) (42.5,Binned T250k) (42.0,Binned T500k) (87.0,Plain T100k) (86.7,Plain T250k) (86.5,Plain T500k)};
 \end{nospchart}
 % source: winning_ideas\164_tiled_lights_wide_pose_table\GRADUATION.md
-\Cref{fig:w164-c2} plots one result.
-
 \begin{nospchart}[nosp base=3.2cm, xmin=0, xmax=100, enlarge x limits={upper, value=0.14}]{\% of views served by the table (the rest use the binned build)}{T100k,T250k,T500k}{Views served by the table, per size tier.\label{fig:w164-c2}}
   \addplot[nosp neutral] coordinates {(98.5,T100k) (98.5,T250k) (97.8,T500k)};
 \end{nospchart}
 % source: winning_ideas\164_tiled_lights_wide_pose_table\GRADUATION.md
-\Cref{fig:w164-c3} plots one result.
-
 \begin{nospchart}[nosp base=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{\% more list entries than the exact pairs}{T100k,T250k,T500k}{Lists held by the table, against the exact light-tile pairs (reported, not gated; the UNEARNED rule).\label{fig:w164-c3}}
   \addplot[nosp reported] coordinates {(359.4,T100k) (374.5,T250k) (378.5,T500k)};
 \end{nospchart}
 % source: winning_ideas\164_tiled_lights_wide_pose_table\GRADUATION.md
+\end{nospchartrow}
 \Cref{tab:w164-4} lists the arms and the results.
 
 \begin{table}[htbp]\centering\small

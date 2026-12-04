@@ -125,14 +125,15 @@ Gate, as recorded (declared before any run, my round 7 of decisions, item 1): fo
 \subsection*{Results against the baselines}
 \Cref{fig:w59-c1} charts the recorded results.
 
+\Cref{fig:w59-c2} charts the recorded results.
+
+\begin{nospchartrow}{2}
 \begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=3.2cm]{model cost / simple split rule cost (left of 1 is cheaper)}{Seed 1337,Seed 42,Seed 7}{Idea 59 against the simple split rule's tree, 256 held-out views per seed. Green: gated, all PASS.\label{fig:w59-c1}}
   \nospratio{Seed 1337}{0.93939}{nospWin}
   \nospratio{Seed 42}{0.93856}{nospWin}
   \nospratio{Seed 7}{0.93248}{nospWin}
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\59_recursive_node_wise_confirm\GRADUATION.md; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
-\Cref{fig:w59-c2} charts the recorded results.
-
 \begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=4.4cm]{reported only (not gated)}{Model vs labeler 1337,Model vs labeler 42,Model vs labeler 7,Depth 2 vs depth 1}{Idea 59 against the labeler's own depth-2 trees, and depth 2 against depth 1. Yellow: reported only (not gated).\label{fig:w59-c2}}
   \nospratio{Model vs labeler 1337}{0.94644}{nospYellow}
   \nospratio{Model vs labeler 42}{0.94560}{nospYellow}
@@ -140,6 +141,7 @@ Gate, as recorded (declared before any run, my round 7 of decisions, item 1): fo
   \nospratio{Depth 2 vs depth 1}{0.5829}{nospYellow}
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\59_recursive_node_wise_confirm\GRADUATION.md; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
+\end{nospchartrow}
 \Cref{tab:w59-5} lists the arms and their numbers.
 
 \begin{table}[htbp]\centering\small

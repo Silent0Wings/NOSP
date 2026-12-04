@@ -114,16 +114,18 @@ Gate, as recorded: for every size tier (T100k, T250k, T500k), the median over me
 \subsection*{Results against the baselines}
 \Cref{fig:w145-c1} charts the recorded results.
 
+\Cref{fig:w145-c2} charts the recorded results.
+
+\begin{nospchartrow}{2}
 \begin{nospchart}[nosp gain, height=3.2cm, xmin=0]{\% faster than the whole-mesh draw (right) or slower (left)}{T100k,T250k,T500k}{The table against the whole-mesh draw, 9 meshes, 3 seeds: the baseline that counts.\label{fig:w145-c1}}
   \addplot[nosp better] coordinates {(17.9,T100k) (15.5,T250k) (28.6,T500k)};
 \end{nospchart}
 % source: winning_ideas\145_table_vs_live_occlusion\GRADUATION.md
-\Cref{fig:w145-c2} charts the recorded results.
-
 \begin{nospchart}[nosp gain, height=3.2cm, xmin=0]{\% faster than live GPU culling}{T100k,T250k,T500k}{The table against live GPU culling, the baseline of the gate; it is a weak baseline (slower than the whole-mesh draw), so every tier is near 99 \%.\label{fig:w145-c2}}
   \addplot[nosp better] coordinates {(98.9,T100k) (99.0,T250k) (99.0,T500k)};
 \end{nospchart}
 % source: winning_ideas\145_table_vs_live_occlusion\GRADUATION.md
+\end{nospchartrow}
 \Cref{fig:w145-v1} puts the two comparisons in one picture: the table against the whole-mesh draw (the baseline that counts) and against live GPU culling (a weak baseline: slower than the whole-mesh draw), per size tier.
 
 \begin{figure}[htbp]\centering

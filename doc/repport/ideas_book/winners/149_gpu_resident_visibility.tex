@@ -138,29 +138,31 @@ Gate (declared 2026-11-18): at each tier, take the best of V1 to V4, the one wit
 % source: winning_ideas\_output\149_gpu_resident_visibility\full\10_summary\gate_summary.md; winning_ideas\149_gpu_resident_visibility\GRADUATION.md; doc\repport\figures\winners\scripts\w149_results.py
 \Cref{fig:w149-c1} compares V3 with live GPU culling.
 
+\Cref{fig:w149-c2} compares V3 and V2 with the whole-mesh draw.
+
+\begin{nospchartrow}{2}
 \begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than live GPU culling}{T100k,T250k,T500k}{V3 against live GPU culling (baseline), 9 meshes, 108 views, worst of 3 seeds.\label{fig:w149-c1}}
   \addplot[nosp better] coordinates {(82.9,T100k) (68.7,T250k) (67.3,T500k)};
 \end{nospchart}
 % source: winning_ideas\149_gpu_resident_visibility\GRADUATION.md
-\Cref{fig:w149-c2} compares V3 and V2 with the whole-mesh draw.
-
 \begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the whole-mesh draw}{V3 T100k,V3 T250k,V3 T500k,V2 T100k,V2 T250k,V2 T500k}{V3 (green, gated) and V2 (yellow, reported) against the whole-mesh draw. V1 and V4 are slower than the whole-mesh draw and are not drawn.\label{fig:w149-c2}}
   \addplot[nosp better] coordinates {(36.5,V3 T100k) (37.2,V3 T250k) (51.8,V3 T500k)};
   \addplot[nosp reported] coordinates {(15.8,V2 T100k) (29.9,V2 T250k) (44.8,V2 T500k)};
 \end{nospchart}
 % source: winning_ideas\149_gpu_resident_visibility\GRADUATION.md
-\Cref{fig:w149-c3} sets the two V2 records side by side.
+\end{nospchartrow}
+\Cref{fig:w149-c3} sets the two V2 records side by side. \Cref{fig:w149-c4} gives the speed limit of V3.
 
+\begin{nospchartrow}{2}
 \begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the whole-mesh draw}{Decisions T100k,Decisions T250k,Decisions T500k,Graduation T100k,Graduation T250k,Graduation T500k}{V2 in the two records: the decisions file (used in the table) and the graduation record.\label{fig:w149-c3}}
   \addplot[nosp reported] coordinates {(15.8,Decisions T100k) (29.9,Decisions T250k) (44.8,Decisions T500k) (15.5,Graduation T100k) (29.9,Graduation T250k) (45.0,Graduation T500k)};
 \end{nospchart}
 % source: winning_ideas\149_gpu_resident_visibility\GRADUATION.md
-\Cref{fig:w149-c4} gives the speed limit of V3.
-
 \begin{nospchart}[nosp base=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{camera speed in degrees per frame above which V3 is slower than the whole-mesh draw (idea 163)}{T100k,T250k,T500k}{The speed limit of V3: below it V3 wins, above it the whole-mesh draw is faster.\label{fig:w149-c4}}
   \addplot[nosp neutral] coordinates {(0.3,T100k) (0.7,T250k) (1.8,T500k)};
 \end{nospchart}
 % source: winning_ideas\149_gpu_resident_visibility\GRADUATION.md
+\end{nospchartrow}
 \Cref{tab:w149-5} lists the arms and the results.
 
 \begin{table}[htbp]\centering\small

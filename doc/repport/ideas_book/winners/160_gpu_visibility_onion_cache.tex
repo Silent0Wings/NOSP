@@ -144,16 +144,18 @@ Gate, as declared on 2026-11-18: per size tier, V2's whole frame time (GPU timer
 % source: winning_ideas\_output\160_gpu_visibility_onion_cache\full\10_summary\gate_summary.md; winning_ideas\160_gpu_visibility_onion_cache\GRADUATION.md; doc\repport\figures\winners\scripts\w160_results.py
 \Cref{fig:w160-c1} plots one result.
 
+\Cref{fig:w160-c2} plots one result.
+
+\begin{nospchartrow}{2}
 \begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than live GPU culling}{T100k,T250k,T500k}{V2 against live GPU culling, 9 meshes, 108 views, worst of 3 seeds, host decision included.\label{fig:w160-c1}}
   \addplot[nosp better] coordinates {(77.3,T100k) (64.1,T250k) (62.3,T500k)};
 \end{nospchart}
 % source: winning_ideas\160_gpu_visibility_onion_cache\GRADUATION.md
-\Cref{fig:w160-c2} plots one result.
-
 \begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than the whole-mesh draw}{T100k,T250k,T500k}{V2 against the whole-mesh draw; the gain grows with mesh size.\label{fig:w160-c2}}
   \addplot[nosp better] coordinates {(15.4,T100k) (28.9,T250k) (44.5,T500k)};
 \end{nospchart}
 % source: winning_ideas\160_gpu_visibility_onion_cache\GRADUATION.md
+\end{nospchartrow}
 \Cref{tab:w160-5} lists the arms and the results.
 
 \begin{table}[htbp]\centering\small

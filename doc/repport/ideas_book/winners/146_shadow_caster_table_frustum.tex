@@ -116,17 +116,19 @@ Gate: at every size tier where a mesh applies, on 9 meshes and 3 seeds, the tabl
 % source: winning_ideas\_output\146_shadow_caster_table_frustum\full\09_score\scores.json; winning_ideas\_output\146_shadow_caster_table_frustum\full\10_summary\gate_summary.md; winning_ideas\146_shadow_caster_table_frustum\GRADUATION.md; doc\repport\figures\winners\scripts\w146_result_ratio.py
 \Cref{fig:w146-c1} charts the recorded results.
 
+\Cref{fig:w146-c2} charts the recorded results.
+
+\begin{nospchartrow}{2}
 \begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than checking every part}{T100k,T250k,T500k}{The pose table against checking every part, 9 meshes, 64 held-out light directions at two shells, worst of 3 seeds, decision and hand-off counted.\label{fig:w146-c1}}
   \addplot[nosp better] coordinates {(48.7,T100k) (50.7,T250k) (54.7,T500k)};
 \end{nospchart}
 % source: winning_ideas\146_shadow_caster_table_frustum\GRADUATION.md
-\Cref{fig:w146-c2} charts the recorded results.
-
 \begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the other arms}{Box tree T100k,Box tree T250k,Box tree T500k,Whole-mesh draw T100k,Whole-mesh draw T250k,Whole-mesh draw T500k}{The pose table against the box-tree test (green, baseline) and against the whole-mesh draw (yellow, reported only).\label{fig:w146-c2}}
   \addplot[nosp better] coordinates {(67.3,Box tree T100k) (70.8,Box tree T250k) (81.0,Box tree T500k)};
   \addplot[nosp reported] coordinates {(40.9,Whole-mesh draw T100k) (43.8,Whole-mesh draw T250k) (51.7,Whole-mesh draw T500k)};
 \end{nospchart}
 % source: winning_ideas\146_shadow_caster_table_frustum\GRADUATION.md
+\end{nospchartrow}
 \Cref{tab:w146-5} lists the arms and their numbers.
 
 \begin{table}[htbp]\centering\small

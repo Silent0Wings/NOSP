@@ -123,17 +123,19 @@ Each kept object reads its stored row, as in winner \idearef{168} (host work). T
 Gate result: PASS 3 of 3 (full run, 2026-11-20, hardware record VALID). The control holds at every size (item 203). Against each baseline:
 \Cref{fig:w174-c1} plots one result.
 
+\Cref{fig:w174-c2} plots one result.
+
+\begin{nospchartrow}{2}
 \begin{nospchart}[nosp gain, xmin=0, height=5.6cm]{\% faster than the baseline (right)}{Per-object frustum culling 10,Per-object frustum culling 40,Per-object frustum culling 160,Draw-everything 10,Draw-everything 40,Draw-everything 160}{174 against per-object frustum culling and against draw-everything at 10, 40 and 160 objects. Worst of 3 seeds.Source: GRADUATION.md. \label{fig:w174-c1}}
   \addplot[nosp better] coordinates {(10,Per-object frustum culling 10) (22,Per-object frustum culling 40) (24,Per-object frustum culling 160) (41,Draw-everything 10) (57,Draw-everything 40) (71,Draw-everything 160)};
 \end{nospchart}
 % source: winning_ideas\174_scene_table_gpu_bins_pass\GRADUATION.md
-\Cref{fig:w174-c2} plots one result.
-
 \begin{nospchart}[nosp gain, height=3.2cm]{\% faster than winner 168's table alone (right) or slower (left)}{10 objects,40 objects,160 objects}{Against winner \idearef{168}'s stored table alone, reported beside the gate: the pass pays only in the largest scene (at 40 objects the gain is not certain).Source: GRADUATION.md. \label{fig:w174-c2}}
   \addplot[nosp reported] coordinates {(1.4,40 objects) (4.8,160 objects)};
   \addplot[nosp worse] coordinates {(-12,10 objects)};
 \end{nospchart}
 % source: winning_ideas\174_scene_table_gpu_bins_pass\GRADUATION.md
+\end{nospchartrow}
 \Cref{tab:w174-4} lists the arms and the results.
 
 \begin{table}[htbp]\centering\small
@@ -156,18 +158,20 @@ vs winner \idearef{168}'s stored table alone: & 12\,\% slower & 1.4\,\% faster (
 Recorded medians, as ratios to the baseline, and the gap to the upper limit of idea \idearef{173} (the same pass with its bin ranges precomputed outside the timed loop):
 \Cref{fig:w174-c3} plots one result.
 
+\Cref{fig:w174-c4} plots one result.
+
+\begin{nospchartrow}{2}
 \begin{nospchart}[nosp ratio, height=3.4cm]{median ratio (below 1 is faster)}{S10 against per-object frustum culling,S10 against draw-everything,S40 against draw-everything}{Recorded medians of the gate.Source: GRADUATION.md. \label{fig:w174-c3}}
   \nospratio{S10 against per-object frustum culling}{0.8995}{nospWin}
   \nospratio{S10 against draw-everything}{0.5857}{nospWin}
   \nospratio{S40 against draw-everything}{0.4252}{nospWin}
 \end{nospchart}
 % source: winning_ideas\174_scene_table_gpu_bins_pass\GRADUATION.md
-\Cref{fig:w174-c4} plots one result.
-
 \begin{nospchart}[nosp base, xmin=0, height=2cm, enlarge x limits={upper, value=0.14}]{percent}{Behind idea 173's upper limit}{How far this arm is behind the upper limit of idea \idearef{173}.Source: GRADUATION.md. \label{fig:w174-c4}}
   \nosprange{Behind idea 173's upper limit}{6}{25}{nospPurple}
 \end{nospchart}
 % source: winning_ideas\174_scene_table_gpu_bins_pass\GRADUATION.md
+\end{nospchartrow}
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}

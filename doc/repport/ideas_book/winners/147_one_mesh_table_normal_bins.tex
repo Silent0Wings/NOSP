@@ -113,18 +113,20 @@ As in idea \idearef{145}, the table gives the groups for the camera's bucket. Tr
 \subsection*{Results against the baselines}
 \Cref{fig:w147-c1} charts the recorded results.
 
+\Cref{fig:w147-c2} charts the recorded results.
+
+\begin{nospchartrow}{2}
 \begin{nospchart}[nosp gain]{\% faster than the whole-mesh draw (right) or slower (left)}{T100k gated,T250k gated,T500k gated,T100k summed,T250k summed,T500k summed}{147 against the whole-mesh draw. Green: the gated frame rule (the longer of GPU and host time). Red: GPU and host time added (slower), reported only. 9 meshes, 108 views, worst of 3 seeds.\label{fig:w147-c1}}
   \addplot[nosp better] coordinates {(18.2,T100k gated) (22.4,T250k gated) (33.4,T500k gated)};
   \addplot[nosp worse] coordinates {(-51.8,T100k summed) (-47.9,T250k summed) (-29.3,T500k summed)};
 \end{nospchart}
 % source: winning_ideas\147_one_mesh_table_normal_bins\GRADUATION.md
-\Cref{fig:w147-c2} charts the recorded results.
-
 \begin{nospchart}[nosp gain, height=3.2cm]{\% faster than the plain 145 table (right) or slower (left)}{T100k,T250k,T500k}{The normal bins against idea \idearef{145}'s plain table, its sibling winner: they pay only on the larger tiers.\label{fig:w147-c2}}
   \addplot[nosp worse] coordinates {(-0.5,T100k)};
   \addplot[nosp better] coordinates {(7.4,T250k) (4.3,T500k)};
 \end{nospchart}
 % source: winning_ideas\147_one_mesh_table_normal_bins\GRADUATION.md
+\end{nospchartrow}
 \Cref{fig:w147-v1} puts the gated ratios and the bins against the plain table side by side.
 
 \begin{figure}[htbp]\centering

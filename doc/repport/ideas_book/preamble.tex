@@ -225,15 +225,27 @@
 \makeatletter
 \def\nsp@firstrow#1,#2\@nil{#1}
 \def\nsp@zeroplot#1{\addplot[draw=none, fill=none, mark=none, point meta=x, nodes near coords={}, forget plot] coordinates {(0,#1)};}
+% CHART ROWS (owner, 2026-12-03): \begin{nospchartrow}{n} ... \end{nospchartrow} puts n nospcharts side by
+% side in one figure, each with its own caption and number.
+\newif\ifnsprow
+\newsavebox{\nsp@chartbox}
+\newlength\nsprowwd
+\pgfplotsset{nsp row/.style={}}
+\newenvironment{nospchartrow}[1]{\begin{figure}[htbp]\centering\nsprowtrue
+  \setlength\nsprowwd{\dimexpr(\linewidth-#1\dimexpr1.2em\relax+1.2em)/#1\relax}%
+  \pgfplotsset{nsp row/.style={width=\linewidth, max space between ticks=40}}}{\end{figure}}
 \newenvironment{nospchart}[4][nosp gain]{%
   \def\nospchartcaption{#4}%
   \edef\nsp@zerorow{\nsp@firstrow#3,\@nil}%
   \def\nsp@opts{#1}\def\nsp@ratiokey{nosp ratio}%
   \expandafter\expandafter\expandafter\in@\expandafter\expandafter\expandafter{\expandafter\nsp@ratiokey\expandafter}\expandafter{\nsp@opts}%
-  \begin{figure}[htbp]\centering\begin{tikzpicture}\begin{axis}[#1, xlabel={#2}, symbolic y coords={#3}, ytick={#3}]%
+  \ifnsprow\begin{minipage}[t]{\nsprowwd}\centering\begin{lrbox}{\nsp@chartbox}\else\begin{figure}[htbp]\centering\fi
+  \begin{tikzpicture}\begin{axis}[#1, nsp row, xlabel={#2}, symbolic y coords={#3}, ytick={#3}]%
   \ifin@\else\expandafter\nsp@zeroplot\expandafter{\nsp@zerorow}\fi % ratio charts sit around 1, not 0
 }{%
-  \end{axis}\end{tikzpicture}\caption{\nospchartcaption}\end{figure}%
+  \end{axis}\end{tikzpicture}%
+  \ifnsprow\end{lrbox}\ifdim\wd\nsp@chartbox>\linewidth\resizebox{\linewidth}{!}{\usebox{\nsp@chartbox}}\else\usebox{\nsp@chartbox}\fi\fi
+  \caption{\nospchartcaption}\ifnsprow\end{minipage}\hfill\else\end{figure}\fi%
 }
 % RANGES (item 253): a measured range "a to b" is a bar from a to b. Inside a nospchart:
 %   \addplot[nosp span=nospWin] coordinates {(0.4,Holes) (6.7,Holes)};   (the two ends; one \addplot per row)
@@ -271,13 +283,13 @@
   \foreach \nsp@v/\nsp@l [count=\nsp@i] in {#2} {%
     \ifnum\nsp@i=1 \xdef\nsp@pielist{\nsp@v/\nsp@l: \nsp@v\noexpand\,s}%
     \else \xdef\nsp@pielist{\nsp@pielist, \nsp@v/\nsp@l: \nsp@v\noexpand\,s}\fi}%
-  \begin{figure}[htbp]\centering
+  \ifnsprow\begin{minipage}[t]{\nsprowwd}\else\begin{figure}[htbp]\fi\centering
   \begin{tikzpicture}
   \edef\nsp@piecmd{\noexpand\pie[radius=1.6, text=legend, sum=auto, hide number,
     color={nospData!60, nospModel!50, nospGpu!55, nospCpu!55, nospWin!55, nospRest!45, nospFail!45}]{\nsp@pielist}}%
   \nsp@piecmd
   \end{tikzpicture}
-  \caption{#1}\end{figure}%
+  \caption{#1}\ifnsprow\end{minipage}\hfill\else\end{figure}\fi%
 }
 \makeatother
 

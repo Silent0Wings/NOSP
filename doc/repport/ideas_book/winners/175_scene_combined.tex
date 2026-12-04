@@ -97,23 +97,23 @@ One frame of my scene runs in two passes that share one GL context. Pass 1, the 
 Gate result: PASS 2 of 2 combined arms (full run, 2026-11-20, hardware record VALID). Whole shaded frame (shadow pass plus camera pass), worst of 3 seeds:
 \Cref{fig:w175-c1} plots one result.
 
+\Cref{fig:w175-c2} plots one result. \Cref{fig:w175-c3} plots one result.
+
+\begin{nospchartrow}{3}
 \begin{nospchart}[nosp gain, xmin=0, height=5.6cm]{\% faster than the baseline (right)}{A vs plain,B vs plain,A vs draw-everything,B vs draw-everything,A plain careful,B plain careful}{Both combined arms against the plain pipeline and against draw-everything (both passes) (A is comb\_a, B is comb\_b). Yellow: the careful end of the range against the plain pipeline.Source: GRADUATION.md. \label{fig:w175-c1}}
   \addplot[nosp better] coordinates {(30,A vs plain) (24,B vs plain) (39,A vs draw-everything) (35,B vs draw-everything)};
   \addplot[nosp reported] coordinates {(27,A plain careful) (23,B plain careful)};
 \end{nospchart}
 % source: winning_ideas\175_scene_combined\GRADUATION.md
-\Cref{fig:w175-c2} plots one result.
-
 \begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than idea 169's sun table alone (right)}{10 objects,40 objects,160 objects}{comb\_a against idea \idearef{169}'s sun table alone in the same frame (item 221's correction).Source: GRADUATION.md. \label{fig:w175-c2}}
   \addplot[nosp reported] coordinates {(14.7,10 objects) (15.1,40 objects) (11.8,160 objects)};
 \end{nospchart}
 % source: winning_ideas\175_scene_combined\GRADUATION.md
-\Cref{fig:w175-c3} plots one result.
-
 \begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=3.2cm]{frame time at 160 objects, microseconds (shorter is better)}{Plain,comb a,comb b}{Whole shaded frame at 160 objects.Source: GRADUATION.md. \label{fig:w175-c3}}
   \addplot[nosp neutral] coordinates {(6531,Plain) (4524,comb a) (4884,comb b)};
 \end{nospchart}
 % source: winning_ideas\175_scene_combined\GRADUATION.md
+\end{nospchartrow}
 \Cref{fig:w175-v1} puts the frame times and the ratios to the plain pipeline side by side. The left panel shows the frame time, and the right panel shows each arm against the plain pipeline, which sits at 1.0.
 
 \begin{figure}[htbp]\centering

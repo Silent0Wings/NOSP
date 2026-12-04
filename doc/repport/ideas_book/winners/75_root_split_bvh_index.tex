@@ -141,6 +141,9 @@ Per mesh, on the cap directions. The gated arm is compared with the default SAH 
 
 \Cref{fig:w75-c1} charts the recorded results.
 
+\Cref{fig:w75-c2} charts the recorded results.
+
+\begin{nospchartrow}{2}
 \begin{nospchart}[nosp ratio, height=8.2cm, xmin=0.8, xmax=1.05, xtick={0.8,0.85,0.9,0.95}]{cost ratio to the default SAH tree (left of 1 is cheaper)}{high depth,elongated diag,ellipsoid,torus,suzane 1,bunny,dragon res4,dragon res3,sponza}{Idea 75 gated tree against the default SAH tree, counted cost, cap directions, nine meshes (all PASS).\label{fig:w75-c1}}
   \nospratio{high depth}{0.944}{nospWin}
   \nospratio{elongated diag}{0.985}{nospWin}
@@ -153,8 +156,6 @@ Per mesh, on the cap directions. The gated arm is compared with the default SAH 
   \nospratio{sponza}{0.845}{nospWin}
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\75_root_split_bvh_index\GRADUATION.md; winning_ideas\_output\75_root_split_bvh_index\full\verdict.json
-\Cref{fig:w75-c2} charts the recorded results.
-
 \begin{nospchart}[nosp ratio, height=8.2cm, xmin=0.9, xmax=1.03, xtick={0.9,0.95}]{cost ratio to the plain bvh-index tree (left of 1 is cheaper)}{high depth,elongated diag,ellipsoid,torus,suzane 1,bunny,dragon res4,dragon res3,sponza}{Idea 75 gated tree against the plain bvh-index tree on the same views: the idea's own gain, smaller than the gain over the default SAH tree.\label{fig:w75-c2}}
   \nospratio{high depth}{0.928}{nospWin}
   \nospratio{elongated diag}{0.997}{nospWin}
@@ -167,6 +168,7 @@ Per mesh, on the cap directions. The gated arm is compared with the default SAH 
   \nospratio{sponza}{0.957}{nospWin}
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\75_root_split_bvh_index\GRADUATION.md; winning_ideas\_output\75_root_split_bvh_index\full\verdict.json
+\end{nospchartrow}
 \Cref{tab:w75-5} lists the arms and their numbers.
 
 \begin{table}[htbp]\centering\small
