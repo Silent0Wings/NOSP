@@ -62,10 +62,10 @@ The batch works as in idea \idearef{212}, on mixed scenes. Each object looks up 
     \nospeye{-1.38}{0}\nospfrustum{-1.18}{0}{1.55}{0}{2.0}{2.3}
     \nospcube[nospWin]{0.05}{-0.4}{0}{0.7}\nospcube[nospWin]{0.9}{-0.75}{0}{0.7}
     \nospcube[nospSkip, dashed]{0.25}{0.5}{0}{0.6}\nospcube[nospSkip, dashed]{-0.6}{-1.0}{0}{0.55}}
-  \nosppanel{each object: its camera, then a lookup in its mesh cache}{%
+  \nosppanel{each object: the camera in its frame, a lookup in its own mesh's cache}{%
     \begin{scope}[shift={(0.2,-0.9)}]\nospaxes{1.4}\nospcube{0}{0}{0}{1.3}\end{scope}
     \nospeye{-1.3}{0.55}\nospprojector{(-1.12,0.55)}{(-0.1,-0.3)}}
-  \nosppanel{does the entry's zone hold the eye?}{%
+  \nosppanel{does an entry's zone hold the eye?}{%
     \draw[nospWin, thick, dashed] (-0.7,0.1) circle (0.62); \fill[nospWin] (-0.7,0.1) circle (0.05);
     \nospeye{-0.5}{0.45}\node[font=\scriptsize\sffamily, text=nospWin] at (-0.7,-0.8) {hit};
     \draw[nospSkip, thick, dashed] (0.8,-0.1) circle (0.55); \fill[nospSkip] (0.8,-0.1) circle (0.05);
@@ -74,7 +74,7 @@ The batch works as in idea \idearef{212}, on mixed scenes. Each object looks up 
     \begin{scope}[shift={(-0.3,-0.55)}]
     \nospbox[nospWin]{0}{0}{0}{0.85}{0.85}{0.85}\nospbox[nospSkip, dashed]{0.85}{0}{0}{0.85}{0.85}{0.85}
     \nospbox[nospSkip, dashed]{0}{0.85}{0}{0.85}{0.85}{0.85}\nospbox[nospWin]{0.85}{0.85}{0}{0.85}{0.85}{0.85}\end{scope}}
-  \nosppanel{the frame's misses, at most 16, one batched GPU call per mesh}{%
+  \nosppanel{the frame's misses, at most 16, go as one batched GPU call per mesh}{%
     \foreach \y in {-0.6,0,0.6}{\foreach \z in {-0.9,-0.3,0.3,0.9}{\draw[black!35] (-0.25,\y) -- (0.45,\z);}}
     \foreach \z in {-0.9,-0.3,0.3,0.9}{\draw[black!35] (0.45,\z) -- (1.2,0);}
     \foreach \y in {-0.6,0,0.6}{\filldraw[draw=black!70, fill=nospData!40] (-0.25,\y) circle (0.11);}
@@ -83,12 +83,12 @@ The batch works as in idea \idearef{212}, on mixed scenes. Each object looks up 
     \fill[nospSkip] (-1.4,-0.8) circle (0.06); \fill[nospSkip] (-1.4,-0.4) circle (0.06); \fill[nospSkip] (-1.4,0) circle (0.06); \fill[nospSkip] (-1.4,0.4) circle (0.06); \fill[nospSkip] (-1.4,0.8) circle (0.06);
     \draw[decorate, decoration={brace, amplitude=3pt}, thick] (-1.2,0.8) -- (-1.2,-0.8);
     \draw[-{Stealth[length=2mm]}, very thick, nospData] (-1.0,0) -- (-0.4,0);}
-  \nosppanel{the answers become new entries in that mesh's cache}{%
+  \nosppanel{the answers become new entries in that mesh's cache, used this frame}{%
     \foreach \i in {0,...,5}{\draw[black!55] (-1.1+0.4*\i,-0.4) -- (-1.1+0.4*\i,0.8);}
     \foreach \j in {0,...,3}{\draw[black!55] (-1.1,-0.4+0.4*\j) -- (0.9,-0.4+0.4*\j);}
     \filldraw[draw=nospWin, thick, fill=nospWin!45] (0.1,0) rectangle (0.5,0.4);
     \node[font=\scriptsize\sffamily] at (-0.1,-0.75) {shared cache};}
-  \nosppanel{a miss not answered yet is drawn whole}{%
+  \nosppanel{a miss over the 16 is drawn whole this frame}{%
     \nospcube[nospData]{-0.4}{-0.6}{0}{1.2}}
   \nosppanel{the kept parts of every object are drawn}{%
     \nospscreen{3.0}{2.3}

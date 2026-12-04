@@ -65,7 +65,7 @@ A light is placed at one pose. The table is keyed by the light's position in the
       arc[start angle=150, end angle=110, radius=0.55] -- cycle;
     \nospcube{-0.25}{-0.25}{-0.25}{0.5}
     \nospsun{0.9}{0.9}}
-  \nosppanel{cell: groups that can own a shadow texel (built once)}{%
+  \nosppanel{the cell lists groups that can own a shadow texel (built once)}{%
     \foreach \i in {0,...,3} \foreach \j in {0,1} \draw[black!55] (-1.3+\i*0.65,-1.0+\j*0.45) rectangle ++(0.65,0.45);
     \filldraw[draw=nospData, thick, fill=nospData!35] (-0.65,-0.55) rectangle ++(0.65,0.45);
     \foreach \x/\k in {-0.75/1,-0.3/0,0.15/1,0.6/0} {

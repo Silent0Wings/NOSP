@@ -53,7 +53,7 @@ Winner \idearef{183} draws a statue with a learned field that says which units a
 \Cref{fig:w222-pipe} follows one camera view through 222, from the small network file to the draw.
 
 \begin{nosppipeline}{How 222 works, in winner \idearef{183}'s frame, from the camera view to the draw; only the model differs from 183. Green: kept or reused; magenta (dashed): skipped; blue: stored data (the network, the zone); yellow: the cut tau. The first step is built once (idea \idearef{218} trained the networks; nothing is trained here). The rest runs every frame inside the timed frame: the zone test and the camera half of layer 1 on the host, the network and the draw on the GPU; the zone test decides between the reuse path and the scoring path. Illustration, not a measured view.\label{fig:w222-pipe}}
-  \nosppanel{64-triangle cells; idea 218's 2x32 sine net (built once)}{%
+  \nosppanel{cells of 64 triangles; idea 218's 2 x 32 sine network (built once)}{%
     \begin{scope}[shift={(-1.4,-0.75)}]
       \nospcube{0}{0}{0}{0.5}\nospcube{0.5}{0}{0}{0.5}\nospcube{0}{0.5}{0}{0.5}\nospcube{0.5}{0.5}{0}{0.5}\end{scope}
     \foreach \a in {0.7,0.1,-0.5} \foreach \b in {0.7,0.1,-0.5} \draw[nospData!60] (0.0,\a) -- (0.55,\b);
@@ -73,7 +73,7 @@ Winner \idearef{183} draws a statue with a learned field that says which units a
     \draw[nosp/pipearrow, nospWin, thick] (-0.5,0.12) -- (-0.5,-0.5);
     \foreach \i in {0,...,4} \filldraw[draw=nospWin, thick, fill=nospWin!35] (-1.27+\i*0.52,-0.85) rectangle ++(0.46,0.46);
     \node[font=\scriptsize\sffamily, align=center] at (0.55,0.4) {last list,\\reused};}
-  \nosppanel{on leaving the zone: host computes layer 1's camera half}{%
+  \nosppanel{on leaving the zone: the host computes the camera half of layer 1}{%
     \fill[black] (-1.1,0.3) circle (0.09);
     \node[font=\scriptsize\sffamily] at (-1.1,-0.05) {camera};
     \draw[nosp/pipearrow, thick] (-0.9,0.3) -- (-0.35,0.3);

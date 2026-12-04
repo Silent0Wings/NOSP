@@ -82,7 +82,7 @@ The owner proposed this idea (decision 394): an opacity model, a culling model o
     \foreach \p in {(0,0.75),(-0.6,0.1),(0.6,0.1),(-0.9,-0.55),(-0.3,-0.55),(0.3,-0.55),(0.9,-0.55)} \fill[nospData] \p circle (0.1);
     \draw[nospSkip, dashed, thick] (-1.25,0.5) circle (0.2);
     \node[font=\scriptsize\sffamily] at (0,-1.0) {no model: whole scene};}
-  \nosppanel{draw kept cells: sort and blend to the stop}{%
+  \nosppanel{draw the kept cells: view test, sort, blend to the stop}{%
     \nospeye{-1.42}{0}
     \draw[black!70, thick, -{Stealth}] (-1.2,0) -- (1.5,0);
     \foreach \x in {-0.95,-0.5,-0.05} \filldraw[draw=nospWin, thick, fill=nospWin!35] (\x,0) ellipse (0.17 and 0.5);

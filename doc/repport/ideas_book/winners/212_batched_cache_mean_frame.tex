@@ -60,10 +60,10 @@ Idea \idearef{209} sends each miss to the network as its own call, and the host 
     \nospeye{-1.38}{0}\nospfrustum{-1.18}{0}{1.55}{0}{2.0}{2.3}
     \nospcube[nospWin]{0.05}{-0.4}{0}{0.7}\nospcube[nospWin]{0.9}{-0.75}{0}{0.7}
     \nospcube[nospSkip, dashed]{0.25}{0.5}{0}{0.6}\nospcube[nospSkip, dashed]{-0.6}{-1.0}{0}{0.55}}
-  \nosppanel{each copy: its camera, then the held and table entries}{%
+  \nosppanel{each copy: the camera in its frame, then the held entry and the table entry}{%
     \begin{scope}[shift={(0.2,-0.9)}]\nospaxes{1.4}\nospcube{0}{0}{0}{1.3}\end{scope}
     \nospeye{-1.3}{0.55}\nospprojector{(-1.12,0.55)}{(-0.1,-0.3)}}
-  \nosppanel{does the entry's zone hold the eye?}{%
+  \nosppanel{does an entry's zone hold the eye?}{%
     \draw[nospWin, thick, dashed] (-0.7,0.1) circle (0.62); \fill[nospWin] (-0.7,0.1) circle (0.05);
     \nospeye{-0.5}{0.45}\node[font=\scriptsize\sffamily, text=nospWin] at (-0.7,-0.8) {hit};
     \draw[nospSkip, thick, dashed] (0.8,-0.1) circle (0.55); \fill[nospSkip] (0.8,-0.1) circle (0.05);
@@ -86,7 +86,7 @@ Idea \idearef{209} sends each miss to the network as its own call, and the host 
     \foreach \j in {0,...,3}{\draw[black!55] (-1.1,-0.4+0.4*\j) -- (0.9,-0.4+0.4*\j);}
     \filldraw[draw=nospWin, thick, fill=nospWin!45] (0.1,0) rectangle (0.5,0.4);
     \node[font=\scriptsize\sffamily] at (-0.1,-0.75) {shared cache};}
-  \nosppanel{a miss not answered yet is drawn whole}{%
+  \nosppanel{a miss over the 16 is drawn whole this frame}{%
     \nospcube[nospData]{-0.4}{-0.6}{0}{1.2}}
   \nosppanel{the kept parts of every copy are drawn}{%
     \nospscreen{3.0}{2.3}
