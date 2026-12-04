@@ -7,9 +7,10 @@
 
 
 
-\paragraph{Builds on.} idea 47 (hybrid global local split), idea 9 (recursive node wise predictor).
+\paragraph{Builds on.} idea \idearef{47}, idea \idearef{09}.
 
 \Cref{fig:poster-61} gives the idea at a glance.
+
 \winnerposter{id=61, title={hybrid root confirm},
   baseline={node-wise model,simple split rule,depth 2},
   solution={fixed root plane,camera features,node network below root,tree per level},
@@ -20,14 +21,15 @@
   goal={keep one root for all views and predict only the lower splits, for a cheaper tree},
   render=61, renderlabel={the real mesh drawn from the recorded data (a panel of Figure~\ref{fig:w61-steps}); not an app screenshot}}
 
-\starsummary{Idea 47 passed on 240 views with 60 held out, and its first full run had the control at 60 epochs while idea \idearef{09} uses 120.}{Repeat idea \idearef{47}'s gate with 1024 views, 256 held out per seed, and the control trained for 120 epochs: H1 / H0 $\le 1.0$ and H1 / simple split rule (longest axis, middle) $<1.0$ for every seed.}{The flow is idea \idearef{47}'s, changed only in the number of views and the control's epochs. One axis plane is chosen once on the training views as the root; the node-wise model of idea \idearef{09}, trained below that root, picks the splits.}{With 256 held-out views per seed the hybrid is again a little cheaper than the control and the simple split rule on every seed, but still a little dearer than the default SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics} (charts in the results), so the idea is recorded as not adopted.}
+\starsummary{Idea \idearef{47} passed on 240 views with 60 held out. Its first full run (2026-11-05) trained the control for 60 epochs, while idea \idearef{09} uses 120. Its re-run (2026-11-07, the frozen record) trains the control for 120 epochs.}{Repeat idea \idearef{47}'s gate with 1024 views, 256 held out per seed, and the control trained for 120 epochs: H1 / H0 $\le 1.0$ and H1 / simple split rule (longest axis, middle) $<1.0$ for every seed.}{The flow is idea \idearef{47}'s, changed only in the number of views and the control's epochs. One axis plane is chosen once on the training views as the root; the node-wise model of idea \idearef{09}, trained below that root, picks the splits.}{With 256 held-out views per seed the hybrid is again a little cheaper than the control and the simple split rule on every seed, but still a little dearer than the default SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics} (charts in the results), so the idea is recorded as not adopted.}
 
 
 \subsection*{Mechanism}
 This is idea \idearef{47}'s flow, copied and changed only in the number of views and in the control's epochs. One axis plane is chosen once, on the training views, as the root for every view. Below it, the node-wise model of idea \idearef{09} picks the splits. The tree is counted with the traversal cost.
 
 \Cref{fig:w61-1} shows the run-time steps.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (cam) {camera pose\\(view)};
   \node[nosp/data, below=of cam] (root) {fixed root plane\\(axis 1, $t = 0.44$)};
@@ -43,12 +45,14 @@ This is idea \idearef{47}'s flow, copied and changed only in the number of views
 
 \subsection*{How it works}
 \Cref{fig:w61-steps} shows the method step by step on real data from its run.
+
 \begin{figure}[htbp]\centering
 \includegraphics[width=\linewidth]{figures/winners/w61_steps.png}
-\caption{61 step by step: the same steps as 47 on 61's view 804 and 768 training views, then what the repeat changed (60 to 256 held-out views) and that both ratios held on every seed. Sources in the figure.}\label{fig:w61-steps}
+\caption{61 step by step: the same steps as idea \idearef{47} on 61's view 804 and 768 training views, then what the repeat changed (60 to 256 held-out views) and that both ratios held on every seed. Sources in the figure.}\label{fig:w61-steps}
 \end{figure}
 
 \Cref{fig:w61-pipe} follows idea \idearef{61}, the repeat of idea \idearef{47} on more views, from the fixed root plane to the counted cost of its tree.
+
 \begin{nosppipeline}{How 61 works, from the views to the counted cost of a view. Green eyes: the held-out views. Blue: data; purple: the network; green: kept. The root plane is the same for every view. Illustration, not a measured view.\label{fig:w61-pipe}}
   \nosppanel{root plane chosen once on training views (built once)}{%
     \begin{scope}[shift={{(-0.4,-0.35)}}]
@@ -114,7 +118,8 @@ This is idea \idearef{47}'s flow, copied and changed only in the number of views
 
 \subsection*{Test gate}
 \Cref{fig:w61-4} shows the gate.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (views) {held-out views\\(256 per seed)};
   \node[nosp/model, right=of views] (h1) {H1 (gate arm)};
@@ -142,6 +147,7 @@ Gate, as recorded (declared before any run, my round 7 of decisions, item 3): fo
 
 \subsection*{Results against the baselines}
 \Cref{fig:w61-c1} charts the recorded results.
+
 \begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=5.9cm]{hybrid cost / baseline cost (left of 1 is cheaper)}{vs H0 1337,vs H0 7,vs H0 42,vs simple split rule 1337,vs simple split rule 7,vs simple split rule 42}{Idea 61 against the control H0 and the depth-2 simple split rule, 256 held-out views per seed. Green: gated, all PASS. Seeds in the table's order.\label{fig:w61-c1}}
   \nospratio{vs H0 1337}{0.98987}{nospWin}
   \nospratio{vs H0 7}{0.99177}{nospWin}
@@ -152,24 +158,26 @@ Gate, as recorded (declared before any run, my round 7 of decisions, item 3): fo
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\61_hybrid_root_confirm\GRADUATION.md; winning_ideas\_output\61_hybrid_root_confirm\full\verdict.json
 \Cref{fig:w61-c2} charts the recorded results.
-\begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=5.9cm]{cost ratio (SAH: right of 1 is dearer; H2: left of 1 is cheaper)}{H1 vs SAH 1337,H1 vs SAH 7,H1 vs SAH 42,H2 vs H0 1337,H2 vs H0 7,H2 vs H0 42}{Red: the hybrid H1 against the default SAH tree (dearer). Yellow: the oracle-root arm H2 against H0. Both are reported only, not gated.\label{fig:w61-c2}}
-  \nospratio{H1 vs SAH 1337}{1.0102}{nospFail}
-  \nospratio{H1 vs SAH 7}{1.0111}{nospFail}
-  \nospratio{H1 vs SAH 42}{1.0112}{nospFail}
+
+\begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=5.9cm]{cost ratio (SAH: right of 1 is dearer; H2: left of 1 is cheaper)}{H1 vs SAH tree 1337,H1 vs SAH tree 7,H1 vs SAH tree 42,H2 vs H0 1337,H2 vs H0 7,H2 vs H0 42}{Red: the hybrid H1 against the default SAH tree (dearer). Yellow: the oracle-root arm H2 against H0. Both are reported only, not gated.\label{fig:w61-c2}}
+  \nospratio{H1 vs SAH tree 1337}{1.0102}{nospFail}
+  \nospratio{H1 vs SAH tree 7}{1.0111}{nospFail}
+  \nospratio{H1 vs SAH tree 42}{1.0112}{nospFail}
   \nospratio{H2 vs H0 1337}{0.98311}{nospYellow}
   \nospratio{H2 vs H0 7}{0.98632}{nospYellow}
   \nospratio{H2 vs H0 42}{0.98357}{nospYellow}
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\61_hybrid_root_confirm\GRADUATION.md; winning_ideas\_output\61_hybrid_root_confirm\full\verdict.json
 \Cref{tab:w61-5} lists the arms and their numbers.
-\begin{table}[H]\centering\small
+
+\begin{table}[htbp]\centering\small
 \caption{Idea 61 against its baselines. Each cell lists seeds 1337, 7 and 42 in that order. Cost is counted, not timed. Inference: the deployed ONNX graphs run in ONNX Runtime on the CPU (\texttt{CPUExecutionProvider} in \texttt{scripts/train\_hybrid.py}); the rollouts stage, every arm and seed, took 2.2 s (\texttt{winning\_ideas/\_output/61\_hybrid\_root\_confirm/full/state.json}).}\label{tab:w61-5}
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 H0, fully node-wise (control, 120 epochs) & bunny, 256 held out & 120 epochs, cpu & cpu, ONNX Runtime; all rollouts 2.2 s & baseline \\
 H1, gate arm: H1 / H0 & bunny, 256 held out & 120 epochs, cpu & cpu, ONNX Runtime; all rollouts 2.2 s & 0.98987, 0.99177, 0.99081: PASS \\
 H1 / simple split rule & bunny, 256 held out & 120 epochs, cpu & cpu, ONNX Runtime; all rollouts 2.2 s & 0.98103, 0.98193, 0.98197: PASS \\
-H1 against SAH (reported) & bunny, 256 held out & 120 epochs, cpu & cpu, ONNX Runtime; all rollouts 2.2 s & 1.0102, 1.0111, 1.0112 \\
+H1 against the default SAH tree (reported) & bunny, 256 held out & 120 epochs, cpu & cpu, ONNX Runtime; all rollouts 2.2 s & 1.0102, 1.0111, 1.0112 \\
 H2, oracle root with H0 model, against H0 (reported) & bunny, 256 held out & 120 epochs, cpu & cpu, ONNX Runtime; all rollouts 2.2 s & 0.98311, 0.98632, 0.98357 \\
 \bottomrule\end{tabularx}
 \end{table}
@@ -178,9 +186,10 @@ H2, oracle root with H0 model, against H0 (reported) & bunny, 256 held out & 120
 In plain terms: the fixed-root hybrid is slightly cheaper than the control and the simple split rule, and slightly dearer than the default SAH tree.
 
 \Cref{fig:w61-v1} puts the counted gate of idea \idearef{61} next to idea \idearef{47}, its first result, and next to the GPU timing of idea \idearef{182}.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w61_results.png}
-\caption{Left: counted cost of idea 61 (1024 views, 256 held out per seed) and idea 47 (60 held out), against the baseline line at 1.0. Every dot is below it. Right: GPU frame time from idea 182 with 95\% ranges. The range of 61 against the simple split rule stays below 1; the other three ranges reach 1. Sources: \texttt{winning\_ideas/\_output/61\_hybrid\_root\_confirm/full/10\_summary/gate\_summary.md}, \texttt{winning\_ideas/\_output/47\_hybrid\_global\_local\_split/full/10\_summary/gate\_summary.md}, \texttt{playground/\_output/182\_gpu\_tracer\_remeasure/full/10\_summary/gate\_summary.md}.}\label{fig:w61-v1}
+\caption{Left: counted cost of idea \idearef{61} (1024 views, 256 held out per seed) and idea \idearef{47} (60 held out), against the baseline line at 1.0. Every dot is below it. Right: GPU frame time from idea \idearef{182} with 95\% ranges. The range of 61 against the simple split rule stays below 1; the other three ranges reach 1. Sources: \texttt{winning\_ideas/\_output/61\_hybrid\_root\_confirm/full/10\_summary/gate\_summary.md}, \texttt{winning\_ideas/\_output/47\_hybrid\_global\_local\_split/full/10\_summary/gate\_summary.md}, \texttt{playground/\_output/182\_gpu\_tracer\_remeasure/full/10\_summary/gate\_summary.md}.}\label{fig:w61-v1}
 \end{figure}
 % source: winning_ideas\_output\61_hybrid_root_confirm\full\10_summary\gate_summary.md; winning_ideas\_output\47_hybrid_global_local_split\full\10_summary\gate_summary.md; playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; doc\repport\figures\winners\scripts\w61_results.py
 

@@ -7,9 +7,10 @@
 
 
 
-\paragraph{Builds on.} idea 56 (classifier vs SAH).
+\paragraph{Builds on.} idea \idearef{56}.
 
 \Cref{fig:poster-62} gives the idea at a glance.
+
 \winnerposter{id=62, title={classifier on re-jittered rays},
   baseline={default SAH tree,best constant cell,counted on new rays},
   solution={idea 56 picks,tree per pick,four new ray sets,pooled counted cost},
@@ -20,7 +21,7 @@
   goal={keep the margin on rays no label saw},
   render=62, renderlabel={the real mesh drawn from the recorded data (a panel of Figure~\ref{fig:w62-steps}); not an app screenshot}}
 
-\starsummary{Idea 56's classifier won on the ray grid its labels were computed on, so its small margin could have been a leak of those labels.}{Keep the margin on new rays: for every seed, classifier / SAH \citep{goldsmith1987automatic,macdonald1990heuristics} cost $<1$ with CI upper end $<1$, and classifier / best constant cell CI upper end $<1$, with nothing retrained.}{Idea 56's recorded models are read and must reproduce its picks. Each pick is turned into a tree and counted on four new ray sets (jitter seeds 1 to 4), beside the default SAH tree and the best constant tree.}{On four new ray sets the classifier's trees still cost slightly less than the default SAH tree for all three seeds, the same margin as on idea \idearef{56}'s own rays; for seed 42 the fixed-cell criterion holds only narrowly, and cost is counted, not timed (chart in the results).}
+\starsummary{Idea \idearef{56}'s classifier won on the ray grid its labels were computed on, so its small margin could have been a leak of those labels.}{Keep the margin on new rays: for every seed, classifier / SAH \citep{goldsmith1987automatic,macdonald1990heuristics} cost $<1$ with CI upper end $<1$, and classifier / best constant cell CI upper end $<1$, with nothing retrained.}{Idea \idearef{56}'s recorded models are read and must reproduce its picks. Each pick is turned into a tree and counted on four new ray sets (jitter seeds 1 to 4), beside the default SAH tree and the best constant tree.}{On four new ray sets the classifier's trees still cost slightly less than the default SAH tree for all three seeds, the same margin as on idea \idearef{56}'s own rays; for seed 42 the fixed-cell criterion holds only narrowly, and cost is counted, not timed (chart in the results).}
 
 
 \subsection*{Mechanism}
@@ -28,12 +29,14 @@ Idea \idearef{56}'s recorded models are read and run again, and they must reprod
 
 \subsection*{How it works}
 \Cref{fig:w62-steps} shows the method step by step on real data from its run.
+
 \begin{figure}[htbp]\centering
 \includegraphics[width=\linewidth]{figures/winners/w62_steps.png}
-\caption{62 step by step: 56's pick on view 4305, then the counted cost on four fresh ray grids and the pooled ratio per seed, 56 against 62 (0.9946 against 0.9947 on seed 1337): it held. Sources in the figure.}\label{fig:w62-steps}
+\caption{62 step by step: idea \idearef{56}'s pick on view 4305, then the counted cost on four fresh ray grids and the pooled ratio per seed, idea \idearef{56} against idea \idearef{62} (0.9946 against 0.9947 on seed 1337): it held. Sources in the figure.}\label{fig:w62-steps}
 \end{figure}
 
 \Cref{fig:w62-pipe} follows 62 from idea \idearef{56}'s classifier to the pooled cost on new rays.
+
 \begin{nosppipeline}{How 62 works, from idea \idearef{56}'s classifier to the pooled cost on moved rays. Green: the classifier's pick and tree; black: the other trees. Illustration, not a measured view.\label{fig:w62-pipe}}
   \nosppanel{idea 56's classifier, read, not retrained}{%
     \foreach \p in {-0.4,0,0.4}\foreach \q in {-0.6,-0.2,0.2,0.6}{\draw[black!30] (-1.0,\p) -- (-0.4,\q);}
@@ -84,7 +87,8 @@ Idea \idearef{56}'s recorded models are read and run again, and they must reprod
 
 \subsection*{Test gate}
 \Cref{fig:w62-4} shows the gate.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (views) {972 gate views\\(1080 directions)};
   \node[nosp/box, right=of views] (jit) {jitter seeds 1 to 4\\pooled};
@@ -106,13 +110,15 @@ Gate, as recorded (declared before any code or run, my round 7 of decisions, ite
 
 \subsection*{Results against the baselines}
 \Cref{fig:w62-v1} plots the new-ray ratios against the default SAH tree.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w62_result.png}
-\caption{Idea 62 on re-jittered rays, counted cost against the default SAH tree. Orange: the classifier on new rays (jitter seeds 1 to 4 pooled). Hollow: the same trees on idea 56's own rays. Grey square: the classifier against the best fixed cell (not the default SAH tree). Bars end at the upper end of the 95\% CI. Source: \texttt{winning\_ideas/\_output/62\_classifier\_rejittered\_rays/full/verdict.json}.}\label{fig:w62-v1}
+\caption{Idea 62 on re-jittered rays, counted cost against the default SAH tree. Orange: the classifier on new rays (jitter seeds 1 to 4 pooled). Hollow: the same trees on idea \idearef{56}'s own rays. Grey square: the classifier against the best fixed cell (not the default SAH tree). Bars end at the upper end of the 95\% CI. Source: \texttt{winning\_ideas/\_output/62\_classifier\_rejittered\_rays/full/verdict.json}.}\label{fig:w62-v1}
 \end{figure}
 % source: winning_ideas\_output\62_classifier_rejittered_rays\full\verdict.json; winning_ideas\62_classifier_rejittered_rays\GRADUATION.md; doc\repport\figures\winners\scripts\w62_result.py
 \Cref{fig:w62-c1} charts the recorded results.
-\begin{nospchart}[nosp ratio, height=5.2cm, xmin=0.97, xmax=1.005, xtick={0.97,0.98,0.99}]{cost ratio to the default SAH tree (left of 1 is cheaper)}{Seed 1337 new rays,Seed 7 new rays,Seed 42 new rays,Seed 1337 label grid,Seed 7 label grid,Seed 42 label grid}{Idea 62 against the default SAH tree, counted cost, bunny, 972 views. Green: the gated result on new rays (jitter 1 to 4 pooled). Yellow: the same trees on idea 56's label grid (jitter 0), reported only.\label{fig:w62-c1}}
+
+\begin{nospchart}[nosp ratio, height=5.2cm, xmin=0.97, xmax=1.005, xtick={0.97,0.98,0.99}]{cost ratio to the default SAH tree (left of 1 is cheaper)}{Seed 1337 new rays,Seed 7 new rays,Seed 42 new rays,Seed 1337 label grid,Seed 7 label grid,Seed 42 label grid}{Idea 62 against the default SAH tree, counted cost, bunny, 972 views. Green: the gated result on new rays (jitter 1 to 4 pooled). Yellow: the same trees on idea \idearef{56}'s label grid (jitter 0), reported only.\label{fig:w62-c1}}
   \nospratio{Seed 1337 new rays}{0.99467}{nospWin}
   \nospratio{Seed 7 new rays}{0.99637}{nospWin}
   \nospratio{Seed 42 new rays}{0.99777}{nospWin}
@@ -122,7 +128,8 @@ Gate, as recorded (declared before any code or run, my round 7 of decisions, ite
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\62_classifier_rejittered_rays\GRADUATION.md; winning_ideas\_output\62_classifier_rejittered_rays\full\verdict.json
 \Cref{tab:w62-5} lists the arms and their numbers.
-\begin{table}[H]\centering\small
+
+\begin{table}[htbp]\centering\small
 \caption{Idea 62 against its baselines, per arm: the meshes, the training, the inference and the result. Cost is counted, not timed. Inference: idea \idearef{56}'s graphs in ONNX Runtime on the CPU, one thread (\texttt{CPUExecutionProvider} in \texttt{playground/51\_cost\_model\_distillation/scripts/rank\_candidates.py}); the inference stage took 0.1 s (\texttt{winning\_ideas/\_output/62\_classifier\_rejittered\_rays/full/state.json}).}\label{tab:w62-5}
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
@@ -138,9 +145,10 @@ Same trees on idea \idearef{56}'s label grid (jitter 0, reference) & bunny & non
 In plain terms: the margin on new rays matches the one idea \idearef{56} found on its own rays.
 
 \Cref{fig:w62-v3} plots each jitter seed on its own, to show that none of them crosses 1.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w62_jitter.png}
-\caption{Each dot is one jitter seed for one training seed, computed from the counted costs of the record (the \texttt{proxy} column of \texttt{scorer\_seed*.csv}). Every jitter seed stays below 1. No real render exists for idea 62, so this second data plot takes its place.}\label{fig:w62-v3}
+\caption{Each dot is one jitter seed for one training seed, computed from the counted costs of the record (the \texttt{proxy} column of \texttt{scorer\_seed*.csv}). Every jitter seed stays below 1. No real render exists for idea \idearef{62}, so this second data plot takes its place.}\label{fig:w62-v3}
 \end{figure}
 % source: winning_ideas\_output\62_classifier_rejittered_rays\full\03_score\scorer_seed{1337,7,42}.csv; winning_ideas\_output\62_classifier_rejittered_rays\full\verdict.json; doc\repport\figures\winners\scripts\w62_jitter.py
 

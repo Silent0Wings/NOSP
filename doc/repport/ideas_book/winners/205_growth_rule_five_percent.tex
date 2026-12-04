@@ -2,9 +2,10 @@
 \ideaheader{\detokenize{205_growth_rule_five_percent}}{Idea 205: Growth rule on small moving meshes, 5 \% quality limit}{\verdictWin}{Culling}{build rule}{CPU}{speed}{Idea \idearef{194}'s rule updates the tree of a small moving mesh without a network. It rebuilds only the parts that have grown. On fresh meshes and fresh motion it updates faster than the engine rule, with a tree 2.6 \% worse at the median (limit 5 \%).}
 \input{plain/205.tex}
 
-\paragraph{Builds on.} idea 194 (growth rule small meshes).
+\paragraph{Builds on.} idea \idearef{194} (growth rule small meshes).
 
 \Cref{fig:poster-205} gives the idea at a glance.
+
 \winnerposter{id=205, title={growth rule on small moving meshes, 5 \% quality limit},
   baseline={refit every box,quality score check,rebuild whole tree},
   solution={refit every box,growth check per subtree,rebuild grown subtrees,second refit},
@@ -24,7 +25,8 @@
 \subsection*{Mechanism}
 Each frame the tree must follow the mesh as it moves. The usual engine rule refits every box. When the tree's quality score has grown too much, it rebuilds the whole tree. The growth rule also refits every box. It rebuilds only the subtrees of the top five levels whose box area has grown past tau times its area at their last rebuild. Both run on one CPU thread.
 \Cref{fig:w205-1} shows the steps of the growth rule.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data, text width=1.9cm] (in) {small mesh, moving frame by frame};
   \node[nosp/cpu, text width=1.5cm, right=of in] (refit) {refit every box};
@@ -45,12 +47,14 @@ Each frame the tree must follow the mesh as it moves. The usual engine rule refi
 
 \subsection*{How it works}
 \Cref{fig:w205-steps} shows the method step by step on real data from its run.
+
 \begin{figure}[htbp]\centering
 \includegraphics[width=\linewidth]{figures/winners/w205_steps.png}
 \caption{205 step by step on mesh F1\_T100k\_1, path 68: the tree, the moving part, frame 9's refit with each candidate's growth against the 2.5 limit (2 rebuilt, 29 stretched), and tree quality and time per frame against the usual engine rule. Sources in the figure.}\label{fig:w205-steps}
 \end{figure}
 
 \Cref{fig:w205-pipe} follows one frame through 205, from the moving mesh to the updated tree.
+
 \begin{nosppipeline}{How 205 works, one frame of a moving mesh. Blue: data; green: a subtree that grew past the limit and is rebuilt; gray: a subtree only refitted (stretched). The threshold is chosen once, before the test; the other steps run every frame on one CPU thread. The whole tree is never rebuilt. Illustration, not a measured view.\label{fig:w205-pipe}}
   \nosppanel{tau chosen once on 8 calibration meshes (built once)}{%
     \draw[thick] (-1.3,-0.7) -- (1.3,-0.7);
@@ -97,7 +101,8 @@ Each frame the tree must follow the mesh as it moves. The usual engine rule refi
 
 \subsection*{Test gate}
 \Cref{fig:w205-3} shows the gate.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=3.0cm] (arms) {arms: the growth rule, the usual engine rule (baseline); never rebuilding and a fixed interval (reported)};
   \node[nosp/cpu, text width=3.0cm, right=of arms] (runs) {12 test meshes, 32 paths, 60 timed rounds, Turbo, one CPU thread};
@@ -114,13 +119,13 @@ The gate, as recorded: on small meshes (about 80,000 to 130,000 triangles), the 
 
 \Cref{fig:w205-v3} is the trust check for the timer on the test meshes: the A/A control stays inside the 1.5\,\% limits on all 12.
 
-\begin{figure}[H]\centering
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w205_growth_rule_five_percent_v3_aa.png}
 \caption{A/A control on the 12 test meshes, the usual engine rule timed twice: the ratio is within 1.5\,\% of 1 and the CI half-width is at most 1.5\,\% on every mesh. Source: \texttt{09\_summary/gate\_summary.md}, test-mesh table (A/A columns).}\label{fig:w205-v3}
 \end{figure}
 % source: winning_ideas\_output\205_growth_rule_five_percent\full\09_summary\gate_summary.md; winning_ideas\205_growth_rule_five_percent\GRADUATION.md; doc\repport\figures\winners\scripts\w205_growth_rule_five_percent_v3_aa.py
 
-\begin{figure}[H]\centering
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w205_app_clean.png}
 \caption{App screenshot of a test run, frame 60, showing the scene of the growth rule as the winner draws it. Not a measurement.}\label{fig:w205-v4}
 \end{figure}
@@ -129,7 +134,8 @@ The gate, as recorded: on small meshes (about 80,000 to 130,000 triangles), the 
 
 \subsection*{Results against the baselines}
 \Cref{tab:w205-1} gives the results. The test set is 12 meshes. The time shares are from the profile pass.
-\begin{table}[H]\centering\small
+
+\begin{table}[htbp]\centering\small
 \caption{205 against its baselines. ``Less time'' is 100 minus the median time of the arm, as recorded. Training and inference are none in every row: the rule uses no network.}\label{tab:w205-1}
 \begin{tabularx}{\linewidth}{Q}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
@@ -144,7 +150,7 @@ Growth rule on T500k, idea \idearef{184}'s meshes (reported) & 3 meshes, 402,375
 % source: playground\_output\205_growth_rule_five_percent\full\verdict.json; playground\_output\205_growth_rule_five_percent\full\09_summary\gate_summary.md; winning_ideas\205_growth_rule_five_percent\GRADUATION.md; T250k and T500k meshes and triangles: playground\_output\95_occlusion_mesh_size_tiers\full\04_merge\manifest.json (the six meshes timed in playground\_output\205_growth_rule_five_percent\full\07_timing)
 Per mesh, the growth rule's time is 26 to 75 \% lower. Its tree is from 0.9 \% better to 8.6 \% worse. Four of the twelve meshes are above 5 \% on their own (\Cref{tab:w205-2}).
 
-\begin{table}[H]\centering\small
+\begin{table}[htbp]\centering\small
 \caption{205, the time per frame by part, the usual engine rule against the growth rule, on the test meshes (microseconds, profile pass). The rebuilds decide the gain.}\label{tab:w205-2}
 \begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
 Part of the frame & Usual engine rule & Growth rule \\\midrule
@@ -160,7 +166,7 @@ The rebuilds were 52 \% of the usual engine rule's frame and 15 \% of the growth
 
 \Cref{fig:w205-v1} gives the result per test mesh: left, the update time; right, the tree quality against the 5\,\% limit.
 
-\begin{figure}[H]\centering
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w205_growth_rule_five_percent_v1_result.png}
 \caption{Growth rule against the usual engine rule on the 12 fresh test meshes (80k to 130k triangles, Turbo). Left: the update time ratio, median 0.40, with the upper end of its 95\,\% CI; all 12 are below 1. Right: the tree quality ratio, median 1.03, against the 1.05 limit; the limit is gated on the median, and four single meshes lie above it. Source: \texttt{winning\_ideas/\_output/205\_growth\_rule\_five\_percent/full/09\_summary/gate\_summary.md}.}\label{fig:w205-v1}
 \end{figure}
@@ -171,8 +177,8 @@ The rebuilds were 52 \% of the usual engine rule's frame and 15 \% of the growth
   \item Small meshes only. On the larger meshes T250k and T500k the same threshold is faster, but the trees are 5.0 \% and 9.5 \% worse. These results are reported, not gated.
   \item The quality loss is stated beside the gain. The gate is the median. Four of the twelve meshes are above 5 \% on their own.
   \item Never rebuilding is 73 \% faster with a tree 4.1 \% worse on these 32-frame paths. So the rule's gain over never rebuilding is quality, not speed. Longer motion would change this; it was not measured.
-  \item The motion is synthetic (idea 118's construction). The 32 frames are the only motion tested.
-  \item The test meshes are new groupings of idea 89's closed meshes, from the same pool as idea \idearef{184}'s meshes. They are not new source models. The calibration and test meshes may share members.
+  \item The motion is synthetic (idea \idearef{118}'s construction). The 32 frames are the only motion tested.
+  \item The test meshes are new groupings of idea \idearef{89}'s closed meshes, from the same pool as idea \idearef{184}'s meshes. They are not new source models. The calibration and test meshes may share members.
   \item Some timed blocks of the fast arm lasted 2.1 to 5 ms, under my own 5 ms precision floor. The floor is not part of the gate. The owner accepted this on his word (decision 305).
   \item Integrity at graduation was REVIEW: some stages were resumed across a code change that touched only the score stage. The owner accepted this (decision 305; GRADUATION.md).
   \item Idea \idearef{194}, the same rule under a 2 \% limit, stays a fail. Its run was 68 \% faster, with a tree 4.9 \% worse. The owner said: ``Note it, 205 is the winner'' (decision 306).

@@ -2,9 +2,10 @@
 \ideaheader{\detokenize{191_root_bvh_time_wider_turbo_confirm}}{Idea 191: Winner 81 timed again in Turbo}{\verdictWin}{gradient}{build rule}{CPU}{speed}{Winner \idearef{81}'s per-view root split pick is timed again with the laptop in Turbo. It is faster than the default SAH tree on all 26 meshes.}
 \input{plain/191.tex}
 
-\paragraph{Builds on.} idea 81 (root BVH time wider).
+\paragraph{Builds on.} idea \idearef{81} (root BVH time wider).
 
 \Cref{fig:poster-191} gives the idea at a glance.
+
 \winnerposter{id=191, title={winner 81 timed again in Turbo},
   baseline={default SAH tree,ray walk,timed in Turbo},
   solution={frozen picks of 81,power guard: Turbo,joined tree,ray walk timed},
@@ -24,7 +25,8 @@
 \subsection*{Mechanism}
 Winner \idearef{81} times winner \idearef{75}'s root split pick against the default SAH tree. For each view, the pick chooses one root split from the candidate root splits, and the traversal then runs on that tree. The default SAH tree is the baseline. Both trees are prebuilt, so the timed loop contains traversal only.
 \Cref{fig:w191-1} shows the steps.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data, text width=2.6cm] (in) {frozen picks and arms of winner 81 (checked)};
   \node[nosp/cpu, text width=2.4cm, right=of in] (guard) {power guard: plan must read Turbo};
@@ -40,13 +42,15 @@ Winner \idearef{81} times winner \idearef{75}'s root split pick against the defa
 
 \subsection*{How it works}
 \Cref{fig:w191-steps} shows the method step by step on real data from its run.
+
 \begin{figure}[htbp]\centering
 \includegraphics[width=\linewidth]{figures/winners/w191_steps.png}
-\caption{191 step by step: winner 81's same picks timed again in Turbo, and each mesh's ratio in Turbo against the record (within 0.9 points; below the plain bvh-index tree on all 26). Sources in the figure.}\label{fig:w191-steps}
+\caption{191 step by step: winner \idearef{81}'s same picks timed again in Turbo, and each mesh's ratio in Turbo against the record (within 0.9 points; below the plain bvh-index tree on all 26). Sources in the figure.}\label{fig:w191-steps}
 \end{figure}
 
 \Cref{fig:w191-pipe} follows 191 from winner \idearef{81}'s frozen output to the timed ratio of each mesh.
-\begin{nosppipeline}{How 191 works, from winner 81's frozen picks to the timed ratio. Blue: data; green: the chosen root plane and the tree below it; the default SAH tree is gray; magenta, dashed: the stop when the power plan does not read Turbo. The first two steps are built once, from winner 81's record; nothing is trained. Illustration, not a measured view.\label{fig:w191-pipe}}
+
+\begin{nosppipeline}{How 191 works, from winner \idearef{81}'s frozen picks to the timed ratio. Blue: data; green: the chosen root plane and the tree below it; the default SAH tree is gray; magenta, dashed: the stop when the power plan does not read Turbo. The first two steps are built once, from winner \idearef{81}'s record; nothing is trained. Illustration, not a measured view.\label{fig:w191-pipe}}
   \nosppanel{winner 81's picks and arms, checked against its manifest (built once)}{%
     \foreach \r in {0,...,3}{\foreach \k in {0,...,3}{\draw[black!55] (-0.8+\k*0.4,0.55-\r*0.4) rectangle ++(0.4,0.4);}}
     \filldraw[draw=nospWin, thick, fill=nospWin!35] (-0.4,0.15) rectangle ++(0.4,0.4);
@@ -89,11 +93,12 @@ Winner \idearef{81} times winner \idearef{75}'s root split pick against the defa
 \end{nosppipeline}
 % source: winning_ideas\191_root_bvh_time_wider_turbo_confirm\README.md; winning_ideas\191_root_bvh_time_wider_turbo_confirm\GRADUATION.md; winning_ideas\81_root_bvh_time_wider\README.md
 
-The pick is idea \idearef{75}'s rule: a k-nearest-neighbour choice of the root split for each view. The commands of the 26 timing runs are rebuilt by a script from winner 81's sweep record, because winner 81 kept no command log. Each rebuilt command is checked against the frozen timing header of its mesh. The counted columns of the rebuilt runs equal the record exactly.
+The pick is idea \idearef{75}'s rule: a k-nearest-neighbour choice of the root split for each view. The commands of the 26 timing runs are rebuilt by a script from winner \idearef{81}'s sweep record, because winner \idearef{81} kept no command log. Each rebuilt command is checked against the frozen timing header of its mesh. The counted columns of the rebuilt runs equal the record exactly.
 
 \subsection*{Test gate}
 \Cref{fig:w191-2} shows the test gate.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=3.0cm] (arms) {arms: the pick, the default SAH tree (baseline), a second copy of the default SAH tree (A/A)};
   \node[nosp/cpu, text width=3.0cm, right=of arms] (runs) {26 meshes, 216 held-out views, 64 rays, 50 timed rounds};
@@ -103,15 +108,16 @@ The pick is idea \idearef{75}'s rule: a k-nearest-neighbour choice of the root s
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
   \draw[nosp/arrow] (crit) -- (pass); \draw[nosp/arrow] (crit) -- (fail);
 \end{tikzpicture}
-\caption{191 gate, winner 81's, unchanged. The A/A control must be clean (half-width at most 0.5 \%, ratio within 0.25 \% of 1) before the gate is read.}\label{fig:w191-2}
+\caption{191 gate, winner \idearef{81}'s, unchanged. The A/A control must be clean (half-width at most 0.5 \%, ratio within 0.25 \% of 1) before the gate is read.}\label{fig:w191-2}
 \end{figure}
 % source: winning_ideas\191_root_bvh_time_wider_turbo_confirm\README.md; winning_ideas\81_root_bvh_time_wider\README.md
 The gate, as recorded: for every mesh in the pre-listed set of 26 meshes, on the held-out unseen directions, the pooled median time of the pick divided by the pooled median time of the default SAH tree is below 1, and the upper end of its 95 \% bootstrap interval is below 1. The A/A control must have a half-width of at most 0.5 \% and a ratio within 0.25 \% of 1 on every mesh. Owner decision (2026-11-25): re-time approved, and the three checks on the poses files accepted.
 
 \subsection*{Results against the baselines}
-\Cref{tab:w191-1} gives the result per mesh in Turbo, beside the Performance record of winner 81. Ratios are pick divided by the default SAH tree; ``faster by'' is 100 minus the ratio. All 26 meshes pass.
-\begin{table}[H]\centering\small
-\caption{191 per mesh, Turbo against winner 81's Performance record. The Turbo upper end is the 95 \% upper end of the ratio. All 26 meshes pass in Turbo. Mesh names are shortened to the first six characters of their id.}\label{tab:w191-1}
+\Cref{tab:w191-1} gives the result per mesh in Turbo, beside the Performance record of winner \idearef{81}. Ratios are pick divided by the default SAH tree; ``faster by'' is 100 minus the ratio. All 26 meshes pass.
+
+\begin{table}[htbp]\centering\small
+\caption{191 per mesh, Turbo against winner \idearef{81}'s Performance record. The Turbo upper end is the 95 \% upper end of the ratio. All 26 meshes pass in Turbo. Mesh names are shortened to the first six characters of their id.}\label{tab:w191-1}
 \begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}\toprule
 Mesh & Triangles & Turbo ratio & Turbo: faster by & Turbo: upper end & Record ratio (Performance) \\\midrule
 high\_depth\_complexity & 192 & 0.9552 & 4.5 \% & 0.9625 & 0.9574 \\
@@ -143,21 +149,21 @@ organic\_cefd12 & 86,328 & 0.9598 & 4.0 \% & 0.9620 & 0.9604 \\
 \bottomrule\end{tabularx}
 \end{table}
 % source: winning_ideas\191_root_bvh_time_wider_turbo_confirm\GRADUATION.md; winning_ideas\_output\191_root_bvh_time_wider_turbo_confirm\full\verdict.json; winning_ideas\_output\191_root_bvh_time_wider_turbo_confirm\full\gate_summary.md
-Sources of the table: the Turbo columns are from this idea's gate summary; the record column is from winner 81's record as this idea's verdict and gate summary state it.
+Sources of the table: the Turbo columns are from this idea's gate summary; the record column is from winner \idearef{81}'s record as this idea's verdict and gate summary state it.
 
 The A/A control is clean on all 26 meshes. The largest error from 1 is 0.23 \% (high\_depth\_complexity), and the largest half-width is 0.28 \% (lowpoly\_08f98aacb6dd4fe2944db7d93624d12b). Both are within the limits of 0.25 \% and 0.5 \%.
 
 \Cref{fig:w191-v1} shows the Turbo result per mesh, with the Performance record beside it.
 
-\begin{figure}[H]\centering
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w191_root_bvh_time_wider_turbo_v1_result.png}
-\caption{Timed traversal of the picked tree against the default SAH tree in Turbo, 26 meshes. Filled: the Turbo ratio, with the upper end of its 95\,\% CI as a bar. Hollow: the Performance record of idea 81. Every mesh is below 1. Source: \texttt{gate\_summary.md} of the 191 full run.}\label{fig:w191-v1}
+\caption{Timed traversal of the picked tree against the default SAH tree in Turbo, 26 meshes. Filled: the Turbo ratio, with the upper end of its 95\,\% CI as a bar. Hollow: the Performance record of idea \idearef{81}. Every mesh is below 1. Source: \texttt{gate\_summary.md} of the 191 full run.}\label{fig:w191-v1}
 \end{figure}
 % source: winning_ideas\_output\191_root_bvh_time_wider_turbo_confirm\full\gate_summary.md; doc\repport\figures\winners\scripts\w191_root_bvh_time_wider_turbo_v1_result.py
 
 \Cref{fig:w191-v3} is the trust check for the Turbo timer: the A/A control stays inside the limits on all 26 meshes.
 
-\begin{figure}[H]\centering
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w191_root_bvh_time_wider_turbo_v3_aa.png}
 \caption{A/A control in Turbo: the default SAH tree timed against a second copy of itself, one point per mesh, inside the limits (ratio within 0.25\,\% of 1, half-width at most 0.5\,\%). Source: \texttt{gate\_summary.md} of the 191 full run (A/A table).}\label{fig:w191-v3}
 \end{figure}
@@ -165,13 +171,13 @@ The A/A control is clean on all 26 meshes. The largest error from 1 is 0.23 \% (
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item Winner 81 is a timing result on these 26 meshes only. The gain is not even: 1.4 \% on one mesh and 87.4 \% on architecture\_db92 (ratio 0.1255). 19 of the 26 meshes sit between 2 and 9 \% faster.
+  \item Winner \idearef{81} is a timing result on these 26 meshes only. The gain is not even: 1.4 \% on one mesh and 87.4 \% on architecture\_db92 (ratio 0.1255). 19 of the 26 meshes sit between 2 and 9 \% faster.
   \item The gate spec asks for at least 256 held-out views per mesh. The run used 216 (units: 216 views). The integrity check at graduation flagged this as REVIEW (216 views less than 256). The result stands as recorded.
-  \item Winner 81 kept no hash of its poses files. Today's hashes are pinned, and the counted parity of the rebuilt commands stands in for them. The owner accepted this.
+  \item Winner \idearef{81} kept no hash of its poses files. Today's hashes are pinned, and the counted parity of the rebuilt commands stands in for them. The owner accepted this.
   \item Timing covers traversal only, on one thread and one laptop. Trees are prebuilt; builds are outside every timed loop.
   \item Power mode: the record was taken in Performance, and each mesh's Turbo ratio is within about 1 point of its record ratio. Nothing else was changed.
   \item No hole measure is part of this gate, and holes do not arise: every arm is a complete BVH over all triangles that returns the closest hit. The run checks each arm's counted cost against the record instead; the largest relative difference over the 26 meshes is 5.9e-8 (\texttt{winning\_ideas/\_output/191\_root\_bvh\_time\_wider\_turbo\_confirm/full/run.json}).
-  \item Graduated as a confirmation of winner 81 (owner: anything that wins graduates). It is not a new method.
+  \item Graduated as a confirmation of winner \idearef{81} (owner: anything that wins graduates). It is not a new method.
 \end{itemize}
 
 \nospdetailpointer{191}

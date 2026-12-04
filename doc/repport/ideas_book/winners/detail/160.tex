@@ -17,7 +17,8 @@
 \end{winnercard}
 \subsection*{Architecture}
 \Cref{fig:w160-arch} shows which part runs where and what passes between them: the host only tests the zone; the stored list and the network stay on the GPU.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data, text width=1.8cm] (cam) {camera pose};
   \node[nosp/cpu, text width=2.3cm, right=of cam] (z) {host: inside the 2-degree zone?};
@@ -43,7 +44,8 @@
 % source: winning_ideas\160_gpu_visibility_onion_cache\README.md; winning_ideas\160_gpu_visibility_onion_cache\configs\gpu_visibility_onion_cache.json; winning_ideas\149_gpu_resident_visibility\README.md
 
 \Cref{fig:w160-state} shows the two states of the zone cache.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=34mm]
   \node[nosp/state start, text width=3.2cm] (i) {inside the zone: stored list drawn};
   \node[nosp/state, right=of i, text width=3.2cm] (n) {network runs, new list stored};
@@ -60,7 +62,8 @@ The network is the one of idea \idearef{149}, with the same settings (card below
 
 \nospspec{Network settings (as idea 149)}{hidden layers/24 and 16 units, per-part embedding/8 values, geometric inputs per camera and part/15, training poses per seed/1024, epochs/12, learning rate/0.003, visible part-views wrongly hidden on training poses/at most 1 \%}
 \Cref{fig:w160-3} shows the training path.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.4cm] (p) {1024 training poses per seed};
   \node[nosp/gpu, text width=2.4cm, right=of p] (t) {train on GPU (24-16, 12 epochs)};
@@ -74,6 +77,7 @@ The network is the one of idea \idearef{149}, with the same settings (card below
 
 \subsection*{Guards of a run}
 \Cref{fig:w160-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+
 \begin{nospseq}{run\_all.bat,run\_flow.py,trainer (GPU),tool (C++),gate}{160 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w160-seq}}
   \nospguard{1}{static integrity check first}{BROKEN: ERROR verdict}
   \nospmsg{1}{2}{full run (measured)}
@@ -95,10 +99,11 @@ The network is the one of idea \idearef{149}, with the same settings (card below
 
 \subsection*{Cost}
 \begin{itemize}[nosep]
-  \item Full run: the stage times sum to 2656.9 s, about 44 minutes (timing 2471.9 s, training 81.0 s), from 00:17 to 01:01 UTC on 2026-11-19 (\texttt{winning\_ideas/\_output/160\_gpu\_visibility\_onion\_cache/full/state.json}). Quick run (one mesh, 108 views, 20 rounds): 103.3 s, timing 92.4 s (\texttt{playground/\_output/160\_gpu\_visibility\_onion\_cache/quick/state.json}).
+  \item Full run: the stage times sum to 2656.9 s, about 44 minutes (timing 2471.9 s, training 81.0 s), from 00:17 to 01:01 UTC on 2026-11-19 (\texttt{winning\_ideas/\_output/160\_gpu\_visibility\_onion\_cache/full/state.json}). Quick run (one mesh, 108 views, 20 rounds): 103.3 s, timing 92.4 s (\texttt{playground/\allowbreak\_output/\allowbreak 160\_gpu\_visibility\_onion\_cache/\allowbreak quick/\allowbreak state.json}).
   \item Training: 54 networks on the RTX 3080 Laptop GPU (device cuda); times in the chart below (state.json, stages.train).
 \end{itemize}
 \Cref{fig:w160-c3} plots the training time.
+
 \begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}=3.4cm]{seconds}{Each network,All 54 networks,Training stage}{Training time on the GPU: the range of one network, the sum over the 54 networks, and the whole training stage.\label{fig:w160-c3}}
   \nosprange{Each network}{1.0}{2.8}{nospPurple}
   \addplot[nosp neutral] coordinates {(77.5,All 54 networks) (81.0,Training stage)};

@@ -2,9 +2,10 @@
 \ideaheader{\detokenize{190_curved_statues_turbo_confirm}}{Idea 190: Winner 183 timed again in Turbo}{\verdictWin}{Culling}{inference}{GPU}{speed}{Winner \idearef{183}'s curved field is timed again with the laptop in Turbo. It is faster than the whole-mesh draw on all five large meshes, by 13.6 to 21.8 \%.}
 \input{plain/190.tex}
 
-\paragraph{Builds on.} idea 183 (curved occlusion statues).
+\paragraph{Builds on.} idea \idearef{183} (curved occlusion statues).
 
 \Cref{fig:poster-190} gives the idea at a glance.
+
 \winnerposter{id=190, title={winner 183 timed again in Turbo},
   baseline={whole-mesh draw,one draw call,GPU culls back faces},
   solution={camera view,2-degree zone test,blend 3 nearest anchors,GPU scores every unit,one indirect draw},
@@ -26,7 +27,8 @@
 \subsection*{Mechanism}
 This idea does not change the field. It re-runs winner \idearef{183}'s timing in Turbo. The frozen fields, stored masks and held-out views are read from the winner's output and checked against its manifest. The timing runs on the GPU, and the timed frame includes the field's own work.
 \Cref{fig:w190-1} shows the steps.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data, text width=2.6cm] (in) {frozen fields, masks and views (checked)};
   \node[nosp/cpu, text width=2.4cm, right=of in] (guard) {power guard: plan must read Turbo};
@@ -43,12 +45,14 @@ This idea does not change the field. It re-runs winner \idearef{183}'s timing in
 
 \subsection*{How it works}
 \Cref{fig:w190-steps} shows the method step by step on real data from its run.
+
 \begin{figure}[htbp]\centering
 \includegraphics[width=\linewidth]{figures/winners/w190_steps.png}
 \caption{190 step by step on the Happy Buddha, view 36: 183's method on this statue, then what the repeat changed (Turbo instead of Silent) and the per-statue gain in both modes (17 to 24 \% Silent, 14 to 22 \% Turbo). Sources in the figure.}\label{fig:w190-steps}
 \end{figure}
 
 \Cref{fig:w190-pipe} follows one camera view through 190, from the stored field to the draw.
+
 \begin{nosppipeline}{How 190 works: winner 183's method, unchanged, from the camera view to the draw; only the power mode is Turbo. Green: kept or reused; magenta (dashed): skipped; blue: stored data (anchors, the zone); yellow: the cut tau. The first step was built once by winner 183; its frozen files are read here and checked against its manifest, and nothing is trained. The rest runs every frame inside the timed frame: the zone test and the blend on the host, the scoring and the draw on the GPU. Illustration, not a measured view.\label{fig:w190-pipe}}
   \nosppanel{units of 64 triangles; the field's anchors on the view sphere (built once)}{%
     \draw[black!60] (0,0) circle (1.15);
@@ -91,7 +95,8 @@ Each timed run times the whole-mesh draw (the baseline), the field, the stored m
 
 \subsection*{Test gate}
 \Cref{fig:w190-3} shows the test gate.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=3.0cm] (arms) {arms: the field, the whole-mesh draw (baseline), its twin (A/A), the stored mask and the widened mask (reported)};
   \node[nosp/gpu, text width=3.0cm, right=of arms] (runs) {5 meshes, 108 held-out views, 3 seeds, 20 timed rounds, Turbo};
@@ -108,8 +113,9 @@ The gate, as recorded: field faster than the whole-mesh draw on at least 4 of th
 
 \subsection*{Results against the baselines}
 \Cref{tab:w190-1} gives the Turbo result per mesh beside the Silent record of winner 183. ``Faster by'' is 100 minus the median ratio of the worst seed. All five meshes pass.
-\begin{table}[H]\centering\small
-\caption{190 per mesh, field against the whole-mesh draw, Turbo. The Silent column is winner 183's record. The A/A control (whole-mesh draw against itself) is within 0.014 \% of 1 on every mesh.}\label{tab:w190-1}
+
+\begin{table}[htbp]\centering\small
+\caption{190 per mesh, field against the whole-mesh draw, Turbo. The Silent column is winner \idearef{183}'s record. The A/A control (whole-mesh draw against itself) is within 0.014 \% of 1 on every mesh.}\label{tab:w190-1}
 \begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}\toprule
 Mesh & Triangles & Turbo: faster by & Turbo: upper end & Turbo: worst-seed median & Silent: faster by \\\midrule
 Armadillo & 345,944 & 13.6 \% & 0.885 & 0.8645 & 20.0 \% \\
@@ -120,17 +126,19 @@ Stanford dragon (dragon\_res1) & 871,414 & 17.8 \% & 0.846 & 0.8223 & 20.1 \% \\
 \bottomrule\end{tabularx}
 \end{table}
 % source: winning_ideas\190_curved_statues_turbo_confirm\GRADUATION.md; winning_ideas\_output\190_curved_statues_turbo_confirm\full\verdict.json; winning_ideas\_output\190_curved_statues_turbo_confirm\full\gate_summary.md
-Sources of the table: the Turbo columns are from the gate summary of this idea (the upper ends are shown to three decimals there); the Silent column is winner 183's record. The triangle counts are from this idea's gate summary.
+Sources of the table: the Turbo columns are from the gate summary of this idea (the upper ends are shown to three decimals there); the Silent column is winner \idearef{183}'s record. The triangle counts are from this idea's gate summary.
 
-\Cref{fig:w190-v1} plots the same Turbo numbers against the whole-mesh draw, with winner 183's Silent ratios beside them.
-\begin{figure}[H]\centering
+\Cref{fig:w190-v1} plots the same Turbo numbers against the whole-mesh draw, with winner \idearef{183}'s Silent ratios beside them.
+
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w190_result_turbo.png}
-\caption{Result of idea 190 in Turbo, field time against the whole-mesh draw (ratio 1.0, dashed) for each of the five meshes. Dots are the worst-seed medians and lines run to the 95 \% upper end; the record gives no lower end. Grey diamonds are winner 183's Silent ratios. Every dot lies left of the baseline. Source: the gate summary of idea 190 (full run); the Silent values are from the catalog entry of idea 190.}\label{fig:w190-v1}
+\caption{Result of idea 190 in Turbo, field time against the whole-mesh draw (ratio 1.0, dashed) for each of the five meshes. Dots are the worst-seed medians and lines run to the 95 \% upper end; the record gives no lower end. Grey diamonds are winner \idearef{183}'s Silent ratios. Every dot lies left of the baseline. Source: the gate summary of idea 190 (full run); the Silent values are from the catalog entry of idea 190.}\label{fig:w190-v1}
 \end{figure}
 % source: winning_ideas\_output\190_curved_statues_turbo_confirm\full\gate_summary.md; doc\ideas\catalog.json; doc\repport\figures\winners\scripts\w190_result_turbo.py
 
 \Cref{tab:w190-2} sets the field beside the stored masks, in Turbo. These arms are reported and never gated.
-\begin{table}[H]\centering\small
+
+\begin{table}[htbp]\centering\small
 \caption{190, Turbo: how much faster each arm draws than the whole-mesh draw. Computed from the per-seed medians in the gate summary, as 100 minus 100 times the largest of the three seeds. Reported, not gated.}\label{tab:w190-2}
 \begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
 Mesh & Stored mask & Widened stored mask & Field (the learned model) \\\midrule

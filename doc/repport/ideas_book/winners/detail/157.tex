@@ -12,12 +12,13 @@
   \cardrow{Trained where}{Training data: measured costs of all 21 by 25 candidates per view (6.48 million rows for the three seeds), 100 epochs per seed. Device: GPU (RTX 3080 Laptop).}
   \cardrow{Inferred where}{Yes: the network runs on the CPU, native AVX2 code (scalar fallback), one thread, once per view rebuild. Its time (mean 1.27 to 1.51 \,$\mu$s) is gated as the decision time, but it is not part of the cost ratio.}
   \cardrow{Train--run mismatch}{The gate uses held-out views of the same mesh; no other mismatch is recorded.}
-  \cardrow{Ablation evidence}{Plain 21 by 25 grid (ablation, same views): the network beats it on every seed. The gap to the exhaustive oracle is 0.24 \% (worst seed).}
+  \cardrow{Ablation evidence}{Plain 21 by 25 grid (ablation, same views): on every seed it is 0.03 to 0.06 points cheaper than the network, so the offset bins did not help (not a clean pass). The gap to the exhaustive oracle is 0.24 \% (worst seed).}
   \cardrow{Reproduce}{\texttt{playground\textbackslash 157\_grid\_classifier\_offset\_bins\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash 157\_grid\_classifier\_offset\_bins\textbackslash run\_all.bat} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
 \end{winnercard}
 \subsection*{Architecture}
 \Cref{fig:w157-arch} shows which part runs where and what passes between them: everything at run time is on the CPU; the GPU only trained the weights, once, earlier.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data, text width=1.5cm] (cam) {camera pose};
   \node[nosp/cpu, text width=1.8cm, right=of cam] (f) {30 features, built natively};
@@ -41,9 +42,10 @@ A two-layer network, 128 units each, with SiLU activations. Two heads: a normal 
 
 
 
-\nospspec{Output heads}{normal head/21-way, bin head/21 by 25} Labels are the measured costs of all 21 by 25 candidates per view, with no formula. The loss uses idea 130's terms (SAH-weighted cross-entropy, expected regret, view smoothness with weight 0.2) and adds bin terms (label smoothing 0.05). The epoch with the lowest validation regret is kept. 100 epochs per arm per seed, seeds 1337, 2024 and 7. Training device: GPU (RTX 3080 Laptop). Training rows: 6.48 million for the three seeds.
+\nospspec{Output heads}{normal head/21-way, bin head/21 by 25} Labels are the measured costs of all 21 by 25 candidates per view, with no formula. The loss uses idea \idearef{130}'s terms (SAH-weighted cross-entropy, expected regret, view smoothness with weight 0.2) and adds bin terms (label smoothing 0.05). The epoch with the lowest validation regret is kept. 100 epochs per arm per seed, seeds 1337, 2024 and 7. Training device: GPU (RTX 3080 Laptop). Training rows: 6.48 million for the three seeds.
 \Cref{fig:w157-3} shows the training path.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.4cm] (d) {measured costs of 21 by 25 candidates per view};
   \node[nosp/gpu, text width=2.4cm, right=of d] (t) {train on GPU: 128-128, 100 epochs, 3 seeds};
@@ -57,6 +59,7 @@ A two-layer network, 128 units each, with SiLU activations. Two heads: a normal 
 
 \subsection*{Guards of a run}
 \Cref{fig:w157-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+
 \begin{nospseq}{run\_all.bat,run\_flow.py,trainer (GPU),latency tool,gate}{157 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w157-seq}}
   \nospguard{1}{static integrity check first}{BROKEN: ERROR verdict}
   \nospmsg{1}{2}{full run}

@@ -17,7 +17,8 @@
 \end{winnercard}
 \subsection*{Architecture}
 \Cref{fig:w56-arch} shows which part runs where: the classifier is trained once on counted labels, and at run time the CPU scores the candidate cells once per view and the tool counts the resulting tree.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 7mm]
   \node[nosp/model, text width=2.4cm] (lab) {labels: counted cost per candidate cell};
   \node[nosp/model, text width=2.6cm, right=of lab] (net) {classifier, ONNX (40 hidden units, 8353 parameters)};
@@ -40,7 +41,7 @@
 % source: winning_ideas\56_classifier_vs_sah\configs\classifier.json; winning_ideas\56_classifier_vs_sah\README.md
 
 \subsection*{Model}
-Model family: one hidden layer of 40 units (\texttt{configs/classifier.json}). The training settings are in the card below. The device is the CPU: idea \idearef{51}'s trainer builds its tensors with \texttt{torch.from\_numpy} and never moves them or the model to a GPU (\texttt{playground/51\_cost\_model\_distillation/scripts/train\_surrogate.py}). Epochs are fixed, and no validation view is read.
+Model family: two hidden layers of 40 units each, with one output per candidate root cell (\texttt{configs/classifier.json}; \texttt{DirectClassifier} in \texttt{train\_surrogate.py}). The training settings are in the card below. The device is the CPU: idea \idearef{51}'s trainer builds its tensors with \texttt{torch.from\_numpy} and never moves them or the model to a GPU (\texttt{playground/51\_cost\_model\_distillation/scripts/train\_surrogate.py}). Epochs are fixed, and no validation view is read.
 
 \nospspec{Model and training settings}{hidden units/40, parameters/8353, learning rate/0.001, views per batch/32, epochs in the full run/60}
 
@@ -49,7 +50,8 @@ Training data: on the bunny, as in the card below. The gate views are new direct
 \nospspec{Training data and splits}{directions per distance shell/1080, distance shells/6, shell distances/0.4 to 8, seeds of each split/1337 and 7 and 42, cap split held-out views/972, interleaved split held-out views/648}
 
 \Cref{fig:w56-3} shows the training and scoring.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (ds) {1080 directions\\6 shells, bunny};
   \node[nosp/box, right=of ds] (lab) {labels: counted cost\\per candidate cell};
@@ -67,6 +69,7 @@ Training data: on the bunny, as in the card below. The gate views are new direct
 
 \subsection*{Guards of a run}
 \Cref{fig:w56-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+
 \begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tools,gate}{56 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w56-seq}}
   \nospmsg{1}{2}{static check first}
   \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
@@ -87,6 +90,7 @@ Training data: on the bunny, as in the card below. The gate views are new direct
 
 \subsection*{Cost}
 \Cref{fig:w56-p1} shows where the run time went.
+
 \begin{nospchart}[nosp base, xmin=0, xmax=300, height=3.6cm, enlarge x limits={upper, value=0.14}]{recorded stage times (seconds)}{new dataset,training six models,scoring,parity}{Where the 340 s of the full run went (recorded stage times, seconds).\label{fig:w56-p1}}
   \addplot[nosp neutral] coordinates {(249.6,new dataset)};
   \addplot[nosp neutral] coordinates {(44.8,training six models)};
@@ -97,7 +101,7 @@ Training data: on the bunny, as in the card below. The gate views are new direct
 \begin{itemize}[nosep]
   \item Full run: about 340 seconds in total (stage split in the chart).
   \item Training: six classifiers on the recorded machine (AMD Ryzen 9 5900HS laptop); the time is in the chart above.
-  \item No estimate against real time is recorded for the classifier in the runtime path.
+  \item The classifier's own time per pick is recorded in the inference audit (about 16 microseconds, 2026-11-16); the wall-clock test that includes it is idea \idearef{58}.
 \end{itemize}
 
 On 2026-11-25 idea \idearef{182} timed this winner's classifier root plane on the GPU against the default SAH tree. The gain is gone: 0.1 \% faster on the GPU (range 0.9961 to 1.0017), against 0.6 \% in the counted cost. The range contains 1. The verdict stays as recorded.

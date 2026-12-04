@@ -7,9 +7,10 @@
 
 
 
-\paragraph{Builds on.} idea 132 (bucket answer table), idea 96 (occlusion size tiers all meshes), idea 100 (occlusion node pruning).
+\paragraph{Builds on.} idea \idearef{132} (bucket answer table), idea \idearef{96} (occlusion size tiers all meshes), idea \idearef{100} (occlusion node pruning).
 
 \Cref{fig:poster-145} gives the idea at a glance.
+
 \winnerposter{id=145, title={table against live occlusion},
   baseline={live GPU culling,one query per group,draw the visible},
   solution={camera pose,bucket lookup (55 ns),kept groups,one multi-draw},
@@ -26,7 +27,8 @@
 \subsection*{Mechanism}
 Each frame the lookup finds the camera's bucket in about 55 ns. The kept groups are drawn as merged ranges in one multi-draw call. Live GPU culling instead asks the GPU every frame (\Cref{fig:w145-sbs}).
 \Cref{fig:w145-1} shows the run-time steps.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.4cm] (cam) {camera pose};
   \node[nosp/cpu, text width=2.4cm, right=of cam] (look) {bucket lookup (about 55 ns)};
@@ -44,12 +46,14 @@ Each frame the lookup finds the camera's bucket in about 55 ns. The kept groups 
   \draw[#1, thin] (#2-#4,#3) arc (180:360:#4 and #4*0.35); \draw[#1, thin, dashed] (#2-#4,#3) arc (180:0:#4 and #4*0.35);}
 \subsection*{How it works}
 \Cref{fig:w145-steps} shows one real frame step by step: the whole mesh, the camera's bucket, that bucket's stored row, and the frame drawn from the kept groups only.
+
 \begin{figure}[htbp]\centering
 \includegraphics[width=\linewidth]{figures/winners/w145_steps.png}
 \caption{145 step by step on the real mesh T100k\_3 and held-out camera 941 (seed 1337): (1) every group drawn; (2) the camera's direction cell and distance band give bucket 120 of 288; (3) bucket 120's stored row keeps 611 of 1372 groups; (4) only the kept groups are drawn, 44\,\% of the triangles, with no holes on this view. The sphere and band rings are schematic; the cell, key and row are the recorded ones. Sources are listed in the figure.}\label{fig:w145-steps}
 \end{figure}
 
 \Cref{fig:w145-pipe} follows one frame through the table arm of 145: the camera's bucket picks a stored row, and the row says which groups to draw.
+
 \begin{nosppipeline}{How 145 works, from the mesh to the screen. Magenta: skipped (dashed); green: kept; blue: the camera's bucket and its table row. The first three steps are built once. Illustration, not a measured view.\label{fig:w145-pipe}}
   \nosppanel{one mesh, cut into groups (built once)}{%
     \begin{scope}[shift={(-0.55,-0.75)}]\nospaxes{2.15}
@@ -89,7 +93,8 @@ Each frame the lookup finds the camera's bucket in about 55 ns. The kept groups 
 
 \subsection*{Test gate}
 \Cref{fig:w145-4} shows the gate.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.8cm] (arms) {arms: table; live GPU culling (one query per group or per 16 groups, the faster one per mesh); whole-mesh draw};
   \node[nosp/cpu, text width=2.8cm, right=of arms] (runs) {9 meshes, 108 far cap views, 3 seeds, same rounds, back-face culling on both sides};
@@ -106,23 +111,27 @@ Gate, as recorded: for every size tier (T100k, T250k, T500k), the median over me
 
 \subsection*{Results against the baselines}
 \Cref{fig:w145-c1} charts the recorded results.
+
 \begin{nospchart}[nosp gain, height=3.2cm, xmin=0]{\% faster than the whole-mesh draw (right) or slower (left)}{T100k,T250k,T500k}{The table against the whole-mesh draw, 9 meshes, 3 seeds: the baseline that counts.\label{fig:w145-c1}}
   \addplot[nosp better] coordinates {(17.9,T100k) (15.5,T250k) (28.6,T500k)};
 \end{nospchart}
 % source: winning_ideas\145_table_vs_live_occlusion\GRADUATION.md
 \Cref{fig:w145-c2} charts the recorded results.
+
 \begin{nospchart}[nosp gain, height=3.2cm, xmin=0]{\% faster than live GPU culling}{T100k,T250k,T500k}{The table against live GPU culling, the baseline of the gate; it is a weak baseline (slower than the whole-mesh draw), so every tier is near 99 \%.\label{fig:w145-c2}}
   \addplot[nosp better] coordinates {(98.9,T100k) (99.0,T250k) (99.0,T500k)};
 \end{nospchart}
 % source: winning_ideas\145_table_vs_live_occlusion\GRADUATION.md
 \Cref{fig:w145-v1} puts the two comparisons in one picture: the table against the whole-mesh draw (the baseline that counts) and against live GPU culling (a weak baseline: slower than the whole-mesh draw), per size tier.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w145_result.png}
 \caption{Recorded results per size tier. Left: the table against the whole-mesh draw, both with back-face culling; the black tick is the 95 \% bound (the gain is at least this). Right: the table and the whole-mesh draw, both against live GPU culling. Source: the 145 gate summary (06\_summary/gate\_summary.md) and GRADUATION.md.}\label{fig:w145-v1}
 \end{figure}
 % source: winning_ideas\_output\145_table_vs_live_occlusion\full\06_summary\gate_summary.md; playground\_output\145_table_vs_live_occlusion\full\06_summary\gate_summary.md; winning_ideas\145_table_vs_live_occlusion\verdict.json; playground\_output\...\full\verdict.json; doc\repport\figures\winners\scripts\w145_result.py
 \Cref{tab:w145-5} lists the arms and their numbers.
-\begin{table}[H]\centering\small
+
+\begin{table}[htbp]\centering\small
 \caption{145 against its baselines. Percentages are of frame time; ``faster by 99 \%'' is recorded as a ratio of 0.0105 to 0.0097 of the cost of live GPU culling.}\label{tab:w145-5}
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule

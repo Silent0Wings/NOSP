@@ -7,9 +7,10 @@
 
 
 
-\paragraph{Builds on.} idea 123 (occlusion GPU driven culling), idea 125 (occlusion live cache rebuilt), idea 145 (table vs live occlusion).
+\paragraph{Builds on.} idea \idearef{123} (occlusion GPU driven culling), idea \idearef{125} (occlusion live cache rebuilt), idea \idearef{145} (table vs live occlusion).
 
 \Cref{fig:poster-149} summarises the idea at a glance.
+
 \winnerposter{id=149, title={gpu-resident visibility with a network and a cache},
   baseline={live GPU culling,indirect multi-draw},
   solution={camera pose,cell lookup,stored list or network,indirect draw},
@@ -26,12 +27,14 @@
 
 \subsection*{Mechanism}
 \Cref{fig:onion_gpu_hardware} shows where each part of the GPU-resident path lives.
+
 \paperfig[.72\linewidth]{onion_gpu_hardware}{Where the GPU-resident path lives (ideas \idearef{149} to \idearef{180}). The CPU tests the zone, decides whether the network runs and submits the frame; that host time is counted in the frame. The network (a compute shader with its weights in a GPU buffer), the store of visible-part lists and the draw run on the GPU, and nothing is read back while timing. In the figure, a ``case'' number is an idea number.}
 % source: winning_ideas\149_gpu_resident_visibility\README.md (host decision counted; the zone test stays on the host)
 
 The camera's position is checked on the host (zone test and cell lookup, counted in the frame time). The GPU then either reuses a stored visible list or runs the network in a compute shader to decide which parts to draw. Nothing is read back during timing. The winning variant, V3, uses a table filled by the network on a miss.
 \Cref{fig:w149-1} shows how it runs.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.2cm] (cam) {camera pose};
   \node[nosp/cpu, text width=2.6cm, right=of cam] (host) {host: cell lookup and zone test};
@@ -53,12 +56,14 @@ The camera's position is checked on the host (zone test and cell lookup, counted
   \end{scope}}
 \subsection*{How it works}
 \Cref{fig:w149-steps} shows the method step by step on real data from its run.
+
 \begin{figure}[htbp]\centering
 \includegraphics[width=\linewidth]{figures/winners/w149_steps.png}
 \caption{149 step by step on mesh T100k\_3, view 1176: the whole-mesh draw, the camera's cell key along the path, a table miss where the network runs on the GPU, and a hit drawing the stored list (19 \% of the triangles; 4.4 us against 10.6 us). Sources in the figure.}\label{fig:w149-steps}
 \end{figure}
 
 \Cref{fig:w149-pipe} follows one frame through 149 (variant V3): the host only finds the camera's cell, and the GPU reads or makes the visible list and draws it.
+
 \begin{nosppipeline}{How 149 works (V3), from the camera to the screen. Magenta: skipped (dashed); green: kept; blue: stored data. Illustration, not a measured view.\label{fig:w149-pipe}}
   \nosppanel{host: the camera's cell and zone test}{%
     \nospeye{-1.0}{-0.85}
@@ -100,7 +105,8 @@ The camera's position is checked on the host (zone test and cell lookup, counted
 
 \subsection*{Test gate}
 \Cref{fig:w149-4} shows the test gate.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.8cm] (arms) {arms: V1, V2, V3, V4; live GPU culling; whole-mesh draw; A/A control};
   \node[nosp/cpu, text width=2.8cm, right=of arms] (runs) {9 meshes, 108 far views (walked as paths), 3 seeds, worst seed};
@@ -117,38 +123,45 @@ Gate (declared 2026-11-18): at each tier, take the best of V1 to V4, the one wit
 
 \subsection*{Results against the baselines}
 \Cref{fig:onion_zones_vs_cells} puts this idea's camera-cell table (V3) beside the two onion caches that followed it, on speed and on wrongly hidden parts.
+
 \paperfig[.6\linewidth]{onion_zones_vs_cells}{Camera cells or zones (measured, separate runs, each against the whole-mesh draw of its own run): percent faster than the whole-mesh draw against visible parts wrongly hidden, one point per mesh size. The record gives the cell table's (149) and the basic onion's (160) holes as one approximate figure (hollow markers), the tuned onion's (165) per size. Lower right is better. In the figure, a ``case'' number is an idea number.}
 % source: winning_ideas\149_gpu_resident_visibility\GRADUATION.md (V3 36.5 / 37.2 / 51.8 %, holes about 1 %); winning_ideas\160_gpu_visibility_onion_cache\GRADUATION.md (15.4 / 28.9 / 44.5 %, about 0.9 %); winning_ideas\165_configurable_onion_cache\GRADUATION.md (42.0 / 40.3 / 51.7 %, holes 0.43 / 0.59 / 0.41 %)
 
 \Cref{fig:w149-v1} shows the deciding numbers per tier, against both baselines.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w149_results.png}
 \caption{Winner 149 (V3) against live GPU culling (a) and the whole-mesh draw (b). Bars are medians; the black dash is the least gain the 95\% interval allows. Source: winning\_ideas/\_output/149\_gpu\_resident\_visibility/full/10\_summary/gate\_summary.md.}\label{fig:w149-v1}
 \end{figure}
 % source: winning_ideas\_output\149_gpu_resident_visibility\full\10_summary\gate_summary.md; winning_ideas\149_gpu_resident_visibility\GRADUATION.md; doc\repport\figures\winners\scripts\w149_results.py
 \Cref{fig:w149-c1} compares V3 with live GPU culling.
+
 \begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than live GPU culling}{T100k,T250k,T500k}{V3 against live GPU culling (baseline), 9 meshes, 108 views, worst of 3 seeds.\label{fig:w149-c1}}
   \addplot[nosp better] coordinates {(82.9,T100k) (68.7,T250k) (67.3,T500k)};
 \end{nospchart}
 % source: winning_ideas\149_gpu_resident_visibility\GRADUATION.md
 \Cref{fig:w149-c2} compares V3 and V2 with the whole-mesh draw.
+
 \begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the whole-mesh draw}{V3 T100k,V3 T250k,V3 T500k,V2 T100k,V2 T250k,V2 T500k}{V3 (green, gated) and V2 (yellow, reported) against the whole-mesh draw. V1 and V4 are slower than the whole-mesh draw and are not drawn.\label{fig:w149-c2}}
   \addplot[nosp better] coordinates {(36.5,V3 T100k) (37.2,V3 T250k) (51.8,V3 T500k)};
   \addplot[nosp reported] coordinates {(15.8,V2 T100k) (29.9,V2 T250k) (44.8,V2 T500k)};
 \end{nospchart}
 % source: winning_ideas\149_gpu_resident_visibility\GRADUATION.md
 \Cref{fig:w149-c3} sets the two V2 records side by side.
+
 \begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the whole-mesh draw}{Decisions T100k,Decisions T250k,Decisions T500k,Graduation T100k,Graduation T250k,Graduation T500k}{V2 in the two records: the decisions file (used in the table) and the graduation record.\label{fig:w149-c3}}
   \addplot[nosp reported] coordinates {(15.8,Decisions T100k) (29.9,Decisions T250k) (44.8,Decisions T500k) (15.5,Graduation T100k) (29.9,Graduation T250k) (45.0,Graduation T500k)};
 \end{nospchart}
 % source: winning_ideas\149_gpu_resident_visibility\GRADUATION.md
 \Cref{fig:w149-c4} gives the speed limit of V3.
+
 \begin{nospchart}[nosp base=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{camera speed in degrees per frame above which V3 is slower than the whole-mesh draw (idea 163)}{T100k,T250k,T500k}{The speed limit of V3: below it V3 wins, above it the whole-mesh draw is faster.\label{fig:w149-c4}}
   \addplot[nosp neutral] coordinates {(0.3,T100k) (0.7,T250k) (1.8,T500k)};
 \end{nospchart}
 % source: winning_ideas\149_gpu_resident_visibility\GRADUATION.md
 \Cref{tab:w149-5} lists the arms and the results.
-\begin{table}[H]\centering\small
+
+\begin{table}[htbp]\centering\small
 \caption{149 against its baselines, middle timing setting (256 frames per sample). Percentages are of frame time.}\label{tab:w149-5}
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
@@ -163,6 +176,7 @@ A/A control (live GPU culling, twice) & 9 & none & none & pooled ratio 0.9996 to
 \end{table}
 % source: winning_ideas\149_gpu_resident_visibility\GRADUATION.md
 \Cref{fig:w149-c5} sets the two timing settings side by side.
+
 \begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the whole-mesh draw}{Middle T100k,Middle T250k,Middle T500k,Fast T100k,Fast T250k,Fast T500k}{V3 under the two timing settings: the middle setting (256 frames per sample, green) and the fast setting of 2026-11-18 (64 frames per sample, yellow). They agree within about 1 \%.\label{fig:w149-c5}}
   \addplot[nosp better] coordinates {(36.5,Middle T100k) (37.2,Middle T250k) (51.8,Middle T500k)};
   \addplot[nosp reported] coordinates {(36.8,Fast T100k) (37.1,Fast T250k) (51.6,Fast T500k)};

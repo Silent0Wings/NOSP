@@ -2,9 +2,10 @@
 \ideaheader{220\string_opacity\string_stop\string_real\string_scenes}{Idea 220: The opacity stop on real captured scenes, timed}{\verdictWin}{Culling (splat rendering)}{none}{CPU}{speed}{On four real captured scenes, a pixel stops blending at 97 \% opaque. The frame then draws 25.46 to 32.25 \% faster than the full sort, with every fresh judged view at 35 dB or more.}
 \input{plain/220.tex}
 
-\paragraph{Builds on.} idea 219 (constant splat cutoff real scenes).
+\paragraph{Builds on.} idea \idearef{219} (constant splat cutoff real scenes).
 
 \Cref{fig:poster-220} gives the idea at a glance.
+
 \winnerposter{id=220, title={the opacity stop on real captured scenes},
   baseline={view test,project and sort,blend every splat (the full sort)},
   solution={view test,project and sort,blend front to back,stop at 97 \% opaque},
@@ -26,7 +27,8 @@
 \subsection*{Mechanism}
 A splat renderer blends the splats that cover a pixel, from the front to the back. Normally the blend goes on until the pixel is almost fully opaque. Here, a pixel stops blending once its remaining light is below the stop level. At 0.03 that is a pixel 97 \% opaque. No depth cut is made, and no new C++ code was written. The steps run on the CPU, one thread.
 \Cref{fig:w220-1} shows the run-time steps.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data, text width=2.2cm] (in) {camera view};
   \node[nosp/cpu, text width=2.7cm, right=of in] (sort) {frustum, project and sort the splats};
@@ -40,12 +42,14 @@ A splat renderer blends the splats that cover a pixel, from the front to the bac
 
 \subsection*{How it works}
 \Cref{fig:w220-steps} shows the method step by step on real data from its run.
+
 \begin{figure}[htbp]\centering
 \includegraphics[width=\linewidth]{figures/winners/w220_steps.png}
 \caption{220 step by step on the Bonsai scene, view 3006: the full sort, the stops the run tried, the picture at stop 0.03 against the full sort (43.7 dB), and where the time goes (only blending shrinks). Sources in the figure.}\label{fig:w220-steps}
 \end{figure}
 
 \Cref{fig:w220-pipe} follows one frame of 220, from the camera view to the picture.
+
 \begin{nosppipeline}{How 220 works, from the camera view to the picture. Blue: splats; green: blended; magenta (dashed): dropped by the view test or never blended; yellow: where the pixel stops. Nothing is learned or built: the stop level 0.03 was fixed before the full run. Every step runs on one CPU thread inside the timed frame, and only the blend differs from the full sort. Illustration, not a measured view.\label{fig:w220-pipe}}
   \nosppanel{a camera view of the captured splat scene}{%
     \nospeye{-1.35}{0}
@@ -86,7 +90,8 @@ The timed frame has four parts: frustum, projection and emit, sort, and blend. T
 
 \subsection*{Test gate}
 \Cref{fig:w220-2} shows the test gate.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=3.0cm] (arms) {arms: the full sort (baseline), a control, the stop at 0.03 (gated), four other stop levels (reported)};
   \node[nosp/gpu, text width=3.0cm, right=of arms] (runs) {4 scenes, 96 fresh judged views each, timed rounds on the same views};
@@ -103,12 +108,13 @@ The gate, as recorded: in every one of the four scenes, the stop at 0.03 is fast
 
 \subsection*{Results against the baselines}
 \Cref{fig:w220-v1} plots the same numbers. \Cref{tab:w220-1} gives the gated arm per scene. \Cref{tab:w220-2} gives the saving of all five stop levels per scene. Both are from the full run of 2026-11-28.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w220_result_plot.png}
 \caption{Left: time saved against the full sort, per scene, for each stop level; the orange point is the gated 0.03 level with its 95 \% range. Right: the worst judged view per level against the 35 dB floor. Grey crosses mark the control, the full sort run twice. Source: playground/\_output/220\_opacity\_stop\_real\_scenes/full/reports/summary.md. The range bars are 100 minus the median time ratio range.}\label{fig:w220-v1}
 \end{figure}
 % source: playground\_output\220_opacity_stop_real_scenes\full\reports\summary.md; winning_ideas\220_opacity_stop_real_scenes\GRADUATION.md; doc\ideas\catalog.json; doc\repport\figures\winners\scripts\w220_result_plot.py
-\begin{table}[H]\centering\small
+\begin{table}[htbp]\centering\small
 \caption{220, gated arm \texttt{stop\_t03} against the full sort, per scene. ``Faster by'' is 100 minus the median ratio. The 95 \% range is of the median ratio. The control (the full sort twice) gave 0.9987, 1.0004, 1.0017 and 0.9998.}\label{tab:w220-1}
 \begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}\toprule
 Scene & Time ratio & 95 \% range & Faster by & Views at 35 dB & Worst view \\\midrule
@@ -120,7 +126,7 @@ Stump & 0.7139 & 0.7001 to 0.7220 & 28.61 \% & 96 of 96 & 43.93 dB \\
 \end{table}
 % source: winning_ideas\220_opacity_stop_real_scenes\GRADUATION.md; playground\_output\220_opacity_stop_real_scenes\full\reports\summary.md
 
-\begin{table}[H]\centering\small
+\begin{table}[htbp]\centering\small
 \caption{220, all stop levels, faster by (per cent) against the full sort, per scene. Only \texttt{stop\_t03} is gated. The other levels are reported.}\label{tab:w220-2}
 \begin{tabularx}{\linewidth}{@{}Xrrrr@{}}\toprule
 Arm & Bonsai & Truck & Garden & Stump \\\midrule

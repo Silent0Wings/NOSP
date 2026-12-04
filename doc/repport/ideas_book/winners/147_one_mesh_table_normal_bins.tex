@@ -7,9 +7,10 @@
 
 
 
-\paragraph{Builds on.} idea 121 (occlusion cell mask one mesh), idea 145 (table vs live occlusion), idea 132 (bucket answer table).
+\paragraph{Builds on.} idea \idearef{121} (occlusion cell mask one mesh), idea \idearef{145} (table vs live occlusion), idea \idearef{132} (bucket answer table).
 
 \Cref{fig:poster-147} gives the idea at a glance.
+
 \winnerposter{id=147, title={one mesh, a stored table and normal bins},
   baseline={whole-mesh draw,one draw call,GPU culls back faces},
   solution={camera pose,table lookup (idea 145),bin test per group,one multi-draw},
@@ -20,13 +21,14 @@
   goal={skip the triangles the camera cannot see, with every cost counted},
   render=147, renderlabel={the real mesh drawn from the recorded data (a panel of Figure~\ref{fig:w147-steps}); not an app screenshot}}
 
-\starsummary{Drawing a large mesh sends every triangle to the GPU, including the ones that face away from the camera. Idea \idearef{121}'s exact CPU back-face mask was too slow once its build and upload were counted.}{Make the frame faster than the whole-mesh draw (which uses the GPU's own back-face culling), on every size tier, with every per-frame cost counted.}{Idea 145's stored table picks the groups for the camera's region. Inside each kept group, triangles are pre-sorted into 6 normal bins, and bins that wholly face away are skipped each frame. The kept ranges go to the GPU in one multi-draw.}{Faster than the whole-mesh draw on all three size tiers under the frame rule, more so on bigger meshes; slower once GPU and host time are added, and no better than the plain 145 table on the smallest tier (charts in the results).}
+\starsummary{Drawing a large mesh sends every triangle to the GPU, including the ones that face away from the camera. Idea \idearef{121}'s exact CPU back-face mask was too slow once its build and upload were counted.}{Make the frame faster than the whole-mesh draw (which uses the GPU's own back-face culling), on every size tier, with every per-frame cost counted.}{Idea \idearef{145}'s stored table picks the groups for the camera's region. Inside each kept group, triangles are pre-sorted into 6 normal bins, and bins that wholly face away are skipped each frame. The kept ranges go to the GPU in one multi-draw.}{Faster than the whole-mesh draw on all three size tiers under the frame rule, more so on bigger meshes; slower once GPU and host time are added, and no better than the plain 145 table on the smallest tier (charts in the results).}
 
 
 \subsection*{Mechanism}
 As in idea \idearef{145}, the table gives the groups for the camera's bucket. Triangles inside each group were pre-sorted into 6 normal bins (bins of triangles facing the same way). Each frame the code tests every group's normal cone, the range of directions its triangles face, against the camera, four at a time with SSE2. It then tests the mixed groups bin by bin. Whole groups and bins that face away are skipped. The kept ranges are merged and drawn in one multi-draw call on a resident index buffer.
 \Cref{fig:w147-1} shows the run-time steps.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.3cm] (cam) {camera pose};
   \node[nosp/cpu, text width=2.4cm, right=of cam] (tab) {table lookup for the bucket (idea \idearef{145})};
@@ -42,12 +44,14 @@ As in idea \idearef{145}, the table gives the groups for the camera's bucket. Tr
 
 \subsection*{How it works}
 \Cref{fig:w147-steps} shows the method step by step on real data from its run.
+
 \begin{figure}[htbp]\centering
 \includegraphics[width=\linewidth]{figures/winners/w147_steps.png}
 \caption{147 step by step on mesh T250k\_3, view 1169: the table row's kept groups, their normal bins, the bins facing away skipped, and the merged ranges drawn (135 k of 202 k triangles; 20.7 us against 27.2 us for the whole-mesh draw). Sources in the figure.}\label{fig:w147-steps}
 \end{figure}
 
 \Cref{fig:w147-pipe} follows one frame through 147, from the mesh to the screen.
+
 \begin{nosppipeline}{How 147 works, from the mesh to the screen. Magenta: skipped (dashed); green: kept. The first two steps are built once; the rest run every frame. Illustration, not a measured view.\label{fig:w147-pipe}}
   \nosppanel{one mesh, cut into groups (built once)}{%
     \begin{scope}[shift={(-0.55,-0.75)}]\nospaxes{2.15}
@@ -91,7 +95,8 @@ As in idea \idearef{145}, the table gives the groups for the camera's bucket. Tr
 
 \subsection*{Test gate}
 \Cref{fig:w147-4} shows the gate.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.8cm] (arms) {arms: table with normal bins (3 seeds); whole-mesh draw; A/A control};
   \node[nosp/cpu, text width=2.8cm, right=of arms] (runs) {9 meshes, 108 far cap views, 3 seeds, worst seed, depth clear per draw};
@@ -106,25 +111,29 @@ As in idea \idearef{145}, the table gives the groups for the camera's bucket. Tr
 % source: winning_ideas\147_one_mesh_table_normal_bins\README.md; winning_ideas\145_table_vs_live_occlusion\README.md
 \subsection*{Results against the baselines}
 \Cref{fig:w147-c1} charts the recorded results.
+
 \begin{nospchart}[nosp gain]{\% faster than the whole-mesh draw (right) or slower (left)}{T100k gated,T250k gated,T500k gated,T100k summed,T250k summed,T500k summed}{147 against the whole-mesh draw. Green: the gated frame rule (the longer of GPU and host time). Red: GPU and host time added (slower), reported only. 9 meshes, 108 views, worst of 3 seeds.\label{fig:w147-c1}}
   \addplot[nosp better] coordinates {(18.2,T100k gated) (22.4,T250k gated) (33.4,T500k gated)};
   \addplot[nosp worse] coordinates {(-51.8,T100k summed) (-47.9,T250k summed) (-29.3,T500k summed)};
 \end{nospchart}
 % source: winning_ideas\147_one_mesh_table_normal_bins\GRADUATION.md
 \Cref{fig:w147-c2} charts the recorded results.
-\begin{nospchart}[nosp gain, height=3.2cm]{\% faster than the plain 145 table (right) or slower (left)}{T100k,T250k,T500k}{The normal bins against idea 145's plain table, its sibling winner: they pay only on the larger tiers.\label{fig:w147-c2}}
+
+\begin{nospchart}[nosp gain, height=3.2cm]{\% faster than the plain 145 table (right) or slower (left)}{T100k,T250k,T500k}{The normal bins against idea \idearef{145}'s plain table, its sibling winner: they pay only on the larger tiers.\label{fig:w147-c2}}
   \addplot[nosp worse] coordinates {(-0.5,T100k)};
   \addplot[nosp better] coordinates {(7.4,T250k) (4.3,T500k)};
 \end{nospchart}
 % source: winning_ideas\147_one_mesh_table_normal_bins\GRADUATION.md
 \Cref{fig:w147-v1} puts the gated ratios and the bins against the plain table side by side.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w147_result_plot.png}
-\caption{Left: 147's frame cost against the whole-mesh draw, per tier (the dashed line is the whole-mesh draw, 1.00). Bars are medians over 3 meshes, whiskers the 95\% bootstrap CI, dots single meshes, diamonds idea 145's plain table. Right: 147 against idea 145's plain table, reported and not gated. Source: 05\_score/scores.json and 06\_summary/gate\_summary.md of 147.}\label{fig:w147-v1}
+\caption{Left: 147's frame cost against the whole-mesh draw, per tier (the dashed line is the whole-mesh draw, 1.00). Bars are medians over 3 meshes, whiskers the 95\% bootstrap CI, dots single meshes, diamonds idea \idearef{145}'s plain table. Right: 147 against idea \idearef{145}'s plain table, reported and not gated. Source: 05\_score/scores.json and 06\_summary/gate\_summary.md of 147.}\label{fig:w147-v1}
 \end{figure}
 % source: winning_ideas\_output\147_one_mesh_table_normal_bins\full\05_score\scores.json; winning_ideas\147_one_mesh_table_normal_bins\GRADUATION.md; doc\repport\figures\winners\scripts\w147_result_plot.py
 \Cref{tab:w147-5} lists the arms and their numbers.
-\begin{table}[H]\centering\small
+
+\begin{table}[htbp]\centering\small
 \caption{147 against its baselines, tiers T100k, T250k, T500k in turn. Percentages from the graduation record.}\label{tab:w147-5}
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
@@ -140,9 +149,10 @@ A/A control (whole-mesh draw, twice) & 9 & none & none & within 0.25 \% of 1; ha
 % source: winning_ideas\147_one_mesh_table_normal_bins\GRADUATION.md
 
 \Cref{fig:w147-v3} shows, mesh by mesh, how many triangles the bins leave out and where the time goes.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w147_data_split.png}
-\caption{Left: triangles sent per mesh, as a share of the whole mesh (100\%), for idea 145's plain table and for 147. Right: 147's CPU and GPU time per view, against the whole-mesh draw (dash). Mesh 1 to 3 within each tier. Source: 06\_summary/gate\_summary.md of 147 (per-mesh table).}\label{fig:w147-v3}
+\caption{Left: triangles sent per mesh, as a share of the whole mesh (100\%), for idea \idearef{145}'s plain table and for 147. Right: 147's CPU and GPU time per view, against the whole-mesh draw (dash). Mesh 1 to 3 within each tier. Source: 06\_summary/gate\_summary.md of 147 (per-mesh table).}\label{fig:w147-v3}
 \end{figure}
 % source: winning_ideas\_output\147_one_mesh_table_normal_bins\full\06_summary\gate_summary.md; doc\repport\figures\winners\scripts\w147_data_split.py
 

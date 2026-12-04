@@ -7,9 +7,10 @@
 
 
 
-\paragraph{Builds on.} idea 9 (recursive node wise predictor).
+\paragraph{Builds on.} idea \idearef{09}.
 
 \Cref{fig:poster-59} gives the idea at a glance.
+
 \winnerposter{id=59, title={recursive node-wise confirm},
   baseline={simple split rule,longest axis,middle},
   solution={camera features,node network,split per node,tree per level},
@@ -20,7 +21,7 @@
   goal={predict a tree that is cheaper to search than the simple split rule's tree, on unseen views},
   render=59, renderlabel={the real mesh drawn from the recorded data (a panel of Figure~\ref{fig:w59-steps}); not an app screenshot}}
 
-\starsummary{Idea 09 passed its gate on only 240 generated views with 60 held out, and the integrity check flagged that as fewer than 256.}{Repeat idea \idearef{09}'s gate unchanged on 1024 views with 256 held out per seed: pooled depth-2 model cost / cost of the simple split rule (longest axis, middle) $<1.0$ for every seed.}{The flow is idea \idearef{09}'s, with only the number of views changed. The shared node network predicts each node's split one tree level at a time, and the tree is unrolled to a fixed depth.}{With 256 held-out views per seed the model's trees are cheaper than the simple split rule's on all three seeds (chart in the results), so idea \idearef{09}'s result holds; the limits are idea \idearef{09}'s, including a depth-4 latency above the budget (reported only).}
+\starsummary{Idea \idearef{09} passed its gate on only 240 generated views with 60 held out, and the integrity check flagged that as fewer than 256.}{Repeat idea \idearef{09}'s gate unchanged on 1024 views with 256 held out per seed: pooled depth-2 model cost / cost of the simple split rule (longest axis, middle) $<1.0$ for every seed.}{The flow is idea \idearef{09}'s, with only the number of views changed. The shared node network predicts each node's split one tree level at a time, and the tree is unrolled to a fixed depth.}{With 256 held-out views per seed the model's trees are cheaper than the simple split rule's on all three seeds (chart in the results), so idea \idearef{09}'s result holds; the limits are idea \idearef{09}'s, including a depth-4 latency above the budget (reported only).}
 
 
 \subsection*{Mechanism}
@@ -28,12 +29,14 @@ This is idea \idearef{09}'s flow, unchanged except for the number of views. The 
 
 \subsection*{How it works}
 \Cref{fig:w59-steps} shows the method step by step on real data from its run.
+
 \begin{figure}[htbp]\centering
 \includegraphics[width=\linewidth]{figures/winners/w59_steps.png}
 \caption{59 step by step: the same four steps as 09 on 59's own held-out view 251, then what the repeat changed (240 to 1024 views) and that the gain held on every seed (0.939 / 0.939 / 0.933). Sources in the figure.}\label{fig:w59-steps}
 \end{figure}
 
 \Cref{fig:w59-pipe} follows idea \idearef{59}, the repeat of idea \idearef{09} on more views, from the mesh to the counted cost of its tree.
+
 \begin{nosppipeline}{How 59 works, from the views to the counted cost of a view. Green eyes: the held-out views. Blue: data; purple: the network; green: kept splits. The same shared step runs once per tree level. Illustration, not a measured view.\label{fig:w59-pipe}}
   \nosppanel{many views of the mesh, some held out}{%
     \begin{scope}[shift={(-0.1,-0.3)}]\nospcube{0}{0}{0}{0.9}\fill[nospData!30] (0.2,0.25) ellipse (0.24 and 0.18);\end{scope}
@@ -98,7 +101,8 @@ This is idea \idearef{09}'s flow, unchanged except for the number of views. The 
 
 \subsection*{Test gate}
 \Cref{fig:w59-4} shows the gate.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (views) {held-out views\\(256 per seed)};
   \node[nosp/model, right=of views] (arm) {model, depth 2\\(3 seeds)};
@@ -123,6 +127,7 @@ Gate, as recorded (declared before any run, my round 7 of decisions, item 1): fo
 
 \subsection*{Results against the baselines}
 \Cref{fig:w59-c1} charts the recorded results.
+
 \begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=3.2cm]{model cost / simple split rule cost (left of 1 is cheaper)}{Seed 1337,Seed 42,Seed 7}{Idea 59 against the simple split rule's tree, 256 held-out views per seed. Green: gated, all PASS.\label{fig:w59-c1}}
   \nospratio{Seed 1337}{0.93939}{nospWin}
   \nospratio{Seed 42}{0.93856}{nospWin}
@@ -130,6 +135,7 @@ Gate, as recorded (declared before any run, my round 7 of decisions, item 1): fo
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\59_recursive_node_wise_confirm\GRADUATION.md; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
 \Cref{fig:w59-c2} charts the recorded results.
+
 \begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=4.4cm]{reported only (not gated)}{Model vs labeler 1337,Model vs labeler 42,Model vs labeler 7,Depth 2 vs depth 1}{Idea 59 against the labeler's own depth-2 trees, and depth 2 against depth 1. Yellow: reported only (not gated).\label{fig:w59-c2}}
   \nospratio{Model vs labeler 1337}{0.94644}{nospYellow}
   \nospratio{Model vs labeler 42}{0.94560}{nospYellow}
@@ -138,7 +144,8 @@ Gate, as recorded (declared before any run, my round 7 of decisions, item 1): fo
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\59_recursive_node_wise_confirm\GRADUATION.md; winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json
 \Cref{tab:w59-5} lists the arms and their numbers.
-\begin{table}[H]\centering\small
+
+\begin{table}[htbp]\centering\small
 \caption{Idea 59 against its baselines. Seeds 1337, 42 and 7. Cost is counted, not timed.}\label{tab:w59-5}
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
@@ -155,27 +162,30 @@ Depth 2 against depth 1 (reported) & bunny & -- & -- & 0.5829 (not gated) \\
 In plain terms: on the 256 held-out views the model's trees are cheaper than the simple split rule's, as in the 240-view run of idea \idearef{09}.
 
 \Cref{fig:w59-v1} puts the confirmation next to idea \idearef{09}'s first result.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w59_result.png}
-\caption{Left: the gated pooled ratio per seed for idea \idearef{09} (60 held out per seed) and idea 59 (256 held out per seed), against the simple split rule at 1.0; the axis starts at 0.90. Right: the same against the labeler's own trees, reported and not gated. The record gives no 95\% range. Source: the verdict.json of ideas 59 and 09 (full runs).}\label{fig:w59-v1}
+\caption{Left: the gated pooled ratio per seed for idea \idearef{09} (60 held out per seed) and idea \idearef{59} (256 held out per seed), against the simple split rule at 1.0; the axis starts at 0.90. Right: the same against the labeler's own trees, reported and not gated. The record gives no 95\% range. Source: the verdict.json of ideas 59 and 09 (full runs).}\label{fig:w59-v1}
 \end{figure}
 % source: winning_ideas\_output\59_recursive_node_wise_confirm\full\verdict.json; winning_ideas\_output\09_recursive_node_wise_predictor\full\verdict.json; doc\repport\figures\winners\scripts\w59_result.py
 
 \Cref{fig:w59-v3} shows every held-out view, not only the pooled ratio.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w59_per_view.png}
-\caption{Each dot is one held-out view. Left: model over the simple split rule, with the pooled ratio per seed as a dark bar; the count under each seed is the views below 1.0. Right: depth 2 over depth 1, reported only. No real picture of this winner exists in the record, so this second data plot stands in. Source: 05\_eval/rows.json and verdict.json of ideas 59 and 09 (full runs).}\label{fig:w59-v3}
+\caption{Each dot is one held-out view. Left: model over the simple split rule, with the pooled ratio per seed as a dark bar; the count under each seed is the views below 1.0. Right: depth 2 over depth 1, reported only. The real mesh pictures of this winner are in Figures~\ref{fig:poster-59} and~\ref{fig:w59-steps}. Source: 05\_eval/rows.json and verdict.json of ideas 59 and 09 (full runs).}\label{fig:w59-v3}
 \end{figure}
 % source: winning_ideas\_output\59_*; playground\_output\59_*; doc\repport\figures\snapshots\; .ignore\package\smoke_stage\feature_59*; winning_ideas\_output\59_recursive_node_wise_confirm\full\05_eval\rows.json; winning_ideas\_output\09_recursive_node_wise_predictor\full\05_eval\rows.json; doc\repport\figures\winners\scripts\w59_per_view.py
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
   \item The same limits as idea \idearef{09} apply: counted traversal cost only, one mesh (the bunny), one orbit of views, and a weak baseline (the simple split rule).
-  \item Against the default SAH tree the model is not better. My cross-idea note records that idea \idearef{09}'s model alone scores about 3 \% more than SAH through the same tree-mode evaluator (\nolinkurl{winning_ideas/47_hybrid_global_local_split/README.md}).
+  \item Against the default SAH tree the model is not better. My cross-idea note records that idea \idearef{09}'s model alone scores about 3 \% more than the default SAH tree through the same tree-mode evaluator (\nolinkurl{winning_ideas/47_hybrid_global_local_split/README.md}).
   \item The latency at depth 4 (p99) is above the budget (chart below). I made the budget a report only (\texttt{owner\_\allowbreak{}decisions.md}, item 121).
   \item Device for training: cpu, as written in the run record.
 \end{itemize}
 \Cref{fig:w59-c3} charts the recorded results.
+
 \begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, xmax=450]{depth-4 latency (microseconds, p99)}{Budget,Confirmation}{Depth-4 latency of the confirmation against the budget.\label{fig:w59-c3}}
 \addplot[nosp neutral] coordinates {(200,Budget)};
 \addplot[nosp neutral] coordinates {(382.5,Confirmation)};

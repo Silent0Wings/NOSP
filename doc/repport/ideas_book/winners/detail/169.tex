@@ -17,7 +17,8 @@
 \end{winnercard}
 \subsection*{Architecture}
 \Cref{fig:w169-arch} shows which part runs where and what passes between them: the row lookup and the hand-off run on the host per object; the GPU only draws the depth-only pass.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data, text width=1.8cm] (sun) {sun direction};
   \node[nosp/cpu, text width=2.7cm, right=of sun] (lk) {per object: sun in its mesh frame, row lookup};
@@ -43,6 +44,7 @@ No model is trained. Each mesh has one stored shadow table (\texttt{X169SUN1}) o
 
 \subsection*{Guards of a run}
 \Cref{fig:w169-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+
 \begin{nospseq}{run\_all.bat,run\_flow.py,tool (C++),GPU,gate}{169 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w169-seq}}
   \nospguard{1}{static integrity check first}{BROKEN: ERROR verdict}
   \nospmsg{1}{2}{full run (measured)}

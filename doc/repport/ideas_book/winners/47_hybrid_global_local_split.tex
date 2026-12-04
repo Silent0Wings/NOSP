@@ -7,9 +7,10 @@
 
 
 
-\paragraph{Builds on.} idea 9 (recursive node wise predictor).
+\paragraph{Builds on.} idea \idearef{09}.
 
 \Cref{fig:poster-47} gives the idea at a glance.
+
 \winnerposter{id=47, title={hybrid global local split},
   baseline={node-wise model,simple split rule,depth 2},
   solution={fixed root plane,camera features,node network below root,tree per level},
@@ -20,14 +21,15 @@
   goal={keep one root for all views and predict only the lower splits, for a cheaper tree},
   render=47, renderlabel={the real mesh drawn from the recorded data (a panel of Figure~\ref{fig:w47-steps}); not an app screenshot}}
 
-\starsummary{Idea 09's model predicts every split, including the root, for every view. The root is the top split and may not need to change from view to view.}{Beat both the fully node-wise model (H1 / H0 $\le 1.0$) and the simple split rule (longest axis, middle) at depth 2 (H1 / simple split rule $<1.0$), for every seed, on the held-out views.}{One axis plane is chosen once, on the training views only, as the root for every view. Below it, the node-wise model of idea \idearef{09}, trained only on the labels below that root, picks the splits.}{The hybrid costs a little less than both the node-wise control and the simple split rule on every seed (charts in the results), but a little more than the default SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics}, so it is recorded as not adopted.}
+\starsummary{Idea \idearef{09}'s model predicts every split, including the root, for every view. The root is the top split and may not need to change from view to view.}{Beat both the fully node-wise model (H1 / H0 $\le 1.0$) and the simple split rule (longest axis, middle) at depth 2 (H1 / simple split rule $<1.0$), for every seed, on the held-out views.}{One axis plane is chosen once, on the training views only, as the root for every view. Below it, the node-wise model of idea \idearef{09}, trained only on the labels below that root, picks the splits.}{The hybrid costs a little less than both the node-wise control and the simple split rule on every seed (charts in the results), but a little more than the default SAH tree \citep{goldsmith1987automatic,macdonald1990heuristics}, so it is recorded as not adopted.}
 
 
 \subsection*{Mechanism}
 One axis plane is chosen once, on the training views, and used as the root for every view. Below that root, the same node-wise model as idea \idearef{09} picks the splits. The root therefore does not change from view to view, and the model only has to predict the lower levels. The tree is then counted with the repository's traversal cost.
 
 \Cref{fig:w47-1} shows the run-time steps.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
   \node[nosp/data] (cam) {camera pose\\(view)};
   \node[nosp/data, below=of cam] (root) {fixed root plane\\(axis 1, $t = 0.44$)};
@@ -43,12 +45,14 @@ One axis plane is chosen once, on the training views, and used as the root for e
 
 \subsection*{How it works}
 \Cref{fig:w47-steps} shows the method step by step on real data from its run.
+
 \begin{figure}[htbp]\centering
 \includegraphics[width=\linewidth]{figures/winners/w47_steps.png}
 \caption{47 step by step on the real bunny, held-out view 40: the root chosen once from 153 planes (y at 0.44), the same root on every view, the model's splits below it, and the counted cost against the fully learned tree, the simple split rule and the default SAH tree. Sources in the figure.}\label{fig:w47-steps}
 \end{figure}
 
 \Cref{fig:w47-pipe} follows one view through 47, from the fixed root plane to the counted cost of its tree.
+
 \begin{nosppipeline}{How 47 works, from the fixed root plane to the counted cost of a view. Blue: data; purple: the network; green: kept. The root plane is the same for every view. Illustration, not a measured view.\label{fig:w47-pipe}}
   \nosppanel{root plane chosen once on training views (built once)}{%
     \begin{scope}[shift={{(-0.4,-0.35)}}]
@@ -112,7 +116,8 @@ One axis plane is chosen once, on the training views, and used as the root for e
 
 \subsection*{Test gate}
 \Cref{fig:w47-4} shows the gate.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (views) {held-out views\\(per seed)};
   \node[nosp/model, right=of views] (h1) {H1 (gate arm)};
@@ -140,12 +145,14 @@ Gate: on every seed, the held-out cost of H1 (fixed root, node-wise below) must 
 
 \subsection*{Results against the baselines}
 \Cref{fig:w47-v1} puts the two gated comparisons on one axis: counted cost per seed on the left, and the GPU timing with its 95\% range on the right.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w47_result_plot.png}
 \caption{Left: the hybrid's counted cost against the fully node-wise control (H0) and the depth-2 simple split rule, one dot per seed (full run). Right: the same two ratios timed on the GPU, pooled, with the 95\% range; both ranges contain 1.0, so the gain is gone on the GPU. Source: winning\_ideas/\_output/47\_hybrid\_global\_local\_split/full/10\_summary/gate\_summary.md; playground/\_output/182\_gpu\_tracer\_remeasure/full/10\_summary/gate\_summary.md.}\label{fig:w47-v1}
 \end{figure}
 % source: winning_ideas\_output\47_hybrid_global_local_split\full\10_summary\gate_summary.md; winning_ideas\_output\47_hybrid_global_local_split\full\verdict.json; playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; doc\repport\figures\winners\scripts\w47_result_plot.py
 \Cref{fig:w47-c1} sets the hybrid against the two gated baselines.
+
 \begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=5.9cm]{hybrid cost / baseline cost (left of 1 is cheaper)}{vs H0 1337,vs H0 7,vs H0 42,vs simple split rule 1337,vs simple split rule 7,vs simple split rule 42}{Idea 47 full run (240 views, 60 held out per seed) against the fully node-wise control H0 and the depth-2 simple split rule. Green: gated, all PASS. Seeds in the table's order.\label{fig:w47-c1}}
   \nospratio{vs H0 1337}{0.99001}{nospWin}
   \nospratio{vs H0 7}{0.99198}{nospWin}
@@ -156,7 +163,8 @@ Gate: on every seed, the held-out cost of H1 (fixed root, node-wise below) must 
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\47_hybrid_global_local_split\GRADUATION.md; winning_ideas\_output\47_hybrid_global_local_split\full\verdict.json; winning_ideas\61_hybrid_root_confirm\GRADUATION.md
 \Cref{fig:w47-c2} repeats the two comparisons on the confirmation.
-\begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=5.9cm]{hybrid cost / baseline cost (left of 1 is cheaper)}{vs H0 1337,vs H0 7,vs H0 42,vs simple split rule 1337,vs simple split rule 7,vs simple split rule 42}{Confirmation (idea 61: 1024 views, 256 held out per seed), same two gated comparisons. Green: PASS.\label{fig:w47-c2}}
+
+\begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=5.9cm]{hybrid cost / baseline cost (left of 1 is cheaper)}{vs H0 1337,vs H0 7,vs H0 42,vs simple split rule 1337,vs simple split rule 7,vs simple split rule 42}{Confirmation (idea \idearef{61}: 1024 views, 256 held out per seed), same two gated comparisons. Green: PASS.\label{fig:w47-c2}}
   \nospratio{vs H0 1337}{0.98987}{nospWin}
   \nospratio{vs H0 7}{0.99177}{nospWin}
   \nospratio{vs H0 42}{0.99081}{nospWin}
@@ -166,7 +174,8 @@ Gate: on every seed, the held-out cost of H1 (fixed root, node-wise below) must 
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\47_hybrid_global_local_split\GRADUATION.md; winning_ideas\_output\47_hybrid_global_local_split\full\verdict.json; winning_ideas\61_hybrid_root_confirm\GRADUATION.md
 \Cref{fig:w47-c3} sets the hybrid against the default SAH tree.
-\begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=8.2cm]{cost / SAH cost (right of 1 is dearer)}{Full H1 1337,Full H1 7,Full H1 42,Confirm H1 1337,Confirm H1 7,Confirm H1 42,Oracle H2 1337,Oracle H2 7,Oracle H2 42}{Against the default SAH tree, reported only. Full run and confirmation: hybrid H1. Oracle: H2, an oracle root with the H0 model (from the confirmation).\label{fig:w47-c3}}
+
+\begin{nospchart}[nosp ratio, nodes near coords style={/pgf/number format/precision=5}, height=8.2cm]{cost / default SAH tree cost (right of 1 is dearer)}{Full H1 1337,Full H1 7,Full H1 42,Confirm H1 1337,Confirm H1 7,Confirm H1 42,Oracle H2 1337,Oracle H2 7,Oracle H2 42}{Against the default SAH tree, reported only. Full run and confirmation: hybrid H1. Oracle: H2, an oracle root with the H0 model (from the confirmation).\label{fig:w47-c3}}
   \nospratio{Full H1 1337}{1.01112}{nospFail}
   \nospratio{Full H1 7}{1.00899}{nospFail}
   \nospratio{Full H1 42}{1.00844}{nospFail}
@@ -179,18 +188,19 @@ Gate: on every seed, the held-out cost of H1 (fixed root, node-wise below) must 
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\47_hybrid_global_local_split\GRADUATION.md; winning_ideas\_output\47_hybrid_global_local_split\full\verdict.json; winning_ideas\61_hybrid_root_confirm\GRADUATION.md
 \Cref{tab:w47-5} lists the arms and their numbers.
-\begin{table}[H]\centering\small
-\caption{Idea 47 against its baselines. Each cell lists seeds 1337, 7 and 42 in that order. Cost is counted, not timed. Inference: the deployed ONNX graphs run in ONNX Runtime on the CPU (\texttt{CPUExecutionProvider} in \texttt{scripts/train\_hybrid.py}); the rollouts stage, every arm and seed, took 0.9 s in idea 47 and 2.2 s in idea 61 (\texttt{winning\_ideas/\_output/47\_hybrid\_global\_local\_split/full/state.json}, \texttt{winning\_ideas/\_output/61\_hybrid\_root\_confirm/full/state.json}).}\label{tab:w47-5}
+
+\begin{table}[htbp]\centering\small
+\caption{Idea 47 against its baselines. Each cell lists seeds 1337, 7 and 42 in that order. Cost is counted, not timed. Inference: the deployed ONNX graphs run in ONNX Runtime on the CPU (\texttt{CPUExecutionProvider} in \texttt{scripts/train\_hybrid.py}); the rollouts stage, every arm and seed, took 0.9 s in idea \idearef{47} and 2.2 s in idea \idearef{61} (\texttt{winning\_ideas/\_output/47\_hybrid\_global\_local\_split/full/state.json}, \texttt{winning\_ideas/\_output/61\_hybrid\_root\_confirm/full/state.json}).}\label{tab:w47-5}
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 H0, fully node-wise (control) & bunny, 240 views & 120 epochs, cpu & cpu, ONNX Runtime; all rollouts 0.9 s & baseline \\
 H1, gate arm: H1 / H0 & bunny, 60 held out & 120 epochs, cpu & cpu, ONNX Runtime; all rollouts 0.9 s & 0.99001, 0.99198, 0.98935: PASS \\
 H1 / simple split rule & bunny, 60 held out & 120 epochs, cpu & cpu, ONNX Runtime; all rollouts 0.9 s & 0.98431, 0.98224, 0.98170: PASS \\
-H1 against SAH (reported) & bunny, 60 held out & 120 epochs, cpu & cpu, ONNX Runtime; all rollouts 0.9 s & 1.01112, 1.00899, 1.00844 \\\midrule
+H1 against the default SAH tree (reported) & bunny, 60 held out & 120 epochs, cpu & cpu, ONNX Runtime; all rollouts 0.9 s & 1.01112, 1.00899, 1.00844 \\\midrule
 Confirmation, idea \idearef{61}: H1 / H0 & bunny, 1024 views, 256 held out & 120 epochs, cpu & cpu, ONNX Runtime; all rollouts 2.2 s & 0.98987, 0.99177, 0.99081: PASS \\
 Confirmation, idea \idearef{61}: H1 / simple split rule & bunny, 256 held out & 120 epochs, cpu & cpu, ONNX Runtime; all rollouts 2.2 s & 0.98103, 0.98193, 0.98197: PASS \\
-Confirmation, idea \idearef{61}: H1 against SAH (reported) & bunny, 256 held out & 120 epochs, cpu & cpu, ONNX Runtime; all rollouts 2.2 s & 1.0102, 1.0111, 1.0112 \\
-Confirmation, idea \idearef{61}: H2, oracle root, against SAH (reported) & bunny & H0 model & cpu, ONNX Runtime; all rollouts 2.2 s & 1.00331, 1.00557, 1.00378 \\
+Confirmation, idea \idearef{61}: H1 against the default SAH tree (reported) & bunny, 256 held out & 120 epochs, cpu & cpu, ONNX Runtime; all rollouts 2.2 s & 1.0102, 1.0111, 1.0112 \\
+Confirmation, idea \idearef{61}: H2, oracle root, against the default SAH tree (reported) & bunny & H0 model & cpu, ONNX Runtime; all rollouts 2.2 s & 1.00331, 1.00557, 1.00378 \\
 \bottomrule\end{tabularx}
 \end{table}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\47_hybrid_global_local_split\GRADUATION.md; winning_ideas\_output\47_hybrid_global_local_split\full\verdict.json; winning_ideas\61_hybrid_root_confirm\GRADUATION.md
@@ -203,12 +213,13 @@ In plain terms: the hybrid is slightly cheaper than the fully node-wise model an
   \item The gain over the fully node-wise model is small, about 1 \% of cost.
   \item The fixed root is one plane for one mesh (the bunny). Other meshes were not tested.
   \item The gate does not compare with the default SAH tree. The costs are from the tree-mode evaluator (\nolinkurl{nosp_pred_eval}), not the evaluator idea \idearef{09} uses, so they are not idea \idearef{09}'s numbers.
-  \item The first full run had the control at 60 epochs, while idea \idearef{09} uses 120. It was fixed and re-run at 120 epochs, and the confirmation (idea \idearef{61}) used more views.
+  \item The first full run had the control at 60 epochs, while idea \idearef{09} uses 120. It was re-run at 120 epochs, and the confirmation (idea \idearef{61}) used more views.
   \item The GRADUATION record still says the thresholds are provisional. The README review of 2026-11-07 says I confirmed them on 2026-11-05. This write-up uses the confirmed version.
   \item Training was recorded on the cpu device, not the GPU.
-  \item The GRADUATION record flags the integrity check as REVIEW: the verdict-is-not-trivial check counted 240 views, below 256.
+  \item The GRADUATION record flags the integrity check as REVIEW: it counted 240 views, below 256.
 \end{itemize}
 \Cref{fig:w47-c4} gives the same comparison as a range.
+
 \begin{nospchart}[nosp base, xmin=0, xmax=1.8, height=3cm, enlarge x limits=false]{hybrid costs more than the default SAH tree by (percent)}{Graduated runs,My record of round 11}{How much dearer the hybrid is than the default SAH tree.\label{fig:w47-c4}}
 \nosprange{Graduated runs}{0.8}{1.1}{nospPurple}
 \nosprange{My record of round 11}{1.08}{1.38}{nospCyan}

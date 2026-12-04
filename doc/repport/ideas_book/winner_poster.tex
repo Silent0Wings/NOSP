@@ -162,7 +162,7 @@
   \def\npFill{nospCpu!12}%
   \ifnum\pdfstrcmp{\npKind}{nn}=0 \def\npFill{nospModel!15}\fi
   \ifnum\pdfstrcmp{\npKind}{table}=0 \def\npFill{nospData!12}\fi
-  \begin{figure}[H]\centering
+  \begin{figure}[htbp]\centering
   \resizebox{\linewidth}{!}{%
   \begin{tikzpicture}[node distance=4mm]
     % 1. Baseline pipeline (top left)
@@ -192,7 +192,7 @@
     % 4. Model box (bottom left)
     \node[np/tag, anchor=north west] (mtag) at ($(oframe.south west)+(0.15,-1.25)$) {the model};
     \node[np/box, below right=3mm and 32mm of mtag.south west, anchor=north west, text width=4.6cm] (min) {input: \npIn};
-    \node[np/box, below=5mm of min, very thick, minimum width=2.4cm, minimum height=9mm, font=\small\bfseries, fill=\npFill] (mnet) {\npModel};
+    \node[np/box, below=5mm of min, very thick, minimum width=2.4cm, text width=4.2cm, align=center, minimum height=9mm, font=\small\bfseries, fill=\npFill] (mnet) {\npModel};
     \node[np/box, below=5mm of mnet, text width=4.6cm] (mout) {output: \npOut};
     \draw[np/arrow, line width=1.2pt] (min) -- (mnet); \draw[np/arrow, line width=1.2pt] (mnet) -- (mout);
     \node[np/box, draw=nospFail, text=nospFail, text width=2.6cm, font=\scriptsize, align=left, left=7mm of mnet] (mgoal) {goal:\\\npGoal};

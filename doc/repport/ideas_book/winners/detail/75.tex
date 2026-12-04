@@ -17,7 +17,8 @@
 \end{winnercard}
 \subsection*{Architecture}
 \Cref{fig:w75-arch} shows which part runs where: the 153 joined trees and the lookup are built once, and at run time the CPU only picks a root plane for the view.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 7mm]
   \node[nosp/data, text width=2.2cm] (pl) {153 axis planes per mesh};
   \node[nosp/model, text width=2.8cm, right=of pl] (jt) {joined trees: two bvh-index subtrees under each plane, counted on every view};
@@ -66,7 +67,8 @@ The gated arm is tuned on training rows and tested on the cap rows (bunny number
 \nospspec{Views and rays}{views per mesh/1440, training rows (bunny)/1224, cap test rows (bunny)/216, rays/64 by 64, jitter/0, $C_t$/1, $C_i$/1.2}
 
 \Cref{fig:w75-3} shows the tuning and use.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 5mm]
   \node[nosp/data] (costs) {joined-tree costs\\(153 planes, per view)};
   \node[nosp/box, right=of costs] (split) {train rows and\\cap rows};
@@ -84,6 +86,7 @@ The gated arm is tuned on training rows and tested on the cap rows (bunny number
 
 \subsection*{Guards of a run}
 \Cref{fig:w75-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+
 \begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{75 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w75-seq}}
   \nospmsg{1}{2}{static check first}
   \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}

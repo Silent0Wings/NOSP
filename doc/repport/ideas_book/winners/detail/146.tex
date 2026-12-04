@@ -17,7 +17,8 @@
 \end{winnercard}
 \subsection*{Architecture}
 \Cref{fig:w146-arch} shows which part runs where: the table and the group boxes are built once, the CPU picks a cell and tests the listed boxes each frame, and the GPU draws depth only.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 7mm]
   \node[nosp/data, text width=2.0cm] (l) {light position};
   \node[nosp/cpu, text width=2.3cm, right=of l] (cell) {cell: distance shell and 16 by 16 direction grid};
@@ -42,7 +43,8 @@
 \end{figure}
 % source: winning_ideas\146_shadow_caster_table_frustum\README.md
 \Cref{fig:w146-state} shows which test a light gets, depending on where it falls in the table.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=10mm and 14mm]
   \node[nosp/state start] (p) {light position};
   \node[nosp/state, above right=2mm and 16mm of p, text width=3.6cm] (f) {filled cell: listed groups, then the frustum test};
@@ -60,7 +62,8 @@
 No neural network. Each seed draws its training light poses, listed in the card. A cell with too few poses stays empty and takes the plain test. Shell bins are set by the light's distance from the rig centre over the mesh's bounding radius, and the direction grid is octahedral.
 \nospspec{Table settings}{training light poses per seed/8192, directions per shell/4096 (512 in idea 109), poses per cell/about 16, fewest poses for a filled cell/4, direction grid/16 by 16}
 \Cref{fig:w146-3} shows the table path.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.4cm] (p) {8192 training light poses per seed};
   \node[nosp/model, text width=2.6cm, right=of p] (u) {union of shadow-casting groups per cell};
@@ -74,6 +77,7 @@ No neural network. Each seed draws its training light poses, listed in the card.
 
 \subsection*{Guards of a run}
 \Cref{fig:w146-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+
 \begin{nospseq}{run\_all.bat,integrity,run\_flow.py,gate,tool (C++),GPU}{146 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w146-seq}}
   \nospmsg{1}{2}{static check first}
   \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
@@ -101,7 +105,7 @@ No neural network. Each seed draws its training light poses, listed in the card.
 \subsection*{Cost}
 \begin{itemize}[nosep]
   \item Labels stage: estimated about 42 minutes on the GPU (one pose per pass). Full run: planned at about 1 hour (catalog). Measured stage times of the full run (state.json): labels 1050.3 s, draw 463.0 s, room pre-check 105.4 s, table 6.7 s; about 27 minutes in all.
-  \item Table building happens once per mesh and seed: the table stage built all 27 tables (9 meshes, 3 seeds) in 6.7 s, about 0.25 s per table; each table is 377,268 to 3,579,084 bytes (\texttt{winning\_ideas/\_output/146\_shadow\_caster\_table\_frustum/full/state.json}, stages.table).
+  \item Table building happens once per mesh and seed: the table stage built all 27 tables (9 meshes, 3 seeds) in 6.7 s, about 0.25 s per table; each table is 377,268 to 3,579,084 bytes (\texttt{winning\_ideas/\allowbreak\_output/\allowbreak146\_shadow\_caster\_table\_frustum/\allowbreak full/state.json}, stages.table).
   \item Quick run: a wiring check only on one mesh (T100k\_1, 32 held-out poses); its stage times sum to 11.6 s (\texttt{playground/\_output/146\_shadow\_caster\_table\_frustum/quick/state.json}).
 \end{itemize}
 

@@ -17,7 +17,8 @@
 \end{winnercard}
 \subsection*{Architecture}
 \Cref{fig:w175-arch} shows which part runs where and what passes between them: the host picks the casters and the parts from stored data; the GPU runs the shadow pass first, and the camera pass samples its map.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/model, text width=2.8cm] (st) {idea 169's 9 sun tables};
   \node[nosp/cpu, text width=2.8cm, below=of st] (sr) {sun rows: which casters};
@@ -46,6 +47,7 @@ No model is trained here. The sun tables are idea \idearef{169}'s nine files (pi
 
 \subsection*{Guards of a run}
 \Cref{fig:w175-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+
 \begin{nospseq}{run\_all.bat,run\_flow.py,tool (C++),GPU,gate}{175 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w175-seq}}
   \nospguard{1}{static integrity check first}{BROKEN: ERROR verdict}
   \nospmsg{1}{2}{full run (measured)}
@@ -67,7 +69,8 @@ No model is trained here. The sun tables are idea \idearef{169}'s nine files (pi
 \subsection*{Cost}
 Time to run: full run of 81 runs in 50.8 minutes, against a written estimate of 75 minutes (item 219).
 \Cref{fig:w175-c6} plots the run time against the estimate.
-\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=2.6cm]{minutes}{Full run,Written estimate}{Time of the full run against the written estimate.\label{fig:w175-c6}}
+
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=2.6cm]{minutes}{Full run,Written estimate}{Time of the full run against the written estimate.Source: GRADUATION.md. \label{fig:w175-c6}}
   \addplot[nosp neutral] coordinates {(50.8,Full run) (75,Written estimate)};
 \end{nospchart}
 % source: winning_ideas\175_scene_combined\GRADUATION.md

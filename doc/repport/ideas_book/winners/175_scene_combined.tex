@@ -7,9 +7,10 @@
 
 
 
-\paragraph{Builds on.} idea 169 (scene shadow tables), idea 171 (scene visibility caches fixed), idea 168 (scene stored tables).
+\paragraph{Builds on.} idea \idearef{169} (scene shadow tables), idea \idearef{171} (scene visibility caches fixed), idea \idearef{168} (scene stored tables).
 
 \Cref{fig:poster-175} gives the idea at a glance.
+
 \winnerposter{id=175, title={scene winners combined, shaded},
   baseline={per-object frustum culling (camera pass),draw-everything (shadow pass)},
   solution={sun rows,shadow pass,camera rows (cache or table),shaded camera pass},
@@ -25,20 +26,23 @@
 
 \subsection*{Mechanism}
 \Cref{fig:onion_shaded_frame} shows the two passes of the shaded frame and the measured result.
+One frame of my scene runs in two passes that share one GL context. Pass 1, the sun's shadow pass: each object draws only the casters its sun row lists (idea \idearef{169}). Pass 2, the camera pass: each object draws the parts that its cache keeps (idea \idearef{171}, arm A) or its stored table keeps (idea \idearef{168}, arm B), and samples the sun's shadow map. The camera's list and the sun's list are independent: a part the camera does not see can still cast a shadow into view.
+
 \paperfig[\linewidth]{onion_shaded_frame}{The per-object cache inside one shaded frame. The shadow pass draws only the casters a stored sun table lists (winner \idearef{169}); the camera pass draws only the parts each object's cache keeps (winner \idearef{171}) and samples the shadow map, so every arm pays the same shading. Right, measured: the frame time with the cache as a ratio to each baseline, median over scenes of 10, 40 and 160 objects. In the figure, a ``case'' number is an idea number.}
 % source: winning_ideas\175_scene_combined\GRADUATION.md and README.md (comb_a: median against plain 0.6998, against all_all 0.6065)
 
-One frame of my scene runs in two passes that share one GL context. Pass 1, the sun's shadow pass: each object draws only the casters its sun row lists (idea \idearef{169}). Pass 2, the camera pass: each object draws the parts that its cache keeps (idea \idearef{171}, arm A) or its stored table keeps (idea \idearef{168}, arm B), and samples the sun's shadow map. The camera's list and the sun's list are independent: a part the camera does not see can still cast a shadow into view.
 
 
 \subsection*{How it works}
 \Cref{fig:w175-steps} shows the method step by step on real data from its run.
+
 \begin{figure}[htbp]\centering
 \includegraphics[width=\linewidth]{figures/winners/w175_steps.png}
 \caption{175 step by step on scene S10: the sun pass from the stored casters, the camera pass from the cached lists, both lists per object, and the whole lit frame (about 30 \% shorter than the plain pipeline at the worst size). Sources in the figure.}\label{fig:w175-steps}
 \end{figure}
 
 \Cref{fig:w175-pipe} follows one shaded frame through 175, from the scene to the screen, in two passes.
+
 \begin{nosppipeline}{How 175 works, one shaded frame in two passes. Yellow: the sun; green: kept; magenta (dashed): skipped. The sun's list and the camera's list are independent. Illustration, not a measured view.\label{fig:w175-pipe}}
   \nosppanel{one scene, one sun, one camera}{%
     \nospsun{-1.2}{0.95}\nospeye{-1.38}{-0.85}
@@ -75,7 +79,8 @@ One frame of my scene runs in two passes that share one GL context. Pass 1, the 
 
 \subsection*{Test gate}
 \Cref{fig:w175-3} shows the test gate.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=4mm and 6mm]
   \node[nosp/data, text width=9cm] (arms) {Arms: comb\_a (caches + sun table); comb\_b (stored table + sun table); baselines: plain pipeline (per-object frustum culling in the camera pass, draw-everything in the shadow pass) and draw-everything (both passes); A/A twin of the plain pipeline};
   \node[nosp/gpu, below=of arms, text width=9cm] (runs) {Measured runs: walk-through mix (four paths), one fixed sun per seed, 10, 40 and 160 objects, seeds 1337, 2024 and 7};
@@ -93,29 +98,34 @@ One frame of my scene runs in two passes that share one GL context. Pass 1, the 
 \subsection*{Results against the baselines}
 Gate result: PASS 2 of 2 combined arms (full run, 2026-11-20, hardware record VALID). Whole shaded frame (shadow pass plus camera pass), worst of 3 seeds:
 \Cref{fig:w175-c1} plots one result.
-\begin{nospchart}[nosp gain, xmin=0, height=5.6cm]{\% faster than the baseline (right)}{A vs plain,B vs plain,A vs draw-everything,B vs draw-everything,A plain careful,B plain careful}{Both combined arms against the plain pipeline and against draw-everything (both passes) (A is comb\_a, B is comb\_b). Yellow: the careful end of the range against the plain pipeline.\label{fig:w175-c1}}
+
+\begin{nospchart}[nosp gain, xmin=0, height=5.6cm]{\% faster than the baseline (right)}{A vs plain,B vs plain,A vs draw-everything,B vs draw-everything,A plain careful,B plain careful}{Both combined arms against the plain pipeline and against draw-everything (both passes) (A is comb\_a, B is comb\_b). Yellow: the careful end of the range against the plain pipeline.Source: GRADUATION.md. \label{fig:w175-c1}}
   \addplot[nosp better] coordinates {(30,A vs plain) (24,B vs plain) (39,A vs draw-everything) (35,B vs draw-everything)};
   \addplot[nosp reported] coordinates {(27,A plain careful) (23,B plain careful)};
 \end{nospchart}
 % source: winning_ideas\175_scene_combined\GRADUATION.md
 \Cref{fig:w175-c2} plots one result.
-\begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than idea 169's sun table alone (right)}{10 objects,40 objects,160 objects}{comb\_a against idea 169's sun table alone in the same frame (item 221's correction).\label{fig:w175-c2}}
+
+\begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than idea 169's sun table alone (right)}{10 objects,40 objects,160 objects}{comb\_a against idea \idearef{169}'s sun table alone in the same frame (item 221's correction).Source: GRADUATION.md. \label{fig:w175-c2}}
   \addplot[nosp reported] coordinates {(14.7,10 objects) (15.1,40 objects) (11.8,160 objects)};
 \end{nospchart}
 % source: winning_ideas\175_scene_combined\GRADUATION.md
 \Cref{fig:w175-c3} plots one result.
-\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=3.2cm]{frame time at 160 objects, microseconds (shorter is better)}{Plain,comb a,comb b}{Whole shaded frame at 160 objects.\label{fig:w175-c3}}
+
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=3.2cm]{frame time at 160 objects, microseconds (shorter is better)}{Plain,comb a,comb b}{Whole shaded frame at 160 objects.Source: GRADUATION.md. \label{fig:w175-c3}}
   \addplot[nosp neutral] coordinates {(6531,Plain) (4524,comb a) (4884,comb b)};
 \end{nospchart}
 % source: winning_ideas\175_scene_combined\GRADUATION.md
 \Cref{fig:w175-v1} puts the frame times and the ratios to the plain pipeline side by side. The left panel shows the frame time, and the right panel shows each arm against the plain pipeline, which sits at 1.0.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w175_result_plot.png}
 \caption{Left: whole shaded frame time of the walk-through mix, microseconds. Right: each combined arm against the plain pipeline (1.0), at 10, 40 and 160 objects, and the gate's worst size with its 95\,\% upper end. The record gives a 95\,\% upper end only for the gate's worst size. Source: \texttt{06\_summary/gate\_summary.md}.}\label{fig:w175-v1}
 \end{figure}
 % source: playground\_output\175_scene_combined\full\06_summary\gate_summary.md; doc\repport\figures\winners\scripts\w175_result_plot.py
 \Cref{tab:w175-4} lists the arms and the results.
-\begin{table}[H]\centering\small
+
+\begin{table}[htbp]\centering\small
 \caption{175 frame times. Training: none. Inference: none (no network in this idea).}\label{tab:w175-4}
 \begin{tabular}{@{}lccc@{}}\toprule
 Arm & 10 objects & 40 objects & 160 objects \\\midrule
@@ -126,7 +136,8 @@ comb\_b: stored table + sun table & 366 & 1,325 & 4,884 \\
 \end{table}
 % source: winning_ideas\175_scene_combined\GRADUATION.md
 \Cref{tab:w175-5} lists the arms and the results.
-\begin{table}[H]\centering\small
+
+\begin{table}[htbp]\centering\small
 \caption{175 figures, as recorded: each measure with the result the run wrote for it. The single-winner comparisons use item 221's correction.}\label{tab:w175-5}
 \begin{tabular}{@{}lp{7.2cm}@{}}\toprule
 Measure & Result \\\midrule
@@ -142,7 +153,8 @@ A/A control & aa\_abs\_error\_max 0.000356; half-width 0.000696 \\
 % source: winning_ideas\175_scene_combined\GRADUATION.md
 Reported, not criteria: the share of wrongly hidden visible pixels (comb\_b uses the stored tables of idea \idearef{168}).
 \Cref{fig:w175-c4} plots one result.
-\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=2.6cm]{\% of visible pixels wrongly hidden}{comb a,comb b}{Wrongly hidden visible pixels, reported only.\label{fig:w175-c4}}
+
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=2.6cm]{\% of visible pixels wrongly hidden}{comb a,comb b}{Wrongly hidden visible pixels, reported only.Source: GRADUATION.md. \label{fig:w175-c4}}
   \addplot[nosp reported] coordinates {(0.09,comb a) (5.2,comb b)};
 \end{nospchart}
 % source: winning_ideas\175_scene_combined\GRADUATION.md
@@ -153,7 +165,8 @@ The shadow maps are exact, and the camera's list does not change the sun's list:
   \item The shadow bias is fixed at 0.0010 and untuned. No value I tried gives a clean picture (the tried range is in the card below): about a quarter of the sun-facing pixels shadow themselves, and the bias removes shadow from some real shadow pixels (chart below). I did not test the cause.
 \nospspec{Shadow bias check}{constant in the recorded runs/0.0010, lowest value tried/0.0005, highest value tried/0.004}
 \Cref{fig:w175-c5} plots one result.
-\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=2.6cm, width=0.74\linewidth]{\% of pixels (about)}{Sun-facing pixels self-shadowed,Shadow pixels lost to the bias}{Shadow bias check, about values.\label{fig:w175-c5}}
+
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=2.6cm, width=0.74\linewidth]{\% of pixels (about)}{Sun-facing pixels self-shadowed,Shadow pixels lost to the bias}{Shadow bias check, about values.Source: GRADUATION.md. \label{fig:w175-c5}}
   \addplot[nosp neutral] coordinates {(24,Sun-facing pixels self-shadowed) (47,Shadow pixels lost to the bias)};
 \end{nospchart}
 % source: winning_ideas\175_scene_combined\GRADUATION.md

@@ -10,6 +10,7 @@
 \paragraph{Builds on.} Nothing earlier: this idea starts its own line.
 
 \Cref{fig:poster-14} gives the idea at a glance.
+
 \winnerposter{id=14, title={per-view structure selection},
   baseline={one fixed structure,same ray grid,counted cost},
   solution={view (camera pose),trace every structure,counted cost per structure,keep the cheapest},
@@ -28,12 +29,14 @@ For every view, the same ray grid is traced through every partitioning structure
 
 \subsection*{How it works}
 \Cref{fig:w14-steps} shows the method step by step on real data from its run.
+
 \begin{figure}[htbp]\centering
 \includegraphics[width=\linewidth]{figures/winners/w14_steps.png}
 \caption{14 step by step on the real bunny, view 3088: the view's 4,096 rays, the counted cost of every structure, the winner on each of 6,000 views (tinybvh 60.5 \%, uniform grid 35.5 \%), and the after-the-fact gain of a per-view pick (5.7 \%, never timed). Sources in the figure.}\label{fig:w14-steps}
 \end{figure}
 
 \Cref{fig:w14-pipe} follows 14 from many views to the share of views whose winner changes.
+
 \begin{nosppipeline}{How 14 works, from the views to the view-dependence index. Green: the cheapest structure of a view; magenta (dashed): a view whose winner is not the best single structure. Illustration, not a measured view.\label{fig:w14-pipe}}
   \nosppanel{many views around the mesh}{%
     \draw[black!35, dashed] (0,0) ellipse (1.25 and 0.65);
@@ -74,7 +77,8 @@ For every view, the same ray grid is traced through every partitioning structure
 
 \subsection*{Test gate}
 \Cref{fig:w14-4} shows the gate.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (ent) {10 applicable entrants\\6000 views};
   \node[nosp/box, right=of ent] (g1) {G1: entrants with\\status Ok};
@@ -96,26 +100,30 @@ Gate: G1, at least 7 of the 10 applicable structures (all except quadtree) are c
 
 \subsection*{Results against the baselines}
 \Cref{fig:w14-v1} shows how often each structure wins and its mean cost against the best single one.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w14_result.png}
 \caption{Idea 14 on 6000 views of the bunny. Left: the share of views each structure wins. Right: mean counted cost against tinybvh alone (dashed, 1.0), log scale. Counted, not timed, and in-sample. Source: \texttt{winning\_ideas/\_output/14\_per\_view\_structure\_selection/full/03\_report/structure\_selection\_bunny.md}.}\label{fig:w14-v1}
 \end{figure}
 % source: winning_ideas\_output\14_per_view_structure_selection\full\03_report\structure_selection_bunny.md; winning_ideas\_output\14_per_view_structure_selection\full\02_select\entrants.csv; doc\repport\figures\winners\scripts\w14_result.py
-The baseline is the entrant \texttt{flatbvh-sah} (a surface-area-heuristic tree). Mean cost is the counted cost per view, in the tool's own units. The percentages are read from the paired ratio over the views where both entrants are Ok.
+The baseline is the default SAH tree, the entrant \texttt{flatbvh-sah} (a surface-area-heuristic tree). Mean cost is the counted cost per view, in the tool's own units. The percentages are read from the paired ratio over the views where both entrants are Ok.
 \Cref{fig:w14-c1} compares each entrant with the baseline.
-\begin{nospchart}[nosp gain, height=4.4cm]{\% less counted cost than flatbvh-sah (right) or more (left)}{tinybvh,uniform-grid,nosp-oracle,bvh-index,pca-oriented}{Entrants against the baseline flatbvh-sah, bunny, 6000 views. Reported, not gated: the gate asks only for coverage.\label{fig:w14-c1}}
+
+\begin{nospchart}[nosp gain, height=4.4cm]{\% less counted cost than the default SAH tree (right) or more (left)}{tinybvh,uniform-grid,nosp-oracle,bvh-index,pca-oriented}{Entrants against the default SAH tree (flatbvh-sah), bunny, 6000 views. Reported, not gated: the gate asks only for coverage.\label{fig:w14-c1}}
   \addplot[nosp better] coordinates {(5.9,tinybvh) (4.9,uniform-grid) (1.6,nosp-oracle) (1.3,bvh-index)};
   \addplot[nosp worse] coordinates {(-43.2,pca-oriented)};
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\14_per_view_structure_selection\GRADUATION.md; winning_ideas\_output\14_per_view_structure_selection\full\verdict.json; winning_ideas\_output\14_per_view_structure_selection\full\03_report\structure_selection_bunny.md
 \Cref{fig:w14-c2} shows the gain of the per-view choice.
+
 \begin{nospchart}[nosp gain, height=2.4cm, xmin=0, xmax=8, xtick={0,2,4,6,8}, enlarge x limits=false]{\% less counted cost than the best single structure}{per-view choice}{Choosing the structure per view against the best single structure (view-dependence index 0.3955); in-sample.\label{fig:w14-c2}}
   \addplot[nosp reported] coordinates {(5.693,per-view choice)};
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\14_per_view_structure_selection\GRADUATION.md; winning_ideas\_output\14_per_view_structure_selection\full\verdict.json; winning_ideas\_output\14_per_view_structure_selection\full\03_report\structure_selection_bunny.md
 
 \Cref{tab:w14-5} lists the arms and their numbers.
-\begin{table}[H]\centering\small
+
+\begin{table}[htbp]\centering\small
 \caption{Idea 14 against its baselines (the 2026-11-07 re-run, after the exporter fix). Gate: PASS, 9 of 11 units. Inference: none, the flow trains no model; each entrant's cost is counted on the CPU by \texttt{nosp\_structsel} (\texttt{playground/14\_per\_view\_structure\_selection/README.md}).}\label{tab:w14-5}
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
@@ -123,7 +131,7 @@ Arm & Meshes & Training & Inference & Result \\\midrule
 \texttt{uniform-grid} & bunny, 6000 views & none & none (no model) & mean 55004; 4.9 \% less than baseline \\
 \texttt{nosp-oracle} (per-view best root) & bunny, 6000 views & none & none (no model) & mean 56931; 1.6 \% less than baseline \\
 \texttt{bvh-index} & bunny, 6000 views & none & none (no model) & mean 57088; 1.3 \% less than baseline \\
-\texttt{flatbvh-sah} (baseline) & bunny, 6000 views & none & none (no model) & mean 57860 \\
+\texttt{flatbvh-sah} (baseline: the default SAH tree) & bunny, 6000 views & none & none (no model) & mean 57860 \\
 \texttt{pca-oriented} & bunny, 6000 views & none & none (no model) & mean 82864; 43.2 \% more \\
 \texttt{rtree} & bunny, 6000 views & none & none (no model) & mean 321046; more than 450 \% more \\
 \texttt{bruteforce} (reference) & bunny, 6000 views & none & none (no model) & mean 9572814; more than 16000 \% more \\

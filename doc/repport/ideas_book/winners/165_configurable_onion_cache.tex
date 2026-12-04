@@ -7,9 +7,10 @@
 
 
 
-\paragraph{Builds on.} idea 160 (GPU visibility onion cache), idea 149 (GPU resident visibility).
+\paragraph{Builds on.} idea \idearef{160}, idea \idearef{149}.
 
 \Cref{fig:poster-165} summarises the idea at a glance.
+
 \winnerposter{id=165, title={configurable onion cache},
   baseline={160's V2 setting,K=1 and 2 degrees},
   solution={view direction,zone in K=4 ring,list or network,draw},
@@ -21,17 +22,19 @@
   goal={tune zone and store size on apart views to beat 160's V2},
   render=165, renderlabel={the real mesh drawn from the recorded data (a panel of Figure~\ref{fig:w165-steps}); not an app screenshot}}
 
-\starsummary{Idea 160's onion cache (a stored answer reused while the camera stays inside a zone around where it was computed) used one stored anchor and a fixed 2-degree zone. It was not known whether other settings are better. Tuning must use views kept apart from the test views.}{Beat winner \idearef{160}'s V2 setting and the whole-mesh draw on every tier (median and CI upper of the ratio below 1 against each), with the setting tuned on views kept apart from the held-out test views and frozen before test timing.}{Stored network answers sit in a ring of K anchors. A view inside an anchor's zone reuses the stored list; otherwise the network runs on the GPU and its answer is stored. The tuned setting is K = 4, a 4-degree zone, linear search, ring store.}{It is faster than 160's V2 and than the whole-mesh draw on all three tiers (charts in the results), with one small performance hiccup (one load sample just over its limit) and the gain is for a slow camera.}
+\starsummary{Idea \idearef{160}'s onion cache (a stored answer reused while the camera stays inside a zone around where it was computed) used one stored anchor and a fixed 2-degree zone. It was not known whether other settings are better. Tuning must use views kept apart from the test views.}{Beat winner \idearef{160}'s V2 setting and the whole-mesh draw on every tier (median and CI upper of the ratio below 1 against each), with the setting tuned on views kept apart from the held-out test views and frozen before test timing.}{Stored network answers sit in a ring of K anchors. A view inside an anchor's zone reuses the stored list; otherwise the network runs on the GPU and its answer is stored. The tuned setting is K = 4, a 4-degree zone, linear search, ring store.}{It is faster than winner \idearef{160}'s V2 and than the whole-mesh draw on all three tiers (charts in the results), with one small performance hiccup (one load sample just over its limit) and the gain is for a slow camera.}
 
 
 \subsection*{Mechanism}
 \Cref{fig:onion_zone_shapes} places this idea's configurable zone among the zone variants of the other winners.
+
 \paperfig[\linewidth]{onion_zone_shapes}{The zone variants (schematic). A ball of one radius (idea \idearef{160}), this idea's configurable set of anchors with buckets, two layers with prefetch (idea \idearef{180}), one zone holding the answers of two models (idea \idearef{231}), a zone with a measured reach per direction (idea \idearef{199}, a count), and a distance-aware zone whose angle grows with the copy's distance (idea \idearef{209}). In the figure, a ``case'' number is an idea number.}
 % source: winning_ideas\165_configurable_onion_cache\README.md (anchors, zone size, buckets by layer and quadrant; chosen: 4 anchors, 4-degree zone, linear search)
 
 The camera's view direction is compared with the stored anchors (host work). A view inside an anchor's zone reuses its stored list; any other view runs the network on the GPU and stores the answer in a ring of K anchors. The tuned setting is K = 4 anchors, a 4-degree zone, a linear search and a ring store.
 \Cref{fig:w165-1} shows how it runs.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data, text width=2.4cm] (a) {view direction};
   \node[nosp/cpu, right=of a, text width=3.0cm] (b) {zone test against K = 4 anchors};
@@ -53,12 +56,14 @@ The camera's view direction is compared with the stored anchors (host work). A v
   \end{scope}}
 \subsection*{How it works}
 \Cref{fig:w165-steps} shows the method step by step on real data from its run.
+
 \begin{figure}[htbp]\centering
 \includegraphics[width=\linewidth]{figures/winners/w165_steps.png}
-\caption{165 step by step: the tuning on practice views (4 lists, 4-degree zones), the frozen setting walked on held-out view 1168, a miss and a hit (3.5 us against 6.7 us for winner 160's setting). Sources in the figure.}\label{fig:w165-steps}
+\caption{165 step by step: the tuning on practice views (4 lists, 4-degree zones), the frozen setting walked on held-out view 1168, a miss and a hit (3.5 us against 6.7 us for winner \idearef{160}'s setting). Sources in the figure.}\label{fig:w165-steps}
 \end{figure}
 
 \Cref{fig:w165-pipe} follows a view through 165: it is compared with K stored anchors, and the network runs only when no anchor's zone holds it.
+
 \begin{nosppipeline}{How 165 works, from the anchors to the screen. Magenta: outside every zone or skipped (dashed); green: kept; blue: stored anchors. Illustration, not a measured view.\label{fig:w165-pipe}}
   \nosppanel{a ring of K stored anchors, each with a zone}{%
     \nospsphereps{0}{0}{1.0}
@@ -95,7 +100,8 @@ The camera's view direction is compared with the stored anchors (host work). A v
 
 \subsection*{Test gate}
 \Cref{fig:w165-3} shows the test gate.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=4mm and 6mm]
   \node[nosp/data, text width=9cm] (arms) {Arms: tuned onion (gated); winner \idearef{160}'s V2 setting (K = 1, 2 degrees, linear); whole-mesh draw; A/A twin of the baseline};
   \node[nosp/gpu, below=of arms, text width=9cm] (runs) {Measured runs: 9 merged meshes x 108 held-out views (each walked as a camera path) x 3 seeds x 3 size tiers};
@@ -111,32 +117,37 @@ The camera's view direction is compared with the stored anchors (host work). A v
 % source: winning_ideas\165_configurable_onion_cache\configs\configurable\_onion\_cache.json; winning_ideas\149\_gpu\_resident\_visibility\configs\gpu\_resident\_visibility.json; winning_ideas\165\_configurable\_onion\_cache\README.md
 
 \subsection*{Results against the baselines}
-\Cref{fig:w165-v1} shows the result against winner 160's setting and against the whole-mesh draw.
-\begin{figure}[H]\centering
+\Cref{fig:w165-v1} shows the result against winner \idearef{160}'s setting and against the whole-mesh draw.
+
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w165_results.png}
-\caption{Winner 165 against winner 160's V2 setting (a) and the whole-mesh draw (b), for the per-view and the tour protocol. Bars are medians; the black dash is the least gain the 95\% interval allows. Source: winning\_ideas/\_output/165\_configurable\_onion\_cache/full/08\_summary/gate\_summary.md.}\label{fig:w165-v1}
+\caption{Winner 165 against winner \idearef{160}'s V2 setting (a) and the whole-mesh draw (b), for the per-view and the tour protocol. Bars are medians; the black dash is the least gain the 95\% interval allows. Source: winning\_ideas/\_output/165\_configurable\_onion\_cache/full/08\_summary/gate\_summary.md.}\label{fig:w165-v1}
 \end{figure}
 % source: winning_ideas\_output\165_configurable_onion_cache\full\08_summary\gate_summary.md; winning_ideas\165_configurable_onion_cache\GRADUATION.md; doc\repport\figures\winners\scripts\w165_results.py
 Gate result: PASS 3 of 3 tiers (full run, 2026-11-19). One performance hiccup (see Limits).
 \Cref{fig:w165-c1} plots one result.
-\begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than winner 160's V2 setting}{View T100k,View T250k,View T500k,Tour T100k,Tour T250k,Tour T500k}{The tuned onion against 160's V2. Green: per-view protocol (gated). Yellow: tour protocol (reported). 9 meshes, 108 views, worst of 3 seeds.\label{fig:w165-c1}}
+
+\begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than winner 160's V2 setting}{View T100k,View T250k,View T500k,Tour T100k,Tour T250k,Tour T500k}{The tuned onion against \idearef{160}'s V2. Green: per-view protocol (gated). Yellow: tour protocol (reported). 9 meshes, 108 views, worst of 3 seeds.\label{fig:w165-c1}}
   \addplot[nosp better] coordinates {(31.1,View T100k) (14.7,View T250k) (12.1,View T500k)};
   \addplot[nosp reported] coordinates {(35.8,Tour T100k) (17.8,Tour T250k) (13.6,Tour T500k)};
 \end{nospchart}
 % source: winning_ideas\165_configurable_onion_cache\GRADUATION.md
 \Cref{fig:w165-c2} plots one result.
+
 \begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the whole-mesh draw}{View T100k,View T250k,View T500k,Tour T100k,Tour T250k,Tour T500k}{The tuned onion against the whole-mesh draw. Green: per-view protocol (gated). Yellow: tour protocol (reported).\label{fig:w165-c2}}
   \addplot[nosp better] coordinates {(42.0,View T100k) (40.3,View T250k) (51.7,View T500k)};
   \addplot[nosp reported] coordinates {(46.7,Tour T100k) (42.6,Tour T250k) (53.1,Tour T500k)};
 \end{nospchart}
 % source: winning_ideas\165_configurable_onion_cache\GRADUATION.md
 \Cref{fig:w165-c3} plots one result.
+
 \begin{nospchart}[nosp base=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{share of visible parts wrongly hidden, \% (reported only)}{T100k,T250k,T500k}{Holes per tier; reported, not gated.\label{fig:w165-c3}}
   \addplot[nosp reported] coordinates {(0.43,T100k) (0.59,T250k) (0.41,T500k)};
 \end{nospchart}
 % source: winning_ideas\165_configurable_onion_cache\GRADUATION.md
 \Cref{tab:w165-4} lists the arms and the results.
-\begin{table}[H]\centering\small
+
+\begin{table}[htbp]\centering\small
 \caption{165 against its baselines. Meshes: 9 merged meshes, 108 views each, worst of 3 seeds. Training: none here. Inference: idea \idearef{149}'s networks on a miss only. Controls within 0.15 \% of 1.}\label{tab:w165-4}
 \begin{tabular}{@{}lccc@{}}\toprule
 Comparison (per-view protocol) & T100k & T250k & T500k \\\midrule
@@ -151,14 +162,16 @@ Holes, share of visible parts (reported only) & 0.43\,\% & 0.59\,\% & 0.41\,\% \
 \end{table}
 % source: winning_ideas\165_configurable_onion_cache\GRADUATION.md
 \Cref{fig:w165-c4} plots one result.
-\begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the whole-mesh draw (idea 149's V3)}{Run T100k,Run T250k,Run T500k,Retime T100k,Retime T250k,Retime T500k}{For comparison: idea 149's V3 in its own run (item 145) and its later re-timing (item 153). The bars above for 165 are level with or above these.\label{fig:w165-c4}}
+
+\begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the whole-mesh draw (idea 149's V3)}{Run T100k,Run T250k,Run T500k,Retime T100k,Retime T250k,Retime T500k}{For comparison: idea \idearef{149}'s V3 in its own run (item 145) and its later re-timing (item 153). The bars above for 165 are level with or above these.\label{fig:w165-c4}}
   \addplot[nosp reported] coordinates {(36.8,Run T100k) (37.1,Run T250k) (51.6,Run T500k) (36.5,Retime T100k) (37.2,Retime T250k) (51.8,Retime T500k)};
 \end{nospchart}
 % source: winning_ideas\165_configurable_onion_cache\GRADUATION.md
 The configurable onion is at least level with it.
 
 \Cref{fig:w165-v3} compares the wrongly hidden parts per tier.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w165_holes.png}
 \caption{Share of visible parts wrongly hidden, per tier, for 149, 160 and 165. Reported, not gated. 149 and 160 give one value each in the record (about 1 \% and about 0.9 \%), drawn at every tier. Source: the GRADUATION.md of ideas 149, 160 and 165.}\label{fig:w165-v3}
 \end{figure}
@@ -167,14 +180,15 @@ The configurable onion is at least level with it.
 \subsection*{Limits and disclaimer}
 \begin{itemize}
   \item Performance hiccup: one of about 70 CPU load samples read 8.5 \% against an 8 \% limit (OneDrive sync). Extra background load can only slow the method down, never make it look better, and the result still passed. The hardware record is INVALID for this reason, so the pass is not a clean pass by the rule. I graduated it (item 159 (c)); idea \idearef{149}'s loaded and quiet runs agreed within 0.5 \%.
-  \item The gain is for a slow camera. Idea \idearef{163} found that cache gains fall as the camera moves faster (break-even of 160's V2 setting in the chart below). This idea's own break-even was not measured: its run timed one slow camera path only (64 frames, path amplitude 4 degrees; \texttt{winning\_ideas/165\_configurable\_onion\_cache/configs/configurable\_onion\_cache.json}), and no speed sweep was run for it.
+  \item The gain is for a slow camera. Idea \idearef{163} found that cache gains fall as the camera moves faster (break-even of winner \idearef{160}'s V2 setting in the chart below). This idea's own break-even was not measured: its run timed one slow camera path only (64 frames, path amplitude 4 degrees; \texttt{configs/configurable\_onion\_cache.json}), and no speed sweep was run for it.
   \item The two-layer arm was reported only and is not scored.
   \item The integrity check at graduation was REVIEW: 108 views per mesh, below the 256 that the verdict check asks for.
   \item The rule ``no reported grid point is faster than the chosen setting'' was checked read-only (audit of 2026-11-19): none is.
 \end{itemize}
 
 \Cref{fig:w165-c5} plots one result.
-\begin{nospchart}[nosp base=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{camera speed in degrees per frame where 160's V2 stops beating the whole-mesh draw (idea 163)}{T100k,T250k,T500k}{Break-even speed of winner 160's V2 setting; this idea's own was not measured (its run timed one slow path only).\label{fig:w165-c5}}
+
+\begin{nospchart}[nosp base=3.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{camera speed in degrees per frame where 160's V2 stops beating the whole-mesh draw (idea 163)}{T100k,T250k,T500k}{Break-even speed of winner \idearef{160}'s V2 setting; this idea's own was not measured (its run timed one slow path only).\label{fig:w165-c5}}
   \addplot[nosp neutral] coordinates {(0.15,T100k) (0.45,T250k) (0.89,T500k)};
 \end{nospchart}
 % source: winning_ideas\165_configurable_onion_cache\GRADUATION.md

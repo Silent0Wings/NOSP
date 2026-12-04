@@ -2,16 +2,17 @@
 \ideaheader{223\string_shadow\string_rays\string_small\string_statues}{Idea 223: shadow rays with the learned surface on statues up to 1.1 million triangles}{\verdictWin}{Culling}{inference}{GPU}{speed}{Idea \idearef{216}'s shadow rays skip the tree walk where a learned surface says the point's cell is hidden from the light: such a point is answered \emph{in shadow} at once. Here the test is limited to statues up to about 1.1 million triangles, and it passes on five of five.}
 \input{plain/223.tex}
 
-\paragraph{Builds on.} idea 216 (shadow ray surface timed), idea 183 (curved occlusion statues).
+\paragraph{Builds on.} idea \idearef{216} (shadow ray surface timed), idea \idearef{183} (curved occlusion statues).
 
 \Cref{fig:poster-223} gives the idea at a glance.
+
 \winnerposter{id=223, title={shadow rays with the learned surface, statues up to 1.1 million triangles},
   baseline={plain any-hit shadow rays,tree walk for every lit point},
   solution={3 moving lights,score every cell from each light,hidden cell: shadow at once,other points: any-hit walk},
   compare={frame time per frame of 3 moving lights},
   views=lights, viewnote={3 moving point lights per frame at 3, 6 and 12 radii, fresh camera views, 5 statues, 3 seeds},
   input={light position, the light treated as a camera},
-  model={183's learned surface (3 nearest anchors blended)}, modelkind=lookup,
+  model={183's surface (3 anchors blended)}, modelkind=lookup,
   output={cells hidden from each light},
   goal={answer shadow with no tree walk where the light cannot see the cell},
   render=223, renderlabel={the app, the Armadillo}}
@@ -26,7 +27,8 @@
 \subsection*{Mechanism}
 Plain any-hit shadow rays walk the tree for every light and every point. This idea first asks a learned surface, once per frame and per light, which cells are hidden from the light; a point on such a cell is answered in shadow at once, with no walk. For those points the tree walk is skipped. The shadow rays run for the rest. The learned surface is scored on the GPU inside the timed frame, and the scoring pass is part of the surface arm's time.
 \Cref{fig:w223-1} shows the run-time steps.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data, text width=2.2cm] (in) {3 moving lights and a camera view};
   \node[nosp/gpu, text width=2.7cm, right=of in] (sc) {scoring pass on the GPU: cells hidden from the light (their points are in shadow)};
@@ -43,12 +45,14 @@ Plain any-hit shadow rays walk the tree for every light and every point. This id
 
 \subsection*{How it works}
 \Cref{fig:w223-steps} shows the method step by step on real data from its run.
+
 \begin{figure}[htbp]\centering
 \includegraphics[width=\linewidth]{figures/winners/w223_steps.png}
 \caption{223 step by step on the Dragon: plain any-hit shadow rays, the light treated as a camera and 183's surface scored from it, the rays on hidden cells skipping the walk (84 \% for this light), and the same shadows from a faster pass. Sources in the figure.}\label{fig:w223-steps}
 \end{figure}
 
 \Cref{fig:w223-pipe} follows one frame of 223, from the lights to the shadowed picture.
+
 \begin{nosppipeline}{How 223 works, from the 3 moving lights to the shadowed picture. Yellow: a light; green: cells the light sees (their shadow rays walk the tree); magenta (dashed): cells hidden from the light (their points are answered in shadow with no walk); blue: the tree. The first step is built once: winner 183's surfaces for three statues, and new ones trained on the GPU inside the run for the two 1-million-triangle copies. The rest runs every frame on the GPU, inside the timed frame. Illustration, not a measured view.\label{fig:w223-pipe}}
   \nosppanel{cells of 64 triangles and 183's surface (built once)}{%
     \begin{scope}[shift={(-0.5,-0.55)}]
@@ -86,7 +90,8 @@ The surfaces are winner \idearef{183}'s for armadillo, dragon and Happy Buddha. 
 
 \subsection*{Test gate}
 \Cref{fig:w223-3} shows the test gate.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=3.0cm] (arms) {arms: surface arm, plain any-hit shadow rays (baseline), any-hit twice (control)};
   \node[nosp/gpu, text width=3.0cm, right=of arms] (runs) {5 statues up to 1.1 million triangles, 3 seeds, moving lights};
@@ -103,7 +108,8 @@ The gate, as recorded: on at least 4 of the 5 statues, up to 1.1 million triangl
 
 \subsection*{Results against the baselines}
 \Cref{tab:w223-1} gives the ratio per statue, surface arm against plain any-hit shadow rays. Below 1 means the surface arm is faster.
-\begin{table}[H]\centering\small
+
+\begin{table}[htbp]\centering\small
 \caption{223 per statue, surface / any-hit per frame of 3 moving lights. Largest median and largest 95 \% upper end over 3 seeds.}\label{tab:w223-1}
 \begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
 Statue & Median & Upper end (95 \%) & Result \\\midrule
@@ -117,17 +123,19 @@ Thai Statue (1 million copy) & 0.9695 & 0.9873 & pass \\
 % source: winning_ideas\223_shadow_rays_small_statues\GRADUATION.md; winning_ideas\_output\223_shadow_rays_small_statues\full\verdict.json
 The surface arm is 3.1 to 13.0 \% faster than plain any-hit shadow rays at the median. The any-hit control, timed twice, is within 0.9989 to 1.0011 on every statue, and all 15 control runs were clean.
 \Cref{fig:w223-v1} puts the deciding ratios next to the time split of the surface arm.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w223_result_plot.png}
 \caption{Result plot. Left: surface / any-hit per frame of 3 moving lights, worst of 3 seeds. The dot is the median, the bar ends at the 95 \% upper end, and the dashed line is the baseline at 1.0. Right: time per frame for seed 1337, plain any-hit against the surface arm, split into its parts. The scoring pass is 3.1 to 5.4 \% of the frame. Source: 11\_summary/summary.md of the full run (gate table and time-by-part table).}\label{fig:w223-v1}
 \end{figure}
 % source: winning_ideas\_output\223_shadow_rays_small_statues\full\11_summary\summary.md; winning_ideas\223_shadow_rays_small_statues\GRADUATION.md; tools\\training\\.venv\\Scripts\\python.exe; doc\\repport\\figures\\winners\\scripts\\w223_result_plot.py; doc\repport\figures\winners\scripts\w223_result_plot.py
 
 \Cref{tab:w223-2} gives the time per frame, for seed 1337, in microseconds.
-\begin{table}[H]\centering\small
+
+\begin{table}[htbp]\centering\small
 \caption{223, seed 1337, microseconds per frame. Surface arm = host step + scoring pass + shadow dispatch.}\label{tab:w223-2}
 \begin{tabularx}{\linewidth}{@{}Xrrrr@{}}\toprule
-Statue & Plain any-hit & Surface arm & Scoring part & Shadow dispatch \\\midrule
+Statue & Plain any-hit & Surface arm & Scoring pass & Shadow dispatch \\\midrule
 Armadillo & 1945 & 1802 & 55 & 1737 \\
 Stanford dragon (dragon\_res1) & 2850 & 2528 & 97 & 2420 \\
 Happy Buddha & 3421 & 2887 & 127 & 2750 \\
@@ -136,9 +144,9 @@ Thai Statue (1 million copy) & 2214 & 2103 & 113 & 1980 \\
 \bottomrule\end{tabularx}
 \end{table}
 % source: winning_ideas\223_shadow_rays_small_statues\GRADUATION.md; winning_ideas\_output\223_shadow_rays_small_statues\full\verdict.json
-The scoring part is the host step and the scoring pass together. It is 3.1 to 5.4 \% of the frame. Plain any-hit is all shadow dispatch.
+The scoring pass is 3.1 to 5.4 \% of the frame, and the host step adds 0.4 to 0.5 \%. Plain any-hit is all shadow dispatch.
 
-\paragraph{Reported, not gated.} Shadow maps at 4096 are 49 to 63 \% faster than plain shadow rays in the same test, with 0.25 to 0.49 \% of lit points wrongly shadowed and 0.27 to 1.19 \% of shadowed points wrongly lit. The surface arm scored once, with static lights, is 8.7 to 18.8 \% faster. Wrongly shadowed lit points are 0.08 to 0.49 \% of lit points on every statue and seed.
+\paragraph{Reported, not gated.} Shadow maps at 4096 are 47 to 63 \% faster than plain shadow rays in the same test, with 0.23 to 0.49 \% of lit points wrongly shadowed and 0.27 to 1.19 \% of shadowed points wrongly lit. The surface arm scored once, with static lights, is 8.6 to 18.8 \% faster. Wrongly shadowed lit points are 0.08 to 0.49 \% of lit points on every statue and seed.
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]

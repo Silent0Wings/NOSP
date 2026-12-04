@@ -17,7 +17,8 @@
 \end{winnercard}
 \subsection*{Architecture}
 \Cref{fig:w145-arch} shows which part runs where: everything that decides is a lookup on the CPU, and the GPU only draws the kept ranges from a buffer that never changes.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 7mm]
   \node[nosp/data, text width=2.0cm] (cam) {camera pose};
   \node[nosp/cpu, text width=2.3cm, right=of cam] (look) {bucket lookup (about 55 ns)};
@@ -55,7 +56,8 @@
 \subsection*{Model}
 No model is trained in this idea. The table is idea \idearef{132}'s bucket table: 288 buckets (direction by distance band, from idea \idearef{73}'s rule). Each bucket keeps a group if any of its training views keeps it (``any-view-keeps''). Those masks come from idea \idearef{100}'s network, which was trained earlier and is read here, not re-run. Empty buckets take the nearest filled bucket of the same band; otherwise a constant answer. Holes (visible groups the table removes) are reported only.
 \Cref{fig:w145-3} shows the table path.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/model, text width=2.4cm] (n) {idea 100 network: keep mask per view (earlier run)};
   \node[nosp/model, text width=2.4cm, right=of n] (b) {any-view-keeps per bucket (288)};
@@ -69,6 +71,7 @@ No model is trained in this idea. The table is idea \idearef{132}'s bucket table
 
 \subsection*{Guards of a run}
 \Cref{fig:w145-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+
 \begin{nospseq}{run\_all.bat,integrity,run\_flow.py,gate,tool (C++),GPU}{145 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w145-seq}}
   \nospmsg{1}{2}{static check first}
   \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
@@ -91,7 +94,7 @@ No model is trained in this idea. The table is idea \idearef{132}'s bucket table
 \subsection*{Cost}
 \begin{itemize}[nosep]
   \item Full run: 9 meshes, 3 seeds, 108 views per mesh. Measured timing stage (state.json): 5524.7 s, about 1 hour 32 minutes.
-  \item Quick run: 8.9 s of measured stage time on one mesh (T100k\_1), timing stage 8.8 s, on 2026-11-17 (\texttt{playground/\_output/145\_table\_vs\_live\_occlusion/quick/state.json}). Lookup cost: about 55 ns per frame.
+  \item Quick run: 8.9 s of measured stage time on one mesh (T100k\_1), timing stage 8.8 s, on 2026-11-17 (\texttt{playground/\allowbreak\_output/\allowbreak 145\_table\_vs\_live\_occlusion/\allowbreak quick/\allowbreak state.json}). Lookup cost: about 55 ns per frame.
   \item Training: none in this idea.
 \end{itemize}
 

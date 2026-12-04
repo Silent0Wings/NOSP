@@ -2,9 +2,10 @@
 \ideaheader{\detokenize{213_batched_cache_mixed_scenes}}{Idea 213: Batched shared cache on mixed scenes}{\verdictWin}{Culling}{caching}{GPU}{speed}{Idea \idearef{212}'s batched shared cache, timed again on scenes of nine different meshes. On mean frame time it is faster than live frustum culling and winner \idearef{168}'s tables, and slightly faster than the fixed shared cache.}
 \input{plain/213.tex}
 
-\paragraph{Builds on.} idea 212 (batched cache mean frame), idea 209 (many copies shared cache timed), idea 211 (shared cache non blocking batch), idea 168 (scene stored tables).
+\paragraph{Builds on.} idea idearef{212} (batched cache mean frame), idea idearef{209} (many copies shared cache timed), idea idearef{211} (shared cache non blocking batch), idea idearef{168} (scene stored tables).
 
 \Cref{fig:poster-213} gives the idea at a glance.
+
 \winnerposter{id=213, title={batched shared cache on mixed scenes},
   baseline={live frustum culling,draw kept objects whole},
   solution={cache lookup per mesh,collect the misses,one batched GPU call per mesh,new entries,draw kept parts},
@@ -24,7 +25,8 @@
 
 \subsection*{Mechanism}
 The batch works as in idea \idearef{212}, on mixed scenes. Each object looks up its mesh's cache table. The misses of a frame are collected, and they are sent to the network as one batched GPU call per mesh. The answers become cache entries, and their masks are used in the same frame. Two faults were fixed first (\Cref{fig:w213-1}).
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.2cm] (in) {object in view};
   \node[nosp/cpu, text width=2.9cm, right=of in] (look) {table lookup for its own mesh};
@@ -47,12 +49,14 @@ The batch works as in idea \idearef{212}, on mixed scenes. Each object looks up 
 
 \subsection*{How it works}
 \Cref{fig:w213-steps} shows the method step by step on real data from its run.
+
 \begin{figure}[htbp]\centering
 \includegraphics[width=\linewidth]{figures/winners/w213_steps.png}
 \caption{213 step by step on the mixed scene of nine meshes: the objects in view, one store per mesh, the frame's answers sized per mesh, and every path's mean frame against live frustum culling and the fixed shared store. Sources in the figure.}\label{fig:w213-steps}
 \end{figure}
 
 \Cref{fig:w213-pipe} follows one frame through 213, from the objects to the screen.
+
 \begin{nosppipeline}{How 213 works, from the objects to the screen, for one frame. Green: kept, a hit or a new answer; magenta (dashed): skipped or a miss; blue: data, and an object drawn whole. The network is trained once, before the run. Illustration, not a measured view.\label{fig:w213-pipe}}
   \nosppanel{objects in view; the frustum test drops the rest}{%
     \nospeye{-1.38}{0}\nospfrustum{-1.18}{0}{1.55}{0}{2.0}{2.3}
@@ -94,7 +98,8 @@ Fix A: a freed GPU buffer keeps the capacity it was sized for, and an answer reu
 
 \subsection*{Test gate}
 \Cref{fig:w213-2} shows the gate.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=3.0cm] (arms) {arms: batch, fixed shared cache, live frustum culling, tables of 168 (baselines)};
   \node[nosp/gpu, text width=3.0cm, right=of arms] (runs) {160 and 640 objects, 27 new paths, 3 seeds, timed rounds in Turbo};
@@ -111,22 +116,23 @@ The gate, as recorded: at 160 and 640 objects, the mean frame time of the batch,
 
 \subsection*{Results against the baselines}
 \Cref{tab:w213-1} gives the recorded numbers. Ratios below 1 mean the batch is faster. Each ratio gives the median over paths and, in brackets, the 95 \% upper end. \Cref{fig:w213-v1} plots the main ratios beside the pooled frame times.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w213_result_plot.png}
 \caption{Left: the batch's mean frame time against each baseline, as a ratio (median over 27 paths); the dark tick is the 95 \% upper end, and the red line is ratio 1.0. Right: pooled mean frame time per arm, at 160 and 640 objects. Source: \texttt{playground/\_output/213\_batched\_cache\_mixed\_scenes/full/07\_summary/summary.md}.}\label{fig:w213-v1}
 \end{figure}
 % source: playground\_output\213_batched_cache_mixed_scenes\full\07_summary\summary.md; playground\_output\213_batched_cache_mixed_scenes\full\verdict.json; winning_ideas\213_batched_cache_mixed_scenes\GRADUATION.md; doc\repport\figures\winners\scripts\w213_result_plot.py
-\begin{table}[H]\centering\small
+\begin{table}[htbp]\centering\small
 \caption{213 on mixed scenes, Turbo, full run, 27 paths, worst of 3 seeds. A/A control 0.998 to 1.000 on mean and median at both sizes. Batch parity: 0 hash differences on both scenes.}\label{tab:w213-1}
 \begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
 Comparison (batch, mean frame time) & 160 objects & 640 objects \\\midrule
 Against the fixed shared cache (limit 1.015) & 0.963 (0.989) & 0.926 (0.990) \\
 Against live frustum culling & 0.50 (0.52) & 0.41 (0.47) \\
-Against winner 168's tables & 0.67 (0.70) & 0.56 (0.66) \\
+Against winner idearef{168}'s tables & 0.67 (0.70) & 0.56 (0.66) \\
 Worst path against live frustum culling & 0.91 & 0.59 \\
 Median frame, batch against the fixed shared cache & 0.980 & 1.000 \\
 Paths faster than live frustum culling, mean frame & 27 of 27 & 27 of 27 \\
-Paths faster than winner 168's tables, mean frame & 27 of 27 & 27 of 27 \\
+Paths faster than winner idearef{168}'s tables, mean frame & 27 of 27 & 27 of 27 \\
 Paths faster than the fixed shared cache, mean frame & 23 of 27 & 23 of 27 \\
 \midrule
 Pooled mean frame (\textmu s): draw-everything & 3447 & 13839 \\
@@ -145,7 +151,8 @@ Wrongly hidden pixels (reported), tables of 168 & 4.4 \% & 2.2 \% \\
 Sources of the table: decision 330 (all rows), and \texttt{GRADUATION.md}. The 99th percentile and hole rows are reported, not gated.
 
 \Cref{tab:w213-2} shows where the batch's time goes and how often the cache answers.
-\begin{table}[H]\centering\small
+
+\begin{table}[htbp]\centering\small
 \caption{213, batch arm: time by part and cache use, per frame, Turbo, full run.}\label{tab:w213-2}
 \begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
 Measure & 160 objects & 640 objects \\\midrule

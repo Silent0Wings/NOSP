@@ -7,7 +7,7 @@
   \cardrow{Success criterion}{On all four real scenes: the median over the judged views of the arm's time against the best fixed setting of the same floor is at or below 1.015, the upper end of its 95 \% range is at or below 1.015, and every judged view is at 28 dB or more against the full sort (decision 407).}
   \cardrow{Intended use}{Captured scenes rendered on the one-thread CPU reference renderer, seen from the orbit views of this run.}
   \cardrow{Out of scope}{Views from inside a scene, flicker between frames, a GPU or multi-thread renderer, higher-order colour (one colour per splat), and the spatial partition as a place for a model to infer (decision 408).}
-  \cardrow{Baseline}{The best fixed setting of each scene at the 28 dB floor: the loosest rung of the ladder that keeps every calibration view at 28.5 dB or more, chosen on calibration views before any timing. The four best fixed settings of the 30 dB floor (winner 232's baselines) are timed and reported, not gated.}
+  \cardrow{Baseline}{The best fixed setting of each scene at the 28 dB floor: the loosest rung of the ladder that keeps every calibration view at 28.5 dB or more, chosen on calibration views before any timing. The four best fixed settings of the 30 dB floor (winner \idearef{232}'s baselines) are timed and reported, not gated.}
   \cardrow{Comparison protocol}{Four scenes (bonsai, truck, garden, stump); 96 judged views per scene, each a new view at least 2 degrees from every reference view; 512 by 512; one CPU thread; power plan Turbo (catalog entry). Statistic: median per-view ratio, 95 \% range by seeded resampling. Per scene: 32 timed views (seed 23203) and 64 quality-only views (seed 23204), the 96 judged views; level trees fitted on 384 train views (seed 23201) and calibrated on 48 calibration views (seed 23202); tree seed 23207; 4 timed repeats after 1 warm-up, arm order seed 23205; 2000 bootstrap resamples, seed 23206 (\texttt{winning\_ideas/238\_splat\_view\_stop\_floor\_28/configs/frustum\_view\_stop.json}); the same seeds and views as winner \idearef{232}, on purpose, so the two floors are compared view by view.}
   \cardrow{Trained where}{On the CPU: scikit-learn 1.6.1 and LightGBM 4.6.0 (\texttt{scripts/fit\_level\_trees.py}), 384 rows per scene; the forest took 0.54 to 0.90 s and the boosted trees 0.13 to 0.32 s per scene (\texttt{fit.log} in \texttt{playground/\_output/238\_splat\_view\_stop\_floor\_28/full/<nn>\_policy\_<scene>/<scene>/}). Nothing trains on a GPU. The models are boosted trees on bonsai and truck and a random forest on garden and stump.}
   \cardrow{Inferred where}{On the CPU, inside the timed frame: the cell test, the cache lookup and, on a miss, the tree fall-back.}
@@ -24,7 +24,7 @@ No network is trained. The models are small tree models, the fall-back of the st
   \item Full run: 3.5 hours in all, with the last 72 minutes timed, on Turbo (catalog entry 238).
 \end{itemize}
 
-\begin{table}[H]\centering\small
+\begin{table}[htbp]\centering\small
 \caption{238, memory per scene (policy file, cells file and cache), and the median view of \texttt{frustum\_level}.}\label{tab:w238-5}
 \begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}\toprule
 Scene & Policy file & Cells file & Cache (entries, size) & Median view (\texttt{frustum\_level}) & Worst view (\texttt{frustum\_level}) \\\midrule
@@ -36,9 +36,10 @@ stump & 1.03 MB & 0.49 MB & 149, 1.19 KB & 30.36 dB & 28.19 dB \\
 \end{table}
 % source: playground\_output\238_splat_view_stop_floor_28\full\reports\summary.md
 
-\Cref{tab:w238-6} compares the quality of winner 232's constant with the 28 dB arm.
-\begin{table}[H]\centering\small
-\caption{238, quality of winner 232's constant at 0.03 (its arm \texttt{base\_t03}) against the 28 dB arm, worst view. Reported, not a criterion.}\label{tab:w238-6}
+\Cref{tab:w238-6} compares the quality of winner \idearef{232}'s constant with the 28 dB arm.
+
+\begin{table}[htbp]\centering\small
+\caption{238, quality of winner \idearef{232}'s constant at 0.03 (its arm \texttt{base\_t03}) against the 28 dB arm, worst view. Reported, not a criterion.}\label{tab:w238-6}
 \begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
 Scene & Worst view, \texttt{frustum\_level} & Worst view, stop 0.03 \\\midrule
 bonsai & 28.44 dB & 39.80 dB \\

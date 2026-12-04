@@ -17,7 +17,8 @@
 \end{winnercard}
 \subsection*{Architecture}
 \Cref{fig:w59-arch} shows which part runs where: the network is trained and exported once, and at run time only the CPU builds the tree and counts its cost.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 7mm]
   \node[nosp/model, text width=2.4cm] (lab) {label trees from the repository labeler (depth 3)};
   \node[nosp/model, text width=2.6cm, right=of lab] (net) {node network, ONNX, 4 levels (11013 parameters)};
@@ -46,10 +47,11 @@
 The same network as idea \idearef{09}, trained on the cpu (as written in the run record).
 \nospspec{Network and training settings}{hidden size/64, node features/24, camera features/12, exported levels/four, batch of nodes/15, ONNX opset/17, parameters/11013, epochs/120, seeds/1337 and 42 and 7}
 
-Training data: 1024 generated views of the bunny, with 256 held out for testing per seed. The learning rate is 0.001 with the Adam optimizer, the same in all three seeds (\texttt{winning\_ideas/\_output/59\_recursive\_node\_wise\_confirm/full/04\_train/seed*/run.json}, \texttt{tools/training/train\_recursive\_predictor.py}). Inference runs on the CPU: ONNX Runtime with its default CPU provider and one thread, as no GPU provider is added (\texttt{src/neural/RecursivePredictor.cpp}).
+Training data: 1024 generated views of the bunny, with 256 held out for testing per seed. The learning rate is 0.001 with the Adam optimizer, the same in all three seeds (\nolinkurl{winning_ideas/_output/59_recursive_node_wise_confirm/full/04_train/seed*/run.json}, \nolinkurl{tools/training/train_recursive_predictor.py}). Inference runs on the CPU: ONNX Runtime with its default CPU provider and one thread, as no GPU provider is added (\texttt{src/neural/RecursivePredictor.cpp}).
 
 \Cref{fig:w59-3} shows the training and export.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (orbit) {bunny views\\(1024, 64 rays)};
   \node[nosp/data, right=of orbit] (lab) {labeler's split\\per node};
@@ -67,6 +69,7 @@ Training data: 1024 generated views of the bunny, with 256 held out for testing 
 
 \subsection*{Guards of a run}
 \Cref{fig:w59-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+
 \begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tools,gate}{59 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w59-seq}}
   \nospmsg{1}{2}{static check first}
   \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
@@ -83,6 +86,7 @@ Training data: 1024 generated views of the bunny, with 256 held out for testing 
 
 \subsection*{Cost}
 \Cref{fig:w59-p1} shows where the run time went.
+
 \begin{nospchart}[nosp base, xmin=0, xmax=750, height=4.2cm, enlarge x limits={upper, value=0.14}]{recorded stage times (seconds)}{dataset generation,labels,audit,training 3 seeds,evaluation}{Idea 59 full run, about 1085 s in total: where the time went (seconds).\label{fig:w59-p1}}
   \addplot[nosp neutral] coordinates {(279.1,dataset generation)};
   \addplot[nosp neutral] coordinates {(113.8,labels)};

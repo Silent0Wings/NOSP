@@ -6,7 +6,7 @@
   \cardrow{Task}{Input: the camera pose and one mesh pre-split into groups and normal bins. Output: the triangle ranges to draw this frame.}
   \cardrow{Success criterion}{Per tier, median over meshes of (bins / whole-mesh draw) $<1$ and the upper end of its 95 \% bootstrap CI \citep{efron1993bootstrap} $<1$; A/A control within 0.25 \% of 1, else INCOMPLETE.}
   \cardrow{Intended use}{One large static mesh seen from outside, from the far cap views it was tested on.}
-  \cardrow{Out of scope}{Moving or deforming meshes; close views inside the mesh; scenes of many objects (see 168, 171); time budgets that add GPU and host time instead of taking the longer.}
+  \cardrow{Out of scope}{Moving or deforming meshes; close views inside the mesh; scenes of many objects (see ideas \idearef{168} and \idearef{171}); time budgets that add GPU and host time instead of taking the longer.}
   \cardrow{Baseline}{The whole-mesh draw: the whole mesh in one draw call with the GPU's hardware back-face culling. Reported beside it: idea \idearef{145}'s plain table and idea \idearef{121}'s CPU back-face arm.}
   \cardrow{Comparison protocol}{9 merged meshes (idea \idearef{96}), 108 held-out far cap views per mesh, 3 seeds, worst seed, depth clear per draw, 10000 bootstrap resamples; one laptop, RTX 3080 Laptop GPU; hardware record VALID.}
   \cardrow{Trained where}{Nothing is trained for 147. The table is idea \idearef{145}'s (masks from idea \idearef{100}'s network, trained earlier); the 6 bins per group are a geometric sort at build time on the CPU.}
@@ -17,7 +17,8 @@
 \end{winnercard}
 \subsection*{Architecture}
 \Cref{fig:w147-arch} shows which part runs where and what passes between them: everything that decides runs on the CPU each frame; the GPU only draws the kept ranges from a buffer that never changes.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 7mm]
   \node[nosp/data, text width=2.0cm] (cam) {camera pose};
   \node[nosp/cpu, text width=2.2cm, right=of cam] (look) {bucket lookup in the stored table};
@@ -45,7 +46,8 @@
 \subsection*{Model}
 No model is trained. The table is idea \idearef{145}'s (288 buckets, any-view-keeps masks from idea \idearef{100}'s network, read from its earlier run). Each group's triangles are sorted into 6 normal bins at build time. A bin is skipped only when all of its triangles face away from the camera. On the recorded camera positions this gives the same answer as testing each triangle.
 \Cref{fig:w147-3} shows the build path.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/model, text width=2.4cm] (t) {idea 145 table (288 buckets)};
   \node[nosp/model, text width=2.4cm, right=of t] (b) {6 normal bins per group, built once};
@@ -58,6 +60,7 @@ No model is trained. The table is idea \idearef{145}'s (288 buckets, any-view-ke
 
 \subsection*{Guards of a run}
 \Cref{fig:w147-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+
 \begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),GPU,gate}{147 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w147-seq}}
   \nospmsg{1}{2}{static check first}
   \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}

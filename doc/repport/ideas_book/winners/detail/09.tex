@@ -17,7 +17,8 @@
 \end{winnercard}
 \subsection*{Architecture}
 \Cref{fig:w09-arch} shows which part runs where: the network is trained and exported once, and at run time only the CPU builds the tree and counts its cost.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 7mm]
   \node[nosp/model, text width=2.4cm] (lab) {label trees from the repository labeler (depth 3)};
   \node[nosp/model, text width=2.6cm, right=of lab] (net) {node network, ONNX, 4 levels (11013 parameters)};
@@ -45,12 +46,13 @@
 \subsection*{Model}
 One shared node network (hidden size 64, 11013 parameters), used in both the full run and the confirmation and exported to ONNX (opset 17). Inputs: 24 node features and 12 camera features. Outputs: split axis, split position and leaf flag per node. The graph covers four levels, a batch of 15 nodes.
 
-Training: 240 generated views of the Stanford bunny in the full run, with 60 views held out for testing per seed. Device: cpu, as written in each run record. The labels come from the repository's recursive labeler (a label tree of depth 3). The learning rate is 0.001 with the Adam optimizer, the same in all three seeds (\texttt{winning\_ideas/\_output/09\_recursive\_node\_wise\_predictor/full/04\_train/seed*/run.json}, \texttt{tools/training/train\_recursive\_predictor.py}). Inference runs on the CPU: ONNX Runtime with its default CPU provider and one thread, as no GPU provider is added (\texttt{src/neural/RecursivePredictor.cpp}).
+Training: 240 generated views of the Stanford bunny in the full run, with 60 views held out for testing per seed. Device: cpu, as written in each run record. The labels come from the repository's recursive labeler (a label tree of depth 3). The learning rate is 0.001 with the Adam optimizer, the same in all three seeds (\nolinkurl{winning_ideas/_output/09_recursive_node_wise_predictor/full/04_train/seed*/run.json}, \nolinkurl{tools/training/train_recursive_predictor.py}). Inference runs on the CPU: ONNX Runtime with its default CPU provider and one thread, as no GPU provider is added (\texttt{src/neural/RecursivePredictor.cpp}).
 
 \nospspec{Training settings}{seeds/1337 and 42 and 7, epochs/120}
 
 \Cref{fig:w09-3} shows the training and export.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (orbit) {bunny views\\(240, 64 rays)};
   \node[nosp/data, right=of orbit] (lab) {labeler's split\\per node};
@@ -68,6 +70,7 @@ Training: 240 generated views of the Stanford bunny in the full run, with 60 vie
 
 \subsection*{Guards of a run}
 \Cref{fig:w09-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+
 \begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tools,gate}{09 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w09-seq}}
   \nospmsg{1}{2}{static check first}
   \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}
@@ -91,12 +94,13 @@ Training: 240 generated views of the Stanford bunny in the full run, with 60 vie
   \item No estimate against real time is recorded.
 \end{itemize}
 \Cref{fig:w09-c4} shows the training time of the two runs.
+
 \begin{nospchart}[nosp base, xmin=0, xmax=900, enlarge x limits=false]{time to train (seconds)}{Full run 240 views,Confirmation 1024 views}{Training time of the two runs.\label{fig:w09-c4}}
 \addplot[nosp neutral] coordinates {(131,Full run 240 views) (681,Confirmation 1024 views)};
 \end{nospchart}
 % source: winning_ideas\_output\09_recursive_node_wise_predictor\full\state.json; winning_ideas\_output\59_recursive_node_wise_confirm\full\04_train\seed1337\run.json
 
-On 2026-11-25 idea \idearef{182} could not time this winner on the GPU tracer. Its recorded cost is a ray count through boxes with no closest-hit pruning, not a traversal, so no traced tree reproduces it. Its baseline, the simple split rule, with the default SAH tree below it, is timed as winner 47's simple split rule arm. The verdict stays as recorded.
+On 2026-11-25 idea \idearef{182} could not time this winner on the GPU tracer. Its recorded cost is a ray count through boxes with no closest-hit pruning, not a traversal, so no traced tree reproduces it. Its baseline, the simple split rule, with the default SAH tree below it, is timed as winner \idearef{47}'s simple split rule arm. The verdict stays as recorded.
 
 \subsection*{Sources}
 \begin{itemize}[nosep]

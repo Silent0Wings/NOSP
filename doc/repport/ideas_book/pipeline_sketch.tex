@@ -37,7 +37,7 @@
 \newcount\nospPipeN
 \newenvironment{nosppipeline}[1]{%
   \def\nospPipeCaption{#1}\global\nospPipeN=0
-  \begin{figure}[H]\centering\begin{tikzpicture}[x=1cm, y=1cm]%
+  \begin{figure}[htbp]\centering\begin{tikzpicture}[x=1cm, y=1cm]%
 }{%
   \end{tikzpicture}\caption{\nospPipeCaption}\end{figure}%
 }

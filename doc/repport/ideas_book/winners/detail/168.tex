@@ -17,7 +17,8 @@
 \end{winnercard}
 \subsection*{Architecture}
 \Cref{fig:w168-arch} shows which part runs where and what passes between them: the frustum test, key, lookup and range merge run on the host per object; the GPU only draws the kept groups.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/cpu, text width=1.9cm] (ob) {object survives the frustum test};
   \node[nosp/cpu, text width=2.5cm, right=of ob] (key) {camera into the object's frame; key (96 cells, 3 bands)};
@@ -43,6 +44,7 @@ No model is trained. The stored table is idea \idearef{145}'s table, one table p
 
 \subsection*{Guards of a run}
 \Cref{fig:w168-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+
 \begin{nospseq}{run\_all.bat,run\_flow.py,tool (C++),GPU,gate}{168 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w168-seq}}
   \nospguard{1}{static integrity check first}{BROKEN: ERROR verdict}
   \nospmsg{1}{2}{full run (measured)}

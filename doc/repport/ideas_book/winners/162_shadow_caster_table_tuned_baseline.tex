@@ -7,9 +7,10 @@
 
 
 
-\paragraph{Builds on.} idea 146 (shadow caster table frustum).
+\paragraph{Builds on.} idea \idearef{146}.
 
 \Cref{fig:poster-162} summarises the idea at a glance.
+
 \winnerposter{id=162, title={shadow caster table against a tuned baseline},
   baseline={tuned check,every group tested,depth-only pass},
   solution={light pose,table cell lookup,tuned test on listed groups,one depth-only pass},
@@ -20,13 +21,14 @@
   goal={draw only the groups the light can reach, with every cost counted},
   render=162, renderlabel={the real mesh drawn from the recorded data (a panel of Figure~\ref{fig:w162-steps}); not an app screenshot}}
 
-\starsummary{Idea 146's light table beat checking every part (a flat light-frustum test) by 49 to 55 \%, but a read-only audit found that test weak: a scalar, branchy loop at about 5.4 ns per box.}{Beat the tuned check (a tuned flat light-frustum test, AVX2) and the whole-mesh draw, per size tier, worst of 3 seeds, with the upper end of the 95 \% CI below 1 against each.}{The light's position in the mesh's frame picks a cell of the stored table. Only the groups listed for that cell are tested against the light frustum, with the tuned test, and the kept groups go into one depth-only pass. If the cell is empty or the pose is outside the table, the tuned test runs over every group.}{It is faster than both the tuned check and the whole-mesh draw on all three tiers, more so on bigger meshes (charts in the results); it covers only two synthetic light shells, and only the shadow pass is counted.}
+\starsummary{Idea \idearef{146}'s light table beat checking every part (a flat light-frustum test) by 49 to 55 \%, but a read-only audit found that test weak: a scalar, branchy loop at about 5.4 ns per box.}{Beat the tuned check (a tuned flat light-frustum test, AVX2) and the whole-mesh draw, per size tier, worst of 3 seeds, with the upper end of the 95 \% CI below 1 against each.}{The light's position in the mesh's frame picks a cell of the stored table. Only the groups listed for that cell are tested against the light frustum, with the tuned test, and the kept groups go into one depth-only pass. If the cell is empty or the pose is outside the table, the tuned test runs over every group.}{It is faster than both the tuned check and the whole-mesh draw on all three tiers, more so on bigger meshes (charts in the results); it covers only two synthetic light shells, and only the shadow pass is counted.}
 
 
 \subsection*{Mechanism}
 A light is placed at one pose. The table is keyed by the light's position in the mesh's own frame: a distance band plus a direction cell. Each cell lists the groups that can cast shadow for any training light in that cell. Only the listed groups are tested against the light frustum, with the tuned test (structure-of-arrays boxes, AVX2). The kept groups go into one depth-only pass.
 \Cref{fig:w162-1} shows how it runs.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 7mm]
   \node[nosp/data, text width=2.6cm] (a) {light pose};
   \node[nosp/cpu, right=of a, text width=2.9cm] (b) {cell lookup in the table};
@@ -40,12 +42,14 @@ A light is placed at one pose. The table is keyed by the light's position in the
 
 \subsection*{How it works}
 \Cref{fig:w162-steps} shows the method step by step on real data from its run.
+
 \begin{figure}[htbp]\centering
 \includegraphics[width=\linewidth]{figures/winners/w162_steps.png}
 \caption{162 step by step on mesh T100k\_1, light pose 13: the tuned check, the cell, the row and the shadow pass, then the gain held against the stronger baseline (7.9 us against 11.8 us for the tuned check). Sources in the figure.}\label{fig:w162-steps}
 \end{figure}
 
 \Cref{fig:w162-pipe} follows one light pose through 162, from the light to the shadow pass.
+
 \begin{nosppipeline}{How 162 works, from the light pose to the shadow pass. Magenta: dropped (dashed); green: kept; yellow: the light. The table is built once. Illustration, not a measured view.\label{fig:w162-pipe}}
   \nosppanel{light placed at one pose, in the mesh's frame}{%
     \begin{scope}[shift={(-0.2,-0.5)}]\nospaxes{1.3}
@@ -84,7 +88,8 @@ A light is placed at one pose. The table is keyed by the light's position in the
 
 \subsection*{Test gate}
 \Cref{fig:w162-3} shows the test gate.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=4mm and 6mm]
   \node[nosp/data, text width=9cm] (arms) {Arms: light table (gated); tuned check; whole-mesh draw; A/A twin of the tuned check};
   \node[nosp/gpu, below=of arms, text width=9cm] (runs) {Measured runs: 9 merged meshes x 3 seeds x 3 size tiers (T100k, T250k, T500k), held-out light poses};
@@ -102,12 +107,14 @@ A light is placed at one pose. The table is keyed by the light's position in the
 \subsection*{Results against the baselines}
 Gate result: PASS 3 of 3 tiers (full run, 2026-11-19, hardware record VALID). Each row is the table arm's frame cost (GPU pass, CPU decision and hand-off) against one baseline. ``Faster by'' is 1 minus the median ratio.
 \Cref{fig:w162-c1} plots one result.
+
 \begin{nospchart}[nosp gain, height=6.2cm, xmin=0, enlarge x limits={upper, value=0.14}]{\% faster than the baseline (right) or slower (left)}{Tuned check T100k,Tuned check T250k,Tuned check T500k,Whole-mesh draw T100k,Whole-mesh draw T250k,Whole-mesh draw T500k}{162 against the tuned check and against the whole-mesh draw, per size tier. All six rows pass the gate. 9 meshes, worst of 3 seeds.\label{fig:w162-c1}}
   \addplot[nosp better] coordinates {(32.7,Tuned check T100k) (38.7,Tuned check T250k) (46.3,Tuned check T500k) (45.8,Whole-mesh draw T100k) (50.6,Whole-mesh draw T250k) (58.3,Whole-mesh draw T500k)};
 \end{nospchart}
 % source: winning_ideas\162_shadow_caster_table_tuned_baseline\GRADUATION.md
 \Cref{tab:w162-4} lists the arms and the results.
-\begin{table}[H]\centering\small
+
+\begin{table}[htbp]\centering\small
 \caption{162 against its baselines. Meshes: 9 merged meshes, worst of 3 seeds. Training: none (labels read from idea \idearef{146}). Inference: none (no network).}\label{tab:w162-4}
 \begin{tabular}{@{}lccc@{}}\toprule
 Comparison & T100k & T250k & T500k \\\midrule
@@ -122,13 +129,15 @@ A/A control (tuned check twice): ratio & 0.9994 to 1.0000 & & \\
 \end{table}
 % source: winning_ideas\162_shadow_caster_table_tuned_baseline\GRADUATION.md
 \Cref{fig:w162-v1} plots the same medians as ratios, with the 95\,\% range of each tier.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w162_result_ratio.png}
 \caption{Table frame cost divided by each baseline, per size tier. Dots are medians, bars the 95\,\% bootstrap range, small dots one mesh each (worst of 3 seeds). Below 1 the table is faster; all six ranges lie below 1. Source: \texttt{winning\_ideas/\allowbreak 162\_shadow\_caster\_table\_tuned\_baseline/\allowbreak\_output/\allowbreak 162\_shadow\_caster\_table\_tuned\_baseline/\allowbreak full/09\_score/scores.json} and \texttt{10\_summary/gate\_summary.md}.}\label{fig:w162-v1}
 \end{figure}
 % source: winning_ideas\_output\162_shadow_caster_table_tuned_baseline\full\09_score\scores.json; winning_ideas\_output\162_shadow_caster_table_tuned_baseline\full\10_summary\gate_summary.md; doc\repport\figures\winners\scripts\w162_result_ratio.py
 Reported beside the gate, not gated, are the ranges below (each over the three tiers). No reported arm is faster than the table.
 \Cref{fig:w162-c2} plots one result.
+
 \begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}=6.4cm, width=0.68\linewidth]{percent, range over the tiers}{Checking every part of 146 slower than tuned check,Tuned check faster than whole-mesh draw,Box tree of 146 slower than tuned check,Per-pose best case cheaper than tuned check,146 gain over checking every part,162 gain over the tuned check}{Reported beside the gate, not gated. The last two rows are the table's own gain against checking every part (weak) and against the tuned check (item 148).\label{fig:w162-c2}}
   \nosprange{Checking every part of 146 slower than tuned check}{37}{40}{nospFail}
   \nosprange{Tuned check faster than whole-mesh draw}{14}{22}{nospPurple}
@@ -140,7 +149,8 @@ Reported beside the gate, not gated, are the ranges below (each over the three t
 % source: winning_ideas\162_shadow_caster_table_tuned_baseline\GRADUATION.md
 
 \Cref{fig:w162-v3} shows where the frame cost goes, per mesh. No real render exists for this idea, so this is a data plot.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w162_frame_cost_split.png}
 \caption{Frame cost per light pose, in microseconds, split into GPU pass, CPU decision and CPU hand-off. Per mesh: tuned check, table (seed 4242), whole-mesh draw. The table cuts the GPU pass and the decision. Source: \texttt{winning\_ideas/\allowbreak 162\_shadow\_caster\_table\_tuned\_baseline/\allowbreak\_output/\allowbreak 162\_shadow\_caster\_table\_tuned\_baseline/\allowbreak full/09\_score/scores.json} (per-mesh means).}\label{fig:w162-v3}
 \end{figure}

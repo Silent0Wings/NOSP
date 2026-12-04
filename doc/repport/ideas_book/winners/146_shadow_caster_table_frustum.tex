@@ -7,9 +7,10 @@
 
 
 
-\paragraph{Builds on.} idea 109 (shadow caster culling).
+\paragraph{Builds on.} idea \idearef{109}.
 
 \Cref{fig:poster-146} gives the idea at a glance.
+
 \winnerposter{id=146, title={shadow casters from a light-pose table},
   baseline={every group box,light frustum test,merge ranges,depth draw},
   solution={light position,table cell lookup,light frustum test,merge ranges,depth multi-draw},
@@ -27,7 +28,8 @@
 \subsection*{Mechanism}
 A light's position picks one cell of a table (a distance shell and a 16 by 16 direction grid); the cell lists the groups that cast a shadow from any training pose in it. The listed boxes are tested against the light's frustum, and the survivors are drawn in one depth-only multi-draw. The fallbacks are in \Cref{fig:w146-state}.
 \Cref{fig:w146-1} shows the run-time steps.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.3cm] (l) {light position};
   \node[nosp/cpu, text width=2.5cm, right=of l] (c) {cell: distance shell and direction grid};
@@ -43,12 +45,14 @@ A light's position picks one cell of a table (a distance shell and a 16 by 16 di
 
 \subsection*{How it works}
 \Cref{fig:w146-steps} shows the method step by step on real data from its run.
+
 \begin{figure}[htbp]\centering
 \includegraphics[width=\linewidth]{figures/winners/w146_steps.png}
-\caption{146 step by step on mesh T100k\_1, light pose 66: checking every part against the light frustum, the light picking a table cell, the cell's row of casters, and the shadow pass drawing only those (8.5 us against 16.4 us on this pose). That check was untuned; see 162. Sources in the figure.}\label{fig:w146-steps}
+\caption{146 step by step on mesh T100k\_1, light pose 66: checking every part against the light frustum, the light picking a table cell, the cell's row of casters, and the shadow pass drawing only those (8.5 us against 16.4 us on this pose). That check was untuned; see \idearef{162}. Sources in the figure.}\label{fig:w146-steps}
 \end{figure}
 
 \Cref{fig:w146-pipe} follows one light pose through 146, from the stored table to the shadow pass.
+
 \begin{nosppipeline}{How 146 works, from the light poses to the shadow pass. Magenta: dropped (dashed); green: kept; yellow: the light. The first two steps are built once. Illustration, not a measured view.\label{fig:w146-pipe}}
   \nosppanel{training light poses around the mesh (built once)}{%
     \nospcube{-0.5}{-0.5}{-0.5}{1.0}
@@ -89,7 +93,8 @@ A light's position picks one cell of a table (a distance shell and a 16 by 16 di
 
 \subsection*{Test gate}
 \Cref{fig:w146-4} shows the gate.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.8cm] (arms) {arms: pose table (3 seeds); checking every part; box-tree light-frustum test; whole-mesh draw};
   \node[nosp/cpu, text width=2.8cm, right=of arms] (runs) {9 meshes, 3 tiers, 64 held-out light directions at two shells, same rounds};
@@ -106,24 +111,28 @@ Gate: at every size tier where a mesh applies, on 9 meshes and 3 seeds, the tabl
 
 \subsection*{Results against the baselines}
 \Cref{fig:w146-v1} gives the ratios with their 95\% CI, against both light-frustum baselines.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w146_result_ratio.png}
 \caption{Frame cost of the pose table against each baseline, per size tier (1.0 is the baseline's own frame time). Bars show the 95\% bootstrap CI; points below 1 mean the table is faster. Source: winning\_ideas/\_output/146\_shadow\_caster\_table\_frustum/full/09\_score/scores.json.}\label{fig:w146-v1}
 \end{figure}
 % source: winning_ideas\_output\146_shadow_caster_table_frustum\full\09_score\scores.json; winning_ideas\_output\146_shadow_caster_table_frustum\full\10_summary\gate_summary.md; winning_ideas\146_shadow_caster_table_frustum\GRADUATION.md; doc\repport\figures\winners\scripts\w146_result_ratio.py
 \Cref{fig:w146-c1} charts the recorded results.
+
 \begin{nospchart}[nosp gain, xmin=0, height=3.2cm]{\% faster than checking every part}{T100k,T250k,T500k}{The pose table against checking every part, 9 meshes, 64 held-out light directions at two shells, worst of 3 seeds, decision and hand-off counted.\label{fig:w146-c1}}
   \addplot[nosp better] coordinates {(48.7,T100k) (50.7,T250k) (54.7,T500k)};
 \end{nospchart}
 % source: winning_ideas\146_shadow_caster_table_frustum\GRADUATION.md
 \Cref{fig:w146-c2} charts the recorded results.
+
 \begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% faster than the other arms}{Box tree T100k,Box tree T250k,Box tree T500k,Whole-mesh draw T100k,Whole-mesh draw T250k,Whole-mesh draw T500k}{The pose table against the box-tree test (green, baseline) and against the whole-mesh draw (yellow, reported only).\label{fig:w146-c2}}
   \addplot[nosp better] coordinates {(67.3,Box tree T100k) (70.8,Box tree T250k) (81.0,Box tree T500k)};
   \addplot[nosp reported] coordinates {(40.9,Whole-mesh draw T100k) (43.8,Whole-mesh draw T250k) (51.7,Whole-mesh draw T500k)};
 \end{nospchart}
 % source: winning_ideas\146_shadow_caster_table_frustum\GRADUATION.md
 \Cref{tab:w146-5} lists the arms and their numbers.
-\begin{table}[H]\centering\small
+
+\begin{table}[htbp]\centering\small
 \caption{146 against its baselines. Percentages are of frame time (decision and hand-off included), from the graduation record.}\label{tab:w146-5}
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
@@ -139,6 +148,7 @@ A/A control (whole-mesh draw, twice) & 9 & none & none & ratio 1.0000 to 1.0001 
 \end{table}
 % source: winning_ideas\146_shadow_caster_table_frustum\GRADUATION.md
 \Cref{fig:w146-c3} charts the recorded results.
+
 \begin{nospchart}[nosp gain, xmin=0, height=5.9cm]{\% win that would remain}{T100k 2x,T100k 4x,T250k 2x,T250k 4x,T500k 2x,T500k 4x}{Estimated win left if the baseline's decision were 2 times or 4 times faster (decisions item 143, estimate only).\label{fig:w146-c3}}
   \addplot[nosp reported] coordinates {(37,T100k 2x) (27,T100k 4x) (36,T250k 2x) (26,T250k 4x) (45,T500k 2x) (36,T500k 4x)};
 \end{nospchart}
@@ -147,11 +157,11 @@ Holes: 0.2 to 0.8 \% of the light-visible groups (reported only).
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item Checking every part and the box-tree test are plain loops. My notes say a tuned check may be 2.3 to 3 times faster (indicative). The chart in the results shows the win that would remain if the baseline's decision were faster (decisions item 143, estimate only). The tuned check is idea \idearef{162}, not this one.
+  \item Checking every part and the box-tree test are plain loops. Idea \idearef{162} measured them: checking every part is 37 to 40 \% slower than a tuned check, and against that tuned check the same table is 33 to 46 \% faster.
   \item My reading gives the GPU pass alone a 39 to 55 \% gain (decisions item 143); the rest of the frame cost is the CPU decision and hand-off.
   \item Tested only on 64 held-out light directions at two distance shells. A light outside the table takes the plain test.
   \item The one-cell table and the oracle show no real method faster than the pose table (the oracle is not deployable).
-  \item Integrity was marked REVIEW: six stage folders from an older flow remain in the output and must be deleted by hand.
+  \item Integrity: REVIEW, six old stage folders to delete by hand.
   \item One laptop, RTX 3080.
 \end{itemize}
 

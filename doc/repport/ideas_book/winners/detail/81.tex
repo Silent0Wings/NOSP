@@ -17,7 +17,8 @@
 \end{winnercard}
 \subsection*{Architecture}
 \Cref{fig:w81-arch} shows which part runs where: the joined trees and the lookup come from idea \idearef{75} and are built once, and at run time the CPU picks a plane and walks the tree, which is the timed part.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 7mm]
   \node[nosp/model, text width=2.6cm] (knn) {nearest-neighbour table (idea \idearef{75}, from counted costs)};
   \node[nosp/model, text width=2.8cm, right=of knn] (jt) {joined trees: 153 root planes, two subtrees each};
@@ -44,7 +45,8 @@ No neural network. The root choice is a \textbf{k-nearest-neighbour lookup} (ide
 
 \nospspec{Idea 75 search grid}{k/1 or 3 or 5 or 9 or 15, beta/0.5 or 1.0 or 2.0 or same shell, lambda/0 or 0.5 or 2 or 8} The setting chosen for each mesh is in the run record (\texttt{winning\_ideas/\_output/81\_root\_bvh\_time\_wider/full/state.json}, picks stage): k = 1 on 6 meshes, 3 on 11, 5 on 8 and 15 on 1; beta 0.5 on 14 and 1.0 on 12; lambda 0 on 10, 0.5 on 6, 2 on 2 and 8 on 8.
 \Cref{fig:w81-3} shows the model path.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.6cm] (c) {counted cost of every joined tree, per view};
   \node[nosp/model, text width=2.4cm, right=of c] (k) {kNN table, $k$ from a grid of 5};
@@ -58,6 +60,7 @@ No neural network. The root choice is a \textbf{k-nearest-neighbour lookup} (ide
 
 \subsection*{Guards of a run}
 \Cref{fig:w81-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+
 \begin{nospseq}{run\_all.bat,integrity,run\_flow.py,tool (C++),gate}{81 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w81-seq}}
   \nospmsg{1}{2}{static check first}
   \nospguard{2}{no fake data, launcher, gate spec}{BROKEN: ERROR verdict}

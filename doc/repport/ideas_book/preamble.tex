@@ -230,7 +230,7 @@
   \edef\nsp@zerorow{\nsp@firstrow#3,\@nil}%
   \def\nsp@opts{#1}\def\nsp@ratiokey{nosp ratio}%
   \expandafter\expandafter\expandafter\in@\expandafter\expandafter\expandafter{\expandafter\nsp@ratiokey\expandafter}\expandafter{\nsp@opts}%
-  \begin{figure}[H]\centering\begin{tikzpicture}\begin{axis}[#1, xlabel={#2}, symbolic y coords={#3}, ytick={#3}]%
+  \begin{figure}[htbp]\centering\begin{tikzpicture}\begin{axis}[#1, xlabel={#2}, symbolic y coords={#3}, ytick={#3}]%
   \ifin@\else\expandafter\nsp@zeroplot\expandafter{\nsp@zerorow}\fi % ratio charts sit around 1, not 0
 }{%
   \end{axis}\end{tikzpicture}\caption{\nospchartcaption}\end{figure}%
@@ -271,7 +271,7 @@
   \foreach \nsp@v/\nsp@l [count=\nsp@i] in {#2} {%
     \ifnum\nsp@i=1 \xdef\nsp@pielist{\nsp@v/\nsp@l: \nsp@v\noexpand\,s}%
     \else \xdef\nsp@pielist{\nsp@pielist, \nsp@v/\nsp@l: \nsp@v\noexpand\,s}\fi}%
-  \begin{figure}[H]\centering
+  \begin{figure}[htbp]\centering
   \begin{tikzpicture}
   \edef\nsp@piecmd{\noexpand\pie[radius=1.6, text=legend, sum=auto, hide number,
     color={nospData!60, nospModel!50, nospGpu!55, nospCpu!55, nospWin!55, nospRest!45, nospFail!45}]{\nsp@pielist}}%
@@ -311,8 +311,12 @@
 
 % Paper-standard figure (owner, 2026-12-02): a designed figure of doc/repport/figures/onion, cited from the text
 % before it appears; the caption says schematic or measured; a '% source:' comment line follows each use.
-\newcommand{\paperfig}[3][\linewidth]{\begin{figure}[H]\centering
+\newcommand{\paperfig}[3][\linewidth]{\begin{figure}[htbp]\centering
   \includegraphics[width=#1,height=.72\textheight,keepaspectratio]{figures/onion/#2}
   \caption{#3}\label{fig:#2}\end{figure}}
 % captions as in the paper: small type, bold label
 \captionsetup{font=small, labelfont=bf}
+
+% Float rules (2026-12-03): let tall figures share pages with text, so no page is left half empty.
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}\setcounter{topnumber}{3}\setcounter{bottomnumber}{2}\setcounter{totalnumber}{5}

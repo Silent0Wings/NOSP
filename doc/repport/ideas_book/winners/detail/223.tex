@@ -16,7 +16,7 @@
   \cardrow{Reproduce}{\texttt{playground\textbackslash 223\_shadow\_rays\_small\_statues\textbackslash run\_all.bat} (full run; the quick run is a wiring check only).}
 \end{winnercard}
 \subsection*{Architecture}
-The scoring pass and the shadow dispatch both run on the GPU. The scoring part, the host step and the scoring pass together, takes 55 to 127 microseconds per frame, depending on the statue (seed 1337). The same scoring pass on the CPU, with AVX2, costs 155 microseconds per light, or 464 for the 3 lights of a frame. On the GPU it costs 52 to 127 microseconds. So the GPU is the right place for it. Before timing, the GPU answers equalled the CPU walk on every statue.
+The scoring pass and the shadow dispatch both run on the GPU. The scoring pass takes 55 to 127 microseconds per frame, depending on the statue (seed 1337). The same scoring pass on the CPU, with AVX2, costs 155 microseconds per light, or 464 for the 3 lights of a frame. On the GPU it costs 55 to 127 microseconds. So the GPU is the right place for it. Before timing, the GPU answers equalled the CPU walk on every statue.
 
 \subsection*{Model}
 The model is a learned surface per statue, as winner \idearef{183} trains it, with three seeds each. For the two new statues, the run trained the surfaces on the GPU: labels took 6 to 7 s, and one fit took 6.0 to 6.5 s, for each of three seeds. The nearest training eye to a gated light is 0.27 to 0.47 degrees away. Only the held views are kept away from the test, as in idea \idearef{216}.

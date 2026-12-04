@@ -7,15 +7,16 @@
 
 
 
-\paragraph{Builds on.} idea 51 (cost model distillation).
+\paragraph{Builds on.} idea \idearef{51}.
 
 \Cref{fig:poster-56} gives the idea at a glance.
+
 \winnerposter{id=56, title={classifier against SAH},
   baseline={default SAH tree,fixed root,counted cost},
   solution={held-out view,classifier scores,best root cell,tree built below},
   compare={counted ray cost per view},
   views=fibonaccicap, viewnote={972 held-out cap directions of the bunny},
-  input={view (direction and distance)}, model={MLP, 40 hidden units}, modelkind=nn,
+  input={view (direction and distance)}, model={MLP, two hidden layers of 40}, modelkind=nn,
   output={root cell for the tree},
   goal={generalize the best root to unseen directions},
   render=56, renderlabel={the real mesh drawn from the recorded data (a panel of Figure~\ref{fig:w56-steps}); not an app screenshot}}
@@ -28,12 +29,14 @@ For each view, the classifier gives one score to each candidate root cell. The t
 
 \subsection*{How it works}
 \Cref{fig:w56-steps} shows the method step by step on real data from its run.
+
 \begin{figure}[htbp]\centering
 \includegraphics[width=\linewidth]{figures/winners/w56_steps.png}
 \caption{56 step by step on the real bunny, held-out view 4239: the camera as the input, the classifier's scores over 153 root planes with the measured cost of each, the root split, and the counted cost against the default SAH tree (0.994 on this view). Sources in the figure.}\label{fig:w56-steps}
 \end{figure}
 
 \Cref{fig:w56-pipe} follows one held-out view through 56, from the view to the counted cost against the default SAH tree.
+
 \begin{nosppipeline}{How 56 works, from a held-out view to the counted cost. Green: kept; the default SAH tree is drawn in black. Illustration, not a measured view.\label{fig:w56-pipe}}
   \nosppanel{a held-out view of the mesh}{%
     \nospeye{-1.38}{0.1}\nospfrustum{-1.18}{0.1}{1.55}{0.1}{2.0}{2.3}
@@ -90,7 +93,8 @@ For each view, the classifier gives one score to each candidate root cell. The t
 
 \subsection*{Test gate}
 \Cref{fig:w56-4} shows the gate.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data] (dirs) {unseen directions\\(cap, 972 views)};
   \node[nosp/model, right=of dirs] (clf) {classifier, per seed};
@@ -118,12 +122,14 @@ Gate, as recorded (confirmed by me on 2026-11-06, before any full run): for ever
 
 \subsection*{Results against the baselines}
 \Cref{fig:w56-v1} plots the gated ratios against the default SAH tree, with the baselines beside them.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w56_result.png}
-\caption{Idea 56 against the default SAH tree on 972 unseen directions (counted cost, left) and on the clock (right). Each point is a pooled ratio; the bar runs to its 95\,\% CI upper end. Source: \texttt{winning\_ideas/\_output/56\_classifier\_vs\_sah/full/verdict.json}, and the idea 58 range cited above.}\label{fig:w56-v1}
+\caption{Idea 56 against the default SAH tree on 972 unseen directions (counted cost, left) and on the clock (right). Each point is a pooled ratio; the bar runs to its 95\,\% CI upper end. Source: \texttt{winning\_ideas/\_output/56\_classifier\_vs\_sah/full/verdict.json}, and the idea \idearef{58} range cited above.}\label{fig:w56-v1}
 \end{figure}
 % source: winning_ideas\_output\56_classifier_vs_sah\full\verdict.json; winning_ideas\56_classifier_vs_sah\GRADUATION.md; doc\repport\figures\winners\scripts\w56_result.py
 \Cref{fig:w56-c1} charts the recorded results.
+
 \begin{nospchart}[nosp ratio, height=7.4cm, xmin=0.97, xmax=1.005, xtick={0.97,0.98,0.99}]{cost ratio to the default SAH tree (left of 1 is cheaper)}{Seed 1337,Seed 7,Seed 42,Best constant cell,Per-view oracle,Interleaved 1337,Interleaved 7,Interleaved 42}{Idea 56 against the default SAH tree on unseen directions, counted cost. Green: the gated classifier per seed (972 views). Yellow: reported only (best fixed cell, oracle, and the interleaved split with 648 views).\label{fig:w56-c1}}
   \nospratio{Seed 1337}{0.99459}{nospWin}
   \nospratio{Seed 7}{0.99641}{nospWin}
@@ -136,7 +142,8 @@ Gate, as recorded (confirmed by me on 2026-11-06, before any full run): for ever
 \end{nospchart}
 % source: playground\_output\182_gpu_tracer_remeasure\full\10_summary\gate_summary.md; winning_ideas\56_classifier_vs_sah\GRADUATION.md; winning_ideas\_output\56_classifier_vs_sah\full\verdict.json
 \Cref{tab:w56-5} lists the arms and their numbers.
-\begin{table}[H]\centering\small
+
+\begin{table}[htbp]\centering\small
 \caption{Idea 56 against its baselines. Each cell lists the pooled cost ratio against the default SAH tree. Cost is counted, not timed. Inference: ONNX Runtime on the CPU, one thread (\texttt{CPUExecutionProvider} in \texttt{playground/51\_cost\_model\_distillation/scripts/rank\_candidates.py}); the picks stage for all six models took 0.1 s (\texttt{winning\_ideas/\_output/56\_classifier\_vs\_sah/full/state.json}).}\label{tab:w56-5}
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
@@ -158,6 +165,7 @@ In plain terms: the classifier beats the default SAH tree by a small margin, and
   \item It wins on counted cost only. Idea \idearef{58} timed the same trees on the clock (settings and ratios below) and found FAIL 0 of 3 seeds. My record says even a perfect picker would gain only about 1.4 \% (\texttt{owner\_decisions.md}). So no measured speed-up was found.
 \nospspec{Idea 58 timing settings}{warm-up repeats per view/20, timed repeats per view/50, seeds passed/0 of 3}
 \Cref{fig:w56-c2} charts the recorded results.
+
 \begin{nospchart}[nosp ratio, height=2.6cm, xmin=0.99, xmax=1.01, xtick={0.99,1.0,1.01}]{wall-clock ratio to the default SAH tree (above 1 is slower)}{Idea 58 wall-clock ratio}{Idea 58 wall-clock ratios of the three seeds against the default SAH tree (FAIL).\label{fig:w56-c2}}
   \nosprange{Idea 58 wall-clock ratio}{0.99427}{1.00458}{nospPurple}
 \end{nospchart}

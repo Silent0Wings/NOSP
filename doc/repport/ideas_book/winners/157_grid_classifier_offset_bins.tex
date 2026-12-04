@@ -7,9 +7,10 @@
 
 
 
-\paragraph{Builds on.} idea 130 (view param grid classifier).
+\paragraph{Builds on.} idea \idearef{130} (view param grid classifier).
 
 \Cref{fig:poster-157} summarises the idea at a glance.
+
 \winnerposter{id=157, title={grid classifier, offset as bins},
   baseline={AA-SAH search,PCA family,best offset per view},
   solution={camera pose,30 features,network scores,decode split plane,CPU tree build},
@@ -26,7 +27,8 @@
 \subsection*{Mechanism}
 For each view, the code builds 30 features from the camera pose natively, runs a small network on the CPU that scores 21 normals and 21 by 25 offset bins, and decodes the best normal and bin into a split plane. The decision feeds the CPU tree builder, so it runs on the CPU.
 \Cref{fig:w157-1} shows how it runs.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.3cm] (cam) {camera pose};
   \node[nosp/cpu, text width=2.5cm, right=of cam] (f) {30 features, built natively};
@@ -42,12 +44,14 @@ For each view, the code builds 30 features from the camera pose natively, runs a
 
 \subsection*{How it works}
 \Cref{fig:w157-steps} shows the method step by step on real data from its run.
+
 \begin{figure}[htbp]\centering
 \includegraphics[width=\linewidth]{figures/winners/w157_steps.png}
 \caption{157 step by step on the real bunny, view 815: the camera, the network's tilt and position choice, the measured cost of all 525 root splits, and the split built (0.991 of AA-SAH pooled; the plain grid without offset bins did as well). Sources in the figure.}\label{fig:w157-steps}
 \end{figure}
 
 \Cref{fig:w157-pipe} follows one view through 157, from the camera pose to the split plane for the tree builder.
+
 \begin{nosppipeline}{How 157 works, from a camera pose to a split plane. Blue: data; green: the chosen cell and plane. Every step runs on the CPU. Illustration, not a measured view.\label{fig:w157-pipe}}
   \nosppanel{a camera pose looks at the mesh}{%
     \nospeye{-1.3}{0.35}\draw[-{Stealth[length=1.6mm]}, nospData, thick] (-1.05,0.35) -- (-0.3,0.15);
@@ -92,7 +96,8 @@ For each view, the code builds 30 features from the camera pose natively, runs a
 
 \subsection*{Test gate}
 \Cref{fig:w157-4} shows the test gate.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.8cm] (arms) {arms: this network; AA-SAH; PCA family; plain 21 by 25 grid (ablation); exhaustive oracle (label only)};
   \node[nosp/cpu, text width=2.8cm, right=of arms] (runs) {bunny, held-out views, seeds 1337, 2024, 7};
@@ -109,31 +114,35 @@ Gate: on each seed the network's split cost must be at most that of AA-SAH and o
 
 \subsection*{Results against the baselines}
 \Cref{fig:w157-v1} plots the per-seed ratios and the decision time against their limits.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w157_result.png}
 \caption{Idea 157 per seed: split cost against AA-SAH and PCA, with the 95\,\% CI upper end (bars), and the decision time on the CPU against its 20 microsecond limit. Grey: reference values from the record. Source: \texttt{winning\_ideas/157\_grid\_classifier\_offset\_bins/GRADUATION.md} and \texttt{full/verdict.json}.}\label{fig:w157-v1}
 \end{figure}
 % source: winning_ideas\157_grid_classifier_offset_bins\GRADUATION.md; winning_ideas\_output\157_grid_classifier_offset_bins\full\verdict.json; doc\repport\figures\winners\scripts\w157_result.py
 \Cref{fig:w157-c1} plots one result.
+
 \begin{nospchart}[nosp gain, height=2.8cm, xmin=0]{\% lower split cost than the baseline (right) or higher (left)}{AA-SAH,PCA}{157 against AA-SAH and against the PCA family, bunny, held-out views, worst of 3 seeds.\label{fig:w157-c1}}
   \addplot[nosp better] coordinates {(0.9,AA-SAH) (3.9,PCA)};
 \end{nospchart}
 % source: winning_ideas\157_grid_classifier_offset_bins\GRADUATION.md
 \Cref{tab:w157-5} lists the arms and the results.
-\begin{table}[H]\centering\small
+
+\begin{table}[htbp]\centering\small
 \caption{157 against its baselines. The decision time p99 is 1.5 to 2.0 \,$\mu$s per seed (limit 20).}\label{tab:w157-5}
 \begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 AA-SAH tree cost (baseline) & 1 bunny, 3 seeds & none & none & reference \\
 PCA family, best offset per view (baseline) & 1 bunny, 3 seeds & none & none & reference \\
 Network, offset bins (gated) & 1 bunny, 3 seeds & 3 seeds, GPU & CPU, native, about 1.3 to 1.5 \,$\mu$s mean & 0.9 \% lower cost than AA-SAH (worst seed; CI upper 0.9934 of AA-SAH); 3.9 \% lower than PCA (CI upper 0.9632 of PCA) \\
-Plain 21 by 25 grid (ablation, same views) & 1 bunny, 3 seeds & as above & as above & the network beats it on every seed \\
+Plain 21 by 25 grid (ablation, same views) & 1 bunny, 3 seeds & as above & as above & the plain grid is 0.03 to 0.06 points cheaper on every seed; the offset bins did not help \\
 Gap to the exhaustive oracle (label source) & 1 bunny & none & none & 0.24 \% (worst seed) \\
 \bottomrule\end{tabularx}
 \end{table}
 % source: winning_ideas\157_grid_classifier_offset_bins\GRADUATION.md
 Seed spread is within 0.01 \%.
 \Cref{fig:w157-c2} plots one result.
+
 \begin{nospchart}[nosp gain, height=2.8cm]{decision time in $\mu$s (range over the seeds)}{Mean,p99}{Decision time of 157 per view, as a range over the seeds.\label{fig:w157-c2}}
   
   
@@ -149,6 +158,7 @@ Seed spread is within 0.01 \%.
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
   \item The gain is 0.9 \% of counted split cost. It is not a measured frame time.
+\item Not a clean pass: on every seed the plain 21 by 25 grid is 0.03 to 0.06 points cheaper than the network, so the offset bins did not help. The verdict stays as recorded.
   \item One mesh (the bunny) and held-out views of it. Not tested on other meshes.
   \item The decision runs on the CPU, not the GPU. I accepted this (decisions item 125): its answer is read by the CPU tree builder, and a GPU round trip would cost more than the decision.
   \item View smoothness is a training term, reported but not gated.

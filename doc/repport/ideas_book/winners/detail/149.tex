@@ -17,7 +17,8 @@
 \end{winnercard}
 \subsection*{Architecture}
 \Cref{fig:w149-arch} shows which part runs where and what passes between them: the host only tests the zone and looks up the cell; the answer is made and kept on the GPU.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data, text width=1.8cm] (cam) {camera pose};
   \node[nosp/cpu, text width=2.2cm, right=of cam] (look) {host: zone test and cell lookup};
@@ -41,7 +42,8 @@
 % source: winning_ideas\149_gpu_resident_visibility\README.md; winning_ideas\149_gpu_resident_visibility\configs\gpu_resident_visibility.json
 
 \Cref{fig:w149-state} shows how the table of V3 fills.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=24mm]
   \node[nosp/state start] (e) {cell empty};
   \node[nosp/state, right=of e] (n) {network runs};
@@ -56,7 +58,8 @@
 
 \subsection*{Model}
 One small network per mesh and seed, trained on the GPU and run as an FP32 compute shader with its weights in a GPU buffer; no ONNX Runtime call. \Cref{fig:w149-net} shows its shape, and the training settings are in the card below. A wrongly hidden part costs four times more in training. After training, the hide cut is set so that at most 1 \% of visible part-views are wrongly hidden on the training poses.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[nosp/data, text width=2.8cm] (in) {15 geometric values per camera and part, plus an 8-value part embedding};
   \node[nosp/model, text width=2.0cm, right=of in] (h1) {hidden: 24 units};
@@ -70,7 +73,8 @@ One small network per mesh and seed, trained on the GPU and run as an FP32 compu
 
 \nospspec{Training settings}{random training poses per seed/1024 (96 in quick runs), pose seed/20261491, epochs/12 (20 in quick runs), poses per step/32, learning rate/0.003, held out/10 \%}
 \Cref{fig:w149-3} shows the training path.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.4cm] (p) {1024 training poses, labels from the tool's part ids};
   \node[nosp/gpu, text width=2.4cm, right=of p] (t) {train on GPU: 24-16 hidden, 12 epochs};
@@ -84,6 +88,7 @@ One small network per mesh and seed, trained on the GPU and run as an FP32 compu
 
 \subsection*{Guards of a run}
 \Cref{fig:w149-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+
 \begin{nospseq}{run\_all.bat,run\_flow.py,trainer (GPU),tool (C++),gate}{149 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w149-seq}}
   \nospguard{1}{static integrity check first}{BROKEN: ERROR verdict}
   \nospmsg{1}{2}{full run (measured)}
@@ -106,11 +111,12 @@ One small network per mesh and seed, trained on the GPU and run as an FP32 compu
 \subsection*{Cost}
 \begin{itemize}[nosep]
   \item Middle timing setting, the graduation run: 2026-11-19, 08:19 to 09:49 (about 1 hour 30 minutes), on a quiet machine.
-  \item Fast timing setting: 2026-11-18; the stage times sum to 2648.6 s, about 44 minutes (timing 2476.8 s, training 82.2 s), from 23:29 to 00:13 UTC (\texttt{playground/\_output/149\_gpu\_resident\_visibility/full\_fast\_2026-11-18/state.json}). The quick run took 205.0 s (\texttt{.../quick/state.json}).
+  \item Fast timing setting: 2026-11-18; the stage times sum to 2648.6 s, about 44 minutes (timing 2476.8 s, training 82.2 s), from 23:29 to 00:13 UTC (\texttt{playground/\allowbreak\_output/\allowbreak 149\_gpu\_resident\_visibility/\allowbreak full\_fast\_2026-11-18/\allowbreak state.json}). The quick run took 205.0 s (\texttt{.../quick/state.json}).
   \item Training time: on the RTX 3080 Laptop GPU (device cuda); counts and limits in the card and times in the chart below (state.json, stages.train; limits from config).
 \end{itemize}
 \nospspec{Training run}{networks/54, meshes/9, seeds/3, kinds/2, run-time limit per network/30 minutes, run-time limit in total/120 minutes}
 \Cref{fig:w149-c6} plots the training time.
+
 \begin{nospchart}[nosp base=3.4cm, xmin=0, enlarge x limits={upper, value=0.14}]{seconds}{Each network,All 54 networks,Training stage}{Training time on the GPU: the range of one network, the sum over the 54 networks, and the whole training stage.\label{fig:w149-c6}}
   \nosprange{Each network}{1.0}{2.7}{nospPurple}
   \addplot[nosp neutral] coordinates {(77.5,All 54 networks) (81.0,Training stage)};

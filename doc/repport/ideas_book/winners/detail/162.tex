@@ -6,7 +6,7 @@
   \cardrow{Task}{Input: a light pose and the mesh's groups. Output: the groups to draw into one depth-only shadow pass.}
   \cardrow{Success criterion}{Per tier: median and 95 \% CI upper of the ratio below 1 against the tuned check and against the whole-mesh draw (3 of 3 tiers). Holes reported only.}
   \cardrow{Intended use}{One mesh lit by a nearby light, at the two distance shells it was tested on.}
-  \cardrow{Out of scope}{Light poses off those shells; shading and the rest of the frame; scenes of many objects (see 169); a far sun.}
+  \cardrow{Out of scope}{Light poses off those shells; shading and the rest of the frame; scenes of many objects (see idea \idearef{169}); a far sun.}
   \cardrow{Baseline}{Two baselines: the tuned check (a flat light-frustum test with structure-of-arrays boxes, AVX2) and the whole-mesh draw. Reported beside them: idea \idearef{146}'s checking every part (its scalar test) and box tree.}
   \cardrow{Comparison protocol}{9 merged meshes, 3 size tiers, held-out light poses (64 directions per shell, seed 20261114, field of view 30 degrees), seeds 4242, 9001 and 31337, worst seed, 95 \% CI, A/A control of the tuned check twice; RTX 3080, hardware record VALID.}
   \cardrow{Trained where}{Nothing is trained. The table is filled from the training light poses and labels of idea \idearef{146} (read, pinned by hash). Fill device: RTX 3080 (see the Model section).}
@@ -17,7 +17,8 @@
 \end{winnercard}
 \subsection*{Architecture}
 \Cref{fig:w162-arch} shows which part runs where and what passes between them: the table and the tuned test run on the CPU for every light pose; the GPU only draws the depth pass.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data, text width=1.8cm] (pose) {light pose};
   \node[nosp/cpu, text width=2.4cm, right=of pose] (look) {cell lookup: distance band, direction cell};
@@ -43,11 +44,12 @@
 % source: winning_ideas\162_shadow_caster_table_tuned_baseline\README.md; winning_ideas\162_shadow_caster_table_tuned_baseline\configs\shadow\_table.json
 
 \subsection*{Model}
-No model is trained. The table is filled from the training light poses and labels that idea \idearef{146} produced (read and pinned by hash). The settings are in the card below (\texttt{configs/shadow\_table.json}); the miss path is the tuned test over every group. Device: RTX 3080. Table size: 377,268 to 3,579,084 bytes per table (smallest on a T100k mesh, largest on a T500k mesh), 27 tables (9 meshes, 3 seeds) in all (\texttt{winning\_ideas/\_output/162\_shadow\_caster\_table\_tuned\_baseline/full/state.json}, stages.table, bytes).
+No model is trained. The table is filled from the training light poses and labels that idea \idearef{146} produced (read and pinned by hash). The settings are in the card below (\texttt{configs/shadow\_table.json}); the miss path is the tuned test over every group. Device: RTX 3080. Table size: 377,268 to 3,579,084 bytes per table (smallest on a T100k mesh, largest on a T500k mesh), 27 tables (9 meshes, 3 seeds) in all (\texttt{winning\_ideas/\allowbreak\_output/\allowbreak162\_shadow\_caster\_table\_tuned\_baseline/\allowbreak full/state.json}, stages.table, bytes).
 \nospspec{Configuration of 162}{training directions per light shell/4096, training poses per seed/8192, distance bins (times the mesh radius)/1.0 to 1.5 and 1.5 to 2.0, octahedral direction grid per bin/16 x 16, poses per filled cell (at least)/4, held-out light directions per shell/64, held-out seed/20261114, field of view (degrees)/30, seeds/4242 and 9001 and 31337}
 
 \subsection*{Guards of a run}
 \Cref{fig:w162-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+
 \begin{nospseq}{run\_all.bat,run\_flow.py,tool (C++),GPU,gate}{162 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w162-seq}}
   \nospguard{1}{static integrity check first}{BROKEN: ERROR verdict}
   \nospmsg{1}{2}{full run (measured)}
@@ -69,7 +71,7 @@ No model is trained. The table is filled from the training light poses and label
 
 
 \subsection*{Cost}
-Time to run: the full run's stage times sum to 583.6 s, about 10 minutes (draw 438.8 s, room pre-check 113.0 s, labels 20.7 s), from 09:09 to 09:19 UTC on 2026-11-19; the quick run's sum to 8.7 s (\texttt{winning\_ideas/\_output/162\_shadow\_caster\_table\_tuned\_baseline/full/state.json}; \texttt{playground/\_output/162\_shadow\_caster\_table\_tuned\_baseline/quick/state.json}). Time to train: none. Table build time: 6.6 s for all 27 tables, about 0.24 s per table (same state.json, stages.table).
+Time to run: the full run's stage times sum to 583.6 s, about 10 minutes (draw 438.8 s, room pre-check 113.0 s, labels 20.7 s), from 09:09 to 09:19 UTC on 2026-11-19; the quick run's sum to 8.7 s (\texttt{winning\_ideas/\allowbreak\_output/\allowbreak162\_shadow\_caster\_table\_tuned\_baseline/\allowbreak full/state.json}; \texttt{playground/\allowbreak\_output/\allowbreak162\_shadow\_caster\_table\_tuned\_baseline/\allowbreak quick/state.json}). Time to train: none. Table build time: 6.6 s for all 27 tables, about 0.24 s per table (same state.json, stages.table).
 
 \subsection*{Sources}
 \begin{itemize}[nosep]

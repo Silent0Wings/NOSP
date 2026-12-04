@@ -17,7 +17,8 @@
 \end{winnercard}
 \subsection*{Architecture}
 \Cref{fig:w174-arch} shows which part runs where and what passes between them: the host reads the stored rows and uploads one record per object; one GPU pass tests every bin and writes the draw commands.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/cpu, text width=2.4cm] (rw) {frustum test, key, stored row per kept object};
   \node[nosp/cpu, text width=2.2cm, right=of rw] (rec) {record upload (one per object)};
@@ -40,10 +41,11 @@
 % source: winning_ideas\174_scene_table_gpu_bins_pass\README.md; winning_ideas\174\_scene\_table\_gpu\_bins\_pass\configs\scene\_stored\_tables.json
 
 \subsection*{Model}
-No model is trained, and no network is used. The pass is a GPU compute shader with one invocation per row entry of every kept object. In the full run the pass covers about 21,800 entries per frame and writes about 17,100 draw commands. The visibility rule is winner \idearef{147}'s bin order: a group's bins in order, then its tail.
+No model is trained, and no network is used. The pass is a GPU compute shader with one invocation per row entry of every kept object. In the full run, at 10 objects on the walk-through mix, the pass touches about 21,200 entries per frame and writes about 16,800 draw commands. The visibility rule is winner \idearef{147}'s bin order: a group's bins in order, then its tail.
 
 \subsection*{Guards of a run}
 \Cref{fig:w174-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+
 \begin{nospseq}{run\_all.bat,run\_flow.py,tool (C++),GPU,gate}{174 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w174-seq}}
   \nospguard{1}{static integrity check first}{BROKEN: ERROR verdict}
   \nospmsg{1}{2}{full run (measured)}

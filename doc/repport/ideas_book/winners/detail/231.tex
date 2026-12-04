@@ -4,7 +4,8 @@
 \subsection*{Model}
 Two model families were tried, both fitted on the 384 train views of each scene. The trees are idea \idearef{230}'s. They are a random forest or boosted trees for the stop level, and the mask family \texttt{rf\_union}, which was picked in all four scenes. The level model is a forest on bonsai and boosted trees on truck, garden and stump. The network has one shared body of 8, 64 and 32 units with ReLU, and two outputs from its last layer: 4096 mask logits and one stop level. It has 137,857 parameters, about 0.55 MB. It is trained on the GPU (CUDA only) and run on the CPU in native code. The trees are fitted on the CPU with scikit-learn 1.6.1 and LightGBM 4.6.0, all threads (idea \idearef{230}'s \texttt{fit\_trees.py}, no GPU option): per scene the two level models took 0.13 to 0.60 s on 384 rows, the three forest masks 0.40 to 0.55 s each, and the boosted mask 3.3 to 3.6 s on 1,500,000 rows (\texttt{fit\_models.log} in each \texttt{full/<nn>\_policy\_<scene>/<scene>/} folder of \texttt{playground/\_output/231\_splat\_single\_onion\_cache}). The network is trained on the GPU (NVIDIA GeForce RTX 3080 Laptop GPU, torch 2.8.0 with CUDA 12.6) on 326 fit rows with 58 held rows: 2,193 to 4,000 steps, 10.8 to 22.3 s per scene (\texttt{net/result.json} and \texttt{net/train.log} in the same folders).
 \Cref{fig:w231-3} shows training and export.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data, text width=2.4cm] (v) {384 train views per scene};
   \node[nosp/cpu, text width=2.6cm, right=of v] (t) {truth: full-sort picture per view};
@@ -30,11 +31,10 @@ Two model families were tried, both fitted on the 384 train views of each scene.
 
 \subsection*{Sources}
 \begin{itemize}[nosep]
-  \src{winning_ideas/_output/231_splat_single_onion_cache/full/reports/summary.md}{deciding numbers, judged and reported arms, ratios and ranges, adaptivity counts, quality and memory, time by part, routes and hit rates, inference per part, calibration, offline cost, validity, limits}
+  \src{winning_ideas/_output/231_splat_single_onion_cache/full/reports/summary.md}{deciding numbers, arms, ratios and ranges, adaptivity, quality and memory, time by part, inference, calibration, offline cost, validity, limits}
   \src{winning_ideas/_output/231_splat_single_onion_cache/full/verdict.json}{verdict PASS, 4 of 4; gate spec; hardware; power plan Turbo; stage finish times; thermal checks}
   \src{playground/231_splat_single_onion_cache/README.md}{design, layers, key, models and network size, view counts, plan estimates, stages, risks, not claimed}
   \src{doc/ideas/catalog.json}{entry 231: one line, abstract, gate note}
   \src{winning_ideas/231_splat_single_onion_cache/GRADUATION.md}{graduation, verdict PASS 4/4, reported-arm note}
-  \src{.ignore/implementation/splat_gate_397.md}{gate text in force}
-  \src{.ignore/implementation/splat_cache_findings_decisions_plans.md}{decisions 392 to 399 and the gate history}
+  \src{.ignore/implementation/splat_gate_397.md, splat_cache_findings_decisions_plans.md}{gate text in force; decisions 392 to 399 and the gate history}
 \end{itemize}

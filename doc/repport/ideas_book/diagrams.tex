@@ -39,7 +39,7 @@
   \foreach \a [count=\i] in {#1} {\global\nospSeqActors=\i}%
   % actors spread over at most about 15 cm, so any count from 2 to 6 fits the text width
   \pgfmathsetmacro{\nospSeqX}{min(2.9, 14.5/max(1,\the\nospSeqActors-1))}%
-  \begin{figure}[H]\centering
+  \begin{figure}[htbp]\centering
   \begin{tikzpicture}[x=\nospSeqX cm, y=-0.68cm]
   \foreach \a [count=\i] in {#1} {\node[nosp/actor, minimum width={min(1.9cm, 0.92*\nospSeqX cm)}] (seqA\i) at (\i,0) {\a};}%
 }{%
@@ -63,7 +63,7 @@
   \fi}
 
 \newcommand{\nospsidebyside}[5]{%
-  \begin{figure}[H]\centering
+  \begin{figure}[htbp]\centering
   \begin{tikzpicture}
     \node[font=\small\bfseries] at (0,2.4) {#1};
     \begin{scope}[shift={(0,0)}]#2\end{scope}

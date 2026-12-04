@@ -12,14 +12,14 @@
   \cardrow{Trained where}{No training. The picks were fixed by winner \idearef{75}'s method and read from winner \idearef{81}'s frozen output.}
   \cardrow{Inferred where}{No inference runs in this idea: the picks are copied from winner \idearef{81}'s frozen \texttt{picks.npz} and checked by hash (\texttt{scripts/run\_flow.py}). In winner \idearef{81} the lookup ran in NumPy on the CPU (\texttt{playground/81\_root\_bvh\_time\_wider/scripts/sweep\_core.py}). Its per-view cost (kNN fit and predict, 0.0825 to 0.1234 ms per view) is reported in winner 81's record, not gated.}
   \cardrow{Train--run mismatch}{No training in this idea. Inherited from winner \idearef{81}: the lookup is fitted on counted costs but judged on time. The timing here ran in Turbo; winner \idearef{81}'s record was taken in Performance (\texttt{run.json}, power plan before and after timing).}
-  \cardrow{Ablation evidence}{Reported only: the plain bvh-index tree arm and the kNN timings are in winner 81's record; this idea's gate does not use them.}
+  \cardrow{Ablation evidence}{Reported only: the plain bvh-index tree arm and the kNN timings are in winner \idearef{81}'s record; this idea's gate does not use them.}
   \cardrow{Reproduce}{\texttt{playground\textbackslash 191\_root\_bvh\_time\_wider\_turbo\_confirm\textbackslash run\_all.bat} (full re-time, about 20 minutes; the \texttt{--quick} run ends INCOMPLETE by design).}
 \end{winnercard}
 \subsection*{Architecture}
 Not applicable: the pick is a rule over prebuilt trees, and no network is involved.
 
 \subsection*{Model}
-No model is trained. The pick's per-view cost is reported in winner 81's record only.
+No model is trained. The pick's per-view cost is reported in winner \idearef{81}'s record only.
 
 \subsection*{Cost}
 \begin{itemize}[nosep]

@@ -2,9 +2,10 @@
 \ideaheader{232\string_splat\string_frustum\string_cells\string_view\string_stop}{Idea 232: Exact splat cell frustum culling and a per-view stop level}{\verdictWin}{Culling}{mix}{CPU}{speed}{Idea \idearef{230}'s exact cell frustum test and a per-view stop level, without the cached cell mask. On four real scenes it draws 4.14 \% to 6.85 \% faster than each scene's best fixed stop level, with every judged view at 30 dB or more.}
 \input{plain/232.tex}
 
-\paragraph{Builds on.} idea 230 (splat cells view stop).
+\paragraph{Builds on.} idea \idearef{230} (splat cells view stop).
 
 \Cref{fig:poster-232} gives the idea at a glance.
+
 \winnerposter{id=232, title={exact splat cell frustum culling and a per-view stop},
   baseline={per-splat view test,project and sort,blend to one stop (the best fixed setting)},
   solution={exact cell box test,cache lookup of the stop,miss: small trees,blend kept splats to the stop},
@@ -24,7 +25,8 @@
 \subsection*{Mechanism}
 The renderer draws splats in depth order and stops each pixel once it is almost opaque. Idea \idearef{230} groups the splats into cells, so whole cells can be skipped. This variant keeps only two parts of that idea: an exact box test of each cell against the view, and a per-view stop level. Both run on the CPU, inside the timed frame.
 \Cref{fig:w232-1} shows the run-time steps.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 4mm, every node/.append style={font=\footnotesize}]
   \node[nosp/data, text width=1.5cm] (in) {camera view};
   \node[nosp/cpu, text width=2.3cm, right=of in] (box) {exact box test: skip cells outside the view};
@@ -44,12 +46,14 @@ The renderer draws splats in depth order and stops each pixel once it is almost 
 
 \subsection*{How it works}
 \Cref{fig:w232-steps} shows the method step by step on real data from its run.
+
 \begin{figure}[htbp]\centering
 \includegraphics[width=\linewidth]{figures/winners/w232_steps.png}
 \caption{232 step by step on the Bonsai scene, view 9025: the cells, only the cells in the view kept, this view's own stop against the best fixed setting, and the picture and frame time (496 ms against 537 ms). Sources in the figure.}\label{fig:w232-steps}
 \end{figure}
 
 \Cref{fig:w232-pipe} follows one camera view through 232, from the cells to the picture.
+
 \begin{nosppipeline}{How 232 works, from the camera view to the picture. Green: kept cells, the entry used, the splats blended; magenta (dashed): cells skipped, a miss, or splats never blended; blue: stored data (cells, the zone, the trees); yellow: where the pixel stops. The first step is built once (the cell tree, 12 levels deep; the stop cache and the small trees, from the train views). A hit on the cache gives the stop with no model; a miss asks the small trees. Everything runs on one CPU thread inside the timed frame. Illustration, not a measured view.\label{fig:w232-pipe}}
   \nosppanel{the scene's splats in 4096 cells (built once)}{%
     \begin{scope}[shift={(-0.75,-0.75)}]
@@ -94,7 +98,8 @@ The cell test is exact: a cell is skipped only when its box lies outside the vie
 
 \subsection*{Test gate}
 \Cref{fig:w232-2} shows the test gate.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=3.0cm] (arms) {arms: \texttt{frustum\_level} (decides), \texttt{level}, \texttt{const\_best} (baseline), winner 220's arm (reported)};
   \node[nosp/cpu, text width=3.0cm, right=of arms] (runs) {4 scenes, 96 judged views each, timed on the same views};
@@ -104,7 +109,7 @@ The cell test is exact: a cell is skipped only when its box lies outside the vie
   \draw[nosp/arrow] (arms) -- (runs); \draw[nosp/arrow] (runs) -- (crit);
   \draw[nosp/arrow] (crit) -- (pass); \draw[nosp/arrow] (crit) -- (fail);
 \end{tikzpicture}
-\caption{232 gate. The 30 dB floor is a second criterion on every judged view.}\label{fig:w232-2}
+\caption{232 gate. The 30 dB floor is a second criterion on every judged view. Source: \texttt{playground/232\_splat\_frustum\_cells\_view\_stop/README.md}.}\label{fig:w232-2}
 \end{figure}
 % source: playground\232_splat_frustum_cells_view_stop\README.md
 The gate, as recorded (verdict.json, decision 400, same bar as decision 397):
@@ -113,18 +118,20 @@ The gate, as recorded (verdict.json, decision 400, same bar as decision 397):
 Idea 232 gate (owner's picks of 2026-11-29, decision 400, same bar as decision 397, fixed before any full run). PASS when, on all four real scenes, the deciding arm's (frustum\_level) median per-view frame time ratio against the best fixed setting of that scene (arm const\_best) and the upper end of its 95 \% range are at or below 1.015 (faster or equal, within the 1.5 \% stopwatch tolerance), and every judged view is at 30 dB or more against the full sort, with the cache lookup and the model's inference time counted inside the frame time.
 \end{quote}
 
-The record adds these terms of the same gate: winner 220's arm is timed and reported, not a criterion; a quality loss down to the floor and a larger memory use are measured and stated, not criteria; holes are reported only, and the 30 dB bar is a criterion. The full result is PASS 4 of 4 (exit 0, 2026-11-30).
+The record adds these terms of the same gate: winner \idearef{220}'s arm is timed and reported, not a criterion; a quality loss down to the floor and a larger memory use are measured and stated, not criteria; holes are reported only, and the 30 dB bar is a criterion. The full result is PASS 4 of 4 (exit 0, 2026-11-30).
 
 \subsection*{Results against the baselines}
 \Cref{fig:onion_splat_results} puts this idea beside idea \idearef{231} on speed and worst judged view.
-\paperfig[.6\linewidth]{onion_splat_results}{Splat rendering, four scenes (measured): percent faster than the best fixed setting against the worst judged view. Every point is above the 30 dB floor. The two-answer cache of idea \idearef{231} keeps more quality and gains less (garden is 0.27 \% slower); this idea's stop-level zones beside exact culling gain 4.14 to 6.85 \% close to the floor. In the figure, a ``case'' number is an idea number.}
+
+\paperfig[.6\linewidth]{onion_splat_results}{Splat rendering, four scenes (measured): percent faster than the best fixed setting against the worst judged view. Every point is above the 30 dB floor. The two-answer cache of idea \idearef{231} keeps more quality and gains less (garden is 0.27 \% slower); this idea's stop-level zones beside exact culling gain 4.14 to 6.85 \% close to the floor. In the figure, a ``case'' number is an idea number. Source: \texttt{playground/\_output/232\_splat\_frustum\_cells\_view\_stop/full/reports/summary.md} and the 231 summary, \texttt{winning\_ideas/\_output/231\_splat\_single\_onion\_cache/full/reports/summary.md}.}
 % source: winning_ideas\_output\231_splat_single_onion_cache\full\reports\summary.md; winning_ideas\_output\232_splat_frustum_cells_view_stop\full\reports\summary.md
 
 \Cref{tab:w232-1} gives the result per scene. The time ratio is the median per-view ratio against the best fixed setting of the same scene. Savings are 100 minus the ratio, in percent.
-\begin{table}[H]\centering\small
-\caption{232 per scene, arm \texttt{frustum\_level} against the best fixed setting (\texttt{const\_best}) and against winner 220's arm (\texttt{base\_t03}, stop 0.03). The worst view is the lowest PSNR of the judged views.}\label{tab:w232-1}
+
+\begin{table}[htbp]\centering\footnotesize
+\caption{232 per scene, arm \texttt{frustum\_level} against the best fixed setting (\texttt{const\_best}) and against winner \idearef{220}'s arm (\texttt{base\_t03}, stop 0.03). The worst view is the lowest PSNR of the judged views.}\label{tab:w232-1}
 \begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}\toprule
-Scene & Best fixed setting (rung) & Ratio (95 \% range) & Faster than the best fixed setting & Faster than winner 220 & Worst view \\\midrule
+Scene & Best fixed (rung) & Ratio (95 \% range) & Faster than best fixed & Faster than winner 220 & Worst view \\\midrule
 bonsai & 0.065 (3) & 0.9370 (0.9321 to 0.9480) & 6.30 \% & 13.77 \% & 30.64 dB \\
 truck & 0.05 (2) & 0.9362 (0.9224 to 0.9434) & 6.38 \% & 11.38 \% & 30.36 dB \\
 garden & 0.08 (4) & 0.9586 (0.9523 to 0.9611) & 4.14 \% & 14.91 \% & 30.45 dB \\
@@ -132,15 +139,17 @@ stump & 0.10 (5) & 0.9315 (0.8984 to 0.9383) & 6.85 \% & 19.10 \% & 30.63 dB \\
 \bottomrule\end{tabularx}
 \end{table}
 % source: playground\_output\232_splat_frustum_cells_view_stop\full\reports\summary.md; playground\_output\232_splat_frustum_cells_view_stop\full\verdict.json; winning_ideas\232_splat_frustum_cells_view_stop\GRADUATION.md
-Judged views at 30 dB or more: 96 of 96 on every scene. Every scene passed the gate. Winner 220's arm is slower than the best fixed setting on all four scenes (by 5.47 \% to 14.86 \%). \Cref{fig:w232-v1} plots the same ratios against the best fixed setting, with their 95 \% ranges, and the worst views against the 30 dB floor.
-\begin{figure}[H]\centering
+Judged views at 30 dB or more: 96 of 96 on every scene. Every scene passed the gate. Winner \idearef{220}'s arm is slower than the best fixed setting on all four scenes (by 5.47 \% to 14.86 \%). \Cref{fig:w232-v1} plots the same ratios against the best fixed setting, with their 95 \% ranges, and the worst views against the 30 dB floor.
+
+\begin{figure}[htbp]\centering
 \includegraphics[width=.92\linewidth,height=.72\textheight,keepaspectratio]{figures/winners/w232_result.png}
 \caption{Deciding arm \texttt{frustum\_level} and the level-only arm, against the best fixed setting of each scene (ratio 1.0, the solid line; the dashed red line is the gate at 1.015). Whiskers show the 95 \% range. The labels give the saving. Right: the worst of the 96 judged views of \texttt{frustum\_level} is above the 30 dB floor on every scene. Source: playground/\_output/232\_splat\_frustum\_cells\_view\_stop/full/reports/summary.md (arms per scene, deciding numbers) and full/verdict.json (gate).}\label{fig:w232-v1}
 \end{figure}
 % source: playground\_output\232_splat_frustum_cells_view_stop\full\reports\summary.md; playground\_output\232_splat_frustum_cells_view_stop\full\verdict.json; doc\repport\figures\winners\scripts\w232_result.py
 
 \Cref{tab:w232-1b} sets the level alone beside the cells and the level together. The last column is the gain the cells add over the level alone, in percentage points, computed here from the two savings.
-\begin{table}[H]\centering\small
+
+\begin{table}[htbp]\centering\small
 \caption{232, the level alone (\texttt{level}) against the level with the cell test (\texttt{frustum\_level}). Both are timed on the same views against the same constant. The level alone has its own verdict.}\label{tab:w232-1b}
 \begin{tabularx}{\linewidth}{@{}Xrrrr@{}}\toprule
 Scene & \texttt{level} faster by & \texttt{frustum\_level} faster by & Cells add (points) & \texttt{level} verdict \\\midrule
@@ -156,7 +165,7 @@ The level alone passes on all four scenes, but on garden it is not faster than t
 The reported arms are these. \texttt{frustum\_level\_model} (cache off, the model answers every view) is faster than the best fixed setting by 6.63 \%, 6.51 \%, 4.59 \% and 6.82 \% (bonsai, truck, garden, stump), with worst views of 30.24, 30.07, 30.60 and 30.47 dB. The oracle arm (the loosest passing rung for each view) is faster by 5.55 \%, 3.85 \%, 0.48 \% and 5.24 \%. The record does not explain why the oracle is less fast than \texttt{frustum\_level} on all four scenes.
 
 \paragraph{Time by part (bonsai).} \Cref{tab:w232-3} gives the frame time of one scene in the arms that matter. The shares are of the frame.
-\begin{table}[H]\centering\small
+\begin{table}[htbp]\centering\small
 \caption{232, bonsai, time by part (ms per frame and share). The cell test is the part called ``frustum''; the decision (key, lookup and models) is 0.01 \% of the frame for \texttt{frustum\_level}.}\label{tab:w232-3}
 \begin{tabularx}{\linewidth}{@{}Xrrrrrr@{}}\toprule
 Arm & ms per frame & Cell test & Projection and emit & Sort & Blend & Cache hits \\\midrule
@@ -170,8 +179,8 @@ frustum\_level & 428.21 & 1.77 \% & 5.47 \% & 4.06 \% & 88.69 \% & 81.25 \% \\
 The blend is most of the frame in every arm. The cell test takes 1.77 \% of the frame in \texttt{frustum\_level}, against 3.48 \% in the constant.
 
 \paragraph{Adaptivity.} The stop levels used per view show whether the arm adapts. \Cref{tab:w232-4} counts the views of the 96 per scene. ``Looser'' means the arm's rung is above the constant's rung.
-\begin{table}[H]\centering\small
-\caption{232, the adaptivity counts of \texttt{frustum\_level}. Rung 0 is stop 0.03 and rung 7 is stop 0.20 (the eight-rung ladder of idea 230). All four scenes needed a different constant.}\label{tab:w232-4}
+\begin{table}[htbp]\centering\small
+\caption{232, adaptivity of \texttt{frustum\_level}. Rung 0 is stop 0.03, rung 7 is stop 0.20 (idea \idearef{230} ladder).}\label{tab:w232-4}
 \begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}\toprule
 Scene & Best fixed setting (rung) & Distinct rungs used & Looser than constant & Equal & Tighter \\\midrule
 bonsai & 0.065 (3) & 3 & 93 of 96 & 3 & 0 \\
@@ -185,15 +194,15 @@ On no judged view was the constant under 30 dB while the arm held 30 dB. The rec
 
 \subsection*{Limits and disclaimer}
 \begin{itemize}[nosep]
-  \item One CPU thread, the one-thread reference renderer at 512 by 512. No GPU renderer and no multi-thread renderer was timed.
+  \item One CPU thread at 512 by 512. No GPU or multi-thread renderer was timed.
   \item Orbit views only: three distance bands looking at the scene centre. Views from inside a scene were not tested.
   \item Flicker between frames was not measured. The cache's coverage outside the orbit zones is not verified.
   \item One colour per splat; higher-order colour was not tested.
   \item The garden scene gains nothing from the stop level alone (\texttt{level} ratio 1.0005). The gain there comes from the cell test.
-  \item Quality given up is real: the median view is 31.51 to 33.32 dB, and the worst views are 30.36 to 30.64 dB. Winner 220's arm (stop 0.03) keeps its worst views at 36.82 to 43.52 dB (\Cref{tab:w232-5}).
+  \item Quality given up is real: the median view is 31.51 to 33.32 dB, and the worst views are 30.36 to 30.64 dB. Winner \idearef{220}'s arm (stop 0.03) keeps its worst views at 36.82 to 43.52 dB (\Cref{tab:w232-5}).
   \item Holes (wrongly hidden parts) are reported only. The record reports zero holes.
-  \item Winner 220's arm (stop 0.03) is reported only. The gain is counted against the best fixed setting of each scene, which is the gate of the record.
-  \item The graduation integrity check reports stale output folders from an older flow (\texttt{full/reports}, \texttt{quick/reports}). They are not part of the result.
+  \item Winner \idearef{220}'s arm (stop 0.03) is reported only. The gain is counted against the best fixed setting of each scene, which is the gate of the record.
+  \item Stale output folders from an older flow (\texttt{full/reports}, \texttt{quick/reports}) are not part of the result.
 \end{itemize}
 
 \subsection*{Scene sources and disclaimer}

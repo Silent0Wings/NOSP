@@ -17,13 +17,13 @@
   \cardrow{Reproduce}{\texttt{playground/211\_shared\_cache\_non\_blocking\_batch/run\_all.bat} (full run, after the pins are set; the winner folder is a frozen copy).}
 \end{winnercard}
 \subsection*{Model}
-The model is idea \idearef{209}'s retrained network for T100k\_1, one per model seed (1337, 2024 and 7). Nothing is trained in this idea. Its architecture: a small fully connected network on 23 inputs per part (15 geometric features of the part for the camera, plus the part's learned embedding of 8 values), hidden layers of 24 and 16 units with ReLU, and 1 output (the hide score); 993 network weights plus the embedding table of 1,464 parts by 8, so 12,705 float32 values and a 50,852-byte file per seed (header of \texttt{playground/\_output/209\_many\_copies\_shared\_cache\_timed/full/04\_export/T100k\_1/seed1337\_all.x149net}; \texttt{playground/149\_gpu\_resident\_visibility/scripts/visibility\_core.py}, \texttt{pack\_weights}). The network is run on the GPU and answers the cache misses. The record for the full run lists the same three networks as idea \idearef{209}'s run 2 export.
+The model is idea \idearef{209}'s retrained network for T100k\_1, one per model seed (1337, 2024 and 7). Nothing is trained in this idea. Its architecture: a small fully connected network on 23 inputs per part (15 geometric features of the part for the camera, plus the part's learned embedding of 8 values), hidden layers of 24 and 16 units with ReLU, and 1 output (the hide score); 993 network weights plus the embedding table of 1,464 parts by 8, so 12,705 float32 values and a 50,852-byte file per seed (header of \texttt{playground/\allowbreak\_output/\allowbreak 209\_many\_copies\_shared\_cache\_timed/\allowbreak full/\allowbreak 04\_export/\allowbreak T100k\_1/\allowbreak seed1337\_all.x149net}; \texttt{playground/\allowbreak 149\_gpu\_resident\_visibility/\allowbreak scripts/\allowbreak visibility\_core.py}, \texttt{pack\_weights}). The network is run on the GPU and answers the cache misses. The record for the full run lists the same three networks as idea \idearef{209}'s run 2 export.
 
 \subsection*{Cost}
 \begin{itemize}[nosep]
   \item Full run, Turbo: the timing stage took 3524.1 s (about 59 minutes). The parity stage took 13.9 s and the score stage 2.2 s (\texttt{state.json}).
   \item The flow's written estimate for timing was 90 minutes. The config calls that a guess, not a measurement.
-  \item Training: none in this idea. Quick run: 0.5 minutes (28.8 s, the sum of its stage times; \texttt{playground/\_output/211\_shared\_cache\_non\_blocking\_batch/quick/state.json}).
+  \item Training: none in this idea. Quick run: 0.5 minutes (28.8 s, the sum of its stage times; \texttt{playground/\allowbreak\_output/\allowbreak 211\_shared\_cache\_non\_blocking\_batch/\allowbreak quick/\allowbreak state.json}).
 \end{itemize}
 
 \subsection*{Sources}

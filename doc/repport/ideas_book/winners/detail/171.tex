@@ -10,21 +10,22 @@
   \cardrow{Baseline}{Per-object frustum culling (the strongest baseline) and draw-everything; an A/A twin of the frustum arm.}
   \cardrow{Comparison protocol}{10, 40 and 160 objects of 9 merged meshes; walk-through mix; seeds 1337, 2024, 7, worst seed; 95 \% bootstrap CI\citep{efron1993bootstrap}; one laptop, RTX 3080; hardware record VALID.}
   \cardrow{Trained where}{Nothing is trained in 171. The networks are idea \idearef{149}'s (27 files: 9 meshes, 3 seeds), and idea \idearef{149}'s record says its training runs on the GPU (\texttt{gpu\_train.py}).}
-  \cardrow{Inferred where}{Idea 149's network runs on the GPU, in the per-object cull compute pass, on a cache miss only. No CPU inference, no ONNX Runtime. The zone test and cell lookup run on the host every frame; all of it is inside the gated frame time.}
+  \cardrow{Inferred where}{Idea \idearef{149}'s network runs on the GPU, in the per-object cull compute pass, on a cache miss only. No CPU inference, no ONNX Runtime. The zone test and cell lookup run on the host every frame; all of it is inside the gated frame time.}
   \cardrow{Train--run mismatch}{None for 171 itself: it reads idea \idearef{149}'s networks as they are, with no retraining.}
   \cardrow{Ablation evidence}{All three cache arms (v3, v2, onion4) are reported side by side against both baselines. No other ablation recorded.}
   \cardrow{Reproduce}{\texttt{playground\textbackslash 171\_scene\_visibility\_caches\_fixed\textbackslash cpp\textbackslash build\_tool.bat}, then \texttt{playground\textbackslash run\_measured.bat playground\textbackslash 171\_scene\_visibility\_caches\_fixed} (full run); setup and all steps in \texttt{doc/ideas/RUNBOOK.md}.}
 \end{winnercard}
 \subsection*{Architecture}
 \Cref{fig:w171-arch} shows which part runs where and what passes between them: the host tests the zone for each object; only a miss runs idea \idearef{149}'s network on the GPU inside the cull pass.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 8mm]
   \node[nosp/data, text width=1.9cm] (cam) {camera in the object's frame};
   \node[nosp/cpu, text width=2.4cm, right=of cam] (z) {host: zone test, cell or anchor lookup};
   \node[nosp/gpu, text width=2.5cm, right=of z] (net) {network in the cull pass, on a miss only};
   \node[nosp/gpu, text width=1.9cm, right=of net] (dr) {draw the kept parts};
   \node[nosp/data, text width=2.6cm, below=of net] (ca) {the object's cache (v3 table, v2 or onion4 anchors)};
-  \node[nosp/model, text width=2.7cm, above=of net] (w) {idea 149's networks (27 files, shared, read only)};
+  \node[nosp/model, text width=2.7cm, above=of net] (w) {idea \idearef{149}'s networks (27 files, shared, read only)};
   \draw[nosp/arrow] (cam) -- (z);
   \draw[nosp/arrow] (z) -- node[above, font=\scriptsize] {miss} (net);
   \draw[nosp/arrow] (net) -- node[right, font=\scriptsize] {store} (ca);
@@ -43,7 +44,8 @@
 % source: winning_ideas\171_scene_visibility_caches_fixed\README.md; winning_ideas\171\_scene\_visibility\_caches\_fixed\configs\scene\_visibility\_caches\_fixed.json; winning_ideas\149\_gpu\_resident\_visibility\configs\gpu\_resident\_visibility.json
 
 \Cref{fig:w171-state} shows the two states of one object's cache.
-\begin{figure}[H]\centering
+
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=34mm]
   \node[nosp/state start, text width=3.2cm] (h) {stored answer reused};
   \node[nosp/state, right=of h, text width=3.2cm] (m) {network runs in the cull pass};
@@ -62,6 +64,7 @@ No model is trained here. The networks are idea \idearef{149}'s, 27 files in all
 
 \subsection*{Guards of a run}
 \Cref{fig:w171-seq} shows a full run in order, and every point where a guard can stop it before the gate is read.
+
 \begin{nospseq}{run\_all.bat,run\_flow.py,tool (C++),GPU,gate}{171 full run: the stages of its flow and the guards that can stop it (red). Stages from its run\_flow.py; guards from the playground rules.\label{fig:w171-seq}}
   \nospguard{1}{static integrity check first}{BROKEN: ERROR verdict}
   \nospmsg{1}{2}{full run (measured)}
@@ -81,9 +84,10 @@ No model is trained here. The networks are idea \idearef{149}'s, 27 files in all
 
 
 \subsection*{Cost}
-Time to run: full run 12.6 minutes, against a written estimate of 20 minutes (item 182). Quick run: 1.2 minutes (73.6 s, the sum of its stage times; 10 objects, seed 1337; \texttt{playground/\_output/171\_scene\_visibility\_caches\_fixed/quick/state.json}). Time to train: none here. The networks were trained in idea \idearef{149} (54 networks, on the RTX 3080 Laptop GPU; idea \idearef{149}'s state.json), each in a time within the range below.
+Time to run: full run 12.6 minutes, against a written estimate of 20 minutes (item 182). Quick run: 1.2 minutes (73.6 s, the sum of its stage times; 10 objects, seed 1337; \texttt{playground/\allowbreak\_output/\allowbreak 171\_scene\_visibility\_caches\_fixed/\allowbreak quick/\allowbreak state.json}). Time to train: none here. The networks were trained in idea \idearef{149} (54 networks, on the RTX 3080 Laptop GPU; idea \idearef{149}'s state.json), each in a time within the range below.
 \Cref{fig:w171-c5} plots the training time.
-\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=2cm]{seconds}{Training time per network}{Range of the training times of the 54 networks of idea 149: 1.012 s (fastest) to 2.671 s (slowest).\label{fig:w171-c5}}
+
+\begin{nospchart}[nosp base, xmin=0, enlarge x limits={upper, value=0.14}, height=2cm]{seconds}{Training time per network}{Range of the training times of the 54 networks of idea \idearef{149}: 1.012 s (fastest) to 2.671 s (slowest).\label{fig:w171-c5}}
   \nosprange{Training time per network}{1.01}{2.67}{nospPurple}
 \end{nospchart}
 % source: winning_ideas\171_scene_visibility_caches_fixed\GRADUATION.md

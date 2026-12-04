@@ -2,12 +2,12 @@
 \subsection*{Idea 180: Two-layer inference on the onion cache, timed: details}\label{detail:180}
 \noindent\textit{Back to the chapter: page~\pageref{idea:180}.}\par\medskip
 \begin{winnercard}
-  \cardrow{Objective}{Whole frame time, every cost inside (prefetch work included), against winner 160's setting (V2) and against the whole-mesh draw. Lower is better.}
+  \cardrow{Objective}{Whole frame time, every cost inside (prefetch work included), against winner \idearef{160}'s setting (V2) and against the whole-mesh draw. Lower is better.}
   \cardrow{Task}{Input: a mesh and a camera path (a cold pass, then a warm pass). Output: the parts to draw in each frame, and the picture.}
-  \cardrow{Success criterion}{For every tier: the median over the tier's meshes of the worst seed is below 1, and its 95 \% upper end is below 1, for (a) against V2 on winner 160's own path, (b) against the whole-mesh draw on that path and (c) against V2 on the 0.5 degrees per frame path. The A/A control must be within 0.25 \% of 1 (half-width at most 0.5 \%), else INCOMPLETE.}
+  \cardrow{Success criterion}{For every tier: the median over the tier's meshes of the worst seed is below 1, and its 95 \% upper end is below 1, for (a) against V2 on winner \idearef{160}'s own path, (b) against the whole-mesh draw on that path and (c) against V2 on the 0.5 degrees per frame path. The A/A control must be within 0.25 \% of 1 (half-width at most 0.5 \%), else INCOMPLETE.}
   \cardrow{Intended use}{Single static meshes of three size tiers, seen from a camera that moves slowly, on one RTX 3080 laptop, in Turbo.}
-  \cardrow{Out of scope}{Fast motion (2 degrees per frame) and walks without momentum (reported only); camera jumps; scenes of many objects; winners 160 and 165 themselves.}
-  \cardrow{Baseline}{Winner 160's setting (V2) and the whole-mesh draw, both timed in the same tool and the same run. Winner 165's tuned onion is reported, not gated.}
+  \cardrow{Out of scope}{Fast motion (2 degrees per frame) and walks without momentum (reported only); camera jumps; scenes of many objects; winners \idearef{160} and \idearef{165} themselves.}
+  \cardrow{Baseline}{Winner \idearef{160}'s setting (V2) and the whole-mesh draw, both timed in the same tool and the same run. Winner \idearef{165}'s tuned onion is reported, not gated.}
   \cardrow{Comparison protocol}{9 meshes (3 per tier); 108 held-out views of idea \idearef{149}; 3 seeds; worst seed per mesh; 10 timed rounds; A/A control on seed 1337 only (owner setting); 95 \% bootstrap, 10000 resamples, seed 20261109.}
   \cardrow{Trained where}{Nothing is trained here. The network is idea \idearef{149}'s, read as pinned files.}
   \cardrow{Inferred where}{Layer 1 (on a miss) and layer 2 (prefetch) run the network on the GPU, in the same pass when a frame runs both. The zone test and the predictor run on the CPU, inside the timed host decision. The network's cost is inside the timed number.}
@@ -16,7 +16,7 @@
   \cardrow{Reproduce}{\texttt{playground\textbackslash 180\_two\_layer\_prefetch\_onion\textbackslash run\_all.bat} (full run; \texttt{--quick} is a wiring check only).}
 \end{winnercard}
 \subsection*{Architecture}
-Layer 1 is winner 160's rule, unchanged in its logic. The network is idea \idearef{149}'s. The timed arm uses a lean network run, a vertex-stage pass, which is the same arithmetic as winner 160's pass but cheaper (the table in Results). The GPU network run costs are in the cost table below.
+Layer 1 is winner \idearef{160}'s rule, unchanged in its logic. The network is idea \idearef{149}'s. The timed arm uses a lean network run, a vertex-stage pass, which is the same arithmetic as winner \idearef{160}'s pass but cheaper (the table in Results). The GPU network run costs are in the cost table below.
 
 \subsection*{Model}
 No model is trained here. The settings were fixed before timing: lead 1, share 0.5, margin 0.1; the new zone is widened to hold one step, up to 4.0 degrees; 2 spare lists; the lean network run (gate summary).
