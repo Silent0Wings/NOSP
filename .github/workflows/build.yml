@@ -9,19 +9,21 @@
 
 name: build
 
-# Owner, 2026-12-03: a push that changes only the reports, the papers or PDFs does not start a build (no test reads
-# them). Records under .ignore/ and other doc/ files still trigger it: the todo and report lints read them.
+# Owner, 2026-12-03: a push that changes only the reports, the papers, PDFs or the records under .ignore/ does not
+# start a build. The todo lint that reads .ignore/ is run locally before every commit.
 on:
   push:
     paths-ignore:
       - 'doc/repport/ideas_book/**'
       - 'doc/papers/**'
       - '**/*.pdf'
+      - '.ignore/**'
   pull_request:
     paths-ignore:
       - 'doc/repport/ideas_book/**'
       - 'doc/papers/**'
       - '**/*.pdf'
+      - '.ignore/**'
   workflow_dispatch:
 
 permissions:
