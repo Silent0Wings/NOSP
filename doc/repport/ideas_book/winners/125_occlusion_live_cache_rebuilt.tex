@@ -150,7 +150,7 @@ Gate: at every size tier (T100k, T250k, T500k), on 9 meshes with 8 camera paths 
 
 \begin{table}[htbp]\centering\small
 \caption{125 against its baselines, tiers T100k, T250k, T500k in turn. Ratios are of the whole-mesh draw.}\label{tab:w125-5}
-\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\hsize=1.09\hsize}Xl>{\raggedright\arraybackslash\hsize=0.50\hsize}X>{\raggedright\arraybackslash\hsize=0.50\hsize}X>{\raggedright\arraybackslash\hsize=1.91\hsize}X@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 Whole-mesh draw (baseline) & 9 & none & none & 1.000 \\
 Live cached arm, T100k & 9 & 1 network per seed & native CPU, on a miss & 0.8431 of the whole-mesh draw (CI upper 0.8588); 15.7 \% faster \\

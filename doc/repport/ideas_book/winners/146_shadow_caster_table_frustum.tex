@@ -131,7 +131,7 @@ Gate: at every size tier where a mesh applies, on 9 meshes and 3 seeds, the tabl
 
 \begin{table}[htbp]\centering\small
 \caption{146 against its baselines. Percentages are of frame time (decision and hand-off included), from the graduation record.}\label{tab:w146-5}
-\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\hsize=1.06\hsize}Xl>{\raggedright\arraybackslash\hsize=0.50\hsize}Xl>{\raggedright\arraybackslash\hsize=1.44\hsize}X@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 Checking every part (flat light-frustum test, baseline) & 9 & none & none & reference \\
 Box-tree light-frustum test (baseline) & 9 & box tree per mesh & none & the table is 67.3 / 70.8 / 81.0 \% faster (T100k / T250k / T500k) \\

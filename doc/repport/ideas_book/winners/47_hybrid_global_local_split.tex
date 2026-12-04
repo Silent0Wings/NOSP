@@ -186,7 +186,7 @@ Gate: on every seed, the held-out cost of H1 (fixed root, node-wise below) must 
 
 \begin{table}[htbp]\centering\small
 \caption{Idea 47 against its baselines. Each cell lists seeds 1337, 7 and 42 in that order. Cost is counted, not timed. Inference: the deployed ONNX graphs run in ONNX Runtime on the CPU (\texttt{CPUExecutionProvider} in \texttt{scripts/train\_hybrid.py}); the rollouts stage, every arm and seed, took 0.9 s in idea \idearef{47} and 2.2 s in idea \idearef{61} (\texttt{winning\_ideas/\_output/47\_hybrid\_global\_local\_split/full/state.json}, \texttt{winning\_ideas/\_output/61\_hybrid\_root\_confirm/full/state.json}).}\label{tab:w47-5}
-\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\hsize=1.72\hsize}X>{\raggedright\arraybackslash\hsize=0.63\hsize}X>{\raggedright\arraybackslash\hsize=0.51\hsize}X>{\raggedright\arraybackslash\hsize=1.27\hsize}X>{\raggedright\arraybackslash\hsize=0.88\hsize}X@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 H0, fully node-wise (control) & bunny, 240 views & 120 epochs, cpu & cpu, ONNX Runtime; all rollouts 0.9 s & baseline \\
 H1, gate arm: H1 / H0 & bunny, 60 held out & 120 epochs, cpu & cpu, ONNX Runtime; all rollouts 0.9 s & 0.99001, 0.99198, 0.98935: PASS \\

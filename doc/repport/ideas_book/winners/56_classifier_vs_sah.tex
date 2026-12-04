@@ -163,7 +163,7 @@ Gate, as recorded (confirmed by me on 2026-11-06, before any full run): for ever
 
 \begin{table}[htbp]\centering\small
 \caption{Idea 56 against its baselines. Each cell lists the pooled cost ratio against the default SAH tree. Cost is counted, not timed. Inference: ONNX Runtime on the CPU, one thread (\texttt{CPUExecutionProvider} in \texttt{playground/51\_cost\_model\_distillation/scripts/rank\_candidates.py}); the picks stage for all six models took 0.1 s (\texttt{winning\_ideas/\_output/56\_classifier\_vs\_sah/full/state.json}).}\label{tab:w56-5}
-\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\hsize=1.23\hsize}X>{\raggedright\arraybackslash\hsize=0.53\hsize}X>{\raggedright\arraybackslash\hsize=0.50\hsize}X>{\raggedright\arraybackslash\hsize=1.36\hsize}X>{\raggedright\arraybackslash\hsize=1.37\hsize}X@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 Default SAH tree (baseline) & bunny, 972 unseen views & none & none (no model) & cost 1.000 \\
 Classifier, seed 1337 & bunny, 972 unseen views & 60 epochs, cap split & cpu, ONNX Runtime, about 16 $\mu$s per pick & 0.99459; CI upper 0.99543; vs constant CI upper 0.99598: PASS \\

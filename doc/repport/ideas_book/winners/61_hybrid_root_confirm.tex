@@ -175,7 +175,7 @@ Gate, as recorded (declared before any run, my round 7 of decisions, item 3): fo
 
 \begin{table}[htbp]\centering\small
 \caption{Idea 61 against its baselines. Each cell lists seeds 1337, 7 and 42 in that order. Cost is counted, not timed. Inference: the deployed ONNX graphs run in ONNX Runtime on the CPU (\texttt{CPUExecutionProvider} in \texttt{scripts/train\_hybrid.py}); the rollouts stage, every arm and seed, took 2.2 s (\texttt{winning\_ideas/\_output/61\_hybrid\_root\_confirm/full/state.json}).}\label{tab:w61-5}
-\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\hsize=1.33\hsize}X>{\raggedright\arraybackslash\hsize=0.74\hsize}X>{\raggedright\arraybackslash\hsize=0.61\hsize}X>{\raggedright\arraybackslash\hsize=1.42\hsize}X>{\raggedright\arraybackslash\hsize=0.90\hsize}X@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 H0, fully node-wise (control, 120 epochs) & bunny, 256 held out & 120 epochs, cpu & cpu, ONNX Runtime; all rollouts 2.2 s & baseline \\
 H1, gate arm: H1 / H0 & bunny, 256 held out & 120 epochs, cpu & cpu, ONNX Runtime; all rollouts 2.2 s & 0.98987, 0.99177, 0.99081: PASS \\

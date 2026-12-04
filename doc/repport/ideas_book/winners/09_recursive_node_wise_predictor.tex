@@ -155,7 +155,7 @@ Gate, as recorded: for every seed, pooled depth-2 model cost / pooled depth-2 co
 
 \begin{table}[htbp]\centering\small
 \caption{Idea 09 against its baselines. Seeds 1337, 42 and 7. Cost is the repository's counted traversal cost, not a timed run.}\label{tab:w09-5}
-\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\hsize=1.52\hsize}X>{\raggedright\arraybackslash\hsize=0.98\hsize}X>{\raggedright\arraybackslash\hsize=0.59\hsize}X>{\raggedright\arraybackslash\hsize=0.89\hsize}X>{\raggedright\arraybackslash\hsize=1.03\hsize}X@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 Simple split rule, depth 2 (baseline) & bunny, 240 views & none & none & cost 1.000 \\
 Model, seed 1337 & bunny, 60 held out & 120 epochs, cpu & p99 304 microseconds at depth 4 (one run, on AC power) & 0.9367: PASS \\

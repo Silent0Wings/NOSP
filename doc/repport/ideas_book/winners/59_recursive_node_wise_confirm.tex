@@ -144,7 +144,7 @@ Gate, as recorded (declared before any run, my round 7 of decisions, item 1): fo
 
 \begin{table}[htbp]\centering\small
 \caption{Idea 59 against its baselines. Seeds 1337, 42 and 7. Cost is counted, not timed.}\label{tab:w59-5}
-\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\hsize=1.51\hsize}X>{\raggedright\arraybackslash\hsize=1.14\hsize}X>{\raggedright\arraybackslash\hsize=0.61\hsize}X>{\raggedright\arraybackslash\hsize=0.62\hsize}X>{\raggedright\arraybackslash\hsize=1.11\hsize}X@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 Simple split rule, depth 2 (baseline) & bunny, 1024 views, 256 held out & none & none & cost 1.000 \\
 Model, seed 1337 & bunny, 256 held out & 120 epochs, cpu & p99 382.5 microseconds at depth 4 (not gated) & 0.93939: PASS \\

@@ -130,7 +130,7 @@ The baseline is the default SAH tree, the entrant \texttt{flatbvh-sah} (a surfac
 
 \begin{table}[htbp]\centering\small
 \caption{Idea 14 against its baselines (the 2026-11-07 re-run, after the exporter fix). Gate: PASS, 9 of 11 units. Inference: none, the flow trains no model; each entrant's cost is counted on the CPU by \texttt{nosp\_structsel} (\texttt{playground/14\_per\_view\_structure\_selection/README.md}).}\label{tab:w14-5}
-\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\hsize=0.95\hsize}X>{\raggedright\arraybackslash\hsize=0.72\hsize}Xl>{\raggedright\arraybackslash\hsize=0.74\hsize}X>{\raggedright\arraybackslash\hsize=1.60\hsize}X@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 \texttt{tinybvh} (best overall) & bunny, 6000 views & none & none (no model) & mean 54466; 5.9 \% less than baseline \\
 \texttt{uniform-grid} & bunny, 6000 views & none & none (no model) & mean 55004; 4.9 \% less than baseline \\

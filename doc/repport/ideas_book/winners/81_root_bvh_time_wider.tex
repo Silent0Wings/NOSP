@@ -140,7 +140,7 @@ Gate, as recorded: for every mesh in the pre-listed set of 26 meshes, on the hel
 
 \begin{table}[htbp]\centering\small
 \caption{81 against its baselines. Rows by scene type are medians. Percent faster = 100 minus the recorded ratio of pick to default SAH tree.}\label{tab:w81-5}
-\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\hsize=1.42\hsize}Xl>{\raggedright\arraybackslash\hsize=0.73\hsize}X>{\raggedright\arraybackslash\hsize=0.53\hsize}X>{\raggedright\arraybackslash\hsize=1.32\hsize}X@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 Default SAH tree (baseline) & 26 & none & none & 1.000 by definition \\
 Idea \idearef{75} pick, all meshes (gated) & 26 & kNN fitted on counted costs (153 prebuilt trees per mesh, not charged) & not charged in the timed number & time 1.4 to 87 \% faster than the default SAH tree; CI upper below 1 on all 26; 26/26 pass \\

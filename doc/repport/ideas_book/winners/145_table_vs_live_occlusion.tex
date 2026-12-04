@@ -135,7 +135,7 @@ Gate, as recorded: for every size tier (T100k, T250k, T500k), the median over me
 
 \begin{table}[htbp]\centering\small
 \caption{145 against its baselines. Percentages are of frame time; ``faster by 99 \%'' is recorded as a ratio of 0.0105 to 0.0097 of the cost of live GPU culling.}\label{tab:w145-5}
-\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\hsize=0.77\hsize}Xl>{\raggedright\arraybackslash\hsize=0.55\hsize}X>{\raggedright\arraybackslash\hsize=0.50\hsize}X>{\raggedright\arraybackslash\hsize=2.18\hsize}X@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 Live GPU culling (baseline) & 9 & none & none & reference \\
 Whole-mesh draw & 9 & none & none & 98.7 to 98.8 \% faster than live GPU culling \\

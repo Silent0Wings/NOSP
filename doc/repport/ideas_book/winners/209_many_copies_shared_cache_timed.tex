@@ -119,7 +119,7 @@ The gate, as recorded: for every scene size (single-mesh 160 and 640 copies of \
 
 \begin{table}[htbp]\centering\small
 \caption{209, run 2 (27 paths, Turbo, primed), shared cache against each arm. Frame time saved in percent, median over the paths, with the ratio of frame times beside it. Summary of the four baselines and the reported arms.}\label{tab:w209-1}
-\begin{tabularx}{\linewidth}{@{}Q@{}}\toprule
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\hsize=1.08\hsize}X>{\raggedright\arraybackslash\hsize=0.50\hsize}X>{\raggedright\arraybackslash\hsize=0.50\hsize}X>{\raggedright\arraybackslash\hsize=0.50\hsize}X>{\raggedright\arraybackslash\hsize=2.42\hsize}X@{}}\toprule
 Arm & Meshes & Training & Inference & Result \\\midrule
 Draw-everything (gated) & \texttt{T100k\_1}, 160 and 640 copies & none & none & 81 \% less at 160 (ratio 0.19, upper end 0.24); 87 \% less at 640 (ratio 0.13, upper end 0.16): beaten at both sizes \\
 Live frustum culling, per-object frustum test, CPU (gated: the faster live arm at both sizes) & same & none & CPU, per frame & 52 \% less at 160 (ratio 0.48, upper end 0.62); 65 \% less at 640 (ratio 0.35, upper end 0.46): beaten at both sizes \\
