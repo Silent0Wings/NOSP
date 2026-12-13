@@ -1,33 +1,66 @@
 % Executive summary paper (~20 pages) distilling all six NOSP report volumes:
 % NOSP_ideas_book.pdf, NOSP_report_method.pdf, NOSP_report_setup.pdf,
 % NOSP_report_winners.pdf, NOSP_report_losing.pdf, and NOSP_report_app.pdf.
-\documentclass[11pt]{article}
+\documentclass[10pt,twocolumn]{article}
 \input{preamble.tex}
+\geometry{margin=1.25cm, includefoot, footskip=0.6cm}
+\setlength{\columnsep}{0.55cm}
+\raggedbottom
+\renewcommand{\dbltopfraction}{0.92}
+\setcounter{dbltopnumber}{4}
 \usepackage{needspace}
+\usepackage{dblfloatfix}
 
-\title{\textbf{NOSP: A 20-Page Synthesis of 236 Spatial Partitioning Ideas}\\[0.35em]
+\title{\textbf{NOSP: A Synthesis of 236 Spatial Partitioning Ideas}\\[0.35em]
 \large Executive Summary of Method, Setup, 39 Winners, Failure Modes, and Desktop App}
 \author{NOSP- idea review}
 \date{\today}
 
 \begin{document}
 \setlength{\emergencystretch}{3em}
-\maketitle
-\input{brand.tex}
-\input{abstract.tex}
+\twocolumn[
+  \begin{@twocolumnfalse}
+    \maketitle
+    \input{brand.tex}
+    \input{abstract.tex}
+    \begin{center}\begin{minipage}{0.90\linewidth}\centering\small
+    This two-column report condenses the six-volume NOSP technical series---\texttt{NOSP\_ideas\_book.pdf} (1,043~pp.),
+    \texttt{NOSP\_report\_method.pdf} (18~pp.), \texttt{NOSP\_report\_setup.pdf} (17~pp.),
+    \texttt{NOSP\_report\_winners.pdf} (321~pp.), \texttt{NOSP\_report\_losing.pdf} (692~pp.), and
+    \texttt{NOSP\_report\_app.pdf} (20~pp.)---into a single compact technical overview.
+    Every count and result is taken directly from the repository catalog, lineage graph, and recorded verdicts.
+    \end{minipage}\end{center}
+    \vspace{0.8em}
+  \end{@twocolumnfalse}
+]
 
-\begin{center}\begin{minipage}{0.88\linewidth}\centering\small
-This paper condenses the six-volume NOSP technical series---\texttt{NOSP\_ideas\_book.pdf} (1,043~pp.),
-\texttt{NOSP\_report\_method.pdf} (18~pp.), \texttt{NOSP\_report\_setup.pdf} (17~pp.),
-\texttt{NOSP\_report\_winners.pdf} (321~pp.), \texttt{NOSP\_report\_losing.pdf} (692~pp.), and
-\texttt{NOSP\_report\_app.pdf} (20~pp.)---into a single ~20-page technical overview.
-Every count and result is taken directly from the repository catalog, lineage graph, and recorded verdicts.
-\end{minipage}\end{center}
-
-\newpage
+\onecolumn
 \tableofcontents
-\clearpage
-\input{abbreviations.tex}
+\twocolumn
+\section*{Abbreviations}
+\addcontentsline{toc}{section}{Abbreviations}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+A/A & Control run of the baseline against itself; its ratio must stay near 1. \\
+AABB & Axis-aligned bounding box. \\
+AVX2 & Advanced Vector Extensions 2 (CPU 256-bit vector instructions). \\
+BVH & Bounding volume hierarchy: a tree of boxes walked by rays or the camera. \\
+CI & Confidence interval (95\,\%, by bootstrap \citep{efron1993bootstrap}). \\
+CPU / GPU & Central / graphics processing unit. \\
+FP16 / FP32 / i8 & 16-bit, 32-bit floating-point, and 8-bit integer formats. \\
+kNN & $k$-nearest-neighbour lookup. \\
+MLP & Multi-layer perceptron (small fully connected neural network). \\
+ONNX & Open Neural Network Exchange, run by ONNX Runtime \citep{onnxruntime}. \\
+SAH & Surface area heuristic, the standard BVH build rule \citep{goldsmith1987automatic,macdonald1990heuristics}. \\
+SIMD / SSE2 & Single instruction, multiple data; SSE2 is the 128-bit CPU vector set. \\
+T100k / 250k / 500k & Three mesh size tiers: $\approx$100k, 250k, and 500k triangles. \\
+\bottomrule
+\end{tabularx}
+\normalsize
+\vspace{0.5em}
+
+\noindent\textbf{The Level line of an idea page.} Each idea page starts with a small table whose Level line says where run-time work happens (CPU, GPU, or CPU+GPU, meaning one part runs on each---e.g.\ in \idearef{27} curved scoring runs on CPU and drawing on GPU). For ideas without a timed run, Level describes the design, not a measurement.
 
 \section{Executive Overview and Repository Scope}
 \label{sec:exec}
@@ -44,37 +77,30 @@ remaining \textbf{197} ended as failed gates, pre-check stops (at rest), incompl
 diagnostic measurements, or invalidated runs kept in the permanent record. Every idea was tested on
 pinned hardware under a pre-declared quantitative gate comparing the full end-to-end cost (feature
 extraction, cache lookup, inference, data-structure update, and rendering/traversal) against the strongest
-reasonable classical baseline.
+reasonable classical baseline (\cref{tab:volumes}).
 
-\begin{table}[htbp]
-\centering
-\caption{The six NOSP report volumes distilled in this summary paper, with exact page counts on disk.}
-\label{tab:volumes}
-\small
-\begin{tabular}{@{}llrl@{}}
-\toprule
-Volume & File & Pages & Primary scope \\
-\midrule
-Full book & \texttt{NOSP\_ideas\_book.pdf} & 1,043 & All five parts combined with cross-links and appendix \\
-Report 1 & \texttt{NOSP\_report\_method.pdf} & 18 & Gated branching workflow, rules, guards, 236-idea graph \\
-Report 2 & \texttt{NOSP\_report\_setup.pdf} & 17 & Hardware, thermal/core guards, CPU/GPU rule, meshes \\
-Report 3 & \texttt{NOSP\_report\_winners.pdf} & 321 & 39 graduated winners across 7 topic groups \\
-Report 4 & \texttt{NOSP\_report\_app.pdf} & 20 & Interactive C++20/Raylib desktop app (\texttt{v0.1.10}) \\
-Report 5 & \texttt{NOSP\_report\_losing.pdf} & 692 & 197 non-winning records, failure classes, and caveats \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{nospchartrow}{2}
-\begin{nospchart}[nosp base=4.2cm, nodes near coords={\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}}]{Ideas in catalog}{culling,gradient,predictors,splits,hdc,knn,path}{Distribution of the 236 cataloged ideas across the seven research families.}
+\begin{figure*}[t]\centering
+\begin{minipage}[t]{0.48\linewidth}\centering
+\begin{tikzpicture}
+\begin{axis}[nosp base=4.0cm, width=\linewidth, nodes near coords={\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}}, xlabel={Ideas in catalog}, symbolic y coords={culling,gradient,predictors,splits,hdc,knn,path}, ytick={culling,gradient,predictors,splits,hdc,knn,path}]
+\addplot[draw=none, fill=none, mark=none, point meta=x, nodes near coords={}, forget plot] coordinates {(0,culling)};
 \addplot[nosp neutral] coordinates {(120,culling) (46,gradient) (27,predictors) (14,splits) (11,hdc) (9,knn) (9,path)};
-\end{nospchart}
-\begin{nospchart}[nosp base=4.2cm, nodes near coords={\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}}]{Count}{Graduated winners,Other / non-winning,Independent roots,Failed - idea,Failed - model/impl/meas}{High-level outcomes across the 236-idea catalog (\texttt{doc/ideas/catalog.json}).}
+\end{axis}
+\end{tikzpicture}
+\caption{Distribution of the 236 cataloged ideas across the seven research families.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering
+\begin{tikzpicture}
+\begin{axis}[nosp base=4.0cm, width=\linewidth, enlarge x limits={upper, value=0.22}, nodes near coords={\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}}, xlabel={Count}, symbolic y coords={Graduated winners,Other / non-winning,Independent roots,Failed - idea,Failed - model/impl/meas}, ytick={Graduated winners,Other / non-winning,Independent roots,Failed - idea,Failed - model/impl/meas}]
+\addplot[draw=none, fill=none, mark=none, point meta=x, nodes near coords={}, forget plot] coordinates {(0,Graduated winners)};
 \addplot[nosp better] coordinates {(39,Graduated winners)};
 \addplot[nosp neutral] coordinates {(197,Other / non-winning) (51,Independent roots)};
 \addplot[nosp worse] coordinates {(14,Failed - idea) (11,Failed - model/impl/meas)};
-\end{nospchart}
-\end{nospchartrow}
+\end{axis}
+\end{tikzpicture}
+\caption{High-level outcomes across the 236-idea catalog (\texttt{doc/ideas/catalog.json}).}
+\end{minipage}
+\end{figure*}
 
 \paragraph{Core empirical takeaway.}
 Across all seven families, pure neural inference rarely wins on low-dimensional CPU ray-tracing splits
@@ -84,7 +110,6 @@ per-view stopping rules} deliver large, verified speedups (typically \textbf{15\
 occlusion/instancing and \textbf{4\,\%--32\,\%} on Gaussian splat rasterisation) once runtime overhead is
 strictly accounted for.
 
-\clearpage
 \section{Methodology: Gated Branching Design-Space Exploration}
 \label{sec:method}
 
@@ -111,7 +136,7 @@ using the \textbf{worst of the tested seeds} rather than a cherry-picked best se
 a full run (e.g.\ when a count-only pre-check shows less than 2--5\,\% headroom) enter \textsc{at rest},
 preserving negative evidence without wasting GPU hours.
 
-\begin{figure}[htbp]\centering
+\begin{figure*}[t]\centering
 \scalebox{0.84}{\begin{tikzpicture}[node distance=5mm and 4.5mm, every node/.style={font=\small}]
   \node[nosp/data, text width=2.7cm] (idea) {1. Proposal\\ plan + backlog + catalog entry};
   \node[nosp/model, right=of idea, text width=2.7cm] (plan) {2. Gate declared\\ owner picks rule before run};
@@ -133,7 +158,7 @@ preserving negative evidence without wasting GPU hours.
   \draw[nosp/arrow] (verdict) -- node[font=\scriptsize, right, fill=white, inner sep=1pt] {clean pass} (grad);
 \end{tikzpicture}}
 \caption{Schematic: the eight-stage lifecycle enforcing pre-declared gates, quick wiring checks, thermal/A/A controls, and frozen graduation.\label{fig:summary_lifecycle}}
-\end{figure}
+\end{figure*}
 
 \paragraph{Six rules preventing false wins.}
 (1)~Every gate is locked in config and documentation before the full run. (2)~Inference, lookup, cache
@@ -143,16 +168,13 @@ ideas require visual inspection of contact/review sheets to catch pixel errors o
 hidden geometry is measured and reported rather than ignored. (6)~Once graduated into \texttt{winning\_ideas/}
 with \texttt{MANIFEST.sha256}, a winner is frozen; any follow-up must be a new numbered variant.
 
-\begin{landscape}
-\begin{figure}[p]
+\begin{figure*}[p]
   \centering
-  \includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{figures/idea_graph.pdf}
-  \caption{Measured lineage graph of the NOSP study (\texttt{figures/idea\_graph.pdf}): 236 ideas arranged left to right by family lane. Gold stars denote graduated winners; red nodes denote failed gates; grey nodes denote parked, incomplete, or non-graduated runs. Solid arrows indicate variant edges ($E_v$); dotted arrows indicate builds-on reuse ($E_b$).}
+  \includegraphics[width=\textwidth,height=0.84\textheight,keepaspectratio]{figures/idea_graph_summary.pdf}
+  \caption{Redesigned upright lineage map of the NOSP study (\texttt{figures/idea\_graph\_summary.pdf}): 236 ideas arranged top to bottom by proposal ID across seven vertical family columns (header counts show total ideas and graduated winners). Gold stars denote all 39 graduated winners; red dots denote failed gates; grey dots denote parked, incomplete, or non-graduated runs. Dark curves highlight variant paths into winners; light solid and dotted curves show remaining variant ($E_v$) and builds-on ($E_b$) edges.}
   \label{fig:summary_graph}
-\end{figure}
-\end{landscape}
+\end{figure*}
 
-\clearpage
 \section{Experimental Setup, Hardware Guards, and Benchmarks}
 \label{sec:setup}
 
@@ -162,32 +184,40 @@ and benchmark datasets used across the project.
 \subsection{Machine Profile and Timing Discipline}
 All primary measurements were collected on a single Windows~11~Pro laptop: an \textbf{AMD Ryzen~9 5900HS}
 (8 cores / 16 threads), \textbf{31.4\,GB RAM}, an integrated AMD Radeon GPU, and a discrete
-\textbf{NVIDIA GeForce RTX~3080 Laptop GPU (8\,GB)} driving OpenGL~4.3 (`raylib`) and CUDA training.
+\textbf{NVIDIA GeForce RTX~3080 Laptop GPU (8\,GB)} driving OpenGL~4.3 (\texttt{raylib}) and CUDA training.
 Because laptop boost clocks drift under heat or background load, timed runs enforce four controls:
 \begin{itemize}[nosep, leftmargin=*]
   \item \textbf{Power plan \& firmware:} \texttt{Turbo} plan required (\texttt{power\_guard.py}); earlier BVH winners recorded under \texttt{Performance} (ideas 09--81) and Silent-mode \idearef{183} were explicitly re-timed in Turbo by \idearef{190} and \idearef{191}.
-  \item \textbf{Core pinning:} Queue-launched timed jobs pin execution to cores~4 and~5 (`--pin-cores 4,5`), keeping the watchdog off those cores.
-  \item \textbf{Thermal guard \& cooldown:} Runs pause automatically at GPU $\ge 78^\circ\text{C}$ and resume below $47^\circ\text{C}$ (`playground/\_shared/thermal.py`), preceded by quiet-GPU checks.
+  \item \textbf{Core pinning:} Queue-launched timed jobs pin execution to cores~4 and~5 (\texttt{--pin-cores 4,5}), keeping the watchdog off those cores.
+  \item \textbf{Thermal guard \& cooldown:} Runs pause automatically at GPU $\ge 78^\circ\text{C}$ and resume below $47^\circ\text{C}$ (\texttt{playground/\_shared/thermal.py}), preceded by quiet-GPU checks.
   \item \textbf{Hardware-validity record:} \texttt{hardware\_run.json} marks runs \texttt{VALID} or \texttt{INVALID}; invalid or dirty runs are never accepted as wins.
 \end{itemize}
 
-\begin{nospseq}{lanes.py,run\_measured,preflight,timed run,record}{Hardware-validity guard sequence for every timed full run (\texttt{NOSP\_report\_setup.pdf}).\label{fig:summary_hw_seq}}
-  \nospguard{1}{laptop on battery}{queue waits}
-  \nospmsg{1}{2}{pin cores 4,5}
-  \nospmsg{2}{3}{checks P1--P6 + Turbo}
-  \nospguard{3}{any check fails}{exit 4, run blocked}
-  \nospmsg{3}{4}{cooldown $<47^\circ\text{C}$, quiet check}
-  \nospmsg{4}{5}{write \texttt{hardware\_run.json} VALID}
-\end{nospseq}
+\begin{figure*}[t]\centering
+\begin{tikzpicture}[node distance=5mm and 3mm]
+  \node[nosp/data, text width=2.3cm] (p1) {1. Queue\\ \texttt{lanes.py}};
+  \node[nosp/cpu, right=of p1, text width=2.4cm] (p2) {2. Core pin\\ \texttt{--pin-cores 4,5}};
+  \node[nosp/gate, right=of p2, text width=2.4cm] (p3) {3. Preflight\\ P1--P6 + Turbo};
+  \node[nosp/gpu, right=of p3, text width=2.5cm] (p4) {4. Timed run\\ GPU $<47^\circ\text{C}$, quiet};
+  \node[nosp/pass, right=of p4, text width=3.0cm] (p5) {5. Record\\ \texttt{hardware\_run.json} VALID};
+  \node[nosp/fail, below=6mm of p3, text width=3.4cm] (blk) {Blocked (exit 4) if battery or check fails};
+  \draw[nosp/arrow] (p1) -- (p2);
+  \draw[nosp/arrow] (p2) -- (p3);
+  \draw[nosp/arrow] (p3) -- (p4);
+  \draw[nosp/arrow] (p4) -- (p5);
+  \draw[nosp/arrow] (p3) -- (blk);
+\end{tikzpicture}
+\caption{Hardware-validity guard sequence for every timed full run (\texttt{NOSP\_report\_setup.pdf}).\label{fig:summary_hw_seq}}
+\end{figure*}
 
 \subsection{Where Training and Inference Run (CPU vs.\ GPU Rule)}
-A project-wide rule governs compute placement (`PLAYGROUND\_RULES.md` \S14):
+A project-wide rule governs compute placement (\texttt{PLAYGROUND\_RULES.md} \S14):
 \begin{enumerate}[nosep, leftmargin=*]
   \item \textbf{Training always runs on the GPU} (CUDA, PyTorch 2.8.0+cu126; CPU training triggers a lint/runtime block except in unit tests). Tabular models (random forests and LightGBM GBDTs) fit on the CPU and export to flat arrays for zero-allocation C++ inference.
-  \item \textbf{Runtime inference runs where its answer is consumed.} CPU tasks (BVH splitting, dynamic refit decisions, CPU splat rasterisation) run inference natively on the CPU unless GPU batching plus hand-off dramatically beats CPU latency (for example, in \idearef{184}, 31-row inference took \textbf{0.46\,$\mu$s} on CPU vs.\ \textbf{211\,$\mu$s} via GPU round-trip). GPU rendering tasks keep visibility networks, pose tables, and indirect draw command generation entirely GPU-resident (`GLSL` compute/vertex passes) with no per-frame CPU readback.
+  \item \textbf{Runtime inference runs where its answer is consumed.} CPU tasks (BVH splitting, dynamic refit decisions, CPU splat rasterisation) run inference natively on the CPU unless GPU batching plus hand-off dramatically beats CPU latency (for example, in \idearef{184}, 31-row inference took \textbf{0.46\,$\mu$s} on CPU vs.\ \textbf{211\,$\mu$s} via GPU round-trip). GPU rendering tasks keep visibility networks, pose tables, and indirect draw command generation entirely GPU-resident (\texttt{GLSL} compute/vertex passes) with no per-frame CPU readback.
 \end{enumerate}
 
-\begin{figure}[htbp]\centering
+\begin{figure*}[t]\centering
 \scalebox{0.88}{\begin{tikzpicture}[node distance=5mm and 6mm]
   \node[nosp/data, text width=2.8cm] (train) {Offline training\\ GPU CUDA (\texttt{gpu\_train.py}) or CPU trees};
   \node[nosp/gate, right=of train, text width=2.8cm] (where) {Where is the\\ answer used?};
@@ -198,10 +228,10 @@ A project-wide rule governs compute placement (`PLAYGROUND\_RULES.md` \S14):
   \draw[nosp/arrow] (where) |- node[pos=0.75, below, font=\scriptsize] {GPU work} (gpu);
 \end{tikzpicture}}
 \caption{Compute-placement rule (\texttt{PLAYGROUND\_RULES.md} \S14): training always uses CUDA when neural; runtime inference lives where its answer is consumed.\label{fig:summary_cpu_gpu}}
-\end{figure}
+\end{figure*}
 
 \subsection{Benchmark Meshes and Real Splat Scenes}
-Experiments span five groups of 3D assets (illustrated in \cref{fig:mesh_samples}):
+Experiments span five groups of 3D assets (illustrated in \cref{fig:mesh_samples} and summarised in \cref{tab:meshes_summary}):
 \begin{itemize}[nosep, leftmargin=*]
   \item \textbf{Classical Stanford scans:} \texttt{bunny} (4,968 triangles), \texttt{dragon\_res4..res1} (11,102 to 871,414 triangles), plus Stanford statues (\texttt{armadillo}, \texttt{happy\_buddha}, \texttt{lucy\_2m5}, \texttt{thai\_statue\_2m5}) for self-occlusion fields.
   \item \textbf{Synthetic stress meshes:} \texttt{curved\_torus} (768 tris), \texttt{ellipsoid\_cluster} (720 tris), \texttt{elongated\_diagonal} (260 tris), and \texttt{high\_depth\_complexity} (192 tris).
@@ -209,37 +239,18 @@ Experiments span five groups of 3D assets (illustrated in \cref{fig:mesh_samples
   \item \textbf{Real Gaussian splat captures:} Four Mip-NeRF~360 / Tanks\&Temples scenes (\texttt{bonsai} 866,002 splats, \texttt{truck} 1,214,167 splats, \texttt{garden} 3,135,539 splats, \texttt{stump} 3,060,987 splats) rendered at $512 \times 512$ on the one-thread CPU reference rasteriser (\idearef{220}, \idearef{231}, \idearef{232}, \idearef{238}).
 \end{itemize}
 
-\begin{table}[htbp]
-\centering
-\caption{Benchmark asset suites used across the 236-idea study (\texttt{NOSP\_report\_setup.pdf}).}
-\label{tab:meshes_summary}
-\small
-\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{4.3cm}lX@{}}
-\toprule
-Asset suite & Representative models & Scale & Primary test families \\
-\midrule
-Stanford scans & \texttt{bunny}, \texttt{dragon\_res4..res1} & 4,968--871,414 tris & BVH splits (\idearef{09}--\idearef{81}), refit, GPU trace (\idearef{182}) \\
-Stanford statues & \texttt{armadillo}, \texttt{happy\_buddha}, \texttt{lucy\_2m5}, \texttt{thai\_statue\_2m5} & up to 2.5M tris & Occlusion fields (\idearef{183}, \idearef{190}, \idearef{222}), shadow rays (\idearef{223}) \\
-Synthetic stress & \texttt{curved\_torus}, \texttt{ellipsoid\_cluster}, \texttt{high\_depth\_complexity} & 192--768 tris & Per-view split structure \& near-view holdouts \\
-Tiered 3D suite & \texttt{T100k}, \texttt{T250k}, \texttt{T500k} (3 meshes each; 10--160 objects) & 86k--440k tris/obj & GPU culling tables/caches, instancing (\idearef{145}--\idearef{213}) \\
-Gaussian splats & \texttt{bonsai}, \texttt{truck}, \texttt{garden}, \texttt{stump} & 0.87M--3.14M splats & CPU opacity stop, cell frustum, onion cache (\idearef{220}--\idearef{238}) \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\begin{figure}[htbp]\centering
+\begin{figure*}[t]\centering
 \includegraphics[width=0.23\linewidth]{assets/meshes/bunny.png}\hfill
 \includegraphics[width=0.23\linewidth]{assets/meshes/dragon_res1.png}\hfill
 \includegraphics[width=0.23\linewidth]{assets/meshes/high_depth_complexity.png}\hfill
 \includegraphics[width=0.23\linewidth]{assets/meshes/curved_torus.png}
 \caption{Representative benchmark meshes from Report~2: Stanford bunny (4,968 tris), dragon\_res1 (871,414 tris), synthetic high-depth-complexity mesh (192 tris), and curved torus (768 tris).}
 \label{fig:mesh_samples}
-\end{figure}
+\end{figure*}
 
 \subsection{Software Stack and Engine Invariants}
 All production C++20 modules (\texttt{src/}, \texttt{include/nosp/}) adhere to strict zero-allocation per-frame query/render loops (pre-reserved candidate and transform buffers cleared without freeing capacity) and RAII encapsulation of Raylib and ONNX Runtime resources (\texttt{.agents/AGENTS.md}). Offline training uses Python~3.9 with PyTorch~2.8.0+cu126 (\texttt{tools/training/.venv}), while tabular tree fits use scikit-learn~1.6.1 and LightGBM~4.6.0 (\texttt{tools/tabular/.venv}) exported to flat binary tables for dependency-free C++ inference.
 
-\clearpage
 \section{The 39 Winning Ideas Across Seven Topic Groups}
 \label{sec:winners}
 
@@ -247,29 +258,15 @@ Report~3 (\texttt{NOSP\_report\_winners.pdf}) documents all 39 graduated ideas g
 problem domains. \Cref{tab:winners_overview} summarises the seven groups, and the subsections below
 highlight the progression and headline results in each group.
 
-\begin{table}[htbp]
-\centering
-\caption{Summary of all 39 graduated winners across the seven topic groups in Report~3.}
-\label{tab:winners_overview}
-\small
-\begin{tabular}{@{}clcp{7.2cm}@{}}
-\toprule
-Grp & Domain & Winners & Headline range of verified gains \\
-\midrule
-1 & Ray-tracing trees (BVH) & 11 & 0.2\,\%--15.5\,\% counted cost reduction; \idearef{75}/\idearef{81}/\idearef{191} hold in GPU/CPU wall time (up to 11.5\,\% vs.\ library BVH) \\
-2 & Single-mesh visibility culling & 7 & 13\,\%--52\,\% faster GPU frames vs.\ whole-mesh draw (\idearef{149}/\idearef{165}); two-layer prefetch \idearef{180} cuts 12\,\%--30\,\% over \idearef{160} \\
-3 & Shadows and tiled lights & 3 & 33\,\%--55\,\% faster shadow caster culling (\idearef{146}/\idearef{162}); 42\,\%--44\,\% faster tiled light lists (\idearef{164}) \\
-4 & Whole multi-object scenes & 5 & 17.6\,\%--33\,\% per-object culling (\idearef{168}, \idearef{171}); \textasciitilde30\,\% faster whole lit frame (\idearef{175}) \\
-5 & Many copies of one mesh & 4 & 50\,\%--87\,\% shorter frames via shared cache + non-blocking batched GPU inference (\idearef{209}--\idearef{213}) \\
-6 & Occlusion fields \& dynamic refit & 5 & 14\,\%--24\,\% faster statue draws (\idearef{183}/\idearef{190}/\idearef{222}); 60\,\% faster BVH updates (\idearef{205}); 3\,\%--13\,\% shadow pass (\idearef{223}) \\
-7 & Gaussian splats (point clouds) & 4 & 25\,\%--32\,\% faster via opacity stop (\idearef{220}); +4\,\%--7\,\% further via cell frustum + per-view stop (\idearef{232}, \idearef{238}) \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{nospchart}[nosp base=4.8cm, nodes near coords={\pgfmathprintnumber[fixed,precision=1]{\pgfplotspointmeta}\,\%}]{Representative speedup against each group's baseline (lower bound of reported range)}{BVH root pick 81 GPU,Shadow rays 223,Splat frustum+level 232,Statue field Turbo 190,Splat opacity stop 220,Scene combined 175,1-mesh GPU cache 165,Tiled lights table 164,BVH growth rule 205,Mixed copies batch 213}{Conservative (minimum-scene/tier) headline speedups across representative winners from all seven groups.}
+\begin{figure*}[t]\centering
+\begin{tikzpicture}
+\begin{axis}[nosp base=4.6cm, width=0.82\linewidth, nodes near coords={\pgfmathprintnumber[fixed,precision=1]{\pgfplotspointmeta}\,\%}, xlabel={Representative speedup against each group's baseline (lower bound of reported range)}, symbolic y coords={BVH root pick 81 GPU,Shadow rays 223,Splat frustum+level 232,Statue field Turbo 190,Splat opacity stop 220,Scene combined 175,1-mesh GPU cache 165,Tiled lights table 164,BVH growth rule 205,Mixed copies batch 213}, ytick={BVH root pick 81 GPU,Shadow rays 223,Splat frustum+level 232,Statue field Turbo 190,Splat opacity stop 220,Scene combined 175,1-mesh GPU cache 165,Tiled lights table 164,BVH growth rule 205,Mixed copies batch 213}]
+\addplot[draw=none, fill=none, mark=none, point meta=x, nodes near coords={}, forget plot] coordinates {(0,BVH root pick 81 GPU)};
 \addplot[nosp better] coordinates {(4.2,BVH root pick 81 GPU) (3.0,Shadow rays 223) (4.1,Splat frustum+level 232) (13.6,Statue field Turbo 190) (25.5,Splat opacity stop 220) (30.0,Scene combined 175) (40.0,1-mesh GPU cache 165) (42.0,Tiled lights table 164) (60.0,BVH growth rule 205) (50.0,Mixed copies batch 213)};
-\end{nospchart}
+\end{axis}
+\end{tikzpicture}
+\caption{Conservative (minimum-scene/tier) headline speedups across representative winners from all seven groups.}
+\end{figure*}
 
 \subsection{Group 1: Choosing Ray-Tracing Trees (BVH) --- 11 Winners}
 Ideas \idearef{09}, \idearef{59}, \idearef{14}, \idearef{47}, \idearef{61}, \idearef{56}, \idearef{62},
@@ -294,36 +291,36 @@ or tabulating per-part visibility across camera zones:
 \subsection{Group 3 \& Group 4: Shadows, Lights, and Multi-Object Shaded Scenes --- 8 Winners}
 \begin{itemize}[nosep, leftmargin=*]
   \item \textbf{Shadows \& tiled lights (Group 3):} Precomputed light-pose tables skip shadow casters (\idearef{146} 49\,\%--55\,\% vs.\ untuned check; \idearef{162} 33\,\%--46\,\% vs.\ tuned light-frustum check), and wide-pose tile tables cut light-list rebuilds by 42\,\%--44\,\% (\idearef{164}).
-  \item \textbf{Multi-object shaded scenes (Group 4):} Moving into 10, 40, and 160-object scenes (`166`), \idearef{168} (per-object stored tables, 17.6\,\% vs.\ object frustum), \idearef{169} (sun shadow tables, 27\,\%--29\,\%), \idearef{171} (per-object visibility caches fixing \idearef{167}'s shared-table bug, 31\,\%--33\,\%), and \idearef{174} (GPU compute normal-bin pass, 10\,\%--24\,\%) all combine in \idearef{175} to accelerate the \textbf{entire shaded lit frame by \textasciitilde30\,\%}.
+  \item \textbf{Multi-object shaded scenes (Group 4):} Moving into 10, 40, and 160-object scenes (\idearef{166}), \idearef{168} (per-object stored tables, 17.6\,\% vs.\ object frustum), \idearef{169} (sun shadow tables, 27\,\%--29\,\%), \idearef{171} (per-object visibility caches fixing \idearef{167}'s shared-table bug, 31\,\%--33\,\%), and \idearef{174} (GPU compute normal-bin pass, 10\,\%--24\,\%) all combine in \idearef{175} to accelerate the \textbf{entire shaded lit frame by \textasciitilde30\,\%}.
 \end{itemize}
 
-\begin{figure}[htbp]\centering
+\begin{figure*}[t]\centering
 \includegraphics[width=0.32\linewidth,height=0.20\textheight,keepaspectratio]{figures/groups/group_1.png}\hfill
 \includegraphics[width=0.32\linewidth,height=0.20\textheight,keepaspectratio]{figures/groups/group_3.png}\hfill
 \includegraphics[width=0.32\linewidth,height=0.20\textheight,keepaspectratio]{figures/groups/group_4.png}
 \caption{Main results across Groups~1, 3, and~4 from \texttt{NOSP\_report\_winners.pdf}: BVH split choices (\texttt{group\_1}), shadows and tiled lights (\texttt{group\_3}), and multi-object shaded scenes (\texttt{group\_4}).}
 \label{fig:group_panels_b}
-\end{figure}
+\end{figure*}
 
 \subsection{Group 5: Many Copies of One Mesh --- 4 Winners}
-When a scene contains many instances of the same mesh (`10`--`160` copies), sharing one zone cache across
+When a scene contains many instances of the same mesh (10--160 copies), sharing one zone cache across
 instances (\idearef{209}, 81\,\%--87\,\% shorter frames vs.\ draw-everything) and batching all cache misses
 of a frame into a single non-blocking GPU inference pass (\idearef{211}, \idearef{212}, \idearef{213}) cuts
 average frame times by \textbf{61\,\%--67\,\%} on homogeneous scenes and \textbf{50\,\%--59\,\%} on mixed-mesh
 scenes against live per-object frustum culling.
 
-\begin{figure}[htbp]\centering
+\begin{figure*}[t]\centering
 \includegraphics[width=0.48\linewidth,height=0.22\textheight,keepaspectratio]{figures/groups/group_2.png}\hfill
 \includegraphics[width=0.48\linewidth,height=0.22\textheight,keepaspectratio]{figures/groups/group_5.png}\\[4pt]
 \includegraphics[width=0.48\linewidth,height=0.22\textheight,keepaspectratio]{figures/groups/group_6.png}\hfill
 \includegraphics[width=0.48\linewidth,height=0.22\textheight,keepaspectratio]{figures/groups/group_7.png}
 \caption{Main results across Groups~2, 5, 6, and~7 from \texttt{NOSP\_report\_winners.pdf}: single-mesh GPU culling (\texttt{group\_2}), many-copies batched caching (\texttt{group\_5}), occlusion fields \& refit (\texttt{group\_6}), and Gaussian splats (\texttt{group\_7}).}
 \label{fig:group_panels}
-\end{figure}
+\end{figure*}
 
 \subsection{Group 6: Learned Occlusion Fields and Dynamic BVH Refit --- 5 Winners}
 \begin{itemize}[nosep, leftmargin=*]
-  \item \textbf{Self-hiding statues:} \idearef{183} (re-confirmed in Turbo by \idearef{190}) fits local curved occlusion fields per anchor view and scores 64-triangle chunks in a GPU vertex/compute pass, saving \textbf{17\,\%--24\,\%} Silent (\textbf{14\,\%--22\,\%} Turbo) on five large statues (`armadillo`, `happy\_buddha`, `lucy\_2m5`, `thai\_statue\_2m5`, `dragon\_res1`), though a widened stored mask remains faster. \idearef{222} replaces those weights with a tiny sine-wave network (\textbf{345$\times$ smaller file}), matching \idearef{183} on 4 of 5 statues, while \idearef{223} accelerates shadow-ray traversal on smaller statues by 3\,\%--13\,\%.
+  \item \textbf{Self-hiding statues:} \idearef{183} (re-confirmed in Turbo by \idearef{190}) fits local curved occlusion fields per anchor view and scores 64-triangle chunks in a GPU vertex/compute pass, saving \textbf{17\,\%--24\,\%} Silent (\textbf{14\,\%--22\,\%} Turbo) on five large statues (\texttt{armadillo}, \texttt{happy\_buddha}, \texttt{lucy\_2m5}, \texttt{thai\_statue\_2m5}, \texttt{dragon\_res1}), though a widened stored mask remains faster. \idearef{222} replaces those weights with a tiny sine-wave network (\textbf{345$\times$ smaller file}), matching \idearef{183} on 4 of 5 statues, while \idearef{223} accelerates shadow-ray traversal on smaller statues by 3\,\%--13\,\%.
   \item \textbf{Dynamic BVH refit vs.\ rebuild:} \idearef{205} replaces heavy learned subtree predictors (which lost in \idearef{118} and \idearef{184}) with a calibrated \textbf{5\,\% surface-area growth threshold} per subtree, running updates \textbf{60\,\% faster} than the engine rule.
 \end{itemize}
 
@@ -335,92 +332,11 @@ one-thread CPU reference renderer):
   \item \textbf{Cell frustum + per-view stop (\idearef{232}, \idearef{238}):} After \idearef{230} failed 3/4 due to one 27.18\,dB hole from a sparse cached cell mask on \texttt{garden}, \idearef{232} drops the risky mask cache and pairs \textbf{exact 3D cell frustum culling} (4,096 balanced k-d cells) with a \textbf{cached + tree-predicted per-view stop rung}. It beats each scene's best constant stop level (\texttt{const\_best}) by \textbf{4.14\,\%--6.85\,\%} (11.38\,\%--19.10\,\% faster than \idearef{220}) with zero holes and every judged view $\ge 30$\,dB (cache hits 81.25\,\%--87.50\,\%). \idearef{238} extends the same rule to a 28\,dB floor for 3.80\,\%--7.08\,\% gains (\texttt{bonsai} 4.99\,\%, \texttt{truck} 3.80\,\%, \texttt{garden} 4.94\,\%, \texttt{stump} 7.08\,\%; worst 28.19--29.17\,dB).
   \item \textbf{Single onion cache (\idearef{231}):} Places a 3-layer onion cache in front of both cell culling and stop prediction without an exact box test, meeting the $\le 1.015 \times \text{const\_best}$ bar on 4/4 scenes (\textbf{-0.27\,\% to 3.31\,\%} vs.\ \texttt{const\_best}, 6.84\,\%--15.58\,\% vs.\ \idearef{220}, $\ge 32.29$\,dB), though \idearef{232} and \idearef{230}'s box-tested arm remain faster.
 \end{itemize}
-
-\begin{table}[htbp]
-\centering
-\caption{Per-scene comparison across the Gaussian splat progression (\texttt{512$\times$512} one-thread CPU renderer, 96 judged views/scene).}
-\label{tab:splat_progression}
-\small
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
-Idea / Arm (Quality Floor) & \texttt{bonsai} & \texttt{truck} & \texttt{garden} & \texttt{stump} \\
-\midrule
-\idearef{220} \texttt{stop\_t03} vs.\ full sort ($\ge 35$\,dB) & 25.46\,\% & 32.25\,\% & 30.40\,\% & 28.61\,\% \\
-\idearef{231} \texttt{onion} vs.\ \texttt{const\_best} ($\ge 30$\,dB) & 3.31\,\% & 1.97\,\% & -0.27\,\% & 2.35\,\% \\
-\idearef{232} \texttt{frustum\_level} vs.\ \texttt{const\_best} ($\ge 30$\,dB) & 6.30\,\% & 6.38\,\% & 4.14\,\% & 6.85\,\% \\
-\idearef{232} \texttt{frustum\_level} vs.\ winner \idearef{220} & 13.77\,\% & 11.38\,\% & 14.91\,\% & 19.10\,\% \\
-\idearef{238} \texttt{frustum\_level} vs.\ \texttt{const\_best} ($\ge 28$\,dB) & 4.99\,\% & 3.80\,\% & 4.94\,\% & 7.08\,\% \\
-\bottomrule
-\end{tabular}
-\end{table}
+Per-scene gains across this progression are summarised in \cref{tab:splat_progression}.
 
 \subsection{Complete Ledger of All 39 Graduated Winners}
-\Cref{tab:all39winners} provides the complete consolidated index of every graduated winner across all seven topic groups, linking each idea number to its mechanism and headline measured result.
+\Cref{tab:all39winners_a,tab:all39winners_b} provide the complete consolidated index of every graduated winner across all seven topic groups, split across two full-width tables for two-column layout.
 
-\begin{longtable}{@{}rllp{8.4cm}@{}}
-\caption{All 39 graduated winners in \texttt{winning\_ideas/} and \texttt{NOSP\_report\_winners.pdf}.}\label{tab:all39winners}\\
-\toprule
-ID & Grp & Domain & Headline result against its pre-declared baseline \\
-\midrule
-\endfirsthead
-\toprule
-ID & Grp & Domain & Headline result against its pre-declared baseline \\
-\midrule
-\endhead
-\midrule
-\multicolumn{4}{r}{\footnotesize\textit{Continued on next page}} \\
-\endfoot
-\bottomrule
-\endlastfoot
-\idearef{09} & 1 & BVH & Recursive node-wise split predictor: 6--7\,\% cheaper trees vs.\ simple rule (counted) \\
-\idearef{59} & 1 & BVH & Repeat confirmation of \idearef{09}: 6--7\,\% cheaper again; held (counted) \\
-\idearef{14} & 1 & BVH & Per-view structure selection: another tree type best on 40\,\% of views (2.5\,\% GPU) \\
-\idearef{47} & 1 & BVH & Hybrid global/local split: \textasciitilde2\,\% cheaper than simple rule, \textasciitilde1\,\% dearer than SAH \\
-\idearef{61} & 1 & BVH & Repeat confirmation of \idearef{47} on wider view set; held (0.9\,\% on GPU) \\
-\idearef{56} & 1 & BVH & Split classifier vs.\ SAH: 0.2--0.5\,\% cheaper in counted work (zero on GPU) \\
-\idearef{62} & 1 & BVH & Repeat of \idearef{56} on rejittered rays; held in counted work \\
-\idearef{75} & 1 & BVH & Root-split BVH index: 0.2--7.2\,\% vs.\ plain bvh-index, 1.5--15.5\,\% vs.\ SAH (counted) \\
-\idearef{81} & 1 & BVH & Root-split BVH timing: up to 11.5\,\% vs.\ library tree, 1.4--86.7\,\% vs.\ SAH (CPU) \\
-\idearef{191} & 1 & BVH & Turbo confirmation of \idearef{81}: up to 11.5\,\% vs.\ library tree; held across 26 meshes \\
-\idearef{157} & 1 & BVH & Grid classifier offset bins: 0.9\,\% cheaper than AA-SAH (counted) \\
-\midrule
-\idearef{125} & 2 & 1-Mesh & Live occlusion cache rebuilt: 13--25\,\% faster than whole-mesh GPU draw \\
-\idearef{145} & 2 & 1-Mesh & Stored pose visibility table: 16--29\,\% faster than whole-mesh draw (no network) \\
-\idearef{147} & 2 & 1-Mesh & Stored table + CPU normal bins: 18--33\,\% faster than whole-mesh draw \\
-\idearef{149} & 2 & 1-Mesh & GPU-resident visibility network + indirect draw: 37--52\,\% faster \\
-\idearef{160} & 2 & 1-Mesh & GPU visibility onion cache: 15--45\,\% faster than whole-mesh (slower than \idearef{149}) \\
-\idearef{165} & 2 & 1-Mesh & Configurable onion cache: 40--52\,\% faster than whole-mesh, 12--31\,\% over \idearef{160} \\
-\idearef{180} & 2 & 1-Mesh & Two-layer velocity prefetch onion: 12--30\,\% faster than \idearef{160}, -52 to -75\,\% net runs \\
-\midrule
-\idearef{146} & 3 & Lights & Shadow caster pose table: 49--55\,\% faster than untuned per-part check \\
-\idearef{162} & 3 & Lights & Shadow caster table vs.\ tuned frustum check: 33--46\,\% faster shadow pass \\
-\idearef{164} & 3 & Lights & Tiled light lists wide-pose table: 42--44\,\% faster than rebuilding light lists \\
-\midrule
-\idearef{168} & 4 & Scene & Per-object stored tables in scene: 17.6\,\% faster than per-object frustum culling \\
-\idearef{169} & 4 & Scene & Per-object sun shadow tables: shadow pass 27--29\,\% faster \\
-\idearef{171} & 4 & Scene & Per-object visibility caches (fixing \idearef{167}): 31--33\,\% faster than object frustum \\
-\idearef{174} & 4 & Scene & GPU compute normal-bins pass per object: 10--24\,\% faster than object frustum \\
-\idearef{175} & 4 & Scene & Combined scene winners (\idearef{168}+\idearef{169}+\idearef{171}): \textasciitilde30\,\% faster whole lit frame \\
-\midrule
-\idearef{209} & 5 & Copies & Shared cache across identical copies: 81--87\,\% shorter frames vs.\ draw-everything \\
-\idearef{211} & 5 & Copies & Non-blocking batched GPU misses: \textasciitilde65\,\% shorter mean frame (typical frame tied) \\
-\idearef{212} & 5 & Copies & Batched shared cache on new paths: 61--67\,\% shorter mean frame vs.\ live frustum \\
-\idearef{213} & 5 & Copies & Batched shared cache on mixed-mesh scenes: 50--59\,\% shorter mean frame \\
-\midrule
-\idearef{183} & 6 & Fields & Curved occlusion field on 5 statues: 17--24\,\% faster than whole-mesh draw (Silent) \\
-\idearef{190} & 6 & Fields & Turbo confirmation of \idearef{183}: 14--22\,\% faster across all 5 large statues \\
-\idearef{205} & 6 & Fields & Calibrated 5\,\% subtree growth rule: BVH updates 60\,\% faster than engine rule \\
-\idearef{222} & 6 & Fields & Tiny sine-wave field: matches \idearef{183} on 4/5 statues from a 345$\times$ smaller file \\
-\idearef{223} & 6 & Fields & Shadow rays on smaller statues: shadow pass 3--13\,\% faster \\
-\midrule
-\idearef{220} & 7 & Splats & Pixel opacity stop $0.03$: 25--32\,\% faster than full sort ($\ge 35$\,dB, CPU) \\
-\idearef{231} & 7 & Splats & Single onion cache (no box test): 2--3\,\% faster than \texttt{const\_best} (6.8--15.6\,\% vs.\ \idearef{220}) \\
-\idearef{232} & 7 & Splats & Exact cell frustum + per-view stop: 4--7\,\% vs.\ \texttt{const\_best} (11.4--19.1\,\% vs.\ \idearef{220}, $\ge 30$\,dB) \\
-\idearef{238} & 7 & Splats & Winner \idearef{232}'s rule at 28\,dB floor: 3.8--7.1\,\% vs.\ 28\,dB \texttt{const\_best} \\
-\end{longtable}
-
-\clearpage
-\clearpage
 \section{What Did Not Win: Failure Taxonomy and Core Lessons}
 \label{sec:losing}
 
@@ -429,24 +345,6 @@ ID & Grp & Domain & Headline result against its pre-declared baseline \\
 Report~5 (\texttt{NOSP\_report\_losing.pdf}, 692~pp.) records all 197 non-winning ideas. Far from wasted
 effort, these records isolated five structural reasons why plausible ML-for-graphics ideas fail under
 end-to-end timing (\cref{tab:failure_cases}):
-
-\begin{table}[htbp]
-\centering
-\caption{Selected non-winning ideas illustrating the five structural failure patterns in Report~5.}
-\label{tab:failure_cases}
-\small
-\begin{tabular}{@{}lllp{7.4cm}@{}}
-\toprule
-Pattern & Idea(s) & Verdict / Class & Empirical root cause \\
-\midrule
-Lookup beats NN & \idearef{177}, \idearef{188} & \texttt{FAIL} (\texttt{idea}) & Nearest-trained-view lookup matches MLP on near views with negligible cost \\
-Overhead $> $ gain & \idearef{184}, \idearef{161}, \idearef{140} & \texttt{FAIL} / \texttt{AT REST} & GPU round-trip (211\,$\mu$s vs.\ 0.46\,$\mu$s CPU) or kernel launch exceeds saved work \\
-Tiny ceiling & \idearef{176}, \idearef{178}, \idearef{181} & \texttt{AT REST} / Closed & Pre-check ceiling $<5\,\%$ (\idearef{181}: +2.4--4.2\,\%) or negative free-swap gain (\idearef{178}) \\
-Cache/mask holes & \idearef{230}, \idearef{159} & \texttt{FAIL} (\texttt{idea}) & Sparse cache mask caused 27.18\,dB hole (\idearef{230}); LOD missed 40\,dB (\idearef{159}) \\
-Audit catches fault & \idearef{167}, \idearef{34} $\to$ \idearef{186} & \texttt{INVALID} / \texttt{FAIL} & Wrong buffer binding caught in \idearef{167} (fixed in \idearef{171}); split leak fixed in \idearef{186} \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 \begin{enumerate}[leftmargin=*]
   \item \textbf{Simple lookups or constants match neural predictors on low-dimensional pose spaces.}
@@ -479,20 +377,211 @@ Audit catches fault & \idearef{167}, \idearef{34} $\to$ \idearef{186} & \texttt{
         3.15\,\% vs.\ 5\,\% bar).
 \end{enumerate}
 
-\clearpage
 \section{The Interactive Desktop Application and Distribution}
 \label{sec:app}
 
 Report~4 (\texttt{NOSP\_report\_app.pdf}, 20~pp.) documents the user-facing C++20 / Raylib application
 (\texttt{build/bin/nosp\_app.exe}), which ports the winning algorithms cleanly into \texttt{src/features/}
-without modifying \texttt{winning\_ideas/} or \texttt{playground/}.
+without modifying \texttt{winning\_ideas/} or \texttt{playground/} (\cref{tab:app_summary}).
+
+\begin{itemize}[nosep, leftmargin=*]
+  \item \textbf{Coverage and parity:} \texttt{nosp\_app.exe} exposes \textbf{27 feature entries across six category tabs} (plus a Viewer tab for Stanford bunny and dragon models). Each ported entry passes a \emph{same-answers} verification test against its playground reference on fixed camera paths.
+  \item \textbf{Demo vs.\ proof boundary:} Live frame counters on the app HUD serve as interactive demonstrations; scientific claims remain anchored exclusively to the headless, thermally guarded playground full runs.
+  \item \textbf{Packaging (\texttt{NOSP-0.1.10-x64.msi}):} Built with WiX~v5 (\textasciitilde470\,MB installed), bundling pre-recorded replay assets and a trimmed bonsai splat scene. An in-app \emph{Interactive} training installer optionally provisions an isolated Python~3.9.13 + PyTorch~2.8.0+cu126 environment into \texttt{\%LOCALAPPDATA\%\textbackslash{}NOSP\textbackslash{}python} after checking for an NVIDIA GPU (driver $\ge 560$). Staged smoke checks passed 29/29 entries (\texttt{13/13} extracted).
+\end{itemize}
+
+\section{Synthesis, Verified Limits, and Future Directions}
+\label{sec:limits}
+
+Across 236 experiments, the NOSP study establishes clear engineering boundaries for learning-augmented
+spatial partitioning (\cref{tab:synthesis_matrix}):
+\begin{enumerate}[nosep, leftmargin=*]
+  \item \textbf{Where ML helps most:} High-cost visibility queries with strong spatial coherence (GPU occlusion culling on large meshes/scenes, multi-instance batched caching, and per-view splat opacity-stop adaptation) achieve durable \textbf{15\,\%--87\,\%} (GPU) and \textbf{11\,\%--32\,\%} (CPU splats vs.\ full sort) speedups when paired with exact geometric fallbacks or safety margins.
+  \item \textbf{Where ML rarely pays:} Fine-grained per-node CPU BVH splitting, subtree refit networks, and low-dimensional lookup problems are usually matched or beaten by calibrated heuristics (5\,\% growth rule \idearef{205}) or direct tables (\idearef{145}, \idearef{146}).
+  \item \textbf{Explicit unverified boundaries:} All timed GPU results come from one RTX~3080 Laptop GPU; Gaussian splat timings (\idearef{220}, \idearef{231}, \idearef{232}, \idearef{238}) were measured on a one-thread 512$\times$512 CPU reference renderer on centre-looking orbit views without temporal flicker tests or GPU splat rasterisation; cross-vendor Intel integrated GPU verification remains open.
+\end{enumerate}
+
+\bibliographystyle{plainnat}
+\bibliography{nosp_ideas_book}
+
+\clearpage
+\onecolumn
+\appendix
+\section{Consolidated Summary Tables}
+\label{sec:tables_appendix}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\setcounter{topnumber}{4}
+\setcounter{totalnumber}{6}
+
+\begin{table}[htbp]
+\centering
+\caption{The six NOSP report volumes distilled in this summary paper, with exact page counts on disk.}
+\label{tab:volumes}
+\small
+\begin{tabular}{@{}llrl@{}}
+\toprule
+Volume & File & Pages & Primary scope \\
+\midrule
+Full book & \texttt{NOSP\_ideas\_book.pdf} & 1,043 & All five parts combined with cross-links and appendix \\
+Report 1 & \texttt{NOSP\_report\_method.pdf} & 18 & Gated branching workflow, rules, guards, 236-idea graph \\
+Report 2 & \texttt{NOSP\_report\_setup.pdf} & 17 & Hardware, thermal/core guards, CPU/GPU rule, meshes \\
+Report 3 & \texttt{NOSP\_report\_winners.pdf} & 321 & 39 graduated winners across 7 topic groups \\
+Report 4 & \texttt{NOSP\_report\_app.pdf} & 20 & Interactive C++20/Raylib desktop app (\texttt{v0.1.10}) \\
+Report 5 & \texttt{NOSP\_report\_losing.pdf} & 692 & 197 non-winning records, failure classes, and caveats \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Benchmark asset suites used across the 236-idea study (\texttt{NOSP\_report\_setup.pdf}).}
+\label{tab:meshes_summary}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{4.3cm}lX@{}}
+\toprule
+Asset suite & Representative models & Scale & Primary test families \\
+\midrule
+Stanford scans & \texttt{bunny}, \texttt{dragon\_res4..res1} & 4,968--871,414 tris & BVH splits (\idearef{09}--\idearef{81}), refit, GPU trace (\idearef{182}) \\
+Stanford statues & \texttt{armadillo}, \texttt{happy\_buddha}, \texttt{lucy\_2m5}, \texttt{thai\_statue\_2m5} & up to 2.5M tris & Occlusion fields (\idearef{183}, \idearef{190}, \idearef{222}), shadow rays (\idearef{223}) \\
+Synthetic stress & \texttt{curved\_torus}, \texttt{ellipsoid\_cluster}, \texttt{high\_depth\_complexity} & 192--768 tris & Per-view split structure \& near-view holdouts \\
+Tiered 3D suite & \texttt{T100k}, \texttt{T250k}, \texttt{T500k} (3 meshes each; 10--160 objects) & 86k--440k tris/obj & GPU culling tables/caches, instancing (\idearef{145}--\idearef{213}) \\
+Gaussian splats & \texttt{bonsai}, \texttt{truck}, \texttt{garden}, \texttt{stump} & 0.87M--3.14M splats & CPU opacity stop, cell frustum, onion cache (\idearef{220}--\idearef{238}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of all 39 graduated winners across the seven topic groups in Report~3.}
+\label{tab:winners_overview}
+\small
+\begin{tabularx}{\linewidth}{@{}clcX@{}}
+\toprule
+Grp & Domain & Winners & Headline range of verified gains \\
+\midrule
+1 & Ray-tracing trees (BVH) & 11 & 0.2\,\%--15.5\,\% counted cost reduction; \idearef{75}/\idearef{81}/\idearef{191} hold in GPU/CPU wall time (up to 11.5\,\% vs.\ library BVH) \\
+2 & Single-mesh visibility culling & 7 & 13\,\%--52\,\% faster GPU frames vs.\ whole-mesh draw (\idearef{149}/\idearef{165}); two-layer prefetch \idearef{180} cuts 12\,\%--30\,\% over \idearef{160} \\
+3 & Shadows and tiled lights & 3 & 33\,\%--55\,\% faster shadow caster culling (\idearef{146}/\idearef{162}); 42\,\%--44\,\% faster tiled light lists (\idearef{164}) \\
+4 & Whole multi-object scenes & 5 & 17.6\,\%--33\,\% per-object culling (\idearef{168}, \idearef{171}); \textasciitilde30\,\% faster whole lit frame (\idearef{175}) \\
+5 & Many copies of one mesh & 4 & 50\,\%--87\,\% shorter frames via shared cache + non-blocking batched GPU inference (\idearef{209}--\idearef{213}) \\
+6 & Occlusion fields \& dynamic refit & 5 & 14\,\%--24\,\% faster statue draws (\idearef{183}/\idearef{190}/\idearef{222}); 60\,\% faster BVH updates (\idearef{205}); 3\,\%--13\,\% shadow pass (\idearef{223}) \\
+7 & Gaussian splats (point clouds) & 4 & 25\,\%--32\,\% faster via opacity stop (\idearef{220}); +4\,\%--7\,\% further via cell frustum + per-view stop (\idearef{232}, \idearef{238}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Per-scene comparison across the Gaussian splat progression (\texttt{512$\times$512} one-thread CPU renderer, 96 judged views/scene).}
+\label{tab:splat_progression}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Idea / Arm (Quality Floor) & \texttt{bonsai} & \texttt{truck} & \texttt{garden} & \texttt{stump} \\
+\midrule
+\idearef{220} \texttt{stop\_t03} vs.\ full sort ($\ge 35$\,dB) & 25.46\,\% & 32.25\,\% & 30.40\,\% & 28.61\,\% \\
+\idearef{231} \texttt{onion} vs.\ \texttt{const\_best} ($\ge 30$\,dB) & 3.31\,\% & 1.97\,\% & -0.27\,\% & 2.35\,\% \\
+\idearef{232} \texttt{frustum\_level} vs.\ \texttt{const\_best} ($\ge 30$\,dB) & 6.30\,\% & 6.38\,\% & 4.14\,\% & 6.85\,\% \\
+\idearef{232} \texttt{frustum\_level} vs.\ winner \idearef{220} & 13.77\,\% & 11.38\,\% & 14.91\,\% & 19.10\,\% \\
+\idearef{238} \texttt{frustum\_level} vs.\ \texttt{const\_best} ($\ge 28$\,dB) & 4.99\,\% & 3.80\,\% & 4.94\,\% & 7.08\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Graduated winners, Part~1: Groups~1--3 (21 winners in \texttt{winning\_ideas/} and \texttt{NOSP\_report\_winners.pdf}).}\label{tab:all39winners_a}
+\small
+\begin{tabularx}{\linewidth}{@{}rllX@{}}
+\toprule
+ID & Grp & Domain & Headline result against its pre-declared baseline \\
+\midrule
+\idearef{09} & 1 & BVH & Recursive node-wise split predictor: 6--7\,\% cheaper trees vs.\ simple rule (counted) \\
+\idearef{59} & 1 & BVH & Repeat confirmation of \idearef{09}: 6--7\,\% cheaper again; held (counted) \\
+\idearef{14} & 1 & BVH & Per-view structure selection: another tree type best on 40\,\% of views (2.5\,\% GPU) \\
+\idearef{47} & 1 & BVH & Hybrid global/local split: \textasciitilde2\,\% cheaper than simple rule, \textasciitilde1\,\% dearer than SAH \\
+\idearef{61} & 1 & BVH & Repeat confirmation of \idearef{47} on wider view set; held (0.9\,\% on GPU) \\
+\idearef{56} & 1 & BVH & Split classifier vs.\ SAH: 0.2--0.5\,\% cheaper in counted work (zero on GPU) \\
+\idearef{62} & 1 & BVH & Repeat of \idearef{56} on rejittered rays; held in counted work \\
+\idearef{75} & 1 & BVH & Root-split BVH index: 0.2--7.2\,\% vs.\ plain bvh-index, 1.5--15.5\,\% vs.\ SAH (counted) \\
+\idearef{81} & 1 & BVH & Root-split BVH timing: up to 11.5\,\% vs.\ library tree, 1.4--86.7\,\% vs.\ SAH (CPU) \\
+\idearef{191} & 1 & BVH & Turbo confirmation of \idearef{81}: up to 11.5\,\% vs.\ library tree; held across 26 meshes \\
+\idearef{157} & 1 & BVH & Grid classifier offset bins: 0.9\,\% cheaper than AA-SAH (counted) \\
+\midrule
+\idearef{125} & 2 & 1-Mesh & Live occlusion cache rebuilt: 13--25\,\% faster than whole-mesh GPU draw \\
+\idearef{145} & 2 & 1-Mesh & Stored pose visibility table: 16--29\,\% faster than whole-mesh draw (no network) \\
+\idearef{147} & 2 & 1-Mesh & Stored table + CPU normal bins: 18--33\,\% faster than whole-mesh draw \\
+\idearef{149} & 2 & 1-Mesh & GPU-resident visibility network + indirect draw: 37--52\,\% faster \\
+\idearef{160} & 2 & 1-Mesh & GPU visibility onion cache: 15--45\,\% faster than whole-mesh (slower than \idearef{149}) \\
+\idearef{165} & 2 & 1-Mesh & Configurable onion cache: 40--52\,\% faster than whole-mesh, 12--31\,\% over \idearef{160} \\
+\idearef{180} & 2 & 1-Mesh & Two-layer velocity prefetch onion: 12--30\,\% faster than \idearef{160}, -52 to -75\,\% net runs \\
+\midrule
+\idearef{146} & 3 & Lights & Shadow caster pose table: 49--55\,\% faster than untuned per-part check \\
+\idearef{162} & 3 & Lights & Shadow caster table vs.\ tuned frustum check: 33--46\,\% faster shadow pass \\
+\idearef{164} & 3 & Lights & Tiled light lists wide-pose table: 42--44\,\% faster than rebuilding light lists \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Graduated winners, Part~2: Groups~4--7 (18 winners in \texttt{winning\_ideas/} and \texttt{NOSP\_report\_winners.pdf}).}\label{tab:all39winners_b}
+\small
+\begin{tabularx}{\linewidth}{@{}rllX@{}}
+\toprule
+ID & Grp & Domain & Headline result against its pre-declared baseline \\
+\midrule
+\idearef{168} & 4 & Scene & Per-object stored tables in scene: 17.6\,\% faster than per-object frustum culling \\
+\idearef{169} & 4 & Scene & Per-object sun shadow tables: shadow pass 27--29\,\% faster \\
+\idearef{171} & 4 & Scene & Per-object visibility caches (fixing \idearef{167}): 31--33\,\% faster than object frustum \\
+\idearef{174} & 4 & Scene & GPU compute normal-bins pass per object: 10--24\,\% faster than object frustum \\
+\idearef{175} & 4 & Scene & Combined scene winners (\idearef{168}+\idearef{169}+\idearef{171}): \textasciitilde30\,\% faster whole lit frame \\
+\midrule
+\idearef{209} & 5 & Copies & Shared cache across identical copies: 81--87\,\% shorter frames vs.\ draw-everything \\
+\idearef{211} & 5 & Copies & Non-blocking batched GPU misses: \textasciitilde65\,\% shorter mean frame (typical frame tied) \\
+\idearef{212} & 5 & Copies & Batched shared cache on new paths: 61--67\,\% shorter mean frame vs.\ live frustum \\
+\idearef{213} & 5 & Copies & Batched shared cache on mixed-mesh scenes: 50--59\,\% shorter mean frame \\
+\midrule
+\idearef{183} & 6 & Fields & Curved occlusion field on 5 statues: 17--24\,\% faster than whole-mesh draw (Silent) \\
+\idearef{190} & 6 & Fields & Turbo confirmation of \idearef{183}: 14--22\,\% faster across all 5 large statues \\
+\idearef{205} & 6 & Fields & Calibrated 5\,\% subtree growth rule: BVH updates 60\,\% faster than engine rule \\
+\idearef{222} & 6 & Fields & Tiny sine-wave field: matches \idearef{183} on 4/5 statues from a 345$\times$ smaller file \\
+\idearef{223} & 6 & Fields & Shadow rays on smaller statues: shadow pass 3--13\,\% faster \\
+\midrule
+\idearef{220} & 7 & Splats & Pixel opacity stop $0.03$: 25--32\,\% faster than full sort ($\ge 35$\,dB, CPU) \\
+\idearef{231} & 7 & Splats & Single onion cache (no box test): 2--3\,\% faster than \texttt{const\_best} (6.8--15.6\,\% vs.\ \idearef{220}) \\
+\idearef{232} & 7 & Splats & Exact cell frustum + per-view stop: 4--7\,\% vs.\ \texttt{const\_best} (11.4--19.1\,\% vs.\ \idearef{220}, $\ge 30$\,dB) \\
+\idearef{238} & 7 & Splats & Winner \idearef{232}'s rule at 28\,dB floor: 3.8--7.1\,\% vs.\ 28\,dB \texttt{const\_best} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Selected non-winning ideas illustrating the five structural failure patterns in Report~5.}
+\label{tab:failure_cases}
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{4.6cm}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Pattern & Idea(s) & Verdict / Class & Empirical root cause \\
+\midrule
+Lookup beats NN & \idearef{177}, \idearef{188} & \texttt{FAIL} (\texttt{idea}) & Nearest-trained-view lookup matches MLP on near views with negligible cost \\
+Overhead $> $ gain & \idearef{184}, \idearef{161}, \idearef{140} & \texttt{FAIL} / \texttt{AT REST} & GPU round-trip (211\,$\mu$s vs.\ 0.46\,$\mu$s CPU) or kernel launch exceeds saved work \\
+Tiny ceiling & \idearef{176}, \idearef{178}, \idearef{181} & \texttt{AT REST} / Closed & Pre-check ceiling $<5\,\%$ (\idearef{181}: +2.4--4.2\,\%) or negative free-swap gain (\idearef{178}) \\
+Cache/mask holes & \idearef{230}, \idearef{159} & \texttt{FAIL} (\texttt{idea}) & Sparse cache mask caused 27.18\,dB hole (\idearef{230}); LOD missed 40\,dB (\idearef{159}) \\
+Audit catches fault & \idearef{167}, \idearef{34} $\to$ \idearef{186} & \texttt{INVALID} / \texttt{FAIL} & Wrong buffer binding caught in \idearef{167} (fixed in \idearef{171}); split leak fixed in \idearef{186} \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \begin{table}[htbp]
 \centering
 \caption{Desktop application categories and distribution checks (\texttt{NOSP\_report\_app.pdf}, release \texttt{v0.1.10}).}
 \label{tab:app_summary}
 \small
-\begin{tabular}{@{}llp{7.6cm}@{}}
+\begin{tabularx}{\linewidth}{@{}llX@{}}
 \toprule
 Tab / Component & Scope & Key verification \& behaviour \\
 \midrule
@@ -502,18 +591,8 @@ Same-answers check & Fixed camera paths & Ported C++ decisions verified identica
 \texttt{NOSP-0.1.10-x64.msi} & WiX~v5 installer (\textasciitilde470\,MB) & Staged smoke check: 29/29 entries start; extracted copy: 13/13 \\
 Optional CUDA setup & \texttt{\%LOCALAPPDATA\%\textbackslash{}NOSP\textbackslash{}python} & Installs Python 3.9.13 + PyTorch 2.8.0+cu126 if driver $\ge 560$ \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
-
-\begin{itemize}[nosep, leftmargin=*]
-  \item \textbf{Coverage and parity:} \texttt{nosp\_app.exe} exposes \textbf{27 feature entries across six category tabs} (plus a Viewer tab for Stanford bunny and dragon models). Each ported entry passes a \emph{same-answers} verification test against its playground reference on fixed camera paths.
-  \item \textbf{Demo vs.\ proof boundary:} Live frame counters on the app HUD serve as interactive demonstrations; scientific claims remain anchored exclusively to the headless, thermally guarded playground full runs.
-  \item \textbf{Packaging (\texttt{NOSP-0.1.10-x64.msi}):} Built with WiX~v5 (\textasciitilde470\,MB installed), bundling pre-recorded replay assets and a trimmed bonsai splat scene. An in-app \emph{Interactive} training installer optionally provisions an isolated Python~3.9.13 + PyTorch~2.8.0+cu126 environment into \texttt{\%LOCALAPPDATA\%\textbackslash{}NOSP\textbackslash{}python} after checking for an NVIDIA GPU (driver $\ge 560$). Staged smoke checks passed 29/29 entries (`13/13` extracted).
-\end{itemize}
-
-\clearpage
-\section{Synthesis, Verified Limits, and Future Directions}
-\label{sec:limits}
 
 \begin{table}[htbp]
 \centering
@@ -532,17 +611,5 @@ Gaussian splats & Opacity stop + exact cell frustum + per-view stop (\idearef{22
 \bottomrule
 \end{tabularx}
 \end{table}
-
-Across 236 experiments, the NOSP study establishes clear engineering boundaries for learning-augmented
-spatial partitioning:
-\begin{enumerate}[nosep, leftmargin=*]
-  \item \textbf{Where ML helps most:} High-cost visibility queries with strong spatial coherence (GPU occlusion culling on large meshes/scenes, multi-instance batched caching, and per-view splat opacity-stop adaptation) achieve durable \textbf{15\,\%--87\,\%} (GPU) and \textbf{11\,\%--32\,\%} (CPU splats vs.\ full sort) speedups when paired with exact geometric fallbacks or safety margins.
-  \item \textbf{Where ML rarely pays:} Fine-grained per-node CPU BVH splitting, subtree refit networks, and low-dimensional lookup problems are usually matched or beaten by calibrated heuristics (5\,\% growth rule \idearef{205}) or direct tables (\idearef{145}, \idearef{146}).
-  \item \textbf{Explicit unverified boundaries:} All timed GPU results come from one RTX~3080 Laptop GPU; Gaussian splat timings (`220`, `231`, `232`, `238`) were measured on a one-thread 512$\times$512 CPU reference renderer on centre-looking orbit views without temporal flicker tests or GPU splat rasterisation; cross-vendor Intel integrated GPU verification remains open.
-\end{enumerate}
-
-\clearpage
-\bibliographystyle{plainnat}
-\bibliography{nosp_ideas_book}
 
 \end{document}
